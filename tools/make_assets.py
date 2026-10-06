@@ -1,7 +1,10 @@
 # Generates all stylized models as .glb. Run: blender -b --python tools/make_assets.py
 # Conventions: +X is "forward" (Godot +X), Z is up, Blender -Y faces the camera.
 # Characters have their origin at the feet, named pivots (LegL, LegR, ArmB, GunPivot).
-import bpy, math, os, random
+import bpy, math, os, random, sys
+
+# optional: only (re)export the named models, e.g. blender -b --python make_assets.py -- hero villager_cap
+ONLY = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
 
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models"))
 os.makedirs(OUT, exist_ok=True)
@@ -161,6 +164,8 @@ def prim(kind, name, loc=(0, 0, 0), size=(1, 1, 1), m=None, parent=None, axis="z
     return o
 
 def export(root, filename):
+    if ONLY and filename[:-4] not in ONLY:
+        return
     bpy.ops.object.select_all(action="DESELECT")
     stack = [root]
     while stack:
@@ -531,17 +536,18 @@ def window_dressing(root, x, cz=1.8, curtain=CURT, flowers=True):
         prim("cube", "curtain", (x + sx * 0.46, -0.105, cz), (0.22, 0.03, 1.38), curtain, root, bevel=0.01)
     prim("cyl", "rod", (x, -0.115, cz + 0.76), (0.025, 0.025, 1.3), BRASS2, root, axis="x", seg=8)
     if flowers:
-        prim("cube", "planter", (x, -0.2, 1.08), (1.3, 0.16, 0.14), tone(WOOD, 0.7), root, bevel=0.02)
+        prim("cube", "planter", (x, -0.2, cz - 0.72), (1.3, 0.16, 0.14), tone(WOOD, 0.7), root, bevel=0.02)
         rnd = random.Random(int(x * 10) + 5)
         for i in range(8):
             fx = x - 0.55 + i * 0.157
-            prim("sphere", "leaf", (fx, -0.2, 1.2), (0.13, 0.1, 0.14), LEAF, root, seg=6)
-            prim("sphere", "flower", (fx + rnd.uniform(-0.03, 0.03), -0.22, 1.29), (0.07, 0.05, 0.07), rnd.choice([PINKF, YELLOWF, REDF]), root, seg=6)
+            prim("sphere", "leaf", (fx, -0.2, cz - 0.6), (0.13, 0.1, 0.14), LEAF, root, seg=6)
+            prim("sphere", "flower", (fx + rnd.uniform(-0.03, 0.03), -0.22, cz - 0.51), (0.07, 0.05, 0.07), rnd.choice([PINKF, YELLOWF, REDF]), root, seg=6)
 
-def make_house(name, wall, roof, gable=True, chimney=True, antenna=True):
-    """Origin: bottom-front-center. Body extends toward +Y (back). 6 wide, 3 deep, walls 3.2 high."""
+def make_house(name, wall, roof, gable=True, chimney=True, antenna=True, floors=1):
+    """Origin: bottom-front-center. Body extends toward +Y (back). 6 wide, 3 deep, walls 3.2 high (+3.0 per extra floor)."""
     root = empty(name)
-    W, D, H = 6.0, 3.0, 3.2
+    W, D = 6.0, 3.0
+    H = 3.2 + 3.0 * (floors - 1)
     siding = tone(wall, 0.9)
     trim = tone(wall, 0.78)
     prim("cube", "walls", (0, D / 2, H / 2), (W, D, H), wall, root, bevel=0.04)
@@ -585,6 +591,17 @@ def make_house(name, wall, roof, gable=True, chimney=True, antenna=True):
         prim("cube", "winbar", (x, -0.11, 1.8), (0.06, 0.04, 1.45), FRAME, root)
         prim("cube", "winbar2", (x, -0.11, 1.8), (1.15, 0.04, 0.06), FRAME, root)
         window_dressing(root, x)
+    # upper floors: a belt course and a row of three windows per floor
+    for fl in range(1, floors):
+        cz = 1.8 + 3.0 * fl
+        prim("cube", "beltcourse", (0, -0.04, 3.0 * fl + 0.06), (W + 0.12, 0.1, 0.16), trim, root, bevel=0.02)
+        for x in (-1.9, 0.0, 1.9):
+            prim("cube", "winframe", (x, -0.02, cz), (1.4, 0.06, 1.7), FRAME, root, bevel=0.03)
+            prim("cube", "winglass", (x, -0.07, cz), (1.15, 0.05, 1.45), GLASS, root)
+            prim("cube", "sill", (x, -0.3, cz - 0.82), (1.7, 0.6, 0.12), WOOD, root, bevel=0.03)
+            prim("cube", "winbar", (x, -0.11, cz), (0.06, 0.04, 1.45), FRAME, root)
+            prim("cube", "winbar2", (x, -0.11, cz), (1.15, 0.04, 0.06), FRAME, root)
+            window_dressing(root, x, cz)
     # mailbox on a post, glossy red enamel
     prim("cube", "mailpost", (-3.55, -0.75, 0.55), (0.1, 0.1, 1.1), DWOOD, root)
     prim("cube", "mailbox", (-3.55, -0.75, 1.2), (0.5, 0.26, 0.28), PAINTRED, root, bevel=0.06)
@@ -2056,8 +2073,8 @@ build(make_runner); build(make_heavy); build(make_drone, "Drone", 1.4); build(ma
 build(make_crate, "crate", 1.0); build(make_crate, "crate_small", 0.6)
 build(make_barrel); build(make_sandbags); build(make_barricade_planks); build(make_fence)
 build(make_skoda, "car_teal", CARTEAL); build(make_trabant, "car_pink", CARPINK)
-build(make_house, "house_a", CREAM, TILE); build(make_house, "house_b", SALMON, SLATE)
-build(make_house, "house_c", SAGE, TILE); build(make_house, "house_d", MUSTARD, SLATE)
+build(make_house, "house_a", CREAM, TILE, floors=2); build(make_house, "house_b", SALMON, SLATE, floors=3)
+build(make_house, "house_c", SAGE, TILE, floors=2); build(make_house, "house_d", MUSTARD, SLATE, floors=3)
 build(make_house_flat, "shop_a", mat("wallshop", "#b6c2d8"), SLATE)
 build(make_tree, "pine", True); build(make_tree, "oak", False)
 build(make_lamp); build(make_antenna); build(make_well); build(make_crt); build(make_boombox)

@@ -3,11 +3,14 @@ extends StaticBody3D
 # Villager. Never moves: armed ones pop out of a window / from behind a
 # barricade, fire at robots in range and duck again; unarmed ones just hide.
 
-const SHOT_DAMAGE := 7
 const RANGE := 15.0
 const MAX_HEALTH := 30
-const MAX_AMMO := 2             # a break-action gun: two shots, then it has to be broken open and reloaded
-const RELOAD_TIME := 1.5
+# weapon: [ammo, damage, seconds between shots, reload seconds, barrel scale, barrel x, stock scale, stock x]
+const WEAPONS := {
+	"pistol": [6, 4, 0.42, 1.0, 0.4, 0.13, 0.5, 0.35],
+	"shotgun": [2, 7, 0.55, 1.5, 1.0, 0.33, 1.0, 0.45],      # break-action: snaps open to reload
+	"rifle": [4, 9, 0.8, 2.0, 1.3, 0.43, 1.2, 0.5],
+}
 const IDLE_DUCK := 0.35         # neighbours hunker down but always stay visible
 const MAX_DUCK := 0.6
 const HIT_DUCK := 0.3           # only hittable while popped up (below this)
@@ -34,7 +37,16 @@ var dead := false
 var facing := 1
 var dormant := false
 var protected := false          # behind a barricade: shots splash into the cover instead
-var _ammo := MAX_AMMO
+var weapon := "shotgun"        # pistol / shotgun (break-action) / rifle
+var style := "reactive"         # up: always aims skyward, straight: always level, reactive: raises the gun when robots approach
+var _talker := true
+var _lean := 0.0
+var _threat := false
+var _ammo := 2
+var _max_ammo := 2
+var _dmg := 7
+var _interval := 0.55
+var _reload_time := 1.5
 var _reload_t := 0.0
 var _ejected := false
 var _hinge: Node3D
@@ -70,13 +82,30 @@ func _ready() -> void:
 	add_child(_model)
 	_model.scale.x = float(facing)
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
+	var wr := randf()
+	weapon = "pistol" if wr < 0.3 else ("rifle" if wr < 0.55 else "shotgun")
+	var sr := randf()
+	style = "up" if sr < 0.22 else ("straight" if sr < 0.45 else "reactive")
+	_talker = randf() < 0.4
+	var w: Array = WEAPONS[weapon]
+	_max_ammo = w[0]
+	_ammo = _max_ammo
+	_dmg = w[1]
+	_interval = w[2]
+	_reload_time = w[3]
 	if _gun_pivot:
 		var barrel := _gun_pivot.find_child("barrel", true, false) as Node3D
+		var stock := _gun_pivot.find_child("stock", true, false) as Node3D
+		if stock:
+			stock.scale.x = w[6]
+			stock.position.x = w[7]
 		if barrel:
 			_hinge = Node3D.new()
 			_hinge.position = Vector3(0.62, 0, 0.0)
 			_gun_pivot.add_child(_hinge)
 			barrel.reparent(_hinge, true)
+			barrel.scale.x = w[4]
+			barrel.position.x = w[5]
 	var cs := CollisionShape3D.new()
 	var b := BoxShape3D.new()
 	b.size = Vector3(0.8, 1.5, 0.8)
@@ -120,6 +149,7 @@ func _physics_process(delta: float) -> void:
 		_scan_in = 0.3
 		_target = _find_target()
 	var threatened := _target != null
+	_threat = threatened
 	if armed:
 		_armed_logic(delta, threatened)
 	else:
@@ -128,15 +158,29 @@ func _physics_process(delta: float) -> void:
 		if _state == "reload":
 			_animate_reload()
 		else:
-			_gun_pivot.rotation.z = atan2(_aim_dir.y, absf(_aim_dir.x))
+			_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, _pose_angle(), clampf(delta * 12.0, 0.0, 1.0))
 			if _hinge:
 				_hinge.rotation.z = lerpf(_hinge.rotation.z, 0.0, delta * 18.0)
 	_model.scale.x = float(facing)
+	if mode == "window":
+		var lean := 0.14
+		if _state == "peek":
+			lean = 0.45
+		elif _state == "duck":
+			lean = 0.0
+		elif _state == "reload":
+			lean = -0.06
+		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
+		_model.rotation.z = -_lean * facing
+		_model.position.z = _lean * 0.5
 	_bubble_check()
 
 # --- speech bubble: shouted once when the hero comes near
 func _bubble_check() -> void:
 	if _bubbled or mode == "stand" or Game.state != Game.State.PLAY or bubbles_open >= 2:
+		return
+	if not _talker:
+		_bubbled = true
 		return
 	var pl := Game.player as Node3D
 	if pl == null:
@@ -203,14 +247,14 @@ func _exit_tree() -> void:
 # --- break-action reload: tilt the gun down, snap the barrel open, eject the shells, load, snap shut
 func _animate_reload() -> void:
 	var t := _reload_t
-	var down := -1.15
-	var open := -0.6
+	var down := -1.15 if weapon != "pistol" else -0.45
+	var open := -0.6 if weapon != "pistol" else 0.0
 	if t < 0.3:
 		var k := t / 0.3
 		_gun_pivot.rotation.z = lerpf(_gun_pivot.rotation.z, down, 0.3)
 		if _hinge:
 			_hinge.rotation.z = lerpf(0.0, open, k)
-	elif t < RELOAD_TIME - 0.25:
+	elif t < _reload_time - 0.25:
 		_gun_pivot.rotation.z = down + sin(t * 14.0) * 0.04
 		if _hinge:
 			_hinge.rotation.z = open
@@ -221,10 +265,22 @@ func _animate_reload() -> void:
 			Fx.burst(at, Color(0.9, 0.75, 0.3), 3, 1.2, 0.035, 0.5)
 			Sfx.play_at("rummage", global_position.x, -8.0, 1.6)
 	else:
-		var k := (t - (RELOAD_TIME - 0.25)) / 0.25
+		var k := (t - (_reload_time - 0.25)) / 0.25
 		_gun_pivot.rotation.z = lerpf(down, 0.0, clampf(k, 0.0, 1.0))
 		if _hinge:
 			_hinge.rotation.z = lerpf(open, 0.0, minf(k * 2.0, 1.0))
+
+# Where the gun points: the style decides between always up, always level and "raise it when robots come".
+func _pose_angle() -> float:
+	var aimed := atan2(_aim_dir.y, absf(_aim_dir.x))
+	match style:
+		"up":
+			return aimed if (_state == "peek" and _target and is_instance_valid(_target) and _target.kind == "drone") else 0.95
+		"straight":
+			return 0.0
+	if _state == "peek":
+		return aimed
+	return 0.12 if _threat else -0.6
 
 func _find_target() -> Enemy:
 	var best: Enemy = null
@@ -258,7 +314,7 @@ func _armed_logic(delta: float, threatened: bool) -> void:
 			elif threatened and _timer <= 0.0:
 				_state = "peek"
 				_timer = 0.35
-				_shots_left = 2
+				_shots_left = mini(_ammo, 3 if weapon == "pistol" else 2)
 		"peek":
 			_set_duck(lerpf(_duck, 0.0, delta * 14.0))
 			if _target and is_instance_valid(_target) and not _target.dead:
@@ -271,7 +327,7 @@ func _armed_logic(delta: float, threatened: bool) -> void:
 					_fire()
 					_ammo -= 1
 					_shots_left -= 1
-					_timer = 0.55
+					_timer = _interval
 				else:
 					_shots_left = 0
 				if _shots_left <= 0 or _target == null or _ammo <= 0:
@@ -285,8 +341,8 @@ func _armed_logic(delta: float, threatened: bool) -> void:
 		"reload":
 			_set_duck(lerpf(_duck, 0.45, delta * 10.0))
 			_reload_t += delta
-			if _reload_t >= RELOAD_TIME:
-				_ammo = MAX_AMMO
+			if _reload_t >= _reload_time:
+				_ammo = _max_ammo
 				_state = "idle"
 				_timer = randf_range(0.1, 0.4)
 				Sfx.play_at("reload", global_position.x, -9.0, 1.2)
@@ -316,21 +372,30 @@ func _fire() -> void:
 		from = _gun_pivot.global_position
 	var aim := _target.aim_point()
 	aim.z = from.z
-	var err := Vector3(randf_range(-0.55, 0.55), randf_range(-0.45, 0.45), 0.0)
-	var dir := ((aim + err) - from).normalized()
-	var end := from + dir * (RANGE + 3.0)
-	# hit test against the target's circle
-	var to_t := aim - from
-	var along := to_t.dot(dir)
-	var perp := (to_t - dir * along).length()
-	var hit := along > 0.0 and perp < 0.65
-	if hit and is_instance_valid(_target):
-		end = from + dir * along
-		_target.take_damage(SHOT_DAMAGE)
-	var muzzle := from + dir * 1.0
+	var dir: Vector3
+	var end: Vector3
+	var muzzle: Vector3
+	if style == "up" and _target.kind != "drone":
+		# panicked shot into the sky: pretty, harmless
+		dir = Vector3(facing * 0.45, 1.0, 0.0).normalized()
+		end = from + dir * 7.0
+	else:
+		if style == "straight":
+			aim.y = from.y
+		var err := Vector3(randf_range(-0.55, 0.55), randf_range(-0.45, 0.45), 0.0)
+		dir = ((aim + err) - from).normalized()
+		end = from + dir * (RANGE + 3.0)
+		# hit test against the target's circle
+		var to_t := aim - from
+		var along := to_t.dot(dir)
+		var perp := (to_t - dir * along).length()
+		if along > 0.0 and perp < 0.65 and is_instance_valid(_target):
+			end = from + dir * along
+			_target.take_damage(_dmg)
+	muzzle = from + dir * (0.7 if weapon == "pistol" else 1.0)
 	Fx.tracer(muzzle, end, Color(1.0, 0.9, 0.6), 0.035, 0.12)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 4, 1.2, 0.08, 0.5, -0.5)
-	Sfx.play_at("npc_shot", global_position.x, -4.0)
+	Sfx.play_at("npc_shot", global_position.x, -4.0, 1.25 if weapon == "pistol" else (0.85 if weapon == "rifle" else 1.0))
 
 func take_damage(amount: int, _kind := "") -> void:
 	if dead:

@@ -248,9 +248,9 @@ func _house(model: String, hx: float, label := "") -> void:
 		add_interactable("home", hx + info[1], 0.0, 0.7, "Vejít do domu")
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
-func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1) -> void:
-	_used_windows["%.1f|%.1f" % [hx, wx]] = true
-	_npc(model, armed, "window", Vector3(hx + wx, 1.04, -1.15), face)
+func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
+	_used_windows["%.1f|%.1f|%.1f" % [hx, wx, y]] = true
+	_npc(model, armed, "window", Vector3(hx + wx, y, -1.15), face)
 
 # Sandbag/plank barricade standing in front of the hero's plane; villagers
 # crouch behind it. A crouching hero in its x range counts as covered.
@@ -951,14 +951,15 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 # ------------------------------------------------------------------ the village, west to east
 # family houses -> prefab blocks, supermarket, cinema -> the square -> Tuzex, fire station -> prefab blocks -> family houses -> gate
 
-const FAMILY := ["house_a", "house_kostka", "house_c", "house_bungalow", "house_b", "house_d", "house_kostka2", "house_bungalow2"]
+const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_kostka", "house_kostka2"]
+const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_kostka": 2, "house_kostka2": 2}
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old"]
 
 func _layout() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1984
 	# 1) a long row of family houses
-	_row_family(6.0, 14, rng)
+	_row_family(6.0, 11, rng)
 	# 2) prefab blocks, the supermarket and the cinema
 	_building_row([["panelak3", 158.0, ""], ["panelak3b", 172.0, ""], ["samoska", 188.0, ""], ["kulturak", 204.0, "KINO"]], rng)
 	# 3) the square: post office, well, benches, phone booth, a chapel
@@ -987,7 +988,7 @@ func _layout() -> void:
 	_scaffolds(338.0)
 	_prop("hriste", Vector3(386.0, 0, -1.0))
 	# 6) family houses again, then the gate
-	_row_family(398.0, 5, rng)
+	_row_family(398.0, 4, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
 	_prop("car_teal", Vector3(END_X - 12.0, 0, 0))
 	_solid(Vector3(END_X - 12.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
@@ -996,18 +997,48 @@ func _layout() -> void:
 	_prop("car_teal", Vector3(52.0, 0, 0))
 	_solid(Vector3(52.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
 
-func _row_family(x0: float, count: int, rng: RandomNumberGenerator) -> void:
+func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 12.5) -> void:
 	var prev := ""
 	for i in count:
 		var model: String = FAMILY[rng.randi() % FAMILY.size()]
 		while model == prev:
 			model = FAMILY[rng.randi() % FAMILY.size()]
 		prev = model
-		var hx := x0 + i * 10.4
+		var hx := x0 + i * spacing
 		_house(model, hx)
 		_window_slots(hx, model, rng)
+		if (i / 3) % 2 == 0:
+			_forest(hx - spacing / 2.0, hx + spacing / 2.0, rng)
 		if i < count - 1:
-			_gap_decor(hx + 5.2, rng)
+			_gap_decor(hx + spacing / 2.0, rng)
+			_garden_gap(hx + spacing / 2.0, rng)
+
+# A stretch of woods behind the houses (the rest of the street keeps the estate skyline).
+func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
+	for k in 15:
+		var m := "pine" if rng.randf() < 0.6 else "oak"
+		_prop(m, Vector3(rng.randf_range(xa, xb), 0, rng.randf_range(-11.0, -5.2)), rng.randf_range(1.5, 2.6), false)
+
+# Gap between two family houses: living hedge, a flower bed, fruit trees, sometimes a shed.
+func _garden_gap(gx: float, rng: RandomNumberGenerator) -> void:
+	var hx := gx - 2.6
+	while hx <= gx + 2.7:
+		_prop("hedge", Vector3(hx, 0, -0.7), 1.0)
+		hx += 2.0
+	for t in rng.randi_range(1, 2):
+		_prop("oak", Vector3(gx + rng.randf_range(-2.2, 2.2), 0, rng.randf_range(-3.0, -2.2)), rng.randf_range(0.55, 0.85), false)
+	# flower bed
+	_box(Vector3(gx, 0.08, -1.6), Vector3(3.4, 0.16, 0.9), Color(0.32, 0.2, 0.14))
+	for k in 9:
+		var c: Color = [Color(0.95, 0.35, 0.5), Color(1.0, 0.85, 0.3), Color(0.9, 0.25, 0.25), Color(0.9, 0.9, 0.95)][rng.randi() % 4]
+		var f := _box(Vector3(gx - 1.5 + k * 0.375, 0.28, -1.6 + rng.randf_range(-0.25, 0.25)), Vector3(0.16, 0.2, 0.16), c)
+		f.rotation_degrees.y = rng.randf_range(0, 90)
+		_box(Vector3(f.position.x, 0.18, f.position.z), Vector3(0.05, 0.2, 0.05), Color(0.2, 0.5, 0.25))
+	if rng.randf() < 0.4:
+		var sx := gx + rng.randf_range(-1.2, 1.2)
+		_box(Vector3(sx, 0.9, -3.4), Vector3(1.7, 1.8, 1.3), Color(0.55, 0.4, 0.26), Color.BLACK, 0.0, true)
+		var roof := _box(Vector3(sx, 1.95, -3.4), Vector3(2.0, 0.14, 1.6), Color(0.3, 0.25, 0.3))
+		roof.rotation_degrees.z = 4.0
 
 func _building_row(list: Array, rng: RandomNumberGenerator) -> void:
 	for i in list.size():
@@ -1017,12 +1048,25 @@ func _building_row(list: Array, rng: RandomNumberGenerator) -> void:
 		if i < list.size() - 1:
 			_gap_decor((e[1] + list[i + 1][1]) / 2.0, rng)
 
+# Window slots of a building as [x offset, sill height]; family houses have a row of windows per floor.
+func _slots(model: String) -> Array:
+	var out := []
+	if FLOORS.has(model):
+		var kostka := model.begins_with("house_kostka")
+		for f in FLOORS[model]:
+			var xs: Array = [-1.9, 0.0] if (f == 0 or kostka) else [-1.9, 0.0, 1.9]
+			for wx in xs:
+				out.append([wx, 1.04 + f * (2.7 if kostka else 3.0)])
+	else:
+		for wx in WINDOW_SLOTS.get(model, [-1.9, 0.0]):
+			out.append([wx, 1.04])
+	return out
+
 func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void:
-	var slots: Array = WINDOW_SLOTS.get(model, [-1.9, 0.0])
-	for wx in slots:
-		if rng.randf() < 0.65:
+	for sl in _slots(model):
+		if rng.randf() < 0.55:
 			var vm: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
-			_window_npc(hx, wx, vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1)
+			_window_npc(hx, sl[0], vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
 
 # What fills the gap between two buildings: a barricade, a parked car, crates, a barrel.
 func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
@@ -1059,11 +1103,10 @@ func _dress_windows() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for h in _houses:
-		var slots: Array = WINDOW_SLOTS.get(h[0], [-1.9, 0.0])
-		for wx in slots:
-			if _used_windows.has("%.1f|%.1f" % [h[1], wx]) or rng.randf() < 0.35:
+		for sl in _slots(h[0]):
+			if _used_windows.has("%.1f|%.1f|%.1f" % [h[1], sl[0], sl[1]]) or rng.randf() < 0.35:
 				continue
-			_prop("crt", Vector3(h[1] + wx, 1.04, -1.25), 1.15)
+			_prop("crt", Vector3(h[1] + sl[0], sl[1], -1.25), 1.15)
 
 func _backdrop() -> void:
 	_skyline()

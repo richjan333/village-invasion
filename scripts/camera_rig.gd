@@ -2,8 +2,8 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 15.5
-var height := 0.6
+var distance := 17.0
+var height := 4.2
 var look_ahead := 2.2
 var smooth := 5.0
 var _x := 0.0
@@ -22,7 +22,7 @@ var _focus := 0.0
 func _ready() -> void:
 	fov = 42.0
 	current = true
-	rotation_degrees.x = -3.0
+	rotation_degrees.x = -5.5
 	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
 
 func _house_blend() -> float:

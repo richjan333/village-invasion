@@ -252,12 +252,26 @@ func _forget_milan() -> void:
 
 # ------------------------------------------------------------------ family houses: rest for five seconds and heal
 
+const HEAL_LINES := [
+	"Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.",
+	"Sedni si, hochu, uvařím ti čaj s rumem.",
+	"Ukaž to koleno… panebože, na to dáme Alpu!",
+	"Strejda má slivovici. Na dezinfekci, samozřejmě.",
+	"Namažu ti to heřmánkem a bude to jako nové.",
+	"Ještě že mám doma ten obvaz od Červeného kříže.",
+	"Neboj, tohle spraví jód a hodina klidu.",
+	"Pojď dál, venku to stejně nikam neuteče… skoro.",
+	"Chvilku odpočiň, Kájo, tady tě nikdo nenajde.",
+	"Teta ti ohřála řízky. Najez se a jedeš dál.",
+]
+
 func _enter_home(it: Dictionary) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
 	Sfx.play("door", -4.0)
 	player.set_inside(true)
 	level.remove_interactable_at(it)
+	Game.say("SOUSEDKA: " + HEAL_LINES[randi() % HEAL_LINES.size()], 4.6)
 	var need := Player.MAX_HEALTH - player.health
 	var heal := create_tween()
 	for i in 10:
