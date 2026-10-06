@@ -23,6 +23,7 @@ var level_max_x := 232.0
 func reset() -> void:
 	state = State.INTRO
 	phase = 1
+	Npc.bubbles_open = 0
 	kills = 0
 	npcs_total = 0
 	npcs_alive = 0

@@ -43,6 +43,11 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = to
+	if _cover_absorbs(to):
+		Fx.debris(Vector3(to.x, minf(to.y, 1.0), 0.95), signf(velocity.x))
+		Game.add_shake(0.06)
+		queue_free()
+		return
 	var pl := Game.player as Player
 	if pl and not pl.dead and _near(pl.global_position + Vector3(0, 0.8 if not pl.crouching else 0.5, 0), radius):
 		pl.take_damage(damage, "proj")
@@ -60,3 +65,19 @@ func _physics_process(delta: float) -> void:
 func _near(p: Vector3, r: float) -> bool:
 	var d := global_position - p
 	return Vector2(d.x, d.y).length() < r
+
+# A barricade eats bolts that would reach the hero (while he is in cover) or a neighbour crouching behind it.
+func _cover_absorbs(p: Vector3) -> bool:
+	if p.y > 1.35:
+		return false
+	var c := Game.cover_range_at(p.x, 0.0)
+	if c == Vector2.ZERO:
+		return false
+	var pl := Game.player as Player
+	if pl and pl.covered and pl.global_position.x >= c.x - 0.3 and pl.global_position.x <= c.y + 0.3:
+		return true
+	for n in get_tree().get_nodes_in_group("npc"):
+		var npc := n as Npc
+		if npc and npc.protected and not npc.dead and npc.global_position.x >= c.x - 0.3 and npc.global_position.x <= c.y + 0.3:
+			return true
+	return false

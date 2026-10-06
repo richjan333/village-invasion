@@ -267,7 +267,7 @@ func _barricade(model: String, x: float, villagers: Array) -> void:
 	var i := 0
 	for v in villagers:
 		var off := (i - (villagers.size() - 1) / 2.0) * 1.0
-		_npc(v[0], v[1], "cover", Vector3(x + off, 0, 0.2), v[2] if v.size() > 2 else 1, true)
+		_npc(v[0], v[1], "cover", Vector3(x + off, 0, 0.2), v[2] if v.size() > 2 else 1, true).make_protected()
 		i += 1
 
 func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:

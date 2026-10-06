@@ -82,3 +82,39 @@ static func tracer(from: Vector3, to: Vector3, color := Color(1.0, 0.8, 0.35), w
 	var tw := mi.create_tween()
 	tw.tween_property(mat, "albedo_color:a", 0.0, secs)
 	tw.tween_callback(mi.queue_free)
+
+# A bolt splashing into a barricade: wood and earth chunks fly, a puff of dust hangs in the air.
+static func debris(pos: Vector3, from_dir := 1.0) -> void:
+	var root := _root()
+	if root == null:
+		return
+	burst(pos, Color(0.55, 0.38, 0.22), 7, 4.2, 0.07, 0.7, 12.0)
+	burst(pos, Color(0.7, 0.62, 0.45), 6, 3.0, 0.09, 0.8, 10.0)
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 8
+	p.lifetime = 1.1
+	p.direction = Vector3(-from_dir * 0.5, 1.0, 0.4)
+	p.spread = 70.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 2.0
+	p.gravity = Vector3(0, 0.15, 0)
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.22
+	mesh.height = 0.44
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	mesh.material = _glow_mat(Color(0.62, 0.58, 0.52), 0.5)
+	p.mesh = mesh
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.5))
+	curve.add_point(Vector2(0.4, 1.3))
+	curve.add_point(Vector2(1, 0))
+	p.scale_amount_curve = curve
+	root.add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	flash(pos, Color(0.4, 0.95, 1.0), 1.4, 0.08)
+	Sfx.play_at("hit", pos.x, -6.0, 0.7)
