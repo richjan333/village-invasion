@@ -2061,6 +2061,118 @@ def make_hill(name, color, w, h):
     prim("sphere", "h", (0, 0, 0), (w, 6, h), color, root, seg=24)
     export(root, name + ".glb")
 
+# ---------------------------------------------------------------- junk for the barricades (carried and piled up by the neighbours)
+
+def tube(root, name, p1, p2, r, m, y=0.0):
+    """Cylinder between two points in the XZ plane."""
+    dx, dz = p2[0] - p1[0], p2[1] - p1[1]
+    length = math.hypot(dx, dz)
+    ang = math.atan2(dx, dz)
+    return prim("cyl", name, ((p1[0] + p2[0]) / 2, y, (p1[1] + p2[1]) / 2), (r * 2, r * 2, length), m, root, rot=(0, ang, 0), seg=8)
+
+def junk_bike(root):
+    for x in (-0.55, 0.55):
+        prim("cyl", "tire", (x, 0, 0.34), (0.68, 0.68, 0.07), BLACK, root, axis="y", seg=20)
+        prim("cyl", "rim", (x, 0, 0.34), (0.5, 0.5, 0.08), CHROME, root, axis="y", seg=16)
+        prim("cyl", "hole", (x, 0, 0.34), (0.44, 0.44, 0.09), tone(DARK, 0.6), root, axis="y", seg=16)
+        prim("sphere", "hub", (x, 0, 0.34), (0.07, 0.1, 0.07), STEEL, root, seg=8)
+        for a in range(4):
+            tube(root, "spoke", (x + 0.2 * math.cos(a * 0.785), 0.34 + 0.2 * math.sin(a * 0.785)), (x - 0.2 * math.cos(a * 0.785), 0.34 - 0.2 * math.sin(a * 0.785)), 0.006, STEEL)
+    A, B, C, D, E = (-0.55, 0.34), (0.55, 0.34), (-0.05, 0.30), (-0.2, 0.86), (0.42, 0.82)
+    for p, q in ((A, C), (C, D), (D, A), (D, E), (C, E), (E, B)):
+        tube(root, "frame", p, q, 0.022, PAINTRED)
+    prim("cyl", "bar", (0.40, 0, 0.93), (0.04, 0.04, 0.58), CHROME, root, axis="y", seg=8)
+    prim("cube", "saddle", (-0.22, 0, 0.9), (0.3, 0.14, 0.07), BLACK, root, bevel=0.02)
+    prim("cube", "pedal", (-0.05, 0.12, 0.28), (0.14, 0.06, 0.03), DARK, root)
+
+def junk_beam(root):
+    prim("cube", "beam", (0, 0, 0.1), (2.3, 0.14, 0.2), WOODB, root, bevel=0.01)
+    prim("cube", "grain", (0.1, -0.075, 0.1), (2.0, 0.01, 0.03), tone(WOODB, 0.7), root)
+    for x in (-1.0, 0.9):
+        prim("cyl", "nail", (x, -0.08, 0.12), (0.03, 0.03, 0.06), DARK, root, axis="y", seg=6)
+
+def junk_planks(root):
+    rnd = random.Random(4)
+    for i in range(5):
+        prim("cube", "board", (rnd.uniform(-0.08, 0.08), (i - 2) * 0.035, 0.02 + i * 0.04), (1.7 + rnd.uniform(-0.2, 0.2), 0.22, 0.035), tone(WOODB, rnd.uniform(0.8, 1.15)), root, rot=(0, 0, rnd.uniform(-0.04, 0.04)))
+    prim("cube", "cross", (0.5, 0, 0.23), (0.12, 0.28, 0.04), WOODB, root)
+
+def junk_wire(root):
+    prim("cyl", "roll", (0, 0, 0.36), (0.72, 0.72, 0.9), WIREG, root, axis="y", seg=18)
+    prim("cyl", "core", (0, 0, 0.36), (0.3, 0.3, 0.93), DSTEEL, root, axis="y", seg=12)
+    for y in (-0.44, 0.44):
+        prim("cyl", "ring", (0, y, 0.36), (0.74, 0.74, 0.03), STEEL, root, axis="y", seg=18)
+    for k in range(8):
+        a = k * 0.78
+        prim("cube", "cross", (0.36 * math.cos(a), 0, 0.36 + 0.36 * math.sin(a)), (0.02, 0.92, 0.02), tone(WIREG, 0.8), root, rot=(0, -a, 0))
+
+def junk_tire(root):
+    prim("cyl", "tire", (0, 0, 0.34), (0.68, 0.68, 0.22), BLACK, root, axis="y", seg=22)
+    prim("cyl", "rim", (0, -0.1, 0.34), (0.36, 0.36, 0.05), tone(STEEL, 0.8), root, axis="y", seg=14)
+    prim("cyl", "hub", (0, -0.13, 0.34), (0.12, 0.12, 0.05), STEEL, root, axis="y", seg=10)
+
+def junk_barrow(root):
+    prim("cube", "tub", (0.1, 0, 0.5), (0.95, 0.6, 0.3), HAZARD, root, bevel=0.06, rot=(0, 0.0, 0))
+    prim("cube", "tubfront", (0.52, 0, 0.58), (0.2, 0.52, 0.2), HAZARD, root, bevel=0.05, rot=(0, -0.5, 0))
+    prim("cyl", "wheel", (0.62, 0, 0.19), (0.38, 0.38, 0.1), BLACK, root, axis="y", seg=14)
+    prim("cyl", "hub", (0.62, 0, 0.19), (0.12, 0.12, 0.13), STEEL, root, axis="y", seg=8)
+    for y in (-0.25, 0.25):
+        tube(root, "handle", (-0.35, 0.56), (-1.0, 0.62), 0.022, DWOOD, y)
+        tube(root, "leg", (-0.3, 0.45), (-0.4, 0.0), 0.02, DSTEEL, y)
+        tube(root, "frame", (-0.35, 0.5), (0.58, 0.2), 0.02, DSTEEL, y)
+
+def junk_ladder(root):
+    for y in (-0.22, 0.22):
+        prim("cube", "rail", (0, y, 0.05), (2.0, 0.05, 0.06), WOODB, root)
+    for i in range(8):
+        prim("cube", "rung", (-0.85 + i * 0.245, 0, 0.05), (0.05, 0.46, 0.04), tone(WOODB, 1.1), root)
+
+def junk_door(root):
+    prim("cube", "slab", (0, 0, 0.04), (1.95, 0.85, 0.06), DWOOD, root, bevel=0.01)
+    for sx in (-0.45, 0.45):
+        prim("cube", "panel", (sx, 0, 0.075), (0.7, 0.62, 0.02), tone(DWOOD, 1.25), root, bevel=0.01)
+    prim("sphere", "knob", (0.8, 0, 0.1), (0.07, 0.07, 0.07), BRASS2, root, seg=8)
+    prim("cube", "hinge", (-0.95, -0.44, 0.04), (0.05, 0.03, 0.2), STEEL, root)
+
+def junk_mattress(root):
+    prim("cube", "body", (0, 0, 0.1), (1.9, 0.9, 0.16), SHEET, root, bevel=0.06)
+    for i in range(6):
+        prim("cube", "stripe", (-0.8 + i * 0.32, 0, 0.1), (0.14, 0.92, 0.17), BLANKET, root, bevel=0.03)
+    for i in range(5):
+        for j in range(2):
+            prim("sphere", "button", (-0.65 + i * 0.32, -0.2 + j * 0.4, 0.19), (0.05, 0.05, 0.03), DARK, root, seg=6)
+
+def junk_bucket(root):
+    prim("cyl", "pail", (0, 0, 0.17), (0.34, 0.34, 0.34), STEEL, root, seg=14)
+    prim("cyl", "water", (0, 0, 0.3), (0.3, 0.3, 0.02), WATER, root, seg=14)
+    prim("cyl", "rim", (0, 0, 0.34), (0.37, 0.37, 0.025), tone(STEEL, 0.7), root, seg=14)
+    prim("torus", "handle", (0, 0, 0.36), (0.6, 0.6, 1.0), DSTEEL, root, rot=(math.radians(90), 0, 0), seg=14)
+
+def junk_gnome(root):
+    prim("cyl", "feet", (0, 0, 0.04), (0.3, 0.3, 0.08), STONE, root, seg=10)
+    prim("cyl", "body", (0, 0, 0.22), (0.26, 0.26, 0.28), PAINTBLUE, root, seg=10)
+    prim("sphere", "beard", (0, -0.1, 0.34), (0.26, 0.2, 0.3), SHEET, root, seg=8)
+    prim("sphere", "face", (0, -0.1, 0.42), (0.14, 0.12, 0.12), SKIN, root, seg=8)
+    prim("sphere", "nose", (0, -0.18, 0.42), (0.05, 0.05, 0.05), PINKF, root, seg=6)
+    prim("cone", "hat", (0, 0, 0.62), (0.26, 0.26, 0.42), PAINTRED2, root, seg=10)
+
+def junk_chair(root):
+    prim("cube", "seat", (0, 0, 0.45), (0.42, 0.42, 0.04), VARN, root, bevel=0.01)
+    for sx in (-0.18, 0.18):
+        for sy in (-0.18, 0.18):
+            prim("cyl", "leg", (sx, sy, 0.22), (0.03, 0.03, 0.44), CHROME, root, seg=6)
+    prim("cube", "back", (-0.2, 0, 0.72), (0.04, 0.4, 0.34), VARN, root, bevel=0.01)
+    for sy in (-0.18, 0.18):
+        prim("cyl", "post", (-0.2, sy, 0.64), (0.03, 0.03, 0.4), CHROME, root, seg=6)
+
+JUNK = {"bike": junk_bike, "beam": junk_beam, "planks": junk_planks, "wire": junk_wire, "tire": junk_tire, "barrow": junk_barrow,
+        "ladder": junk_ladder, "door": junk_door, "mattress": junk_mattress, "bucket": junk_bucket, "gnome": junk_gnome, "chair": junk_chair}
+
+def make_junk(kind):
+    root = empty("junk_" + kind)
+    JUNK[kind](root)
+    export(root, "junk_%s.glb" % kind)
+
 def build(fn, *a, **k):
     clear()
     fn(*a, **k)
@@ -2094,4 +2206,6 @@ build(make_kravin, "kravin"); build(make_cow, "cow", COWBLACK); build(make_cow, 
 build(make_hriste, "hriste"); build(make_pitch, "pitch"); build(make_hrbitov, "hrbitov")
 build(make_lamp2); build(make_tractor); build(make_phonebooth); build(make_barricade_panels); build(make_barricade_hay)
 build(make_flintlock_pickup); build(make_hill, "hill", HILL, 30, 10)
+for _k in JUNK:
+    build(make_junk, _k)
 print("ALL DONE")

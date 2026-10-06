@@ -27,6 +27,7 @@ var ladder: Node3D
 var door_pivot: Node3D
 var milan: Npc
 var phase2_nodes: Array = []     # barricades, crates, rubble and extra neighbours that appear after the first minute
+var sites: Array[BarricadeSite] = []   # barricades built from junk by the neighbours
 var _pending_covers: Array[Vector2] = []
 var _pending_marks: Array = []
 var interactables: Array = []    # {id, x, y, half, label}
@@ -257,7 +258,10 @@ func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, 
 var _cover_marks: Array = []     # {node, mid, half}: "[C]" prompts floating above barricades
 
 func _barricade(model: String, x: float, villagers: Array) -> void:
-	_p2(_prop(model, Vector3(x, 0, 0.95)))
+	var site := BarricadeSite.new()
+	add_child(site)
+	site.setup(self, x, int(x * 10.0))
+	sites.append(site)
 	var half := 1.45 if model == "sandbags" else (1.5 if model == "hay" else (1.45 if model == "panels" else 1.35))
 	_pending_covers.append(Vector2(x - half, x + half))
 	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
@@ -1415,10 +1419,24 @@ func _roof_guards() -> void:
 			var off := (i - (n - 1) / 2.0) * 2.0
 			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7), 1 if rng.randf() < 0.5 else -1, true)
 
+# X of the front door closest to x: where the neighbours carry junk from.
+func nearest_door(x: float) -> float:
+	var best := x
+	var bd := 1e9
+	for h in _houses:
+		var info: Array = HOUSE_INFO.get(h[0], [6.0, 2.1])
+		var dx: float = h[1] + (info[1] if absf(info[1]) < 50.0 else 0.0)
+		if absf(dx - x) < bd:
+			bd = absf(dx - x)
+			best = dx
+	return best
+
 func activate_phase2(instant := false) -> void:
 	if Game.phase >= 2:
 		return
 	Game.phase = 2
+	for site in sites:
+		site.finish(instant)
 	var px := (Game.player as Node3D).global_position.x if Game.player else 0.0
 	for c in _pending_covers:
 		Game.covers.append(c)

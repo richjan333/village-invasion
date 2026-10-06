@@ -191,6 +191,9 @@ func _shot() -> void:
 		player.global_position.y = float(_opt("--shot-y="))
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
+	if _opt("--shot-site=") != "":
+		player.global_position.x = level.sites[int(_opt("--shot-site="))].site_x
+		cam.snap()
 	if _flag("--shot-win"):
 		player.global_position.x = Level.END_X + 0.5
 	var spawn := _opt("--shot-spawn=")
