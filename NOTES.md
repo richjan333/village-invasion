@@ -77,7 +77,7 @@ Stav: hotovo – úvod v domě, fázový systém, sousedé viditelní + bubliny 
 - Hra pokračuje.
 
 ## Připomínky z hraní (kolo 2)
-Plán: kroky 1–10, každý zvlášť commitnutý ve větvi `polish`.
+Hotovo ve větvi `polish` (všech 10 bodů). Modely: `tools/make_assets.py` jde pustit i jen pro vybrané: `flatpak run --filesystem=/home/deck/projekty org.blender.Blender -b --python /home/deck/projekty/village-invasion/tools/make_assets.py -- hero house_a`.
 1. Ne všichni sousedé „mluví" – bublinu dostane jen část (cca 40 %).
 2. Domy sousedů 2–3 patra vysoké (ne jednopatrové).
 3. Část rodinných domů má na pozadí stromy/les, zbytek zůstane jako dosud (paneláky).

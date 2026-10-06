@@ -189,72 +189,161 @@ def make_gun(parent, rifle=False):
     prim("cube", "hammer", (0.48, 0, 0.13), (0.07, 0.05, 0.12), BRASS, parent, bevel=0.01)
     prim("cube", "band", (0.9, 0, 0.03), (0.05, 0.1, 0.1), BRASS, parent)
 
+EYEW = mat("eyew", "#f4f0ea", rough=0.3); PUPIL = mat("pupil", "#18141a", rough=0.2)
+LIPS = mat("lips", "#b8605a", rough=0.5); WHITES = mat("whites", "#f2f0ea", rough=0.6)
+BROWHAIR = mat("browhair", "#2a1c14", rough=0.9); LENS = mat("lens", "#bfe4f0", rough=0.05, metal=0.2)
+FOAM = mat("foam", "#ff7a1a", rough=0.9); BEIGEC = mat("beigec", "#d9c8a0", rough=0.8)
+
+def person(root, shirt, pants, shoe, skin, hair, belly=0.0, slim=1.0):
+    """Shared, more natural body (~1.74 m, hip pivot at 0.82): legs with knees, cuffs and shoes; torso with belly,
+    shoulders and neck; head with ears, eyes, brows, nose, mouth and cheeks. Detail is drawn on the -Y side (camera side)."""
+    hip = 0.82
+    for n, y in (("LegL", -0.115 * slim), ("LegR", 0.115 * slim)):
+        piv = empty(n, (0, y, hip), root)
+        prim("cyl", n + "_thigh", (0, 0, -0.2), (0.25 * slim, 0.24 * slim, 0.42), pants, piv, seg=14)
+        prim("sphere", n + "_knee", (0.015, 0, -0.42), (0.22 * slim, 0.21 * slim, 0.18), pants, piv, seg=12)
+        prim("cyl", n + "_calf", (0, 0, -0.6), (0.19 * slim, 0.18 * slim, 0.34), pants, piv, seg=14)
+        prim("cyl", n + "_cuff", (0, 0, -0.745), (0.215 * slim, 0.2 * slim, 0.05), tone(pants, 0.8), piv, seg=14)
+        prim("cube", n + "_shoe", (0.07, 0, -0.775), (0.3, 0.15, 0.08), shoe, piv, bevel=0.03)
+        prim("sphere", n + "_toe", (0.21, 0, -0.775), (0.13, 0.15, 0.08), shoe, piv, seg=10)
+        prim("cube", n + "_sole", (0.09, 0, -0.812), (0.38, 0.165, 0.035), WHITES, piv, bevel=0.012)
+        prim("cube", n + "_tongue", (0.02, 0, -0.73), (0.09, 0.1, 0.06), tone(shoe, 1.1), piv, bevel=0.015)
+        for k in range(3):
+            prim("cube", n + "_lace", (0.1 + k * 0.035, -0.078 * (1 if y < 0 else 0) if False else 0.0, -0.745 + k * 0.0), (0.012, 0.15, 0.012), WHITES, piv)
+    # pelvis, torso with belly, shoulders, neck
+    prim("sphere", "Pelvis", (0.0, 0, 0.86), (0.36 + belly * 0.4, 0.4 * slim, 0.3), pants, root, seg=14)
+    prim("sphere", "Body", (0.0, 0, 1.13), (0.44 + belly, 0.44 * slim, 0.64), shirt, root, seg=16)
+    if belly > 0.01:
+        prim("sphere", "belly", (0.1 + belly * 0.3, 0, 0.99), (0.3 + belly * 0.6, 0.38 * slim, 0.3), shirt, root, seg=14)
+    prim("cyl", "hem", (0.02, 0, 0.9), (0.4 + belly * 0.9, 0.4 * slim, 0.06), tone(shirt, 0.82), root, seg=18)
+    prim("cube", "belt", (0.0, 0, 0.84), (0.36 + belly * 0.8, 0.4 * slim, 0.05), BLACK, root, bevel=0.01)
+    prim("cube", "buckle", (0.19 + belly * 0.4, 0, 0.84), (0.03, 0.07, 0.06), BRASS2, root)
+    for sy in (-1, 1):
+        prim("sphere", "shoulder", (0.0, sy * 0.25 * slim, 1.33), (0.19, 0.18, 0.19), shirt, root, seg=10)
+    prim("cyl", "neck", (0.015, 0, 1.47), (0.11, 0.11, 0.1), skin, root, seg=10)
+    # head
+    hz = 1.6
+    prim("sphere", "Head", (0.03, 0, hz), (0.26, 0.23, 0.29), skin, root, seg=18)
+    prim("sphere", "jaw", (0.05, 0, hz - 0.1), (0.22, 0.2, 0.14), skin, root, seg=12)
+    for sy in (-1, 1):
+        prim("sphere", "cheek", (0.08, sy * 0.085, hz - 0.045), (0.1, 0.07, 0.09), skin, root, seg=8)
+        prim("sphere", "ear", (-0.005, sy * 0.118, hz - 0.01), (0.05, 0.03, 0.08), skin, root, seg=8)
+        prim("sphere", "eyew", (0.125, sy * 0.082, hz + 0.03), (0.06, 0.03, 0.05), EYEW, root, seg=8)
+        prim("sphere", "pupil", (0.152, sy * 0.082, hz + 0.03), (0.026, 0.026, 0.034), PUPIL, root, seg=6)
+        prim("cube", "brow", (0.135, sy * 0.085, hz + 0.075), (0.05, 0.07, 0.014), BROWHAIR, root, rot=(0, 0, sy * 0.15))
+    prim("sphere", "nose", (0.165, 0, hz - 0.01), (0.075, 0.06, 0.08), skin, root, seg=8)
+    prim("cube", "mouth", (0.135, 0, hz - 0.085), (0.02, 0.07, 0.012), LIPS, root)
+
 def make_hero():
+    """Kája: a plump 1980s nerd with round glasses, a teal knit sweater over a collared shirt, jeans, sneakers,
+    a Walkman on his belt and headphones round his neck. Pivots: LegL, LegR, ArmB, GunPivot."""
     root = empty("Hero")
-    for n, y in (("LegL", -0.13), ("LegR", 0.13)):
-        piv = empty(n, (0, y, 0.62), root)
-        prim("cyl", n + "_leg", (0, 0, -0.27), (0.27, 0.27, 0.55), JEANS, piv)
-        prim("cube", n + "_shoe", (0.1, 0, -0.56), (0.44, 0.27, 0.17), SHOE, piv, bevel=0.05)
-        prim("cube", n + "_sole", (0.1, 0, -0.63), (0.45, 0.28, 0.05), RED, piv)
-    prim("sphere", "Body", (0, 0, 0.88), (0.92, 0.82, 0.82), SWEATER, root)
-    prim("cube", "tie", (0.37, -0.2, 0.98), (0.07, 0.1, 0.38), RED, root, bevel=0.015)
-    prim("cube", "walkman", (0.12, -0.38, 0.66), (0.2, 0.09, 0.28), ORANGE, root, bevel=0.02)
-    prim("cube", "walkman_btn", (0.12, -0.44, 0.72), (0.08, 0.02, 0.08), NEON_C, root)
-    prim("cube", "belt", (0, 0, 0.62), (0.9, 0.82, 0.07), DARK, root)
-    prim("sphere", "Head", (0.04, 0, 1.42), (0.54, 0.5, 0.52), SKIN, root)
-    prim("sphere", "hair", (-0.06, 0, 1.54), (0.56, 0.52, 0.34), HAIR, root)
-    prim("sphere", "nose", (0.3, -0.02, 1.38), (0.12, 0.12, 0.12), SKIN, root)
-    prim("torus", "glasses", (0.22, -0.26, 1.45), (0.24, 0.24, 0.24), DARK, root, rot=(math.radians(90), 0, 0))
-    prim("cube", "temple", (0.0, -0.27, 1.46), (0.46, 0.025, 0.025), DARK, root)
-    prim("cube", "bridge", (0.3, -0.12, 1.47), (0.04, 0.2, 0.025), DARK, root)
-    armb = empty("ArmB", (0.0, 0.3, 1.08), root)
-    prim("cyl", "arm", (0.0, 0, -0.2), (0.17, 0.17, 0.4), SWEATER, armb)
-    prim("sphere", "hand", (0.0, 0, -0.43), (0.17, 0.17, 0.17), SKIN, armb)
-    gp = empty("GunPivot", (0.05, -0.32, 1.1), root)
+    person(root, SWEATER, JEANS, SHOE, SKIN, HAIR, belly=0.14)
+    hz = 1.6
+    # sweater: ribbed collar, chest stripes, collared shirt and a red tie
+    prim("cyl", "collar", (0.02, 0, 1.44), (0.2, 0.2, 0.04), tone(SWEATER, 0.85), root, seg=14)
+    prim("cube", "shirtcollar", (0.1, -0.03, 1.42), (0.12, 0.05, 0.05), WHITES, root, rot=(0, 0.5, 0.3), bevel=0.01)
+    prim("cube", "shirtcollar2", (0.1, 0.03, 1.42), (0.12, 0.05, 0.05), WHITES, root, rot=(0, 0.5, -0.3), bevel=0.01)
+    prim("cube", "tie", (0.34, 0, 1.17), (0.05, 0.09, 0.4), RED, root, bevel=0.015, rot=(0, -0.1, 0))
+    for k, c in enumerate((WHITES, RED)):
+        prim("cube", "stripe", (0.0, -0.213, 1.26 - k * 0.07), (0.38, 0.03, 0.035), c, root)
+    prim("cube", "pocket", (-0.02, -0.235, 1.02), (0.14, 0.02, 0.1), tone(SWEATER, 0.8), root, bevel=0.01)
+    # hair: a brown mop with a fringe
+    prim("sphere", "hair", (-0.02, 0, hz + 0.12), (0.31, 0.27, 0.17), HAIR, root, seg=14)
+    prim("sphere", "hairb", (-0.1, 0, hz + 0.01), (0.2, 0.25, 0.24), HAIR, root, seg=12)
+    prim("cube", "fringe", (0.13, 0, hz + 0.12), (0.09, 0.2, 0.05), HAIR, root, bevel=0.02, rot=(0, -0.3, 0))
+    for sy in (-1, 1):
+        prim("cube", "sideburn", (0.07, sy * 0.115, hz + 0.0), (0.04, 0.025, 0.1), HAIR, root)
+    # round glasses
+    prim("torus", "glasses", (0.158, -0.105, hz + 0.03), (0.2, 0.2, 0.2), BLACK, root, rot=(math.radians(90), 0, 0))
+    prim("cube", "bridge", (0.17, -0.04, hz + 0.045), (0.02, 0.1, 0.014), BLACK, root)
+    prim("cube", "temple", (0.06, -0.118, hz + 0.05), (0.2, 0.012, 0.012), BLACK, root)
+    # headphones round the neck, cord to the Walkman
+    prim("torus", "headphones", (0.0, 0, 1.45), (0.4, 0.4, 0.4), BLACK, root, rot=(math.radians(90), 0, 0))
+    for sy in (-1, 1):
+        prim("cyl", "cup", (0.0, sy * 0.2, 1.4), (0.11, 0.11, 0.05), FOAM, root, axis="y", seg=12)
+    prim("cube", "walkman", (0.1, -0.265, 0.9), (0.1, 0.05, 0.16), ORANGE, root, bevel=0.015)
+    prim("cube", "walkman_btn", (0.1, -0.295, 0.94), (0.05, 0.012, 0.05), NEON_C, root)
+    prim("cube", "walkman_clip", (0.1, -0.25, 0.84), (0.03, 0.03, 0.08), STEEL, root)
+    tube(root, "cord", (0.05, 1.38), (0.1, 0.99), 0.007, BLACK, y=-0.27)
+    # back arm (swings while walking)
+    armb = empty("ArmB", (0.0, 0.27, 1.34), root)
+    prim("cyl", "arm", (0.0, 0, -0.15), (0.15, 0.15, 0.3), SWEATER, armb, seg=12)
+    prim("sphere", "elbow", (0.0, 0, -0.31), (0.14, 0.14, 0.13), SWEATER, armb, seg=10)
+    prim("cyl", "forearm", (0.0, 0, -0.43), (0.12, 0.12, 0.24), SWEATER, armb, seg=12)
+    prim("cyl", "cuffb", (0.0, 0, -0.55), (0.14, 0.14, 0.04), tone(SWEATER, 0.8), armb, seg=12)
+    prim("sphere", "hand", (0.0, 0, -0.62), (0.12, 0.1, 0.13), SKIN, armb, seg=10)
+    gp = empty("GunPivot", (0.05, -0.3, 1.3), root)
     make_gun(gp)
     export(root, "hero.glb")
 
 def make_villager(name, shirt, hat, armed, hair=HAIR, skin=SKIN, scarf=None):
     root = empty(name)
-    s = 0.9
-    for n, y in (("LegL", -0.1), ("LegR", 0.1)):
-        piv = empty(n, (0, y, 0.55), root)
-        prim("cyl", n + "_leg", (0, 0, -0.25), (0.22, 0.22, 0.5), DWOOD if armed else IRON, piv)
-        prim("cube", n + "_shoe", (0.08, 0, -0.52), (0.32, 0.22, 0.12), DARK, piv, bevel=0.03)
-    prim("sphere", "Body", (0, 0, 0.82), (0.7, 0.55, 0.78), shirt, root)
-    prim("sphere", "Head", (0.02, 0, 1.38), (0.44, 0.42, 0.44), skin, root)
-    prim("sphere", "hairb", (-0.05, 0, 1.46), (0.46, 0.44, 0.3), hair, root)
+    pants = {"cap": mat("trackpants", "#23375a", rough=0.8), "scarf": mat("skirtg", "#4a3f55", rough=0.9), "beret": mat("oldtrou", "#4a4438", rough=0.9)}[hat]
+    shoe = {"cap": mat("trainerb", "#d8d8d8", rough=0.6), "scarf": mat("clogs", "#6a3a22", rough=0.7), "beret": mat("boots", "#2a2018", rough=0.6)}[hat]
+    person(root, shirt, pants, shoe, skin, hair, belly={"cap": 0.04, "scarf": 0.06, "beret": 0.12}[hat], slim={"cap": 1.0, "scarf": 0.95, "beret": 1.0}[hat])
+    hz = 1.6
     if hat == "cap":
-        prim("cyl", "cap", (0.02, 0, 1.58), (0.5, 0.48, 0.1), IRON, root)
-        prim("cube", "visor", (0.26, 0, 1.54), (0.2, 0.34, 0.03), IRON, root)
-        # shell suit (sustak): white side stripe and zip
-        prim("cube", "stripe", (0.0, -0.268, 0.82), (0.06, 0.03, 0.66), CREAM, root, bevel=0.01)
-        prim("cube", "zip", (0.0, -0.275, 0.92), (0.025, 0.02, 0.52), SILVERZ, root)
+        # shell suit: collar, white stripes on sleeves and trousers, silver zip, chest pocket
+        prim("cyl", "collar", (0.02, 0, 1.44), (0.19, 0.19, 0.05), tone(shirt, 0.8), root, seg=14)
+        prim("cube", "stripe", (0.0, -0.218, 1.12), (0.04, 0.03, 0.6), CREAM, root)
+        prim("cube", "legstripe", (0.0, -0.13, 0.5), (0.04, 0.03, 0.8), CREAM, root)
+        prim("cube", "zip", (0.222, 0, 1.12), (0.02, 0.03, 0.56), SILVERZ, root)
+        prim("cube", "pocket", (-0.02, -0.215, 1.0), (0.15, 0.02, 0.1), tone(shirt, 0.8), root, bevel=0.01)
+        prim("sphere", "hairb", (-0.05, 0, hz + 0.03), (0.28, 0.25, 0.24), hair, root, seg=12)
+        prim("sphere", "cap", (0.01, 0, hz + 0.095), (0.33, 0.3, 0.2), IRON, root, seg=16)
+        prim("cube", "visor", (0.2, 0, hz + 0.075), (0.15, 0.22, 0.02), tone(IRON, 0.8), root, bevel=0.01, rot=(0, 0.25, 0))
+        prim("sphere", "capbutton", (0.01, 0, hz + 0.195), (0.035, 0.035, 0.025), IRON, root, seg=6)
     elif hat == "scarf":
-        prim("sphere", "scarf", (0.0, 0, 1.5), (0.5, 0.48, 0.3), SCARF, root)
-        for dx, dy, dz in ((0.1, -0.2, 1.58), (-0.1, -0.2, 1.55), (0.2, -0.1, 1.62), (0.0, -0.22, 1.66), (-0.18, -0.12, 1.62)):
-            prim("sphere", "dot", (dx, dy, dz), (0.05, 0.05, 0.05), CREAM, root, seg=6)
-        prim("cube", "apron", (0.0, -0.265, 0.7), (0.4, 0.03, 0.46), CREAM, root, bevel=0.02)
-        prim("cube", "apronpocket", (0.0, -0.285, 0.62), (0.2, 0.02, 0.14), tone(CREAM, 0.85), root)
-    elif hat == "beret":
-        prim("sphere", "beret", (-0.02, 0.01, 1.6), (0.56, 0.52, 0.15), BERET, root, seg=12)
-        prim("sphere", "nub", (-0.02, 0.01, 1.68), (0.06, 0.06, 0.05), BERET, root, seg=6)
-        prim("cube", "stache", (0.27, 0, 1.3), (0.07, 0.2, 0.05), tone(SHEET, 0.9), root, bevel=0.015)
-        for sy in (-1, 1):
-            prim("cube", "braces", (0.02, sy * 0.15, 0.95), (0.06, 0.04, 0.55), tone(BLANKET, 0.8), root)
-    prim("sphere", "nose", (0.24, 0, 1.34), (0.09, 0.09, 0.09), skin, root)
-    if armed:
-        gp = empty("GunPivot", (0.05, -0.25, 1.0), root)
-        prim("cyl", "arm", (0.18, 0, 0), (0.15, 0.15, 0.36), shirt, gp, axis="x")
-        prim("sphere", "hand", (0.38, 0, 0), (0.15, 0.15, 0.15), skin, gp)
-        prim("cube", "stock", (0.45, 0, -0.04), (0.5, 0.08, 0.14), WOOD, gp, bevel=0.03)
-        prim("cyl", "barrel", (0.95, 0, 0.03), (0.06, 0.06, 0.7), IRON, gp, axis="x")
+        # woman: headscarf with a knot and polka dots, cardigan with buttons, cream apron
+        prim("sphere", "scarf", (0.0, 0, hz + 0.1), (0.31, 0.28, 0.2), SCARF, root, seg=14)
+        prim("sphere", "scarfback", (-0.1, 0, hz + 0.0), (0.2, 0.27, 0.26), SCARF, root, seg=12)
+        prim("sphere", "knot", (-0.14, 0, hz - 0.07), (0.1, 0.1, 0.09), tone(SCARF, 0.85), root, seg=8)
+        for dx, dy, dz in ((0.09, -0.12, 0.21), (-0.04, -0.14, 0.18), (0.14, -0.04, 0.22), (0.0, -0.1, 0.25), (-0.12, -0.11, 0.12), (0.06, -0.14, 0.13)):
+            prim("sphere", "dot", (dx, dy, hz + dz - 0.02), (0.04, 0.03, 0.04), CREAM, root, seg=6)
+        prim("cube", "apron", (0.0, -0.205, 0.78), (0.4, 0.035, 0.5), CREAM, root, bevel=0.02)
+        prim("cube", "apronpocket", (0.02, -0.228, 0.7), (0.2, 0.02, 0.14), tone(CREAM, 0.85), root, bevel=0.01)
+        prim("cube", "apronstrap", (0.0, -0.2, 1.1), (0.04, 0.03, 0.34), CREAM, root, rot=(0, 0, 0.0))
+        for k in range(4):
+            prim("sphere", "button", (0.215, 0, 1.28 - k * 0.1), (0.03, 0.03, 0.03), CREAM, root, seg=6)
+        prim("sphere", "earring", (0.0, -0.125, hz - 0.07), (0.025, 0.025, 0.025), BRASS2, root, seg=6)
     else:
-        for n, y in (("ArmL", -0.3), ("ArmR", 0.3)):
-            a = empty(n, (0, y, 1.02), root)
-            prim("cyl", n + "_a", (0.1, 0, 0.12), (0.14, 0.14, 0.4), shirt, a, rot=(0, math.radians(-20), 0))
-            prim("sphere", n + "_h", (0.17, 0, 0.3), (0.15, 0.15, 0.15), skin, a)
-    root.scale = (s, s, s)
+        # old man: flat beret, white hair, moustache, braces over a shirt, rolled sleeves, glasses
+        for sy in (-1, 1):
+            prim("sphere", "hairside", (-0.02, sy * 0.115, hz + 0.02), (0.1, 0.07, 0.13), hair, root, seg=8)
+            prim("cube", "brace", (0.08, sy * 0.15, 1.12), (0.05, 0.035, 0.6), BLANKET, root, bevel=0.01)
+        prim("sphere", "beret", (0.0, 0.02, hz + 0.11), (0.37, 0.33, 0.15), BERET, root, seg=14)
+        prim("sphere", "nub", (0.0, 0.02, hz + 0.19), (0.04, 0.04, 0.04), BERET, root, seg=6)
+        prim("cube", "stache", (0.168, 0, hz - 0.06), (0.05, 0.17, 0.035), hair, root, bevel=0.012)
+        prim("torus", "glasses", (0.16, -0.098, hz + 0.03), (0.17, 0.17, 0.17), DARK, root, rot=(math.radians(90), 0, 0))
+        prim("cube", "vest", (0.02, -0.215, 1.1), (0.3, 0.02, 0.4), tone(shirt, 0.7), root, bevel=0.02)
+        prim("sphere", "bignose", (0.175, 0, hz - 0.015), (0.09, 0.07, 0.1), skin, root, seg=8)
+        prim("cube", "collar", (0.03, 0, 1.43), (0.1, 0.2, 0.05), CREAM, root, bevel=0.01)
+    if armed:
+        # armed neighbours: gun arm at the shoulder, break-action gun along +X (stock and barrel are rescaled in game)
+        gp = empty("GunPivot", (0.05, -0.27, 1.3), root)
+        prim("cyl", "arm", (0.17, 0, 0), (0.14, 0.14, 0.34), shirt, gp, axis="x", seg=12)
+        prim("cyl", "cuff", (0.35, 0, 0), (0.12, 0.12, 0.04), tone(shirt, 0.8), gp, axis="x", seg=12)
+        prim("sphere", "hand", (0.4, 0, 0), (0.12, 0.1, 0.11), skin, gp, seg=8)
+        prim("cube", "stock", (0.45, 0, -0.05), (0.5, 0.08, 0.13), WOOD, gp, bevel=0.03)
+        prim("cube", "lock", (0.62, 0, 0.01), (0.12, 0.09, 0.07), BRASS2, gp, bevel=0.01)
+        prim("cube", "guard", (0.52, 0, -0.08), (0.1, 0.07, 0.015), DSTEEL, gp)
+        prim("cyl", "barrel", (0.95, 0, 0.03), (0.06, 0.06, 0.7), IRON, gp, axis="x", seg=10)
+        prim("cube", "band", (0.92, 0, 0.03), (0.04, 0.09, 0.09), BRASS2, gp)
+        prim("cube", "sight", (1.28, 0, 0.075), (0.02, 0.02, 0.025), BRASS2, gp)
+    armb = empty("ArmB", (0.0, 0.27, 1.34), root)
+    prim("cyl", "arm", (0.0, 0, -0.15), (0.14, 0.14, 0.3), shirt, armb, seg=12)
+    prim("sphere", "elbow", (0.0, 0, -0.31), (0.13, 0.13, 0.12), shirt, armb, seg=10)
+    prim("cyl", "forearm", (0.0, 0, -0.43), (0.115, 0.115, 0.24), shirt, armb, seg=12)
+    prim("sphere", "hand", (0.0, 0, -0.58), (0.11, 0.09, 0.12), skin, armb, seg=10)
+    if not armed:
+        # an unarmed neighbour keeps both arms down, slightly forward
+        for n, y in (("ArmL", -0.27), ("ArmR", 0.27)):
+            a = empty(n, (0, y, 1.34), root)
+            prim("cyl", n + "_a", (0.04, 0, -0.17), (0.14, 0.14, 0.34), shirt, a, rot=(0, math.radians(-12), 0), seg=12)
+            prim("cyl", n + "_f", (0.1, 0, -0.45), (0.115, 0.115, 0.26), shirt, a, rot=(0, math.radians(-12), 0), seg=12)
+            prim("sphere", n + "_h", (0.13, 0, -0.62), (0.11, 0.09, 0.12), skin, a, seg=10)
+    root.scale = (0.96, 0.96, 0.96)
     export(root, name + ".glb")
 
 def make_runner():

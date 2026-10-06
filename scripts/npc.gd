@@ -51,6 +51,7 @@ var _reload_t := 0.0
 var _ejected := false
 var _hinge: Node3D
 var _bubbled := false
+var _duck_depth := 0.5
 var _base := 0.0                # lifts neighbours behind a barricade so head and shoulders show above it
 var _bubble_node: Node3D
 
@@ -82,6 +83,14 @@ func _ready() -> void:
 	add_child(_model)
 	_model.scale.x = float(facing)
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
+	if mode == "window":
+		# leaning out of a window: hips on the sill, no legs; the body bends over the sill
+		_base = -0.7
+		_duck_depth = 0.2
+		for leg in ["LegL", "LegR"]:
+			var l := _model.get_node_or_null(leg) as Node3D
+			if l:
+				l.visible = false
 	var wr := randf()
 	weapon = "pistol" if wr < 0.3 else ("rifle" if wr < 0.55 else "shotgun")
 	var sr := randf()
@@ -135,7 +144,7 @@ func set_dormant(on: bool) -> void:
 
 func _set_duck(v: float) -> void:
 	_duck = v
-	_model.position.y = _base - 0.5 * v
+	_model.position.y = _base - _duck_depth * v
 
 func _physics_process(delta: float) -> void:
 	if dead:
@@ -171,8 +180,11 @@ func _physics_process(delta: float) -> void:
 		elif _state == "reload":
 			lean = -0.06
 		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
-		_model.rotation.z = -_lean * facing
+		var a := -_lean * facing
+		_model.rotation.z = a
 		_model.position.z = _lean * 0.5
+		_model.position.x = 0.82 * sin(a)                      # bend at the hips
+		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a))
 	_bubble_check()
 
 # --- speech bubble: shouted once when the hero comes near

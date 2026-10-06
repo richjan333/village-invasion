@@ -31,7 +31,8 @@ Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované 
 | konec | Esc | |
 
 Aktivní krytí: u barikády (pytle, prkna, betonové panely, balíky slámy) stiskni C – hrdina se přilepí ke krytu, je chráněn před střelami a pomalu se léčí. Střelba ho vykloní nad kryt (na chvíli je zranitelný), C + směr = přeběh k dalšímu krytu, C nebo skok = opustit kryt.
-Rodinné domy: u dveří E = vejít dovnitř, po 5 s jsi uzdravený (jednou na dům). Sousedé na vás volají hlášky (bubliny), za barikádou jsou v bezpečí a střely do ní tříští trosky.
+Barikády stavějí sousedé z krámů (kola, trámy, prkna, pletivo, kolečko, trpaslík…) během první minuty.
+Rodinné domy (2–3 patra): u dveří E = vejít dovnitř, po 5 s jsi uzdravený (jednou na dům). Sousedé na vás volají hlášky (bubliny), za barikádou jsou v bezpečí a střely do ní tříští trosky.
 Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá, střílí shora).
 
 ## Struktura
@@ -45,7 +46,7 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
       (řádky 0–6: postavy, rekvizity, domy, stromy/lampy, auta, nábytek, ložnice; --cx/--dist = střed a vzdálenost kamery)
 
 ## Znovu vygenerovat assety
-    blender -b --python tools/make_assets.py
+    blender -b --python tools/make_assets.py [-- model1 model2]   # jen vybrané modely (jinak se přegenerují všechny)
     python3 tools/make_audio.py
     godot --headless --path . --import
 
