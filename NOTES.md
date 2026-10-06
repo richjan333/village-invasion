@@ -53,3 +53,25 @@ Stav: jen zapsáno, neimplementováno.
 ## Krytí
 - Střely dopadají do barikády, lítají trosky a prach.
 - Hrdina ani sousedé v krytu nejsou zasaženi.
+
+## Bubliny sousedů (upřesnění)
+- Bublina se spawnuje přiblížením hráče a jen jednou na souseda.
+
+## Úvod v domě (prodloužit)
+- Hrdina se jmenuje Kája (Karel).
+- Vypnout blikání v okně (nedává smysl).
+- Kája vstane, slyší sirény. Popisek: jdi se podívat z okna.
+- E u okna: pohled z okna (animace ulice s vetřelci).
+- Hláška: takhle teda ne, žádní imperialističtí zřízenci nebudou útočit na nás.
+- Popisek: najdi flintu.
+- Přidat půdu jako 3. patro domu.
+- Kája musí projít dům a zkoušet předměty. U každého humorná hláška, proč tam flinta být nemůže.
+- Flinta je na půdě. Hláška: snad ji děda dobře vyčistil.
+- Pak hra pokračuje jako dosud.
+
+## Výstup z domu
+- Animace otevření dveří.
+- První soused: strejda Milan. Pohyb se pozastaví, kamera se přiblíží.
+- Milan: „Kájo, schovej se, jsou tu Američani!!!"
+- Kája: nikdo ho tu imperializovat nebude, jde na ÚV, ať mu řeknou, co dál.
+- Hra pokračuje.
