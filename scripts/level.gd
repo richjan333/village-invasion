@@ -5,14 +5,16 @@ extends Node3D
 
 const ZONES := [
 	{"name": "DOMEK", "x0": -17.5, "x1": 0.0},
-	{"name": "OBEC LHOTA", "x0": 0.0, "x1": 136.0},
-	{"name": "AKCE „Z“", "x0": 136.0, "x1": 210.0},
-	{"name": "NÁMĚSTÍ MÍRU", "x0": 210.0, "x1": 340.0},
-	{"name": "OKRAJ OBCE", "x0": 340.0, "x1": 435.0},
+	{"name": "RODINNÉ DOMKY", "x0": 0.0, "x1": 150.0},
+	{"name": "SÍDLIŠTĚ", "x0": 150.0, "x1": 215.0},
+	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0, "x1": 300.0},
+	{"name": "TUZEX A HASIČI", "x0": 300.0, "x1": 348.0},
+	{"name": "SÍDLIŠTĚ II", "x0": 348.0, "x1": 390.0},
+	{"name": "OKRAJ OBCE", "x0": 390.0, "x1": 460.0},
 ]
 const MIN_X := -17.0
-const MAX_X := 428.0
-const END_X := 420.0
+const MAX_X := 453.0
+const END_X := 445.0
 const FACE_Z := 3.6
 const GROUND_DIRT := Color(0.42, 0.30, 0.27)
 const GROUND_GRASS := Color(0.30, 0.33, 0.30)
@@ -49,13 +51,8 @@ func build() -> void:
 	_attic()
 	_house_colliders()
 	_door()
-	_street()
+	_layout()
 	_milan()
-	_alley(0.0)
-	_roofs(60.0)
-	_yards(0.0)
-	_square(120.0)
-	_outskirts()
 	_garden_dressing()
 	_benches()
 	_rubble()
@@ -132,14 +129,14 @@ func _signs() -> void:
 	for h in _houses:
 		match h[0]:
 			"shop_a":
-				_label(names[k % names.size()], Vector3(h[1], 3.5, -1.27), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
+				_label(h[2] if h[2] != "" else names[k % names.size()], Vector3(h[1], 3.5, -1.27), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
 				k += 1
 			"samoska":
 				_label("SAMOOBSLUHA", Vector3(h[1] + 0.3, 3.25, -1.05), 108, 0.0036, Color(1.0, 0.97, 0.9), Color(0.35, 0.02, 0.05))
 			"posta":
 				_label("POŠTA", Vector3(h[1], 3.2, -1.43), 96, 0.0036, Color(0.1, 0.12, 0.35), Color(0.95, 0.8, 0.2))
 			"kulturak":
-				_label("KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
+				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
 			"hasicarna":
 				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
 	_bus_stop(77.5)
@@ -243,9 +240,9 @@ func _p2(n: Node3D) -> void:
 var _houses: Array = []          # [model, x]
 var _used_windows := {}          # "x|wx" -> true (windows with a villager)
 
-func _house(model: String, hx: float) -> void:
+func _house(model: String, hx: float, label := "") -> void:
 	_prop(model, Vector3(hx, 0, -1.5))
-	_houses.append([model, hx])
+	_houses.append([model, hx, label])
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1) -> void:
@@ -948,143 +945,111 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 	chim.material_override = Art.soil(Color(0.52, 0.27, 0.2))
 	_box(Vector3(-15.0, ceil_y + 2.5, -0.8), Vector3(0.9, 0.12, 0.9), Color(0.55, 0.55, 0.58))
 
-func _street() -> void:
-	var hs := [[6, "house_a"], [15, "house_kostka"], [25, "samoska"], [36, "house_c"], [47, "panelak3"], [60, "house_bungalow"], [68, "posta"]]
-	for h in hs:
-		_house(h[1], h[0])
-	_window_npc(15, -1.9, "villager_cap")
-	_window_npc(36, 0.0, "villager_scarf")
-	_window_npc(47, -1.9, "villager_old", false)
-	_window_npc(47, 0.0, "villager_cap")
-	_window_npc(68, -1.9, "villager_scarf")
-	_window_npc(25, 1.9, "villager_old", false)
-	_barricade("sandbags", 20, [["villager_scarf", true]])
-	_barricade("panels", 31, [["villager_cap", true]])
-	_barricade("sandbags", 43, [["villager_old", false], ["villager_cap", true]])
-	_barricade("sandbags", 62, [["villager_scarf", true]])
-	_crate(10.5)
-	_crate(27.5)
-	_crate(38.5, 0.6)
-	_prop("car_teal", Vector3(52, 0, 0))
-	_solid(Vector3(52, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_prop("barrel", Vector3(66, 0, 0))
-	_solid(Vector3(66, 0.45, 0), Vector3(0.7, 0.9, 0.7))
-	_prop("barrel", Vector3(8.3, 0, 0.9))
-	_prop("antenna", Vector3(73, 0, -3.0))
-	_prop("phonebooth", Vector3(80.4, 0, -0.5))
+# ------------------------------------------------------------------ the village, west to east
+# family houses -> prefab blocks, supermarket, cinema -> the square -> Tuzex, fire station -> prefab blocks -> family houses -> gate
 
-func _alley(o: float) -> void:
-	var hs := [[84, "hasicarna"], [93, "house_c"], [102, "shop_a"], [113, "house_kostka2"], [126, "house_bungalow2"]]
-	for h in hs:
-		_house(h[1], h[0] + o)
-	_window_npc(93 + o, -1.9, "villager_cap")
-	_window_npc(102 + o, 0.0, "villager_scarf")
-	_window_npc(126 + o, 0.0, "villager_cap")
-	_window_npc(113 + o, 0.0, "villager_old", false)
-	_barricade("sandbags", 88 + o, [["villager_cap", true]])
-	_barricade("hay", 98 + o, [["villager_scarf", true]])
-	_barricade("sandbags", 108 + o, [["villager_old", false], ["villager_cap", true]])
-	_barricade("panels", 118 + o, [["villager_cap", true]])
-	_barricade("sandbags", 129 + o, [["villager_scarf", true], ["villager_cap", true]])
-	_crate(94.0 + o)
-	_crate(95.1 + o, 0.6)
-	_prop("barrel", Vector3(104 + o, 0, 0))
-	_solid(Vector3(104 + o, 0.45, 0), Vector3(0.7, 0.9, 0.7))
-	_prop("car_pink", Vector3(112 + o - 4.0, 0, 0))
-	_solid(Vector3(112 + o - 4.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_crate(122.0 + o, 0.6)
+const FAMILY := ["house_a", "house_kostka", "house_c", "house_bungalow", "house_b", "house_d", "house_kostka2", "house_bungalow2"]
+const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old"]
 
-func _yards(o: float) -> void:
-	var hs := [[215, "kaple"], [226, "house_kostka2"], [237, "trafo"], [248, "shop_a"], [261, "house_bungalow"]]
-	for h in hs:
-		_house(h[1], h[0] + o)
-	_window_npc(226 + o, -1.9, "villager_scarf")
-	_window_npc(248 + o, 0.0, "villager_cap")
-	_window_npc(248 + o, 1.9, "villager_old", false)
-	_window_npc(261 + o, 0.0, "villager_scarf")
-	_barricade("sandbags", 220 + o, [["villager_cap", true]])
-	_barricade("hay", 232 + o, [["villager_scarf", true]])
-	_barricade("sandbags", 243 + o, [["villager_cap", true], ["villager_scarf", true]])
-	_barricade("panels", 254 + o, [["villager_cap", true]])
-	_barricade("sandbags", 264 + o, [["villager_scarf", true], ["villager_old", false]])
-	_prop("car_teal", Vector3(237 + o - 6.0, 0, 0))
-	_solid(Vector3(237 + o - 6.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_prop("tractor", Vector3(238.5 + o, 0, 0))
-	_solid(Vector3(238.5 + o, 0.75, 0), Vector3(2.8, 1.5, 1.4))
-	_crate(227.5 + o)
-	_crate(250.0 + o, 0.6)
-	_prop("well", Vector3(258 + o - 7.0, 0, 0))
-	_solid(Vector3(258 + o - 7.0, 0.45, 0), Vector3(1.6, 0.9, 1.6))
-
-func _roofs(o: float) -> void:
-	var hs := [[80, "house_c"], [92, "house_kostka"], [105, "panelak3b"], [117, "house_bungalow"], [127, "house_a"], [139, "house_c"]]
-	for h in hs:
-		_house(h[1], h[0] + o)
-	_prop("car_pink", Vector3(82 + o, 0, 0))
-	_solid(Vector3(82 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_prop("fence", Vector3(105 + o, 0, 0))
-	_solid(Vector3(105 + o, 0.5, 0), Vector3(2.0, 1.0, 0.6))
-	_crate(100.5 + o)
-	_crate(113.0 + o, 0.6)
-	_platform(86 + o, 90 + o, 1.1)
-	_platform(92 + o, 96 + o, 2.2)
-	_platform(98 + o, 112 + o, 3.3, [["villager_cap", true], ["villager_scarf", true]])
-	_platform(114 + o, 118 + o, 2.2)
-	_platform(120 + o, 124 + o, 1.1)
-	_window_npc(127 + o, 0.0, "villager_scarf")
-	_window_npc(139 + o, -1.9, "villager_cap")
-	_barricade("sandbags", 130 + o, [["villager_cap", true], ["villager_old", false]])
-	_barricade("panels", 143 + o, [["villager_scarf", true]])
-	_prop("antenna", Vector3(148 + o, 0, -3.0))
-
-func _square(o: float) -> void:
-	var hs := [[155, "house_kostka"], [166, "shop_a"], [179, "kulturak"], [193, "panelak3"], [205, "shop_a"], [213, "house_kostka2"]]
-	for h in hs:
-		_house(h[1], h[0] + o)
-	_window_npc(166 + o, 0.0, "villager_cap")
-	_window_npc(193 + o, -1.9, "villager_scarf")
-	_window_npc(205 + o, 1.9, "villager_cap")
-	_window_npc(213 + o, 0.0, "villager_old", false)
-	_window_npc(213 + o, -1.9, "villager_scarf")
-	_prop("car_pink", Vector3(160 + o, 0, 0))
-	_solid(Vector3(160 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_barricade("sandbags", 172 + o, [["villager_cap", true], ["villager_scarf", true]])
-	_prop("well", Vector3(186 + o, 0, 0), 1.0)
-	_solid(Vector3(186 + o, 0.45, 0), Vector3(1.6, 0.9, 1.6))
-	_barricade("hay", 196 + o, [["villager_cap", true]])
-	_barricade("sandbags", 208 + o, [["villager_scarf", true], ["villager_cap", true]])
-	_crate(180.5 + o)
-	_crate(199.0 + o, 0.6)
-	_prop("car_teal", Vector3(218 + o, 0, 0))
-	_solid(Vector3(218 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+func _layout() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1984
+	# 1) a long row of family houses
+	_row_family(6.0, 14, rng)
+	# 2) prefab blocks, the supermarket and the cinema
+	_building_row([["panelak3", 158.0, ""], ["panelak3b", 172.0, ""], ["samoska", 188.0, ""], ["kulturak", 204.0, "KINO"]], rng)
+	# 3) the square: post office, well, benches, phone booth, a chapel
+	_building_row([["posta", 228.0, ""]], rng)
+	_prop("well", Vector3(258.0, 0, 0))
+	_solid(Vector3(258.0, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_house("kaple", 292.0)
+	_prop("phonebooth", Vector3(238.0, 0, -0.5))
+	_prop("antenna", Vector3(246.0, 0, -3.0))
+	_barricade("sandbags", 244.0, [["villager_cap", true], ["villager_scarf", true]])
+	_barricade("hay", 252.0, [["villager_scarf", true]])
+	_barricade("sandbags", 266.0, [["villager_cap", true]])
+	_barricade("panels", 275.0, [["villager_old", false], ["villager_cap", true]])
+	_barricade("sandbags", 284.0, [["villager_scarf", true], ["villager_cap", true]])
+	_prop("car_pink", Vector3(236.0, 0, 0))
+	_solid(Vector3(236.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_prop("tractor", Vector3(280.0, 0, 0))
+	_solid(Vector3(280.0, 0.75, 0), Vector3(2.8, 1.5, 1.4))
+	_crate(248.0)
+	_crate(270.0, 0.6)
+	_crate(288.5)
+	# 4) Tuzex, the fire station, the transformer
+	_building_row([["shop_a", 314.0, "TUZEX"], ["hasicarna", 330.0, ""], ["trafo", 342.0, ""]], rng)
+	# 5) second prefab estate with scaffolding ("akce Z")
+	_building_row([["panelak3", 356.0, ""], ["panelak3b", 370.0, ""]], rng)
+	_scaffolds(338.0)
+	_prop("hriste", Vector3(386.0, 0, -1.0))
+	# 6) family houses again, then the gate
+	_row_family(398.0, 5, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
+	_prop("car_teal", Vector3(END_X - 12.0, 0, 0))
+	_solid(Vector3(END_X - 12.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_prop("antenna", Vector3(73.0, 0, -3.0))
+	_prop("phonebooth", Vector3(80.4, 0, -0.5))
+	_prop("car_teal", Vector3(52.0, 0, 0))
+	_solid(Vector3(52.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
 
-# The edge of the village: playground and pitch, the JZD cowshed with its silo and cows, the cemetery, then the gate.
-func _outskirts() -> void:
-	_prop("hriste", Vector3(349.0, 0, -1.0))
-	_prop("pitch", Vector3(368.0, 0, -1.6), 1.0)
-	_prop("kravin", Vector3(386.0, 0, -1.5))
-	_prop("hrbitov", Vector3(407.0, 0, -1.5))
-	_prop("cow", Vector3(374.0, 0, -0.9))
-	var c2 := _prop("cow", Vector3(376.6, 0, -0.7))
-	if c2:
-		c2.rotation_degrees.y = 180.0
-	_prop("cow2", Vector3(398.5, 0, -0.8))
-	_barricade("sandbags", 355, [["villager_cap", true], ["villager_scarf", true]])
-	_barricade("hay", 366, [["villager_cap", true]])
-	_barricade("panels", 377, [["villager_scarf", true]])
-	_barricade("hay", 392, [["villager_cap", true], ["villager_old", false]])
-	_barricade("sandbags", 401, [["villager_scarf", true]])
-	_barricade("panels", 414, [["villager_cap", true]])
-	_crate(360.5)
-	_crate(382.0, 0.6)
-	_prop("barrel", Vector3(397.0, 0, 0))
-	_solid(Vector3(397.0, 0.45, 0), Vector3(0.7, 0.9, 0.7))
-	_prop("tractor", Vector3(410.5, 0, 0.0))
-	_solid(Vector3(410.5, 0.75, 0), Vector3(2.8, 1.5, 1.4))
-	_label("JZD LHOTA", Vector3(380.2, 2.6, -1.33), 80, 0.0036, Color(1.0, 0.95, 0.85), Color(0.35, 0.03, 0.05))
-	_label("HŘBITOV", Vector3(407.0, 2.95, -1.43), 80, 0.0036, Color(0.95, 0.9, 0.7), Color(0.1, 0.08, 0.05))
-	_plate("HŘIŠTĚ", 344.0, 1.7, 1.9, 1.5, 0.55, Color(0.15, 0.3, 0.7), Color(1, 1, 1), 100)
+func _row_family(x0: float, count: int, rng: RandomNumberGenerator) -> void:
+	var prev := ""
+	for i in count:
+		var model: String = FAMILY[rng.randi() % FAMILY.size()]
+		while model == prev:
+			model = FAMILY[rng.randi() % FAMILY.size()]
+		prev = model
+		var hx := x0 + i * 10.4
+		_house(model, hx)
+		_window_slots(hx, model, rng)
+		if i < count - 1:
+			_gap_decor(hx + 5.2, rng)
+
+func _building_row(list: Array, rng: RandomNumberGenerator) -> void:
+	for i in list.size():
+		var e: Array = list[i]
+		_house(e[0], e[1], e[2])
+		_window_slots(e[1], e[0], rng)
+		if i < list.size() - 1:
+			_gap_decor((e[1] + list[i + 1][1]) / 2.0, rng)
+
+func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void:
+	var slots: Array = WINDOW_SLOTS.get(model, [-1.9, 0.0])
+	for wx in slots:
+		if rng.randf() < 0.65:
+			var vm: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
+			_window_npc(hx, wx, vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1)
+
+# What fills the gap between two buildings: a barricade, a parked car, crates, a barrel.
+func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
+	var groups := [[["villager_cap", true]], [["villager_scarf", true]], [["villager_old", false], ["villager_cap", true]], [["villager_scarf", true], ["villager_cap", true]]]
+	var kinds := ["sandbags", "panels", "hay"]
+	match rng.randi() % 10:
+		0, 1, 2, 3, 4:
+			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
+		5, 6:
+			var car := "car_teal" if rng.randf() < 0.5 else "car_pink"
+			_prop(car, Vector3(gx, 0, 0))
+			_solid(Vector3(gx, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+			_crate(gx + 3.0, 0.6)
+		7:
+			_p2(_prop("barrel", Vector3(gx, 0, 0)))
+			_p2(_solid(Vector3(gx, 0.45, 0), Vector3(0.7, 0.9, 0.7)))
+			_crate(gx + 1.6)
+		8:
+			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
+			_crate(gx + 2.4, 0.6)
+		_:
+			_crate(gx)
+
+# Scaffolding walkway beside the second estate.
+func _scaffolds(o: float) -> void:
+	_platform(o, o + 4, 1.1)
+	_platform(o + 6, o + 10, 2.2)
+	_platform(o + 12, o + 26, 3.3, [["villager_cap", true], ["villager_scarf", true]])
+	_platform(o + 28, o + 32, 2.2)
+	_platform(o + 34, o + 38, 1.1)
 
 # Free windows get a glowing CRT set on the sill: cassette-punk dressing.
 func _dress_windows() -> void:

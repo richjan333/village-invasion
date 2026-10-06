@@ -16,10 +16,12 @@ const TUNING := [
 	{"max": 6, "interval": 2.3, "w": [70, 5, 25]},
 	{"max": 7, "interval": 1.9, "w": [50, 18, 32]},
 	{"max": 8, "interval": 1.8, "w": [48, 18, 34]},
+	{"max": 8, "interval": 1.8, "w": [46, 20, 34]},
 	{"max": 9, "interval": 1.7, "w": [44, 20, 36]},
+	{"max": 9, "interval": 1.6, "w": [42, 22, 36]},
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
-const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0, 348.0, 372.0, 392.0, 408.0]
+const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0, 348.0, 372.0, 395.0, 415.0, 432.0]
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:
@@ -61,7 +63,7 @@ func _pick(w: Array) -> String:
 func _wave() -> void:
 	var z := level.zone_at(player.global_position.x)
 	var tune: Dictionary = TUNING[z]
-	var n := 3 + z + (1 if _next_wave > 6 else 0)
+	var n := mini(3 + z + (1 if _next_wave > 6 else 0), 8)
 	Game.say("Rozhlas hlásí další vlnu!", 2.0)
 	var cx := camera.global_position.x if camera else player.global_position.x
 	for i in n:
