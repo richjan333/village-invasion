@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(systemctl --user is-active *)",
+      "Bash(systemctl --user status *)",
+      "Bash(systemctl --user list-units *)",
+      "Bash(systemctl --user cat *)",
+      "Bash(godot --version)",
+      "Bash(blender --version)"
+    ]
+  }
+}
