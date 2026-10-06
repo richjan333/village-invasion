@@ -75,3 +75,16 @@ Stav: hotovo – úvod v domě, fázový systém, sousedé viditelní + bubliny 
 - Milan: „Kájo, schovej se, jsou tu Američani!!!"
 - Kája: nikdo ho tu imperializovat nebude, jde na ÚV, ať mu řeknou, co dál.
 - Hra pokračuje.
+
+## Připomínky z hraní (kolo 2)
+Plán: kroky 1–10, každý zvlášť commitnutý ve větvi `polish`.
+1. Ne všichni sousedé „mluví" – bublinu dostane jen část (cca 40 %).
+2. Domy sousedů 2–3 patra vysoké (ne jednopatrové).
+3. Část rodinných domů má na pozadí stromy/les, zbytek zůstane jako dosud (paneláky).
+4. Náhodné chování sousedů: zbraň pistole / puška; míření pořád nahoru / pořád rovně / reaktivní (míří až při přiblížení nepřátel).
+5. Sousedé se z oken vyklánějí (ne stojí v okně).
+6. Kamera je moc „dole" – zvednout.
+7. Větší mezery mezi rodinnými domy, doplnit živé ploty a zahrady.
+8. Po vstupu do domu (uzdravení) zobrazit jednu z 10 hlášek („Tak pojď Kájo, nalijeme na to peroxid a bude to dobrý").
+9. Barikády nevyskočí z ničeho: sousedé nosí „bordel" (kola, trámy, prkna, pletivo a dalších ~7 zahradních/kůlnových věcí) na místa barikád a vrší ho na sebe (animace).
+10. Lepší modely hráče a sousedů: méně karikaturní, víc detailů.
