@@ -1,0 +1,160 @@
+class_name Hud
+extends CanvasLayer
+# CRT-flavoured HUD: health bar, ammo pips, zone name, captions, end screens.
+
+var player: Player
+var _panel: PanelContainer
+var _health_bar: ProgressBar
+var _health_label: Label
+var _ammo_label: Label
+var _zone_label: Label
+var _stats_label: Label
+var _caption: Label
+var _hint: Label
+var _center: Label
+var _flash: ColorRect
+var _caption_tw: Tween
+var _green := Color(0.45, 1.0, 0.65)
+var _amber := Color(1.0, 0.75, 0.3)
+
+func _ready() -> void:
+	layer = 10
+	_build()
+	Game.caption.connect(show_caption)
+	Game.zone_changed.connect(_on_zone)
+	Game.state_changed.connect(_on_state)
+
+func bind(p: Player) -> void:
+	player = p
+	p.ammo_changed.connect(_on_ammo)
+	p.health_changed.connect(_on_health)
+	_on_ammo(p.ammo, Player.MAX_AMMO, false)
+	_on_health(p.health, Player.MAX_HEALTH)
+
+func _label(size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.05, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
+	return l
+
+func _build() -> void:
+	_panel = PanelContainer.new()
+	_panel.position = Vector2(18, 16)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.08, 0.08, 0.72)
+	sb.border_color = Color(0.3, 0.95, 0.85, 0.9)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(10)
+	_panel.add_theme_stylebox_override("panel", sb)
+	add_child(_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	_panel.add_child(v)
+	_zone_label = _label(16, Color(0.35, 0.95, 0.9))
+	v.add_child(_zone_label)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	v.add_child(hb)
+	_health_label = _label(18, _green)
+	_health_label.text = "ZDRAVÍ"
+	hb.add_child(_health_label)
+	_health_bar = ProgressBar.new()
+	_health_bar.custom_minimum_size = Vector2(190, 18)
+	_health_bar.show_percentage = false
+	_health_bar.max_value = Player.MAX_HEALTH
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.0, 0.0, 0.0, 0.6)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = _green
+	_health_bar.add_theme_stylebox_override("background", bg)
+	_health_bar.add_theme_stylebox_override("fill", fill)
+	hb.add_child(_health_bar)
+	_ammo_label = _label(18, _amber)
+	v.add_child(_ammo_label)
+	_stats_label = _label(16, Color(0.85, 0.8, 1.0))
+	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_stats_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stats_label.position = Vector2(-300, 20)
+	_stats_label.size = Vector2(280, 60)
+	add_child(_stats_label)
+	_caption = _label(26, Color(1.0, 0.95, 0.8))
+	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.position = Vector2(-500, -150)
+	_caption.size = Vector2(1000, 50)
+	_caption.modulate.a = 0.0
+	add_child(_caption)
+	_hint = _label(18, Color(0.7, 1.0, 0.95))
+	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.position = Vector2(-500, -64)
+	_hint.size = Vector2(1000, 30)
+	_hint.modulate.a = 0.0
+	add_child(_hint)
+	_center = _label(54, Color(1, 1, 1))
+	_center.set_anchors_preset(Control.PRESET_CENTER)
+	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_center.position = Vector2(-500, -140)
+	_center.size = Vector2(1000, 280)
+	_center.modulate.a = 0.0
+	add_child(_center)
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 0.1, 0.1, 0.0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+
+func _process(_delta: float) -> void:
+	_stats_label.text = "SESTŘELENO %d\nVESNIČANÉ %d/%d" % [Game.kills, Game.npcs_alive, Game.npcs_total]
+
+func _on_health(cur: int, mx: int) -> void:
+	var prev := _health_bar.value
+	_health_bar.value = cur
+	_health_label.text = "ZDRAVÍ %3d" % cur
+	var fill := _health_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	fill.bg_color = _green if cur > mx * 0.5 else (_amber if cur > mx * 0.25 else Color(1.0, 0.3, 0.3))
+	if cur < prev:
+		_flash.color.a = 0.35
+		create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
+
+func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
+	if reloading:
+		_ammo_label.text = "PŘEBÍJÍM…"
+	else:
+		_ammo_label.text = "NÁBOJE " + "●".repeat(cur) + "○".repeat(mx - cur)
+
+func _on_zone(zone_name: String) -> void:
+	_zone_label.text = "◢ " + zone_name
+
+func show_caption(text: String, seconds := 3.0) -> void:
+	_caption.text = text
+	if _caption_tw:
+		_caption_tw.kill()
+	_caption.modulate.a = 1.0
+	_caption_tw = create_tween()
+	_caption_tw.tween_interval(seconds)
+	_caption_tw.tween_property(_caption, "modulate:a", 0.0, 0.6)
+
+func show_hint(text: String, seconds := 8.0) -> void:
+	_hint.text = text
+	_hint.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_property(_hint, "modulate:a", 0.0, 1.0)
+
+func _on_state(s: int) -> void:
+	if s == Game.State.WIN:
+		var secs := int(Game.time)
+		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
+		_center.text = "ÚROVEŇ SPLNĚNA\n\nčas %d:%02d   sestřeleno %d   vesničané %d/%d\n\nEnter – hrát znovu" % [secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
+		_center.add_theme_font_size_override("font_size", 34)
+		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+	elif s == Game.State.LOSE:
+		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+		_center.text = "ZNIČEN\n\nEnter – zkusit znovu"
+		_center.add_theme_font_size_override("font_size", 44)
+		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)

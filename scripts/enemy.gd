@@ -1,0 +1,247 @@
+class_name Enemy
+extends CharacterBody3D
+# Alien machines: runner (melee rusher), heavy (slow, burst-firing walker) and
+# drone (flying sniper). They go for the nearest of the hero and the villagers.
+
+const GRAVITY := 22.0
+
+const KINDS := {
+	"runner": {"hp": 24, "speed": 4.2, "model": "runner", "radius": 0.38, "height": 1.5, "flying": false,
+		"melee": 8, "melee_cd": 0.9, "jump": 7.6},
+	"heavy": {"hp": 90, "speed": 1.5, "model": "heavy", "radius": 0.6, "height": 2.4, "flying": false,
+		"ranged": true, "cd": 3.4, "range": 15.0, "dmg": 10, "burst": 3, "jump": 0.0},
+	"drone": {"hp": 20, "speed": 3.4, "model": "drone", "radius": 0.55, "height": 0.8, "flying": true,
+		"ranged": true, "cd": 2.6, "range": 11.0, "dmg": 7, "burst": 1},
+}
+
+var kind := "runner"
+var cfg: Dictionary
+var hp := 24
+var dead := false
+var target: Node3D = null
+var _model: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _cannon: Node3D
+var _spin: Node3D
+var _t := randf() * 10.0
+var _retarget_in := 0.0
+var _attack_cd := 0.8
+var _burst_left := 0
+var _burst_cd := 0.0
+var _telegraph := 0.0
+var _lane := randf_range(-0.7, 0.7)
+var _speed_mul := randf_range(0.9, 1.12)
+var _anim := 0.0
+var _flash := 0.0
+
+func setup(kind_name: String) -> void:
+	kind = kind_name
+	cfg = KINDS[kind]
+	hp = cfg.hp
+
+func _ready() -> void:
+	if cfg.is_empty():
+		setup(kind)
+	add_to_group("enemy")
+	collision_layer = 4
+	collision_mask = 1
+	axis_lock_linear_z = true
+	var cs := CollisionShape3D.new()
+	if kind == "heavy":
+		var b := BoxShape3D.new()
+		b.size = Vector3(1.0, cfg.height, 1.0)
+		cs.shape = b
+		cs.position.y = cfg.height / 2.0
+	elif kind == "drone":
+		var s := SphereShape3D.new()
+		s.radius = cfg.radius
+		cs.shape = s
+	else:
+		var c := CapsuleShape3D.new()
+		c.radius = cfg.radius
+		c.height = cfg.height
+		cs.shape = c
+		cs.position.y = cfg.height / 2.0
+	add_child(cs)
+	_model = Art.model(cfg.model)
+	if _model == null:
+		_model = Node3D.new()
+	add_child(_model)
+	_leg_l = _model.get_node_or_null("LegL") as Node3D
+	_leg_r = _model.get_node_or_null("LegR") as Node3D
+	_arm_l = _model.get_node_or_null("ArmL") as Node3D
+	_arm_r = _model.get_node_or_null("ArmR") as Node3D
+	_cannon = _model.get_node_or_null("Cannon") as Node3D
+	_spin = _model.get_node_or_null("Spin") as Node3D
+
+func aim_point() -> Vector3:
+	return global_position + Vector3(0, cfg.height * 0.5 if not cfg.flying else 0.0, 0)
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	_t += delta
+	_attack_cd -= delta
+	_burst_cd -= delta
+	_retarget_in -= delta
+	if _retarget_in <= 0.0:
+		_pick_target()
+		_retarget_in = 0.5
+	if _flash > 0.0:
+		_flash -= delta
+		if _flash <= 0.0:
+			Art.set_flash(_model, 0.0)
+	var dx := 0.0
+	var tpos := global_position
+	if target and is_instance_valid(target):
+		tpos = target.global_position + Vector3(_lane, 0, 0)
+		dx = tpos.x - global_position.x
+	if cfg.flying:
+		_fly(delta, tpos, dx)
+	else:
+		_walk(delta, tpos, dx)
+	if absf(dx) > 0.25:
+		_model.scale.x = 1.0 if dx > 0.0 else -1.0
+	global_position.z = 0.0
+	if _burst_left > 0 and _burst_cd <= 0.0:
+		_fire_projectile()
+		_burst_left -= 1
+		_burst_cd = 0.28
+
+func _pick_target() -> void:
+	var best: Node3D = null
+	var best_d := INF
+	var pl := Game.player as Player
+	if pl and pl.is_alive():
+		best = pl
+		best_d = absf(pl.global_position.x - global_position.x) * 0.85
+	for n in get_tree().get_nodes_in_group("npc"):
+		var npc := n as Npc
+		if npc == null or not npc.can_be_hit():
+			continue
+		var d := absf(npc.global_position.x - global_position.x)
+		if d < best_d:
+			best_d = d
+			best = npc
+	target = best
+
+func _walk(delta: float, tpos: Vector3, dx: float) -> void:
+	var speed: float = cfg.speed * _speed_mul
+	var stop_at := 0.9
+	if cfg.get("ranged", false):
+		stop_at = cfg.range * 0.6
+	var dir := 0.0
+	if target and absf(dx) > stop_at:
+		dir = signf(dx)
+	velocity.x = move_toward(velocity.x, dir * speed, 30.0 * delta)
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = 0.0
+		var step_up: bool = target != null and (tpos.y - global_position.y) > 0.8 and absf(dx) < 3.5
+		if cfg.jump > 0.0 and ((is_on_wall() and dir != 0.0) or step_up):
+			velocity.y = cfg.jump
+	move_and_slide()
+	# attacks
+	if target and cfg.get("melee", 0) > 0:
+		var dy: float = absf(target.global_position.y - global_position.y)
+		if absf(dx) < 1.15 and dy < 1.8 and _attack_cd <= 0.0:
+			_attack_cd = cfg.melee_cd
+			if target.has_method("take_damage"):
+				target.take_damage(cfg.melee, "melee")
+			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
+	elif target and cfg.get("ranged", false):
+		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _clear_shot(tpos):
+			_attack_cd = cfg.cd
+			_burst_left = cfg.burst
+			_burst_cd = 0.0
+	_animate_walk(delta)
+
+func _fly(delta: float, tpos: Vector3, dx: float) -> void:
+	var want := Vector3.ZERO
+	var hover_y := tpos.y + 3.4 + sin(_t * 2.0) * 0.4
+	if target:
+		var ax := absf(dx)
+		if ax > 7.0:
+			want.x = signf(dx)
+		elif ax < 4.0:
+			want.x = -signf(dx) * 0.6
+		want.y = clampf((hover_y - global_position.y) * 1.5, -2.5, 2.5)
+	velocity = velocity.lerp(Vector3(want.x * cfg.speed * _speed_mul, want.y * cfg.speed * 0.5, 0), 4.0 * delta)
+	move_and_slide()
+	if _spin:
+		_spin.rotation.y += delta * 25.0
+	_model.rotation.z = clampf(velocity.x * 0.04, -0.3, 0.3) * _model.scale.x
+	if target and _attack_cd <= 0.0 and absf(dx) < cfg.range and _burst_left == 0:
+		if _telegraph <= 0.0:
+			_telegraph = 0.45
+			Sfx.play_at("zap", global_position.x, -12.0, 1.6)
+	if _telegraph > 0.0:
+		_telegraph -= delta
+		_model.scale.y = 1.0 + 0.15 * sin(_t * 60.0)
+		if _telegraph <= 0.0:
+			_model.scale.y = 1.0
+			_attack_cd = cfg.cd
+			_burst_left = 1
+			_burst_cd = 0.0
+
+func _clear_shot(tpos: Vector3) -> bool:
+	var from := global_position + Vector3(0, cfg.height * 0.7, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, tpos + Vector3(0, 0.8, 0), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func _fire_projectile() -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var from := global_position + Vector3(0, cfg.height * 0.7 if not cfg.flying else 0.0, 0)
+	if kind == "heavy" and _cannon:
+		from = _cannon.global_position + Vector3(_model.scale.x * 1.0, 0, 0)
+	var to := target.global_position + Vector3(0, 0.8, 0)
+	var dir := (to - from)
+	dir.z = 0.0
+	dir = dir.normalized()
+	var p := Projectile.new()
+	p.damage = cfg.dmg
+	p.velocity = dir * (9.0 if kind == "heavy" else 8.0)
+	p.color = Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(1.0, 0.3, 0.8)
+	get_tree().current_scene.add_child(p)
+	p.global_position = from
+	Sfx.play_at("zap", from.x, -6.0, 0.8 if kind == "heavy" else 1.0)
+
+func _animate_walk(delta: float) -> void:
+	var sp := absf(velocity.x)
+	if is_on_floor() and sp > 0.3:
+		_anim += delta * sp * (2.6 if kind == "runner" else 3.0)
+		var sw := sin(_anim) * (0.9 if kind == "runner" else 0.45)
+		if _leg_l: _leg_l.rotation.z = sw
+		if _leg_r: _leg_r.rotation.z = -sw
+		if _arm_l: _arm_l.rotation.z = -sw * 0.6
+		if _arm_r: _arm_r.rotation.z = sw * 0.6
+		_model.position.y = absf(cos(_anim)) * (0.08 if kind == "runner" else 0.05)
+	else:
+		_model.position.y = 0.0
+
+func take_damage(amount: int, _kind := "") -> void:
+	if dead:
+		return
+	hp -= amount
+	_flash = 0.1
+	Art.set_flash(_model, 1.0)
+	Sfx.play_at("hit", global_position.x, -2.0)
+	Fx.burst(aim_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
+	velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
+	if hp <= 0:
+		_die()
+
+func _die() -> void:
+	dead = true
+	remove_from_group("enemy")
+	Game.kills += 1
+	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
+	Fx.explosion(aim_point(), Color(1.0, 0.45, 0.15), big)
+	Fx.burst(aim_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
+	queue_free()

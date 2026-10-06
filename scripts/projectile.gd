@@ -1,0 +1,62 @@
+class_name Projectile
+extends Node3D
+# Slow enemy plasma bolt. Hurts the hero and villagers, stopped by the world.
+
+var velocity := Vector3.ZERO
+var damage := 8
+var radius := 0.55
+var life := 4.0
+var color := Color(1.0, 0.25, 0.75)
+
+func _ready() -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	sm.radial_segments = 10
+	sm.rings = 5
+	sm.material = Fx._glow_mat(color)
+	mi.mesh = sm
+	add_child(mi)
+	var halo := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 0.3
+	hm.height = 0.6
+	hm.radial_segments = 10
+	hm.rings = 5
+	hm.material = Fx._glow_mat(color, 0.3)
+	halo.mesh = hm
+	add_child(halo)
+	add_to_group("projectile")
+
+func _physics_process(delta: float) -> void:
+	life -= delta
+	if life <= 0.0:
+		queue_free()
+		return
+	var from := global_position
+	var to := from + velocity * delta
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit:
+		Fx.burst(hit.position, color, 8, 3.0, 0.06, 0.3)
+		queue_free()
+		return
+	global_position = to
+	var pl := Game.player as Player
+	if pl and not pl.dead and _near(pl.global_position + Vector3(0, 0.8 if not pl.crouching else 0.5, 0), radius):
+		pl.take_damage(damage, "proj")
+		Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+		queue_free()
+		return
+	for n in get_tree().get_nodes_in_group("npc"):
+		var npc := n as Npc
+		if npc and npc.can_be_hit() and _near(npc.global_position + Vector3(0, 0.8, 0), radius):
+			npc.take_damage(damage)
+			Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+			queue_free()
+			return
+
+func _near(p: Vector3, r: float) -> bool:
+	var d := global_position - p
+	return Vector2(d.x, d.y).length() < r

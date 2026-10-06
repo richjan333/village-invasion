@@ -1,0 +1,75 @@
+class_name Bot
+extends Node
+# Dev-only autopilot used to smoke-test and balance the level without a human.
+
+var player: Player
+var _jump_pulse := 0.0
+var _log_t := 0.0
+var _crouch_until := 0.0
+var _elapsed := 0.0
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	_elapsed += delta
+	_log_t += delta
+	if _log_t >= 15.0 or Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
+		if _log_t >= 15.0 or not _final_logged:
+			_log_t = 0.0
+			print("t=%5.1f x=%6.1f hp=%3d kills=%3d villagers=%d/%d enemies=%d state=%d" % [
+				_elapsed, player.global_position.x, player.health, Game.kills, Game.npcs_alive, Game.npcs_total,
+				get_tree().get_nodes_in_group("enemy").size(), Game.state])
+	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
+		_final_logged = true
+		print("BOT RESULT: %s in %.1fs, kills=%d, villagers=%d/%d, hp=%d" % [
+			"WIN" if Game.state == Game.State.WIN else "LOSE", _elapsed, Game.kills, Game.npcs_alive, Game.npcs_total, player.health])
+		get_tree().quit()
+		return
+	if _elapsed > 900.0:
+		print("BOT RESULT: TIMEOUT at x=%.1f" % player.global_position.x)
+		get_tree().quit()
+		return
+	var px := player.global_position.x
+	var pivot := player.global_position + Vector3(0, 1.1, 0)
+	# nearest enemy
+	var best: Enemy = null
+	var best_d := 18.0
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.dead:
+			continue
+		var d := absf(e.global_position.x - px)
+		if d < best_d:
+			best_d = d
+			best = e
+	var inp := player.inp
+	inp.shoot = false
+	inp.reload = false
+	inp.jump_pressed = false
+	inp.jump_held = false
+	var move := 1.0
+	if best:
+		var to := best.aim_point() - pivot
+		player.aim_dir = Vector2(to.x, to.y).normalized()
+		inp.shoot = best_d < 14.0 and player.ammo > 0
+		var stop_dist := 3.0 if best.kind == "runner" else (7.0 if best.kind == "heavy" else 4.0)
+		if best_d < stop_dist and absf(best.global_position.x - px) > 0.1:
+			move = 0.0 if best.global_position.x > px else 0.0
+		if best.global_position.x < px and best_d < 6.0:
+			move = 0.0   # turn and fight instead of running into the horde
+	else:
+		player.aim_dir = Vector2.RIGHT
+	if player.ammo <= 0 and not player.reloading:
+		inp.reload = true
+	inp.move = move
+	# jump over obstacles
+	_jump_pulse -= delta
+	if player.is_on_wall() and player.is_on_floor() and _jump_pulse <= 0.0 and move != 0.0:
+		inp.jump_pressed = true
+		_jump_pulse = 0.4
+	if _jump_pulse > 0.2:
+		inp.jump_held = true
+	# duck in cover when hurt
+	inp.crouch = player.health < 70 and Game.is_covered(px) and best != null and best_d < 10.0
+
+var _final_logged := false

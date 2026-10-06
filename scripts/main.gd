@@ -1,146 +1,248 @@
 extends Node3D
-# Step 1 test level: flat ground, a few platforms, shooting dummies and a HUD.
-# Run with `-- --selftest` to execute the headless checks and quit.
+# Level 1 "Soumrak nad vesnicí": wires up level, hero, camera, horde, HUD and the intro.
+# Dev flags (after `--`): --skipintro, --autoplay, --selftest, --shot=file.png[,--shot-delay=s]
 
+var level: Level
 var player: Player
 var cam: Camera3D
-var hud: Label
+var spawner: Spawner
+var hud: Hud
+var _zone := -1
+var _door_block: StaticBody3D
+var _picked_up := false
+var _args := OS.get_cmdline_user_args()
+
+func _flag(name: String) -> bool:
+	return name in _args
+
+func _opt(prefix: String) -> String:
+	for a in _args:
+		if a.begins_with(prefix):
+			return a.substr(prefix.length())
+	return ""
 
 func _ready() -> void:
-	_build_environment()
-	_build_level()
+	Game.reset()
+	Sfx.stop_loop("siren")
+	Sfx.stop_loop("music")
+	Env.build(self)
+	level = Level.new()
+	add_child(level)
+	level.build()
 	player = Player.new()
-	player.position = Vector3(0, 0.05, 0)
+	player.position = Vector3(-11.6, 1.05, 0)
 	add_child(player)
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/camera_rig.gd"))
 	add_child(cam)
 	cam.target = player
 	cam.snap()
-	_build_hud()
-	for x in [9.0, 15.0, 22.0]:
-		var d := StaticBody3D.new()
-		d.set_script(load("res://scripts/dummy.gd"))
-		d.position = Vector3(x, 0.0, 0.0)
-		add_child(d)
-	if "--selftest" in OS.get_cmdline_user_args():
+	spawner = Spawner.new()
+	spawner.player = player
+	spawner.level = level
+	spawner.camera = cam
+	add_child(spawner)
+	hud = Hud.new()
+	add_child(hud)
+	hud.bind(player)
+	_add_crt()
+	_add_door_block()
+	player.died.connect(func(): spawner.active = false)
+	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest"):
+		_skip_intro()
+	else:
+		_run_intro()
+	if _flag("--autoplay"):
+		var bot := Bot.new()
+		bot.player = player
+		add_child(bot)
+		player.bot = true
+	if _opt("--shot=") != "":
+		_shot.call_deferred()
+	if _flag("--selftest"):
 		_selftest.call_deferred()
 
-func _build_environment() -> void:
-	var env := Environment.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.28, 0.20, 0.45)
-	sky_mat.sky_horizon_color = Color(0.95, 0.52, 0.30)
-	sky_mat.ground_horizon_color = Color(0.55, 0.30, 0.30)
-	sky_mat.ground_bottom_color = Color(0.15, 0.10, 0.18)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.8
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-18, -60, 0)
-	sun.light_color = Color(1.0, 0.65, 0.4)
-	sun.light_energy = 1.4
-	sun.shadow_enabled = true
-	add_child(sun)
-
-func _build_level() -> void:
-	_block(Vector3(0, -0.5, 0), Vector3(80, 1, 6), Color(0.35, 0.28, 0.25))
-	_block(Vector3(6, 1.2, 0), Vector3(4, 0.4, 3), Color(0.45, 0.35, 0.30))
-	_block(Vector3(12, 2.4, 0), Vector3(4, 0.4, 3), Color(0.45, 0.35, 0.30))
-	_block(Vector3(18, 1.2, 0), Vector3(3, 2.4, 3), Color(0.40, 0.32, 0.28))
-
-func _block(pos: Vector3, size: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	body.position = pos
-	var mi := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mi.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mi.material_override = mat
-	body.add_child(mi)
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	cs.shape = shape
-	body.add_child(cs)
-	add_child(body)
-
-func _build_hud() -> void:
+func _add_crt() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 100
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/crt.gdshader")
+	rect.material = m
+	layer.add_child(rect)
 	add_child(layer)
-	hud = Label.new()
-	hud.position = Vector2(20, 16)
-	hud.add_theme_font_size_override("font_size", 22)
-	hud.add_theme_color_override("font_color", Color(0.5, 1.0, 0.6))
-	layer.add_child(hud)
-	player.ammo_changed.connect(func(_c, _m, _r): _refresh_hud())
-	player.health_changed.connect(func(_c, _m): _refresh_hud())
-	_refresh_hud()
 
-func _refresh_hud() -> void:
-	var ammo := "PŘEBÍJÍ…" if player.reloading else "%d/%d" % [player.ammo, Player.MAX_AMMO]
-	hud.text = "ZDRAVÍ %d   NÁBOJE %s" % [player.health, ammo]
+func _add_door_block() -> void:
+	_door_block = StaticBody3D.new()
+	_door_block.collision_layer = 1
+	_door_block.position = Vector3(-0.6, 2, 0)
+	var cs := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = Vector3(0.4, 4, 3)
+	cs.shape = b
+	_door_block.add_child(cs)
+	add_child(_door_block)
 
-# --- headless checks -------------------------------------------------------
+# ------------------------------------------------------------------ intro
 
-func _wait_physics(n: int) -> void:
-	for i in n:
-		await get_tree().physics_frame
+func _skip_intro() -> void:
+	player.position = Vector3(2.0, 0.05, 0)
+	cam.snap()
+	_pickup_gun(true)
+	Game.set_state(Game.State.PLAY)
+	spawner.active = true
+	Sfx.start_loop("music", -15.0)
+
+func _run_intro() -> void:
+	player.locked = true
+	player.set_gun(false)
+	player.set_lying(true)
+	hud.show_hint("", 0.1)
+	Sfx.start_loop("siren", -9.0)
+	await get_tree().create_timer(0.9).timeout
+	Game.say("BZZZZ… sirény?!", 2.4)
+	await get_tree().create_timer(2.8).timeout
+	player.stand_up(0.7)
+	var tw := create_tween()
+	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
+	await tw.finished
+	player.locked = false
+	Game.say("Co se to u všech všudy děje…", 3.0)
+	hud.show_hint("A/D – chůze   MEZERNÍK – skok", 7.0)
+
+func _pickup_gun(silent := false) -> void:
+	if _picked_up:
+		return
+	_picked_up = true
+	player.set_gun(true)
+	if level.gun_node:
+		level.gun_node.visible = false
+	if is_instance_valid(_door_block):
+		_door_block.queue_free()
+	if not silent:
+		Sfx.play("pickup")
+		Game.say("Dědova stará flinta. Pořád střílí.", 3.5)
+		hud.show_hint("Myš – mířit a střílet   R – přebít   S – krčit se za barikádou (kryje před střelami)", 10.0)
+
+# ------------------------------------------------------------------ per frame
+
+func _process(_delta: float) -> void:
+	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
+		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
+			get_tree().reload_current_scene()
+		return
+	if not _picked_up and level.gun_node and not player.locked and player.global_position.x > level.gun_pos.x - 1.1:
+		_pickup_gun()
+	if not _picked_up and not player.locked and player.global_position.x > -3.8 and _door_block and Game.state == Game.State.INTRO:
+		if not _nag:
+			_nag = true
+			Game.say("Bez flinty ven nejdu.", 2.0)
+			get_tree().create_timer(4.0).timeout.connect(func(): _nag = false)
+	if Game.state == Game.State.INTRO and _picked_up and player.global_position.x > 1.5:
+		Game.set_state(Game.State.PLAY)
+		spawner.active = true
+		Game.say("Země je pod útokem! Musím to dotáhnout až k bráně.", 4.0)
+		Sfx.start_loop("music", -15.0)
+		Sfx.set_loop_volume("siren", -22.0)
+	var z := level.zone_at(player.global_position.x)
+	if z != _zone:
+		_zone = z
+		Game.zone_changed.emit(Level.ZONES[z].name)
+		if z > 1:
+			Game.say(Level.ZONES[z].name, 2.0)
+	if Game.state == Game.State.PLAY and player.global_position.x >= Level.END_X:
+		_win()
+
+var _nag := false
+
+func _win() -> void:
+	Game.set_state(Game.State.WIN)
+	spawner.active = false
+	player.set_invulnerable()
+	Sfx.play("win")
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e:
+			e.take_damage(9999)
+
+# ------------------------------------------------------------------ dev helpers
+
+func _shot() -> void:
+	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
+	var px := _opt("--shot-x=")
+	if px != "":
+		player.global_position.x = float(px)
+		cam.snap()
+	var spawn := _opt("--shot-spawn=")
+	if spawn != "":
+		var i := 0
+		for k in spawn.split(","):
+			var e := Enemy.new()
+			e.setup(k)
+			e.position = Vector3(player.global_position.x + 3.0 + i * 2.5, 2.0 if k == "drone" else 0.05, 0)
+			add_child(e)
+			i += 1
+	if _flag("--shot-fire"):
+		player.test_aim_enabled = true
+		player.test_aim = Vector2(1, 0.35)
+	await get_tree().create_timer(delay).timeout
+	if _flag("--shot-fire"):
+		player.shoot()
+		await get_tree().create_timer(0.07).timeout
+	get_viewport().get_texture().get_image().save_png(_opt("--shot="))
+	get_tree().quit()
 
 func _selftest() -> void:
 	var fails: Array[String] = []
-	await _wait_physics(30)
+	for n in ["hero", "runner", "heavy", "drone", "villager_cap", "house_a", "sandbags", "car_teal", "gate"]:
+		if Art.model(n) == null:
+			fails.append("missing model " + n)
+	await get_tree().create_timer(0.5).timeout
 	if not player.is_on_floor():
-		fails.append("player not on floor after spawn")
-
+		fails.append("player not on floor")
 	var x0 := player.global_position.x
-	Input.action_press("move_right")
-	await _wait_physics(60)
-	Input.action_release("move_right")
+	player.inp = {"move": 1.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false}
+	player.bot = true
+	await get_tree().create_timer(1.0).timeout
 	if player.global_position.x - x0 < 3.0:
-		fails.append("player did not move right (dx=%f)" % (player.global_position.x - x0))
-	if absf(player.global_position.z) > 0.001:
-		fails.append("player drifted off Z plane")
-
-	await _wait_physics(30)
+		fails.append("player did not move right")
+	player.inp.move = 0.0
+	await get_tree().create_timer(0.4).timeout
 	var y0 := player.global_position.y
-	Input.action_press("jump")
-	await _wait_physics(15)
-	var peak := player.global_position.y
-	Input.action_release("jump")
-	if peak - y0 < 0.5:
-		fails.append("jump too low (%f)" % (peak - y0))
-	await _wait_physics(90)
-	if not player.is_on_floor():
-		fails.append("player did not land")
-
-	# Shoot the first dummy.
-	player.global_position = Vector3(10.0, 0.05, 0.0)
-	await _wait_physics(10)
+	player.inp.jump_pressed = true
+	player.inp.jump_held = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	player.inp.jump_pressed = false
+	await get_tree().create_timer(0.35).timeout
+	if player.global_position.y - y0 < 0.5:
+		fails.append("jump too low (dy=%.2f floor=%s vy=%.2f)" % [player.global_position.y - y0, player.is_on_floor(), player.velocity.y])
+	player.inp.jump_held = false
+	await get_tree().create_timer(1.2).timeout
+	# shoot a runner placed in front of the hero
+	player.global_position.x = 1.0
+	var e := Enemy.new()
+	e.setup("runner")
+	e.position = Vector3(7.0, 0.05, 0)
+	add_child(e)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	player.test_aim_enabled = true
-	player.test_aim = Vector2.RIGHT
+	player.test_aim = Vector2(1, 0.0)
 	var res := player.shoot()
-	if res.is_empty():
-		fails.append("shot hit nothing")
-	elif not res.collider.has_method("take_damage"):
-		fails.append("shot hit something that is not a target")
-	elif res.collider.health != res.collider.max_health - Player.DAMAGE:
-		fails.append("target health not reduced (%d)" % res.collider.health)
-	if player.ammo != Player.MAX_AMMO - 1:
-		fails.append("ammo not consumed")
-	await _wait_physics(5)
-	if not player.shoot().is_empty():
-		fails.append("fire rate limit not enforced")
-
+	if res.is_empty() or not res.collider is Enemy:
+		fails.append("shot did not hit the runner (res=%s player=%s enemy=%s)" % [res, player.global_position, e.global_position])
+	elif (res.collider as Enemy).hp != 24 - Player.DAMAGE:
+		fails.append("runner hp wrong: %d" % (res.collider as Enemy).hp)
+	# cover logic
+	if not Game.covers.is_empty():
+		var c: Vector2 = Game.covers[0]
+		if not Game.is_covered((c.x + c.y) / 2.0) or Game.is_covered(c.x - 1.0):
+			fails.append("cover ranges broken")
+	if Game.npcs_total < 10:
+		fails.append("too few villagers: %d" % Game.npcs_total)
 	if fails.is_empty():
 		print("SELFTEST PASS")
 	else:

@@ -1,12 +1,15 @@
 class_name Player
 extends CharacterBody3D
-# Side-view hero: moves along X, aims with mouse or right stick, fires a slow,
-# strong flintlock (hitscan). Placeholder visuals until the Blender models land.
+# Side-view hero (a chubby 80s nerd): moves along X, aims with mouse or right
+# stick, fires a slow, strong flintlock (hitscan). Crouching behind cover blocks
+# projectiles and slowly heals.
 
 signal ammo_changed(current: int, max_ammo: int, reloading: bool)
 signal health_changed(current: int, max_health: int)
+signal died
 
 const SPEED := 4.6
+const CROUCH_SPEED := 1.9
 const ACCEL := 40.0
 const AIR_ACCEL := 22.0
 const JUMP_VELOCITY := 7.6
@@ -15,20 +18,29 @@ const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.12
 
 const MAX_AMMO := 2
-const FIRE_INTERVAL := 0.65
+const FIRE_INTERVAL := 0.6
 const RELOAD_TIME := 1.1
 const DAMAGE := 12
 const RANGE := 40.0
+const MUZZLE_LEN := 1.5
 const MAX_HEALTH := 100
-const MUZZLE_HEIGHT := 1.15
+const STAND_HEIGHT := 1.5
+const CROUCH_HEIGHT := 1.0
 
 var health := MAX_HEALTH
 var ammo := MAX_AMMO
 var reloading := false
 var aim_dir := Vector2.RIGHT
 var facing := 1
+var dead := false
+var locked := false        # intro / cutscenes
+var has_gun := true
+var crouching := false
+var covered := false
 
-# Lets the self test drive the aim without a mouse.
+# Input state; filled from the real input unless a bot drives the hero.
+var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false}
+var bot := false
 var test_aim_enabled := false
 var test_aim := Vector2.RIGHT
 
@@ -36,48 +48,128 @@ var _coyote := 0.0
 var _jump_buffer := 0.0
 var _fire_cd := 0.0
 var _reload_left := 0.0
+var _hurt_cd := 0.0
+var _regen_wait := 0.0
+var _anim := 0.0
+var _clock := 0.0
+var _was_on_floor := true
+var _flashing := false
+var _shape: CollisionShape3D
+var _cap: CapsuleShape3D
+var _model: Node3D
 var _gun_pivot: Node3D
-var _visual: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_b: Node3D
 
 func _ready() -> void:
+	add_to_group("player")
 	collision_layer = 2
 	collision_mask = 1
 	axis_lock_linear_z = true
+	Game.player = self
 	_build_body()
 	ammo_changed.emit(ammo, MAX_AMMO, reloading)
 	health_changed.emit(health, MAX_HEALTH)
 
+func _build_body() -> void:
+	_shape = CollisionShape3D.new()
+	_cap = CapsuleShape3D.new()
+	_cap.radius = 0.42
+	_cap.height = STAND_HEIGHT
+	_shape.shape = _cap
+	_shape.position.y = STAND_HEIGHT / 2.0
+	add_child(_shape)
+	_model = Art.model("hero")
+	if _model == null:
+		_model = Node3D.new()
+	add_child(_model)
+	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
+	if _gun_pivot == null:
+		_gun_pivot = Node3D.new()
+		_gun_pivot.position = Vector3(0.05, 1.1, 0.3)
+		_model.add_child(_gun_pivot)
+	_leg_l = _model.get_node_or_null("LegL") as Node3D
+	_leg_r = _model.get_node_or_null("LegR") as Node3D
+	_arm_b = _model.get_node_or_null("ArmB") as Node3D
+
+var invulnerable := false
+
+func set_invulnerable() -> void:
+	invulnerable = true
+
+func is_alive() -> bool:
+	return not dead
+
+func aim_point() -> Vector3:
+	return global_position + Vector3(0, 0.8 if not crouching else 0.5, 0)
+
+func _read_input() -> void:
+	if bot:
+		return
+	inp.move = Input.get_axis("move_left", "move_right")
+	inp.jump_pressed = Input.is_action_just_pressed("jump")
+	inp.jump_held = Input.is_action_pressed("jump")
+	inp.crouch = Input.is_action_pressed("crouch")
+	inp.shoot = Input.is_action_pressed("shoot")
+	inp.reload = Input.is_action_just_pressed("reload")
+
 func _physics_process(delta: float) -> void:
+	_clock += delta
+	_hurt_cd -= delta
+	if locked or dead:
+		_animate(delta)
+		return
+	_read_input()
 	_update_aim()
 	_move(delta)
 	_weapon(delta)
+	_cover(delta)
+	_animate(delta)
+	if _hurt_cd > 0.0:
+		Art.set_flash(_model, 1.0 if int(_clock * 20.0) % 2 == 0 else 0.0)
+		_flashing = true
+	elif _flashing:
+		Art.set_flash(_model, 0.0)
+		_flashing = false
 
 func _move(delta: float) -> void:
-	var dir := Input.get_axis("move_left", "move_right")
-	var accel := ACCEL if is_on_floor() else AIR_ACCEL
-	velocity.x = move_toward(velocity.x, dir * SPEED, accel * delta)
-	if not is_on_floor():
+	var on_floor := is_on_floor()
+	var want_crouch: bool = inp.crouch and on_floor
+	if want_crouch != crouching:
+		crouching = want_crouch
+		_cap.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
+		_shape.position.y = _cap.height / 2.0
+	var top := CROUCH_SPEED if crouching else SPEED
+	var accel := ACCEL if on_floor else AIR_ACCEL
+	velocity.x = move_toward(velocity.x, float(inp.move) * top, accel * delta)
+	if not on_floor:
 		velocity.y -= GRAVITY * delta
 		_coyote -= delta
 	else:
 		_coyote = COYOTE_TIME
+		if not _was_on_floor:
+			Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.8, 0.6, 0.5), 5, 1.5, 0.05, 0.3, 4.0)
+	_was_on_floor = on_floor
 	_jump_buffer -= delta
-	if Input.is_action_just_pressed("jump"):
+	if inp.jump_pressed:
 		_jump_buffer = JUMP_BUFFER
-	if _jump_buffer > 0.0 and _coyote > 0.0:
+	if _jump_buffer > 0.0 and _coyote > 0.0 and not crouching:
 		velocity.y = JUMP_VELOCITY
 		_jump_buffer = 0.0
 		_coyote = 0.0
-	# Variable jump height: releasing early cuts the jump.
-	if velocity.y > 0.0 and not Input.is_action_pressed("jump"):
+		Sfx.play("jump", -10.0)
+	if velocity.y > 0.0 and not inp.jump_held:
 		velocity.y -= GRAVITY * 0.8 * delta
 	move_and_slide()
 	global_position.z = 0.0
+	global_position.x = clampf(global_position.x, Game.level_min_x_value(), Game.level_max_x_value())
 
 func _update_aim() -> void:
-	var muzzle := muzzle_position()
-	if test_aim_enabled:
-		aim_dir = test_aim.normalized()
+	var pivot := _gun_pivot.global_position
+	if test_aim_enabled or bot:
+		if test_aim_enabled:
+			aim_dir = test_aim.normalized()
 	else:
 		var stick := Input.get_vector("aim_left", "aim_right", "aim_down", "aim_up")
 		if stick.length() > 0.35:
@@ -90,16 +182,16 @@ func _update_aim() -> void:
 				var ray := cam.project_ray_normal(mp)
 				var hit: Variant = Plane(Vector3.BACK, global_position.z).intersects_ray(origin, ray)
 				if hit != null:
-					var d := Vector2(hit.x - muzzle.x, hit.y - muzzle.y)
+					var d := Vector2(hit.x - pivot.x, hit.y - pivot.y)
 					if d.length() > 0.1:
 						aim_dir = d.normalized()
 	if absf(aim_dir.x) > 0.05:
 		facing = 1 if aim_dir.x > 0.0 else -1
-	_visual.scale.x = facing
-	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x))
 
 func _weapon(delta: float) -> void:
 	_fire_cd -= delta
+	if not has_gun:
+		return
 	if reloading:
 		_reload_left -= delta
 		if _reload_left <= 0.0:
@@ -107,115 +199,126 @@ func _weapon(delta: float) -> void:
 			ammo = MAX_AMMO
 			ammo_changed.emit(ammo, MAX_AMMO, reloading)
 		return
-	if Input.is_action_just_pressed("reload") and ammo < MAX_AMMO:
+	if inp.reload and ammo < MAX_AMMO:
 		_start_reload()
 		return
-	if Input.is_action_pressed("shoot") and _fire_cd <= 0.0:
+	if inp.shoot and _fire_cd <= 0.0:
 		shoot()
 
 func _start_reload() -> void:
 	reloading = true
 	_reload_left = RELOAD_TIME
+	Sfx.play("reload", -4.0)
 	ammo_changed.emit(ammo, MAX_AMMO, reloading)
 
 func muzzle_position() -> Vector3:
-	return global_position + Vector3(0.0, MUZZLE_HEIGHT, 0.0)
+	return _gun_pivot.global_position + Vector3(aim_dir.x, aim_dir.y, 0.0) * MUZZLE_LEN
 
 func shoot() -> Dictionary:
-	if ammo <= 0 or reloading or _fire_cd > 0.0:
+	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
 	ammo -= 1
 	_fire_cd = FIRE_INTERVAL
-	var from := muzzle_position() + Vector3(aim_dir.x, aim_dir.y, 0.0) * 0.6
-	var to := from + Vector3(aim_dir.x, aim_dir.y, 0.0) * RANGE
-	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 4)
+	var dir3 := Vector3(aim_dir.x, aim_dir.y, 0.0)
+	var origin := _gun_pivot.global_position
+	origin.z = 0.0
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir3 * RANGE, 1 | 4)
 	query.exclude = [get_rid()]
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
-	var end := to
+	var muzzle := muzzle_position()
+	var end := origin + dir3 * RANGE
 	if result:
 		end = result.position
 		var target: Object = result.collider
 		if target and target.has_method("take_damage"):
 			target.take_damage(DAMAGE)
-	_spawn_tracer(from, end)
-	velocity.x -= aim_dir.x * 2.0  # small recoil nudge
+		else:
+			Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
+	var tr_end := end
+	tr_end.z = muzzle.z
+	Fx.tracer(muzzle, tr_end)
+	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
+	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
+	Sfx.play("shot", -2.0)
+	Game.add_shake(0.16)
+	velocity.x -= aim_dir.x * 2.0
 	ammo_changed.emit(ammo, MAX_AMMO, reloading)
 	if ammo <= 0:
 		_start_reload()
 	return result
 
-func take_damage(amount: int) -> void:
-	health = maxi(health - amount, 0)
-	health_changed.emit(health, MAX_HEALTH)
-
-func _spawn_tracer(from: Vector3, to: Vector3) -> void:
-	var len := from.distance_to(to)
-	if len < 0.01:
+func take_damage(amount: int, kind := "") -> void:
+	if dead or invulnerable or _hurt_cd > 0.0:
 		return
-	var mi := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.05, 0.05, len)
-	mi.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.8, 0.35)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mi.material_override = mat
-	get_parent().add_child(mi)
-	mi.global_position = (from + to) * 0.5
-	mi.look_at(to, Vector3.UP)
-	var tw := mi.create_tween()
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.18)
-	tw.tween_callback(mi.queue_free)
+	if covered and kind == "proj":
+		return
+	health = maxi(health - amount, 0)
+	_hurt_cd = 0.4
+	_regen_wait = 2.5
+	Sfx.play("hurt", -2.0)
+	Game.add_shake(0.35)
+	health_changed.emit(health, MAX_HEALTH)
+	if health <= 0:
+		_die()
 
-func _build_body() -> void:
-	var shape := CollisionShape3D.new()
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.42
-	cap.height = 1.5
-	shape.shape = cap
-	shape.position.y = 0.75
-	add_child(shape)
+func _cover(delta: float) -> void:
+	covered = crouching and Game.is_covered(global_position.x)
+	_regen_wait -= delta
+	if covered and _regen_wait <= 0.0 and health < MAX_HEALTH:
+		health = mini(health + 1, MAX_HEALTH)
+		_regen_wait = 0.25
+		health_changed.emit(health, MAX_HEALTH)
 
-	_visual = Node3D.new()
-	add_child(_visual)
-	var sweater := _mat(Color(0.55, 0.30, 0.20))
-	var skin := _mat(Color(0.95, 0.78, 0.65))
-	var dark := _mat(Color(0.12, 0.12, 0.15))
-	var body := _mesh(SphereMesh.new(), sweater)
-	(body.mesh as SphereMesh).radius = 0.5
-	(body.mesh as SphereMesh).height = 1.0
-	body.position.y = 0.6
-	body.scale = Vector3(1.0, 1.1, 0.9)
-	_visual.add_child(body)
-	var head := _mesh(SphereMesh.new(), skin)
-	(head.mesh as SphereMesh).radius = 0.28
-	(head.mesh as SphereMesh).height = 0.56
-	head.position = Vector3(0.0, 1.35, 0.0)
-	_visual.add_child(head)
-	var glasses := _mesh(CylinderMesh.new(), dark)
-	var cm := glasses.mesh as CylinderMesh
-	cm.top_radius = 0.13
-	cm.bottom_radius = 0.13
-	cm.height = 0.04
-	glasses.rotation.x = deg_to_rad(90)
-	glasses.position = Vector3(0.2, 1.4, 0.1)
-	_visual.add_child(glasses)
-	_gun_pivot = Node3D.new()
-	_gun_pivot.position = Vector3(0.0, MUZZLE_HEIGHT - 0.1, 0.0)
-	_visual.add_child(_gun_pivot)
-	var gun := _mesh(BoxMesh.new(), dark)
-	(gun.mesh as BoxMesh).size = Vector3(0.9, 0.1, 0.1)
-	gun.position.x = 0.5
-	_gun_pivot.add_child(gun)
+func _die() -> void:
+	dead = true
+	velocity = Vector3.ZERO
+	died.emit()
+	Game.set_state(Game.State.LOSE)
+	Sfx.play("lose", -2.0)
+	Fx.burst(global_position + Vector3(0, 1, 0), Color(1, 0.8, 0.4), 14, 4.0, 0.08, 0.6)
+	var tw := create_tween()
+	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
-func _mesh(m: Mesh, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = m
-	mi.material_override = mat
-	return mi
+func set_lying(on: bool) -> void:
+	_model.rotation.z = PI / 2.0 if on else 0.0
+	_gun_pivot.visible = not on and has_gun
 
-func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	return m
+func stand_up(duration := 0.7) -> void:
+	var tw := create_tween()
+	tw.tween_property(_model, "rotation:z", 0.0, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func set_gun(on: bool) -> void:
+	has_gun = on
+	_gun_pivot.visible = on
+	if _arm_b:
+		_arm_b.visible = true
+
+func _animate(delta: float) -> void:
+	if dead:
+		return
+	_model.scale.x = float(facing)
+	var sy := 0.72 if crouching else 1.0
+	if locked:
+		return
+	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x))
+	var speed_x := absf(velocity.x)
+	if is_on_floor() and speed_x > 0.4:
+		_anim += delta * speed_x * 2.4
+		var swing := sin(_anim) * 0.8
+		if _leg_l: _leg_l.rotation.z = swing
+		if _leg_r: _leg_r.rotation.z = -swing
+		if _arm_b: _arm_b.rotation.z = -swing * 0.7
+		_model.position.y = absf(cos(_anim)) * 0.06
+		_model.scale.y = sy
+	elif not is_on_floor():
+		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.55, delta * 12.0)
+		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, -0.45, delta * 12.0)
+		if _arm_b: _arm_b.rotation.z = lerpf(_arm_b.rotation.z, 1.0, delta * 10.0)
+		_model.position.y = 0.0
+		_model.scale.y = 1.0
+	else:
+		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.0, delta * 14.0)
+		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, 0.0, delta * 14.0)
+		if _arm_b: _arm_b.rotation.z = lerpf(_arm_b.rotation.z, 0.0, delta * 10.0)
+		_model.position.y = 0.0
+		_model.scale.y = lerpf(_model.scale.y, sy * (1.0 + 0.012 * sin(_clock * 2.2)), delta * 14.0)
