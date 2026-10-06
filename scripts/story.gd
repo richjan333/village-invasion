@@ -63,7 +63,7 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 
 func skip() -> void:
 	stage = "done"
-	level.clear_interactables()
+	level.clear_interactables(["home"])
 	level.door_pivot.rotation_degrees.y = 80.0
 	level.milan.visible = false
 	_forget_milan()
@@ -112,6 +112,7 @@ func interact(it: Dictionary) -> void:
 		"hatch_up": await _climb(Vector3(-1.5, Level.F3 + 0.05, 0), 1, 2.0)
 		"hatch_down": await _climb(Vector3(-1.5, Level.F2 + 0.05, 0), -1, 2.0)
 		"trunk": await _open_trunk()
+		"home": await _enter_home(it)
 		_: await _search(it.id)
 	_busy = false
 
@@ -202,7 +203,7 @@ func _open_trunk() -> void:
 	gun_found.emit()
 	Game.say("KÁJA: Dědova brokovnice! Snad ji děda dobře vyčistil…", 4.2)
 	player.locked = false
-	level.clear_interactables(["stairs_up", "stairs_down", "hatch_down"])
+	level.clear_interactables(["home", "stairs_up", "stairs_down", "hatch_down"])
 	hud.set_objective("Vyraz ven – dolů a ke dveřím")
 
 # ------------------------------------------------------------------ leaving the house, uncle Milan
@@ -248,3 +249,23 @@ func _forget_milan() -> void:
 		Game.npcs_total -= 1
 		Game.npcs_alive -= 1
 		level.milan.queue_free()
+
+# ------------------------------------------------------------------ family houses: rest for five seconds and heal
+
+func _enter_home(it: Dictionary) -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	Sfx.play("door", -4.0)
+	player.set_inside(true)
+	level.remove_interactable_at(it)
+	var need := Player.MAX_HEALTH - player.health
+	var heal := create_tween()
+	for i in 10:
+		heal.tween_interval(0.5)
+		heal.tween_callback(func(): player.heal(ceili(need / 10.0)))
+	await hud.show_rest(5)
+	player.heal(Player.MAX_HEALTH)
+	Sfx.play("door", -6.0, 1.2)
+	player.set_inside(false)
+	player.locked = false
+	Game.say("KÁJA: Uf, to zabralo. Jdeme dál!", 2.6)

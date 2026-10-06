@@ -107,6 +107,15 @@ var invulnerable := false
 func set_invulnerable() -> void:
 	invulnerable = true
 
+func heal(amount: int) -> void:
+	health = mini(health + amount, MAX_HEALTH)
+	health_changed.emit(health, MAX_HEALTH)
+
+# Hiding inside a family house: the hero vanishes and cannot be hurt.
+func set_inside(on: bool) -> void:
+	_model.visible = not on
+	invulnerable = on
+
 func is_alive() -> bool:
 	return not dead
 

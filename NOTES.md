@@ -1,6 +1,6 @@
 # Poznámky k vývoji (nápady / TODO)
 
-Stav: úvod v domě (půda, E, okno, hledání flinty, dveře, strýc Milan) je hotový ve větvi `intro-house`; zbytek jen zapsáno.
+Stav: hotovo – úvod v domě, fázový systém, sousedé viditelní + bubliny + přebíjení, krytí s troskami, nové rozložení mapy, vstup do rodinných domů (větve intro-house → phases → neighbours). Zbývá doladit podle hraní.
 
 ## Chyby
 - Za barikádami nejsou sousedé vidět; v oknech se objevují a mizí. Mají tam být vidět pořád.

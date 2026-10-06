@@ -75,6 +75,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--hometest"):
+		_hometest.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -145,7 +147,7 @@ func _process(_delta: float) -> void:
 		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
 			get_tree().reload_current_scene()
 		return
-	if Input.is_action_just_pressed("interact") and not player.locked and Game.state == Game.State.INTRO:
+	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
 		story.interact(level.nearest_interactable())
 	if not _picked_up and not player.locked and player.global_position.x > -1.2 and player.global_position.y < 1.0 and _door_block and Game.state == Game.State.INTRO:
 		if not _nag:
@@ -325,6 +327,32 @@ func _phasetest() -> void:
 	else:
 		for f in fails:
 			print("PHASETEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _hometest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(0.5).timeout
+	var it := _it("home")
+	if it.is_empty():
+		fails.append("no family house door found")
+	else:
+		player.global_position = Vector3(it.x, 0.05, 0)
+		player.health = 20
+		await get_tree().create_timer(0.3).timeout
+		story.interact(it)
+		await get_tree().create_timer(2.0).timeout
+		if not player.invulnerable or not player.locked:
+			fails.append("hero is not resting inside")
+		await get_tree().create_timer(4.5).timeout
+		if player.health != Player.MAX_HEALTH:
+			fails.append("not healed: %d" % player.health)
+		if player.locked or player.invulnerable:
+			fails.append("hero did not come back out")
+	if fails.is_empty():
+		print("HOMETEST PASS")
+	else:
+		for f in fails:
+			print("HOMETEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
 func _it(id: String) -> Dictionary:

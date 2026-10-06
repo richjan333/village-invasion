@@ -175,6 +175,28 @@ func show_window_view(seconds := 8.0) -> void:
 	add_child(wv)
 	await wv.closed
 
+# Resting inside a house: dark screen and a countdown.
+func show_rest(seconds: int) -> void:
+	var layer := ColorRect.new()
+	layer.color = Color(0.02, 0.01, 0.04, 0.0)
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	var l := _label(34, Color(1.0, 0.9, 0.7))
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(-400, -40)
+	l.size = Vector2(800, 80)
+	layer.add_child(l)
+	create_tween().tween_property(layer, "color:a", 0.75, 0.4)
+	for i in range(seconds, 0, -1):
+		l.text = "Odpočíváš v domě…  %d" % i
+		await get_tree().create_timer(1.0).timeout
+	var tw := create_tween()
+	tw.tween_property(layer, "color:a", 0.0, 0.4)
+	await tw.finished
+	layer.queue_free()
+
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
 	_hint.modulate.a = 1.0

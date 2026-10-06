@@ -243,6 +243,9 @@ var _used_windows := {}          # "x|wx" -> true (windows with a villager)
 func _house(model: String, hx: float, label := "") -> void:
 	_prop(model, Vector3(hx, 0, -1.5))
 	_houses.append([model, hx, label])
+	if FAMILY.has(model):
+		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
+		add_interactable("home", hx + info[1], 0.0, 0.7, "Vejít do domu")
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1) -> void:
@@ -1108,12 +1111,18 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ interactions ([E] prompts)
 
-func add_interactable(id: String, x: float, y: float, half := 0.9) -> void:
-	var l := _label("[E]", Vector3(x, y + 2.3, 0.9), 64, 0.006, Color(1.0, 0.9, 0.45), Color(0.2, 0.1, 0.0))
+func add_interactable(id: String, x: float, y: float, half := 0.9, text := "") -> void:
+	var l := _label("[E]" if text == "" else "[E] " + text, Vector3(x, y + 2.3, 0.9), 64 if text == "" else 48, 0.006 if text == "" else 0.0055, Color(1.0, 0.9, 0.45), Color(0.2, 0.1, 0.0))
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.visible = false
 	l.no_depth_test = true
 	interactables.append({"id": id, "x": x, "y": y, "half": half, "label": l})
+
+func remove_interactable_at(it: Dictionary) -> void:
+	var i := interactables.find(it)
+	if i >= 0:
+		(it.label as Label3D).queue_free()
+		interactables.remove_at(i)
 
 func remove_interactable(id: String) -> void:
 	for i in range(interactables.size() - 1, -1, -1):

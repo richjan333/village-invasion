@@ -31,10 +31,11 @@ Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované 
 | konec | Esc | |
 
 Aktivní krytí: u barikády (pytle, prkna, betonové panely, balíky slámy) stiskni C – hrdina se přilepí ke krytu, je chráněn před střelami a pomalu se léčí. Střelba ho vykloní nad kryt (na chvíli je zranitelný), C + směr = přeběh k dalšímu krytu, C nebo skok = opustit kryt.
+Rodinné domy: u dveří E = vejít dovnitř, po 5 s jsi uzdravený (jednou na dům). Sousedé na vás volají hlášky (bubliny), za barikádou jsou v bezpečí a střely do ní tříští trosky.
 Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá, střílí shora).
 
 ## Struktura
-- `scripts/` – hra (`main.gd` zapojení, `level.gd` svět, `player.gd`, `enemy.gd`, `npc.gd`, `spawner.gd`, `hud.gd`, …)
+- `scripts/` – hra (`main.gd` zapojení, `story.gd` úvod a interakce (E), `phases.gd` časové fáze, `window_view.gd` pohled z okna, `level.gd` svět, `player.gd`, `enemy.gd`, `npc.gd`, `spawner.gd`, `hud.gd`, …)
 - `shaders/` – toon + obrys, CRT překryv
 - `assets/models/*.glb` – generuje `tools/make_assets.py`
 - `assets/audio/*.wav` – generuje `tools/make_audio.py`
@@ -50,6 +51,7 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
 
 ## Testy a vývojové přepínače (za `--`)
     godot --headless --path . -- --selftest            # základní kontroly
+    godot --headless --path . -- --skipintro --hometest   # vstup do rodinného domu a uzdravení
     godot --headless --path . -- --introtest           # úvod v domě (okno, hledání flinty, půda, dveře, Milan)
     godot --headless --path . -- --skipintro --phasetest   # fázový systém (1. minuta vs. barikády)
       (--phase2 = rovnou fáze 2; autoplay, selftest a --shot-cover ji zapínají samy)
