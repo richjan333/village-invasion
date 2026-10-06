@@ -38,6 +38,28 @@ func set_state(s: int) -> void:
 	state = s
 	state_changed.emit(s)
 
+var cover_prompt := ""          # HUD text for the active-cover system
+
+# The cover range the hero can snap to from x (within `reach` metres), or Vector2.ZERO.
+func cover_range_at(x: float, reach := 0.9) -> Vector2:
+	for c in covers:
+		if x >= c.x - reach and x <= c.y + reach:
+			return c
+	return Vector2.ZERO
+
+# Nearest other cover in a direction (dir = +1 / -1) for a cover-to-cover dash.
+func next_cover(x: float, dir: float, from_range: Vector2, max_dist := 16.0) -> Vector2:
+	var best := Vector2.ZERO
+	var bd := max_dist
+	for c in covers:
+		if c == from_range:
+			continue
+		var d := ((c.x + c.y) / 2.0 - x) * dir
+		if d > 1.0 and d < bd:
+			bd = d
+			best = c
+	return best
+
 func is_covered(x: float) -> bool:
 	for c in covers:
 		if x >= c.x and x <= c.y:

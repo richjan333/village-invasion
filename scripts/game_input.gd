@@ -8,6 +8,7 @@ func _ready() -> void:
 	_add("jump", [_key(KEY_SPACE), _key(KEY_W), _key(KEY_UP), _btn(JOY_BUTTON_A)])
 	_add("crouch", [_key(KEY_S), _key(KEY_DOWN), _btn(JOY_BUTTON_B)])
 	_add("shoot", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _btn(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("cover", [_key(KEY_C), _key(KEY_E), _btn(JOY_BUTTON_Y), _btn(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("reload", [_key(KEY_R), _btn(JOY_BUTTON_X)])
 	_add("aim_left", [_axis(JOY_AXIS_RIGHT_X, -1.0)])
 	_add("aim_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])

@@ -10,6 +10,7 @@ var _ammo_label: Label
 var _zone_label: Label
 var _stats_label: Label
 var _caption: Label
+var _cover_label: Label
 var _hint: Label
 var _center: Label
 var _flash: ColorRect
@@ -88,6 +89,12 @@ func _build() -> void:
 	_caption.size = Vector2(1000, 50)
 	_caption.modulate.a = 0.0
 	add_child(_caption)
+	_cover_label = _label(20, Color(0.45, 1.0, 0.9))
+	_cover_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cover_label.position = Vector2(-500, -95)
+	_cover_label.size = Vector2(1000, 40)
+	add_child(_cover_label)
 	_hint = _label(18, Color(0.7, 1.0, 0.95))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -115,7 +122,8 @@ func _build() -> void:
 	add_child(_flash)
 
 func _process(_delta: float) -> void:
-	_stats_label.text = "SESTŘELENO %d\nVESNIČANÉ %d/%d" % [Game.kills, Game.npcs_alive, Game.npcs_total]
+	_cover_label.text = Game.cover_prompt
+	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d" % [Game.kills, Game.npcs_alive, Game.npcs_total]
 
 func _on_health(cur: int, mx: int) -> void:
 	var prev := _health_bar.value
@@ -156,13 +164,13 @@ func _on_state(s: int) -> void:
 	if s == Game.State.WIN:
 		var secs := int(Game.time)
 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
-		_center.text = "ÚROVEŇ SPLNĚNA\n\nčas %d:%02d   sestřeleno %d   vesničané %d/%d\n\nEnter – hrát znovu" % [secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
+		_center.text = "PLÁN SPLNĚN NA 110 %%\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
 		_center.add_theme_font_size_override("font_size", 34)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.LOSE:
 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
-		_center.text = "ZNIČEN\n\nEnter – zkusit znovu"
+		_center.text = "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
 		_center.add_theme_font_size_override("font_size", 44)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)

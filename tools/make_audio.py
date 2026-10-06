@@ -101,13 +101,15 @@ def pickup():
     save("pickup", out, 0.6)
 
 def siren():
+    # civil-defence siren: a slow rising and falling wail with a tremolo from the spinning horn
     L = n(3.0); out = []; ph = 0.0
     for i in range(L):
         t = i / SR
-        f = 700 + 280 * sine(t / 1.5)   # period divides the length -> loops seamlessly
+        f = 380 + 220 * (0.5 - 0.5 * math.cos(math.tau * t / 3.0))   # one full wail per loop
         ph += f / SR
-        out.append((tri(ph) * 0.6 + sine(ph * 2) * 0.2))
-    save("siren", lowpass(out, 0.5), 0.5)
+        trem = 0.82 + 0.18 * sine(t * 9.0)
+        out.append((saw(ph) * 0.45 + tri(ph * 2) * 0.25 + sine(ph) * 0.35) * trem)
+    save("siren", lowpass(out, 0.4), 0.5)
 
 def win():
     out = []; ph = 0.0
@@ -126,57 +128,93 @@ def lose():
     save("lose", lowpass(out, 0.4), 0.6)
 
 def music():
-    bpm = 104.0
+    # 1980s Czechoslovak synth-pop: D minor, sequenced octave bass, gated-reverb snare, detuned pads
+    # and a vibrato lead with tape echo. Chords: Dm | Bb | Gm | A, two bars each, looping.
+    bpm = 112.0
     beat = 60.0 / bpm
     bars = 8
     total = n(beat * 4 * bars)
     buf = [0.0] * total
-    prog = [(57, [57, 60, 64]), (53, [53, 57, 60]), (48, [48, 52, 55]), (55, [55, 59, 62])]  # Am F C G
     def mtof(m): return 440.0 * 2 ** ((m - 69) / 12.0)
     def add(start, samples, gain):
-        s = int(start * SR)
+        s0 = int(start * SR)
         for i, v in enumerate(samples):
-            if s + i < total: buf[s + i] += v * gain
-            else: buf[(s + i) % total] += v * gain
+            buf[(s0 + i) % total] += v * gain
+    roots = [38, 34, 31, 33]
+    chords = [[62, 65, 69], [58, 62, 65], [55, 58, 62], [57, 61, 64]]
+    melody = [
+        [(0, 1, 74), (1, .5, 77), (1.5, .5, 76), (2, 1, 74), (3, 1, 69)],
+        [(0, 1.5, 77), (1.5, .5, 76), (2, 1, 74), (3, 1, 72)],
+        [(0, 1, 74), (1, .5, 77), (1.5, .5, 74), (2, 1, 70), (3, 1, 74)],
+        [(0, 1.5, 77), (1.5, .5, 74), (2, 2, 70)],
+        [(0, 1, 70), (1, .5, 74), (1.5, .5, 77), (2, 1, 79), (3, 1, 77)],
+        [(0, 1.5, 74), (1.5, .5, 70), (2, 1, 67), (3, 1, 70)],
+        [(0, 1, 69), (1, .5, 73), (1.5, .5, 76), (2, 1, 77), (3, 1, 76)],
+        [(0, 1.5, 73), (1.5, .5, 69), (2, 2, 73)],
+    ]
     for bar in range(bars):
-        root, chord = prog[(bar // 2) % 4]
+        ci = (bar // 2) % 4
         t0 = bar * beat * 4
-        # bass: pulsing 8ths with a lowpassed saw
-        for k in range(8):
-            f = mtof(root - 12); ph = 0.0; L = n(beat * 0.5 * 0.9); seg = []
-            for i in range(L):
-                ph += f / SR
-                seg.append(saw(ph) * (1 - i / L) ** 0.5)
-            add(t0 + k * beat * 0.5, lowpass(seg, 0.12), 0.55)
-        # arpeggio: 16ths, square pluck
-        arp = [chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[1] + 24]
+        root, chord = roots[ci], chords[ci]
+        # Moroder-style sequenced bass: root, root, octave, root ... in 16ths
+        pat = [0, 0, 12, 0, 0, 12, 0, 0, 0, 0, 12, 0, 0, 12, 7, 0]
         for k in range(16):
-            f = mtof(arp[k % 4]); ph = 0.0; L = n(beat * 0.25 * 0.9); seg = []
+            f = mtof(root + pat[k]); ph = 0.0; L = n(beat * 0.25 * 0.85); seg = []
             for i in range(L):
                 ph += f / SR
-                seg.append(sq(ph, 0.35) * math.exp(-i / SR * 14))
-            add(t0 + k * beat * 0.25, lowpass(seg, 0.4), 0.16)
-        # pad: soft triangles over the whole bar
+                seg.append((saw(ph) * 0.7 + sq(ph * 0.5, 0.5) * 0.3) * math.exp(-i / SR * 9))
+            add(t0 + k * beat * 0.25, lowpass(seg, 0.2), 0.5)
+        # arpeggio on a square, 16ths, climbing over the chord
+        arp = [chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[1] + 24, chord[2] + 12, chord[1] + 12, chord[0] + 24, chord[1] + 12]
+        for k in range(16):
+            f = mtof(arp[k % 8]); ph = 0.0; L = n(beat * 0.25 * 0.8); seg = []
+            for i in range(L):
+                ph += f / SR
+                seg.append(sq(ph, 0.4) * math.exp(-i / SR * 16))
+            add(t0 + k * beat * 0.25, lowpass(seg, 0.35), 0.09)
+        # detuned saw pad with a slow swell
         for m in chord:
-            f = mtof(m + 12); ph = 0.0; L = n(beat * 4); seg = []
+            for det in (-0.12, 0.0, 0.12):
+                f = mtof(m + det); ph = 0.0; L = n(beat * 4); seg = []
+                for i in range(L):
+                    ph += f / SR
+                    e = min(1.0, i / (SR * 0.5)) * min(1.0, (L - i) / (SR * 0.5))
+                    seg.append(saw(ph) * e)
+                add(t0, lowpass(seg, 0.06), 0.035)
+        # lead: vibrato saw/square mix, with a quiet tape echo a dotted-eighth later
+        for (bt, ln, note) in melody[bar]:
+            f = mtof(note); ph = 0.0; L = n(beat * ln * 0.95); seg = []
             for i in range(L):
-                ph += f / SR
-                e = min(1.0, i / (SR * 0.4)) * min(1.0, (L - i) / (SR * 0.4))
-                seg.append(tri(ph) * e)
-            add(t0, seg, 0.07)
-        # drums
+                t = i / SR
+                vib = 1.0 + 0.012 * sine(t * 5.5) * min(1.0, t * 3)
+                ph += f * vib / SR
+                e = min(1.0, i / (SR * 0.02)) * (0.6 + 0.4 * math.exp(-t * 2.0)) * min(1.0, (L - i) / (SR * 0.06))
+                seg.append((saw(ph) * 0.55 + sq(ph, 0.3) * 0.45) * e)
+            seg = lowpass(seg, 0.3)
+            add(t0 + bt * beat, seg, 0.17)
+            add(t0 + bt * beat + beat * 0.75, seg, 0.07)
+        # drums: four-on-the-floor-ish kick, gated-reverb snare + clap on 2 and 4, 16th hats, tom fill at the end
         for b in range(4):
             tb = t0 + b * beat
-            if b in (0, 2):  # kick
-                seg = [sine(58 * (i / SR) * math.exp(-i / SR * 12) + 0.0) * math.exp(-i / SR * 10) * 1.6 for i in range(n(0.25))]
-                seg = [sine((60 * (1 - math.exp(-(i / SR) * 18)) / 18.0 + 40 * (i / SR))) * math.exp(-i / SR * 12) for i in range(n(0.25))]
-                add(tb, seg, 0.8)
-            if b in (1, 3):  # snare
-                seg = [(noise() * 0.8 + sine(190 * i / SR) * 0.3) * math.exp(-i / SR * 16) for i in range(n(0.2))]
-                add(tb, seg, 0.4)
-            for h in (0, 1):  # hats on the 8ths
-                seg = [noise() * math.exp(-i / SR * 70) for i in range(n(0.05))]
-                add(tb + h * beat * 0.5, [x - 0.0 for x in seg], 0.08 if h == 0 else 0.13)
+            if b in (0, 2) or (b == 3 and bar % 2 == 1):
+                seg = [sine((60 * (1 - math.exp(-(i / SR) * 18)) / 18.0 + 42 * (i / SR))) * math.exp(-i / SR * 11) for i in range(n(0.25))]
+                add(tb, seg, 0.85)
+            if b in (1, 3):
+                seg = []
+                for i in range(n(0.34)):
+                    t = i / SR
+                    gate = 1.0 if t < 0.22 else 0.0       # gated reverb: abrupt cut-off
+                    seg.append((noise() * 0.8 + sine(200 * t) * 0.35) * math.exp(-t * 7) * gate)
+                add(tb, lowpass(seg, 0.55), 0.42)
+                clap = [noise() * math.exp(-i / SR * 28) for i in range(n(0.09))]
+                add(tb + 0.012, clap, 0.12)
+            for h in range(4):
+                seg = [noise() * math.exp(-i / SR * (60 if h != 2 else 18)) for i in range(n(0.05 if h != 2 else 0.12))]
+                add(tb + h * beat * 0.25, seg, 0.045 if h % 2 == 0 else 0.08)
+        if bar == bars - 1:
+            for k, fq in enumerate((190, 160, 140, 110)):
+                seg = [sine(fq * (i / SR) * (1.0 - 0.25 * i / SR * 4)) * math.exp(-i / SR * 9) for i in range(n(0.22))]
+                add(t0 + beat * 3 + k * beat * 0.25, seg, 0.5)
     save("music", buf, 0.8)
 
 for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music):

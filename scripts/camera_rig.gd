@@ -2,24 +2,32 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 11.5
-var height := 2.35
+var distance := 15.5
+var height := 0.6
 var look_ahead := 2.2
 var smooth := 5.0
 var _x := 0.0
 var _y := 0.0
 var _shake := 0.0
+var _house := 0.0      # 0 on the street .. 1 inside the hero's house (camera pulls back to show every floor)
+const HOUSE_X := -8.7
+const HOUSE_DIST := 21.5
+const HOUSE_Y := 5.7
 
 func _ready() -> void:
 	fov = 42.0
 	current = true
-	rotation_degrees.x = -4.5
+	rotation_degrees.x = -3.0
 	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
+
+func _house_blend() -> float:
+	return smoothstep(4.0, -1.0, target.global_position.x)
 
 func snap() -> void:
 	if target:
-		_x = target.global_position.x
-		_y = target.global_position.y + height
+		_house = _house_blend()
+		_x = lerpf(target.global_position.x, HOUSE_X, _house)
+		_y = lerpf(target.global_position.y + height, HOUSE_Y, _house)
 		_apply()
 
 func _physics_process(delta: float) -> void:
@@ -29,12 +37,16 @@ func _physics_process(delta: float) -> void:
 	var goal_x := target.global_position.x + ahead + target.velocity.x * 0.25
 	var goal_y := target.global_position.y + height
 	var t := 1.0 - exp(-smooth * delta)
+	_house = lerpf(_house, _house_blend(), 1.0 - exp(-2.5 * delta))
+	goal_x = lerpf(goal_x, HOUSE_X, _house)
+	goal_y = lerpf(goal_y, HOUSE_Y, _house)
 	_x = lerpf(_x, goal_x, t)
 	_y = lerpf(_y, goal_y, t * 0.7)
-	_x = clampf(_x, Game.level_min_x + 6.5, Game.level_max_x - 6.5)
+	var edge := distance * 0.615 * (1.0 - _house)   # keep the view inside the level whatever the zoom
+	_x = clampf(_x, Game.level_min_x + edge, Game.level_max_x - edge)
 	_shake = maxf(_shake - delta * 1.8, 0.0)
 	_apply()
 
 func _apply() -> void:
 	var s := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.35
-	global_position = Vector3(_x, _y, distance) + s
+	global_position = Vector3(_x, _y, lerpf(distance, HOUSE_DIST, _house)) + s

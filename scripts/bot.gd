@@ -59,6 +59,7 @@ func _physics_process(delta: float) -> void:
 	inp.reload = false
 	inp.jump_pressed = false
 	inp.jump_held = false
+	inp.cover_pressed = false
 	var move := 1.0
 	if best:
 		var to := best.aim_point() - pivot
@@ -90,14 +91,19 @@ func _physics_process(delta: float) -> void:
 	inp.crouch = false
 	if _healing:
 		var target_x := _nearest_cover(px)
-		if absf(target_x - px) > 0.6 and not Game.is_covered(px):
-			inp.move = signf(target_x - px)
-		else:
+		if player.in_cover:
 			inp.move = 0.0
-			inp.crouch = true
 			inp.shoot = best != null and best_d < 11.0 and player.ammo > 0
+		elif Game.cover_range_at(px) != Vector2.ZERO and player.is_on_floor():
+			inp.move = 0.0
+			inp.cover_pressed = true
+		elif absf(target_x - px) > 0.6:
+			inp.move = signf(target_x - px)
 		if forced:
 			_healing = false
+	elif player.in_cover:
+		inp.move = 0.0
+		inp.cover_pressed = true
 
 var _final_logged := false
 var _healing := false

@@ -18,6 +18,9 @@ static func build(parent: Node3D) -> void:
 	env.ambient_light_color = Color(0.62, 0.50, 0.75)
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 1.6
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.05

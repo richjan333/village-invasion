@@ -16,9 +16,10 @@ const TUNING := [
 	{"max": 6, "interval": 2.3, "w": [70, 5, 25]},
 	{"max": 7, "interval": 1.9, "w": [50, 18, 32]},
 	{"max": 8, "interval": 1.8, "w": [48, 18, 34]},
+	{"max": 9, "interval": 1.7, "w": [44, 20, 36]},
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
-const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0]
+const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0, 348.0, 372.0, 392.0, 408.0]
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:
@@ -61,24 +62,24 @@ func _wave() -> void:
 	var z := level.zone_at(player.global_position.x)
 	var tune: Dictionary = TUNING[z]
 	var n := 3 + z + (1 if _next_wave > 6 else 0)
-	Game.say("Pozor, další vlna!", 2.0)
+	Game.say("Rozhlas hlásí další vlnu!", 2.0)
 	var cx := camera.global_position.x if camera else player.global_position.x
 	for i in n:
 		var side := 1.0 if i % 2 == 0 else -1.0
-		var x := cx + side * (11.5 + (i / 2) * 1.8)
+		var x := cx + side * (13.5 + (i / 2) * 1.8)
 		_spawn_at(_pick(tune.w), x)
 
 func _spawn(tune: Dictionary) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	var ahead := randf() < 0.68
-	var x := cx + (randf_range(11.5, 16.0) if ahead else -randf_range(11.5, 14.0))
+	var x := cx + (randf_range(13.5, 18.5) if ahead else -randf_range(13.5, 16.0))
 	_spawn_at(_pick(tune.w), x)
 
 func _spawn_at(kind: String, x: float) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	x = clampf(x, Game.level_min_x + 3.0, Game.level_max_x - 2.0)
 	# stay off-screen even when clamped against a level edge
-	if absf(x - cx) < 9.5:
+	if absf(x - cx) < 12.0:
 		return
 	# find the floor under the spawn point
 	var space := player.get_world_3d().direct_space_state

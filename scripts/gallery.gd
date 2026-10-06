@@ -6,7 +6,19 @@ const ROWS := [
 	["crate", "crate_small", "barrel", "sandbags", "planks", "fence", "car_teal", "car_pink", "well"],
 	["house_a", "house_b", "house_c", "house_d", "shop_a"],
 	["pine", "oak", "lamp", "antenna", "gate", "bed", "nightstand", "wardrobe", "poster", "flintlock"],
+	["car_teal", "car_pink"],
+	["fridge", "kitchen", "chair", "sofa", "tvstand", "floorlamp", "desk", "bookshelf"],
+	["guitar", "amp", "pizza_pile", "wallshelf", "bed", "nightstand", "wardrobe", "poster"],
+	["sofa_cs", "wallunit", "bunkbed", "phonetable", "coatrack", "radio", "chandelier", "kidsdesk"],
+	["poster_misha", "poster_cs", "coffeetable", "plant"],
+	["house_kostka", "house_kostka2", "house_bungalow", "house_bungalow2"],
+	["panelak3", "panelak3b"],
+	["samoska", "posta", "kulturak", "hasicarna"],
+	["trafo", "kaple", "hedge", "fence_wire", "lamp", "lamp2", "tractor", "phonebooth", "panels", "hay"],
+	["kravin", "cow", "cow2"],
+	["hriste", "pitch", "hrbitov"],
 ]
+const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0}
 
 func _ready() -> void:
 	Env.build(self)
@@ -18,7 +30,7 @@ func _ready() -> void:
 		if a.begins_with("--shot="):
 			shot = a.substr(7)
 	var x := 0.0
-	var gap := 7.0 if row == 2 else (3.6 if row == 1 else 2.8)
+	var gap: float = GAPS.get(row, 0.0) if GAPS.has(row) else 4.2 if row == 7 else 3.2 if row >= 5 else 6.5 if row == 4 else 7.0 if row == 2 else (3.6 if row == 1 else 2.8)
 	for n in ROWS[row]:
 		var m := Art.model(n)
 		if m:
@@ -36,9 +48,22 @@ func _ready() -> void:
 	var span := x
 	cam.position = Vector3(span / 2 - gap / 2, 2.2 if row != 2 else 3.0, span * 0.62 + 2)
 	cam.fov = 40
+	var cx := _arg("--cx=")
+	var dist := _arg("--dist=")
+	if cx != "":
+		cam.position = Vector3(float(cx), 1.4, float(dist) if dist != "" else 6.0)
+	if row == 4:
+		cam.position = Vector3(span / 2 - gap / 2, 1.1, 9.5)
+		cam.rotation_degrees.x = -3.0
 	add_child(cam)
 	cam.current = true
 	if shot != "":
 		await get_tree().create_timer(1.5).timeout
 		get_viewport().get_texture().get_image().save_png(shot)
 		get_tree().quit()
+
+func _arg(prefix: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(prefix):
+			return a.substr(prefix.length())
+	return ""

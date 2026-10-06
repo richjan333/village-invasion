@@ -104,15 +104,18 @@ func _run_intro() -> void:
 	hud.show_hint("", 0.1)
 	Sfx.start_loop("siren", -9.0)
 	await get_tree().create_timer(0.9).timeout
-	Game.say("BZZZZ… sirény?!", 2.4)
+	Game.say("BZZZZ… siréna! Civilní obrana?!", 2.4)
 	await get_tree().create_timer(2.8).timeout
 	player.stand_up(0.7)
 	var tw := create_tween()
 	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
 	await tw.finished
 	player.locked = false
-	Game.say("Co se to u všech všudy děje…", 3.0)
 	hud.show_hint("A/D – chůze   MEZERNÍK – skok", 7.0)
+	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
+	await get_tree().create_timer(3.6).timeout
+	if Game.state == Game.State.INTRO and not _picked_up:
+		Game.say("Co se to u všech všudy děje…", 2.6)
 
 func _pickup_gun(silent := false) -> void:
 	if _picked_up:
@@ -125,8 +128,8 @@ func _pickup_gun(silent := false) -> void:
 		_door_block.queue_free()
 	if not silent:
 		Sfx.play("pickup")
-		Game.say("Dědova stará flinta. Pořád střílí.", 3.5)
-		hud.show_hint("Myš – mířit a střílet   R – přebít   S – krčit se za barikádou (kryje před střelami)", 10.0)
+		Game.say("Dědova stará brokovnice. Pořád střílí.", 3.5)
+		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)", 10.0)
 
 # ------------------------------------------------------------------ per frame
 
@@ -142,12 +145,12 @@ func _process(_delta: float) -> void:
 	if not _picked_up and not player.locked and player.global_position.x > -3.8 and _door_block and Game.state == Game.State.INTRO:
 		if not _nag:
 			_nag = true
-			Game.say("Bez flinty ven nejdu.", 2.0)
+			Game.say("Bez brokovnice ven nejdu.", 2.0)
 			get_tree().create_timer(4.0).timeout.connect(func(): _nag = false)
 	if Game.state == Game.State.INTRO and _picked_up and player.global_position.x > 1.5:
 		Game.set_state(Game.State.PLAY)
 		spawner.active = true
-		Game.say("Země je pod útokem! Musím to dotáhnout až k bráně.", 4.0)
+		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
 		Sfx.start_loop("music", -15.0)
 		Sfx.set_loop_volume("siren", -22.0)
 	var z := level.zone_at(player.global_position.x)
@@ -176,6 +179,10 @@ func _win() -> void:
 func _shot() -> void:
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
+	if _opt("--shot-dist=") != "":
+		cam.distance = float(_opt("--shot-dist="))
+	if _opt("--shot-height=") != "":
+		cam.height = float(_opt("--shot-height="))
 	if px != "":
 		player.global_position.x = float(px)
 		cam.snap()
@@ -193,6 +200,11 @@ func _shot() -> void:
 	if _flag("--shot-fire"):
 		player.test_aim_enabled = true
 		player.test_aim = Vector2(1, 0.35)
+	if _flag("--shot-cover"):
+		await get_tree().create_timer(0.3).timeout
+		Input.action_press("cover")
+		await get_tree().create_timer(0.1).timeout
+		Input.action_release("cover")
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()
@@ -209,7 +221,7 @@ func _selftest() -> void:
 	if not player.is_on_floor():
 		fails.append("player not on floor")
 	var x0 := player.global_position.x
-	player.inp = {"move": 1.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false}
+	player.inp = {"move": 1.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
 	player.bot = true
 	await get_tree().create_timer(1.0).timeout
 	if player.global_position.x - x0 < 3.0:
@@ -249,6 +261,30 @@ func _selftest() -> void:
 		var c: Vector2 = Game.covers[0]
 		if not Game.is_covered((c.x + c.y) / 2.0) or Game.is_covered(c.x - 1.0):
 			fails.append("cover ranges broken")
+	# active cover: C snaps to a barricade, shooting pops the hero up, C again leaves
+	if not Game.covers.is_empty():
+		var cr: Vector2 = Game.covers[0]
+		for e2 in get_tree().get_nodes_in_group("enemy"):
+			e2.queue_free()
+		player.global_position = Vector3((cr.x + cr.y) / 2.0, 0.05, 0)
+		player.ammo = Player.MAX_AMMO
+		await get_tree().create_timer(0.4).timeout
+		player.inp.cover_pressed = true
+		await get_tree().create_timer(0.3).timeout
+		if not player.in_cover or not player.covered:
+			fails.append("C did not put the hero in cover (in_cover=%s covered=%s)" % [player.in_cover, player.covered])
+		player.inp.shoot = true
+		await get_tree().create_timer(0.2).timeout
+		if not player.exposed or player.covered:
+			fails.append("firing should pop the hero up out of cover")
+		player.inp.shoot = false
+		await get_tree().create_timer(0.9).timeout
+		if not player.covered:
+			fails.append("hero should drop back into cover after firing")
+		player.inp.cover_pressed = true
+		await get_tree().create_timer(0.2).timeout
+		if player.in_cover:
+			fails.append("C should leave cover")
 	if Game.npcs_total < 10:
 		fails.append("too few villagers: %d" % Game.npcs_total)
 	if fails.is_empty():

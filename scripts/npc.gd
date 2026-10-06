@@ -189,4 +189,4 @@ func _die() -> void:
 	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.4)
 	tw.parallel().tween_property(_model, "scale", Vector3(0.01, 0.01, 0.01), 0.6)
 	tw.tween_callback(func(): _model.visible = false)
-	Game.say("Přišli jsme o vesničana!", 1.8)
+	Game.say("Ztratili jsme souseda!", 1.8)

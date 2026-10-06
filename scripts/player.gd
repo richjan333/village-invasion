@@ -24,6 +24,8 @@ const DAMAGE := 12
 const RANGE := 40.0
 const MUZZLE_LEN := 1.5
 const MAX_HEALTH := 100
+const COVER_DASH_SPEED := 9.5
+const PEEK_TIME := 0.5       # how long the hero stays popped up after firing from cover
 const STAND_HEIGHT := 1.5
 const CROUCH_HEIGHT := 1.0
 
@@ -37,9 +39,15 @@ var locked := false        # intro / cutscenes
 var has_gun := true
 var crouching := false
 var covered := false
+var in_cover := false       # snapped to a barricade (C); hidden from projectiles until the hero pops up to shoot
+var exposed := false        # popped up out of cover (firing)
+var dashing := false        # sprinting to the next cover
+var cover_range := Vector2.ZERO
+var _dash_range := Vector2.ZERO
+var _peek := 0.0
 
 # Input state; filled from the real input unless a bot drives the hero.
-var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false}
+var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
 var bot := false
 var test_aim_enabled := false
 var test_aim := Vector2.RIGHT
@@ -113,6 +121,7 @@ func _read_input() -> void:
 	inp.crouch = Input.is_action_pressed("crouch")
 	inp.shoot = Input.is_action_pressed("shoot")
 	inp.reload = Input.is_action_just_pressed("reload")
+	inp.cover_pressed = Input.is_action_just_pressed("cover")
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
@@ -122,6 +131,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_read_input()
 	_update_aim()
+	_cover_input(delta)
 	_move(delta)
 	_weapon(delta)
 	_cover(delta)
@@ -135,14 +145,18 @@ func _physics_process(delta: float) -> void:
 
 func _move(delta: float) -> void:
 	var on_floor := is_on_floor()
-	var want_crouch: bool = inp.crouch and on_floor
+	var want_crouch: bool = (inp.crouch or (in_cover and not exposed) or dashing) and on_floor
 	if want_crouch != crouching:
 		crouching = want_crouch
 		_cap.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		_shape.position.y = _cap.height / 2.0
 	var top := CROUCH_SPEED if crouching else SPEED
+	var move_in := float(inp.move)
+	if dashing:
+		top = COVER_DASH_SPEED
+		move_in = signf((_dash_range.x + _dash_range.y) / 2.0 - global_position.x)
 	var accel := ACCEL if on_floor else AIR_ACCEL
-	velocity.x = move_toward(velocity.x, float(inp.move) * top, accel * delta)
+	velocity.x = move_toward(velocity.x, move_in * top, accel * delta)
 	if not on_floor:
 		velocity.y -= GRAVITY * delta
 		_coyote -= delta
@@ -163,6 +177,8 @@ func _move(delta: float) -> void:
 		velocity.y -= GRAVITY * 0.8 * delta
 	move_and_slide()
 	global_position.z = 0.0
+	if in_cover:
+		global_position.x = clampf(global_position.x, cover_range.x + 0.35, cover_range.y - 0.35)
 	global_position.x = clampf(global_position.x, Game.level_min_x_value(), Game.level_max_x_value())
 
 func _update_aim() -> void:
@@ -219,6 +235,8 @@ func shoot() -> Dictionary:
 		return {}
 	ammo -= 1
 	_fire_cd = FIRE_INTERVAL
+	if in_cover:
+		_peek = PEEK_TIME
 	var dir3 := Vector3(aim_dir.x, aim_dir.y, 0.0)
 	var origin := _gun_pivot.global_position
 	origin.z = 0.0
@@ -261,8 +279,66 @@ func take_damage(amount: int, kind := "") -> void:
 	if health <= 0:
 		_die()
 
+# Active cover (Deus Ex: Human Revolution style): C snaps the hero to a nearby barricade, shooting pops
+# him up (vulnerable) for a moment, C + a direction sprints to the next barricade, C or jump leaves.
+func _cover_input(delta: float) -> void:
+	_peek = maxf(_peek - delta, 0.0)
+	var pressed: bool = inp.get("cover_pressed", false)
+	inp["cover_pressed"] = false   # edge-triggered: consume the press
+	var dir := float(inp.move)
+	if dashing:
+		var mid := (_dash_range.x + _dash_range.y) / 2.0
+		var arrived := global_position.x >= _dash_range.x + 0.5 and global_position.x <= _dash_range.y - 0.5
+		if arrived or inp.jump_pressed:
+			dashing = false
+			if arrived:
+				in_cover = true
+				cover_range = _dash_range
+				velocity.x = 0.0
+				Sfx.play("pickup", -16.0)
+		if absf(mid - global_position.x) > 40.0:
+			dashing = false
+		return
+	if in_cover:
+		if inp.jump_pressed or (pressed and absf(dir) < 0.2):
+			in_cover = false
+			exposed = false
+			_peek = 0.0
+			return
+		if pressed and absf(dir) >= 0.2:
+			var nxt := Game.next_cover(global_position.x, signf(dir), cover_range)
+			if nxt != Vector2.ZERO:
+				dashing = true
+				in_cover = false
+				exposed = false
+				_dash_range = nxt
+				Sfx.play("jump", -12.0)
+			return
+		if inp.shoot and has_gun and ammo > 0 and not reloading:
+			_peek = PEEK_TIME
+		exposed = _peek > 0.0
+		return
+	exposed = false
+	if pressed and is_on_floor():
+		var r := Game.cover_range_at(global_position.x)
+		if r != Vector2.ZERO:
+			in_cover = true
+			cover_range = r
+			velocity.x = 0.0
+			Sfx.play("pickup", -16.0)
+
+func _cover_prompt() -> String:
+	if in_cover:
+		return "C – opustit kryt    střelba – vykouknout    C + směr – přeběh ke krytu"
+	if dashing or locked or dead:
+		return ""
+	if is_on_floor() and Game.cover_range_at(global_position.x) != Vector2.ZERO:
+		return "C – krýt se"
+	return ""
+
 func _cover(delta: float) -> void:
-	covered = crouching and Game.is_covered(global_position.x)
+	covered = in_cover and not exposed and not dashing
+	Game.cover_prompt = _cover_prompt()
 	_regen_wait -= delta
 	if covered and _regen_wait <= 0.0 and health < MAX_HEALTH:
 		health = mini(health + 1, MAX_HEALTH)
@@ -297,6 +373,7 @@ func _animate(delta: float) -> void:
 	if dead:
 		return
 	_model.scale.x = float(facing)
+	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
 	var sy := 0.72 if crouching else 1.0
 	if locked:
 		return

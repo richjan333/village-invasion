@@ -1,9 +1,13 @@
-# Soumrak nad vesnicí – level 1 (vertical slice)
+# Invaze nad Lhotou (ČSSR 1984) – level 1 (vertical slice)
 
-3D platformová střílečka z boku (2.5D) ve stylu cassette punku 80. let.
-Obtloustlý hrdina v brýlích vstane z postele, ozvou se sirény, vezme dědovu flintu
-a probije se vesnicí až k bráně. Vesničané se brání (okna, barikády), roboti
-se spawnují bez konce mimo obrazovku. Cíl není všechny postřílet, ale dojít na konec.
+3D platformová střílečka z boku (2.5D). Československo, rok 1984: obtloustlý hrdina s walkmanem
+a brýlemi se probudí v rodinném domku, z rozhlasu houká siréna civilní obrany, vezme dědovu brokovnici
+a probije se obcí Lhota až k tabuli „Konec obce“. Sousedé se brání z oken a za barikádami, roboti
+a vetřelci se spawnují bez konce mimo obrazovku. Cíl není všechny postřílet, ale dojít na konec.
+
+Dobová výbava: monoskop v televizích, sektorový nábytek a koberec na zdi, Škoda 120 a Trabant,
+potraviny/hospoda/Tuzex, autobusová zastávka, transparenty (Spartakiáda), panelákové sídliště
+a chladicí věž na obzoru, syntezátorový pop a siréna civilní obrany.
 
 Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované Pythonem.
 
@@ -16,14 +20,15 @@ Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované 
 |---|---|---|
 | pohyb | A/D, šipky | levá páka |
 | skok | mezerník / W | A |
-| krčení (kryt) | S | B |
+| krčení | S | B |
+| krýt se za barikádou | C / E (u barikády) | Y / LB |
 | míření | myš | pravá páka |
 | střelba | levé tlačítko | RT / RB |
 | přebití | R | X |
 | restart po konci | Enter | |
 | konec | Esc | |
 
-Krčení za barikádou (pytle s pískem, prkna) tě chrání před střelami a pomalu léčí.
+Aktivní krytí: u barikády (pytle, prkna, betonové panely, balíky slámy) stiskni C – hrdina se přilepí ke krytu, je chráněn před střelami a pomalu se léčí. Střelba ho vykloní nad kryt (na chvíli je zranitelný), C + směr = přeběh k dalšímu krytu, C nebo skok = opustit kryt.
 Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá, střílí shora).
 
 ## Struktura
@@ -31,6 +36,10 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
 - `shaders/` – toon + obrys, CRT překryv
 - `assets/models/*.glb` – generuje `tools/make_assets.py`
 - `assets/audio/*.wav` – generuje `tools/make_audio.py`
+
+## Galerie modelů (vývoj)
+    godot --path . res://scenes/gallery.tscn -- --row=2 --cx=4 --dist=11 --shot=out.png
+      (řádky 0–6: postavy, rekvizity, domy, stromy/lampy, auta, nábytek, ložnice; --cx/--dist = střed a vzdálenost kamery)
 
 ## Znovu vygenerovat assety
     blender -b --python tools/make_assets.py
@@ -42,4 +51,4 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
     godot --headless --path . -- --introtest           # úvod, sebrání flinty
     godot --headless --fixed-fps 60 --path . -- --autoplay   # bot projde level a vypíše výsledek
     godot --path . -- --skipintro --shot=out.png --shot-x=120 --shot-delay=1.5
-      (--shot-spawn=runner,heavy,drone  --shot-fire  --shot-win)
+      (--shot-spawn=runner,heavy,drone  --shot-fire  --shot-cover  --shot-win  --shot-dist=8  --shot-height=-1)
