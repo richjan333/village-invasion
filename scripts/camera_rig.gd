@@ -3,7 +3,7 @@ extends Camera3D
 
 var target: Player
 var distance := 11.5
-var height := 2.9
+var height := 2.35
 var look_ahead := 2.2
 var smooth := 5.0
 var _x := 0.0
@@ -13,7 +13,7 @@ var _shake := 0.0
 func _ready() -> void:
 	fov = 42.0
 	current = true
-	rotation_degrees.x = -7.0
+	rotation_degrees.x = -4.5
 	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
 
 func snap() -> void:

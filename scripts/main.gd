@@ -61,6 +61,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--introtest"):
+		_introtest.call_deferred()
 
 func _add_crt() -> void:
 	var layer := CanvasLayer.new()
@@ -129,6 +131,8 @@ func _pickup_gun(silent := false) -> void:
 # ------------------------------------------------------------------ per frame
 
 func _process(_delta: float) -> void:
+	if Input.is_key_pressed(KEY_ESCAPE):
+		get_tree().quit()
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
 		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
 			get_tree().reload_current_scene()
@@ -175,6 +179,8 @@ func _shot() -> void:
 	if px != "":
 		player.global_position.x = float(px)
 		cam.snap()
+	if _flag("--shot-win"):
+		player.global_position.x = Level.END_X + 0.5
 	var spawn := _opt("--shot-spawn=")
 	if spawn != "":
 		var i := 0
@@ -231,6 +237,8 @@ func _selftest() -> void:
 	await get_tree().physics_frame
 	player.test_aim_enabled = true
 	player.test_aim = Vector2(1, 0.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	var res := player.shoot()
 	if res.is_empty() or not res.collider is Enemy:
 		fails.append("shot did not hit the runner (res=%s player=%s enemy=%s)" % [res, player.global_position, e.global_position])
@@ -248,4 +256,30 @@ func _selftest() -> void:
 	else:
 		for f in fails:
 			print("SELFTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _introtest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(5.0).timeout
+	if player.locked:
+		fails.append("player still locked after the intro")
+	if player.has_gun:
+		fails.append("gun should not be held yet")
+	Input.action_press("move_right")
+	await get_tree().create_timer(2.5).timeout
+	if player.global_position.x < -6.0:
+		fails.append("player not walking toward the gun (x=%.1f)" % player.global_position.x)
+	await get_tree().create_timer(6.0).timeout
+	Input.action_release("move_right")
+	if not player.has_gun:
+		fails.append("gun was not picked up (x=%.1f)" % player.global_position.x)
+	if Game.state != Game.State.PLAY:
+		fails.append("state is not PLAY (x=%.1f state=%d)" % [player.global_position.x, Game.state])
+	if player.global_position.x < 2.0:
+		fails.append("player did not leave the room (x=%.1f)" % player.global_position.x)
+	if fails.is_empty():
+		print("INTROTEST PASS")
+	else:
+		for f in fails:
+			print("INTROTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)

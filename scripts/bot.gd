@@ -39,9 +39,21 @@ func _physics_process(delta: float) -> void:
 		if e == null or e.dead:
 			continue
 		var d := absf(e.global_position.x - px)
-		if d < best_d:
+		if d < best_d and _los(pivot, e):
 			best_d = d
 			best = e
+	# anti-stall: if we have not progressed for a while, just push forward
+	if px > _best_x + 0.5:
+		_best_x = px
+		_stall = 0.0
+	else:
+		_stall += delta
+	var forced := _stall > 5.0
+	if forced:
+		best = null
+		best_d = 99.0
+	if _stall > 9.0:
+		_stall = 0.0
 	var inp := player.inp
 	inp.shoot = false
 	inp.reload = false
@@ -50,11 +62,12 @@ func _physics_process(delta: float) -> void:
 	var move := 1.0
 	if best:
 		var to := best.aim_point() - pivot
-		player.aim_dir = Vector2(to.x, to.y).normalized()
-		inp.shoot = best_d < 14.0 and player.ammo > 0
-		var stop_dist := 3.0 if best.kind == "runner" else (7.0 if best.kind == "heavy" else 4.0)
-		if best_d < stop_dist and absf(best.global_position.x - px) > 0.1:
-			move = 0.0 if best.global_position.x > px else 0.0
+		var ang := atan2(to.y, to.x) + randf_range(-0.07, 0.07)
+		player.aim_dir = Vector2(cos(ang), sin(ang))
+		inp.shoot = best_d < 11.0 and player.ammo > 0
+		var stop_dist := 5.0 if best.kind == "runner" else (9.0 if best.kind == "heavy" else 6.0)
+		if best_d < stop_dist:
+			move = 0.0
 		if best.global_position.x < px and best_d < 6.0:
 			move = 0.0   # turn and fight instead of running into the horde
 	else:
@@ -73,3 +86,9 @@ func _physics_process(delta: float) -> void:
 	inp.crouch = player.health < 70 and Game.is_covered(px) and best != null and best_d < 10.0
 
 var _final_logged := false
+var _best_x := -99.0
+var _stall := 0.0
+
+func _los(from: Vector3, e: Enemy) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, e.aim_point(), 1)
+	return player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()

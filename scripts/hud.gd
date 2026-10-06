@@ -13,6 +13,7 @@ var _caption: Label
 var _hint: Label
 var _center: Label
 var _flash: ColorRect
+var _dim: ColorRect
 var _caption_tw: Tween
 var _green := Color(0.45, 1.0, 0.65)
 var _amber := Color(1.0, 0.75, 0.3)
@@ -94,6 +95,11 @@ func _build() -> void:
 	_hint.size = Vector2(1000, 30)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
+	_dim = ColorRect.new()
+	_dim.color = Color(0.02, 0.0, 0.06, 0.0)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dim)
 	_center = _label(54, Color(1, 1, 1))
 	_center.set_anchors_preset(Control.PRESET_CENTER)
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,8 +159,10 @@ func _on_state(s: int) -> void:
 		_center.text = "ÚROVEŇ SPLNĚNA\n\nčas %d:%02d   sestřeleno %d   vesničané %d/%d\n\nEnter – hrát znovu" % [secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
 		_center.add_theme_font_size_override("font_size", 34)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.LOSE:
 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
 		_center.text = "ZNIČEN\n\nEnter – zkusit znovu"
 		_center.add_theme_font_size_override("font_size", 44)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)

@@ -5,13 +5,13 @@ extends Node3D
 
 const ZONES := [
 	{"name": "POKOJ", "x0": -17.5, "x1": 0.0},
-	{"name": "ULICE", "x0": 0.0, "x1": 76.0},
-	{"name": "STŘECHY", "x0": 76.0, "x1": 150.0},
-	{"name": "NÁVES", "x0": 150.0, "x1": 233.0},
+	{"name": "ULICE", "x0": 0.0, "x1": 136.0},
+	{"name": "STŘECHY", "x0": 136.0, "x1": 210.0},
+	{"name": "NÁVES", "x0": 210.0, "x1": 353.0},
 ]
 const MIN_X := -17.0
-const MAX_X := 232.0
-const END_X := 225.0
+const MAX_X := 352.0
+const END_X := 345.0
 const GROUND_DIRT := Color(0.42, 0.30, 0.27)
 const GROUND_GRASS := Color(0.30, 0.33, 0.30)
 
@@ -35,8 +35,11 @@ func build() -> void:
 	_ground()
 	_bedroom()
 	_street()
-	_roofs()
-	_square()
+	_alley(0.0)
+	_roofs(60.0)
+	_yards(0.0)
+	_square(120.0)
+	_dress_windows()
 	_backdrop()
 	_walls()
 
@@ -79,11 +82,16 @@ func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1) -> 
 	n.position = pos
 	add_child(n)
 
+var _houses: Array = []          # [model, x]
+var _used_windows := {}          # "x|wx" -> true (windows with a villager)
+
 func _house(model: String, hx: float) -> void:
 	_prop(model, Vector3(hx, 0, -1.5))
+	_houses.append([model, hx])
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1) -> void:
+	_used_windows["%.1f|%.1f" % [hx, wx]] = true
 	_npc(model, armed, "window", Vector3(hx + wx, 1.04, -1.15), face)
 
 # Sandbag/plank barricade standing in front of the hero's plane; villagers
@@ -131,7 +139,7 @@ func _lamp(x: float) -> void:
 
 func _ground() -> void:
 	# playable road + collision
-	_box(Vector3((MIN_X + MAX_X + 2) / 2.0, -0.2, 1.05), Vector3(MAX_X - MIN_X + 40, 0.4, 4.9), GROUND_DIRT)
+	_box(Vector3((MIN_X + MAX_X + 2) / 2.0, -0.2, 3.8), Vector3(MAX_X - MIN_X + 40, 0.4, 10.4), GROUND_DIRT)
 	_box(Vector3((MIN_X + MAX_X) / 2.0, -0.2, -48.0), Vector3(MAX_X - MIN_X + 200, 0.4, 93.0), GROUND_GRASS)
 	_solid(Vector3((MIN_X + MAX_X) / 2.0, -1.0, 0), Vector3(MAX_X - MIN_X + 20, 2.0, 6.0))
 	# painted dashes down the road for readability of movement
@@ -207,53 +215,109 @@ func _street() -> void:
 		_lamp(x)
 	_prop("antenna", Vector3(73, 0, -3.0))
 
-func _roofs() -> void:
+func _alley(o: float) -> void:
+	var hs := [[82, "house_d"], [92, "house_c"], [102, "shop_a"], [113, "house_b"], [124, "house_a"]]
+	for h in hs:
+		_house(h[1], h[0] + o)
+	_window_npc(92 + o, -1.9, "villager_cap")
+	_window_npc(102 + o, 0.0, "villager_scarf")
+	_window_npc(124 + o, 0.0, "villager_cap")
+	_window_npc(113 + o, 0.0, "villager_old", false)
+	_barricade("sandbags", 88 + o, [["villager_cap", true]])
+	_barricade("planks", 98 + o, [["villager_scarf", true]])
+	_barricade("sandbags", 108 + o, [["villager_old", false], ["villager_cap", true]])
+	_barricade("planks", 118 + o, [["villager_cap", true]])
+	_barricade("sandbags", 129 + o, [["villager_scarf", true], ["villager_cap", true]])
+	_crate(94.0 + o)
+	_crate(95.1 + o, 0.6)
+	_prop("barrel", Vector3(104 + o, 0, 0))
+	_solid(Vector3(104 + o, 0.45, 0), Vector3(0.7, 0.9, 0.7))
+	_prop("car_pink", Vector3(112 + o - 4.0, 0, 0))
+	_solid(Vector3(112 + o - 4.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_crate(122.0 + o, 0.6)
+	for x in [90.0, 110.0, 130.0]:
+		_lamp(x + o)
+
+func _yards(o: float) -> void:
+	var hs := [[215, "house_a"], [226, "house_d"], [237, "house_b"], [248, "shop_a"], [259, "house_c"]]
+	for h in hs:
+		_house(h[1], h[0] + o)
+	_window_npc(226 + o, -1.9, "villager_scarf")
+	_window_npc(248 + o, 0.0, "villager_cap")
+	_window_npc(248 + o, 1.9, "villager_old", false)
+	_window_npc(259 + o, 0.0, "villager_scarf")
+	_barricade("sandbags", 220 + o, [["villager_cap", true]])
+	_barricade("planks", 232 + o, [["villager_scarf", true]])
+	_barricade("sandbags", 243 + o, [["villager_cap", true], ["villager_scarf", true]])
+	_barricade("planks", 254 + o, [["villager_cap", true]])
+	_barricade("sandbags", 264 + o, [["villager_scarf", true], ["villager_old", false]])
+	_prop("car_teal", Vector3(237 + o - 6.0, 0, 0))
+	_solid(Vector3(237 + o - 6.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_crate(227.5 + o)
+	_crate(250.0 + o, 0.6)
+	_prop("well", Vector3(258 + o - 7.0, 0, 0))
+	_solid(Vector3(258 + o - 7.0, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	for x in [218.0, 240.0, 262.0]:
+		_lamp(x + o)
+
+func _roofs(o: float) -> void:
 	var hs := [[80, "house_c"], [91, "house_a"], [103, "house_d"], [115, "house_b"], [127, "house_a"], [139, "house_c"]]
 	for h in hs:
-		_house(h[1], h[0])
-	_prop("car_pink", Vector3(82, 0, 0))
-	_solid(Vector3(82, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_prop("fence", Vector3(95, 0, 0))
-	_solid(Vector3(95, 0.5, 0), Vector3(2.0, 1.0, 0.6))
-	_crate(101.0)
-	_crate(113.0, 0.6)
-	_platform(86, 90, 1.1)
-	_platform(92, 96, 2.2)
-	_platform(98, 112, 3.3, [["villager_cap", true], ["villager_scarf", true]])
-	_platform(114, 118, 2.2)
-	_platform(120, 124, 1.1)
-	_window_npc(127, 0.0, "villager_scarf")
-	_window_npc(139, -1.9, "villager_cap")
-	_barricade("sandbags", 130, [["villager_cap", true], ["villager_old", false]])
-	_barricade("planks", 143, [["villager_scarf", true]])
-	_lamp(85)
-	_lamp(125)
-	_lamp(146)
-	_prop("antenna", Vector3(148, 0, -3.0))
+		_house(h[1], h[0] + o)
+	_prop("car_pink", Vector3(82 + o, 0, 0))
+	_solid(Vector3(82 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_prop("fence", Vector3(105 + o, 0, 0))
+	_solid(Vector3(105 + o, 0.5, 0), Vector3(2.0, 1.0, 0.6))
+	_crate(100.5 + o)
+	_crate(113.0 + o, 0.6)
+	_platform(86 + o, 90 + o, 1.1)
+	_platform(92 + o, 96 + o, 2.2)
+	_platform(98 + o, 112 + o, 3.3, [["villager_cap", true], ["villager_scarf", true]])
+	_platform(114 + o, 118 + o, 2.2)
+	_platform(120 + o, 124 + o, 1.1)
+	_window_npc(127 + o, 0.0, "villager_scarf")
+	_window_npc(139 + o, -1.9, "villager_cap")
+	_barricade("sandbags", 130 + o, [["villager_cap", true], ["villager_old", false]])
+	_barricade("planks", 143 + o, [["villager_scarf", true]])
+	_lamp(85 + o)
+	_lamp(125 + o)
+	_lamp(146 + o)
+	_prop("antenna", Vector3(148 + o, 0, -3.0))
 
-func _square() -> void:
+func _square(o: float) -> void:
 	var hs := [[155, "house_c"], [166, "shop_a"], [178, "house_a"], [191, "house_d"], [203, "shop_a"], [213, "house_b"]]
 	for h in hs:
-		_house(h[1], h[0])
-	_window_npc(166, 0.0, "villager_cap")
-	_window_npc(191, -1.9, "villager_scarf")
-	_window_npc(203, 1.9, "villager_cap")
-	_window_npc(213, 0.0, "villager_old", false)
-	_window_npc(213, -1.9, "villager_scarf")
-	_prop("car_pink", Vector3(160, 0, 0))
-	_solid(Vector3(160, 0.525, 0), Vector3(3.4, 1.05, 1.7))
-	_barricade("sandbags", 172, [["villager_cap", true], ["villager_scarf", true]])
-	_prop("well", Vector3(186, 0, 0), 1.0)
-	_solid(Vector3(186, 0.45, 0), Vector3(1.6, 0.9, 1.6))
-	_barricade("planks", 196, [["villager_cap", true]])
-	_barricade("sandbags", 208, [["villager_scarf", true], ["villager_cap", true]])
-	_crate(180.5)
-	_crate(199.0, 0.6)
-	_prop("car_teal", Vector3(218, 0, 0))
-	_solid(Vector3(218, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+		_house(h[1], h[0] + o)
+	_window_npc(166 + o, 0.0, "villager_cap")
+	_window_npc(191 + o, -1.9, "villager_scarf")
+	_window_npc(203 + o, 1.9, "villager_cap")
+	_window_npc(213 + o, 0.0, "villager_old", false)
+	_window_npc(213 + o, -1.9, "villager_scarf")
+	_prop("car_pink", Vector3(160 + o, 0, 0))
+	_solid(Vector3(160 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_barricade("sandbags", 172 + o, [["villager_cap", true], ["villager_scarf", true]])
+	_prop("well", Vector3(186 + o, 0, 0), 1.0)
+	_solid(Vector3(186 + o, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_barricade("planks", 196 + o, [["villager_cap", true]])
+	_barricade("sandbags", 208 + o, [["villager_scarf", true], ["villager_cap", true]])
+	_crate(180.5 + o)
+	_crate(199.0 + o, 0.6)
+	_prop("car_teal", Vector3(218 + o, 0, 0))
+	_solid(Vector3(218 + o, 0.525, 0), Vector3(3.4, 1.05, 1.7))
 	for x in [162.0, 185.0, 210.0]:
-		_lamp(x)
+		_lamp(x + o)
 	_prop("gate", Vector3(END_X, 0, 0))
+
+# Free windows get a glowing CRT set on the sill: cassette-punk dressing.
+func _dress_windows() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for h in _houses:
+		var slots := [0.0, 1.9] if h[0] == "shop_a" else [-1.9, 0.0]
+		for wx in slots:
+			if _used_windows.has("%.1f|%.1f" % [h[1], wx]) or rng.randf() < 0.35:
+				continue
+			_prop("crt", Vector3(h[1] + wx, 1.04, -1.25), 1.15)
 
 func _backdrop() -> void:
 	var rng := RandomNumberGenerator.new()
