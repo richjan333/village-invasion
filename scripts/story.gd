@@ -1,0 +1,250 @@
+class_name Story
+extends Node
+# The opening: Kája wakes to the siren, looks out of the window, searches the house (three floors)
+# for grandad's flintlock, leaves through the front door and meets uncle Milan.
+
+signal gun_found
+signal door_opened
+signal finished
+
+const NEED := 4        # searched spots before the loft ladder unfolds
+const LOFT := ["skis", "mannequin", "bike", "carpet", "trunk"]
+
+const PROMPTS := {
+	"window": "Podívat se z okna", "stairs_up": "Jít nahoru", "stairs_down": "Jít dolů",
+	"bed": "Prohlédnout postel", "wardrobe": "Prohledat skříň", "amp": "Prozkoumat kombo", "desk": "Prohledat stůl",
+	"fridge": "Otevřít lednici", "kitchen": "Prohledat linku", "sofa": "Prohledat gauč",
+	"wallunit": "Prohledat sektor", "sofa_cs": "Prohledat sedačku", "bunkbed": "Prohledat palandu",
+	"kidsdesk": "Prohledat stůl", "coatrack": "Prohledat kabáty", "phone": "Prozkoumat telefon",
+	"skis": "Prohlédnout lyže", "mannequin": "Prohlédnout pannu", "bike": "Prohlédnout kolo", "carpet": "Prohlédnout koberec",
+	"trunk": "Otevřít truhlu", "hatch_up": "Vylézt na půdu", "hatch_down": "Slézt dolů",
+}
+
+const JOKES := {
+	"bed": "Pod postelí jen prach, ponožky z Tatranu a rozečtený Čtyřlístek. Flinta nikde.",
+	"wardrobe": "Skříň? Pár manšestráků a svetr od babičky. Flinta by tu udusila.",
+	"amp": "Kombo Tesla. Slyšel jsem o zpětné vazbě, ale brokovnice v tom fakt není.",
+	"desk": "Pájka, tranzistor a cínová pára. Prach tu je, ale střelný ne.",
+	"fridge": "V lednici lahváč, salám a půlka okurky. Flinta by se tam ani se salámem nevešla.",
+	"kitchen": "Mouka, krupice, Vegeta. Dědovu brokovnici by Vegeta nenasolila.",
+	"sofa": "Mezi polštáři drobky, mince a pivní tácek. Ani náznak střelného prachu.",
+	"wallunit": "Sektorový nábytek! Křišťálové skleničky na zlatou svatbu a Rudé právo. Flinta ani náhodou.",
+	"sofa_cs": "Gauč se zlatým prošíváním. Za polštářem kuřecí kost. Brokovnice? Ne.",
+	"bunkbed": "Palanda: plyšový Míša a hokejky. Brokovnice by mě vyděsila víc než strašidla.",
+	"kidsdesk": "Merkur a rozestavěný jeřáb. Žádný dědův arzenál.",
+	"coatrack": "Kabáty a čepice. Z kapsy vypadla jen zmuchlaná jízdenka MHD.",
+	"phone": "Telefon na dvojlince, paní Nováková zase drží linku. Flinta tu není.",
+	"skis": "Dřevěné lyže Sofia. Na vetřelce nic, na úprk ze Spartakiády tak akorát.",
+	"mannequin": "Krejčovská panna. Chvíli jsem se jí lekl. Brokovnici nedrží.",
+	"bike": "Favorit s košíkem. Na brokovnici moc úzký, na ujíždění před roboty ideální.",
+	"carpet": "Smotaný koberec. Jen koberec. Až příliš koberec.",
+}
+
+var level: Level
+var player: Player
+var cam: Camera3D
+var hud: Hud
+var stage := "wake"       # wake, search, gun, exit, done
+var searched := {}
+var looked := false
+var _busy := false
+
+func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
+	level = l
+	player = p
+	cam = c
+	hud = h
+	for id in PROMPTS:
+		for it in level.interactables:
+			if it.id == id:
+				(it.label as Label3D).text = "[E] " + PROMPTS[id]
+				(it.label as Label3D).font_size = 48
+				(it.label as Label3D).pixel_size = 0.0055
+
+func skip() -> void:
+	stage = "done"
+	level.clear_interactables()
+	level.door_pivot.rotation_degrees.y = 80.0
+	level.milan.visible = false
+	_forget_milan()
+	finished.emit()
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+# ------------------------------------------------------------------ opening
+
+func begin() -> void:
+	player.locked = true
+	player.set_gun(false)
+	player.set_lying(true)
+	hud.show_hint("", 0.1)
+	Sfx.start_loop("siren", -9.0)
+	await _wait(0.9)
+	Game.say("KÁJA: BZZZZ… siréna! Civilní obrana?!", 2.4)
+	await _wait(2.8)
+	player.stand_up(0.7)
+	var tw := create_tween()
+	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
+	await tw.finished
+	player.locked = false
+	hud.show_hint("A/D – chůze   MEZERNÍK – skok   E – použít", 7.0)
+	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
+	await _wait(3.6)
+	if stage == "wake":
+		Game.say("KÁJA: Co se to u všech všudy děje…", 2.6)
+		hud.set_objective("Podívej se z okna v kuchyni (E)")
+
+# ------------------------------------------------------------------ [E]
+
+func _process(_delta: float) -> void:
+	if stage == "gun" and not player.locked and not player.dead and player.global_position.y < 1.0 and player.global_position.x > -1.9:
+		_exit_house()
+
+func interact(it: Dictionary) -> void:
+	if it.is_empty() or _busy or player.locked:
+		return
+	_busy = true
+	match it.id:
+		"window": await _look_out()
+		"stairs_up": await _climb(Vector3(-4.95, Level.F2 + 0.05, 0), -1)
+		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
+		"hatch_up": await _climb(Vector3(-1.5, Level.F3 + 0.05, 0), 1, 2.0)
+		"hatch_down": await _climb(Vector3(-1.5, Level.F2 + 0.05, 0), -1, 2.0)
+		"trunk": await _open_trunk()
+		_: await _search(it.id)
+	_busy = false
+
+func _climb(to: Vector3, face: int, dur := 1.6) -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.facing = face
+	player.script_speed = 3.0
+	var tw := create_tween()
+	tw.tween_property(player, "global_position", to, dur).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	player.script_speed = 0.0
+	player.velocity = Vector3.ZERO
+	player.locked = false
+
+func _look_out() -> void:
+	player.locked = true
+	await hud.show_window_view(8.0)
+	player.locked = false
+	if looked:
+		return
+	looked = true
+	stage = "search"
+	Game.say("KÁJA: Takhle teda ne! Žádní imperialističtí zřízenci nebudou útočit na NÁS!", 4.4)
+	_after_look()
+
+func _after_look() -> void:
+	await _wait(4.6)
+	hud.show_hint("Najdi flintu – prohledej dům (E). Nezapomeň na schody nahoru.", 7.0)
+	_update_objective()
+
+func _update_objective() -> void:
+	if stage != "search":
+		return
+	if level.ladder.visible:
+		hud.set_objective("Vylez po žebříku na půdu – dědova truhla")
+	else:
+		hud.set_objective("Najdi dědovu flintu – prohledáno %d/%d" % [mini(searched.size(), NEED), NEED])
+
+func _search(id: String) -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	Sfx.play("rummage", -4.0)
+	await _wait(0.9)
+	player.locked = false
+	var line: String = JOKES.get(id, "Tady flinta není.")
+	Game.say("KÁJA: " + line, 4.2)
+	if stage == "search" and not (id in LOFT) and not searched.has(id):
+		searched[id] = true
+		_update_objective()
+		if searched.size() >= NEED and not level.ladder.visible:
+			_unfold_ladder()
+
+func _unfold_ladder() -> void:
+	await _wait(4.4)
+	if level.ladder.visible:
+		return
+	Game.say("KÁJA: Zbývá už jen půda. Děda tam vždycky něco schovával!", 3.6)
+	level.ladder.visible = true
+	Sfx.play("door", -6.0, 1.2)
+	level.add_interactable("hatch_up", -1.5, Level.F2, 0.6)
+	level.add_interactable("hatch_down", -1.5, Level.F3, 0.6)
+	_set_prompt("hatch_up")
+	_set_prompt("hatch_down")
+	_update_objective()
+
+func _set_prompt(id: String) -> void:
+	for it in level.interactables:
+		if it.id == id:
+			(it.label as Label3D).text = "[E] " + PROMPTS[id]
+			(it.label as Label3D).font_size = 48
+			(it.label as Label3D).pixel_size = 0.0055
+
+func _open_trunk() -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	Sfx.play("door", -4.0, 1.3)
+	var tw := create_tween()
+	tw.tween_property(level.trunk_lid, "rotation_degrees:x", -105.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	level.gun_node.position = level.gun_pos
+	level.gun_node.visible = true
+	await _wait(0.9)
+	Sfx.play("pickup")
+	level.gun_node.visible = false
+	level.remove_interactable("trunk")
+	stage = "gun"
+	gun_found.emit()
+	Game.say("KÁJA: Dědova brokovnice! Snad ji děda dobře vyčistil…", 4.2)
+	player.locked = false
+	level.clear_interactables(["stairs_up", "stairs_down", "hatch_down"])
+	hud.set_objective("Vyraz ven – dolů a ke dveřím")
+
+# ------------------------------------------------------------------ leaving the house, uncle Milan
+
+func _exit_house() -> void:
+	stage = "exit"
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.facing = 1
+	hud.set_objective("")
+	door_opened.emit()
+	Sfx.play("door")
+	var tw := create_tween()
+	tw.tween_property(level.door_pivot, "rotation_degrees:y", 80.0, 1.1).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	cam.focus_active = true
+	cam.focus_pos = Vector2(2.6, 1.5)
+	cam.focus_dist = 9.5
+	player.script_speed = 3.0
+	var walk := create_tween()
+	walk.tween_property(player, "global_position", Vector3(1.9, 0.05, 0), 1.4)
+	await walk.finished
+	player.script_speed = 0.0
+	await _wait(0.5)
+	Game.say("STRÝC MILAN: Kájo! Schovej se, jsou tu Američani!!!", 3.6)
+	await _wait(3.9)
+	Game.say("KÁJA: Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.4)
+	await _wait(4.6)
+	var run := create_tween()
+	level.milan.facing = 1
+	run.tween_property(level.milan, "position:x", 5.6, 1.2)
+	await run.finished
+	level.milan.visible = false
+	_forget_milan()
+	cam.focus_active = false
+	await _wait(0.6)
+	player.locked = false
+	stage = "done"
+	finished.emit()
+
+func _forget_milan() -> void:
+	if level.milan and is_instance_valid(level.milan):
+		Game.npcs_total -= 1
+		Game.npcs_alive -= 1
+		level.milan.queue_free()

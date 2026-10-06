@@ -12,6 +12,7 @@ var _stats_label: Label
 var _caption: Label
 var _cover_label: Label
 var _hint: Label
+var _objective: Label
 var _center: Label
 var _flash: ColorRect
 var _dim: ColorRect
@@ -95,6 +96,13 @@ func _build() -> void:
 	_cover_label.position = Vector2(-500, -95)
 	_cover_label.size = Vector2(1000, 40)
 	add_child(_cover_label)
+	_objective = _label(20, Color(1.0, 0.85, 0.45))
+	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective.position = Vector2(-450, 16)
+	_objective.size = Vector2(900, 30)
+	_objective.modulate.a = 0.0
+	add_child(_objective)
 	_hint = _label(18, Color(0.7, 1.0, 0.95))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -152,6 +160,17 @@ func show_caption(text: String, seconds := 3.0) -> void:
 	_caption_tw = create_tween()
 	_caption_tw.tween_interval(seconds)
 	_caption_tw.tween_property(_caption, "modulate:a", 0.0, 0.6)
+
+func set_objective(text: String) -> void:
+	_objective.text = "◆ " + text if text != "" else ""
+	create_tween().tween_property(_objective, "modulate:a", 1.0 if text != "" else 0.0, 0.4)
+
+# Full-screen view out of the window; returns when the hero closes it.
+func show_window_view(seconds := 8.0) -> void:
+	var wv := WindowView.new()
+	wv.duration = seconds
+	add_child(wv)
+	await wv.closed
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text

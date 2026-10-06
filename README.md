@@ -1,7 +1,8 @@
 # Invaze nad Lhotou (ČSSR 1984) – level 1 (vertical slice)
 
-3D platformová střílečka z boku (2.5D). Československo, rok 1984: obtloustlý hrdina s walkmanem
-a brýlemi se probudí v rodinném domku, z rozhlasu houká siréna civilní obrany, vezme dědovu brokovnici
+3D platformová střílečka z boku (2.5D). Československo, rok 1984: obtloustlý Kája (Karel) s walkmanem
+a brýlemi se probudí v rodinném domku, z rozhlasu houká siréna civilní obrany. Podívá se z okna,
+proběhne třípatrový dům (přízemí, patro, půda) a hledá dědovu brokovnici, potká strýce Milana
 a probije se obcí Lhota až k tabuli „Konec obce“. Sousedé se brání z oken a za barikádami, roboti
 a vetřelci se spawnují bez konce mimo obrazovku. Cíl není všechny postřílet, ale dojít na konec.
 
@@ -21,6 +22,7 @@ Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované 
 | pohyb | A/D, šipky | levá páka |
 | skok | mezerník / W | A |
 | krčení | S | B |
+| použít / prohledat (E) | E | Y |
 | krýt se za barikádou | C / E (u barikády) | Y / LB |
 | míření | myš | pravá páka |
 | střelba | levé tlačítko | RT / RB |

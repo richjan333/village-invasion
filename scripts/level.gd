@@ -18,7 +18,13 @@ const GROUND_DIRT := Color(0.42, 0.30, 0.27)
 const GROUND_GRASS := Color(0.30, 0.33, 0.30)
 
 var bed_pos := Vector3(-12.5, 0.0, 0.0)
-var gun_pos := Vector3(-3.2, 1.35, 0.0)
+var gun_pos := Vector3(-13.0, 10.55, 0.0)
+var win_x := -6.3
+var trunk_lid: Node3D
+var ladder: Node3D
+var door_pivot: Node3D
+var milan: Npc
+var interactables: Array = []    # {id, x, y, half, label}
 var gun_node: Node3D
 var siren_mat: ShaderMaterial
 var siren_light: OmniLight3D
@@ -37,7 +43,11 @@ func build() -> void:
 	Game.level_max_x = MAX_X
 	_ground()
 	_bedroom()
+	_attic()
+	_house_colliders()
+	_door()
 	_street()
+	_milan()
 	_alley(0.0)
 	_roofs(60.0)
 	_yards(0.0)
@@ -416,6 +426,8 @@ const PIPE_Y := -2.1
 const RELIEF := 0.3
 const F2 := 4.74        # second-floor surface
 const CEIL2 := 9.14     # second-floor ceiling
+const F3 := 9.26        # attic floor
+const CEIL3 := 12.5     # attic ceiling / eaves
 
 # Tube along +X in the YZ plane. Angle 0 faces the camera (+Z), 90 deg is the top, so the
 # back half of a pipe is [90, 270]. `kind` is "shell" (outside, end rings, cut edges) or "lining".
@@ -630,7 +642,7 @@ func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 			add_child(gl)
 
 func _walls() -> void:
-	_solid(Vector3(MIN_X - 0.5, 4, 0), Vector3(1, 10, 6))
+	_solid(Vector3(MIN_X - 0.5, 10, 0), Vector3(1, 30, 6))
 	_solid(Vector3(MAX_X + 0.5, 4, 0), Vector3(1, 10, 6))
 
 # A patterned slab: wallpaper, tiles, floorboards or a rug (see shaders/pattern.gdshader).
@@ -658,7 +670,6 @@ func _pendant(pos: Vector3, color: Color, energy: float, rng_: float) -> void:
 
 func _bedroom() -> void:
 	# ---- layout: bedroom [MIN_X .. -10.2], kitchen [-10.2 .. -5.0], living room [-5.0 .. 0]
-	var win_x := -6.3
 	var ceil_y := 4.62
 	var cream := Color(0.86, 0.78, 0.66)
 	# floors: boards in the bedroom and living room, checkered lino in the kitchen
@@ -694,7 +705,7 @@ func _bedroom() -> void:
 	_box(Vector3(-1.15, ceil_y + 0.04, 1.0), Vector3(3.7, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
 	_upstairs()
 	_stairs()
-	_roof(-18.0, 0.7, CEIL2)
+	_roof(-18.0, 0.7, CEIL3)
 	# ---- bedroom
 	_furnish("wardrobe", -16.5, -1.25)
 	_furnish("amp", -15.3, -1.25)
@@ -726,7 +737,7 @@ func _bedroom() -> void:
 	_box(Vector3(-9.3, 3.35, -1.5), Vector3(0.5, 0.5, 0.06), Color(0.92, 0.9, 0.84), Color.BLACK, 0.0, true)
 	_box(Vector3(-9.3, 3.35, -1.46), Vector3(0.04, 0.2, 0.02), Color(0.1, 0.1, 0.1))
 	# ---- the siren window above the sink
-	siren_mat = Art.toon(Color(0.2, 0.1, 0.1), Color(1, 0.1, 0.1), 2.0, false).duplicate()
+	siren_mat = Art.toon(Color(0.2, 0.1, 0.1), Color(0.75, 0.14, 0.12), 1.2, false).duplicate()
 	var win := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1.7, 1.5, 0.06)
@@ -745,7 +756,8 @@ func _bedroom() -> void:
 	siren_light = OmniLight3D.new()
 	siren_light.position = Vector3(win_x + 0.2, 3.0, 1.5)
 	siren_light.omni_range = 14.0
-	siren_light.light_energy = 2.0
+	siren_light.light_energy = 1.1
+	siren_light.light_color = Color(1.0, 0.25, 0.2)
 	add_child(siren_light)
 	# ---- living room
 	_furnish("sofa", -3.0, -0.55)
@@ -762,7 +774,7 @@ func _bedroom() -> void:
 	gun_node = _prop("flintlock", gun_pos, 1.0)
 	if gun_node:
 		gun_node.rotation.z = deg_to_rad(8)
-	_box(Vector3(gun_pos.x, gun_pos.y - 0.25, -1.45), Vector3(1.3, 0.12, 0.2), Color(0.35, 0.22, 0.14))
+		gun_node.visible = false
 	# ---- by the front door: mat and a potted plant
 	_pat(Vector3(0.9, 0.02, 0.2), Vector3(1.3, 0.04, 0.8), Color(0.45, 0.3, 0.2), Color(0.3, 0.2, 0.14), 0, 0.12, true)
 
@@ -1101,12 +1113,213 @@ func _process(delta: float) -> void:
 	for i in ships.size():
 		ships[i].position.x += delta * (0.5 + i * 0.15)
 		ships[i].rotation.y = sin(_clock * 0.3 + i) * 0.05
-	if siren_mat and Game.state == Game.State.INTRO:
-		var phase := int(_clock * 2.0) % 2 == 0
-		var c := Color(1.0, 0.12, 0.1) if phase else Color(0.15, 0.3, 1.0)
-		siren_mat.set_shader_parameter("emission_color", Vector3(c.r, c.g, c.b))
-		siren_light.light_color = c
-	elif siren_light:
+	if siren_light and Game.state != Game.State.INTRO:
 		siren_light.light_energy = lerpf(siren_light.light_energy, 0.4, delta)
+	_update_prompts()
 	if gun_node and gun_node.visible:
 		gun_node.position.y = gun_pos.y + sin(_clock * 2.5) * 0.06
+
+
+# ------------------------------------------------------------------ interactions ([E] prompts)
+
+func add_interactable(id: String, x: float, y: float, half := 0.9) -> void:
+	var l := _label("[E]", Vector3(x, y + 2.3, 0.9), 64, 0.006, Color(1.0, 0.9, 0.45), Color(0.2, 0.1, 0.0))
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.visible = false
+	l.no_depth_test = true
+	interactables.append({"id": id, "x": x, "y": y, "half": half, "label": l})
+
+func remove_interactable(id: String) -> void:
+	for i in range(interactables.size() - 1, -1, -1):
+		if interactables[i].id == id:
+			(interactables[i].label as Label3D).queue_free()
+			interactables.remove_at(i)
+
+func clear_interactables(keep: Array = []) -> void:
+	for i in range(interactables.size() - 1, -1, -1):
+		if not interactables[i].id in keep:
+			(interactables[i].label as Label3D).queue_free()
+			interactables.remove_at(i)
+
+# The closest interactable in reach of the hero (same floor), or {}.
+func nearest_interactable() -> Dictionary:
+	var pl := Game.player as Player
+	if pl == null or pl.locked or pl.dead:
+		return {}
+	var best := {}
+	var bd := 1e9
+	for it in interactables:
+		if absf(pl.global_position.y - it.y) > 2.0:
+			continue
+		var d: float = absf(pl.global_position.x - it.x)
+		if d <= it.half and d < bd:
+			bd = d
+			best = it
+	return best
+
+func _update_prompts() -> void:
+	var near := nearest_interactable()
+	for it in interactables:
+		var on: bool = not near.is_empty() and it.id == near.id
+		(it.label as Label3D).visible = on
+		if on:
+			(it.label as Label3D).position.y = it.y + 2.3 + sin(_clock * 4.0) * 0.06
+
+# ------------------------------------------------------------------ house: colliders, door, attic
+
+func _house_colliders() -> void:
+	# the upper floors are real: walkable slabs and an outer wall on the street side
+	_solid(Vector3(-8.65, F2 - 0.2, 0), Vector3(18.1, 0.4, 3.0))
+	_solid(Vector3(-8.65, F3 - 0.2, 0), Vector3(18.1, 0.4, 3.0))
+	_solid(Vector3(0.6, 8.8, 0), Vector3(0.6, 9.0, 4.0))
+
+func _door() -> void:
+	# front door: a leaf hinged on the back post; closed it is edge-on to the camera, open it swings out into the street
+	door_pivot = Node3D.new()
+	door_pivot.position = Vector3(-0.1, 0.0, -1.4)
+	add_child(door_pivot)
+	var leaf := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.16, 2.8, 3.0)
+	leaf.mesh = bm
+	leaf.material_override = Art.toon(Color(0.42, 0.26, 0.16), Color.BLACK, 0.0, true)
+	leaf.position = Vector3(0, 1.4, 1.5)
+	door_pivot.add_child(leaf)
+	var handle := MeshInstance3D.new()
+	var hm := BoxMesh.new()
+	hm.size = Vector3(0.5, 0.08, 0.08)
+	handle.mesh = hm
+	handle.material_override = Art.shiny(Color(0.8, 0.7, 0.3), 0.9, 0.3)
+	handle.position = Vector3(0, 1.3, 2.6)
+	door_pivot.add_child(handle)
+	var panel := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(0.22, 1.0, 1.1)
+	panel.mesh = pm
+	panel.material_override = Art.toon(Color(0.52, 0.34, 0.22), Color.BLACK, 0.0, false)
+	panel.position = Vector3(0, 1.7, 1.5)
+	door_pivot.add_child(panel)
+
+func _milan() -> void:
+	milan = Npc.new()
+	milan.setup("villager_old", false, "stand", -1)
+	milan.position = Vector3(4.4, 0, 0.2)
+	add_child(milan)
+
+func _attic() -> void:
+	var x0 := -17.7
+	var x1 := 0.4
+	var cx := (x0 + x1) / 2.0
+	var w := x1 - x0
+	var h := CEIL3 - F3
+	var wood := Color(0.5, 0.36, 0.22)
+	# floorboards, back wall of planks, side walls
+	_pat(Vector3(cx, F3 + 0.02, 1.0), Vector3(w, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
+	_pat(Vector3(cx, F3 + h / 2.0, -1.65), Vector3(w, h, 0.2), Color(0.45, 0.32, 0.22), Color(0.36, 0.25, 0.17), 0, 0.28)
+	_box(Vector3(MIN_X - 0.1, F3 + h / 2.0, 0.4), Vector3(0.3, h, 4.4), Color(0.4, 0.28, 0.2))
+	_box(Vector3(-0.1, F3 + h / 2.0, 0.3), Vector3(0.5, h, 4.4), Color(0.7, 0.58, 0.48))
+	# rafters and a ridge beam
+	for bx in [-17.2, -12.0, -7.0, -2.0, 0.0]:
+		_box(Vector3(bx, F3 + h / 2.0, -1.3), Vector3(0.22, h, 0.3), wood, Color.BLACK, 0.0, true)
+	_box(Vector3(cx, CEIL3 - 0.2, -1.1), Vector3(w, 0.3, 0.3), wood, Color.BLACK, 0.0, true)
+	for bx in [-14.5, -9.5, -4.5]:
+		var strut := _box(Vector3(bx, CEIL3 - 0.9, -1.1), Vector3(0.14, 1.5, 0.14), wood)
+		strut.rotation_degrees.z = 0.0
+	# a small round gable window with moonlight
+	var moon := _box(Vector3(-8.5, F3 + 2.2, -1.5), Vector3(1.0, 1.0, 0.06), Color(0.55, 0.65, 0.85), Color(0.55, 0.7, 1.0), 1.5)
+	_box(Vector3(-8.5, F3 + 2.2, -1.46), Vector3(1.15, 0.06, 0.06), Color(0.9, 0.86, 0.8))
+	_box(Vector3(-8.5, F3 + 2.2, -1.46), Vector3(0.06, 1.15, 0.06), Color(0.9, 0.86, 0.8))
+	var ml := OmniLight3D.new()
+	ml.position = Vector3(-8.5, F3 + 2.2, 0.6)
+	ml.light_color = Color(0.55, 0.7, 1.0)
+	ml.light_energy = 0.9
+	ml.omni_range = 7.0
+	add_child(ml)
+	_pendant(Vector3(-12.0, CEIL3 - 1.4, -0.2), Color(1.0, 0.85, 0.55), 0.9, 8.0)
+	_pendant(Vector3(-4.0, CEIL3 - 1.4, -0.2), Color(1.0, 0.85, 0.55), 0.6, 6.0)
+	# --- grandad's trunk (the flintlock sleeps inside)
+	var tx := -13.0
+	var tcol := Color(0.42, 0.26, 0.16)
+	_box(Vector3(tx, F3 + 0.35, -0.5), Vector3(1.4, 0.7, 0.8), tcol, Color.BLACK, 0.0, true)
+	trunk_lid = Node3D.new()
+	trunk_lid.position = Vector3(tx, F3 + 0.7, -0.9)
+	add_child(trunk_lid)
+	var lid := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(1.44, 0.16, 0.84)
+	lid.mesh = lm
+	lid.material_override = Art.toon(tcol.lightened(0.1), Color.BLACK, 0.0, true)
+	lid.position = Vector3(0, 0.08, 0.4)
+	trunk_lid.add_child(lid)
+	for sx in [-0.45, 0.45]:
+		var strap := _box(Vector3(tx + sx, F3 + 0.4, -0.09), Vector3(0.1, 0.8, 0.04), Color(0.6, 0.62, 0.7))
+		strap.material_override = Art.shiny(Color(0.6, 0.62, 0.7), 0.9, 0.3)
+	_box(Vector3(tx, F3 + 0.55, -0.09), Vector3(0.16, 0.2, 0.05), Color(0.85, 0.75, 0.3))
+	# --- decoys: skis, a tailor's dummy, a bicycle, a rolled-up carpet, cardboard boxes
+	for k in 2:
+		var ski := _box(Vector3(-16.6 + k * 0.18, F3 + 1.0, -1.0), Vector3(0.08, 2.0, 0.04), Color(0.8, 0.5, 0.2))
+		ski.rotation_degrees.z = -7.0 + k * 3.0
+	_cyl(Vector3(-10.3, F3 + 0.55, -0.6), 0.02, 1.1, Color(0.3, 0.3, 0.34), false)
+	var torso := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.2
+	tm.bottom_radius = 0.28
+	tm.height = 0.8
+	torso.mesh = tm
+	torso.material_override = Art.toon(Color(0.82, 0.76, 0.6), Color.BLACK, 0.0, true)
+	torso.position = Vector3(-10.3, F3 + 1.5, -0.6)
+	add_child(torso)
+	_box(Vector3(-10.3, F3 + 2.05, -0.6), Vector3(0.1, 0.3, 0.1), Color(0.82, 0.76, 0.6))
+	for wx in [-7.0, -6.1]:
+		var wheel := MeshInstance3D.new()
+		var wm := CylinderMesh.new()
+		wm.top_radius = 0.38
+		wm.bottom_radius = 0.38
+		wm.height = 0.05
+		wheel.mesh = wm
+		wheel.material_override = Art.toon(Color(0.1, 0.1, 0.12), Color.BLACK, 0.0, false)
+		wheel.rotation_degrees.x = 90.0
+		wheel.position = Vector3(wx, F3 + 0.4, -0.7)
+		add_child(wheel)
+	_box(Vector3(-6.55, F3 + 0.75, -0.7), Vector3(0.95, 0.05, 0.05), Color(0.8, 0.2, 0.2))
+	_box(Vector3(-6.2, F3 + 1.0, -0.7), Vector3(0.05, 0.6, 0.05), Color(0.8, 0.2, 0.2))
+	_box(Vector3(-6.9, F3 + 0.95, -0.7), Vector3(0.3, 0.06, 0.1), Color(0.2, 0.2, 0.2))
+	_cyl(Vector3(-3.0, F3 + 0.55, -1.0), 0.22, 1.1, Color(0.6, 0.15, 0.15), false)
+	for k in 3:
+		_box(Vector3(-5.2 + k * 0.5, F3 + 0.3 + (k % 2) * 0.55, -1.0), Vector3(0.7, 0.6, 0.6), Color(0.62, 0.5, 0.35), Color.BLACK, 0.0, true)
+	# --- loft ladder (folds out once the hero has searched the flat)
+	ladder = Node3D.new()
+	ladder.visible = false
+	add_child(ladder)
+	for rz in [-0.35, 0.35]:
+		var rail := _box(Vector3(-1.15, F2 + 2.25, rz), Vector3(0.07, 4.6, 0.07), wood)
+		rail.rotation_degrees.z = 11.3
+		remove_child(rail)
+		ladder.add_child(rail)
+	for k in range(1, 10):
+		var rung := _box(Vector3(-0.7 - 0.09 * k, F2 + 0.45 * k, 0), Vector3(0.05, 0.05, 0.8), wood)
+		remove_child(rung)
+		ladder.add_child(rung)
+	_box(Vector3(-1.6, CEIL2 - 0.05, 0.2), Vector3(1.1, 0.07, 1.0), Color(0.42, 0.28, 0.18))
+	# --- interactables
+	add_interactable("window", win_x, 0.0, 1.0)
+	add_interactable("stairs_up", -1.5, 0.0, 0.55)
+	add_interactable("stairs_down", -3.9, F2, 0.85)
+	add_interactable("bed", -12.5, 0.0, 1.0)
+	add_interactable("wardrobe", -16.3, 0.0, 0.8)
+	add_interactable("amp", -15.2, 0.0, 0.5)
+	add_interactable("desk", -10.9, 0.0, 0.6)
+	add_interactable("fridge", -9.3, 0.0, 0.6)
+	add_interactable("kitchen", -6.8, 0.0, 0.9)
+	add_interactable("sofa", -3.1, 0.0, 0.75)
+	add_interactable("wallunit", -15.0, F2, 1.2)
+	add_interactable("sofa_cs", -11.95, F2, 0.9)
+	add_interactable("bunkbed", -9.45, F2, 0.9)
+	add_interactable("kidsdesk", -6.9, F2, 0.8)
+	add_interactable("coatrack", -2.4, F2, 0.35)
+	add_interactable("phone", -0.85, F2, 0.35)
+	add_interactable("skis", -16.5, F3, 0.7)
+	add_interactable("mannequin", -10.3, F3, 0.6)
+	add_interactable("bike", -6.55, F3, 0.8)
+	add_interactable("carpet", -3.0, F3, 0.6)
+	add_interactable("trunk", -13.0, F3, 0.9)

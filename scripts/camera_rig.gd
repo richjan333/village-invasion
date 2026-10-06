@@ -11,8 +11,13 @@ var _y := 0.0
 var _shake := 0.0
 var _house := 0.0      # 0 on the street .. 1 inside the hero's house (camera pulls back to show every floor)
 const HOUSE_X := -8.7
-const HOUSE_DIST := 21.5
-const HOUSE_Y := 5.7
+const HOUSE_DIST := 25.5
+const HOUSE_Y := 7.2
+# cutscene close-up: set focus_active, focus_pos (x, y) and focus_dist
+var focus_active := false
+var focus_pos := Vector2.ZERO
+var focus_dist := 8.0
+var _focus := 0.0
 
 func _ready() -> void:
 	fov = 42.0
@@ -40,13 +45,16 @@ func _physics_process(delta: float) -> void:
 	_house = lerpf(_house, _house_blend(), 1.0 - exp(-2.5 * delta))
 	goal_x = lerpf(goal_x, HOUSE_X, _house)
 	goal_y = lerpf(goal_y, HOUSE_Y, _house)
+	_focus = lerpf(_focus, 1.0 if focus_active else 0.0, 1.0 - exp(-3.0 * delta))
+	goal_x = lerpf(goal_x, focus_pos.x, _focus)
+	goal_y = lerpf(goal_y, focus_pos.y, _focus)
 	_x = lerpf(_x, goal_x, t)
 	_y = lerpf(_y, goal_y, t * 0.7)
-	var edge := distance * 0.615 * (1.0 - _house)   # keep the view inside the level whatever the zoom
+	var edge := lerpf(distance, focus_dist, _focus) * 0.615 * (1.0 - _house)   # keep the view inside the level whatever the zoom
 	_x = clampf(_x, Game.level_min_x + edge, Game.level_max_x - edge)
 	_shake = maxf(_shake - delta * 1.8, 0.0)
 	_apply()
 
 func _apply() -> void:
 	var s := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.35
-	global_position = Vector3(_x, _y, lerpf(distance, HOUSE_DIST, _house)) + s
+	global_position = Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus)) + s

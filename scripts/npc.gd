@@ -48,7 +48,7 @@ func _ready() -> void:
 	cs.shape = b
 	cs.position.y = 0.75
 	add_child(cs)
-	_set_duck(0.0 if mode == "window" else 0.4)
+	_set_duck(0.0 if mode == "window" or mode == "stand" else 0.4)
 
 func can_be_hit() -> bool:
 	return not dead and _duck < 0.6
@@ -63,6 +63,9 @@ func _set_duck(v: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if dead:
+		return
+	if mode == "stand":
+		_model.scale.x = float(facing)
 		return
 	_timer -= delta
 	_scan_in -= delta

@@ -7,6 +7,7 @@ var player: Player
 var cam: Camera3D
 var spawner: Spawner
 var hud: Hud
+var story: Story
 var _zone := -1
 var _door_block: StaticBody3D
 var _picked_up := false
@@ -47,6 +48,12 @@ func _ready() -> void:
 	hud.bind(player)
 	_add_crt()
 	_add_door_block()
+	story = Story.new()
+	add_child(story)
+	story.setup(level, player, cam, hud)
+	story.gun_found.connect(_pickup_gun)
+	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
+	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
 	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest"):
 		_skip_intro()
@@ -93,29 +100,22 @@ func _skip_intro() -> void:
 	player.position = Vector3(2.0, 0.05, 0)
 	cam.snap()
 	_pickup_gun(true)
-	Game.set_state(Game.State.PLAY)
-	spawner.active = true
-	Sfx.start_loop("music", -15.0)
+	story.skip()
 
 func _run_intro() -> void:
-	player.locked = true
-	player.set_gun(false)
-	player.set_lying(true)
-	hud.show_hint("", 0.1)
-	Sfx.start_loop("siren", -9.0)
-	await get_tree().create_timer(0.9).timeout
-	Game.say("BZZZZ… siréna! Civilní obrana?!", 2.4)
-	await get_tree().create_timer(2.8).timeout
-	player.stand_up(0.7)
-	var tw := create_tween()
-	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
-	await tw.finished
-	player.locked = false
-	hud.show_hint("A/D – chůze   MEZERNÍK – skok", 7.0)
-	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
-	await get_tree().create_timer(3.6).timeout
-	if Game.state == Game.State.INTRO and not _picked_up:
-		Game.say("Co se to u všech všudy děje…", 2.6)
+	story.begin()
+
+func _start_play() -> void:
+	if Game.state != Game.State.INTRO:
+		return
+	Game.set_state(Game.State.PLAY)
+	spawner.active = true
+	if not _flag("--skipintro") and not _flag("--autoplay") and not _flag("--selftest"):
+		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
+		hud.set_objective("Dojdi na konec obce – na ÚV")
+		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)", 10.0)
+	Sfx.start_loop("music", -15.0)
+	Sfx.set_loop_volume("siren", -22.0)
 
 func _pickup_gun(silent := false) -> void:
 	if _picked_up:
@@ -124,12 +124,8 @@ func _pickup_gun(silent := false) -> void:
 	player.set_gun(true)
 	if level.gun_node:
 		level.gun_node.visible = false
-	if is_instance_valid(_door_block):
+	if silent and is_instance_valid(_door_block):
 		_door_block.queue_free()
-	if not silent:
-		Sfx.play("pickup")
-		Game.say("Dědova stará brokovnice. Pořád střílí.", 3.5)
-		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)", 10.0)
 
 # ------------------------------------------------------------------ per frame
 
@@ -140,19 +136,13 @@ func _process(_delta: float) -> void:
 		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
 			get_tree().reload_current_scene()
 		return
-	if not _picked_up and level.gun_node and not player.locked and player.global_position.x > level.gun_pos.x - 1.1:
-		_pickup_gun()
-	if not _picked_up and not player.locked and player.global_position.x > -3.8 and _door_block and Game.state == Game.State.INTRO:
+	if Input.is_action_just_pressed("interact") and not player.locked and Game.state == Game.State.INTRO:
+		story.interact(level.nearest_interactable())
+	if not _picked_up and not player.locked and player.global_position.x > -1.2 and player.global_position.y < 1.0 and _door_block and Game.state == Game.State.INTRO:
 		if not _nag:
 			_nag = true
-			Game.say("Bez brokovnice ven nejdu.", 2.0)
-			get_tree().create_timer(4.0).timeout.connect(func(): _nag = false)
-	if Game.state == Game.State.INTRO and _picked_up and player.global_position.x > 1.5:
-		Game.set_state(Game.State.PLAY)
-		spawner.active = true
-		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
-		Sfx.start_loop("music", -15.0)
-		Sfx.set_loop_volume("siren", -22.0)
+			Game.say("KÁJA: Bez brokovnice ven nejdu. Kde je ta dědova flinta?!", 2.6)
+			get_tree().create_timer(5.0).timeout.connect(func(): _nag = false)
 	var z := level.zone_at(player.global_position.x)
 	if z != _zone:
 		_zone = z
@@ -186,6 +176,10 @@ func _shot() -> void:
 	if px != "":
 		player.global_position.x = float(px)
 		cam.snap()
+	if _opt("--shot-y=") != "":
+		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--shot-window"):
+		hud.show_window_view(30.0)
 	if _flag("--shot-win"):
 		player.global_position.x = Level.END_X + 0.5
 	var spawn := _opt("--shot-spawn=")
@@ -294,25 +288,59 @@ func _selftest() -> void:
 			print("SELFTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+func _it(id: String) -> Dictionary:
+	for it in level.interactables:
+		if it.id == id:
+			return it
+	return {}
+
 func _introtest() -> void:
 	var fails: Array[String] = []
 	await get_tree().create_timer(5.0).timeout
 	if player.locked:
-		fails.append("player still locked after the intro")
-	if player.has_gun:
-		fails.append("gun should not be held yet")
-	Input.action_press("move_right")
+		fails.append("player still locked after the wake-up")
+	story.interact(_it("window"))
+	await get_tree().create_timer(10.5).timeout
+	if not story.looked or story.stage != "search":
+		fails.append("window look did not advance the story")
+	for id in ["bed", "wardrobe", "fridge", "sofa"]:
+		story.interact(_it(id))
+		await get_tree().create_timer(1.5).timeout
+	if story.searched.size() != 4:
+		fails.append("searched count %d" % story.searched.size())
+	await get_tree().create_timer(5.0).timeout
+	if not level.ladder.visible:
+		fails.append("loft ladder did not unfold")
+	player.global_position = Vector3(-1.5, 0.05, 0)
+	await get_tree().create_timer(0.5).timeout
+	story.interact(_it("stairs_up"))
 	await get_tree().create_timer(2.5).timeout
-	if player.global_position.x < -6.0:
-		fails.append("player not walking toward the gun (x=%.1f)" % player.global_position.x)
-	await get_tree().create_timer(6.0).timeout
-	Input.action_release("move_right")
-	if not player.has_gun:
-		fails.append("gun was not picked up (x=%.1f)" % player.global_position.x)
+	if absf(player.global_position.y - Level.F2) > 0.3 or not player.is_on_floor():
+		fails.append("not on the second floor (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
+	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
+	await get_tree().create_timer(0.5).timeout
+	story.interact(_it("hatch_up"))
+	await get_tree().create_timer(3.0).timeout
+	if absf(player.global_position.y - Level.F3) > 0.3 or not player.is_on_floor():
+		fails.append("not in the loft (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
+	player.global_position = Vector3(-13.0, Level.F3 + 0.05, 0)
+	await get_tree().create_timer(0.5).timeout
+	story.interact(_it("trunk"))
+	await get_tree().create_timer(3.5).timeout
+	if not player.has_gun or story.stage != "gun":
+		fails.append("gun not found (stage=%s)" % story.stage)
+	player.global_position = Vector3(-1.5, Level.F3 + 0.05, 0)
+	await get_tree().create_timer(0.5).timeout
+	story.interact(_it("hatch_down"))
+	await get_tree().create_timer(2.8).timeout
+	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
+	await get_tree().create_timer(0.3).timeout
+	story.interact(_it("stairs_down"))
+	await get_tree().create_timer(16.0).timeout
 	if Game.state != Game.State.PLAY:
-		fails.append("state is not PLAY (x=%.1f state=%d)" % [player.global_position.x, Game.state])
-	if player.global_position.x < 2.0:
-		fails.append("player did not leave the room (x=%.1f)" % player.global_position.x)
+		fails.append("state is not PLAY (x=%.1f state=%d stage=%s)" % [player.global_position.x, Game.state, story.stage])
+	if player.global_position.x < 1.5 or player.locked:
+		fails.append("player did not leave the house (x=%.1f locked=%s)" % [player.global_position.x, player.locked])
 	if fails.is_empty():
 		print("INTROTEST PASS")
 	else:

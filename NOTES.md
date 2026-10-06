@@ -1,6 +1,6 @@
 # Poznámky k vývoji (nápady / TODO)
 
-Stav: jen zapsáno, neimplementováno.
+Stav: úvod v domě (půda, E, okno, hledání flinty, dveře, strýc Milan) je hotový ve větvi `intro-house`; zbytek jen zapsáno.
 
 ## Chyby
 - Za barikádami nejsou sousedé vidět; v oknech se objevují a mizí. Mají tam být vidět pořád.

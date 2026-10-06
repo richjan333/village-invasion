@@ -217,6 +217,32 @@ def music():
                 add(t0 + beat * 3 + k * beat * 0.25, seg, 0.5)
     save("music", buf, 0.8)
 
-for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music):
+def door():
+    # creaking hinge: rising/falling sawtooth with wobble, then a dull thud
+    L = n(1.1); out = []; ph = 0.0
+    for i in range(L):
+        t = i / SR
+        f = 180 + 90 * math.sin(t * 5.0) + 160 * t
+        ph += f / SR
+        env = min(1.0, t * 12) * max(0.0, 1.0 - t / 1.1)
+        out.append(saw(ph) * env * 0.28 * (0.6 + 0.4 * noise()))
+    out = lowpass(out, 0.18)
+    for i in range(n(0.18)):
+        t = i / SR
+        out[i] += (noise() * 0.4 + sine(75 * t) * 0.9) * math.exp(-t * 28)
+    save("door", out, 0.7)
+
+def rummage():
+    # clunk and rustle for searching furniture
+    out = []
+    for i in range(n(0.4)):
+        t = i / SR
+        out.append(noise() * (math.exp(-t * 14) * 0.5 + (0.25 if 0.18 < t < 0.3 else 0.0) * math.exp(-(t - 0.18) * 20)) + sine(140 * t) * math.exp(-t * 18) * 0.5)
+    save("rummage", lowpass(out, 0.4), 0.55)
+
+import sys
+for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage):
+    if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
+        continue
     f()
     print("ok", f.__name__)

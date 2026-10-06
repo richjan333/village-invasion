@@ -36,6 +36,7 @@ var aim_dir := Vector2.RIGHT
 var facing := 1
 var dead := false
 var locked := false        # intro / cutscenes
+var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
 var has_gun := true
 var crouching := false
 var covered := false
@@ -376,6 +377,13 @@ func _animate(delta: float) -> void:
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
 	var sy := 0.72 if crouching else 1.0
 	if locked:
+		if script_speed > 0.3:
+			_anim += delta * script_speed * 2.4
+			var sw := sin(_anim) * 0.8
+			if _leg_l: _leg_l.rotation.z = sw
+			if _leg_r: _leg_r.rotation.z = -sw
+			if _arm_b: _arm_b.rotation.z = -sw * 0.7
+			_model.position.y = absf(cos(_anim)) * 0.06
 		return
 	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x))
 	var speed_x := absf(velocity.x)
