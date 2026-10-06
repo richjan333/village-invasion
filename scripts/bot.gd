@@ -82,13 +82,40 @@ func _physics_process(delta: float) -> void:
 		_jump_pulse = 0.4
 	if _jump_pulse > 0.2:
 		inp.jump_held = true
-	# duck in cover when hurt
-	inp.crouch = player.health < 70 and Game.is_covered(px) and best != null and best_d < 10.0
+	# when hurt, walk back to the nearest barricade and heal behind it
+	if player.health < 60:
+		_healing = true
+	elif player.health >= 95:
+		_healing = false
+	inp.crouch = false
+	if _healing:
+		var target_x := _nearest_cover(px)
+		if absf(target_x - px) > 0.6 and not Game.is_covered(px):
+			inp.move = signf(target_x - px)
+		else:
+			inp.move = 0.0
+			inp.crouch = true
+			inp.shoot = best != null and best_d < 11.0 and player.ammo > 0
+		if forced:
+			_healing = false
 
 var _final_logged := false
+var _healing := false
 var _best_x := -99.0
 var _stall := 0.0
 
 func _los(from: Vector3, e: Enemy) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, e.aim_point(), 1)
 	return player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _nearest_cover(px: float) -> float:
+	var best := px
+	var best_d := 1e9
+	for c in Game.covers:
+		var mid := (c.x + c.y) / 2.0
+		var d := absf(mid - px)
+		if d < best_d:
+			best_d = d
+			best = mid
+	return best

@@ -14,8 +14,8 @@ var _spawned := 0
 const TUNING := [
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
 	{"max": 6, "interval": 2.3, "w": [70, 5, 25]},
-	{"max": 8, "interval": 1.8, "w": [50, 18, 32]},
-	{"max": 9, "interval": 1.6, "w": [46, 20, 34]},
+	{"max": 7, "interval": 1.9, "w": [50, 18, 32]},
+	{"max": 8, "interval": 1.8, "w": [48, 18, 34]},
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
 const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0]

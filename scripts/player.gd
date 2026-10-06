@@ -266,7 +266,7 @@ func _cover(delta: float) -> void:
 	_regen_wait -= delta
 	if covered and _regen_wait <= 0.0 and health < MAX_HEALTH:
 		health = mini(health + 1, MAX_HEALTH)
-		_regen_wait = 0.25
+		_regen_wait = 0.18
 		health_changed.emit(health, MAX_HEALTH)
 
 func _die() -> void:

@@ -7,11 +7,11 @@ const GRAVITY := 22.0
 
 const KINDS := {
 	"runner": {"hp": 24, "speed": 4.2, "model": "runner", "radius": 0.38, "height": 1.5, "flying": false,
-		"melee": 8, "melee_cd": 0.9, "jump": 7.6},
-	"heavy": {"hp": 90, "speed": 1.5, "model": "heavy", "radius": 0.6, "height": 2.4, "flying": false,
-		"ranged": true, "cd": 3.4, "range": 15.0, "dmg": 10, "burst": 3, "jump": 0.0},
+		"melee": 6, "melee_cd": 1.0, "jump": 7.6},
+	"heavy": {"hp": 70, "speed": 1.5, "model": "heavy", "radius": 0.6, "height": 2.4, "flying": false,
+		"ranged": true, "cd": 3.4, "range": 15.0, "dmg": 8, "burst": 3, "jump": 0.0},
 	"drone": {"hp": 20, "speed": 3.4, "model": "drone", "radius": 0.55, "height": 0.8, "flying": true,
-		"ranged": true, "cd": 2.6, "range": 11.0, "dmg": 7, "burst": 1},
+		"ranged": true, "cd": 2.6, "range": 11.0, "dmg": 6, "burst": 1},
 }
 
 var kind := "runner"
