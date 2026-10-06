@@ -162,7 +162,10 @@ func show_caption(text: String, seconds := 3.0) -> void:
 	_caption_tw.tween_property(_caption, "modulate:a", 0.0, 0.6)
 
 func set_objective(text: String) -> void:
-	_objective.text = "◆ " + text if text != "" else ""
+	var full := "◆ " + text if text != "" else ""
+	if full == _objective.text:
+		return
+	_objective.text = full
 	create_tween().tween_property(_objective, "modulate:a", 1.0 if text != "" else 0.0, 0.4)
 
 # Full-screen view out of the window; returns when the hero closes it.

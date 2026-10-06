@@ -50,7 +50,9 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
 
 ## Testy a vývojové přepínače (za `--`)
     godot --headless --path . -- --selftest            # základní kontroly
-    godot --headless --path . -- --introtest           # úvod, sebrání flinty
+    godot --headless --path . -- --introtest           # úvod v domě (okno, hledání flinty, půda, dveře, Milan)
+    godot --headless --path . -- --skipintro --phasetest   # fázový systém (1. minuta vs. barikády)
+      (--phase2 = rovnou fáze 2; autoplay, selftest a --shot-cover ji zapínají samy)
     godot --headless --fixed-fps 60 --path . -- --autoplay   # bot projde level a vypíše výsledek
     godot --path . -- --skipintro --shot=out.png --shot-x=120 --shot-delay=1.5
       (--shot-spawn=runner,heavy,drone  --shot-fire  --shot-cover  --shot-win  --shot-dist=8  --shot-height=-1)

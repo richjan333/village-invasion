@@ -8,6 +8,7 @@ var cam: Camera3D
 var spawner: Spawner
 var hud: Hud
 var story: Story
+var phases: Phases
 var _zone := -1
 var _door_block: StaticBody3D
 var _picked_up := false
@@ -48,6 +49,10 @@ func _ready() -> void:
 	hud.bind(player)
 	_add_crt()
 	_add_door_block()
+	phases = Phases.new()
+	phases.level = level
+	phases.hud = hud
+	add_child(phases)
 	story = Story.new()
 	add_child(story)
 	story.setup(level, player, cam, hud)
@@ -59,6 +64,8 @@ func _ready() -> void:
 		_skip_intro()
 	else:
 		_run_intro()
+	if _flag("--phase2") or _flag("--autoplay") or _flag("--selftest") or _flag("--shot-cover"):
+		level.activate_phase2(true)
 	if _flag("--autoplay"):
 		var bot := Bot.new()
 		bot.player = player
@@ -68,6 +75,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--phasetest"):
+		_phasetest.call_deferred()
 	if _flag("--introtest"):
 		_introtest.call_deferred()
 
@@ -286,6 +295,36 @@ func _selftest() -> void:
 	else:
 		for f in fails:
 			print("SELFTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _phasetest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(0.5).timeout
+	if not Game.covers.is_empty():
+		fails.append("covers active in phase 1")
+	var hidden := 0
+	for n in level.phase2_nodes:
+		if is_instance_valid(n) and not (n as Node3D).visible:
+			hidden += 1
+	if hidden < 40:
+		fails.append("too few phase-2 nodes hidden: %d" % hidden)
+	for n in get_tree().get_nodes_in_group("npc"):
+		if (n as Npc).mode == "cover" and (n as Npc).global_position.y < 2.0 and (n as Npc).global_position.x > 10.0:
+			fails.append("a barricade neighbour is active in phase 1")
+			break
+	Game.time = Phases.PHASE2_AT - 0.2
+	await get_tree().create_timer(1.0).timeout
+	if Game.phase != 2:
+		fails.append("phase 2 did not start")
+	if Game.covers.is_empty():
+		fails.append("covers missing in phase 2")
+	if not level.phase2_nodes.is_empty():
+		fails.append("phase-2 nodes not released")
+	if fails.is_empty():
+		print("PHASETEST PASS")
+	else:
+		for f in fails:
+			print("PHASETEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
 func _it(id: String) -> Dictionary:

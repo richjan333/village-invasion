@@ -5,10 +5,12 @@ signal caption(text: String, seconds: float)
 signal zone_changed(zone_name: String)
 signal state_changed(new_state: int)
 signal shake(amount: float)
+signal phase_changed(new_phase: int)
 
 enum State { INTRO, PLAY, WIN, LOSE }
 
 var state: int = State.INTRO
+var phase := 1                    # 1: first minute (windows only), 2: barricades, rooftops and crates
 var kills := 0
 var npcs_total := 0
 var npcs_alive := 0
@@ -20,6 +22,7 @@ var level_max_x := 232.0
 
 func reset() -> void:
 	state = State.INTRO
+	phase = 1
 	kills = 0
 	npcs_total = 0
 	npcs_alive = 0

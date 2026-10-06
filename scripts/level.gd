@@ -24,6 +24,9 @@ var trunk_lid: Node3D
 var ladder: Node3D
 var door_pivot: Node3D
 var milan: Npc
+var phase2_nodes: Array = []     # barricades, crates, rubble and extra neighbours that appear after the first minute
+var _pending_covers: Array[Vector2] = []
+var _pending_marks: Array = []
 var interactables: Array = []    # {id, x, y, half, label}
 var gun_node: Node3D
 var siren_mat: ShaderMaterial
@@ -54,6 +57,9 @@ func build() -> void:
 	_square(120.0)
 	_outskirts()
 	_garden_dressing()
+	_benches()
+	_rubble()
+	_roof_guards()
 	_street_lamps()
 	_dress_windows()
 	_backdrop()
@@ -213,11 +219,26 @@ func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true) -> Node
 	add_child(m)
 	return m
 
-func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1) -> void:
+func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1, p2 := false) -> Npc:
 	var n := Npc.new()
 	n.setup(model, armed, mode, face)
 	n.position = pos
 	add_child(n)
+	if p2:
+		_p2(n)
+	return n
+
+# Marks a node as belonging to phase 2: hidden (and without collision / AI) until activate_phase2().
+func _p2(n: Node3D) -> void:
+	if n == null:
+		return
+	phase2_nodes.append(n)
+	n.visible = false
+	if n is Npc:
+		(n as Npc).set_dormant(true)
+	elif n is StaticBody3D:
+		n.set_meta("layer", (n as StaticBody3D).collision_layer)
+		(n as StaticBody3D).collision_layer = 0
 
 var _houses: Array = []          # [model, x]
 var _used_windows := {}          # "x|wx" -> true (windows with a villager)
@@ -236,17 +257,17 @@ func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1) 
 var _cover_marks: Array = []     # {node, mid, half}: "[C]" prompts floating above barricades
 
 func _barricade(model: String, x: float, villagers: Array) -> void:
-	_prop(model, Vector3(x, 0, 0.95))
+	_p2(_prop(model, Vector3(x, 0, 0.95)))
 	var half := 1.45 if model == "sandbags" else (1.5 if model == "hay" else (1.45 if model == "panels" else 1.35))
-	Game.covers.append(Vector2(x - half, x + half))
+	_pending_covers.append(Vector2(x - half, x + half))
 	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
 	mk.visible = false
 	mk.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_cover_marks.append({"node": mk, "mid": x, "half": half})
+	_pending_marks.append({"node": mk, "mid": x, "half": half})
 	var i := 0
 	for v in villagers:
 		var off := (i - (villagers.size() - 1) / 2.0) * 1.0
-		_npc(v[0], v[1], "cover", Vector3(x + off, 0, 0.2), v[2] if v.size() > 2 else 1)
+		_npc(v[0], v[1], "cover", Vector3(x + off, 0, 0.2), v[2] if v.size() > 2 else 1, true)
 		i += 1
 
 func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
@@ -282,12 +303,12 @@ func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 		var i := 0
 		for v in villagers:
 			var off := (i - (villagers.size() - 1) / 2.0) * 3.0
-			_npc(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1)
+			_npc(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
 			i += 1
 
 func _crate(x: float, size := 1.0, y := 0.0) -> void:
-	_prop("crate" if size >= 1.0 else "crate_small", Vector3(x, y, 0))
-	_solid(Vector3(x, y + size / 2.0, 0), Vector3(size, size, 1.0))
+	_p2(_prop("crate" if size >= 1.0 else "crate_small", Vector3(x, y, 0)))
+	_p2(_solid(Vector3(x, y + size / 2.0, 0), Vector3(size, size, 1.0)))
 
 func _lamp(x: float, old := false) -> void:
 	# CSSR street lighting: concrete pole with a sodium "cobra" head and loudspeakers, or an older cast-iron twin lamp
@@ -1323,3 +1344,89 @@ func _attic() -> void:
 	add_interactable("bike", -6.55, F3, 0.8)
 	add_interactable("carpet", -3.0, F3, 0.6)
 	add_interactable("trunk", -13.0, F3, 0.9)
+
+
+# ------------------------------------------------------------------ phases
+
+const ROOF_Y := {"shop_a": 3.15, "house_bungalow": 3.15, "house_bungalow2": 3.15, "samoska": 3.45, "posta": 3.75, "kulturak": 5.35}
+const ROOF_MODELS := ["villager_cap", "villager_scarf", "villager_old"]
+
+# Phase 1 street furniture: benches in front of the gardens.
+func _benches() -> void:
+	var x := 17.0
+	while x < END_X - 12.0:
+		if absf(x - 77.5) > 3.0 and not (x > 40.0 and x < 51.0):
+			var wood := Color(0.55, 0.36, 0.2)
+			_box(Vector3(x, 0.5, -0.45), Vector3(1.6, 0.07, 0.45), wood)
+			_box(Vector3(x, 0.8, -0.65), Vector3(1.6, 0.35, 0.05), wood)
+			for sx in [-0.65, 0.65]:
+				_box(Vector3(x + sx, 0.25, -0.45), Vector3(0.07, 0.5, 0.4), Color(0.25, 0.25, 0.3))
+		x += 23.0
+
+# Rubble heaps that litter the street once the fighting is on.
+func _rubble() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1984
+	var x := 9.0
+	while x < END_X - 10.0:
+		var heap := Node3D.new()
+		heap.position = Vector3(x, 0, rng.randf_range(0.1, 0.5))
+		for k in rng.randi_range(5, 9):
+			var c := rng.randf_range(0.28, 0.5)
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			var sz := rng.randf_range(0.12, 0.36)
+			bm.size = Vector3(sz * rng.randf_range(0.8, 1.6), sz * rng.randf_range(0.5, 1.0), sz)
+			b.mesh = bm
+			b.material_override = Art.soil(Color(c, c * 0.92, c * 0.85))
+			b.position = Vector3(rng.randf_range(-0.8, 0.8), bm.size.y / 2.0 + (0.12 if k > 4 else 0.0), rng.randf_range(-0.2, 0.2))
+			b.rotation_degrees = Vector3(rng.randf_range(-15, 15), rng.randf_range(0, 90), rng.randf_range(-20, 20))
+			heap.add_child(b)
+		add_child(heap)
+		_p2(heap)
+		x += rng.randf_range(7.0, 13.0)
+
+# Armed neighbours up on the flat roofs, peeking over the parapet.
+func _roof_guards() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for h in _houses:
+		if not ROOF_Y.has(h[0]) or h[1] < 10.0:
+			continue
+		var n := 1 + rng.randi() % 2
+		for i in n:
+			var off := (i - (n - 1) / 2.0) * 2.0
+			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7), 1 if rng.randf() < 0.5 else -1, true)
+
+func activate_phase2(instant := false) -> void:
+	if Game.phase >= 2:
+		return
+	Game.phase = 2
+	var px := (Game.player as Node3D).global_position.x if Game.player else 0.0
+	for c in _pending_covers:
+		Game.covers.append(c)
+	_cover_marks.append_array(_pending_marks)
+	_pending_covers.clear()
+	_pending_marks.clear()
+	for n in phase2_nodes:
+		if not is_instance_valid(n):
+			continue
+		var node := n as Node3D
+		var base := node.scale
+		if node is Npc:
+			(node as Npc).set_dormant(false)
+		else:
+			node.visible = true
+			if node is StaticBody3D:
+				node.collision_layer = node.get_meta("layer", 1)
+		node.visible = true
+		if instant:
+			continue
+		var dist := absf(node.global_position.x - px)
+		if dist < 60.0:
+			node.scale = base * 0.05
+			var tw := create_tween()
+			tw.tween_interval(randf_range(0.0, 2.5) + dist * 0.01)
+			tw.tween_property(node, "scale", base, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	phase2_nodes.clear()
+	Game.phase_changed.emit(2)

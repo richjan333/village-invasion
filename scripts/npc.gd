@@ -13,6 +13,7 @@ var mode := "cover"   # "window" (pops in/out of view) or "cover" (ducks behind 
 var health := MAX_HEALTH
 var dead := false
 var facing := 1
+var dormant := false
 
 var _model: Node3D
 var _gun_pivot: Node3D
@@ -51,7 +52,18 @@ func _ready() -> void:
 	_set_duck(0.0 if mode == "window" or mode == "stand" else 0.4)
 
 func can_be_hit() -> bool:
-	return not dead and _duck < 0.6
+	return not dead and not dormant and _duck < 0.6
+
+# Waiting for phase 2: invisible, untargetable and idle.
+func set_dormant(on: bool) -> void:
+	dormant = on
+	visible = not on
+	set_physics_process(not on)
+	collision_layer = 0 if on else 8
+	if on:
+		remove_from_group("npc")
+	else:
+		add_to_group("npc")
 
 func _set_duck(v: float) -> void:
 	_duck = v
