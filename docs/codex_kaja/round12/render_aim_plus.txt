@@ -1,0 +1,20 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+21:53:46 | INFO: Data are loaded, start creating Blender stuff
+21:53:46 | INFO: Blender create Mesh node Support_sleeve
+21:53:46 | INFO: Blender create Mesh node Sphere
+21:53:46 | INFO: Blender create Mesh node Jeans_LegL
+21:53:46 | INFO: Blender create Mesh node Jeans_LegL.001
+21:53:46 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+21:53:46 | INFO: glTF import finished in 0.21s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round11/hero_codex_r11.glb'))
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/builder_snapshot.txt:20: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+01:29.842  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/aim_+0.6/three_quarter.png'
+02:51.302  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/aim_+0.6/left_side.png'
+04:07.571  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/aim_+0.6/top.png'
+05:24.723  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round12/aim_+0.6/back.png'
+KAJA_PREVIEWS_COMPLETE ['back', 'left_side', 'three_quarter', 'top']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

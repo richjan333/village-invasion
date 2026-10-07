@@ -146,6 +146,20 @@ def triangles_for(node_name, materials, aim_angle=None):
     return result
 
 
+# Lateral Blender Y maps to -glTF Z, not the vertical glTF Y.
+arm_lateral=-nodes[pivots['ArmB']]['translation'][2]
+gun_lateral=-nodes[pivots['GunPivot']]['translation'][2]
+assert arm_lateral>0 and gun_lateral<0 and arm_lateral*gun_lateral<0, \
+    ('Support shoulder must be opposite firing shoulder',arm_lateral,gun_lateral)
+rest_arm=triangles_for('Left_support_arm',None)
+area_total=area_left=0.
+for a,b,c in rest_arm:
+    area=math.sqrt(dot(cross(sub(b,a),sub(c,a)),cross(sub(b,a),sub(c,a))))/2
+    area_total+=area
+    if -(a[2]+b[2]+c[2])/3*arm_lateral>0:area_left+=area
+left_area_fraction=area_left/area_total
+assert left_area_fraction>.5, ('Rest arm is predominantly on wrong side',left_area_fraction)
+
 # GLB is Y-up: Blender lateral Y is glTF -Z. Mirror depth, reverse winding.
 leg_faces = [triangles_for(name,None) for name in
              ('Left_jeans_and_sneaker','Right_jeans_and_sneaker')]
@@ -227,7 +241,7 @@ for angle in (-.6, 0., .6):
         if length>1e-12: planes.append((a,tuple(x/length for x in normal)))
     assert max(dot(sub(p,a),n) for t in foreend for p in t for a,n in planes)<.00001, \
         'Foreend must remain convex for halfspace penetration checks'
-    skin_groups={name:triangles_for('Far_support_arm',(name,),aim_angle=angle)
+    skin_groups={name:triangles_for('Left_support_arm',(name,),aim_angle=angle)
                  for name in support_materials}
     assert all(skin_groups.values()), 'Missing supporting glove'
     skin=[t for group in skin_groups.values() for t in group]
@@ -247,7 +261,7 @@ for angle in (-.6, 0., .6):
                         'component_contact_gaps_m':contact_gaps,
                         'min_foreend_separation_m':min(separations)})
 # In rest the supporting skin must be below the shoulder, with a vertical reach.
-rest_skin=triangles_for('Far_support_arm',support_materials)
+rest_skin=triangles_for('Left_support_arm',support_materials)
 rest_points=[p for t in rest_skin for p in t]
 shoulder_y=nodes[pivots['ArmB']]['translation'][1]
 assert max(p[1] for p in rest_points)<shoulder_y-.35, 'Rest hand does not hang down'
@@ -301,11 +315,11 @@ def occupied_intervals(solid, points):
         inside=hit
     return count
 firing_faces=triangles_for('Near_arm_and_flintlock',('skin_peach',),aim_angle=0)
-support_faces=triangles_for('Far_support_arm',('skin_peach',),aim_angle=0)
+support_faces=triangles_for('Left_support_arm',('skin_peach',),aim_angle=0)
 firing_solid=Solid(firing_faces);support_solid=Solid(support_faces)
 finger_channels={
  'firing':occupied_intervals(firing_solid,((.381,1.08+i*.0005,.375) for i in range(260))),
- 'support':occupied_intervals(support_solid,((.45+i*.0005,1.215,.412) for i in range(380)))}
+ 'support':occupied_intervals(support_solid,((.45+i*.0005,1.215,.260) for i in range(380)))}
 assert all(n==4 for n in finger_channels.values()), ('Four separate fingers required',finger_channels)
 # The old verifier demanded skin INSIDE wood. New hands instead touch its
 # outside surface. Test all sampled skin surfaces for solid penetration.
@@ -335,14 +349,14 @@ body_solids=[Solid(triangles_for(name,None)) for name in
 shoulder=nodes[pivots['ArmB']]['translation']
 collision_checks=[]
 for angle in (None,-.6,0.,.6):
-    arm=triangles_for('Far_support_arm',None,aim_angle=angle)
+    arm=triangles_for('Left_support_arm',None,aim_angle=angle)
     samples=surface_samples(arm)
     # Only the upper shoulder seam intentionally meets the torso.
     free_samples=[p for p in samples if dot(sub(p,shoulder),sub(p,shoulder))>.145**2]
     for solid in body_solids:
         penetrating=[p for p in free_samples if solid.contains(p)]
         assert not penetrating, ('Support arm penetrates body/head/legs',angle,len(penetrating),penetrating[:3])
-    skin=triangles_for('Far_support_arm',support_materials,aim_angle=angle)
+    skin=triangles_for('Left_support_arm',support_materials,aim_angle=angle)
     skin_points=surface_samples(skin)
     # The game hides GunPivot in unarmed rest; only aimed poses test weapon collision.
     for metal in (() if angle is None else ('gun_blue_steel','gun_brass')):
@@ -366,6 +380,9 @@ report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4)
           'readable_finger_intervals':finger_channels, 'support_palm_foreend_contact_verified':True,
           'combined_aim_pose_checks':pose_checks,
           'rest_hand_hangs_down':True,
+          'left_shoulder_blender_y_m':arm_lateral,
+          'firing_shoulder_blender_y_m':gun_lateral,
+          'rest_support_area_on_left_fraction':left_area_fraction,
           'collision_pose_checks':collision_checks,
           'shoulder_seam_exclusion_radius_m':.145,
           'belt_raycast_samples':len(belt_samples),

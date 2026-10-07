@@ -1,4 +1,4 @@
-"""Round 11: immutable r10 body/weapon, completely rebuilt swept sleeves and gloves."""
+"""Round 12: left shoulder support arm, preserving all other r11 surfaces."""
 import bpy, bmesh, math, sys, json, hashlib
 from pathlib import Path
 from mathutils import Vector, Matrix
@@ -8,18 +8,10 @@ ROUND = next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')), 
 PREVIEW = BASE/'docs/codex_kaja'
 if ROUND: PREVIEW /= ROUND
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round10/hero_codex_r10.glb'))
+bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round11/hero_codex_r11.glb'))
 ROOT=bpy.data.objects['HeroCodex']; GP=bpy.data.objects['GunPivot']; AB=bpy.data.objects['ArmB']
 for o in (GP,AB): o.rotation_mode='XYZ'
 TEAL=bpy.data.materials['jacket_teal']; RIB=bpy.data.materials['jacket_rib']; SKIN=bpy.data.materials['skin_peach']
-# Remove every old arm surface; retain the original weapon triangles verbatim.
-near=bpy.data.objects['Near_arm_and_flintlock']
-bm=bmesh.new();bm.from_mesh(near.data)
-remove=[f for f in bm.faces if near.data.materials[f.material_index].name in
-        {'jacket_teal','jacket_rib','skin_peach','walkman_orange'}]
-bmesh.ops.delete(bm,geom=remove,context='FACES')
-bm.to_mesh(near.data);bm.free()
-bpy.data.objects.remove(bpy.data.objects['Far_support_arm'],do_unlink=True)
 def material(name, hex_color, rough=.56, metal=0):
     rgb = [int(hex_color[i:i+2], 16)/255 for i in (0, 2, 4)]
     rgb = [v/12.92 if v < .04045 else ((v+.055)/1.055)**2.4 for v in rgb]
@@ -203,151 +195,45 @@ def glove(name, palm, scale, fingers, thumb, parent):
     bpy.ops.object.modifier_apply(modifier=mod.name)
     return o
 
-# World-space design is rebased to the unchanged game pivots at the end.
-# Both halves are short and similarly long; no redundant second support sleeve.
-near_sleeve=sleeve('Firing_sleeve',[
- ((.087,-.245,1.205),.105),((.120,-.310,1.135),.099),
- ((.150,-.370,1.095),.089),((.230,-.395,1.120),.077),
- ((.285,-.400,1.145),.064),((.304,-.389,1.156),.060)],GP)
-far_sleeve=sleeve('Support_sleeve',[
- ((.035,-.350,1.184),.098),((.139,-.392,1.124),.093),
- ((.247,-.402,1.102),.086),((.358,-.370,1.122),.075),
- ((.447,-.344,1.139),.064),((.474,-.337,1.150),.060)],AB)
-firing=glove('Firing_glove',(.312,-.437,1.151),(.065,.043,.075),[
- ([(.340,-.434,z),(.382,-.438,z),(.386,-.351,z),(.377,-.315,z)],.014)
- for z in (1.191,1.159,1.127,1.095)],
- [(.295,-.432,1.187),(.338,-.382,1.214)],GP)
-support=glove('Support_glove',(.553,-.336,1.154),(.086,.050,.027),[
- ([(x,-.367,1.150),(x,-.413,1.181),(x,-.415,1.215),(x,-.413,1.235)],.019)
- for x in (.481,.526,.571,.616)],
- [(.499,-.314,1.154),(.514,-.256,1.212)],AB)
-support.location.z += .001
-# World coordinates → parent-local; support sleeve and glove inverse-baked to rest.
-bpy.context.view_layer.update()
-for o in (near_sleeve,firing,far_sleeve,support):
-    active(o)
-    mod=o.modifiers.new('new_arm_budget','DECIMATE');mod.ratio=.26 if 'sleeve' in o.name.lower() else (.045 if o==firing else .05);mod.delimit={'MATERIAL'}
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    parent=o.parent
-    o.data.transform(Matrix.Translation(-parent.location))
-    # blob has an object translation; include it before the rebase.
-    if o.location.length:
-        o.data.transform(Matrix.Translation(o.location));o.location=(0,0,0)
-    if parent==AB: o.data.transform(Matrix.Rotation(math.pi/2,4,'Y'))
-# Contact cavities cut only the hidden glove surfaces, never the accepted gun.
+# Preserve the clean r11 hand. Unbake it to horizontal aim, reflect to the
+# far side of the foreend, and rebase onto the actual left shoulder.
+original=bpy.data.objects['Far_support_arm']
 AB.rotation_euler.y=-math.pi/2
 bpy.context.view_layer.update()
-cutters=[]
-for matname in ('gun_walnut','gun_foreend_walnut','gun_blue_steel','gun_brass'):
-    bm=bmesh.new();bm.from_mesh(near.data)
-    allowed=(matname,'gun_foreend_inset') if matname=='gun_foreend_walnut' else (matname,)
-    bmesh.ops.delete(bm,geom=[f for f in bm.faces if near.data.materials[f.material_index].name not in allowed],context='FACES')
-    bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
-    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000001)
-    pending=set(bm.verts)
-    while pending:
-        group={pending.pop()};todo=list(group)
-        while todo:
-            v=todo.pop()
-            for e in v.link_edges:
-                other=e.other_vert(v)
-                if other in pending:pending.remove(other);group.add(other);todo.append(other)
-        faces={f for v in group for f in v.link_faces}
-        data=bpy.data.meshes.new('QA_'+matname)
-        verts=list(group);index={v:i for i,v in enumerate(verts)}
-        data.from_pydata([tuple(v.co) for v in verts],[],[[index[v] for v in f.verts] for f in faces]);data.update()
-        part=bmesh.new();part.from_mesh(data)
-        if matname=='gun_foreend_walnut' or any(len(e.link_faces)!=2 for e in part.edges):
-            coords=[v.co.copy() for v in part.verts];part.free();part=bmesh.new()
-            for co in coords:part.verts.new(co)
-            bmesh.ops.convex_hull(part,input=list(part.verts),use_existing_faces=False)
-            bmesh.ops.delete(part,geom=[v for v in part.verts if not v.link_faces],context='VERTS')
-        bmesh.ops.recalc_face_normals(part,faces=list(part.faces));part.normal_update()
-        for v in part.verts:v.co+=v.normal*.0003
-        part.to_mesh(data);part.free()
-        tool=near.copy();tool.data=data;bpy.context.collection.objects.link(tool);cutters.append(tool)
-    bm.free()
-for hand in (firing,support):
-    active(hand)
-    for tool in cutters:
-        mod=hand.modifiers.new('wood_and_metal_clearance','BOOLEAN')
-        mod.operation='DIFFERENCE';mod.solver='MANIFOLD';mod.object=tool
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        print('GLOVE_CUT',hand.name,tool.name,len(hand.data.polygons),flush=True)
-    bm=bmesh.new();bm.from_mesh(hand.data)
-    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000001)
-    bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000001)
-    boundary=[e for e in bm.edges if e.is_boundary]
-    if boundary:bmesh.ops.holes_fill(bm,edges=boundary,sides=0)
-    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(hand.data);bm.free()
-    hand.data.materials.clear();hand.data.materials.append(SKIN)
-    for f in hand.data.polygons:f.material_index=0
-for tool in cutters:bpy.data.objects.remove(tool,do_unlink=True)
-AB.rotation_euler.y=0
-bpy.context.view_layer.update()
-# Rigid game rest would put the back of the support glove into the wide r10 thigh.
-# Trim only hidden interiors, retaining the shoulder seam and all visible forms.
-bm=bmesh.new()
-for source in ROOT.children_recursive:
-    if source.type!='MESH' or source.parent in (AB,GP):continue
-    for v in source.data.vertices:bm.verts.new(source.matrix_world@v.co)
-bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
+hand_world=original.matrix_world.copy()
+bm=bmesh.new();bm.from_mesh(original.data)
+bmesh.ops.delete(bm,geom=[f for f in bm.faces if original.data.materials[f.material_index].name!='skin_peach'],context='FACES')
 bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
-bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.normal_update()
-for v in bm.verts:v.co+=v.normal*.003
-bodymesh=bpy.data.meshes.new('QA_body');bm.to_mesh(bodymesh);bm.free()
-bodytool=bpy.data.objects.new('QA_body',bodymesh);bpy.context.collection.objects.link(bodytool)
-seam=blob('QA_seam',AB.location,(.140,.140,.140),TEAL,parent=None)
-active(bodytool);mod=bodytool.modifiers.new('keep_shoulder_seam','BOOLEAN')
-mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=seam
-bpy.ops.object.modifier_apply(modifier=mod.name);bpy.data.objects.remove(seam,do_unlink=True)
-for angle in (0,math.pi/2-.6,math.pi/2,math.pi/2+.6):
-    AB.rotation_euler.y=-angle;bpy.context.view_layer.update()
-    for part in (far_sleeve,support):
-        active(part);mod=part.modifiers.new('hidden_body_clearance','BOOLEAN')
-        mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=bodytool
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-AB.rotation_euler.y=0;bpy.data.objects.remove(bodytool,do_unlink=True)
-bpy.context.view_layer.update()
-# Remove tiny detached boolean slivers before exporting the new arm surfaces.
-for part in (near_sleeve,firing,far_sleeve,support):
-    bm=bmesh.new();bm.from_mesh(part.data)
-    bmesh.ops.triangulate(bm,faces=list(bm.faces))
-    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000001)
-    slivers=[f for f in bm.faces if sum(e.is_boundary for e in f.edges)>=2
-             and any(len(e.link_faces)>2 for e in f.edges)]
-    if slivers:bmesh.ops.delete(bm,geom=slivers,context='FACES')
-    # A boolean can leave two surface fans touching along one microscopic edge.
-    # Separate their topology and give the duplicate fan 10 µm of clearance.
-    replacements={}
-    for v in {v for e in bm.edges if len(e.link_faces)>2 for v in e.verts}:
-        remaining=set(v.link_faces);fans=[]
-        while remaining:
-            fan={remaining.pop()};todo=list(fan)
-            while todo:
-                f=todo.pop()
-                for e in f.edges:
-                    if v not in e.verts or len(e.link_faces)!=2:continue
-                    for other in e.link_faces:
-                        if other in remaining:remaining.remove(other);fan.add(other);todo.append(other)
-            fans.append(fan)
-        for fan in fans[1:]:
-            normal=sum((f.normal for f in fan),Vector()).normalized()
-            duplicate=bm.verts.new(v.co+normal*.00001)
-            for f in fan:replacements.setdefault(f,{})[v]=duplicate
-    for f,changes in replacements.items():
-        verts=[changes.get(v,v) for v in f.verts];material_index=f.material_index
-        bm.faces.remove(f);new=bm.faces.new(verts);new.material_index=material_index
-    bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
-    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(part.data);bm.free()
-    for f in part.data.polygons:f.use_smooth=True
-# Fuse groups without decimating any accepted r10 geometry.
-for parent,name in ((GP,'Near_arm_and_flintlock'),(AB,'Far_support_arm')):
-    objects=[o for o in parent.children if o.type=='MESH']
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in objects:o.select_set(True)
-    bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join()
-    bpy.context.object.name=name
+for v in bm.verts:
+    v.co=hand_world@v.co
+    v.co.y=2*(-.336)-v.co.y
+bmesh.ops.reverse_faces(bm,faces=list(bm.faces))
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+data=bpy.data.meshes.new('Support_glove_r11');bm.to_mesh(data);bm.free()
+support=bpy.data.objects.new('Support_glove',data);bpy.context.collection.objects.link(support)
+# Skin index is normalized when transferring to the single skin slot.
+finish(support,'Support_glove',SKIN,AB)
+for f in data.polygons:f.material_index=0
+bpy.data.objects.remove(original,do_unlink=True)
+AB.rotation_euler.y=0
+AB.location.y=.30
+# The elbow stays outside the chest on the left. Only the forearm crosses
+# in front of the torso; no pivot displacement is used to fake reach.
+far_sleeve=sleeve('Support_sleeve',[
+ ((.035,.300,1.184),.098),((.120,.330,1.055),.093),
+ ((.275,.310,.980),.086),((.395,.180,.950),.075),
+ ((.457,-.095,1.060),.064),((.474,-.336,1.150),.060)],AB)
+active(far_sleeve)
+mod=far_sleeve.modifiers.new('r11_sleeve_budget','DECIMATE');mod.ratio=.26;mod.delimit={'MATERIAL'}
+bpy.ops.object.modifier_apply(modifier=mod.name)
+for o in (far_sleeve,support):
+    o.data.transform(Matrix.Rotation(math.pi/2,4,'Y')@Matrix.Translation(-AB.location))
+    o.location=(0,0,0)
+# Join without touching any accepted r11 body, weapon or firing arm surface.
+bpy.ops.object.select_all(action='DESELECT')
+for o in (far_sleeve,support):o.select_set(True)
+bpy.context.view_layer.objects.active=far_sleeve;bpy.ops.object.join()
+far_sleeve.name='Left_support_arm'
 OUT.parent.mkdir(parents=True,exist_ok=True);PREVIEW.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='DESELECT');ROOT.select_set(True)
 for o in ROOT.children_recursive:o.select_set(True)
@@ -404,6 +290,8 @@ for name, position, target in [
         ('three_quarter', (3,-6,2.7),(.31,0,.83)),
         ('left_side', (0,-6,1.65),(.35,0,.85)),
         ('front', (6,0,2.0),(.20,0,.83)),
+        ('top', (.35,0,6),(.35,0,.85)),
+        ('far_side', (0,6,1.65),(.35,0,.85)),
         ('back', (-6,0,1.65),(.10,0,.83)),
         ('waist_detail', (2,-6,1.6),(-.025,0,.695)),
         ('shoes_detail', (0,-6,1.20),(-.005,-.03,.16))]:

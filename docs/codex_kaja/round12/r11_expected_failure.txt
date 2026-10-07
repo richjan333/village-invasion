@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/disk3/ai/projekty/richard-codex/tools/codex/verify_kaja.py", line 152, in <module>
+    assert arm_lateral>0 and gun_lateral<0 and arm_lateral*gun_lateral<0, \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('Support shoulder must be opposite firing shoulder', -0.3499999940395355, -0.26100000739097595)
