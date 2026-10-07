@@ -1,0 +1,30 @@
+Diagnostic parity-ray samples for Near_arm_and_flintlock sleeve/skin; shoulder exclusion 145 mm.
+Existing rigid near-arm torso overlap, especially aim -0.6. This is outside the ArmB acceptance checks.
+
+r08 (pose, penetrating samples, greatest distance from GunPivot):
+None 114 0.23850931549650792
+None 0 0
+None 0 0
+-0.6 1177 0.5776102533854666
+-0.6 0 0
+-0.6 0 0
+0.0 114 0.23850931549650792
+0.0 0 0
+0.0 0 0
+0.6 28 0.17521020024202386
+0.6 0 0
+0.6 0 0
+
+r07 baseline:
+None 423 0.305917745150566
+None 0 0
+None 0 0
+-0.6 1198 0.33437757866067924
+-0.6 0 0
+-0.6 0 0
+0.0 423 0.305917745150566
+0.0 0 0
+0.0 0 0
+0.6 119 0.22379821502658187
+0.6 0 0
+0.6 0 0

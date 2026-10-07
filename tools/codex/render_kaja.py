@@ -27,6 +27,10 @@ if model is None or not model.exists():
 bpy.ops.import_scene.gltf(filepath=str(model))
 ROOT = bpy.data.objects['HeroCodex']
 AB = bpy.data.objects['ArmB']
+GP = bpy.data.objects['GunPivot']
+GP.rotation_mode = 'XYZ'
+AIM = float(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--aim=')), '0'))
+REST = '--rest' in sys.argv
 AB.rotation_mode = 'XYZ'
 # Reuse helpers and exact studio settings without rebuilding or exporting.
 for node in ast.parse(source).body:
@@ -34,8 +38,14 @@ for node in ast.parse(source).body:
             and node.name in {'material','finish','active','box','aim','light'}):
         exec(compile(ast.Module(body=[node], type_ignores=[]), str(builder), 'exec'), globals())
 studio = source[source.index('# Studio preview,'):]
+studio = studio.replace('AB.rotation_euler.y = -math.pi/2',
+    'AB.rotation_euler.y = 0 if REST else -(AIM + math.pi/2)\nGP.rotation_euler.y = -AIM')
 studio = studio.replace('    camera.location = position',
     "    if name not in VIEWS:\n        continue\n    camera.location = position")
+# Keep the hand close-up centered on the grip even at the extreme aim angles.
+studio = studio.replace('camera.location = (2,-6,2.2)\naim(camera,(.48,-.085,1.11))',
+    'bpy.context.view_layer.update()\ncontact = GP.matrix_world @ Vector((.48,.665,.02))\n'
+    'camera.location = contact + Vector((1.5,-6,1.2))\naim(camera,contact)')
 # Detail renders sit outside the full-body camera loop.
 face = studio.index('# Detail of the face')
 hands = studio.index('camera_data.ortho_scale = .68', face)
@@ -43,5 +53,11 @@ end = studio.index("print('KAJA_PREVIEWS_COMPLETE')", hands)
 face_code, hands_code = studio[face:hands], studio[hands:end]
 studio = studio[:face] + "if 'face_detail' in VIEWS:\n" + ''.join('    '+line+'\n' for line in face_code.splitlines())
 studio += "if 'hands_detail' in VIEWS:\n" + ''.join('    '+line+'\n' for line in hands_code.splitlines())
+# Angle-specific renders share studio settings but live in separate folders.
+if '--rest' in sys.argv:
+    PREVIEW /= 'rest'
+elif any(a.startswith('--aim=') for a in sys.argv):
+    PREVIEW /= f'aim_{AIM:+.1f}'
+PREVIEW.mkdir(parents=True, exist_ok=True)
 exec(compile(studio, str(builder), 'exec'), globals())
 print('KAJA_PREVIEWS_COMPLETE', sorted(VIEWS), flush=True)

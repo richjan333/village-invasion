@@ -1,7 +1,7 @@
 [
   {
     "mesh": "Far_support_arm",
-    "triangles": 4824,
+    "triangles": 3956,
     "boundary_edges_after_weld": 0,
     "edges_with_more_than_two_faces": 0,
     "zero_area_faces": 0,
@@ -9,7 +9,7 @@
   },
   {
     "mesh": "Near_arm_and_flintlock",
-    "triangles": 7362,
+    "triangles": 7396,
     "boundary_edges_after_weld": 0,
     "edges_with_more_than_two_faces": 0,
     "zero_area_faces": 0,

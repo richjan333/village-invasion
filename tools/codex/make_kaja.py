@@ -403,10 +403,10 @@ def cuff(name, pos, direction, parent):
     u = v.cross(d)
 
 
-near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.035,-.015,-.10,.115,.111),(.115,-.024,-.205,.118,.110),
-           (.204,.002,-.190,.10,.099),(.261,.045,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
-near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .10, GP)
-cuff('Near_cuff', (.265,.052,-.132), (.8,.35,.55), GP)
+near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.095,-.015,-.10,.115,.111),(.300,.020,-.205,.118,.110),
+           (.325,.320,-.190,.10,.099),(.265,.525,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
+near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .055, GP)
+cuff('Near_cuff', (.265,.532,-.132), (.15,.98,.12), GP)
 near_hand = [blob('Near_palm', (.325,.091,-.082), (.065,.053,.068), SKIN, GP)]
 # The palm wraps back around the pistol grip; the camera-facing knuckles alone
 # would leave a small hidden depth gap between the hand and walnut stock.
@@ -423,10 +423,10 @@ near_hand.append(loft('Grip_thumb', [(.298,.074,-.045,.028,.025),(.313,.052,-.01
      (.343,.058,-.003,.027,.023),(.369,.087,-.009,.023,.020),
      (.363,.112,-.024,.013,.015)], SKIN, GP, seg=16, steps=3, ref=(0,0,1)))
 union('Near_soft_hand', near_hand, SKIN, .0032, .26, GP)
-far_sleeve = loft('Far_padded_sleeve', [(0,0,0,.097,.102),(.061,-.017,-.13,.109,.107),(.181,-.075,-.238,.106,.099),
-              (.30,-.157,-.193,.095,.09),(.392,-.217,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
-far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,0,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .10, AB)
-cuff('Far_cuff', (.402,-.226,-.110), (.77,-.47,.5), AB)
+far_sleeve = loft('Far_padded_sleeve', [(0,.025,0,.097,.102),(.061,.165,-.13,.109,.107),(.181,.265,-.238,.106,.099),
+              (.30,.323,-.193,.095,.09),(.392,.263,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
+far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,.025,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .055, AB)
+cuff('Far_cuff', (.402,.254,-.110), (.77,-.47,.5), AB)
 far_hand = [blob('Support_palm', (.494,-.322,-.078), (.082,.053,.047), SKIN, AB)]
 for i in range(4):
     x = .455+i*.040
@@ -519,6 +519,17 @@ box('Front_sight', (1.013,gy,.084), (.019,.014,.038), BRASS, .004, GP)
 tube('Trigger_guard', [(.23,gy,-.037),(.238,gy,-.103),(.278,gy,-.125),(.347,gy,-.102),(.365,gy,-.036)], .008, STEEL, GP)
 tube('Trigger', [(.31,gy,-.034),(.31,gy,-.068),(.291,gy,-.085)], .006, BRASS, GP)
 
+# A rigid Z-driven arm cannot move sideways between rest and aiming. Keep
+# the support hand outside the far hip in BOTH poses; move the whole rifle
+# and both skin grips together, with the near sleeve reaching around the front.
+GRIP_SIDE_OFFSET = .480
+for joint in (GP, AB):
+    for o in joint.children:
+        if o.type == 'MESH' and not any(part in o.name.lower()
+                                      for part in ('sleeve', 'shoulder_patch', 'cuff')):
+            o.location.y += GRIP_SIDE_OFFSET
+bpy.context.view_layer.update()
+
 # The reference carries the barrel close to the cheek, above the chest.
 # Raise the prop and grip, blending the lift down to zero at each shoulder.
 AIM_LIFT = .060
@@ -540,8 +551,17 @@ for joint in (GP, AB):
 bpy.context.view_layer.update()
 
 # Transform vertices, not the pivot: base ArmB must have identity rotation.
-# Godot Z rotation +1.0 is Blender Y rotation -1.0 after glTF Y-up conversion.
-UNPOSE = Matrix.Rotation(1.0, 4, 'Y')
+# A common X/Z axis keeps contact invariant when both pivots follow aim.
+# Preserve the horizontal pose and the far shoulder's lateral offset.
+old_pivot = AB.location.copy()
+AB.location.x = GP.location.x
+AB.location.z = GP.location.z
+pivot_offset = Matrix.Translation(old_pivot - AB.location)
+for o in list(AB.children):
+    o.matrix_local = pivot_offset @ o.matrix_local
+bpy.context.view_layer.update()
+# Godot Z=+PI/2 maps to Blender Y=-PI/2; rest is the inverse bake.
+UNPOSE = Matrix.Rotation(math.pi/2, 4, 'Y')
 for o in list(AB.children):
     o.matrix_local = UNPOSE @ o.matrix_local
 
@@ -677,7 +697,7 @@ bm.to_mesh(foreend.data)
 bm.free()
 foreend.data.materials.append(FOREEND_DETAIL_MAT)
 for face in foreend.data.polygons: face.use_smooth=True
-AB.rotation_euler.y = -1.0
+AB.rotation_euler.y = -math.pi/2
 bpy.context.view_layer.update()
 cutter=foreend.copy()
 cutter.data=foreend.data.copy()
@@ -685,16 +705,36 @@ bpy.context.collection.objects.link(cutter)
 cutter.name='QA_foreend_clearance_cutter'
 cutter.scale=Vector((1.0035,1.009,1.012))
 bpy.context.view_layer.update()
+cutters=[cutter]
+# Fingers also clear the real barrel surfaces and their rear bands. Convex
+# copies fill the bores only in the temporary tool, preserving the exported gun.
+for source in list(GP.children):
+    if not source.name.startswith(('Blue_steel_barrel','Brass_barrel_band','Barrel_top_rib')):
+        continue
+    tool=source.copy();tool.data=source.data.copy()
+    bpy.context.collection.objects.link(tool)
+    tool.name='QA_metal_clearance_cutter'
+    center=sum((v.co for v in source.data.vertices),Vector())/len(source.data.vertices)
+    bm=bmesh.new()
+    for v in source.data.vertices:
+        offset=v.co-center
+        bm.verts.new(center+Vector((offset.x*1.003,offset.y*1.04,offset.z*1.04)))
+    bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(tool.data);bm.free()
+    cutters.append(tool)
+bpy.context.view_layer.update()
 for o in list(AB.children):
     if o.type != 'MESH' or o.active_material not in (SKIN,*SUPPORT_FINGERS):
         continue
     skin_material=o.active_material
     active(o)
-    modifier=o.modifiers.new('support_foreend_clearance','BOOLEAN')
-    modifier.operation='DIFFERENCE'
-    modifier.solver='MANIFOLD'
-    modifier.object=cutter
-    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    for tool in cutters:
+        modifier=o.modifiers.new('support_grip_clearance','BOOLEAN')
+        modifier.operation='DIFFERENCE'
+        modifier.solver='MANIFOLD'
+        modifier.object=tool
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
     bm=bmesh.new()
     bm.from_mesh(o.data)
     bmesh.ops.triangulate(bm,faces=list(bm.faces))
@@ -709,7 +749,8 @@ for o in list(AB.children):
     for face in o.data.polygons: face.material_index=0
     o.data.materials.clear()
     o.data.materials.append(skin_material)
-bpy.data.objects.remove(cutter,do_unlink=True)
+for tool in cutters:
+    bpy.data.objects.remove(tool,do_unlink=True)
 AB.rotation_euler.y = 0
 bpy.context.view_layer.update()
 
@@ -750,7 +791,7 @@ if '--export-only' in sys.argv:
     sys.exit(0)
 
 # Studio preview, soft plastic rather than glossy metal. Export has simple BSDF.
-AB.rotation_euler.y = -1.0
+AB.rotation_euler.y = -math.pi/2
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 24

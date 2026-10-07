@@ -120,7 +120,7 @@ def sub(a,b):
 
 # Regression for the palm/stock depth gap, using the actual exported triangles.
 # This point is inside both the rear palm and pistol grip when they contact.
-def material_hits(node_name, contact_point, names, aiming=False):
+def material_hits(node_name, contact_point, names):
     direction=(1,.173,.071)
     hits={name:0 for name in names}
     node_index=next(i for i,n in enumerate(nodes) if n['name']==node_name)
@@ -133,8 +133,6 @@ def material_hits(node_name, contact_point, names, aiming=False):
             k=node_index
             while True:
                 node = nodes[k]
-                if aiming and k == pivots['ArmB']:
-                    node = dict(node, rotation=[0,0,math.sin(.5),math.cos(.5)])
                 p=transformed(p,node)
                 if k not in parents:
                     break
@@ -164,22 +162,23 @@ def material_hits(node_name, contact_point, names, aiming=False):
 
 
 # Raised by the same 60 mm as the prop and right hand in the generator.
-hits=material_hits('Near_arm_and_flintlock',(.346,1.159,.089),('skin_peach','gun_walnut'))
+hits=material_hits('Near_arm_and_flintlock',(.346,1.159,-.391),('skin_peach','gun_walnut'))
 assert all(count%2==1 for count in hits.values()), f'Palm not seated on grip: {hits}'
-# Geometry checks use actual GLB triangles at Godot Z=+1.0 rad.
-def triangles_for(node_name, materials, aiming=False):
+# Geometry checks apply the actual game rotations to BOTH exported pivots.
+def triangles_for(node_name, materials, aim_angle=None):
     ni=next(i for i,n in enumerate(nodes) if n['name']==node_name)
     result=[]
     for primitive in doc['meshes'][nodes[ni]['mesh']]['primitives']:
-        if doc['materials'][primitive['material']]['name'] not in materials:
+        if materials is not None and doc['materials'][primitive['material']]['name'] not in materials:
             continue
         points=[]
         for p in positions(primitive):
             k=ni
             while True:
                 node=nodes[k]
-                if aiming and k==pivots['ArmB']:
-                    node=dict(node,rotation=[0,0,math.sin(.5),math.cos(.5)])
+                if aim_angle is not None and k in (pivots['ArmB'], pivots['GunPivot']):
+                    angle = aim_angle + (math.pi/2 if k == pivots['ArmB'] else 0)
+                    node=dict(node,rotation=[0,0,math.sin(angle/2),math.cos(angle/2)])
                 p=transformed(p,node)
                 if k not in parents: break
                 k=parents[k]
@@ -217,41 +216,122 @@ belt_samples=set(p for t in leather+buckle for p in t)
 belt_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in leather+buckle)
 belt_samples.update(tuple((a[k]+b[k])/2 for k in range(3))
                     for t in leather+buckle for a,b in zip(t,t[1:]+t[:1]))
+# Index waist triangles by height to avoid scanning the full mesh per sample.
+waist_bands={}
+for tri in clothing:
+    for band in range(math.floor(min(p[1] for p in tri)/.005),
+                      math.floor(max(p[1] for p in tri)/.005)+1):
+        waist_bands.setdefault(band,[]).append(tri)
 belt_clearances=[]
 for p in belt_samples:
     origin=(-.025,p[1],0)
     delta=sub(p,origin);radius=math.sqrt(dot(delta,delta))
     direction=tuple(x/radius for x in delta)
-    hits=[d for t in clothing if min(v[1] for v in t)-1e-8<=p[1]<=max(v[1] for v in t)+1e-8
+    hits=[d for t in waist_bands.get(math.floor(p[1]/.005),[]) if min(v[1] for v in t)-1e-8<=p[1]<=max(v[1] for v in t)+1e-8
           and (d:=ray_distance(origin,direction,t)) is not None]
     assert hits, ('No underlying waist surface',p)
     belt_clearances.append(radius-max(hits))
 assert min(belt_clearances)>.0005, ('Belt penetrates waist',min(belt_clearances))
 
-foreend=triangles_for('Near_arm_and_flintlock',('gun_foreend_walnut','gun_foreend_inset'))
-assert foreend, 'Missing foreend geometry'
-# Convex bevel-box halfspaces: a point inside ALL outward planes penetrates.
-planes=[]
-for a,b,c in foreend:
-    normal=cross(sub(b,a),sub(c,a));length=math.sqrt(dot(normal,normal))
-    if length>1e-12: planes.append((a,tuple(x/length for x in normal)))
-assert max(dot(sub(p,a),n) for t in foreend for p in t for a,n in planes)<.00001, \
-    'Foreend must remain convex for halfspace penetration checks'
 support_materials=('skin_peach','support_index_peach','support_middle_peach',
                    'support_ring_peach','support_little_peach')
-skin_groups={name:triangles_for('Far_support_arm',(name,),aiming=True) for name in support_materials}
-assert all(skin_groups.values()), 'Missing supporting palm or one of four fingers'
-skin=[t for group in skin_groups.values() for t in group]
-skin_samples=set(p for t in skin for p in t)
-skin_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in skin)
-separations=[max(dot(sub(p,a),n) for a,n in planes) for p in skin_samples]
-assert min(separations)>=-.0001, ('Support skin penetrates foreend',min(separations))
-contact_gaps={}
-for name,group in skin_groups.items():
-    points=set(p for t in group for p in t)
-    gap=min(max(dot(sub(p,a),n) for a,n in planes) for p in points)
-    assert gap<=.001, ('Support palm/finger does not reach foreend at Z=1.0',name,gap)
-    contact_gaps[name]=gap
+pose_checks=[]
+for angle in (-.6, 0., .6):
+    foreend=triangles_for('Near_arm_and_flintlock',
+                         ('gun_foreend_walnut','gun_foreend_inset'),aim_angle=angle)
+    assert foreend, 'Missing foreend geometry'
+    # Convex bevel-box halfspaces: inside ALL outward planes means penetration.
+    planes=[]
+    for a,b,c in foreend:
+        normal=cross(sub(b,a),sub(c,a));length=math.sqrt(dot(normal,normal))
+        if length>1e-12: planes.append((a,tuple(x/length for x in normal)))
+    assert max(dot(sub(p,a),n) for t in foreend for p in t for a,n in planes)<.00001, \
+        'Foreend must remain convex for halfspace penetration checks'
+    skin_groups={name:triangles_for('Far_support_arm',(name,),aim_angle=angle)
+                 for name in support_materials}
+    assert all(skin_groups.values()), 'Missing supporting palm or one of four fingers'
+    skin=[t for group in skin_groups.values() for t in group]
+    skin_samples=set(p for t in skin for p in t)
+    skin_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in skin)
+    skin_samples.update(tuple((a[k]+b[k])/2 for k in range(3))
+                        for t in skin for a,b in zip(t,t[1:]+t[:1]))
+    separations=[max(dot(sub(p,a),n) for a,n in planes) for p in skin_samples]
+    assert min(separations)>=-.0001, ('Support skin penetrates foreend',angle,min(separations))
+    contact_gaps={}
+    for name,group in skin_groups.items():
+        points=set(p for t in group for p in t)
+        gap=min(max(dot(sub(p,a),n) for a,n in planes) for p in points)
+        assert gap<=.001, ('Support palm/finger does not reach foreend',angle,name,gap)
+        contact_gaps[name]=gap
+    pose_checks.append({'gun_godot_z_rad':angle, 'arm_godot_z_rad':angle+math.pi/2,
+                        'component_contact_gaps_m':contact_gaps,
+                        'min_foreend_separation_m':min(separations)})
+# In rest the supporting skin must be below the shoulder, with a vertical reach.
+rest_skin=triangles_for('Far_support_arm',support_materials)
+rest_points=[p for t in rest_skin for p in t]
+shoulder_y=nodes[pivots['ArmB']]['translation'][1]
+assert max(p[1] for p in rest_points)<shoulder_y-.35, 'Rest hand does not hang down'
+assert max(abs(p[0]-nodes[pivots['ArmB']]['translation'][0]) for p in rest_points)<.16, \
+    'Rest hand extends forward instead of hanging'
+# Spatially indexed parity rays through the actual exported closed surfaces.
+# Each ray is along depth (glTF Z); triangles are indexed in the X/Y plane.
+class Solid:
+    def __init__(self, faces):
+        self.cells={}
+        self.step=.07
+        for tri in faces:
+            a,b,c=tri
+            determinant=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+            if abs(determinant)<1e-12: continue
+            record=(a,b,c,determinant)
+            lo=[math.floor(min(p[k] for p in tri)/self.step) for k in (0,1)]
+            hi=[math.floor(max(p[k] for p in tri)/self.step) for k in (0,1)]
+            for x in range(lo[0],hi[0]+1):
+                for y in range(lo[1],hi[1]+1):
+                    self.cells.setdefault((x,y),[]).append(record)
+
+    def contains(self,p):
+        # Offset avoids shared edges; coalescing hits avoids duplicate surfaces.
+        x,y,z=p[0]+3.1e-8,p[1]+7.3e-8,p[2]
+        hits=[]
+        for a,b,c,det in self.cells.get((math.floor(x/self.step),math.floor(y/self.step)),[]):
+            u=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/det
+            v=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/det
+            if u>=0 and v>=0 and u+v<=1:
+                distance=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2])-z
+                if abs(distance)<1e-5: return False  # surface tolerance 0.01 mm
+                if distance>0: hits.append(round(distance,7))
+        return len(set(hits))%2==1
+
+
+def surface_samples(faces):
+    points=set(p for tri in faces for p in tri)
+    points.update(tuple(sum(p[k] for p in tri)/3 for k in range(3)) for tri in faces)
+    points.update(tuple((a[k]+b[k])/2 for k in range(3))
+                  for tri in faces for a,b in zip(tri,tri[1:]+tri[:1]))
+    return points
+
+body_solids=[Solid(triangles_for(name,None)) for name in
+             ('Static_body_head_details','Left_jeans_and_sneaker','Right_jeans_and_sneaker')]
+shoulder=nodes[pivots['ArmB']]['translation']
+collision_checks=[]
+for angle in (None,-.6,0.,.6):
+    arm=triangles_for('Far_support_arm',None,aim_angle=angle)
+    samples=surface_samples(arm)
+    # Only the upper shoulder seam intentionally meets the torso.
+    free_samples=[p for p in samples if dot(sub(p,shoulder),sub(p,shoulder))>.145**2]
+    for solid in body_solids:
+        penetrating=[p for p in free_samples if solid.contains(p)]
+        assert not penetrating, ('Support arm penetrates body/head/legs',angle,len(penetrating),penetrating[:3])
+    skin=triangles_for('Far_support_arm',support_materials,aim_angle=angle)
+    skin_points=surface_samples(skin)
+    for metal in ('gun_blue_steel','gun_brass'):
+        barrel=Solid(triangles_for('Near_arm_and_flintlock',(metal,),aim_angle=angle))
+        penetrating=[p for p in skin_points if barrel.contains(p)]
+        assert not penetrating, ('Support hand penetrates barrel/metal',angle,metal,len(penetrating),penetrating[:3])
+    collision_checks.append({'gun_godot_z_rad':angle,'arm_godot_z_rad':0 if angle is None else angle+math.pi/2,
+                             'arm_body_samples':len(free_samples),'skin_metal_samples':len(skin_points),
+                             'penetrations':0})
 report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4),
           'foot_height_m':round(bounds[0][1],5),'bounds_gltf_y_up':bounds,
           'pivots_direct_children':list(pivots),'opaque_materials':len(doc['materials']),
@@ -259,9 +339,10 @@ report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4)
           'toe_material_boundary_max_x_span_m':max(toe_spans),
           'jacket_hem_material_boundary_height_span_m':hem_span,
           'palm_stock_contact_verified':True, 'support_palm_foreend_contact_verified':True,
-          'support_aim_godot_z_rad':1.0, 'support_skin_groups':len(skin_groups),
-          'support_component_contact_gaps_m':contact_gaps,
-          'support_min_foreend_separation_m':min(separations),
+          'combined_aim_pose_checks':pose_checks,
+          'rest_hand_hangs_down':True,
+          'collision_pose_checks':collision_checks,
+          'shoulder_seam_exclusion_radius_m':.145,
           'belt_raycast_samples':len(belt_samples),
           'belt_min_surface_clearance_m':min(belt_clearances)}
 print(json.dumps(report,indent=2))

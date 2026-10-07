@@ -10,16 +10,15 @@ func _ready() -> void:
 	for joint in ["LegL", "LegR", "ArmB", "GunPivot"]:
 		assert(model.get_node_or_null(joint) is Node3D, "Missing joint: " + joint)
 	Art._restyle(model, true, true)
-	model.get_node("ArmB").rotation.z = 1.0
-	# Round07 acceptance pose requested by the user: support Z=1.0 rad.
+	# Actual game aiming relation: ArmB = GunPivot + PI/2.
 	var gun := model.get_node("GunPivot") as Node3D
 	var support := model.get_node("ArmB") as Node3D
-	for angle in [-0.5, 0.0, 0.5]:
+	for angle in [-0.6, 0.0, 0.6]:
 		gun.rotation.z = angle
-		support.rotation.z = angle + 1.0
+		support.rotation.z = angle + PI / 2.0
 		assert(gun.transform.basis.is_finite() and support.transform.basis.is_finite())
 	gun.rotation.z = 0.0
-	support.rotation.z = 1.0
+	support.rotation.z = PI / 2.0
 	print("KAJA_GODOT_PASS: GLB loaded, pivots found, toon materials applied, aim rotations checked")
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
