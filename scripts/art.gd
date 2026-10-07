@@ -51,7 +51,7 @@ static var _soil: Shader = load("res://shaders/soil.gdshader")
 static var _shiny: Shader = load("res://shaders/shiny.gdshader")
 
 const FABRIC_KINDS := {"plain": 0, "knit": 1, "denim": 2, "shell": 3, "chevron": 4, "plaid": 5, "floral": 6, "dots": 7,
-	"tweed": 8, "alien": 9, "cord": 10, "leather": 11, "stripes": 12, "apron": 13, "hair": 14, "skin": 15, "plate": 16}
+	"tweed": 8, "alien": 9, "cord": 10, "leather": 11, "stripes": 12, "apron": 13, "hair": 14, "skin": 15, "plate": 16, "tex": 17}
 
 # Procedural fabric: material name "pat|kind|#A|#B|#C|perimeter|p1,p2,p3,p4" (see tools/charlib.py).
 static func fabric(spec: String, outline := true) -> ShaderMaterial:
@@ -77,6 +77,20 @@ static func fabric(spec: String, outline := true) -> ShaderMaterial:
 	if outline:
 		var w := 0.007 if kind_name == "skin" else (0.009 if kind_name == "hair" else CHAR_OUTLINE)
 		m.next_pass = outline_material(w)
+	_cache[key] = m
+	return m
+
+# Painted-texture material (character faces): the glb carries an albedo texture on a plain material.
+static func painted(tex: Texture2D, outline := true) -> ShaderMaterial:
+	var key := "PNT%s|%s" % [tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id()), outline]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _fabric
+	m.set_shader_parameter("kind", 17)
+	m.set_shader_parameter("tex", tex)
+	if outline:
+		m.next_pass = outline_material(0.007)
 	_cache[key] = m
 	return m
 
@@ -166,6 +180,8 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 			var src := mi.mesh.surface_get_material(s)
 			if src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
 				mi.set_surface_override_material(s, fabric(String(src.resource_name), outline))
+			elif src is StandardMaterial3D and (src as StandardMaterial3D).albedo_texture != null and not String(mi.name).begins_with("screen"):
+				mi.set_surface_override_material(s, painted((src as StandardMaterial3D).albedo_texture, outline))
 			elif src is StandardMaterial3D and thin and _is_face_part(String(src.resource_name)):
 				var fm := src as StandardMaterial3D
 				mi.set_surface_override_material(s, toon(fm.albedo_color, fm.emission if fm.emission_enabled else Color.BLACK, fm.emission_energy_multiplier if fm.emission_enabled else 0.0, false))

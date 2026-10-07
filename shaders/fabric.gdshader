@@ -13,6 +13,7 @@ uniform vec4 prm = vec4(0.0);
 uniform float flash = 0.0;
 uniform float glow = 1.0;
 uniform float sheen = 0.0;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 
 varying vec3 lpos;
 
@@ -169,6 +170,9 @@ void fragment() {
 	} else if (kind == 15) {
 		// skin: faint pores and warm variation
 		c = col_a.rgb * (1.0 + (vnoise(q * 220.0) - 0.5) * 0.04) * mix(vec3(1.0), col_b.rgb, vnoise(q * 9.0) * 0.35);
+	} else if (kind == 17) {
+		// painted texture (face): sampled with the model's own 0..1 UVs, softly shaded by the toon light
+		c = texture(tex, UV).rgb;
 	} else if (kind == 16) {
 		// armour plate / chitin: brushed highlight bands and rivets
 		c = col_a.rgb * (0.85 + 0.3 * vnoise(vec2(q.x * 60.0, q.y * 4.0)));

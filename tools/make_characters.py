@@ -362,25 +362,42 @@ def headphones(ho, hh, m_band, m_cup, m_pad):
         cyl("hp_cup", (-0.034, sgn * 1.26 * sy, -0.012), 0.036, 0.024, m_cup, axis="y", seg=16, parent=ho)
         cyl("hp_pad", (-0.034, sgn * 1.07 * sy, -0.012), 0.034, 0.014, m_pad, axis="y", seg=16, parent=ho)
 
-def glasses(ho, hh, m, eye_z=0.14, r=0.037, bridge=True):
+def glasses(ho, hh, m, eye_z=0.12, r=0.036, bridge=True, off=0.013, lens=None):
+    """Round glasses whose lens plane follows the face surface at each eye (rim never sinks into the cheek), with temples to the ears."""
     sx, sy, sz = hh["sx"], hh["sy"], hh["sz"]
+    hit = hh["hit"]
+    ez = eye_z * sz
     for sgn in (-1, 1):
         y = sgn * hh["eye_gap"] * sy
-        z = eye_z * sz
-        x = hh["hit"](y, z) + 0.006
-        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.0032, major_segments=26, minor_segments=7, location=(x, y, z), rotation=(0, math.radians(90), 0))
+        e = 0.012
+        x = hit(y, ez)
+        dxy = (hit(y + e, ez) - hit(y - e, ez)) / (2 * e)        # slope of the surface across the face
+        dxz = (hit(y, ez + e) - hit(y, ez - e)) / (2 * e)
+        n = Vector((1.0, -dxy, -dxz)).normalized()
+        ctr = Vector((x + off, y, ez))
+        # torus axis must point along the surface normal
+        q = Vector((0, 0, 1)).rotation_difference(n)
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.0032, major_segments=30, minor_segments=7, location=ctr)
         t = bpy.context.active_object
         t.name = "rim"
+        t.rotation_mode = "QUATERNION"
+        t.rotation_quaternion = q
         t.data.materials.append(m)
         for p in t.data.polygons:
             p.use_smooth = True
         t.parent = ho
-        # temple arm back to the ear
-        strand("temple", [(x - 0.005, y + sgn * r * 0.98, z + 0.004), (x - 0.06, y * 1.9 + sgn * 0.012, z + 0.002), (-0.04 * sx, sgn * sy * 0.96, z - 0.005)], 0.0034, 0.0034, m, parent=ho, segs=5, rings=8)
+        if lens:
+            lz = cyl("lens", tuple(ctr + n * 0.001), r, 0.0015, lens, axis="z", seg=30, parent=ho)
+            lz.rotation_mode = "QUATERNION"
+            lz.rotation_quaternion = q
+        # temple arm: from the outer rim back along the head side to the ear
+        outer = ctr + Vector((0, sgn * r, 0)) - Vector((0.002, 0, 0))
+        pts = [tuple(outer), (outer.x - 0.04, sgn * (abs(outer.y) + 0.012), ez + 0.002), (-0.045 * sx, sgn * sy * 1.0, ez - 0.004)]
+        strand("temple", pts, 0.0034, 0.0034, m, parent=ho, segs=5, rings=10)
     if bridge:
         yb = hh["eye_gap"] * sy
-        ez_ = eye_z * sz
-        strand("bridge", [(hh["hit"](-yb, ez_) + 0.008, -yb + r, ez_ + 0.008), (hh["hit"](0, ez_) + 0.012, 0, ez_ + 0.01), (hh["hit"](yb, ez_) + 0.008, yb - r, ez_ + 0.008)], 0.0028, 0.0028, m, parent=ho, segs=5, rings=9)
+        xb = hit(0, ez) + off + 0.004
+        strand("bridge", [(hit(-yb, ez) + off, -yb + r, ez + 0.006), (xb, 0, ez + 0.012), (hit(yb, ez) + off, yb - r, ez + 0.006)], 0.0028, 0.0028, m, parent=ho, segs=5, rings=11)
 
 def fringe(ho, hh, hmat, n=7, z_top=0.5, z_end=0.25, seed=1, spread=0.8, thick=0.011, sweep=0.03):
     """Locks of hair combed down over the forehead (a fringe), hugging the skull."""
@@ -1026,7 +1043,8 @@ def build_drone():
 BUILDERS = {"hero": build_hero, "milan": build_milan, "villager_cap": build_shellsuit_man, "villager_m3": build_rocker, "villager_old": build_grandpa,
             "villager_scarf": build_babicka, "villager_f2": build_curlers_lady, "villager_f3": build_eighties_girl,
             "runner": build_runner, "heavy": build_heavy, "drone": build_drone}
-for key, fn in BUILDERS.items():
-    if not ONLY or key in ONLY:
-        fn()
-print("CHARACTERS DONE")
+if __name__ == "__main__":
+    for key, fn in BUILDERS.items():
+        if not ONLY or key in ONLY:
+            fn()
+    print("CHARACTERS DONE")
