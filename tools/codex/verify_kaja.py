@@ -118,52 +118,6 @@ def sub(a,b):
     return tuple(x-y for x,y in zip(a,b))
 
 
-# Regression for the palm/stock depth gap, using the actual exported triangles.
-# This point is inside both the rear palm and pistol grip when they contact.
-def material_hits(node_name, contact_point, names):
-    direction=(1,.173,.071)
-    hits={name:0 for name in names}
-    node_index=next(i for i,n in enumerate(nodes) if n['name']==node_name)
-    for primitive in doc['meshes'][nodes[node_index]['mesh']]['primitives']:
-        name=doc['materials'][primitive['material']]['name']
-        if name not in hits:
-            continue
-        points=[]
-        for p in positions(primitive):
-            k=node_index
-            while True:
-                node = nodes[k]
-                p=transformed(p,node)
-                if k not in parents:
-                    break
-                k=parents[k]
-            points.append(p)
-        accessor=doc['accessors'][primitive['indices']]
-        view=doc['bufferViews'][accessor['bufferView']]
-        fmt={5123:'H',5125:'I'}[accessor['componentType']]
-        off=view.get('byteOffset',0)+accessor.get('byteOffset',0)
-        indices=struct.unpack_from('<'+fmt*accessor['count'],binary,off)
-        for k in range(0,len(indices),3):
-            a,b,c=(points[i] for i in indices[k:k+3])
-            e1,e2=sub(b,a),sub(c,a)
-            h=cross(direction,e2)
-            determinant=dot(e1,h)
-            if abs(determinant)<1e-10:
-                continue
-            inv=1/determinant
-            s=sub(contact_point,a)
-            u=inv*dot(s,h)
-            q=cross(s,e1)
-            v=inv*dot(direction,q)
-            t=inv*dot(e2,q)
-            if 0<=u<=1 and 0<=v and u+v<=1 and t>1e-8:
-                hits[name]+=1
-    return hits
-
-
-# Raised by the same 60 mm as the prop and right hand in the generator.
-hits=material_hits('Near_arm_and_flintlock',(.346,1.159,.349),('skin_peach','gun_walnut'))
-assert all(count%2==1 for count in hits.values()), f'Palm not seated on grip: {hits}'
 # Geometry checks apply the actual game rotations to BOTH exported pivots.
 def triangles_for(node_name, materials, aim_angle=None):
     ni=next(i for i,n in enumerate(nodes) if n['name']==node_name)
@@ -260,8 +214,7 @@ for p in belt_samples:
     belt_clearances.append(radius-max(hits))
 assert min(belt_clearances)>.0005, ('Belt penetrates waist',min(belt_clearances))
 
-support_materials=('skin_peach','support_index_peach','support_middle_peach',
-                   'support_ring_peach','support_little_peach')
+support_materials=('skin_peach',)
 pose_checks=[]
 for angle in (-.6, 0., .6):
     foreend=triangles_for('Near_arm_and_flintlock',
@@ -276,7 +229,7 @@ for angle in (-.6, 0., .6):
         'Foreend must remain convex for halfspace penetration checks'
     skin_groups={name:triangles_for('Far_support_arm',(name,),aim_angle=angle)
                  for name in support_materials}
-    assert all(skin_groups.values()), 'Missing supporting palm or one of four fingers'
+    assert all(skin_groups.values()), 'Missing supporting glove'
     skin=[t for group in skin_groups.values() for t in group]
     skin_samples=set(p for t in skin for p in t)
     skin_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in skin)
@@ -338,6 +291,34 @@ def surface_samples(faces):
                   for tri in faces for a,b in zip(tri,tri[1:]+tri[:1]))
     return points
 
+# Both gloves share the body skin material. Check actual finger channels rather
+# than relying on four duplicate skin materials as component identifiers.
+def occupied_intervals(solid, points):
+    count=0;inside=False
+    for p in points:
+        hit=solid.contains(p)
+        if hit and not inside:count+=1
+        inside=hit
+    return count
+firing_faces=triangles_for('Near_arm_and_flintlock',('skin_peach',),aim_angle=0)
+support_faces=triangles_for('Far_support_arm',('skin_peach',),aim_angle=0)
+firing_solid=Solid(firing_faces);support_solid=Solid(support_faces)
+finger_channels={
+ 'firing':occupied_intervals(firing_solid,((.381,1.08+i*.0005,.375) for i in range(260))),
+ 'support':occupied_intervals(support_solid,((.45+i*.0005,1.215,.412) for i in range(380)))}
+assert all(n==4 for n in finger_channels.values()), ('Four separate fingers required',finger_channels)
+# The old verifier demanded skin INSIDE wood. New hands instead touch its
+# outside surface. Test all sampled skin surfaces for solid penetration.
+firing_samples=surface_samples(firing_faces)
+for mat in ('gun_walnut','gun_foreend_walnut','gun_blue_steel','gun_brass'):
+    prop=Solid(triangles_for('Near_arm_and_flintlock',(mat,),aim_angle=0))
+    penetrating=[p for p in firing_samples if prop.contains(p)]
+    assert not penetrating, ('Firing glove penetrates weapon',mat,len(penetrating),penetrating[:3])
+wood=triangles_for('Near_arm_and_flintlock',('gun_walnut',),aim_angle=0)
+grip_points=[p for t in firing_faces for p in t if .29<p[0]<.40 and 1.08<p[1]<1.22]
+firing_gap=min(d for p in set(grip_points) for direction in ((-1,0,0),(1,0,0),(0,0,-1),(0,0,1))
+               for t in wood if (d:=ray_distance(p,direction,t)) is not None)
+assert firing_gap<=.001, ('Firing glove does not reach stock grip',firing_gap)
 # Buttplate must meet the near shoulder rather than float in front of chest.
 buttplate=triangles_for('Near_arm_and_flintlock',('gun_wood_detail',))
 butt_points=surface_samples(buttplate)
@@ -381,7 +362,8 @@ report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4)
           'buttplate_center_gltf_y_up':butt_center,
           'leg_symmetry':{'tolerance':.02,'mirrored_metrics':leg_metrics,
               'relative_dimension_errors':leg_dimension_error,'relative_volume_error':leg_volume_error},
-          'palm_stock_contact_verified':True, 'support_palm_foreend_contact_verified':True,
+          'palm_stock_contact_verified':True,'firing_grip_contact_gap_m':firing_gap,
+          'readable_finger_intervals':finger_channels, 'support_palm_foreend_contact_verified':True,
           'combined_aim_pose_checks':pose_checks,
           'rest_hand_hangs_down':True,
           'collision_pose_checks':collision_checks,
