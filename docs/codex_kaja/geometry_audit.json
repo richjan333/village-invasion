@@ -1,0 +1,42 @@
+[
+  {
+    "mesh": "Far_support_arm",
+    "triangles": 4564,
+    "boundary_edges_after_weld": 0,
+    "edges_with_more_than_two_faces": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Near_arm_and_flintlock",
+    "triangles": 7336,
+    "boundary_edges_after_weld": 0,
+    "edges_with_more_than_two_faces": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Left_jeans_and_sneaker",
+    "triangles": 3916,
+    "boundary_edges_after_weld": 0,
+    "edges_with_more_than_two_faces": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Right_jeans_and_sneaker",
+    "triangles": 3916,
+    "boundary_edges_after_weld": 0,
+    "edges_with_more_than_two_faces": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Static_body_head_details",
+    "triangles": 19714,
+    "boundary_edges_after_weld": 0,
+    "edges_with_more_than_two_faces": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  }
+]

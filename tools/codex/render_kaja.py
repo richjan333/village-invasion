@@ -1,0 +1,44 @@
+"""Render exported GLB with the builder's studio; supports short resumable batches.
+
+blender -b --python tools/codex/render_kaja.py -- --round=round02 \
+    --views=back,face_detail,hands_detail
+Uses the archived builder for numbered rounds, otherwise the current builder.
+"""
+import ast
+import sys
+from pathlib import Path
+import bpy
+
+BASE = Path(__file__).resolve().parents[2]
+ROUND = next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')), None)
+PREVIEW = BASE/'docs/codex_kaja'
+if ROUND:
+    PREVIEW /= ROUND
+PREVIEW.mkdir(parents=True, exist_ok=True)
+VIEWS = next((set(a.split('=',1)[1].split(',')) for a in sys.argv if a.startswith('--views=')),
+             {'three_quarter','left_side','front','back','face_detail','hands_detail'})
+builder = PREVIEW/'builder_snapshot.txt' if ROUND else BASE/'tools/codex/make_kaja.py'
+source = builder.read_text()
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+bpy.ops.import_scene.gltf(filepath=str(BASE/'assets/models_codex/hero_codex.glb'))
+ROOT = bpy.data.objects['HeroCodex']
+AB = bpy.data.objects['ArmB']
+AB.rotation_mode = 'XYZ'
+# Reuse helpers and exact studio settings without rebuilding or exporting.
+for node in ast.parse(source).body:
+    if isinstance(node, (ast.Import, ast.ImportFrom)) or (isinstance(node, ast.FunctionDef)
+            and node.name in {'material','finish','active','box','aim','light'}):
+        exec(compile(ast.Module(body=[node], type_ignores=[]), str(builder), 'exec'), globals())
+studio = source[source.index('# Studio preview,'):]
+studio = studio.replace('    camera.location = position',
+    "    if name not in VIEWS:\n        continue\n    camera.location = position")
+# Detail renders sit outside the full-body camera loop.
+face = studio.index('# Detail of the face')
+hands = studio.index('camera_data.ortho_scale = .68', face)
+end = studio.index("print('KAJA_PREVIEWS_COMPLETE')", hands)
+face_code, hands_code = studio[face:hands], studio[hands:end]
+studio = studio[:face] + "if 'face_detail' in VIEWS:\n" + ''.join('    '+line+'\n' for line in face_code.splitlines())
+studio += "if 'hands_detail' in VIEWS:\n" + ''.join('    '+line+'\n' for line in hands_code.splitlines())
+exec(compile(studio, str(builder), 'exec'), globals())
+print('KAJA_PREVIEWS_COMPLETE', sorted(VIEWS), flush=True)
