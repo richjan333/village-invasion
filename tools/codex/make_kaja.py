@@ -297,17 +297,41 @@ blob('Neck', (.07,0,1.239), (.084,.093,.091), SKIN)
 
 # Legs: stocky bent stance. Hip tops are completely hidden inside the pelvis.
 def leg(name, side):
-    hip = empty(name, (-.04, side*.145, .653), ROOT)
+    hip = empty(name, (-.04, side*.155, .653), ROOT)
     knee, ankle = (.115,side*.025,.36),(-.025,side*.055,.14)
     cx, cy, _ = ankle
     ctrl = [(0,0,.72,.130,.090),(.025,0,.60,.135,.095),
             (knee[0]*.85,knee[1],.46,.120,.113),(knee[0],knee[1],.355,.114,.105),
             ((knee[0]+cx)*.5,(knee[1]+cy)*.5,.245,.105,.097),
             (cx,cy,.16,.090,.091),(cx,cy,.12,.084,.086)]
-    ctrl = [(x,y,z-.653,rx,ry) for x,y,z,rx,ry in ctrl]
-    loft('Jeans_'+name, ctrl, DENIM, hip, seg=40, steps=6, power=2.2, vertical=True)
-    loft('Rolled_denim_'+name, [(cx,cy,-.509,.094,.10),(cx,cy,-.478,.101,.105),(cx,cy,-.449,.095,.10)], HEM, hip, seg=32, steps=3, power=2.5)
-    tube('Trouser_seam', [(0,side*.126,.00),(knee[0],knee[1]+side*.107,-.275),(cx,cy+side*.092,-.474)], .0022, STITCH, hip)
+    ctrl = [(x,y,z-.653,rx*1.20,ry*1.20) for x,y,z,rx,ry in ctrl]
+    jeans = loft('Jeans_'+name, ctrl, DENIM, hip, seg=40, steps=6, power=2.2, vertical=True)
+    # Concealed hip insertion must fit the preserved pelvis/belt. Keep the
+    # full 120% cross-section below this short transition, without changing Z.
+    bpy.context.view_layer.update()
+    for v in jeans.data.vertices:
+        world = hip.matrix_world @ v.co
+        if world.z <= .625:
+            continue
+        origin = Vector((-.025, 0, world.z))
+        radial = world-origin
+        direction = radial.normalized()
+        hit, co, normal, _ = pelvis.ray_cast(
+            pelvis.matrix_world.inverted() @ (origin+direction), -direction)
+        assert hit
+        limit = (pelvis.matrix_world @ co-origin).length-.004
+        if radial.length > limit:
+            weight = min(1.0, (world.z-.625)/.025)
+            world = origin + direction*(radial.length*(1-weight)+limit*weight)
+            v.co = hip.matrix_world.inverted() @ world
+    loft('Rolled_denim_'+name, [(cx,cy,-.509,.094*1.20,.10*1.20),(cx,cy,-.478,.101*1.20,.105*1.20),(cx,cy,-.449,.095*1.20,.10*1.20)], HEM, hip, seg=32, steps=3, power=2.5)
+    jeans.data.update()
+    seam_points = []
+    for x, z in [(0,0), (knee[0],-.275), (cx,-.474)]:
+        hit, co, normal, _ = jeans.ray_cast(Vector((x,side*.5,z)), Vector((0,-side,0)))
+        assert hit
+        seam_points.append(tuple(co+normal*.001))
+    tube('Trouser_seam', seam_points, .0022, STITCH, hip)
     # Low broad sneaker: exact shared rings at the sole/upper boundary.
     loft('Sneaker_sole', [(cx+.065,cy,-.653,.164,.089),(cx+.065,cy,-.644,.187,.111),
                          (cx+.065,cy,-.613,.190,.113),(cx+.065,cy,-.604,.181,.105)], WHITE, hip, seg=40, steps=3, power=3.3)
@@ -371,6 +395,17 @@ def leg(name, side):
         mod = lace.modifiers.new('lace_ribbon_thickness','SOLIDIFY')
         mod.thickness = .002
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Slightly broader sneakers; preserve foot length and Z=0. The larger
+    # denim cuff overlaps the unchanged shoe collar instead of exposing it.
+    for o in hip.children:
+        if o.name.startswith(('Sneaker_', 'Shoe_')):
+            bpy.context.view_layer.update()
+            local = o.matrix_local.copy()
+            inverse = local.inverted()
+            for v in o.data.vertices:
+                co = local @ v.co
+                co.y = cy + (co.y-cy)*1.05
+                v.co = inverse @ co
     return hip
 
 
@@ -378,12 +413,12 @@ leg('LegL', -1)
 leg('LegR', 1)
 
 # Walkman on the camera-facing hip, visibly clipped to the belt.
-box('Walkman_clip', (.010,-.267,.679), (.053,.027,.043), LEATHER, .006)
-box('Orange_walkman', (.010,-.292,.617), (.103,.053,.146), ORANGE, .012)
-box('Walkman_window', (.010,-.323,.645), (.043,.009,.037), CREAM, .006)
-box('Walkman_button', (.010,-.323,.586), (.048,.008,.016), CREAM, .005)
+box('Walkman_clip', (.010,-.277,.679), (.053,.047,.043), LEATHER, .006)
+box('Orange_walkman', (.010,-.312,.617), (.103,.053,.146), ORANGE, .012)
+box('Walkman_window', (.010,-.343,.645), (.043,.009,.037), CREAM, .006)
+box('Walkman_button', (.010,-.343,.586), (.048,.008,.016), CREAM, .005)
 for i in range(3):
-    box('Walkman_top_key', (-.016+i*.023,-.291,.686), (.016,.019,.005), BRASS, .002)
+    box('Walkman_top_key', (-.016+i*.023,-.311,.686), (.016,.019,.005), BRASS, .002)
 
 # Arm geometry in the aiming pose; ArmB is subsequently baked back to hanging.
 GP = empty('GunPivot', (.035,-.261,1.184), ROOT)
@@ -400,13 +435,16 @@ def cuff(name, pos, direction, parent):
     u = v.cross(d)
 
 
-near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.065,-.065,-.12,.115,.111),(.18,-.10,-.205,.118,.110),
-           (.265,-.175,-.17,.10,.099),(.265,-.165,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
-near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .055, GP)
-cuff('Near_cuff', (.265,-.165,-.132), (.6,.25,.7), GP)
+near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.045,-.050,-.078,.103,.102),
+           (.105,-.090,-.120,.097,.096),(.172,-.124,-.132,.088,.088),
+           (.235,-.145,-.128,.078,.080)], TEAL, GP, seg=32, steps=6)
+near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .08, GP)
+cuff('Near_cuff', (.235,-.145,-.120), (.85,-.25,.46), GP)
 near_hand = [blob('Near_palm', (.325,.091,-.082), (.065,.053,.068), SKIN, GP)]
 # The palm wraps back around the pistol grip; the camera-facing knuckles alone
 # would leave a small hidden depth gap between the hand and walnut stock.
+# Short wrist bridge keeps the compact cuff seated inside the unchanged hand.
+near_hand.append(blob('Near_wrist_bridge', (.278,.104,-.100), (.040,.036,.035), SKIN, GP))
 near_hand.append(blob('Palm_grip_contact', (.325,.135,-.085), (.053,.050,.057), SKIN, GP))
 # Fuse the grip fingers into the palm to avoid sharp intersection seams.
 for i in range(4):
@@ -420,8 +458,8 @@ near_hand.append(loft('Grip_thumb', [(.298,.074,-.045,.028,.025),(.313,.052,-.01
      (.343,.058,-.003,.027,.023),(.369,.087,-.009,.023,.020),
      (.363,.112,-.024,.013,.015)], SKIN, GP, seg=16, steps=3, ref=(0,0,1)))
 union('Near_soft_hand', near_hand, SKIN, .0032, .26, GP)
-far_sleeve = loft('Far_padded_sleeve', [(0,.025,0,.097,.102),(.061,-.07,-.13,.103,.10),
-              (.181,-.07,-.238,.10,.094),(.30,-.025,-.193,.09,.085),
+far_sleeve = loft('Far_padded_sleeve', [(0,.025,0,.097,.102),(.075,.006,-.105,.098,.097),
+              (.175,-.010,-.170,.092,.090),(.287,.003,-.160,.084,.082),
               (.392,.015,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
 far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,.025,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .042, AB)
 cuff('Far_cuff', (.402,.015,-.110), (.77,.1,.5), AB)
@@ -447,8 +485,8 @@ union('Far_soft_hand', far_hand, SKIN, .003, .20, AB)
 # ArmB carries the clear stowed sleeve and the invariant supporting grip.
 # This keeps both shoulder silhouettes in aim without moving the rifle.
 armed_far_sleeve = loft('Armed_far_padded_sleeve', [
-    (0,.513,0,.097,.102),(.061,.52,-.13,.103,.10),
-    (.181,.39,-.238,.10,.094),(.30,.10,-.193,.09,.085),
+    (0,.513,0,.097,.102),(.090,.408,-.095,.098,.097),
+    (.205,.250,-.165,.092,.090),(.310,.095,-.153,.084,.082),
     (.419,-.02,-.110,.076,.074)], TEAL, GP, seg=28, steps=5)
 armed_far_sleeve = union('Armed_far_padded_sleeve', [armed_far_sleeve,
     blob('Armed_far_round_shoulder',(0,.513,-.02),(.103,.10,.11),TEAL,GP)],
@@ -466,7 +504,7 @@ def shoulder_patch(sleeve, side, parent):
             origin = Vector((x,side*.3,z))-sleeve.location
             hit, co, normal, _ = sleeve.ray_cast(origin,Vector((0,-side,0)))
             assert hit
-            verts.append(tuple(co+sleeve.location+normal*.0025))
+            verts.append(tuple(co+sleeve.location+normal*.005))
     for row in range(4):
         for col in range(6):
             a=row*7+col
@@ -667,6 +705,8 @@ for o in ROOT.children_recursive:
         mod.ratio = .50
     elif o.name.startswith(('Round_black_glasses', 'Glasses_')):
         mod.ratio = .75
+    elif 'sleeve' in o.name.lower():
+        mod.ratio = .50
     elif o.name.startswith(('Sneaker', 'Jeans', 'Rolled_denim')):
         mod.ratio = .55
     else:
@@ -798,8 +838,12 @@ bpy.data.objects.remove(seam,do_unlink=True)
 for angle in (0,math.pi/2-.6,math.pi/2,math.pi/2+.6):
     AB.rotation_euler.y=-angle
     bpy.context.view_layer.update()
-    for arm_part in list(AB.children):
+    for part_index, arm_part in enumerate(list(AB.children)):
         if arm_part.type != 'MESH': continue
+        # Separate coincident cutter edges between closed skin shells by a
+        # few microns; this survives export welding without visible movement.
+        body_tool.location.x = part_index*.000004
+        bpy.context.view_layer.update()
         body_tool.data.materials[0]=arm_part.active_material
         active(arm_part)
         mod=arm_part.modifiers.new('hidden_body_clearance','BOOLEAN')
@@ -849,6 +893,42 @@ right.data.transform(right.matrix_world.inverted() @ reflection @ left.matrix_wo
 bm = bmesh.new(); bm.from_mesh(right.data)
 bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
 bm.to_mesh(right.data); bm.free(); right.data.update()
+
+# Freeze the accepted face/collar/jacket surfaces from the r09 export. Blender's
+# decimator can select different diagonals when other objects change; importing
+# these immutable material surfaces keeps their positions exactly reproducible.
+reference_glb = BASE/'docs/codex_kaja/round09/hero_codex_r09.glb'
+existing = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=str(reference_glb))
+imported = set(bpy.data.objects)-existing
+reference_body = next(o for o in imported if o.name.startswith('Static_body_head_details'))
+current_body = bpy.data.objects['Static_body_head_details']
+keep_names = {SKIN.name, EAR.name, TEAL.name, RIB.name, BLACK.name,
+              EYE.name, PUPIL.name, HAIR.name, SEAM.name}
+slots = list(current_body.data.materials)
+verts, faces, face_materials = [], [], []
+for source, use_reference in ((current_body, False), (reference_body, True)):
+    transform = current_body.matrix_world.inverted() @ source.matrix_world
+    remap = {}
+    for face in source.data.polygons:
+        material_name = source.data.materials[face.material_index].name.split('.')[0]
+        if (material_name in keep_names) != use_reference:
+            continue
+        material_index = next(i for i,m in enumerate(slots) if m.name == material_name)
+        indices = []
+        for i in face.vertices:
+            if i not in remap:
+                remap[i] = len(verts)
+                verts.append(tuple(transform @ source.data.vertices[i].co))
+            indices.append(remap[i])
+        faces.append(indices);face_materials.append(material_index)
+frozen = bpy.data.meshes.new('Accepted_r09_body_surfaces')
+frozen.from_pydata(verts, [], faces);frozen.update()
+for m in slots: frozen.materials.append(m)
+for face, material_index in zip(frozen.polygons, face_materials):
+    face.material_index = material_index;face.use_smooth = True
+current_body.data = frozen
+for obj in imported: bpy.data.objects.remove(obj, do_unlink=True)
 
 # Export only the character, before moving ArmB into the demonstration pose.
 OUT.parent.mkdir(parents=True, exist_ok=True)

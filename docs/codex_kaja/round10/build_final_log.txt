@@ -1,0 +1,36 @@
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/make_kaja.py:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+KAJA_CLEARANCE_POSE 0
+KAJA_CLEARANCE_POSE 0.9707963267948966
+KAJA_CLEARANCE_POSE 1.5707963267948966
+KAJA_CLEARANCE_POSE 2.1707963267948966
+19:22:30 | INFO: Data are loaded, start creating Blender stuff
+19:22:30 | INFO: Blender create Mesh node Far_cuff
+19:22:30 | INFO: Blender create Mesh node Armed_far_cuff
+19:22:30 | INFO: Blender create Mesh node Jeans_LegL
+19:22:30 | INFO: Blender create Mesh node Jeans_LegL.001
+19:22:30 | INFO: Blender create Mesh node Cube.004
+19:22:30 | INFO: glTF import finished in 0.16s
+KAJA_MESH_BUDGET [('Static_body_head_details', 20184), ('Near_arm_and_flintlock', 8582), ('Left_jeans_and_sneaker', 3788), ('Right_jeans_and_sneaker', 3788), ('Far_support_arm', 3520)]
+INFO Draco is available, use library at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+19:22:31 | INFO: Starting glTF 2.0 export
+19:22:31 | INFO: Extracting primitive: Far_cuff
+19:22:31 | INFO: Primitives created: 8
+19:22:31 | INFO: Extracting primitive: Armed_far_cuff
+19:22:31 | INFO: Primitives created: 11
+19:22:31 | INFO: Extracting primitive: Jeans_LegL
+19:22:31 | INFO: Primitives created: 6
+19:22:31 | INFO: Extracting primitive: Jeans_LegL.001
+19:22:31 | INFO: Primitives created: 6
+19:22:31 | INFO: Extracting primitive: Accepted_r09_body_surfaces
+19:22:31 | INFO: Primitives created: 14
+19:22:31 | INFO: Finished glTF 2.0 export in 0.1902296543121338 s
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+KAJA_EXPORT triangles=39862 path=/mnt/disk3/ai/projekty/richard-codex/assets/models_codex/hero_codex.glb

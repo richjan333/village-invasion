@@ -1,0 +1,112 @@
+{
+  "skin_peach": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 6.143906154658885e-08,
+    "old_unique_vertices": 3550,
+    "new_unique_vertices": 3550
+  },
+  "ear_warm": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 6.006850114687196e-08,
+    "old_unique_vertices": 133,
+    "new_unique_vertices": 133
+  },
+  "jacket_teal": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 6.143906154658885e-08,
+    "old_unique_vertices": 1284,
+    "new_unique_vertices": 1284
+  },
+  "jacket_rib": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 6.143906154658885e-08,
+    "old_unique_vertices": 314,
+    "new_unique_vertices": 314
+  },
+  "glasses_black": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 6.143906154658885e-08,
+    "old_unique_vertices": 690,
+    "new_unique_vertices": 690
+  },
+  "sole_ivory": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 0.0,
+    "old_unique_vertices": 0,
+    "new_unique_vertices": 0
+  },
+  "gun_walnut": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 0.0,
+    "old_unique_vertices": 268,
+    "new_unique_vertices": 268
+  },
+  "gun_foreend_walnut": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 0.0,
+    "old_unique_vertices": 176,
+    "new_unique_vertices": 176
+  },
+  "gun_blue_steel": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 0.0,
+    "old_unique_vertices": 170,
+    "new_unique_vertices": 170
+  },
+  "muzzle_inside": {
+    "unchanged_within_1_um": true,
+    "max_vertex_deviation_m": 0.0,
+    "old_unique_vertices": 297,
+    "new_unique_vertices": 297
+  },
+  "pivots": {
+    "GunPivot": {
+      "r09": [
+        0.03500000014901161,
+        1.184000015258789,
+        0.26100000739097595
+      ],
+      "r10": [
+        0.03500000014901161,
+        1.184000015258789,
+        0.26100000739097595
+      ]
+    },
+    "ArmB": {
+      "r09": [
+        0.03500000014901161,
+        1.184000015258789,
+        0.3499999940395355
+      ],
+      "r10": [
+        0.03500000014901161,
+        1.184000015258789,
+        0.3499999940395355
+      ]
+    },
+    "LegL": {
+      "r09": [
+        -0.03999999910593033,
+        0.652999997138977,
+        0.14499999582767487
+      ],
+      "r10": [
+        -0.03999999910593033,
+        0.652999997138977,
+        0.1550000011920929
+      ]
+    },
+    "LegR": {
+      "r09": [
+        -0.03999999910593033,
+        0.652999997138977,
+        -0.14499999582767487
+      ],
+      "r10": [
+        -0.03999999910593033,
+        0.652999997138977,
+        -0.1550000011920929
+      ]
+    }
+  }
+}

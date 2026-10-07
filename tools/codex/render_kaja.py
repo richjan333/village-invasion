@@ -68,4 +68,14 @@ elif any(a.startswith('--aim=') for a in sys.argv):
     PREVIEW /= f'aim_{AIM:+.1f}'
 PREVIEW.mkdir(parents=True, exist_ok=True)
 exec(compile(studio, str(builder), 'exec'), globals())
+for view, offset in [('firing_arm_side', (0,-4,0)), ('firing_arm_top', (0,0,4))]:
+    if view not in VIEWS:
+        continue
+    bpy.context.view_layer.update()
+    target = GP.matrix_world @ Vector((.145,-.095,-.070))
+    camera_data.ortho_scale = .72
+    camera.location = target + Vector(offset)
+    aim(camera, target)
+    scene.render.filepath = str(PREVIEW/f'{view}.png')
+    bpy.ops.render.render(write_still=True)
 print('KAJA_PREVIEWS_COMPLETE', sorted(VIEWS), flush=True)
