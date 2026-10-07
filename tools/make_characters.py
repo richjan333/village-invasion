@@ -128,7 +128,7 @@ def hand_relaxed(parent, pos, direction, skin, side=1, scale=1.0, curl=0.5, grip
                       0.0125 * scale, 0.009 * scale, skin, parent=parent, segs=6, rings=6, ref=tuple(nrm)))
     return out
 
-def arm_loft(name, pivot, sleeve, skin, sp, path=None, ref=(1, 0, 0), thick=1.0, cuff=None, bend=0.02, hand_dir=None, side=1, short=False):
+def arm_loft(name, pivot, sleeve, skin, sp, path=None, ref=(1, 0, 0), thick=1.0, cuff=None, bend=0.02, hand_dir=None, side=1, short=False, hand_scale=None, curl=0.5):
     """Arm in pivot space, hanging along -Z from the shoulder (or along +X for `path`)."""
     t = thick
     if path is None:
@@ -149,7 +149,7 @@ def arm_loft(name, pivot, sleeve, skin, sp, path=None, ref=(1, 0, 0), thick=1.0,
         bands = [(0.93, 0), (1.0, 2 if cuff else 0)]
         mats = [sleeve, skin, cuff or sleeve]
     a = loft(name, ctrl, mats, bands=bands, rings=22, segs=18, parent=pivot, ref=ref, perim=2 * math.pi * 0.052 * t, jitter=0.001, seed=3)
-    h = hand_relaxed(pivot, tuple(wrist), dirv, skin, side=side, scale=1.0 * min(max(t, 0.9), 1.15))
+    h = hand_relaxed(pivot, tuple(wrist), dirv, skin, side=side, scale=(hand_scale or 1.0 * min(max(t, 0.9), 1.15)), curl=curl)
     return [a] + h
 
 # ------------------------------------------------------------------ hair
@@ -545,7 +545,7 @@ def baseball_cap(ho, hh, m, m2, logo=None):
     cap_cov = standard_hairline(front=0.3, back=0.12, side=0.16, soft=0.1, wobble=0.01)
     hair_cap(ho, m, cap_cov, thick=0.024, seed=9, name="capshell", noise_amp=0.0)
     # curved visor sticking out over the eyes
-    loft("visor", [(sx * 0.62, 0, sz * 0.2, 0.004, sy * 0.78), (sx * 1.02, 0, sz * 0.14, 0.004, sy * 1.05), (sx * 1.38, 0, sz * 0.04, 0.004, sy * 0.95), (sx * 1.58, 0, -sz * 0.04, 0.004, sy * 0.55)], [m2], rings=12, segs=16, parent=ho, ref=(0, 0, 1), perim=0.5)
+    loft("visor", [(sx * 0.7, 0, sz * 0.52, 0.004, sy * 0.8), (sx * 1.05, 0, sz * 0.47, 0.004, sy * 1.05), (sx * 1.4, 0, sz * 0.38, 0.004, sy * 0.95), (sx * 1.62, 0, sz * 0.28, 0.004, sy * 0.55)], [m2], rings=12, segs=16, parent=ho, ref=(0, 0, 1), perim=0.5)
     blob("capbutton", (0.0, 0, sz * 1.0 + 0.01), (0.01, 0.01, 0.007), m2, 8, parent=ho)
     if logo:
         box("caplogo", (sx * 0.98, 0, sz * 0.46), (0.004, 0.03, 0.018), logo, 0.003, rot=(0, -0.25, 0), parent=ho)

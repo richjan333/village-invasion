@@ -448,7 +448,7 @@ def _surface_x(sx, sy, sz, yn, zn):
 # ================================================================== head2: every feature sculpted into ONE mesh
 def head2(name, center, sx, sy, sz, skin, lip_mat, brow_mat, dark_mat, parent=None, *, nose=1.0, nose_len=1.0, nose_hook=0.0, nose_width=1.0, chin=1.0, jaw=1.0, cheek=1.0,
           brow=1.0, forehead=1.0, lip=1.0, double_chin=0.0, ear=1.0, eye_gap=0.36, eye_z=0.12, eye_r=0.19, mouth_z=-0.45, mouth_w=0.30, smile=0.0, bags=0.0,
-          brow_arch=0.0, brow_w=1.0, seed=1, seg=100, yaw=0.0, noise_amp=0.0, skull_back=1.0, eyelid=1.0, lip_color_region=True, textured=False):
+          brow_arch=0.0, brow_w=1.0, seed=1, seg=100, yaw=0.0, noise_amp=0.0, skull_back=1.0, eyelid=1.0, lip_color_region=True, textured=False, jowl=0.0, nose_round=0.0):
     """Head as a single sculpted mesh. Material slots: 0 skin, 1 lips, 2 brows, 3 nostrils/mouth line.
     Unit sphere (x forward, y left, z up) is displaced by gaussian features then scaled to semi-axes sx, sy, sz.
     Returns (obj, helpers) with helpers['hit'](y, z) -> x of the final surface (for glasses, hats, hair...) and eye centres."""
@@ -499,6 +499,9 @@ def head2(name, center, sx, sy, sz, skin, lip_mat, brow_mat, dark_mat, parent=No
         d += n * (0.062 * lip * gauss(y, 0, cw * 0.6) * gauss(z, mz - 0.07, 0.052) * fr)
         d += n * (-0.05 * gauss(z, mz - 0.01 + smile * 0.05 * (y / max(cw, 0.01)) ** 2, 0.014) * corner * fr)
         d += n * (-0.04 * gauss(z, mz - 0.155, 0.04) * gauss(y, 0, 0.3) * fr)
+        # round, full lower face (jowls) so the jaw does not taper into a wedge
+        if jowl:
+            d += n * (0.1 * jowl * gauss(z, -0.5, 0.28) * smoothstep(0.15, 0.7, abs(y)) * smoothstep(0.0, 0.5, x))
         # chin and jaw / double chin
         d += n * (0.1 * chin * gauss(y, 0, 0.26) * gauss(z, -0.8, 0.15) * fr)
         d += n * (0.1 * double_chin * gauss(y, 0, 0.45) * gauss(z, -0.93, 0.13) * smoothstep(-0.2, 0.55, x))
@@ -688,7 +691,7 @@ def textured_skin_material(name, img, rough=0.6):
 
 
 # ================================================================== union of overlapping parts into one clean surface
-def union_remesh(objs, name, voxel=0.006, smooth_iter=6, parent=None, mats=None, uv_fn=None, mat_fn=None, adaptivity=0.0, decimate=1.0, cuts_z=()):
+def union_remesh(objs, name, voxel=0.006, smooth_iter=6, parent=None, mats=None, uv_fn=None, mat_fn=None, adaptivity=0.0, decimate=1.0, cuts_z=(), cuts=()):
     """Join `objs`, voxel-remesh them (overlapping shells become ONE watertight surface), light smoothing, then regenerate
     UVs (uv_fn(co, normal) -> (u, v)) and material slots (mat_fn(co, normal) -> index) per face. Originals are removed."""
     objs = [o for o in objs if o is not None]
@@ -723,9 +726,10 @@ def union_remesh(objs, name, voxel=0.006, smooth_iter=6, parent=None, mats=None,
         bm.from_mesh(me2)
         bpy.data.meshes.remove(me2)
         bmesh.ops.triangulate(bm, faces=bm.faces)
-    for zc in cuts_z:      # straight material borders: split the surface exactly on horizontal planes
+    cut_planes = [((0, 0, zc), (0, 0, 1)) for zc in cuts_z] + [((v[3] * v[0], v[3] * v[1], v[3] * v[2]), (v[0], v[1], v[2])) for v in cuts]
+    for co, no in cut_planes:      # straight material borders: split the surface exactly on planes
         geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
-        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, zc), plane_no=(0, 0, 1))
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     uv = bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:
