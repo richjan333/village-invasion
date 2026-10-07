@@ -1,11 +1,16 @@
 """Read-only GLB contract check, Python standard library only."""
+import argparse
 import json
 import math
 import struct
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-data = (BASE / 'assets/models_codex/hero_codex.glb').read_bytes()
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--model',type=Path,default=BASE/'assets/models_codex/hero_codex.glb')
+parser.add_argument('--report',type=Path,default=BASE/'docs/codex_kaja/contract_check.json')
+args=parser.parse_args()
+data = args.model.read_bytes()
 magic, version, length = struct.unpack_from('<4sII', data)
 assert (magic, version, length) == (b'glTF', 2, len(data))
 json_len, kind = struct.unpack_from('<II', data, 12)
@@ -129,7 +134,7 @@ def material_hits(node_name, contact_point, names, aiming=False):
             while True:
                 node = nodes[k]
                 if aiming and k == pivots['ArmB']:
-                    node = dict(node, rotation=[0,0,math.sin(math.pi/4),math.cos(math.pi/4)])
+                    node = dict(node, rotation=[0,0,math.sin(.5),math.cos(.5)])
                 p=transformed(p,node)
                 if k not in parents:
                     break
@@ -161,18 +166,103 @@ def material_hits(node_name, contact_point, names, aiming=False):
 # Raised by the same 60 mm as the prop and right hand in the generator.
 hits=material_hits('Near_arm_and_flintlock',(.346,1.159,.089),('skin_peach','gun_walnut'))
 assert all(count%2==1 for count in hits.values()), f'Palm not seated on grip: {hits}'
-# Test the supporting palm against the underside of the foreend in the actual
-# aiming pose, including Godot's ArmB rotation of +pi/2 around glTF Z.
-support_point=(.520,1.197,.070)
-support_skin=material_hits('Far_support_arm',support_point,('skin_peach',),aiming=True)
-support_wood=material_hits('Near_arm_and_flintlock',support_point,('gun_walnut',))
-assert all(count%2==1 for count in (*support_skin.values(),*support_wood.values())), (support_skin,support_wood)
+# Geometry checks use actual GLB triangles at Godot Z=+1.0 rad.
+def triangles_for(node_name, materials, aiming=False):
+    ni=next(i for i,n in enumerate(nodes) if n['name']==node_name)
+    result=[]
+    for primitive in doc['meshes'][nodes[ni]['mesh']]['primitives']:
+        if doc['materials'][primitive['material']]['name'] not in materials:
+            continue
+        points=[]
+        for p in positions(primitive):
+            k=ni
+            while True:
+                node=nodes[k]
+                if aiming and k==pivots['ArmB']:
+                    node=dict(node,rotation=[0,0,math.sin(.5),math.cos(.5)])
+                p=transformed(p,node)
+                if k not in parents: break
+                k=parents[k]
+            points.append(tuple(p))
+        accessor=doc['accessors'][primitive['indices']]
+        view=doc['bufferViews'][accessor['bufferView']]
+        fmt={5123:'H',5125:'I'}[accessor['componentType']]
+        indices=struct.unpack_from('<'+fmt*accessor['count'],binary,
+            view.get('byteOffset',0)+accessor.get('byteOffset',0))
+        result.extend(tuple(points[j] for j in indices[k:k+3]) for k in range(0,len(indices),3))
+    return result
+
+
+def ray_distance(origin,direction,tri):
+    a,b,c=tri
+    e1,e2=sub(b,a),sub(c,a)
+    h=cross(direction,e2);det=dot(e1,h)
+    if abs(det)<1e-12: return None
+    delta=sub(origin,a);u=dot(delta,h)/det
+    if not 0<=u<=1: return None
+    q=cross(delta,e1);v=dot(direction,q)/det
+    if v<0 or u+v>1: return None
+    t=dot(e2,q)/det
+    return t if t>1e-8 else None
+
+
+clothing=[]
+for name in ('Static_body_head_details','Left_jeans_and_sneaker','Right_jeans_and_sneaker'):
+    clothing.extend(triangles_for(name,('jeans_indigo','jacket_teal','jacket_rib')))
+clothing=[t for t in clothing if min(p[1] for p in t)<=.72 and max(p[1] for p in t)>=.65]
+leather=triangles_for('Static_body_head_details',('belt_dark_brown',))
+buckle=triangles_for('Static_body_head_details',('gun_brass',))
+buckle=[t for t in buckle if all(.65<=p[1]<=.72 for p in t)]
+belt_samples=set(p for t in leather+buckle for p in t)
+belt_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in leather+buckle)
+belt_samples.update(tuple((a[k]+b[k])/2 for k in range(3))
+                    for t in leather+buckle for a,b in zip(t,t[1:]+t[:1]))
+belt_clearances=[]
+for p in belt_samples:
+    origin=(-.025,p[1],0)
+    delta=sub(p,origin);radius=math.sqrt(dot(delta,delta))
+    direction=tuple(x/radius for x in delta)
+    hits=[d for t in clothing if min(v[1] for v in t)-1e-8<=p[1]<=max(v[1] for v in t)+1e-8
+          and (d:=ray_distance(origin,direction,t)) is not None]
+    assert hits, ('No underlying waist surface',p)
+    belt_clearances.append(radius-max(hits))
+assert min(belt_clearances)>.0005, ('Belt penetrates waist',min(belt_clearances))
+
+foreend=triangles_for('Near_arm_and_flintlock',('gun_foreend_walnut','gun_foreend_inset'))
+assert foreend, 'Missing foreend geometry'
+# Convex bevel-box halfspaces: a point inside ALL outward planes penetrates.
+planes=[]
+for a,b,c in foreend:
+    normal=cross(sub(b,a),sub(c,a));length=math.sqrt(dot(normal,normal))
+    if length>1e-12: planes.append((a,tuple(x/length for x in normal)))
+assert max(dot(sub(p,a),n) for t in foreend for p in t for a,n in planes)<.00001, \
+    'Foreend must remain convex for halfspace penetration checks'
+support_materials=('skin_peach','support_index_peach','support_middle_peach',
+                   'support_ring_peach','support_little_peach')
+skin_groups={name:triangles_for('Far_support_arm',(name,),aiming=True) for name in support_materials}
+assert all(skin_groups.values()), 'Missing supporting palm or one of four fingers'
+skin=[t for group in skin_groups.values() for t in group]
+skin_samples=set(p for t in skin for p in t)
+skin_samples.update(tuple(sum(p[k] for p in t)/3 for k in range(3)) for t in skin)
+separations=[max(dot(sub(p,a),n) for a,n in planes) for p in skin_samples]
+assert min(separations)>=-.0001, ('Support skin penetrates foreend',min(separations))
+contact_gaps={}
+for name,group in skin_groups.items():
+    points=set(p for t in group for p in t)
+    gap=min(max(dot(sub(p,a),n) for a,n in planes) for p in points)
+    assert gap<=.001, ('Support palm/finger does not reach foreend at Z=1.0',name,gap)
+    contact_gaps[name]=gap
 report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4),
           'foot_height_m':round(bounds[0][1],5),'bounds_gltf_y_up':bounds,
           'pivots_direct_children':list(pivots),'opaque_materials':len(doc['materials']),
           'muzzle_x_offset_m':round(muzzle_x_offset,5), 'external_textures':False,
           'toe_material_boundary_max_x_span_m':max(toe_spans),
           'jacket_hem_material_boundary_height_span_m':hem_span,
-          'palm_stock_contact_verified':True, 'support_palm_foreend_contact_verified':True}
+          'palm_stock_contact_verified':True, 'support_palm_foreend_contact_verified':True,
+          'support_aim_godot_z_rad':1.0, 'support_skin_groups':len(skin_groups),
+          'support_component_contact_gaps_m':contact_gaps,
+          'support_min_foreend_separation_m':min(separations),
+          'belt_raycast_samples':len(belt_samples),
+          'belt_min_surface_clearance_m':min(belt_clearances)}
 print(json.dumps(report,indent=2))
-(BASE/'docs/codex_kaja/contract_check.json').write_text(json.dumps(report,indent=2)+'\n')
+args.report.write_text(json.dumps(report,indent=2)+'\n')

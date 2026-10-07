@@ -1,0 +1,5 @@
+PASS (expected rejection): r06 must reject its embedded belt
+AssertionError: ('Belt penetrates waist', -0.23105431126258702)
+
+PASS (expected rejection): r07 must reject pi/2 support pose
+AssertionError: ('Support palm/finger does not reach foreend at Z=1.0', 'skin_peach', 0.11551939393994366)

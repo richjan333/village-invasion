@@ -1,11 +1,11 @@
-# Kája — varianta Codex, kola r01–r06
+# Kája — varianta Codex, kola r01–r07
 
 Generátor: `tools/codex/make_kaja.py`; model: `assets/models_codex/hero_codex.glb`.
 Blender 5.2.0 LTS, lokální headless Cycles, 800 × 800 px, 24 vzorků.
 Výchozí estetika vychází z [uživatelem vybraného renderu](codex_kaja/user_pick_target_render.jpg),
 cíl je [referenční list](reference/kaja_target.png). Upraveny jsou pouze soubory této varianty.
 
-[Předloha, r05 a finální r06 vedle sebe](codex_kaja/comparison.png).
+[Předloha, r06 a finální r07 vedle sebe](codex_kaja/round07/comparison.png).
 
 ## Porovnání před úpravami
 
@@ -101,7 +101,7 @@ umělecké; technický kontrakt prošel. Každý GLB snapshot má svůj generát
 SHA-256 generátoru ve statistikách. Po sloučení úchopové ruky audit odhalil
 jednu chybějící plošku vzniklou odstraněním degenerovaného trojúhelníku při
 exportu. Změna voxelového vzorkování ruky z 3,0 na 3,2 mm ji odstranila;
-finální zdrojový i exportovaný model mají shodně 39 034 trojúhelníků. Primární náhledy a statistiky odpovídají r06.
+finální zdrojový i exportovaný model mají shodně 39 034 trojúhelníků. Tento odstavec popisuje historický výsledek r06; aktuální model a snapshot odpovídají r07.
 
 ## Technický kontrakt a QA kola r04 (historický)
 
@@ -136,7 +136,36 @@ nejsou; referenční shoda stále vyžaduje další umělecké doladění. PBR s
 rendery nejsou dokladem vzhledu herního toon shaderu. Importovaný model má navíc
 [nezávislý Workbench náhled r04](codex_kaja/workbench.png).
 
-## Co stále nesedí po r06
+## Kolo r07 — pásek a podpůrná ruka
+
+[Úplný report r07](codex_kaja/round07/README.md) ·
+[GLB snapshot](codex_kaja/round07/hero_codex_r07.glb) ·
+[3/4](codex_kaja/round07/three_quarter.png) · [bok](codex_kaja/round07/left_side.png) ·
+[čelo](codex_kaja/round07/front.png) · [ruka](codex_kaja/round07/hands_detail.png) ·
+[pas](codex_kaja/round07/waist_detail.png).
+
+Původní pásek byl uzavřený plný loft zasahující do břicha a vršků nohavic.
+R07 používá 13mm dutou skořepinu promítnutou raycastem nad pánev. Lem bundy
+končí nad páskem; přezka a šest poutek mají čitelnou tloušťku vně těla.
+Test 5 640 bodů na exportovaných trojúhelnících naměřil minimální odstup 2,28 mm.
+
+Původní generátor a test používaly π/2 místo požadovaných 1,0 rad.
+Geometrie ArmB se nyní peče do klidové polohy inverzí 1,0 rad a všechny náhledy
+ji předpažují přesně o Godot Z=1,0 rad / Blender Y=−1,0 rad. Podpůrná dlaň
+a čtyři prsty mají vlastní dutinu pro předpažbí a individuální test kontaktu
+v toleranci 1 mm; naměřené odstupy jsou přibližně 0,51 mm, bez průniku.
+Boční panel předpažbí je součást povrchu. Všechny pivoty a ústí zůstaly beze změny.
+
+**39 946 trojúhelníků, 5 sítí, 28 opaque materiálů, výška 1,6830 m.**
+[Kontrola kontraktu](codex_kaja/round07/contract_check.json): PASS.
+[Topologický audit](codex_kaja/round07/geometry_audit.json): žádné vadné hrany,
+nulové plochy ani neplatné souřadnice. **QA: SHIP WITH NOTES pro úhel 1,0 rad.**
+
+V aktuálním `scripts/player.gd:410` je cílová rotace 1,0 rad, ale řádek 421
+ji dále přepisuje na `GunPivot + π/2`. R07 podle zadání ověřuje 1,0 rad;
+herní skript se nezměnil. Historické kontroly π/2 výše tuto vadu nedokazovaly.
+
+## Co stále nesedí po r07
 
 - Tváře jsou plynulejší, ale brada zůstává širší a výraz překvapenější než na
   předloze. Teprve detailní srovnání ukázalo příliš jemné obočí a velkou plochu
@@ -146,8 +175,8 @@ rendery nejsou dokladem vzhledu herního toon shaderu. Importovaný model má na
 - Zadní límec a lem už zakrývají původní mezery. Přední konce límce jsou stále
   plošší než na předloze, bunda má příliš hladký povrch, ramena a rukávy působí
   protáhle. Kapsy a žebrování jsou zjednodušené.
-- Prsty mají rozdílné délky a čitelnější ohyby, ale kontakt se zbraní je stylizovaný
-  průnik pevných dílů. Podpůrná dlaň je méně objemná než na předloze; individuální
+- Podpůrné prsty v r07 dosedají při 1,0 rad bez průniku do předpažbí.
+  Úchopová ruka u pažby má nadále stylizované spojení pevných dílů. Podpůrná dlaň je méně objemná než na předloze; individuální
   animace prstů není součástí stávajícího herního kontraktu.
 - Tkaničky jsou po zvednutí manžet konečně vidět. Zůstávají úzké, svršek a špička
   méně klenuté; reference má objemnější pásky a detailnější boční panely. Šev
@@ -196,3 +225,9 @@ git fetch docs/codex_kaja/kaja-codex-r05-r06.bundle 'refs/tags/kaja-codex-r05:re
 v oddělené náhledové scéně. Do hlavního worktree se nezapisovaly pracovní soubory,
 jen Git aktualizoval společná metadata při commitu. Nic se nepushovalo a sdílený
 Blender MCP nebyl použit.
+
+Tag r07 je uložený v [samostatném bundle](codex_kaja/kaja-codex-r07.bundle):
+
+```bash
+git fetch docs/codex_kaja/kaja-codex-r07.bundle 'refs/tags/kaja-codex-r07:refs/tags/kaja-codex-r07'
+```

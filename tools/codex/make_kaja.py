@@ -42,6 +42,8 @@ RIB = material('jacket_rib', '246b70')
 SEAM = material('jacket_seam', '286e74')
 CREAM = material('shirt_cream', 'eadcc1')
 SKIN = material('skin_peach', 'efa16c')
+SUPPORT_FINGERS = [material('support_'+name+'_peach','efa16c')
+                   for name in ('index','middle','ring','little')]
 EAR = material('ear_warm', 'd8875a')
 HAIR = material('hair_dark_cocoa', '241616', .66)
 DENIM = material('jeans_indigo', '304977')
@@ -218,8 +220,8 @@ def union(name, objects, mat, voxel=.005, ratio=.5, parent=ROOT):
 
 
 # The pelvis disappears inside the jacket and both hip joints.
-blob('Pelvis', (-.025, 0, .665), (.217, .253, .15), DENIM)
-body_ctrl = [(-.035,0,.685,.228,.264),(-.027,0,.75,.242,.275),(-.025, 0, .79, .244, .278),
+pelvis = blob('Pelvis', (-.025, 0, .665), (.217, .253, .15), DENIM)
+body_ctrl = [(-.035,0,.720,.228,.264),(-.027,0,.75,.242,.275),(-.025, 0, .79, .244, .278),
              (-.008, 0, .94, .232, .28), (.013, 0, 1.10, .195, .263),
              (.022, 0, 1.21, .153, .225), (.015, 0, 1.26, .106, .142)]
 body = loft('Jacket_body', body_ctrl, TEAL, steps=4, seg=32, power=2.5, vertical=True)
@@ -243,14 +245,43 @@ for s in (-1, 1):
     tube('Zip_binding', pts, .010, RIB)
     tube('Zip_teeth', [(x+.006,y-s*.008,z) for x,y,z in pts], .0028, BRASS, seg=6)
 box('Zip_pull', (.254, -.055, .87), (.013, .015, .035), BRASS, .004)
-# Hem/belt are nested rather than coplanar: no surface fighting.
-# The hem is a material region of the body itself, without overlapping shells.
-loft('Belt', [(-.035,0,.652,.222,.262),(-.035,0,.699,.233,.268)], LEATHER, seg=48, steps=2, power=2.5)
-box('Brass_buckle', (.211,0,.677), (.025,.091,.049), BRASS, .007)
-box('Buckle_inset', (.226,0,.677), (.005,.055,.028), LEATHER, .003)
-for y in (-.20,-.13,.13,.20):
-    x = -.035+.233*max(0,1-(abs(y)/.268)**2.5)**(1/2.5)
-    box('Belt_loop', (x+.004,y,.676), (.014,.019,.049), LEATHER, .003)
+# Hollow leather shell, ray-fitted outside the pelvis, below the jacket hem.
+bpy.context.view_layer.update()
+verts, faces = [], []
+N = 48
+for z in (.655, .680, .710):
+    for clearance in (.010, .023):
+        for j in range(N):
+            angle = 2*math.pi*j/N
+            direction = Vector((math.cos(angle), math.sin(angle), 0))
+            origin = Vector((-.025, 0, z)) + direction
+            hit, co, normal, _ = pelvis.ray_cast(
+                pelvis.matrix_world.inverted() @ origin, -direction)
+            assert hit, 'Belt must be fitted to the actual pelvis mesh'
+            verts.append(tuple(pelvis.matrix_world @ co + direction*clearance))
+for row in range(2):
+    for shell in range(2):
+        for j in range(N):
+            a = row*2*N+shell*N+j
+            b = row*2*N+shell*N+(j+1)%N
+            face = (a,b,b+2*N,a+2*N)
+            faces.append(face if shell else tuple(reversed(face)))
+for row in (0,2):
+    for j in range(N):
+        a = row*2*N+j
+        b = row*2*N+(j+1)%N
+        face = (a,a+N,b+N,b)
+        faces.append(face if row else tuple(reversed(face)))
+mesh('Belt_shell', verts, faces, LEATHER)
+box('Brass_buckle', (.227,0,.683), (.024,.091,.049), BRASS, .006)
+box('Buckle_inset', (.241,0,.683), (.005,.055,.028), LEATHER, .002)
+for angle in (-.88,-.52,.52,.88,2.2,-2.2):
+    direction = Vector((math.cos(angle), math.sin(angle), 0))
+    origin = Vector((-.025,0,.682))+direction
+    hit, co, normal, _ = pelvis.ray_cast(pelvis.matrix_world.inverted() @ origin,-direction)
+    o=box('Belt_loop', pelvis.matrix_world @ co+direction*.029,
+          (.012,.021,.047), LEATHER, .003)
+    o.rotation_euler.z=angle
 for s in (-1,1):
     tube('Jacket_side_seam', [(-.13,s*.244,.75),(-.125,s*.257,.91),(-.09,s*.259,1.07),(-.03,s*.245,1.19)], .0022, SEAM)
     tube('Pocket_welt', [(.09,s*.249,.83),(.135,s*.232,.88),(.159,s*.214,.92)], .007, RIB)
@@ -272,7 +303,7 @@ def leg(name, side):
     else:
         knee, ankle = (.210,.028,.36),(.14,.058,.14)
     cx, cy, _ = ankle
-    ctrl = [(0,0,.72,.130,.113),(.025,0,.60,.135,.130),
+    ctrl = [(0,0,.72,.130,.090),(.025,0,.60,.135,.095),
             (knee[0]*.85,knee[1],.46,.120,.113),(knee[0],knee[1],.355,.114,.105),
             ((knee[0]+cx)*.5,(knee[1]+cy)*.5,.245,.105,.097),
             (cx,cy,.16,.090,.091),(cx,cy,.12,.084,.086)]
@@ -402,13 +433,14 @@ for i in range(4):
     r = [.026,.028,.026,.021][i]
     tip_z = [.003,.019,.009,-.023][i]
     # Staggered knuckles and shorter little finger follow the foreend.
-    loft('Support_finger', [
+    finger = loft('Support_finger', [
         (x+.009,-.331,-.099,r,.026),
         (x+.004,-.375,-.065,r*1.06,.023),
         (x-.004,-.392,tip_z-.027,r,.022),
         (x-.019,-.378,tip_z,r*.83,.020),
         (x-.025,-.351,tip_z-.014,r*.53,.015)],
         SKIN, AB, seg=20, steps=4, ref=(1,0,0))
+    union('Support_finger_sculpt', [finger], SUPPORT_FINGERS[i], .0025, .05, AB)
 far_hand.append(loft('Support_thumb', [(.451,-.292,-.079,.032,.029),
     (.439,-.269,-.051,.031,.026),(.450,-.260,-.026,.026,.023),
     (.475,-.273,-.020,.016,.018)], SKIN, AB, seg=16, steps=3))
@@ -444,8 +476,9 @@ loft('Walnut_stock', [(-.085,gy,-.045,.073,.032),(.01,gy,-.039,.061,.031),
                   (.17,gy,-.008,.035,.024),(.31,gy,-.012,.031,.031),(.46,gy,-.001,.03,.035)], WOOD, GP, seg=28, steps=5, ref=(0,1,0), power=2.7)
 box('Stock_buttplate', (-.086,gy,-.045), (.014,.068,.139), WOOD_DARK, .007, GP)
 box('Wood_pistol_grip', (.301,gy,-.095), (.057,.051,.134), WOOD, .014, GP)
-box('Walnut_foreend', (.557,gy,-.019), (.291,.116,.086), WOOD, .016, GP)
-box('Foreend_inset', (.56,gy-.059,-.010), (.235,.006,.031), WOOD_DARK, .010, GP)
+FOREEND_MAT = material('gun_foreend_walnut', '784326')
+foreend = box('Walnut_foreend', (.557,gy,-.019), (.291,.116,.086), FOREEND_MAT, .016, GP)
+FOREEND_DETAIL_MAT = material('gun_foreend_inset', '62371f')
 
 
 def barrel(name, x0, x1, y, z, radius, mat):
@@ -507,8 +540,8 @@ for joint in (GP, AB):
 bpy.context.view_layer.update()
 
 # Transform vertices, not the pivot: base ArmB must have identity rotation.
-# Godot Z rotation +pi/2 is Blender Y rotation -pi/2 after glTF Y-up conversion.
-UNPOSE = Matrix.Rotation(math.pi/2, 4, 'Y')
+# Godot Z rotation +1.0 is Blender Y rotation -1.0 after glTF Y-up conversion.
+UNPOSE = Matrix.Rotation(1.0, 4, 'Y')
 for o in list(AB.children):
     o.matrix_local = UNPOSE @ o.matrix_local
 
@@ -587,7 +620,7 @@ for p, sc in [((.108,-.105,.171),(.071,.067,.064)),((.129,.005,.167),(.069,.067,
 # Uniform final simplification also removes needless bevel/curve tessellation.
 # Material delimiters protect the analytic blue toe-cap and hollow muzzle edges.
 for o in ROOT.children_recursive:
-    if o.type != 'MESH' or len(o.data.polygons) < 50 or o == body:
+    if o.type != 'MESH' or len(o.data.polygons) < 50 or o == body or o.name == 'Belt_shell':
         continue
     active(o)
     mod = o.modifiers.new('final_budget', 'DECIMATE')
@@ -598,7 +631,7 @@ for o in ROOT.children_recursive:
     elif o.name.startswith(('Sneaker', 'Jeans', 'Rolled_denim')):
         mod.ratio = .55
     else:
-        mod.ratio = .28 if o.active_material == HAIR else .36
+        mod.ratio = .27 if o.active_material == HAIR else .36
     mod.delimit = {'MATERIAL'}
     bpy.ops.object.modifier_apply(modifier=mod.name)
     if 'toe_plane_x' in o or 'hem_plane_z' in o:
@@ -619,6 +652,66 @@ for o in ROOT.children_recursive:
         bm.to_mesh(o.data)
         bm.free()
         o.data.update()
+
+# Cut a real contact cavity into the final support skin at the game angle.
+# A slightly expanded duplicate provides clearance and avoids edge-crossing
+# triangles that a nearest-vertex projection can leave behind at box corners.
+# Simplification can introduce tiny concave bevel facets. Restore a convex hull
+# so the cavity cutter and the exported halfspace tests describe the same solid.
+bm=bmesh.new()
+for vertex in foreend.data.vertices: bm.verts.new(vertex.co)
+bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+# Inlaid dark side panel: a material region on the wood surface, no raised
+# shell protruding into the gripping fingers.
+for axis, value in ((0,-.1145),(0,.1205),(2,-.0065),(2,.0245)):
+    normal=Vector((int(axis==0),0,int(axis==2)))
+    co=normal*value
+    bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+                          dist=.0000001,plane_co=co,plane_no=normal)
+bm.normal_update()
+for face in bm.faces:
+    c=face.calc_center_median()
+    face.material_index=int(face.normal.y < -.99 and -.1145<c.x<.1205 and -.0065<c.z<.0245)
+bm.to_mesh(foreend.data)
+bm.free()
+foreend.data.materials.append(FOREEND_DETAIL_MAT)
+for face in foreend.data.polygons: face.use_smooth=True
+AB.rotation_euler.y = -1.0
+bpy.context.view_layer.update()
+cutter=foreend.copy()
+cutter.data=foreend.data.copy()
+bpy.context.collection.objects.link(cutter)
+cutter.name='QA_foreend_clearance_cutter'
+cutter.scale=Vector((1.0035,1.009,1.012))
+bpy.context.view_layer.update()
+for o in list(AB.children):
+    if o.type != 'MESH' or o.active_material not in (SKIN,*SUPPORT_FINGERS):
+        continue
+    skin_material=o.active_material
+    active(o)
+    modifier=o.modifiers.new('support_foreend_clearance','BOOLEAN')
+    modifier.operation='DIFFERENCE'
+    modifier.solver='MANIFOLD'
+    modifier.object=cutter
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bm=bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000001)
+    bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    assert all(len(e.link_faces)==2 for e in bm.edges), (o.name, [(len(e.link_faces),e.calc_length()) for e in bm.edges if len(e.link_faces)!=2][:10])
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+    # Boolean cavity faces are skin, never wood.
+    for face in o.data.polygons: face.material_index=0
+    o.data.materials.clear()
+    o.data.materials.append(skin_material)
+bpy.data.objects.remove(cutter,do_unlink=True)
+AB.rotation_euler.y = 0
+bpy.context.view_layer.update()
 
 # Keep five mesh objects (one static body plus one per animated joint).
 # Material surfaces retain face/cloth boundaries, while tiny details no longer
@@ -657,7 +750,7 @@ if '--export-only' in sys.argv:
     sys.exit(0)
 
 # Studio preview, soft plastic rather than glossy metal. Export has simple BSDF.
-AB.rotation_euler.y = -math.pi/2
+AB.rotation_euler.y = -1.0
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 24
@@ -703,8 +796,9 @@ for name, position, target in [
         ('left_side', (0,-6,1.65),(.35,0,.85)),
         ('front', (6,0,2.0),(.20,0,.83)),
         ('back', (-5,1,2.3),(.10,0,.83)),
+        ('waist_detail', (2,-6,1.6),(-.025,0,.695)),
         ('shoes_detail', (0,-6,1.20),(-.005,-.03,.16))]:
-    camera_data.ortho_scale = .85 if name == 'shoes_detail' else 2.22
+    camera_data.ortho_scale = .85 if name == 'shoes_detail' else (.65 if name == 'waist_detail' else 2.22)
     camera.location = position
     aim(camera,target)
     scene.render.filepath = str(PREVIEW/f'{name}.png')

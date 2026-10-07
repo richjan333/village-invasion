@@ -1,10 +1,10 @@
 {
-  "triangles": 39034,
+  "triangles": 39946,
   "meshes": 5,
-  "materials": 22,
+  "materials": 28,
   "generator": "tools/codex/make_kaja.py",
-  "builder_sha256": "fbef96eb2a6a4cb359e06601bb07cf98f339cf04b25d5e0faf46ca7b9d92b5d6",
-  "round": "round06",
+  "builder_sha256": "a660ff4132acf7a4ce1c91d64bd3e1a29df524c812c215afe2279c5aa55bdc27",
+  "round": "round07",
   "pivot_positions_blender": {
     "GunPivot": [
       0.03500000014901161,

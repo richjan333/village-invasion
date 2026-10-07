@@ -16,7 +16,7 @@ if ROUND:
     PREVIEW /= ROUND
 PREVIEW.mkdir(parents=True, exist_ok=True)
 VIEWS = next((set(a.split('=',1)[1].split(',')) for a in sys.argv if a.startswith('--views=')),
-             {'three_quarter','left_side','front','back','face_detail','hands_detail','shoes_detail'})
+             {'three_quarter','left_side','front','back','face_detail','hands_detail','shoes_detail','waist_detail'})
 builder = PREVIEW/'builder_snapshot.txt' if ROUND else BASE/'tools/codex/make_kaja.py'
 source = builder.read_text()
 bpy.ops.object.select_all(action='SELECT')
