@@ -31,6 +31,9 @@ GP = bpy.data.objects['GunPivot']
 GP.rotation_mode = 'XYZ'
 AIM = float(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--aim=')), '0'))
 REST = '--rest' in sys.argv
+if REST:
+    for obj in (GP, *GP.children_recursive):
+        obj.hide_render = True
 AB.rotation_mode = 'XYZ'
 # Reuse helpers and exact studio settings without rebuilding or exporting.
 for node in ast.parse(source).body:
@@ -38,13 +41,18 @@ for node in ast.parse(source).body:
             and node.name in {'material','finish','active','box','aim','light'}):
         exec(compile(ast.Module(body=[node], type_ignores=[]), str(builder), 'exec'), globals())
 studio = source[source.index('# Studio preview,'):]
+SAMPLES = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--samples=')), '24'))
+RESOLUTION = int(next((a.split('=',1)[1] for a in sys.argv if a.startswith('--resolution=')), '800'))
+studio = studio.replace('scene.cycles.samples = 24', f'scene.cycles.samples = {SAMPLES}')
+studio = studio.replace('scene.render.resolution_x = 800', f'scene.render.resolution_x = {RESOLUTION}')
+studio = studio.replace('scene.render.resolution_y = 800', f'scene.render.resolution_y = {RESOLUTION}')
 studio = studio.replace('AB.rotation_euler.y = -math.pi/2',
     'AB.rotation_euler.y = 0 if REST else -(AIM + math.pi/2)\nGP.rotation_euler.y = -AIM')
 studio = studio.replace('    camera.location = position',
     "    if name not in VIEWS:\n        continue\n    camera.location = position")
 # Keep the hand close-up centered on the grip even at the extreme aim angles.
 studio = studio.replace('camera.location = (2,-6,2.2)\naim(camera,(.48,-.085,1.11))',
-    'bpy.context.view_layer.update()\ncontact = GP.matrix_world @ Vector((.48,.665,.02))\n'
+    'bpy.context.view_layer.update()\ncontact = GP.matrix_world @ Vector((.48,-.075,.02))\n'
     'camera.location = contact + Vector((1.5,-6,1.2))\naim(camera,contact)')
 # Detail renders sit outside the full-body camera loop.
 face = studio.index('# Detail of the face')

@@ -298,10 +298,7 @@ blob('Neck', (.07,0,1.239), (.084,.093,.091), SKIN)
 # Legs: stocky bent stance. Hip tops are completely hidden inside the pelvis.
 def leg(name, side):
     hip = empty(name, (-.04, side*.145, .653), ROOT)
-    if side < 0:
-        knee, ankle = (.035,-.014,.36),(-.19,-.055,.14)
-    else:
-        knee, ankle = (.210,.028,.36),(.14,.058,.14)
+    knee, ankle = (.115,side*.025,.36),(-.025,side*.055,.14)
     cx, cy, _ = ankle
     ctrl = [(0,0,.72,.130,.090),(.025,0,.60,.135,.095),
             (knee[0]*.85,knee[1],.46,.120,.113),(knee[0],knee[1],.355,.114,.105),
@@ -403,10 +400,10 @@ def cuff(name, pos, direction, parent):
     u = v.cross(d)
 
 
-near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.095,-.015,-.10,.115,.111),(.300,.020,-.205,.118,.110),
-           (.325,.320,-.190,.10,.099),(.265,.525,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
+near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.065,-.065,-.12,.115,.111),(.18,-.10,-.205,.118,.110),
+           (.265,-.175,-.17,.10,.099),(.265,-.165,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
 near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .055, GP)
-cuff('Near_cuff', (.265,.532,-.132), (.15,.98,.12), GP)
+cuff('Near_cuff', (.265,-.165,-.132), (.6,.25,.7), GP)
 near_hand = [blob('Near_palm', (.325,.091,-.082), (.065,.053,.068), SKIN, GP)]
 # The palm wraps back around the pistol grip; the camera-facing knuckles alone
 # would leave a small hidden depth gap between the hand and walnut stock.
@@ -423,10 +420,11 @@ near_hand.append(loft('Grip_thumb', [(.298,.074,-.045,.028,.025),(.313,.052,-.01
      (.343,.058,-.003,.027,.023),(.369,.087,-.009,.023,.020),
      (.363,.112,-.024,.013,.015)], SKIN, GP, seg=16, steps=3, ref=(0,0,1)))
 union('Near_soft_hand', near_hand, SKIN, .0032, .26, GP)
-far_sleeve = loft('Far_padded_sleeve', [(0,.025,0,.097,.102),(.061,.165,-.13,.109,.107),(.181,.265,-.238,.106,.099),
-              (.30,.323,-.193,.095,.09),(.392,.263,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
-far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,.025,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .055, AB)
-cuff('Far_cuff', (.402,.254,-.110), (.77,-.47,.5), AB)
+far_sleeve = loft('Far_padded_sleeve', [(0,.025,0,.097,.102),(.061,-.07,-.13,.103,.10),
+              (.181,-.07,-.238,.10,.094),(.30,-.025,-.193,.09,.085),
+              (.392,.015,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
+far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,.025,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .042, AB)
+cuff('Far_cuff', (.402,.015,-.110), (.77,.1,.5), AB)
 far_hand = [blob('Support_palm', (.494,-.322,-.078), (.082,.053,.047), SKIN, AB)]
 for i in range(4):
     x = .455+i*.040
@@ -445,6 +443,18 @@ far_hand.append(loft('Support_thumb', [(.451,-.292,-.079,.032,.029),
     (.439,-.269,-.051,.031,.026),(.450,-.260,-.026,.026,.023),
     (.475,-.273,-.020,.016,.018)], SKIN, AB, seg=16, steps=3))
 union('Far_soft_hand', far_hand, SKIN, .003, .20, AB)
+# The armed far sleeve follows GunPivot, which the game hides while unarmed.
+# ArmB carries the clear stowed sleeve and the invariant supporting grip.
+# This keeps both shoulder silhouettes in aim without moving the rifle.
+armed_far_sleeve = loft('Armed_far_padded_sleeve', [
+    (0,.513,0,.097,.102),(.061,.52,-.13,.103,.10),
+    (.181,.39,-.238,.10,.094),(.30,.10,-.193,.09,.085),
+    (.419,-.02,-.110,.076,.074)], TEAL, GP, seg=28, steps=5)
+armed_far_sleeve = union('Armed_far_padded_sleeve', [armed_far_sleeve,
+    blob('Armed_far_round_shoulder',(0,.513,-.02),(.103,.10,.11),TEAL,GP)],
+    TEAL,.005,.040,GP)
+cuff('Armed_far_cuff',(.419,-.02,-.110),(.77,-.47,.5),GP)
+
 # Shoulder patch is on the outer sleeve, well seated and beveled.
 def shoulder_patch(sleeve, side, parent):
     # A curved quad grid ray-projected onto the fused sleeve, then given thickness.
@@ -472,9 +482,9 @@ shoulder_patch(far_sleeve,1,AB)
 
 # Flintlock, side-by-side hollow barrels. Both bores remain real opaque holes.
 gy = .185
-loft('Walnut_stock', [(-.085,gy,-.045,.073,.032),(.01,gy,-.039,.061,.031),
-                  (.17,gy,-.008,.035,.024),(.31,gy,-.012,.031,.031),(.46,gy,-.001,.03,.035)], WOOD, GP, seg=28, steps=5, ref=(0,1,0), power=2.7)
-box('Stock_buttplate', (-.086,gy,-.045), (.014,.068,.139), WOOD_DARK, .007, GP)
+loft('Walnut_stock', [(.055,gy+.105,-.045,.073,.041),(.10,gy+.105,-.024,.061,.043),
+                  (.17,gy+.105,.008,.045,.044),(.31,gy,-.012,.031,.031),(.46,gy,-.001,.03,.035)], WOOD, GP, seg=28, steps=5, ref=(0,1,0), power=2.7)
+box('Stock_buttplate', (.054,gy+.105,-.045), (.014,.086,.139), WOOD_DARK, .007, GP)
 box('Wood_pistol_grip', (.301,gy,-.095), (.057,.051,.134), WOOD, .014, GP)
 FOREEND_MAT = material('gun_foreend_walnut', '784326')
 foreend = box('Walnut_foreend', (.557,gy,-.019), (.291,.116,.086), FOREEND_MAT, .016, GP)
@@ -505,7 +515,7 @@ def barrel(name, x0, x1, y, z, radius, mat):
 for s in (-1,1):
     yy = gy+s*.035
     barrel('Blue_steel_barrel', .355,1.041,yy,.038,.034,STEEL)
-    barrel('Brass_muzzle', 1.009,1.055,yy,.038,.038,BRASS)
+    barrel('Brass_muzzle', 1.009,1.050,yy,.038,.038,BRASS)
     for x in (.418,.646,.806):
         barrel('Brass_barrel_band', x-.009,x+.009,yy,.038,.0365,BRASS)
     box('Flint_lockplate', (.322,gy+s*.043,.032), (.131,.019,.059), BRASS, .010, GP)
@@ -519,15 +529,24 @@ box('Front_sight', (1.013,gy,.084), (.019,.014,.038), BRASS, .004, GP)
 tube('Trigger_guard', [(.23,gy,-.037),(.238,gy,-.103),(.278,gy,-.125),(.347,gy,-.102),(.365,gy,-.036)], .008, STEEL, GP)
 tube('Trigger', [(.31,gy,-.034),(.31,gy,-.068),(.291,gy,-.085)], .006, BRASS, GP)
 
-# A rigid Z-driven arm cannot move sideways between rest and aiming. Keep
-# the support hand outside the far hip in BOTH poses; move the whole rifle
-# and both skin grips together, with the near sleeve reaching around the front.
-GRIP_SIDE_OFFSET = .480
+# Seat the stock on the near shoulder; keep muzzle X relative to GunPivot.
+# Both grips translate together, so their contact remains invariant in aim.
+GRIP_SIDE_OFFSET = -.260
 for joint in (GP, AB):
     for o in joint.children:
         if o.type == 'MESH' and not any(part in o.name.lower()
                                       for part in ('sleeve', 'shoulder_patch', 'cuff')):
             o.location.y += GRIP_SIDE_OFFSET
+bpy.context.view_layer.update()
+
+# A rigid support limb needs a clear hanging path on the camera side.
+# Rebase its shoulder laterally while preserving the successful grip in world space.
+old_side = AB.location.y
+AB.location.y = -.350
+for obj in AB.children:
+    if obj.type == 'MESH' and not any(part in obj.name.lower()
+            for part in ('sleeve','shoulder_patch','cuff')):
+        obj.location.y += old_side - AB.location.y
 bpy.context.view_layer.update()
 
 # The reference carries the barrel close to the cheek, above the chest.
@@ -754,6 +773,57 @@ for tool in cutters:
 AB.rotation_euler.y = 0
 bpy.context.view_layer.update()
 
+# Trim hidden arm interiors separately, before joining overlapping shells.
+bpy.context.view_layer.update()
+bm=bmesh.new()
+for source in ROOT.children_recursive:
+    if source.type != 'MESH' or source.parent in (AB,GP): continue
+    for vertex in source.data.vertices:
+        bm.verts.new(source.matrix_world @ vertex.co)
+bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
+bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.normal_update()
+for v in bm.verts: v.co += v.normal * .003
+body_mesh=bpy.data.meshes.new('QA_body_clearance')
+bm.to_mesh(body_mesh);bm.free()
+body_tool=bpy.data.objects.new('QA_body_clearance',body_mesh)
+bpy.context.collection.objects.link(body_tool)
+body_tool.data.materials.append(TEAL)
+seam=blob('QA_shoulder_seam',AB.location,(.140,.140,.140),TEAL,parent=None)
+active(body_tool)
+mod=body_tool.modifiers.new('exclude_seam','BOOLEAN');mod.operation='DIFFERENCE'
+mod.solver='EXACT';mod.object=seam
+bpy.ops.object.modifier_apply(modifier=mod.name)
+bpy.data.objects.remove(seam,do_unlink=True)
+for angle in (0,math.pi/2-.6,math.pi/2,math.pi/2+.6):
+    AB.rotation_euler.y=-angle
+    bpy.context.view_layer.update()
+    for arm_part in list(AB.children):
+        if arm_part.type != 'MESH': continue
+        body_tool.data.materials[0]=arm_part.active_material
+        active(arm_part)
+        mod=arm_part.modifiers.new('hidden_body_clearance','BOOLEAN')
+        mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=body_tool
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    print('KAJA_CLEARANCE_POSE',angle,flush=True)
+AB.rotation_euler.y=0
+bpy.data.objects.remove(body_tool,do_unlink=True)
+bpy.context.view_layer.update()
+# Clean each closed shell before GLB extraction.
+for obj in list(AB.children)+list(GP.children):
+    if obj.type != 'MESH': continue
+    bm=bmesh.new();bm.from_mesh(obj.data)
+    bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000001)
+    bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),
+                                 dist=.0002 if obj.active_material == TEAL else .000001)
+    boundary=[e for e in bm.edges if e.is_boundary]
+    if boundary: bmesh.ops.holes_fill(bm,edges=boundary,sides=0)
+    bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(obj.data);bm.free();obj.data.update()
+    obj.data.validate(verbose=True,clean_customdata=False)
+
 # Keep five mesh objects (one static body plus one per animated joint).
 # Material surfaces retain face/cloth boundaries, while tiny details no longer
 # cause hundreds of independent Godot MeshInstance3D nodes and outline passes.
@@ -767,6 +837,18 @@ for parent, name in [(ROOT,'Static_body_head_details'),(GP,'Near_arm_and_flintlo
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.object.join()
     bpy.context.object.name = name
+
+# Mirror the final simplified left leg, including shoes, cuffs and seams.
+# Copy after decimation to prevent solver ordering from creating asymmetry.
+bpy.context.view_layer.update()
+left = bpy.data.objects['Left_jeans_and_sneaker']
+right = bpy.data.objects['Right_jeans_and_sneaker']
+right.data = left.data.copy()
+reflection = Matrix.Diagonal((1, -1, 1, 1))
+right.data.transform(right.matrix_world.inverted() @ reflection @ left.matrix_world)
+bm = bmesh.new(); bm.from_mesh(right.data)
+bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+bm.to_mesh(right.data); bm.free(); right.data.update()
 
 # Export only the character, before moving ArmB into the demonstration pose.
 OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -836,7 +918,7 @@ for name, position, target in [
         ('three_quarter', (3,-6,2.7),(.31,0,.83)),
         ('left_side', (0,-6,1.65),(.35,0,.85)),
         ('front', (6,0,2.0),(.20,0,.83)),
-        ('back', (-5,1,2.3),(.10,0,.83)),
+        ('back', (-6,0,1.65),(.10,0,.83)),
         ('waist_detail', (2,-6,1.6),(-.025,0,.695)),
         ('shoes_detail', (0,-6,1.20),(-.005,-.03,.16))]:
     camera_data.ortho_scale = .85 if name == 'shoes_detail' else (.65 if name == 'waist_detail' else 2.22)

@@ -1,0 +1,72 @@
+{
+  "belt_dark_brown": {
+    "r08_unique_positions": 736,
+    "r09_unique_positions": 736,
+    "positions_equal_1um": true
+  },
+  "jeans_indigo": {
+    "r08_unique_positions": 131,
+    "r09_unique_positions": 131,
+    "positions_equal_1um": true
+  },
+  "jacket_teal": {
+    "r08_unique_positions": 1284,
+    "r09_unique_positions": 1284,
+    "positions_equal_1um": true
+  },
+  "jacket_rib": {
+    "r08_unique_positions": 314,
+    "r09_unique_positions": 314,
+    "positions_equal_1um": true
+  },
+  "shirt_cream": {
+    "r08_unique_positions": 294,
+    "r09_unique_positions": 294,
+    "positions_equal_1um": true
+  },
+  "gun_brass": {
+    "r08_unique_positions": 356,
+    "r09_unique_positions": 356,
+    "positions_equal_1um": true
+  },
+  "jacket_seam": {
+    "r08_unique_positions": 76,
+    "r09_unique_positions": 76,
+    "positions_equal_1um": true
+  },
+  "skin_peach": {
+    "r08_unique_positions": 3550,
+    "r09_unique_positions": 3550,
+    "positions_equal_1um": true
+  },
+  "walkman_orange": {
+    "r08_unique_positions": 56,
+    "r09_unique_positions": 56,
+    "positions_equal_1um": true
+  },
+  "ear_warm": {
+    "r08_unique_positions": 133,
+    "r09_unique_positions": 133,
+    "positions_equal_1um": true
+  },
+  "eyewhite_cream": {
+    "r08_unique_positions": 316,
+    "r09_unique_positions": 316,
+    "positions_equal_1um": true
+  },
+  "pupilblack_dark": {
+    "r08_unique_positions": 130,
+    "r09_unique_positions": 130,
+    "positions_equal_1um": false
+  },
+  "hair_dark_cocoa": {
+    "r08_unique_positions": 2224,
+    "r09_unique_positions": 2224,
+    "positions_equal_1um": false
+  },
+  "glasses_black": {
+    "r08_unique_positions": 690,
+    "r09_unique_positions": 690,
+    "positions_equal_1um": true
+  }
+}

@@ -162,7 +162,7 @@ def material_hits(node_name, contact_point, names):
 
 
 # Raised by the same 60 mm as the prop and right hand in the generator.
-hits=material_hits('Near_arm_and_flintlock',(.346,1.159,-.391),('skin_peach','gun_walnut'))
+hits=material_hits('Near_arm_and_flintlock',(.346,1.159,.349),('skin_peach','gun_walnut'))
 assert all(count%2==1 for count in hits.values()), f'Palm not seated on grip: {hits}'
 # Geometry checks apply the actual game rotations to BOTH exported pivots.
 def triangles_for(node_name, materials, aim_angle=None):
@@ -190,6 +190,33 @@ def triangles_for(node_name, materials, aim_angle=None):
             view.get('byteOffset',0)+accessor.get('byteOffset',0))
         result.extend(tuple(points[j] for j in indices[k:k+3]) for k in range(0,len(indices),3))
     return result
+
+
+# GLB is Y-up: Blender lateral Y is glTF -Z. Mirror depth, reverse winding.
+leg_faces = [triangles_for(name,None) for name in
+             ('Left_jeans_and_sneaker','Right_jeans_and_sneaker')]
+mirrored_right = [tuple((p[0],p[1],-p[2]) for p in reversed(t)) for t in leg_faces[1]]
+leg_metrics=[]
+for faces in (leg_faces[0],mirrored_right):
+    points=[p for t in faces for p in t]
+    lo=[min(p[k] for p in points) for k in range(3)]
+    hi=[max(p[k] for p in points) for k in range(3)]
+    # Sum oriented tetrahedra of the actual material triangle shells.
+    volume=abs(sum(dot(a,cross(b,c))/6 for a,b,c in faces))
+    leg_metrics.append({'min':lo,'max':hi,'dimensions':[b-a for a,b in zip(lo,hi)],
+                        'volume_m3':volume})
+leg_dimension_error=[abs(a-b)/max(a,b) for a,b in
+    zip(leg_metrics[0]['dimensions'],leg_metrics[1]['dimensions'])]
+leg_volume_error=abs(leg_metrics[0]['volume_m3']-leg_metrics[1]['volume_m3'])/max(
+    m['volume_m3'] for m in leg_metrics)
+assert max(leg_dimension_error)<=.02, ('Asymmetric leg dimensions',leg_metrics)
+assert leg_volume_error<=.02, ('Asymmetric leg volume',leg_metrics)
+for k in range(3):
+    tolerance=.02*leg_metrics[0]['dimensions'][k]
+    for bound in ('min','max'):
+        assert abs(leg_metrics[0][bound][k]-leg_metrics[1][bound][k])<=tolerance, \
+            ('Asymmetric mirrored leg bounds',leg_metrics)
+assert all(abs(m['min'][1])<.002 for m in leg_metrics), 'Unequal foot heights'
 
 
 def ray_distance(origin,direction,tri):
@@ -311,6 +338,17 @@ def surface_samples(faces):
                   for tri in faces for a,b in zip(tri,tri[1:]+tri[:1]))
     return points
 
+# Buttplate must meet the near shoulder rather than float in front of chest.
+buttplate=triangles_for('Near_arm_and_flintlock',('gun_wood_detail',))
+butt_points=surface_samples(buttplate)
+near_sleeve=Solid(triangles_for('Near_arm_and_flintlock',('jacket_teal','jacket_rib')))
+butt_contact_samples=sum(near_sleeve.contains(p) for p in butt_points)
+assert butt_contact_samples>0, 'Buttplate does not seat in near shoulder'
+butt_center=[sum(p[k] for p in butt_points)/len(butt_points) for k in range(3)]
+gun_pivot=nodes[pivots['GunPivot']]['translation']
+assert 0<butt_center[0]-gun_pivot[0]<.1, ('Stock too far forward',butt_center)
+assert abs(butt_center[2]-gun_pivot[2])<.06, ('Stock on wrong shoulder',butt_center)
+
 body_solids=[Solid(triangles_for(name,None)) for name in
              ('Static_body_head_details','Left_jeans_and_sneaker','Right_jeans_and_sneaker')]
 shoulder=nodes[pivots['ArmB']]['translation']
@@ -325,7 +363,8 @@ for angle in (None,-.6,0.,.6):
         assert not penetrating, ('Support arm penetrates body/head/legs',angle,len(penetrating),penetrating[:3])
     skin=triangles_for('Far_support_arm',support_materials,aim_angle=angle)
     skin_points=surface_samples(skin)
-    for metal in ('gun_blue_steel','gun_brass'):
+    # The game hides GunPivot in unarmed rest; only aimed poses test weapon collision.
+    for metal in (() if angle is None else ('gun_blue_steel','gun_brass')):
         barrel=Solid(triangles_for('Near_arm_and_flintlock',(metal,),aim_angle=angle))
         penetrating=[p for p in skin_points if barrel.contains(p)]
         assert not penetrating, ('Support hand penetrates barrel/metal',angle,metal,len(penetrating),penetrating[:3])
@@ -338,6 +377,10 @@ report = {'result':'PASS','triangles':triangles,'height_m':round(bounds[1][1],4)
           'muzzle_x_offset_m':round(muzzle_x_offset,5), 'external_textures':False,
           'toe_material_boundary_max_x_span_m':max(toe_spans),
           'jacket_hem_material_boundary_height_span_m':hem_span,
+          'buttplate_shoulder_contact_samples':butt_contact_samples,
+          'buttplate_center_gltf_y_up':butt_center,
+          'leg_symmetry':{'tolerance':.02,'mirrored_metrics':leg_metrics,
+              'relative_dimension_errors':leg_dimension_error,'relative_volume_error':leg_volume_error},
           'palm_stock_contact_verified':True, 'support_palm_foreend_contact_verified':True,
           'combined_aim_pose_checks':pose_checks,
           'rest_hand_hangs_down':True,
