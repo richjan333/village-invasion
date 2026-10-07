@@ -45,6 +45,12 @@ Roboti: **běžec** (zblízka), **těžký** (pomalý, salvy), **dron** (létá,
     godot --path . res://scenes/gallery.tscn -- --row=2 --cx=4 --dist=11 --shot=out.png
       (řádky 0–6: postavy, rekvizity, domy, stromy/lampy, auta, nábytek, ložnice; --cx/--dist = střed a vzdálenost kamery)
 
+## Postavy a auta (modelované, ne skládané)
+    blender -b --python tools/make_characters.py            # hrdina, strejda Milan, sousedé, vetřelci (nebo jen vybrané: -- hero milan)
+    blender -b --python tools/make_cars.py                  # Škoda 120 + Trabant
+Pomocná knihovna `tools/charlib.py` (loft, vymodelovaná hlava, vlasy); textury látek jsou procedurální (`shaders/fabric.gdshader`,
+vzor se čte z názvu materiálu – žádné obrázky). Postavy v galerii: `gallery.tscn -- --row=15`.
+
 ## Znovu vygenerovat assety
     blender -b --python tools/make_assets.py [-- model1 model2]   # jen vybrané modely (jinak se přegenerují všechny)
     python3 tools/make_audio.py
