@@ -1,4 +1,4 @@
-# Kája — varianta Codex, další čtyři kola
+# Kája — varianta Codex, kola r01–r05
 
 Generátor: `tools/codex/make_kaja.py`; model: `assets/models_codex/hero_codex.glb`.
 Blender 5.2.0 LTS, lokální headless Cycles, 800 × 800 px, 24 vzorků.
@@ -43,7 +43,35 @@ Druhý běh ukončil SIGTERM po třech celkových pohledech. Zbývající pohled
 vyrenderovány ze stejného již exportovaného GLB pomocí `render_kaja.py`, se studiem
 načteným z archivovaného generátoru. Také první dávka třetího kola skončila signálem SIGTERM; bok a čelo byly dokončeny další dávkou. Příčina ukončení není z logů známá. Finální kolo je rozdělené do kratších dávek.
 
-## Technický kontrakt a QA
+## Navazující kola s commitem a anotovaným tagem
+
+| Kolo / tag | Změny | Co zbývá |
+|---|---|---|
+| 04 / `kaja-codex-r04` | Výchozí commit `3d3848f`, zachovaný beze změny. | Boule tváří, nekrytý krk, roztřepený lem, stejné podpůrné prsty a strmý profil bot. |
+| 05 / `kaja-codex-r05` | Tváře hlouběji spojené s lebkou, jemnější čelist a nos, zapuštěný vnitřek uší. Užší vyšší stojací límec. Vodorovné průřezy bundy, souvislý lem bez redukce; plnější podešev a pozvolnější nárt. | Úchopové prsty a palce; lokny jsou hranaté, tkaničky kryjí nohavice, nad páskem zůstává malý modrý výběžek horní části nohy. |
+
+r05: [porovnání celku](codex_kaja/round05/comparison.png),
+[obličej](codex_kaja/round05/face_comparison.png),
+[ruce](codex_kaja/round05/hands_comparison.png),
+[boty](codex_kaja/round05/shoe_comparison.png),
+[záda](codex_kaja/round05/back.png).
+Snapshot obsahuje sedm renderů, generátor, model `hero_codex_r05.glb`, statistiky,
+kontrolu kontraktu a audit geometrie.
+
+Příčina vady lemu byla dvojí: redukce deformovala hranici materiálů a nakloněné
+průřezy zvedaly přední spodní okraj. V r05 zůstává plná, úsporně vzorkovaná
+geometrie bundy s vodorovnými průřezy. První kontrolní dávka renderů byla přerušena
+a po opravě nahrazena; nejde o samostatné archivované kolo.
+
+r05: **38 998 trojúhelníků**, 5 sítí, 22 opaque materiálů, výška 1,6825 m,
+Z chodidel přibližně 0, ústí 1,055 m od pivotu. `verify_kaja.py`: **PASS**.
+Audit: žádné otevřené nebo vícenásobné hrany, nulové plochy ani neplatné souřadnice
+po svaření dočasné auditní kopie. Godot náhled načetl GLB a ověřil pivoty,
+toon materiály i míření po novém importu (běh bez chyb s logem v `/tmp`).
+Editorový import skončil kódem 0, ale log hlásí omezení socketů a zápisu
+nastavení mimo sandbox; nejde o chyby geometrie modelu.
+
+## Technický kontrakt a QA kola r04 (historický)
 
 - **39 446 trojúhelníků / limit 40 000**, výška **1.6825 m**, chodidla na Z = 0 (odchylka pod 0,01 mm).
 - GLB Y-up; ústí **1.055 m** od `GunPivot` v ose +X.
@@ -110,8 +138,9 @@ blender -b -t 8 --python tools/codex/render_kaja.py -- --views=back,face_detail,
 
 Při archivování dalšího kola lze přidat `--round=round05` a před renderováním
 uložit příslušný generátor do `docs/codex_kaja/round05/builder_snapshot.txt`.
-Archivní renderovací režim vždy používá **aktuální** GLB; starší export je nutné
-nejprve obnovit odpovídajícím generátorem, nikoli jen změnit číslo kola.
+Archivní renderovací režim od r05 načítá `roundNN/hero_codex_rNN.glb`
+a `builder_snapshot.txt`. U starších kol bez snapshotu GLB používá aktuální model.
+Náhledy r05 a dalších kol lze tedy obnovit bez přepsání aktuálního exportu.
 
 ## Odevzdání
 

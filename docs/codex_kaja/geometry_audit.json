@@ -17,7 +17,7 @@
   },
   {
     "mesh": "Left_jeans_and_sneaker",
-    "triangles": 3916,
+    "triangles": 3926,
     "boundary_edges_after_weld": 0,
     "edges_with_more_than_two_faces": 0,
     "zero_area_faces": 0,
@@ -25,7 +25,7 @@
   },
   {
     "mesh": "Right_jeans_and_sneaker",
-    "triangles": 3916,
+    "triangles": 3926,
     "boundary_edges_after_weld": 0,
     "edges_with_more_than_two_faces": 0,
     "zero_area_faces": 0,
@@ -33,7 +33,7 @@
   },
   {
     "mesh": "Static_body_head_details",
-    "triangles": 19714,
+    "triangles": 19246,
     "boundary_edges_after_weld": 0,
     "edges_with_more_than_two_faces": 0,
     "zero_area_faces": 0,

@@ -2,7 +2,7 @@
 
 blender -b --python tools/codex/render_kaja.py -- --round=round02 \
     --views=back,face_detail,hands_detail
-Uses the archived builder for numbered rounds, otherwise the current builder.
+Uses the archived GLB and builder for numbered rounds, otherwise current files.
 """
 import ast
 import sys
@@ -16,12 +16,15 @@ if ROUND:
     PREVIEW /= ROUND
 PREVIEW.mkdir(parents=True, exist_ok=True)
 VIEWS = next((set(a.split('=',1)[1].split(',')) for a in sys.argv if a.startswith('--views=')),
-             {'three_quarter','left_side','front','back','face_detail','hands_detail'})
+             {'three_quarter','left_side','front','back','face_detail','hands_detail','shoes_detail'})
 builder = PREVIEW/'builder_snapshot.txt' if ROUND else BASE/'tools/codex/make_kaja.py'
 source = builder.read_text()
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.gltf(filepath=str(BASE/'assets/models_codex/hero_codex.glb'))
+model = PREVIEW/f'hero_codex_r{ROUND.removeprefix("round")}.glb' if ROUND else None
+if model is None or not model.exists():
+    model = BASE/'assets/models_codex/hero_codex.glb'
+bpy.ops.import_scene.gltf(filepath=str(model))
 ROOT = bpy.data.objects['HeroCodex']
 AB = bpy.data.objects['ArmB']
 AB.rotation_mode = 'XYZ'

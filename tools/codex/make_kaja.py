@@ -219,10 +219,10 @@ def union(name, objects, mat, voxel=.005, ratio=.5, parent=ROOT):
 
 # The pelvis disappears inside the jacket and both hip joints.
 blob('Pelvis', (-.025, 0, .665), (.217, .253, .15), DENIM)
-body_ctrl = [(-.035,0,.695,.233,.268),(-.027,0,.75,.242,.275),(-.025, 0, .79, .244, .278),
+body_ctrl = [(-.035,0,.685,.228,.264),(-.027,0,.75,.242,.275),(-.025, 0, .79, .244, .278),
              (-.008, 0, .94, .232, .28), (.013, 0, 1.10, .195, .263),
              (.022, 0, 1.21, .153, .225), (.015, 0, 1.26, .106, .142)]
-body = loft('Jacket_body', body_ctrl, TEAL, steps=7, seg=48, power=2.5)
+body = loft('Jacket_body', body_ctrl, TEAL, steps=4, seg=32, power=2.5, vertical=True)
 body.data.materials.append(RIB)
 bm=bmesh.new()
 bm.from_mesh(body.data)
@@ -255,12 +255,12 @@ for s in (-1,1):
     tube('Jacket_side_seam', [(-.13,s*.244,.75),(-.125,s*.257,.91),(-.09,s*.259,1.07),(-.03,s*.245,1.19)], .0022, SEAM)
     tube('Pocket_welt', [(.09,s*.249,.83),(.135,s*.232,.88),(.159,s*.214,.92)], .007, RIB)
 
-# Large raised collar, joined into one upholstered U-shaped volume.
-collar_parts = [loft('Collar_back', [(-.074,-.16,1.20,.043,.037),(-.102,-.09,1.235,.040,.041),
-                    (-.116,0,1.242,.038,.041),(-.102,.09,1.235,.040,.041),(-.074,.16,1.20,.043,.037)], TEAL, ref=(0,0,1), seg=24)]
+# Standing collar: taller rear wall hides the neck, narrow turned front ends.
+collar_parts = [loft('Collar_back', [(-.078,-.16,1.235,.033,.049),(-.107,-.09,1.258,.030,.052),
+                    (-.119,0,1.262,.030,.052),(-.107,.09,1.258,.030,.052),(-.078,.16,1.235,.033,.049)], TEAL, ref=(0,0,1), seg=24)]
 for s in (-1,1):
-    collar_parts.append(loft('Collar_lapel', [(-.07,s*.16,1.21,.049,.042),(.045,s*.16,1.23,.047,.043),
-                              (.135,s*.103,1.225,.043,.039),(.158,s*.079,1.195,.028,.028)], TEAL, seg=24))
+    collar_parts.append(loft('Collar_lapel', [(-.078,s*.16,1.235,.033,.049),(.018,s*.163,1.244,.035,.045),
+                              (.112,s*.120,1.228,.033,.035),(.159,s*.090,1.199,.021,.023)], TEAL, seg=24))
 union('Padded_collar', collar_parts, TEAL, .006, .20)
 blob('Neck', (.07,0,1.239), (.084,.093,.091), SKIN)
 
@@ -281,14 +281,14 @@ def leg(name, side):
     loft('Rolled_denim_'+name, [(cx,cy,-.532,.094,.10),(cx,cy,-.501,.101,.105),(cx,cy,-.472,.095,.10)], HEM, hip, seg=32, steps=3, power=2.5)
     tube('Trouser_seam', [(0,side*.126,.00),(knee[0],knee[1]+side*.107,-.275),(cx,cy+side*.092,-.474)], .0022, STITCH, hip)
     # Low broad sneaker: exact shared rings at the sole/upper boundary.
-    loft('Sneaker_sole', [(cx+.065,cy,-.653,.164,.089),(cx+.065,cy,-.646,.183,.108),
-                         (cx+.065,cy,-.620,.186,.110),(cx+.065,cy,-.608,.174,.099)], WHITE, hip, seg=40, steps=3, power=3.3)
+    loft('Sneaker_sole', [(cx+.065,cy,-.653,.164,.089),(cx+.065,cy,-.644,.187,.111),
+                         (cx+.065,cy,-.613,.190,.113),(cx+.065,cy,-.604,.181,.105)], WHITE, hip, seg=40, steps=3, power=3.3)
     upper = loft('Sneaker_upper', [
-        (cx+.060,cy,-.613,.171,.096),
-        (cx+.060,cy,-.578,.178,.105),
-        (cx+.050,cy,-.548,.165,.101),
-        (cx+.015,cy,-.520,.125,.089),
-        (cx-.032,cy,-.488,.063,.064)], CREAM, hip,
+        (cx+.060,cy,-.609,.175,.100),
+        (cx+.060,cy,-.576,.180,.106),
+        (cx+.047,cy,-.550,.169,.103),
+        (cx+.022,cy,-.532,.144,.090),
+        (cx-.032,cy,-.502,.078,.070)], CREAM, hip,
         seg=40, steps=5, power=3.0, vertical=True)
     # Toe cap is a continuation of the upper loft, not a second intersecting ball.
     # Split the topology at an exact plane, then color the resulting faces.
@@ -503,15 +503,22 @@ def hb(name, pos, scale, mat=SKIN, seg=24, rings=16):
 
 
 head_parts = [hb('Skull', (0,0,0), (.165,.190,.183)),
-              hb('Round_jaw', (.045,0,-.059), (.135,.168,.101)),
-              hb('Cheek_L', (.070,-.103,-.026), (.052,.074,.064)),
-              hb('Cheek_R', (.070,.103,-.026), (.052,.074,.064)),
-              hb('Nose', (.181,0,.012), (.037,.030,.032)),
+              hb('Round_jaw', (.038,0,-.050), (.134,.174,.100)),
+              hb('Cheek_L', (.052,-.105,-.023), (.059,.071,.072)),
+              hb('Cheek_R', (.052,.103,-.023), (.059,.071,.072)),
+              hb('Nose', (.181,0,.016), (.033,.027,.028)),
               hb('Ear_L', (-.004,-.192,.004), (.045,.033,.056)),
               hb('Ear_R', (-.004,.192,.004), (.045,.033,.056))]
-union('Head_peach_sculpt', head_parts, SKIN, .0035, .18)
+head = union('Head_peach_sculpt', head_parts, SKIN, .0035, .18)
+for v in head.data.vertices:
+    local = YAW.to_3x3().inverted() @ (v.co + head.location - HEAD_CENTER)
+    for side in (-1,1):
+        r2 = ((local.x-.007)/.026)**2 + ((local.z-.007)/.038)**2
+        if r2 < 1 and side*local.y > .208:
+            local.y -= side*.010*(1-r2)**2
+    v.co = YAW.to_3x3() @ local + HEAD_CENTER - head.location
 for s in (-1,1):
-    hb('Ear_inner', (.007,s*.220,.007), (.023,.005,.032), EAR, seg=16, rings=10)
+    hb('Ear_inner', (.007,s*.217,.007), (.021,.004,.029), EAR, seg=16, rings=10)
     # Opaque inset cartoon eyes; glasses have no glass or transparency.
     hb('Eye_white', (.151,s*.079,.075), (.016,.030,.041), EYE)
     hb('Eye_pupil', (.170,s*.078,.075), (.006,.013,.026), PUPIL, seg=16, rings=12)
@@ -550,7 +557,7 @@ for p, sc in [((.108,-.105,.171),(.071,.067,.064)),((.129,.005,.167),(.069,.067,
 # Uniform final simplification also removes needless bevel/curve tessellation.
 # Material delimiters protect the analytic blue toe-cap and hollow muzzle edges.
 for o in ROOT.children_recursive:
-    if o.type != 'MESH' or len(o.data.polygons) < 50:
+    if o.type != 'MESH' or len(o.data.polygons) < 50 or o == body:
         continue
     active(o)
     mod = o.modifiers.new('final_budget', 'DECIMATE')
@@ -559,7 +566,7 @@ for o in ROOT.children_recursive:
     elif o.name.startswith(('Sneaker', 'Jeans', 'Rolled_denim')):
         mod.ratio = .55
     else:
-        mod.ratio = .30 if o.active_material == HAIR else .36
+        mod.ratio = .28 if o.active_material == HAIR else .36
     mod.delimit = {'MATERIAL'}
     bpy.ops.object.modifier_apply(modifier=mod.name)
     if 'toe_plane_x' in o or 'hem_plane_z' in o:
@@ -663,7 +670,9 @@ for name, position, target in [
         ('three_quarter', (3,-6,2.7),(.31,0,.83)),
         ('left_side', (0,-6,1.65),(.35,0,.85)),
         ('front', (6,0,2.0),(.20,0,.83)),
-        ('back', (-5,1,2.3),(.10,0,.83))]:
+        ('back', (-5,1,2.3),(.10,0,.83)),
+        ('shoes_detail', (0,-6,1.20),(-.005,-.03,.16))]:
+    camera_data.ortho_scale = .85 if name == 'shoes_detail' else 2.22
     camera.location = position
     aim(camera,target)
     scene.render.filepath = str(PREVIEW/f'{name}.png')
