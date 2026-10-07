@@ -66,12 +66,13 @@ def leg_with_sneaker(piv, side, S, jeans, jeans_hem, leather, accent, sole_m):
                 strand("stripe", pts, 0.006, 0.006, accent, parent=piv, segs=5, rings=14, flat=0.35, ref=(0, 0, 1))
     return shoe
 
-def kaja_gun(gp, sleeve, cuff, skin):
+def kaja_gun(gp, sleeve, cuff, skin, t=1.0, hs=None):
     """Short side-by-side double-barrelled flintlock, shouldered like a rifle: butt in the shoulder pocket, right arm bent with the hand on the
     wrist of the stock. The support hand is the ArmB mesh, which player.gd swings forward onto the fore-end while aiming.
     Muzzle is ~1.05 m from the pivot (Player.MUZZLE_LEN)."""
     ctrl = [(0.0, 0, 0.0, 0.075, 0.075), (0.045, 0, -0.14, 0.066, 0.066), (0.12, 0, -0.245, 0.055, 0.053), (0.235, 0, -0.205, 0.045, 0.043), (0.33, 0, -0.12, 0.036, 0.036)]
-    mc.arm_loft("arm", gp, sleeve, skin, {}, path=ctrl, ref=(0, 1, 0), cuff=cuff, hand_dir=(0.45, 0.0, 0.35), side=1, thick=1.0)
+    ctrl = [c[:3] + (c[3] * t, c[4] * t) for c in ctrl]
+    mc.arm_loft("arm", gp, sleeve, skin, {}, path=ctrl, ref=(0, 1, 0), cuff=cuff, hand_dir=(0.45, 0.0, 0.35), side=1, thick=1.0, hand_scale=hs)
     loft("stock", [(-0.11, 0, -0.045, 0.062, 0.022), (0.0, 0, -0.05, 0.05, 0.021), (0.17, 0, -0.045, 0.036, 0.02), (0.34, 0, -0.035, 0.03, 0.021),
                    (0.46, 0, -0.03, 0.027, 0.03)], [WOOD_], rings=22, segs=14, parent=gp, ref=(0, 0, 1), perim=0.3)
     box("buttplate", (-0.115, 0, -0.045), (0.006, 0.024, 0.066), BRASS_, 0.003, parent=gp)
