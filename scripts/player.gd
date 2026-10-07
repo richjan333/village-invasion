@@ -416,3 +416,6 @@ func _animate(delta: float) -> void:
 		if _arm_b: _arm_b.rotation.z = lerpf(_arm_b.rotation.z, 0.0, delta * 10.0)
 		_model.position.y = 0.0
 		_model.scale.y = lerpf(_model.scale.y, sy * (1.0 + 0.012 * sin(_clock * 2.2)), delta * 14.0)
+	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
+	if has_gun and _gun_pivot.visible and _arm_b:
+		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))

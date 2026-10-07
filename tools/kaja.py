@@ -10,6 +10,32 @@ from charlib import mat, fabric, loft, blob, box, strand, cyl, empty, clear, joi
 import make_characters as mc
 from mathutils import Vector
 
+IRON_ = mat("iron", "#3b3f4a", rough=0.4, metal=0.8)
+BRASS_ = mat("brass", "#d1a63a", rough=0.25, metal=1.0)
+WOOD_ = mat("gunwood", "#7a4a2a", rough=0.5)
+
+def kaja_gun(gp, sleeve, cuff, skin):
+    """Flintlock shouldered like a rifle: butt in the shoulder pocket, right arm bent with the hand on the grip under the lock.
+    (The left/support hand is the ArmB mesh, which player.gd swings forward onto the fore-end while aiming.)"""
+    # right arm: shoulder -> elbow (down) -> forearm up to the grip
+    ctrl = [(0.0, 0, 0.0, 0.075, 0.075), (0.045, 0, -0.14, 0.066, 0.066), (0.12, 0, -0.245, 0.055, 0.053), (0.235, 0, -0.205, 0.045, 0.043), (0.33, 0, -0.12, 0.036, 0.036)]
+    mc.arm_loft("arm", gp, sleeve, skin, {}, path=ctrl, ref=(0, 1, 0), cuff=cuff, hand_dir=(0.45, 0.0, 0.35), side=1, thick=1.0)
+    # stock: butt plate -> wrist -> fore-end, with a swept comb
+    loft("stock", [(-0.11, 0, -0.045, 0.062, 0.022), (0.0, 0, -0.05, 0.05, 0.021), (0.17, 0, -0.045, 0.036, 0.02), (0.36, 0, -0.035, 0.03, 0.02),
+                   (0.55, 0, -0.012, 0.03, 0.02), (0.82, 0, 0.0, 0.026, 0.02)], [WOOD_], rings=26, segs=14, parent=gp, ref=(0, 0, 1), perim=0.3)
+    box("buttplate", (-0.115, 0, -0.045), (0.006, 0.024, 0.066), BRASS_, 0.003, parent=gp)
+    box("lock", (0.42, -0.021, 0.0), (0.06, 0.005, 0.026), BRASS_, 0.004, parent=gp)
+    box("hammer", (0.38, -0.012, 0.062), (0.012, 0.01, 0.04), BRASS_, 0.003, rot=(0, -0.5, 0), parent=gp)
+    box("pan", (0.47, -0.01, 0.028), (0.026, 0.012, 0.007), BRASS_, 0.002, parent=gp)
+    box("guard", (0.33, 0, -0.085), (0.05, 0.007, 0.012), BRASS_, 0.003, parent=gp)
+    box("trigger", (0.34, 0, -0.07), (0.007, 0.005, 0.02), IRON_, 0.002, parent=gp)
+    cyl("barrel", (1.0, 0, 0.03), 0.03, 1.0, IRON_, axis="x", seg=14, parent=gp)
+    cyl("bell", (1.5, 0, 0.03), 0.05, 0.07, BRASS_, axis="x", seg=14, parent=gp, r2=0.032)
+    for x in (0.6, 0.85, 1.1, 1.35):
+        cyl("band", (x, 0, 0.03), 0.037, 0.024, BRASS_, axis="x", seg=12, parent=gp)
+    box("ramrod", (0.9, 0, -0.008), (0.4, 0.006, 0.006), mat("ramrod", "#c9b27a", rough=0.5), 0.002, parent=gp)
+    box("sight", (1.4, 0, 0.066), (0.01, 0.006, 0.012), BRASS_, 0.002, parent=gp)
+
 def build_kaja(do_export=True):
     clear()
     root = empty("Hero")
@@ -25,7 +51,7 @@ def build_kaja(do_export=True):
     shoe_w = fabric("leather", "#f4f1ea", "#d9d4c6", "#f4f1ea", 0.3, rough=0.5)
     accent = mat("sneaker_blue", "#2a4ea2", rough=0.5)
     hair_m = fabric("hair", "#2b1a12", "#6a4a38", "#2b1a12", 0.5)
-    S = dict(belly=0.115, hip=1.1, chest=1.05, shoulder=0.98)
+    S = dict(belly=0.045, hip=1.1, chest=1.05, shoulder=0.98)
     b, tw, sw = S["belly"], S["chest"], S["shoulder"]
     # ---------------------------------------------------------------- body: one unioned sweater+pelvis+neck surface
     R0 = 0.214 + b * 0.4
@@ -62,10 +88,10 @@ def build_kaja(do_export=True):
     skin = mc.skin_mat("#f0c4a0")
     mc.arm_loft("arm", armb, knit_arm, skin, S, cuff=rib, thick=1.08, side=1)
     gp = empty("GunPivot", (0.05, -sh_y - 0.03, 1.375), root)
-    mc.make_gun_arm(dict(sleeve=knit_arm, cuff=rib), gp, skin, "flint")
+    kaja_gun(gp, knit_arm, rib, skin)
     # ---------------------------------------------------------------- head
-    hz = 1.43 + 0.136 + 0.02
-    ho, hh = L.head2("Head", (0.035 + b * 0.05, 0.0, hz), 0.105, 0.094, 0.136, skin_face, None, None, None, parent=root, nose=0.8, chin=0.8, jaw=1.45, cheek=1.5, skull_back=1.12,
+    hz = 1.43 + 0.14 + 0.02
+    ho, hh = L.head2("Head", (0.035 + b * 0.05, 0.0, hz), 0.11, 0.1, 0.14, skin_face, None, None, None, parent=root, nose=0.75, chin=0.6, jaw=1.7, cheek=1.6, skull_back=1.12,
                      brow=0.85, double_chin=0.5, smile=0.3, textured=True, yaw=-0.6, seed=3)
     L.eyes2(ho, hh, mat("iris_k", "#4a3020", rough=0.2))
     # hair: shell + curls -> one unioned mesh in head space

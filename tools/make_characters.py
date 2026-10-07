@@ -20,6 +20,9 @@ os.makedirs(OUT, exist_ok=True)
 def export(root, name):
     if ONLY and name not in ONLY:
         return
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.data.validate()
     bpy.ops.object.select_all(action="DESELECT")
     stack = [root]
     while stack:
