@@ -88,3 +88,24 @@ Hotovo ve větvi `polish` (všech 10 bodů). Modely: `tools/make_assets.py` jde 
 8. Po vstupu do domu (uzdravení) zobrazit jednu z 10 hlášek („Tak pojď Kájo, nalijeme na to peroxid a bude to dobrý").
 9. Barikády nevyskočí z ničeho: sousedé nosí „bordel" (kola, trámy, prkna, pletivo a dalších ~7 zahradních/kůlnových věcí) na místa barikád a vrší ho na sebe (animace).
 10. Lepší modely hráče a sousedů: méně karikaturní, víc detailů.
+
+## Postavy – pracovní poznámky (Kája a spol.)
+Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z primitiv). Pracujeme na větvi `chars-01`.
+
+**Pipeline**
+- Generátory: `tools/charlib.py` (knihovna: loft, hlava `head2`, textura obličeje `face_texture`, sjednocení `union_remesh`, `Surface` pro usazení doplňků),
+  `tools/kaja.py` (Kája v2 – hotový základ), `tools/make_characters.py` (ostatní postavy – STARÉ skládané řešení, ještě nepřepsané), `tools/make_cars.py` (auta – zatím špatná).
+- Interaktivně přes běžící Blender s MCP addonem na tomto stroji (port 9876): `python3 tools/bsend.py skript.py`, náhledy přes `tools/bview.py` (workbench render).
+  POZOR: v tom Blenderu je otevřená cizí scéna (video_maker) – pracovat jen ve scéně `KajaWork`, materiály s prefixem `kj_`, nikdy nemazat cizí data.
+- Export do hry: `EXPORT=True` ve skriptu (viz /tmp/kexport3.py ve scratchpadu – složit znovu: `build_kaja()` + `mc.ONLY=set()` + `mc.finish(root, "hero")`).
+- Textury látek jsou procedurální (`shaders/fabric.gdshader`, vzor se čte z názvu materiálu `pat|druh|barvy…`); obličej je malovaná textura `assets/textures/kaja_face.png`.
+
+**Zásady, které fungují**
+- Plochy se NEprolínají, když se překrývající kusy sjednotí (voxel remesh) do jedné sítě; pohyblivé části (LegL/LegR/ArmB/GunPivot) začínají uvnitř těla.
+- Hrany materiálů řezat přesně v rovině (`cuts_z`) a vést po svislých stěnách – na vodorovných plochách se třepí.
+- Doplňky (brýle, walkman, pásek, tkaničky) usazovat paprskem na skutečný povrch (`Surface.hit`), ne od oka.
+- Obrys ve hře: tenký (`CHAR_OUTLINE`), drobné obličejové části bez obrysu.
+
+**Kája – hotovo:** sjednocený svetr/krk, vymodelovaná hlava s malovaným obličejem, kudrnaté vlasy, brýle, sluchátka, walkman, pásek s přezkou, džíny sjednocené s teniskami, kratší dvouhlavňová flinta držená jako puška (podpůrná ruka = ArmB, viz `player.gd`).
+**Kája – TODO:** prsty a pěsti, výraz obličeje (úsměv/mračení při střelbě), animace přebíjení, hlava zblízka trochu špičatá, odstín kůže `SKIN` v `tools/kaja.py`.
+**Další na řadě:** Milan, tři sousedé, tři sousedky, vetřelci (stejný postup jako Kája); pak auta (zatím „hrozná" podle zadavatele).
