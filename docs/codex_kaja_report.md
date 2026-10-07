@@ -1,11 +1,11 @@
-# Kája — varianta Codex, kola r01–r05
+# Kája — varianta Codex, kola r01–r06
 
 Generátor: `tools/codex/make_kaja.py`; model: `assets/models_codex/hero_codex.glb`.
 Blender 5.2.0 LTS, lokální headless Cycles, 800 × 800 px, 24 vzorků.
 Výchozí estetika vychází z [uživatelem vybraného renderu](codex_kaja/user_pick_target_render.jpg),
 cíl je [referenční list](reference/kaja_target.png). Upraveny jsou pouze soubory této varianty.
 
-[Předloha, vybraný výchozí render a finální varianta vedle sebe](codex_kaja/comparison.png).
+[Předloha, r05 a finální r06 vedle sebe](codex_kaja/comparison.png).
 
 ## Porovnání před úpravami
 
@@ -39,7 +39,7 @@ obličej a ruce mají vlastní detailní kameru.
 | 03 | Vlasy zakrývají týl, flinta je blíž k tváři, obroučky a obličej mají více geometrie. Prsty zůstávají oddělené, manžety a lem zbavené vystupujících „stehů“. Modré boční díly bot kopírují svršek; tkaničky jsou výraznější. | [3/4](codex_kaja/round03/three_quarter.png), [bok](codex_kaja/round03/left_side.png), [čelo](codex_kaja/round03/front.png), [záda](codex_kaja/round03/back.png), [obličej](codex_kaja/round03/face_detail.png), [ruce](codex_kaja/round03/hands_detail.png) |
 | 04 | Nová kontrola podpůrné dlaně odhalila ztrátu jejího posunu při převodu do zavěšené polohy: Blender ještě neaktualizoval `matrix_local` po editaci `location`. Aktualizace depsgraphu před převodem opravila kontakt s předpažbím. Znovu viditelný dřevěný boční panel a slabší odlesky vlasů. | [3/4](codex_kaja/round04/three_quarter.png), [bok](codex_kaja/round04/left_side.png), [čelo](codex_kaja/round04/front.png), [záda](codex_kaja/round04/back.png), [obličej](codex_kaja/round04/face_detail.png), [ruce](codex_kaja/round04/hands_detail.png) |
 
-Druhý běh ukončil SIGTERM po třech celkových pohledech. Zbývající pohledy byly
+V původních kolech r01–r04 druhý běh ukončil SIGTERM po třech celkových pohledech. Zbývající pohledy byly
 vyrenderovány ze stejného již exportovaného GLB pomocí `render_kaja.py`, se studiem
 načteným z archivovaného generátoru. Také první dávka třetího kola skončila signálem SIGTERM; bok a čelo byly dokončeny další dávkou. Příčina ukončení není z logů známá. Finální kolo je rozdělené do kratších dávek.
 
@@ -49,19 +49,33 @@ načteným z archivovaného generátoru. Také první dávka třetího kola skon
 |---|---|---|
 | 04 / `kaja-codex-r04` | Výchozí commit `3d3848f`, zachovaný beze změny. | Boule tváří, nekrytý krk, roztřepený lem, stejné podpůrné prsty a strmý profil bot. |
 | 05 / `kaja-codex-r05` | Tváře hlouběji spojené s lebkou, jemnější čelist a nos, zapuštěný vnitřek uší. Užší vyšší stojací límec. Vodorovné průřezy bundy, souvislý lem bez redukce; plnější podešev a pozvolnější nárt. | Úchopové prsty a palce; lokny jsou hranaté, tkaničky kryjí nohavice, nad páskem zůstává malý modrý výběžek horní části nohy. |
+| 06 / `kaja-codex-r06` | Zahnuté úchopové prsty a palec hladce spojené s dlaní, odstupňované podpůrné prsty s kratším malíčkem, obepínající podpůrný palec. Užší skryté vršky nohavic odstranily modrý výběžek; vyšší manžety a posunuté ploché pásky tkaniček odkryly šněrování. Jemná ústa promítnutá na obličej, více geometrie předních loken. | Kulatější vlasové siluety, silnější obočí a méně překvapený pohled; přesnější střih bundy, zakřivení prstů a tkaniček. |
 
 r05: [porovnání celku](codex_kaja/round05/comparison.png),
 [obličej](codex_kaja/round05/face_comparison.png),
 [ruce](codex_kaja/round05/hands_comparison.png),
 [boty](codex_kaja/round05/shoe_comparison.png),
 [záda](codex_kaja/round05/back.png).
-Snapshot obsahuje sedm renderů, generátor, model `hero_codex_r05.glb`, statistiky,
-kontrolu kontraktu a audit geometrie.
+r06: [porovnání celku](codex_kaja/round06/comparison.png),
+[obličej](codex_kaja/round06/face_comparison.png),
+[ruce](codex_kaja/round06/hands_comparison.png),
+[boty](codex_kaja/round06/shoe_comparison.png),
+[záda](codex_kaja/round06/back.png).
+Obě kola obsahují sedm renderů, generátor, vlastní model `hero_codex_rNN.glb`,
+statistiky, kontrolu kontraktu a audit geometrie. Studiové světlo a původních šest
+kamer jsou shodné s r04; detail bot je nová kamera. Srovnávací listy používají
+výřezy předlohy, žádná generovaná náhrada reference.
+
 
 Příčina vady lemu byla dvojí: redukce deformovala hranici materiálů a nakloněné
 průřezy zvedaly přední spodní okraj. V r05 zůstává plná, úsporně vzorkovaná
-geometrie bundy s vodorovnými průřezy. První kontrolní dávka renderů byla přerušena
-a po opravě nahrazena; nejde o samostatné archivované kolo.
+geometrie bundy s vodorovnými průřezy. První kontrolní dávka r05 byla přerušena a po opravě nahrazena.
+Detail r06 odhalil kolíčkový profil trubkových tkaniček; ty byly nahrazené
+plochými pásky promítnutými na svršek. Detail úchopové ruky následně odhalil
+ostré přechody prstů do dlaně; sjednocení povrchu je odstranilo. První dávka r06 skončila SIGTERM před
+detailem rukou (příčina není v logu); finální export byl vyrenderován
+v kratších dávkách. Také delší finální dávka byla ukončená SIGTERM;
+zbývající pohledy byly dokončené po dvou. Tyto opravy nejsou další archivovaná kola.
 
 r05: **38 998 trojúhelníků**, 5 sítí, 22 opaque materiálů, výška 1,6825 m,
 Z chodidel přibližně 0, ústí 1,055 m od pivotu. `verify_kaja.py`: **PASS**.
@@ -71,14 +85,32 @@ toon materiály i míření po novém importu (běh bez chyb s logem v `/tmp`).
 Editorový import skončil kódem 0, ale log hlásí omezení socketů a zápisu
 nastavení mimo sandbox; nejde o chyby geometrie modelu.
 
+r06: **39 034 trojúhelníků / limit 40 000**, 5 sítí, 22 opaque Principled
+materiálů bez externích textur; výška **1,6830 m**, chodidla Z ≈ 0,
+ústí +X **1,055 m** od `GunPivot`. Pivoty zůstávají přímo pod `HeroCodex`.
+[Kontrola kontraktu r06](codex_kaja/round06/contract_check.json): **PASS**,
+včetně kontaktu obou dlaní v poloze míření.
+[Audit geometrie r06](codex_kaja/round06/geometry_audit.json): bez vad stejných
+kategorií jako r05. Godot editor znovu importoval aktuální GLB (exit 0, socketové
+chyby sandboxu); [runtime náhled](codex_kaja/round06/godot_runtime.txt) skončil
+kódem 0 bez chyb a prověřil pivoty, toon materiály a tři úhly míření.
+
+**QA: SHIP WITH NOTES.** Obě kola jsou zachovaná po vizuálním srovnání s předchozím
+kolem a předlohou. Nebylo nutné vracet celé kolo. Přetrvávající odchylky níže jsou
+umělecké; technický kontrakt prošel. Každý GLB snapshot má svůj generátor a
+SHA-256 generátoru ve statistikách. Po sloučení úchopové ruky audit odhalil
+jednu chybějící plošku vzniklou odstraněním degenerovaného trojúhelníku při
+exportu. Změna voxelového vzorkování ruky z 3,0 na 3,2 mm ji odstranila;
+finální zdrojový i exportovaný model mají shodně 39 034 trojúhelníků. Primární náhledy a statistiky odpovídají r06.
+
 ## Technický kontrakt a QA kola r04 (historický)
 
 - **39 446 trojúhelníků / limit 40 000**, výška **1.6825 m**, chodidla na Z = 0 (odchylka pod 0,01 mm).
 - GLB Y-up; ústí **1.055 m** od `GunPivot` v ose +X.
 - **22 neprůhledných Principled materiálů**, bez textur, kamer, světel, kostry a externích bufferů.
 - `verify_kaja.py`: **PASS**, včetně kontaktu obou dlaní se zbraní.
-- [Audit zpětně importované geometrie](codex_kaja/geometry_audit.json): všech pět sítí má po svaření duplicitních GLTF vrcholů v dočasné auditní kopii nula otevřených hran, nula hran s více než dvěma plochami, nula nulových ploch a žádné neplatné souřadnice. Export se auditem nemění.
-- [Kontrola kontraktu](codex_kaja/contract_check.json) · [statistiky generátoru](codex_kaja/model_stats.json).
+- Audit zpětně importované geometrie r04 (záznam v commitu `3d3848f`): všech pět sítí má po svaření duplicitních GLTF vrcholů v dočasné auditní kopii nula otevřených hran, nula hran s více než dvěma plochami, nula nulových ploch a žádné neplatné souřadnice. Export se auditem nemění.
+- [Kontrola kontraktu r04](codex_kaja/round04/contract_check.json) · [statistiky generátoru r04](codex_kaja/round04/model_stats.json).
 
 Pět sítí: statické tělo s hlavou a doplňky, `LegL`, `LegR`, `ArmB` a část pod
 `GunPivot`. Čtyři pivoty jsou přímo pod `HeroCodex`, s jednotkovým měřítkem
@@ -102,29 +134,35 @@ a prověřila míření −0,5 / 0 / +0,5 rad. Tento běh byl bez chyb.
 **QA: SHIP WITH NOTES pro současný herní kontrakt.** Blokující vady kontraktu
 nejsou; referenční shoda stále vyžaduje další umělecké doladění. PBR studiové
 rendery nejsou dokladem vzhledu herního toon shaderu. Importovaný model má navíc
-[nezávislý Workbench náhled](codex_kaja/workbench.png).
+[nezávislý Workbench náhled r04](codex_kaja/workbench.png).
 
-## Co stále nesedí
+## Co stále nesedí po r06
 
-- Obličej, vlasová linie a lokny zůstávají procedurální; předloha má jemnější
-  přechody tváří, přirozenější asymetrii a přesnější výraz i směr pohledu.
-- Tělo a ramena jsou stále protáhlejší vůči hlavě. Límec a střih bundy nejsou
-  přesnou rekonstrukcí; záhyby, švy, žebrování a kapsy jsou zjednodušené.
-  U zadního límce je vidět část krku a přechod lemu do pásku má příliš hluboký stín.
-- Prsty jsou čitelnější, ale anatomie dlaně, palců a přesné obepnutí zbraně
-  potřebují ruční modelování. Pevné herní díly neposkytují samostatné animování prstů.
-- Tvar tenisek, podešví a tkaniček i profil ohnutých kalhot se stále liší.
-  Detaily zblízka prozrazují omezený rozpočet geometrie.
-- Měkkost, barvy a odlesky jsou přiblížené; přesný vinylový vzhled reference
-  závisí také na osvětlení. Zůstala dvojice hlavní z vybraného modelu.
+- Tváře jsou plynulejší, ale brada zůstává širší a výraz překvapenější než na
+  předloze. Teprve detailní srovnání ukázalo příliš jemné obočí a velkou plochu
+  očního bělma. Vnitřek ucha je stále zjednodušený.
+- Lokny jsou na siluetě hranatější a ve více pravidelných řadách; r06 přidalo
+  geometrii jen předním loknám, nikoli všem vlasům, kvůli limitu 40 000 tris.
+- Zadní límec a lem už zakrývají původní mezery. Přední konce límce jsou stále
+  plošší než na předloze, bunda má příliš hladký povrch, ramena a rukávy působí
+  protáhle. Kapsy a žebrování jsou zjednodušené.
+- Prsty mají rozdílné délky a čitelnější ohyby, ale kontakt se zbraní je stylizovaný
+  průnik pevných dílů. Podpůrná dlaň je méně objemná než na předloze; individuální
+  animace prstů není součástí stávajícího herního kontraktu.
+- Tkaničky jsou po zvednutí manžet konečně vidět. Zůstávají úzké, svršek a špička
+  méně klenuté; reference má objemnější pásky a detailnější boční panely. Šev
+  bližší ohnuté nohavice je stále příliš přímý a vystouplý.
+- Vybraný model má dvojici hlavní, zatímco reference jednu; zůstává zachovaná
+  dvojhlavňová varianta. Ramenní nášivka a detaily zámku se také liší. Barvy a
+  odlesky jsou přiblížené, ale PBR studio neodpovídá přesně hernímu toon shaderu.
 
 ## Reprodukce
 
 ```bash
-blender -b -t 8 --python tools/codex/make_kaja.py
+ALSOFT_DRIVERS=null blender -b -t 8 --python tools/codex/make_kaja.py
 python tools/codex/verify_kaja.py
-blender -b --python tools/codex/audit_kaja.py
-blender -b -t 8 --python tools/codex/render_workbench.py
+ALSOFT_DRIVERS=null blender -b --python tools/codex/audit_kaja.py
+ALSOFT_DRIVERS=null blender -b -t 8 --python tools/codex/render_workbench.py
 godot --headless --path . --editor --import
 godot --headless --path . res://tools/codex/preview_kaja.tscn --quit-after 3
 ```
@@ -132,8 +170,8 @@ godot --headless --path . res://tools/codex/preview_kaja.tscn --quit-after 3
 Export bez renderů: `-- --export-only`. Pro kratší renderovací dávky aktuálního GLB:
 
 ```bash
-blender -b -t 8 --python tools/codex/render_kaja.py -- --views=three_quarter,left_side,front
-blender -b -t 8 --python tools/codex/render_kaja.py -- --views=back,face_detail,hands_detail
+ALSOFT_DRIVERS=null blender -b -t 8 --python tools/codex/render_kaja.py -- --views=three_quarter,left_side,front
+ALSOFT_DRIVERS=null blender -b -t 8 --python tools/codex/render_kaja.py -- --views=back,face_detail,hands_detail
 ```
 
 Při archivování dalšího kola lze přidat `--round=round05` a před renderováním
@@ -144,9 +182,17 @@ Náhledy r05 a dalších kol lze tedy obnovit bez přepsání aktuálního expor
 
 ## Odevzdání
 
-Změny jsou commitnuté přímo na `chars-codex`. Předchozí tvrzení o nemožnosti
-zápisu Git indexu v tomto prostředí už neplatí. Starý bundle nebyl použit ani
-aktualizován. `assets/models/hero.glb` a herní zdroje se neměnily; model je dostupný
+Kola mají samostatné commity přímo na `chars-codex`, se zprávami `Kaja round NN:`.
+Anotované tagy r05/r06 jsou vytvořené v odděleném repozitáři a přiložené v
+`docs/codex_kaja/kaja-codex-r05-r06.bundle`. Zápis tagů do sdílených metadat
+v tomto sandboxu skončil `Read-only file system`; existující r04 není přepsaný.
+Starý uživatelský bundle nebyl použit ani aktualizován.
+Import tagů z nového bundle mimo sandbox:
+
+```bash
+git fetch docs/codex_kaja/kaja-codex-r05-r06.bundle 'refs/tags/kaja-codex-r05:refs/tags/kaja-codex-r05' 'refs/tags/kaja-codex-r06:refs/tags/kaja-codex-r06'
+```
+ `assets/models/hero.glb` a herní zdroje se neměnily; model je dostupný
 v oddělené náhledové scéně. Do hlavního worktree se nezapisovaly pracovní soubory,
 jen Git aktualizoval společná metadata při commitu. Nic se nepushovalo a sdílený
 Blender MCP nebyl použit.

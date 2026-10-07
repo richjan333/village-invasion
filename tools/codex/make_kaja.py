@@ -272,13 +272,13 @@ def leg(name, side):
     else:
         knee, ankle = (.210,.028,.36),(.14,.058,.14)
     cx, cy, _ = ankle
-    ctrl = [(0,0,.72,.138,.135),(.025,0,.60,.135,.130),
+    ctrl = [(0,0,.72,.130,.113),(.025,0,.60,.135,.130),
             (knee[0]*.85,knee[1],.46,.120,.113),(knee[0],knee[1],.355,.114,.105),
             ((knee[0]+cx)*.5,(knee[1]+cy)*.5,.245,.105,.097),
             (cx,cy,.16,.090,.091),(cx,cy,.12,.084,.086)]
     ctrl = [(x,y,z-.653,rx,ry) for x,y,z,rx,ry in ctrl]
     loft('Jeans_'+name, ctrl, DENIM, hip, seg=40, steps=6, power=2.2, vertical=True)
-    loft('Rolled_denim_'+name, [(cx,cy,-.532,.094,.10),(cx,cy,-.501,.101,.105),(cx,cy,-.472,.095,.10)], HEM, hip, seg=32, steps=3, power=2.5)
+    loft('Rolled_denim_'+name, [(cx,cy,-.509,.094,.10),(cx,cy,-.478,.101,.105),(cx,cy,-.449,.095,.10)], HEM, hip, seg=32, steps=3, power=2.5)
     tube('Trouser_seam', [(0,side*.126,.00),(knee[0],knee[1]+side*.107,-.275),(cx,cy+side*.092,-.474)], .0022, STITCH, hip)
     # Low broad sneaker: exact shared rings at the sole/upper boundary.
     loft('Sneaker_sole', [(cx+.065,cy,-.653,.164,.089),(cx+.065,cy,-.644,.187,.111),
@@ -324,13 +324,25 @@ def leg(name, side):
         bpy.ops.object.modifier_apply(modifier=mod.name)
     box('Shoe_heel_tab', (cx-.105,cy,-.550), (.016,.047,.038), BLUE, .005, hip)
     for i in range(3):
-        x = cx+.025+i*.037
-        pts = []
-        for yy in (-.053,-.027,0,.027,.053):
-            hit, co, normal, _ = upper.ray_cast(Vector((x,cy+yy,-.30)),Vector((0,0,-1)))
-            assert hit
-            pts.append(tuple(co+normal*.004))
-        tube('Sneaker_lace', pts, .0075, BLUE, hip, seg=7)
+        x = cx+.063+i*.032
+        verts, faces = [], []
+        # A thin lace ribbon follows the actual upper, without upright tube ends.
+        for row in range(13):
+            yy = -.061+row*.122/12
+            for col in range(3):
+                xx = x+(col-1)*.008
+                hit, co, normal, _ = upper.ray_cast(Vector((xx,cy+yy,-.30)),Vector((0,0,-1)))
+                assert hit
+                verts.append(tuple(co+normal*.002))
+        for row in range(12):
+            for col in range(2):
+                k = row*3+col
+                faces.append((k,k+1,k+4,k+3))
+        lace = mesh('Sneaker_lace', verts, faces, BLUE, hip)
+        active(lace)
+        mod = lace.modifiers.new('lace_ribbon_thickness','SOLIDIFY')
+        mod.thickness = .002
+        bpy.ops.object.modifier_apply(modifier=mod.name)
     return hip
 
 
@@ -368,27 +380,38 @@ near_hand = [blob('Near_palm', (.325,.091,-.082), (.065,.053,.068), SKIN, GP)]
 # The palm wraps back around the pistol grip; the camera-facing knuckles alone
 # would leave a small hidden depth gap between the hand and walnut stock.
 near_hand.append(blob('Palm_grip_contact', (.325,.135,-.085), (.053,.050,.057), SKIN, GP))
+# Fuse the grip fingers into the palm to avoid sharp intersection seams.
 for i in range(4):
-    near_hand.append(blob('Grip_finger', (.379-i*.003,.070,-.037-i*.024), (.044,.032,.023), SKIN, GP, seg=16, rings=10))
-near_hand.append(blob('Grip_thumb', (.316,.051,-.008), (.046,.024,.029), SKIN, GP))
-union('Near_soft_hand', near_hand, SKIN, .003, .28, GP)
+    z = -.035-i*.025
+    r = [.023,.024,.022,.019][i]
+    near_hand.append(loft('Grip_finger', [(.338,.087,z-.006,r,r),
+         (.377,.070,z,r,.023),(.404,.087,z+.004,r*.91,.021),
+         (.411,.118,z+.010,r*.75,.018),(.395,.142,z+.012,.010,.013)],
+         SKIN, GP, seg=16, steps=3, ref=(0,0,1)))
+near_hand.append(loft('Grip_thumb', [(.298,.074,-.045,.028,.025),(.313,.052,-.018,.030,.024),
+     (.343,.058,-.003,.027,.023),(.369,.087,-.009,.023,.020),
+     (.363,.112,-.024,.013,.015)], SKIN, GP, seg=16, steps=3, ref=(0,0,1)))
+union('Near_soft_hand', near_hand, SKIN, .0032, .26, GP)
 far_sleeve = loft('Far_padded_sleeve', [(0,0,0,.097,.102),(.061,-.017,-.13,.109,.107),(.181,-.075,-.238,.106,.099),
               (.30,-.157,-.193,.095,.09),(.392,-.217,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
 far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,0,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .10, AB)
 cuff('Far_cuff', (.402,-.226,-.110), (.77,-.47,.5), AB)
 far_hand = [blob('Support_palm', (.494,-.322,-.078), (.082,.053,.047), SKIN, AB)]
 for i in range(4):
-    x = .457+i*.040
-    # Separate finger shells keep their creases; roots overlap the palm.
-    # Fingers rise around the camera-facing side of the foreend and curl
-    # over its upper edge; their roots disappear into the supporting palm.
+    x = .455+i*.040
+    r = [.026,.028,.026,.021][i]
+    tip_z = [.003,.019,.009,-.023][i]
+    # Staggered knuckles and shorter little finger follow the foreend.
     loft('Support_finger', [
-        (x,-.331,-.098,.026,.027), (x,-.379,-.063,.028,.021),
-        (x-.004,-.393,-.017,.026,.021),
-        (x-.012,-.371,[.002,.016,.010,-.005][i],.021,.021),
-        (x-.015,-.350,.004-i*.003,.013,.016)],
+        (x+.009,-.331,-.099,r,.026),
+        (x+.004,-.375,-.065,r*1.06,.023),
+        (x-.004,-.392,tip_z-.027,r,.022),
+        (x-.019,-.378,tip_z,r*.83,.020),
+        (x-.025,-.351,tip_z-.014,r*.53,.015)],
         SKIN, AB, seg=20, steps=4, ref=(1,0,0))
-far_hand.append(blob('Support_thumb', (.447,-.272,-.041), (.048,.028,.034), SKIN, AB))
+far_hand.append(loft('Support_thumb', [(.451,-.292,-.079,.032,.029),
+    (.439,-.269,-.051,.031,.026),(.450,-.260,-.026,.026,.023),
+    (.475,-.273,-.020,.016,.018)], SKIN, AB, seg=16, steps=3))
 union('Far_soft_hand', far_hand, SKIN, .003, .20, AB)
 # Shoulder patch is on the outer sleeve, well seated and beveled.
 def shoulder_patch(sleeve, side, parent):
@@ -533,7 +556,14 @@ for s in (-1,1):
     temple = [hp((.184,s*.124,.090)),hp((.104,s*.153,.096)),hp((.014,s*.182,.063)),hp((-.02,s*.186,.028))]
     tube('Glasses_temple', temple, .0055, BLACK)
 tube('Glasses_bridge', [hp((.184,-.035,.083)),hp((.198,0,.096)),hp((.184,.035,.083))], .0055, BLACK)
-tube('Quiet_smile', [hp((.186,-.028,-.061)),hp((.191,0,-.064)),hp((.184,.025,-.060))], .0022, EAR)
+# Project the subtle mouth onto the fused face so it cannot sink into the jaw.
+mouth = []
+for y,z in [(-.022,-.046),(0,-.049),(.021,-.045)]:
+    direction = YAW.to_3x3() @ Vector((-1,0,0))
+    hit, co, normal, _ = head.ray_cast(hp((.30,y,z))-head.location, direction)
+    assert hit
+    mouth.append(tuple(co+head.location+normal*.0013))
+tube('Quiet_smile', mouth, .0018, EAR)
 
 # Discrete broad locks sit on a concealed scalp. Keep the creases between
 # locks instead of voxel-fusing their silhouettes into a foamy mass.
@@ -561,7 +591,9 @@ for o in ROOT.children_recursive:
         continue
     active(o)
     mod = o.modifiers.new('final_budget', 'DECIMATE')
-    if o.name.startswith(('Round_black_glasses', 'Glasses_')):
+    if o.name.startswith('Forehead_curl'):
+        mod.ratio = .50
+    elif o.name.startswith(('Round_black_glasses', 'Glasses_')):
         mod.ratio = .75
     elif o.name.startswith(('Sneaker', 'Jeans', 'Rolled_denim')):
         mod.ratio = .55

@@ -14,7 +14,7 @@ reference = Image.open(BASE / 'docs/reference/kaja_target.png').convert('RGB')
 def sheet(name, ref_crop, view, previous_view=None):
     canvas = Image.new('RGB', (1500, 550), '#dedede')
     draw = ImageDraw.Draw(canvas)
-    inputs = [(f'Reference — {view}', reference.crop(ref_crop)),
+    inputs = [(f'Reference - {view.replace(chr(95), chr(32))}', reference.crop(ref_crop)),
               (previous.name, Image.open(previous / f'{previous_view or view}.png').convert('RGB')),
               (current.name, Image.open(current / f'{view}.png').convert('RGB'))]
     for i, (label, img) in enumerate(inputs):
