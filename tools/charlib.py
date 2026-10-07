@@ -297,7 +297,7 @@ def join(objs, name, parent=None):
 # ------------------------------------------------------------------ head
 
 def head(name, center, sx, sy, sz, skin, parent=None, nose=1.0, nose_hook=0.0, nose_up=0.0, chin=1.0, jaw=1.0, cheek=1.0, brow=1.0,
-         forehead=1.0, lip=1.0, double_chin=0.0, ear=1.0, eye_gap=0.4, seg=44, noise_amp=0.0, yaw=0.0, seed=1):
+         forehead=1.0, lip=1.0, double_chin=0.0, ear=1.0, eye_gap=0.4, seg=76, noise_amp=0.0, yaw=0.0, seed=1):
     """Sculpted head. Unit sphere (x forward, y left, z up) displaced by features, then scaled to semi-axes sx, sy, sz.
     Returns (object, helpers) where helpers holds attachment points in the head's local space."""
     bm = bmesh.new()

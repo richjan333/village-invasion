@@ -164,7 +164,7 @@ def hair_cap(head_obj, hmat, coverage, thick=0.014, seed=1, name="hair", noise_a
     for v in bm.verts:
         n = Vector((v.co.x / sx, v.co.y / sy, v.co.z / sz))
         cov[v.index] = coverage(n)
-    keep = [f for f in bm.faces if sum(cov[v.index] for v in f.verts) / len(f.verts) > 0.04]
+    keep = [f for f in bm.faces if max(cov[v.index] for v in f.verts) > 0.03]
     nb = bmesh.new()
     mp = {}
     for f in keep:
@@ -186,12 +186,15 @@ def hair_cap(head_obj, hmat, coverage, thick=0.014, seed=1, name="hair", noise_a
     bm.free()
     return L._finish(name, nb, [hmat], head_obj, (0, 0, 0))
 
-def standard_hairline(front=0.46, back=-0.1, side_low=0.0):
+def standard_hairline(front=0.46, back=-0.1, side=0.2, soft=0.16, wobble=0.04, seed=1):
+    """Hair coverage as a smooth curve: height of the hairline depends on the azimuth around the head
+    (front -> temples -> above the ears -> nape), with a little wobble so the edge is not a perfect circle."""
     def cov(n):
         x, y, z = n
-        zl = front + (back - front) * smoothstep(0.35, -0.35, x)
-        zl = min(zl, side_low + 0.2 + 0.0 * y) if abs(y) > 0.75 else zl
-        return smoothstep(zl, zl + 0.16, z)
+        az = abs(math.atan2(y, x))
+        zl = front + (side - front) * smoothstep(0.45, 1.5, az) + (back - side) * smoothstep(1.9, 2.8, az)
+        zl += wobble * L.noise.noise(Vector((x * 3.0 + seed, y * 3.0, z * 3.0)))
+        return smoothstep(zl, zl + soft, z)
     return cov
 
 # ------------------------------------------------------------------ the person builder
@@ -493,7 +496,7 @@ def moustache(ho, hh, m, size=1.0, droop=0.0, z=-0.27, curl=0.0):
     for sgn in (-1, 1):
         pts = []
         for t in (0.0, 0.35, 0.7, 1.0):
-            yy = sgn * (0.012 + 0.07 * t * size) * (sy / 0.092)
+            yy = sgn * (0.01 + 0.035 * t * size) * (sy / 0.092)
             zz = z * sz - droop * t * 0.02 + curl * 0.012 * t * t
             pts.append((hit(yy, zz) + 0.006 + 0.004 * (1 - t), yy, zz))
         strand("stache", pts, 0.0105 * size, 0.0035, m, parent=ho, segs=7, rings=10, flat=0.9, ref=(1, 0, 0))
@@ -519,7 +522,7 @@ def beret(ho, hh, m, band_m, tilt=0.12, size=1.0):
 
 def baseball_cap(ho, hh, m, m2, logo=None):
     sx, sy, sz = hh["sx"], hh["sy"], hh["sz"]
-    cap_cov = lambda n: smoothstep(0.18, 0.34, n[2] + 0.22 * max(n[0], 0) * 0.0 - 0.08 * abs(n[1]))
+    cap_cov = standard_hairline(front=0.3, back=0.12, side=0.16, soft=0.1, wobble=0.01)
     hair_cap(ho, m, cap_cov, thick=0.024, seed=9, name="capshell", noise_amp=0.0)
     # curved visor sticking out over the eyes
     loft("visor", [(sx * 0.62, 0, sz * 0.2, 0.004, sy * 0.78), (sx * 1.02, 0, sz * 0.14, 0.004, sy * 1.05), (sx * 1.38, 0, sz * 0.04, 0.004, sy * 0.95), (sx * 1.58, 0, -sz * 0.04, 0.004, sy * 0.55)], [m2], rings=12, segs=16, parent=ho, ref=(0, 0, 1), perim=0.5)
@@ -529,8 +532,7 @@ def baseball_cap(ho, hh, m, m2, logo=None):
 
 def headscarf(ho, hh, m, knot_m=None, low=0.0):
     sx, sy, sz = hh["sx"], hh["sy"], hh["sz"]
-    cov = lambda n: smoothstep(0.1 - low, 0.28 - low, n[2] + 0.55 * (1.0 if n[0] < 0.2 else 0.0) * 0.0 + (0.9 if (n[0] < 0 and abs(n[1]) < 0.9 and n[2] > -0.75) else 0.0) * 1.0) * (1.0 if not (n[0] > 0.55 and n[2] < 0.35) else 0.0)
-    hair_cap(ho, m, cov, thick=0.017, seed=4, name="scarf", noise_amp=0.0)
+    hair_cap(ho, m, standard_hairline(front=0.3, back=-0.75, side=-0.28, soft=0.1, wobble=0.015), thick=0.017, seed=4, name="scarf", noise_amp=0.0)
     km = knot_m or m
     blob("knot", (-sx * 0.98, 0, -sz * 0.52), (0.026, 0.034, 0.03), km, 12, parent=ho)
     for sgn in (-1, 1):
@@ -596,11 +598,10 @@ def build_milan():
                 legs=legs, torso=torso, arm_fn=arm_fn, sleeve=shirt, cuff=shirt, shoe="boot", shoe_col=boot_m, sole_col=rubber, yaw=-0.6)
     def head_fn(S, ho, hh):
         # gray hair at the sides and nape under the beret, bushy moustache, big brows
-        cov = lambda n: smoothstep(-0.05, 0.12, n[2]) * 0.0 + smoothstep(0.55, 0.2, n[2]) * smoothstep(-0.9, -0.3, n[2]) * (1.0 if n[0] < 0.25 else 0.0) + smoothstep(0.2, 0.5, n[2])
-        hair_cap(ho, hair_g, cov, thick=0.014, seed=8)
+        hair_cap(ho, hair_g, standard_hairline(front=0.5, back=-0.55, side=0.0), thick=0.014, seed=8)
         for sgn in (-1, 1):
             strand("sidehair", [(-0.02, sgn * hh["sy"] * 0.98, hh["sz"] * 0.35), (-0.045, sgn * hh["sy"] * 1.08, hh["sz"] * 0.05), (-0.06, sgn * hh["sy"] * 1.1, -hh["sz"] * 0.4)], 0.03, 0.012, hair_g, parent=ho, segs=8, rings=10, flat=0.8, ref=(1, 0, 0))
-        moustache(ho, hh, hair_g, size=1.55, droop=1.4, z=-0.27, curl=-1.0)
+        moustache(ho, hh, hair_g, size=1.55, droop=1.4, z=-0.3, curl=-1.0)
         beret(ho, hh, beret_m, mat("beret_band", "#171f1a", rough=0.8), tilt=0.1)
     spec["head_fn"] = head_fn
     root, S = build_person("Milan", spec, armed=False)
@@ -722,9 +723,8 @@ def build_grandpa():
                 face=dict(bags=1.2, brow_thick=1.5, brow_len=1.2, brow_tilt=-0.3, smile=0.3, mouth_w=0.27),
                 legs=legs, torso=torso, arm_fn=arm_fn, sleeve=cardi_arm, cuff=cardi_arm, shoe="boot", shoe_col=boots, sole_col=sole, yaw=-0.6)
     def head_fn(S, ho, hh):
-        cov = lambda n: smoothstep(0.62, 0.2, n[2]) * smoothstep(-0.85, -0.2, n[2]) * (1.0 if n[0] < 0.3 else 0.0)
-        hair_cap(ho, hair_w, cov, thick=0.016, seed=3)
-        moustache(ho, hh, hair_w, size=1.2, droop=0.6)
+        hair_cap(ho, hair_w, standard_hairline(front=1.6, back=-0.5, side=0.08, soft=0.12), thick=0.016, seed=3)
+        moustache(ho, hh, hair_w, size=1.2, droop=0.6, z=-0.31)
         glasses(ho, hh, mat("rim_gold", "#b8a060", rough=0.3, metal=1.0), eye_z=0.15, r=0.034)
         # pipe: stem from the mouth corner with a bowl
         hit = hh["hit"]
