@@ -6,14 +6,32 @@ static var _toon: Shader = load("res://shaders/toon.gdshader")
 static var _outline_mat: ShaderMaterial = null
 static var _cache := {}
 
-static func outline_material() -> ShaderMaterial:
+static var _outline_thin := {}
+static var no_outline := false     # dev: gallery --nooutline to inspect geometry
+
+static func outline_material(width := 0.0) -> ShaderMaterial:
+	if no_outline:
+		width = 0.0001
+	if width > 0.0:
+		var k := snappedf(width, 0.001)
+		if not _outline_thin.has(k):
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/outline.gdshader")
+			m.set_shader_parameter("width", k)
+			_outline_thin[k] = m
+		return _outline_thin[k]
 	if _outline_mat == null:
 		_outline_mat = ShaderMaterial.new()
 		_outline_mat.shader = load("res://shaders/outline.gdshader")
 	return _outline_mat
 
-static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true) -> ShaderMaterial:
-	var key := "%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline]
+# Models made by tools/make_characters.py: finer outlines, and no outline at all on the small face parts.
+const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone"]
+const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
+const CHAR_OUTLINE := 0.011
+
+static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0) -> ShaderMaterial:
+	var key := "%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow]
 	if _cache.has(key):
 		return _cache[key]
 	var m := ShaderMaterial.new()
@@ -22,14 +40,45 @@ static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline :
 	m.set_shader_parameter("emission_color", Vector3(emission.r, emission.g, emission.b))
 	m.set_shader_parameter("emission_energy", energy)
 	if outline:
-		m.next_pass = outline_material()
+		m.next_pass = outline_material(ow)
 	_cache[key] = m
 	return m
 
+static var _fabric: Shader = load("res://shaders/fabric.gdshader")
 static var _mono: Shader = load("res://shaders/monoscope.gdshader")
 static var _pattern: Shader = load("res://shaders/pattern.gdshader")
 static var _soil: Shader = load("res://shaders/soil.gdshader")
 static var _shiny: Shader = load("res://shaders/shiny.gdshader")
+
+const FABRIC_KINDS := {"plain": 0, "knit": 1, "denim": 2, "shell": 3, "chevron": 4, "plaid": 5, "floral": 6, "dots": 7,
+	"tweed": 8, "alien": 9, "cord": 10, "leather": 11, "stripes": 12, "apron": 13, "hair": 14, "skin": 15, "plate": 16}
+
+# Procedural fabric: material name "pat|kind|#A|#B|#C|perimeter|p1,p2,p3,p4" (see tools/charlib.py).
+static func fabric(spec: String, outline := true) -> ShaderMaterial:
+	var key := "FAB%s|%s" % [spec, outline]
+	if _cache.has(key):
+		return _cache[key]
+	var f := spec.split("|")
+	var m := ShaderMaterial.new()
+	m.shader = _fabric
+	var kind_name := f[1]
+	m.set_shader_parameter("kind", FABRIC_KINDS.get(kind_name, 0))
+	m.set_shader_parameter("col_a", Color(f[2]))
+	m.set_shader_parameter("col_b", Color(f[3]))
+	m.set_shader_parameter("col_c", Color(f[4]))
+	m.set_shader_parameter("perimeter", float(f[5]))
+	var pr := f[6].split(",")
+	var pv := Vector4(0, 0, 0, 0)
+	for i in mini(pr.size(), 4):
+		pv[i] = float(pr[i])
+	m.set_shader_parameter("prm", pv)
+	if kind_name in ["shell", "chevron", "leather"]:
+		m.set_shader_parameter("sheen", 0.5)
+	if outline:
+		var w := 0.007 if kind_name == "skin" else (0.009 if kind_name == "hair" else CHAR_OUTLINE)
+		m.next_pass = outline_material(w)
+	_cache[key] = m
+	return m
 
 # TV test card sized to a screen mesh (uses the mesh's own bounds so any CRT model works).
 static func monoscope(half: Vector2, centre: Vector2, seed_v := 0.0) -> ShaderMaterial:
@@ -102,29 +151,40 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.remove_child(inner)
 		inst.free()
 		inst = inner
-	_restyle(inst, outline)
+	_restyle(inst, outline, model_name in CHAR_MODELS)
 	return inst
 
-static func _restyle(n: Node, outline: bool) -> void:
+static func _restyle(n: Node, outline: bool, thin := false) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
 		if String(mi.name).begins_with("screen") or String(mi.name) == "tvscreen":
 			var bb := mi.mesh.get_aabb()
 			for s in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(s, monoscope(Vector2(bb.size.x, bb.size.y) * 0.5, Vector2(bb.get_center().x, bb.get_center().y), float(abs(hash(String(n.get_path()))) % 100) / 10.0))
+				mi.set_surface_override_material(s, monoscope(Vector2(bb.size.x, bb.size.y) * 0.5, Vector2(bb.get_center().x, bb.get_center().y), float(abs(hash(String(n.name))) % 100) / 10.0))
 			return
 		for s in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(s)
-			if src is StandardMaterial3D:
+			if src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
+				mi.set_surface_override_material(s, fabric(String(src.resource_name), outline))
+			elif src is StandardMaterial3D and thin and _is_face_part(String(src.resource_name)):
+				var fm := src as StandardMaterial3D
+				mi.set_surface_override_material(s, toon(fm.albedo_color, fm.emission if fm.emission_enabled else Color.BLACK, fm.emission_energy_multiplier if fm.emission_enabled else 0.0, false))
+			elif src is StandardMaterial3D:
 				var sm := src as StandardMaterial3D
 				var em := sm.emission if sm.emission_enabled else Color.BLACK
 				var energy := sm.emission_energy_multiplier if sm.emission_enabled else 0.0
 				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35):
 					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
 				else:
-					mi.set_surface_override_material(s, toon(sm.albedo_color, em, energy, outline and energy < 0.5))
+					mi.set_surface_override_material(s, toon(sm.albedo_color, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0))
 	for c in n.get_children():
-		_restyle(c, outline)
+		_restyle(c, outline, thin)
+
+static func _is_face_part(n: String) -> bool:
+	for p in NO_OUTLINE:
+		if n.begins_with(p):
+			return true
+	return false
 
 static func set_flash(root: Node, amount: float) -> void:
 	# Tints every toon surface under root white; used for hit feedback.

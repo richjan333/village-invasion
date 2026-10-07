@@ -957,7 +957,7 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 
 const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_kostka", "house_kostka2"]
 const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_kostka": 2, "house_kostka2": 2}
-const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old"]
+const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 
 func _layout() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1074,7 +1074,7 @@ func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void
 
 # What fills the gap between two buildings: a barricade, a parked car, crates, a barrel.
 func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
-	var groups := [[["villager_cap", true]], [["villager_scarf", true]], [["villager_old", false], ["villager_cap", true]], [["villager_scarf", true], ["villager_cap", true]]]
+	var groups := [[["villager_cap", true]], [["villager_scarf", true]], [["villager_m3", true]], [["villager_f2", true]], [["villager_f3", true], ["villager_m3", true]], [["villager_old", false], ["villager_cap", true]], [["villager_scarf", true], ["villager_cap", true]], [["villager_f2", true], ["villager_old", false]]]
 	var kinds := ["sandbags", "panels", "hay"]
 	match rng.randi() % 10:
 		0, 1, 2, 3, 4:
@@ -1244,7 +1244,7 @@ func _door() -> void:
 
 func _milan() -> void:
 	milan = Npc.new()
-	milan.setup("villager_old", false, "stand", -1)
+	milan.setup("milan", false, "stand", -1)
 	milan.position = Vector3(4.4, 0, 0.2)
 	add_child(milan)
 
@@ -1370,7 +1370,7 @@ func _attic() -> void:
 # ------------------------------------------------------------------ phases
 
 const ROOF_Y := {"shop_a": 3.15, "house_bungalow": 3.15, "house_bungalow2": 3.15, "samoska": 3.45, "posta": 3.75, "kulturak": 5.35}
-const ROOF_MODELS := ["villager_cap", "villager_scarf", "villager_old"]
+const ROOF_MODELS := ["villager_cap", "villager_scarf", "villager_m3", "villager_f2", "villager_f3"]
 
 # Phase 1 street furniture: benches in front of the gardens.
 func _benches() -> void:

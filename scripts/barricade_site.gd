@@ -11,7 +11,7 @@ const SCALE := {"bike": 0.85, "beam": 0.9, "planks": 0.9, "wire": 1.0, "tire": 1
 # pile slots: x offset and layer height
 const SLOTS := [Vector2(-1.0, 0.0), Vector2(-0.35, 0.0), Vector2(0.35, 0.0), Vector2(1.0, 0.0), Vector2(-0.65, 0.55),
 	Vector2(0.0, 0.6), Vector2(0.65, 0.55), Vector2(-0.25, 1.05), Vector2(0.4, 1.05)]
-const CARRIERS := ["villager_cap", "villager_scarf", "villager_old"]
+const CARRIERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 const WALK_SPEED := 3.2
 
 var level: Level

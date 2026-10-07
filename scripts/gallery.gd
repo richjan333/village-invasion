@@ -17,11 +17,13 @@ const ROWS := [
 	["trafo", "kaple", "hedge", "fence_wire", "lamp", "lamp2", "tractor", "phonebooth", "panels", "hay"],
 	["kravin", "cow", "cow2"],
 	["hriste", "pitch", "hrbitov"],
+	["hero", "milan", "villager_cap", "villager_m3", "villager_old", "villager_scarf", "villager_f2", "villager_f3", "runner", "heavy", "drone"],
 ]
-const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0}
+const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0, 15: 1.7}
 
 func _ready() -> void:
 	Env.build(self)
+	Art.no_outline = _arg("--nooutline") != "" or OS.get_cmdline_user_args().has("--nooutline")
 	var row := 0
 	var shot := ""
 	for a in OS.get_cmdline_user_args():
@@ -51,7 +53,11 @@ func _ready() -> void:
 	var cx := _arg("--cx=")
 	var dist := _arg("--dist=")
 	if cx != "":
-		cam.position = Vector3(float(cx), 1.4, float(dist) if dist != "" else 6.0)
+		var cy := _arg("--cy=")
+		cam.position = Vector3(float(cx), float(cy) if cy != "" else 1.4, float(dist) if dist != "" else 6.0)
+		var fov := _arg("--fov=")
+		if fov != "":
+			cam.fov = float(fov)
 	if row == 4:
 		cam.position = Vector3(span / 2 - gap / 2, 1.1, 9.5)
 		cam.rotation_degrees.x = -3.0
