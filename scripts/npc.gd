@@ -50,6 +50,7 @@ var _reload_time := 1.5
 var _reload_t := 0.0
 var _ejected := false
 var _hinge: Node3D
+var _arm_b: Node3D               # support arm: follows the gun pivot like the hero's (ArmB = gun angle + PI/2)
 var _bubbled := false
 var _duck_depth := 0.5
 var _base := 0.0                # lifts neighbours behind a barricade so head and shoulders show above it
@@ -83,6 +84,7 @@ func _ready() -> void:
 	add_child(_model)
 	_model.scale.x = float(facing)
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
+	_arm_b = _model.get_node_or_null("ArmB") as Node3D
 	if mode == "window":
 		# leaning out of a window: hips on the sill, no legs; the body bends over the sill
 		_base = -0.7
@@ -170,6 +172,8 @@ func _physics_process(delta: float) -> void:
 			_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, _pose_angle(), clampf(delta * 12.0, 0.0, 1.0))
 			if _hinge:
 				_hinge.rotation.z = lerpf(_hinge.rotation.z, 0.0, delta * 18.0)
+		if _arm_b and _gun_pivot.visible:
+			_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, clampf(delta * 16.0, 0.0, 1.0))
 	_model.scale.x = float(facing)
 	if mode == "window":
 		var lean := 0.14
