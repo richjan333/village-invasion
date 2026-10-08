@@ -705,3 +705,44 @@ def preserve_frozen_vinyl_export(path, reference):
     if changed:Path(path).write_bytes(Path(reference).read_bytes())
     return {'serialization_restored':changed,'oriented_triangle_position_tolerance_m':1e-9,
             'max_precanonical_normal_error':normal_error,'unused_uvs_restored_from_frozen_reference':True}
+
+
+def front_panel(name, controls, mat, parent=None, arc=.75, thickness=.01, segments=24):
+    """Closed curved front cloth panel; controls (z, rx, ry, center_x)."""
+    samples=[]
+    for i in range(len(controls)-1):
+        for k in range(4):samples.append(catmull(controls[max(0,i-1)],controls[i],controls[i+1],controls[min(i+2,len(controls)-1)],k/4))
+    samples.append(controls[-1]);stride=segments+1;block=len(samples)*stride;verts=[]
+    for inner in (False,True):
+        for z,rx,ry,cx in samples:
+            for j in range(stride):
+                a=-arc+2*arc*j/segments
+                verts.append((cx+(rx-inner*thickness)*math.cos(a),(ry-inner*thickness)*math.sin(a),z))
+    faces=[]
+    for wall in (0,1):
+        for i in range(len(samples)-1):
+            for j in range(segments):
+                a=wall*block+i*stride+j;q=(a,a+1,a+stride+1,a+stride)
+                faces.append(q if wall else tuple(reversed(q)))
+    for i in range(len(samples)-1):
+        for j in (0,segments):
+            a=i*stride+j;b=a+stride
+            faces.append((a,b,b+block,a+block) if j==0 else (a+block,b+block,b,a))
+    for i in (0,len(samples)-1):
+        for j in range(segments):
+            a=i*stride+j
+            faces.append((a,a+block,a+block+1,a+1) if i==0 else (a+1,a+block+1,a+block,a))
+    return mesh(name,verts,faces,mat,parent)
+
+
+def split_panel(o,left_pivot,right_pivot,name):
+    """Bisection/capping and triangulated reflection for lower cloth panels."""
+    bm=bmesh.new();bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),dist=1e-7,
+        plane_co=(0,0,0),plane_no=(0,1,0),clear_outer=True)
+    bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary],sides=0)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bm.to_mesh(o.data);bm.free()
+    left=join_parts(name+'_L',[o],left_pivot)
+    right=mirror_parts([left],right_pivot,'Mirror_')[0];right.name=name+'_R'
+    return left,right

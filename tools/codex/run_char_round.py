@@ -11,6 +11,9 @@ if '--skip-build' not in sys.argv:
     run('build',['blender','-b','-t','8','--python-exit-code','1','--python',f'tools/codex/make_{model}.py','--',f'--round={rnd}'])
 run('verify',[sys.executable,'tools/codex/verify_chars.py',f'--model={dest}/{model}_codex_r{rnd}.glb',f'--report={dest}/contract_check.json'])
 for label,views in [('render_a','three_quarter,left_side,front'),('render_b','back,face_detail,hands_detail')]:
+    if '--resume' in sys.argv:
+        views=','.join(v for v in views.split(',') if not (dest/f'{v}.png').exists())
+        if not views:continue
     run(label,['blender','-b','-t','8','--python-exit-code','1','--python','tools/codex/render_chars.py','--',f'--model={model}',f'--round={rnd}',f'--views={views}','--resolution=650','--samples=16'])
 project=Path('/tmp/codex-village-godot');project.mkdir(exist_ok=True)
 shutil.copy2(BASE/'tools/codex/check_chars.gd',project/'check.gd')

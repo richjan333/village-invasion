@@ -1,0 +1,52 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+10:16:48 | INFO: Data are loaded, start creating Blender stuff
+10:16:48 | INFO: Blender create Mesh node Apron_bib
+10:16:48 | INFO: Blender create Mesh node Apron_strap
+10:16:48 | INFO: Blender create Mesh node Apron_strap.001
+10:16:48 | INFO: Blender create Mesh node Sphere.002
+10:16:48 | INFO: Blender create Mesh node Brow
+10:16:48 | INFO: Blender create Mesh node Brow.001
+10:16:48 | INFO: Blender create Mesh node Sphere.009
+10:16:48 | INFO: Blender create Mesh node Sphere.015
+10:16:48 | INFO: Blender create Mesh node Sphere.010
+10:16:48 | INFO: Blender create Mesh node Sphere.016
+10:16:48 | INFO: Blender create Mesh node Sphere.014
+10:16:48 | INFO: Blender create Mesh node Sphere.020
+10:16:48 | INFO: Blender create Mesh node Sphere.012
+10:16:48 | INFO: Blender create Mesh node Sphere.018
+10:16:48 | INFO: Blender create Mesh node Sphere.013
+10:16:48 | INFO: Blender create Mesh node Sphere.019
+10:16:48 | INFO: Blender create Mesh node Sphere.011
+10:16:48 | INFO: Blender create Mesh node Sphere.017
+10:16:48 | INFO: Blender create Mesh node Cube.003
+10:16:48 | INFO: Blender create Mesh node Sphere.001
+10:16:48 | INFO: Blender create Mesh node Sphere.003
+10:16:48 | INFO: Blender create Mesh node Cube.001
+10:16:48 | INFO: Blender create Mesh node Sphere.005
+10:16:48 | INFO: Blender create Mesh node Headscarf_crown
+10:16:48 | INFO: Blender create Mesh node Headscarf_sides
+10:16:48 | INFO: Blender create Mesh node Left_clog
+10:16:48 | INFO: Blender create Mesh node Lower_apron
+10:16:48 | INFO: Blender create Mesh node Lower_dress
+10:16:48 | INFO: Blender create Mesh node Lower_apron.001
+10:16:48 | INFO: Blender create Mesh node Lower_dress.001
+10:16:48 | INFO: Blender create Mesh node Left_clog.001
+10:16:48 | INFO: Blender create Mesh node Mouth
+10:16:48 | INFO: Blender create Mesh node Sphere
+10:16:48 | INFO: Blender create Mesh node Sphere.021
+10:16:48 | INFO: Blender create Mesh node Sphere.023
+10:16:48 | INFO: Blender create Mesh node Sphere.024
+10:16:48 | INFO: Blender create Mesh node Sphere.022
+10:16:48 | INFO: Blender create Mesh node Scarf_tie
+10:16:48 | INFO: Blender create Mesh node Scarf_tie.001
+10:16:48 | INFO: Blender create Mesh node Torso
+10:16:48 | INFO: Blender create Mesh node Upper_eyelash
+10:16:48 | INFO: Blender create Mesh node Upper_eyelash.001
+10:16:48 | INFO: glTF import finished in 0.20s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:25.295  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_scarf/round01/face_detail.png'
+00:49.941  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_scarf/round01/hands_detail.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_scarf/round01
