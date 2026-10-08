@@ -1212,6 +1212,7 @@ func _scaffolds(o: float) -> void:
 
 # Free windows get a glowing CRT set on the sill: cassette-punk dressing.
 func _dress_windows() -> void:
+	return   # no more TV sets in the windows: the panes themselves flicker with the emergency broadcast (tvwindow.gdshader)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for h in _houses:

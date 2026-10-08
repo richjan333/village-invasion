@@ -49,6 +49,11 @@ static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline :
 
 static var _fabric: Shader = load("res://shaders/fabric.gdshader")
 static var _mono: Shader = load("res://shaders/monoscope.gdshader")
+static var _tvwin: Shader = load("res://shaders/tvwindow.gdshader")
+static var _tvwin_mat: ShaderMaterial = null
+static var _building := false
+const BUILDING_PREFIXES := ["house_", "panelak", "shop_a", "samoska", "posta", "kulturak", "hasicarna", "kaple"]
+const WINDOW_PANES := ["winglass", "winlit", "atticglass", "doorglass", "stairglass", "stairwin"]
 static var _pattern: Shader = load("res://shaders/pattern.gdshader")
 static var _soil: Shader = load("res://shaders/soil.gdshader")
 static var _shiny: Shader = load("res://shaders/shiny.gdshader")
@@ -168,6 +173,10 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.remove_child(inner)
 		inst.free()
 		inst = inner
+	_building = false
+	for bp in BUILDING_PREFIXES:
+		if model_name.begins_with(bp):
+			_building = true
 	_restyle(inst, outline, model_name in CHAR_MODELS)
 	return inst
 
@@ -179,9 +188,22 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 			for s in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(s, monoscope(Vector2(bb.size.x, bb.size.y) * 0.5, Vector2(bb.get_center().x, bb.get_center().y), float(abs(hash(String(n.name))) % 100) / 10.0))
 			return
+		for wp in WINDOW_PANES:
+			if String(mi.name).begins_with(wp):
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				for s in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, _tvwin_mat)
+				return
 		for s in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(s)
-			if src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
+			if _building and src is StandardMaterial3D and String(src.resource_name) == "glass":
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				mi.set_surface_override_material(s, _tvwin_mat)
+			elif src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
 				mi.set_surface_override_material(s, fabric(String(src.resource_name), outline))
 			elif src is StandardMaterial3D and (src as StandardMaterial3D).albedo_texture != null and not String(mi.name).begins_with("screen"):
 				mi.set_surface_override_material(s, painted((src as StandardMaterial3D).albedo_texture, outline))
