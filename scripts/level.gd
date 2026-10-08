@@ -251,6 +251,14 @@ func _house(model: String, hx: float, label := "") -> void:
 	if FAMILY.has(model):
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		add_interactable("home", hx + info[1], 0.0, 0.7, "Vejít do domu")
+		_balcony_npc(model, hx)
+
+# The kostka houses have a balcony over the door: some neighbours stand behind its railing (cover mode, like a barricade).
+func _balcony_npc(model: String, hx: float) -> void:
+	if not model.begins_with("house_kostka") or hx < 0.0 or int(hx * 2.0) % 2 != 0:
+		return
+	var vm: String = VILLAGERS[int(hx) % VILLAGERS.size()]
+	_npc(vm, vm != "villager_old", "cover", Vector3(hx + 2.1 + (0.3 if int(hx) % 2 == 0 else -0.3), 3.1, -0.85), 1 if int(hx) % 2 == 0 else -1)
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
