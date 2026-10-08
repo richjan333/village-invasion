@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: requires round 02",
+  "summary": "Bald grandpa with gold glasses, white moustache, pipe and separate cane.",
+  "notes": [
+    "Unarmed pivots, symmetric legs/arms and window visibility pass GLB and Godot checks.",
+    "Round 02: stoop, fuller moustache/hands, shirt collar/cuffs, belt and grounded cane foot."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "65806a284f2f06aa810c06828ef1dd5df38dcaee0cafa485d556913841b72574"
+}
