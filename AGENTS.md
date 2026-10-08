@@ -95,3 +95,9 @@ rebuild is already byte-stable without this step. See regression logs and hashes
 On this host Blender background shutdown hangs in PulseAudio. New village
 wrappers exit with os._exit only after export/snapshots/log flushing are complete;
 the isolated regression runner uses the same shutdown workaround.
+
+Village lower footwear: scarf r03 and f2 r02 use a calf sweep down into low
+clogs/slippers, not the trouser helper's high cuff. F2 heels remain exposed.
+The verifier checks ankle vertical continuity; scarf r01/r02 and f2 r01
+predate this added check and have a documented ankle gap. Scarf defaults to
+round03, other village wrappers round02. Never overwrite existing round tags.
