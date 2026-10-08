@@ -39,6 +39,9 @@ static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline :
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission_color", Vector3(emission.r, emission.g, emission.b))
 	m.set_shader_parameter("emission_energy", energy)
+	if ow > 0.0:
+		m.set_shader_parameter("rim", 0.32)
+		m.set_shader_parameter("band_soft", 0.22)
 	if outline:
 		m.next_pass = outline_material(ow)
 	_cache[key] = m
