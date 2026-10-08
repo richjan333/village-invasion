@@ -51,7 +51,8 @@ def build(model):
     # Lower half has no static pelvis. Every trouser/skin surface belongs to legs.
     ll=toy.empty('LegL',(0,-.157*w,.69),root);lr=toy.empty('LegR',(0,.157*w,.69),root)
     before=set(bpy.data.objects)
-    toy.trouser_leg('Left_trousers',-.157*w,pants,pants if model=='villager_m3' else cuff,root)
+    leg_cuff=pants if model=='villager_m3' or (polish and model=='villager_old') else cuff
+    toy.trouser_leg('Left_trousers',-.157*w,pants,leg_cuff,root)
     if polish and model=='villager_cap':
         for name in ('Left_trousers','Left_trousers_cuff'):
             for v in bpy.data.objects[name].data.vertices:
@@ -94,9 +95,13 @@ def build(model):
         before=set(bpy.data.objects)
         toy.budget(toy.sleeve('Cardigan_sleeve',[((.035,-sy,1.184),.102),((.05,-sy-.06,1.06),.105),
             ((.07,-sy-.065,.89),.082),((.105,-sy-.075,.81),.074)],root,cloth,cuff),.25)
+        if polish:
+            toy.loft('Shirt_sleeve_cuff',[(.105,-sy-.075,.808,.074,.074),
+                (.111,-sy-.079,.776,.074,.074)],cream,root,seg=28,steps=3)
         fingers=[([(.07+i*.032,-sy-.083,.725),(.071+i*.032,-sy-.085,.67-(.018 if i in (1,2) else 0))],.015) for i in range(4)]
-        toy.budget(toy.glove('Grandpa_hand',(.117,-sy-.082,.741),(.075,.046,.063),fingers,
+        hand=toy.budget(toy.glove('Grandpa_hand',(.117,-sy-.082,.741),(.075,.046,.063),fingers,
             [(.175,-sy-.055,.751),(.198,-sy-.045,.704)],root,skin),.20)
+        if polish:hand.data.transform(Matrix.Scale(1.16,4))
         arm=toy.join_parts('Left_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],al)
         toy.active(arm);mod=arm.modifiers.new('mirror_triangles','TRIANGULATE');bpy.ops.object.modifier_apply(modifier=mod.name)
         toy.mirror_parts([arm],ar,'Mirror_')[0].name='Right_arm_and_hand'
@@ -104,6 +109,9 @@ def build(model):
         tube('Walking_cane',[(.173,-sy-.047,.016),(.173,-sy-.047,.685),(.17,-sy-.047,.746)],.015,wood)
         toy.hair_lock('Cane_crook',[(.17,-sy-.047,.746),(.19,-sy-.047,.787),
             (.227,-sy-.047,.784),(.24,-sy-.047,.75)],.015,wood,root)
+        if polish:
+            toy.loft('Cane_rubber_foot',[(.173,-sy-.047,0,.023,.023),
+                (.173,-sy-.047,.036,.021,.021)],sole,root,seg=24,steps=3,vertical=True)
         toy.join_parts('Walking_stick',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],al)
     # Face: same welded vinyl construction, with different jaw/head proportions.
     female=model in ('villager_scarf','villager_f2','villager_f3')
@@ -132,9 +140,13 @@ def build(model):
     tube('Mouth',[(.220,-.043,hz-.112),(.236,0,hz-.119),(.220,.043,hz-.112)],.005,lip if female else wood)
     if model in ('villager_cap','villager_m3','villager_old'):
         for side in (-1,1):
-            toy.loft('Moustache',[ (.252,side*.016,hz-.033,.010,.023),
+            controls_stache=[ (.252,side*.016,hz-.033,.010,.023),
                 (.269,side*.057,hz-.045,.034,.044),(.249,side*.111,hz-.066,.034,.042),
-                (.232,side*.137,hz-.09,.005,.008)],hair,root,seg=24,steps=5,ref=(1,0,0))
+                (.232,side*.137,hz-.09,.005,.008)]
+            if polish and model=='villager_old':
+                controls_stache=[(.252,side*.017,hz-.033,.015,.033),(.280,side*.065,hz-.052,.046,.059),
+                    (.268,side*.125,hz-.086,.042,.058),(.249,side*.148,hz-.127,.003,.006)]
+            toy.loft('Moustache',controls_stache,hair,root,seg=24,steps=5,ref=(1,0,0))
     # Hair is sculpted locks instead of little independent beads.
     if model=='villager_old':
         for side in (-1,1):
@@ -288,6 +300,16 @@ def build(model):
                 for z in (.81,.895,.98):blob('Vest_brass_button',(rx*.94,.145,z),(.010,.012,.012),brass)
         else:
             for z in (.765,.855,.945):blob('Cardigan_button',(rx*1.065,0,z),(.013,.012,.012),wood)
+            if polish:
+                belt=toy.material('grandpa_leather_belt','503629',.78)
+                toy.loft('Grandpa_belt',[(0,0,.687,rx*.94,ry*.97),(0,0,.720,rx*1.01,ry*1.015)],belt,root,seg=40,steps=2,vertical=True)
+                box('Grandpa_buckle',(rx+.025,0,.702),(.018,.068,.047),brass,.007)
+                box('Grandpa_buckle_inset',(rx+.036,0,.702),(.005,.045,.028),belt,.005)
+                for side in (-1,1):
+                    collar=box('Sage_shirt_collar',(.149,side*.059,1.219),(.036,.066,.090),torso.data.materials[0],.009)
+                    collar.rotation_euler.x=side*.40;collar.rotation_euler.y=-.30
+                toy.open_garment('Cardigan_ribbed_hem',[(.697,rx+.028,ry+.025,.58,0),
+                    (.731,rx+.026,ry+.025,.56,0)],cuff,root,segments=40)
     elif model=='villager_scarf':
         # Bib on torso; apron below waist is leg-attached, like the dress.
         toy.loft('Apron_bib',[(.185,0,1.17,.013,.078),(.228,0,1.045,.018,.128),
@@ -341,10 +363,14 @@ def build(model):
     for o in meshes:
         transform=worlds[o]
         for v in o.data.vertices:
-            p=transform@v.co;p.z*=factor;v.co=p
+            p=transform@v.co
+            if polish and model=='villager_old':p.x+=.065*max(0,p.z-.70)**1.2
+            p.z*=factor;v.co=p
         o.parent=None;o.matrix_basis=Matrix.Identity(4)
     pivots=[o for o in root.children if o.type=='EMPTY']
-    for pivot in pivots:pivot.location.z*=factor
+    for pivot in pivots:
+        if polish and model=='villager_old':pivot.location.x+=.065*max(0,pivot.location.z-.70)**1.2
+        pivot.location.z*=factor
     bpy.context.view_layer.update()
     # Restore recorded parents and original stock/barrel origins.
     # Parent map is captured before detaching in the companion list below.

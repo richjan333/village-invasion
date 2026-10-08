@@ -1,0 +1,72 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+10:05:39 | INFO: Data are loaded, start creating Blender stuff
+10:05:39 | INFO: Blender create Mesh node Cardigan_sleeve
+10:05:39 | INFO: Blender create Mesh node Cane_crook
+10:05:39 | INFO: Blender create Mesh node Cardigan_sleeve.001
+10:05:39 | INFO: Blender create Mesh node Sphere.019
+10:05:39 | INFO: Blender create Mesh node Brow
+10:05:39 | INFO: Blender create Mesh node Brow.001
+10:05:39 | INFO: Blender create Mesh node Sphere.021
+10:05:39 | INFO: Blender create Mesh node Sphere.022
+10:05:39 | INFO: Blender create Mesh node Sphere.023
+10:05:39 | INFO: Blender create Mesh node Cardigan_ribbed_hem
+10:05:39 | INFO: Blender create Mesh node Sphere.006
+10:05:39 | INFO: Blender create Mesh node Sphere.012
+10:05:39 | INFO: Blender create Mesh node Sphere.007
+10:05:39 | INFO: Blender create Mesh node Sphere.013
+10:05:39 | INFO: Blender create Mesh node Sphere.011
+10:05:39 | INFO: Blender create Mesh node Sphere.017
+10:05:39 | INFO: Blender create Mesh node Sphere.009
+10:05:39 | INFO: Blender create Mesh node Sphere.015
+10:05:39 | INFO: Blender create Mesh node Sphere.010
+10:05:39 | INFO: Blender create Mesh node Sphere.016
+10:05:39 | INFO: Blender create Mesh node Sphere.008
+10:05:39 | INFO: Blender create Mesh node Sphere.014
+10:05:39 | INFO: Blender create Mesh node Garment_lapel
+10:05:39 | INFO: Blender create Mesh node Garment_lapel.001
+10:05:39 | INFO: Blender create Mesh node Glasses_temple
+10:05:39 | INFO: Blender create Mesh node Glasses_temple.001
+10:05:39 | INFO: Blender create Mesh node Gold_glasses0
+10:05:39 | INFO: Blender create Mesh node Gold_glasses1
+10:05:39 | INFO: Blender create Mesh node Gold_glasses_bridge
+10:05:39 | INFO: Blender create Mesh node Grandpa_belt
+10:05:39 | INFO: Blender create Mesh node Cube.013
+10:05:39 | INFO: Blender create Mesh node Cube.014
+10:05:39 | INFO: Blender create Mesh node Sphere.002
+10:05:39 | INFO: Blender create Mesh node Left_boot_lace
+10:05:39 | INFO: Blender create Mesh node Left_boot_lace.003
+10:05:39 | INFO: Blender create Mesh node Moustache
+10:05:39 | INFO: Blender create Mesh node Moustache.001
+10:05:39 | INFO: Blender create Mesh node Mouth
+10:05:39 | INFO: Blender create Mesh node Sphere
+10:05:39 | INFO: Blender create Mesh node Sphere.018
+10:05:39 | INFO: Blender create Mesh node Open_cardigan
+10:05:39 | INFO: Blender create Mesh node Cube.011
+10:05:39 | INFO: Blender create Mesh node Cube.012
+10:05:39 | INFO: Blender create Mesh node Sphere.020
+10:05:39 | INFO: Blender create Mesh node Pipe_bowl_rim
+10:05:39 | INFO: Blender create Mesh node Pipe_stem
+10:05:39 | INFO: Blender create Mesh node Cube.015
+10:05:39 | INFO: Blender create Mesh node Cube.016
+10:05:39 | INFO: Blender create Mesh node Torso
+10:05:39 | INFO: Blender create Mesh node Under_eye_fold
+10:05:39 | INFO: Blender create Mesh node Under_eye_fold.001
+10:05:39 | INFO: Blender create Mesh node White_side_hair
+10:05:39 | INFO: Blender create Mesh node White_side_hair.001
+10:05:39 | INFO: Blender create Mesh node White_side_hair.002
+10:05:39 | INFO: Blender create Mesh node White_side_hair.003
+10:05:39 | INFO: Blender create Mesh node White_side_hair.004
+10:05:39 | INFO: Blender create Mesh node White_side_hair.005
+10:05:39 | INFO: Blender create Mesh node White_side_hair.006
+10:05:39 | INFO: Blender create Mesh node White_side_hair.007
+10:05:39 | INFO: Blender create Mesh node White_side_hair.008
+10:05:39 | INFO: Blender create Mesh node White_side_hair.009
+10:05:39 | INFO: glTF import finished in 0.21s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:23.747  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_old/round02/three_quarter.png'
+00:46.045  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_old/round02/left_side.png'
+01:08.312  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_old/round02/front.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_old/round02

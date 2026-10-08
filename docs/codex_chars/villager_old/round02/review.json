@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Slightly stooped grandpa with fuller hands/moustache, shirt cuffs/collar, belt and grounded cane.",
+  "notes": [
+    "Symmetric rigid arms/legs and Godot visibility checks pass; cane stays under ArmL.",
+    "Remaining: cardigan knit/folds and white hair clumps are simpler than the concept."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "e3e47a9d07d6ebe32cfdb8df9a9420de659306479ee0a630c1054d589741e51a"
+}
