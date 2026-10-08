@@ -188,6 +188,11 @@ bpy.ops.object.select_all(action='DESELECT');ROOT.select_set(True)
 for o in ROOT.children_recursive:o.select_set(True)
 bpy.context.view_layer.objects.active=ROOT
 bpy.ops.export_scene.gltf(filepath=str(OUT),export_format='GLB',use_selection=True,export_yup=True,export_apply=True)
+# Freeze only serialization: regenerated positions/oriented triangles must match
+# r03 exactly before restoring its triangle order, unused UVs and float32 normals.
+FROZEN=BASE/'docs/codex_milan/round03/hero_milan_codex_r03.glb'
+if FROZEN.exists():
+    print('MILAN_FROZEN_SERIALIZATION',toy.preserve_frozen_vinyl_export(OUT,FROZEN),flush=True)
 shutil.copy2(OUT,DEST/f'hero_milan_codex_r{ROUND}.glb')
 for file in ('make_milan.py','toylib.py','verify_milan.py'):
  source=BASE/'tools/codex'/file

@@ -1,0 +1,31 @@
+{
+  "kaja": {
+    "result": "PASS",
+    "sha256": "e18bdb2580e74fcc5aed57f77e12ebf83297d0d8c0ee57ed76c42433c076221f",
+    "bytes": 857864,
+    "binary_identical": true,
+    "exact_nodes_materials_triangles": true,
+    "rebuild": {
+      "result": "PASS",
+      "sha256": "e18bdb2580e74fcc5aed57f77e12ebf83297d0d8c0ee57ed76c42433c076221f",
+      "bytes": 857864,
+      "binary_identical": true,
+      "exact_nodes_materials_triangles": true
+    },
+    "known_legacy_failure": "verify_kaja.py r12: rest support/body collisions (3448 samples), unchanged."
+  },
+  "milan": {
+    "result": "PASS",
+    "sha256": "1a18e6c497cacd47ba352bb317abbd467aa068389b2ec80ead8322b0f1bf010c",
+    "bytes": 797764,
+    "binary_identical": true,
+    "exact_nodes_materials_triangles": true,
+    "rebuild": {
+      "result": "PASS",
+      "sha256": "1a18e6c497cacd47ba352bb317abbd467aa068389b2ec80ead8322b0f1bf010c",
+      "bytes": 797764,
+      "binary_identical": true,
+      "exact_nodes_materials_triangles": true
+    }
+  }
+}

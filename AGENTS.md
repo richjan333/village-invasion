@@ -43,3 +43,47 @@ bare repository and initializes its index from HEAD, preserving all other files.
 The crotch bridge must fit between both mirrored leg solids; do not restore a
 wide spherical pelvis that intersects the legs. Keep main game integration
 separate from asset authoring.
+
+## Village batch (Codex assets only)
+
+Six models are authored sequentially: villager_cap (blue shellsuit/cap),
+villager_m3 (denim-vest rocker), villager_old (unarmed cardigan grandpa),
+villager_scarf (headscarf/apron grandma), villager_f2 (pink housecoat/curlers),
+villager_f3 (striped top/pink legwarmers/side ponytail).
+The old shellsuit builder is armed too: retain its shotgun.
+Wrappers `tools/codex/make_<model>.py` use shared `villagers.py` and additive
+toylib helpers. `--round=01` and `--round=02` reproduce both authoring passes.
+Targets are `docs/reference/<model>_target.png`; exports live under
+`assets/models_codex/<model>_codex.glb`. No main-game integration is authorized.
+
+All roots have direct empty LegL/LegR. Armed characters have GunPivot on
+negative Blender Y (positive GLB Z), ArmB on the other shoulder, matching
+shoulder X/Z. ArmB geometry is rest-encoded with Blender +pi/2 around Y;
+aim it with Blender -(gun_angle+pi/2), equivalent to GLB Z +(gun_angle+pi/2).
+GunPivot has independent `stock` and `barrel` meshes. Stock local X=.45;
+barrel local X=.95, matching NPC hinge .62 plus .33 after reparenting.
+Shotgun muzzle is +X, 1.30 m from shoulder, as in the old NPC gun.
+Grandpa uses ArmL/ArmR; cane is separate under ArmL. Heights 1.55–1.75 m,
+feet Z=0, <=40000 triangles, opaque Principled, no textures.
+All lower garments, including split skirt/apron halves, belong to LegL/LegR
+so window visibility works. Keep no static trouser pelvis under the torso.
+
+`verify_chars.py` reads real exported GLBs: hierarchy, origins, Y-up bounds,
+leg reflection including triangle topology, lower-garment window ownership,
+head/face presence, material contract, and posed skin-to-gun surface distances
+at five aim angles. Rest arm/body overlap is explicitly accepted by the user.
+Important integration limitation: the read-only main `npc.gd` does NOT animate
+ArmB, unlike `player.gd`. The NPC must synchronize it for the authored pose.
+Do not claim this is already fixed in the game. Reload hands do not track the
+opening foreend; independently hinged barrel permits the existing animation.
+
+Render `render_chars.py --model=<model> --round=NN` in two short batches:
+`--views=three_quarter,left_side,front`, then `--views=back,face_detail,hands_detail`.
+`compare_chars.py <model> NN` makes the reference comparison. Review it before
+writing review.json and archiving. `archive_chars.py <model> NN
+'<model> round NN: ...'` commits in /tmp/codex-villager-history/repo.git and
+writes docs/codex_chars/<model>-codex-rNN.bundle. Snapshot sources, renders,
+contracts and reviews live in docs/codex_chars/<model>/roundNN/.
+`verify_chars_regression.py --rebuild` uses isolated outputs to prove both
+frozen builders stay binary-identical to Kaja r12 and Milan r03. Never edit
+old toylib functions or change the frozen GLBs to conceal legacy QA failures.

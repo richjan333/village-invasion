@@ -469,3 +469,239 @@ def bind_parent(parent):
         defaults=tuple(parent if k=='parent' else v for k,v in zip(keys,fn.__defaults__))
         bound[name]=types.FunctionType(fn.__code__,fn.__globals__,name,defaults)
     return bound
+
+
+# Additive village helpers. The frozen Kaja/Milan functions above stay verbatim.
+def budget(o, ratio):
+    active(o)
+    mod=o.modifiers.new('vinyl_budget','DECIMATE')
+    mod.ratio=ratio;mod.delimit={'MATERIAL'}
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    return o
+
+
+def sneaker(name, center, white, sole, accent, parent=None):
+    """Round high-top with an analytic, shared-vertex toe color boundary."""
+    x,y,z=center
+    loft(name+'_sole',[(x+.04,y,z,.15,.105),(x+.04,y,z+.009,.166,.113),
+         (x+.04,y,z+.043,.166,.113),(x+.04,y,z+.05,.155,.107)],
+         sole,parent,seg=32,steps=3,power=3.2,vertical=True)
+    upper=loft(name+'_upper',[(x+.035,y,z+.049,.149,.100),
+         (x+.033,y,z+.090,.150,.103),(x+.020,y,z+.125,.130,.094),
+         (x-.035,y,z+.17,.080,.077),(x-.035,y,z+.19,.076,.073)],
+         white,parent,seg=40,steps=4,power=2.5,vertical=True)
+    # Frontmost arc of the same mesh; no floating sphere toe cap.
+    upper.data.materials.append(accent)
+    for p in upper.data.polygons:
+        if p.index<40*16 and p.index%40 in (*range(0,6),*range(34,40)):
+            p.material_index=1
+    for s in (-1,1):
+        box(name+'_side_flash',(x+.035,y+s*.099,z+.085),(.14,.013,.037),accent,.009,parent)
+    bpy.context.view_layer.update()
+    for i in range(3):
+        pts=[];xx=x+.015+i*.025
+        for j in range(9):
+            yy=y-.046+j*.092/8
+            hit,co,no,_=upper.ray_cast(Vector((xx,yy,z+.4)),Vector((0,0,-1)))
+            if hit:pts.append(tuple(co+no*.004))
+        if len(pts)>1:tube(name+'_lace',pts,.006,white,parent,seg=8,steps=2)
+    return upper
+
+
+def open_garment(name, controls, mat, parent=None, thickness=.016, segments=40):
+    """Continuous open-front shell with closed thickness and softly changing gap.
+
+    Controls are (z, rx, ry, gap radians, center x). Forward is +X.
+    """
+    samples=[]
+    for i in range(len(controls)-1):
+        for k in range(4):
+            samples.append(catmull(controls[max(0,i-1)],controls[i],
+                controls[i+1],controls[min(i+2,len(controls)-1)],k/4))
+    samples.append(controls[-1]);stride=segments+1;block=len(samples)*stride
+    verts=[]
+    for inner in (False,True):
+        for z,rx,ry,gap,cx in samples:
+            for j in range(stride):
+                a=gap+(2*math.pi-2*gap)*j/segments
+                verts.append((cx+(rx-thickness*inner)*math.cos(a),
+                              (ry-thickness*inner)*math.sin(a),z))
+    faces=[]
+    for wall in (0,1):
+        for i in range(len(samples)-1):
+            for j in range(segments):
+                a=wall*block+i*stride+j
+                q=(a,a+1,a+stride+1,a+stride)
+                faces.append(q if wall else tuple(reversed(q)))
+    for i in range(len(samples)-1):
+        for j in (0,segments):
+            a=i*stride+j;b=a+stride
+            faces.append((a,b,b+block,a+block) if j==0 else (a+block,b+block,b,a))
+    for i in (0,len(samples)-1):
+        for j in range(segments):
+            a=i*stride+j
+            faces.append((a,a+block,a+block+1,a+1) if i==0 else (a+1,a+block+1,a+block,a))
+    return mesh(name,verts,faces,mat,parent)
+
+
+def split_skirt(name, controls, mat, left_pivot, right_pivot, parent=None):
+    """Split a closed analytic skirt along Y=0 into independent leg children.
+
+    Each half includes a cap on the split plane. Triangulate before reflection.
+    Geometry is authored in world coordinates and rebased by join_parts.
+    """
+    full=loft(name,controls,mat,parent,seg=48,steps=5,vertical=True)
+    bm=bmesh.new();bm.from_mesh(full.data)
+    bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+        dist=1e-7,plane_co=(0,0,0),plane_no=(0,1,0),clear_outer=True)
+    edges=[e for e in bm.edges if e.is_boundary]
+    if edges:bmesh.ops.holes_fill(bm,edges=edges,sides=0)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bmesh.ops.triangulate(bm,faces=list(bm.faces))
+    bm.to_mesh(full.data);bm.free()
+    left=join_parts(name+'_L',[full],left_pivot)
+    right=mirror_parts([left],right_pivot,'Mirror_')[0];right.name=name+'_R'
+    return left,right
+
+
+def shotgun(pivot, wood, iron, brass, parent=None):
+    """Break-action NPC gun. Independent stock/barrel with runtime-compatible origins.
+
+    World-authored at pivot, then rebased. Stock origin X=.45. Barrel origin
+    X=.95 = hinge .62 + runtime .33. Foreend, bores and sights hinge together.
+    """
+    bpy.context.view_layer.update();origin=pivot.matrix_world.translation
+    def at(x,y,z):return tuple(origin+Vector((x,y,z)))
+    before=set(bpy.data.objects)
+    loft('Wooden_butt',[(*at(.015,0,-.055),.047,.087),
+        (*at(.10,0,-.060),.044,.083),(*at(.23,0,-.04),.033,.055),
+        (*at(.34,0,-.02),.024,.026),(*at(.46,0,0),.031,.038)],
+        wood,parent,seg=28,steps=4,ref=(0,0,1))
+    box('Butt_pad',at(.022,0,-.058),(.023,.096,.170),iron,.009,parent)
+    parts=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
+    stock=join_parts('stock',parts,pivot)
+    stock.data.transform(Matrix.Translation((-.45,0,0)));stock.location.x=.45
+    before=set(bpy.data.objects)
+    # Stacked two barrels; visible hollow mouths, no opaque muzzle cap.
+    for z in (.027,.083):
+        verts=[];faces=[];N=28
+        for xx,r in ((.60,.027),(1.30,.027),(1.30,.019),(.60,.019)):
+            for j in range(N):
+                a=j*2*math.pi/N;verts.append(at(xx,r*math.cos(a),z+r*math.sin(a)))
+        for k in range(4):
+            for j in range(N):
+                faces.append((k*N+j,k*N+(j+1)%N,((k+1)%4)*N+(j+1)%N,((k+1)%4)*N+j))
+        mesh('Double_barrel',verts,faces,iron,parent)
+    box('Foreend',at(.704,0,-.018),(.264,.087,.068),wood,.020,parent)
+    box('Barrel_rib',at(.95,0,.111),(.67,.013,.009),iron,.004,parent)
+    box('Front_sight',at(1.265,0,.12),(.015,.016,.024),brass,.004,parent)
+    parts=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
+    barrel=join_parts('barrel',parts,pivot)
+    barrel.data.transform(Matrix.Translation((-.95,0,0)));barrel.location.x=.95
+    before=set(bpy.data.objects)
+    box('Shotgun_receiver',at(.51,0,.016),(.175,.079,.114),brass,.013,parent)
+    for s in (-1,1):
+        blob('Hinge_pin',at(.597,s*.042,.028),(.013,.007,.013),iron,parent,seg=16,rings=10)
+    ring('Trigger_guard',at(.384,0,-.095),.062,.038,.007,iron,parent,plane='XZ',segments=28)
+    tube('Trigger',[at(.411,0,-.058),at(.410,0,-.088),at(.389,0,-.102)],.006,iron,parent)
+    parts=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
+    join_parts('Shotgun_receiver_and_trigger',parts,pivot)
+    return stock,barrel
+
+
+def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, brass,
+                     short=False, thickness=1):
+    """Kaja's shoulder convention and +pi/2 support-arm rest encoding.
+
+    Both shoulders share X/Z so applying GP angle and AB angle+pi/2 preserves
+    contact at all aim angles. Weapons retain their own editable named nodes.
+    """
+    x,sy,z=shoulder
+    gp=empty('GunPivot',(x,-sy,z),root);ab=empty('ArmB',(x,sy,z),root)
+    def pt(a,b,c):return (x+a,b,z+c)
+    before=set(bpy.data.objects)
+    points=[(pt(0,-sy,0),.105*thickness),(pt(.06,-sy-.06,-.115),.102*thickness),
+            (pt(.16,-sy-.07,-.230),.093*thickness),
+            (pt(.245,-sy-.06,-.215),.081*thickness),(pt(.315,-sy-.025,-.135),.062*thickness)]
+    if short:
+        budget(sleeve('Firing_short_sleeve',points[:3],root,sleeve_mat,sleeve_mat),.24)
+        loft('Firing_bare_forearm',[(*p,r,r) for p,r in points[2:]],skin,root,seg=28,steps=4)
+    else:budget(sleeve('Firing_sleeve',points,root,sleeve_mat,cuff_mat),.24)
+    fingers=[]
+    for i in range(3):
+        zz=-.13-i*.032
+        fingers.append(([pt(.354,-sy-.055,zz),pt(.397,-sy-.028,zz-.002),
+                         pt(.387,-sy+.016,zz+.008)],.018))
+    fingers.insert(0,([pt(.360,-sy-.065,-.091),pt(.444,-sy-.047,-.067),pt(.472,-sy-.008,-.077)],.017))
+    hand=glove('Firing_hand',pt(.321,-sy-.047,-.149),(.061,.049,.075),fingers,
+        [pt(.295,-sy-.012,-.116),pt(.325,-sy+.027,-.055),pt(.372,-sy+.012,-.033)],root,skin)
+    budget(hand,.20)
+    join_parts('Firing_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],gp)
+    before=set(bpy.data.objects)
+    points=[(pt(0,sy,0),.103*thickness),(pt(.08,sy+.036,-.12),.098*thickness),
+            (pt(.225,sy+.020,-.252),.085*thickness),
+            (pt(.445,.14,-.222),.075*thickness),(pt(.640,-sy+.055,-.11),.059*thickness)]
+    if short:
+        budget(sleeve('Support_short_sleeve',points[:3],root,sleeve_mat,sleeve_mat),.24)
+        loft('Support_bare_forearm',[(*p,r,r) for p,r in points[2:]],skin,root,seg=28,steps=4)
+    else:budget(sleeve('Support_sleeve',points,root,sleeve_mat,cuff_mat),.24)
+    fingers=[]
+    for i in range(4):
+        xx=.616+i*.035
+        fingers.append(([pt(xx,-sy-.022,-.071),pt(xx,-sy-.060,-.029),
+                         pt(xx,-sy-.041,.009),pt(xx,-sy-.016,.006)],.016))
+    hand=glove('Support_hand',pt(.679,-sy+.014,-.095),(.090,.055,.046),fingers,
+        [pt(.620,-sy+.045,-.080),pt(.645,-sy+.057,-.024),pt(.674,-sy+.033,-.005)],root,skin)
+    budget(hand,.20)
+    arm=join_parts('Support_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],ab)
+    arm.data.transform(Matrix.Rotation(math.pi/2,4,'Y'))
+    shotgun(gp,wood,iron,brass,root)
+    return gp,ab
+
+
+def preserve_frozen_vinyl_export(path, reference):
+    """Restore frozen byte ordering only after verifying regenerated geometry.
+
+    Blender's decimator/exporter reorders triangles and unused UVs between
+    processes. Texture-free frozen assets retain the archived serialization.
+    Oriented triangles, nodes and materials must match; position differences
+    are limited to cancellation noise <=1 nanometer before restoring bytes;
+    normal differences are limited to float32 arithmetic (<=1e-6). Fail closed
+    on any shape change. No remapping or normalization for newly authored assets.
+    """
+    a=GLB(reference);b=GLB(path)
+    # Buffer/accessor layout may also deduplicate differently when order changes.
+    for key in set(a.doc)|set(b.doc):
+        if key not in ('buffers','bufferViews','accessors','meshes'):
+            assert a.doc.get(key)==b.doc.get(key),('Frozen metadata changed',key)
+    assert len(a.doc['meshes'])==len(b.doc['meshes'])
+    assert not a.doc.get('textures') and not a.doc.get('images')
+    def records(g,p):
+        positions=g.accessor(p['attributes']['POSITION'])
+        normals=g.accessor(p['attributes']['NORMAL'])
+        ids=[v[0] for v in g.accessor(p['indices'])];out=[]
+        for i in range(0,len(ids),3):
+            indices=ids[i:i+3]
+            rotations=[indices[k:]+indices[:k] for k in range(3)]
+            order=min(rotations,key=lambda r:tuple(tuple(round(v,8) for v in positions[j]) for j in r))
+            points=tuple(positions[j] for j in order)
+            key=tuple(tuple(round(v,8) for v in p) for p in points)
+            out.append((key,points,tuple(normals[j] for j in order)))
+        return sorted(out)
+    normal_error=0
+    for m,n in zip(a.doc['meshes'],b.doc['meshes']):
+        assert m['name']==n['name'] and len(m['primitives'])==len(n['primitives'])
+        for p,q in zip(m['primitives'],n['primitives']):
+            assert p.get('material')==q.get('material') and p.get('mode',4)==q.get('mode',4)
+            assert set(p['attributes'])==set(q['attributes'])
+            f=records(a,p);g=records(b,q)
+            assert len(f)==len(g)
+            for (uk,u,un),(vk,v,vn) in zip(f,g):
+                assert uk==vk and max(abs(x-y) for p,q in zip(u,v) for x,y in zip(p,q))<=1e-9,('Frozen oriented triangle changed',m['name'])
+                error=max(abs(x-y) for p,q in zip(un,vn) for x,y in zip(p,q))
+                assert error<=1e-6,('Frozen normals changed',m['name'],error)
+                normal_error=max(normal_error,error)
+    changed=Path(path).read_bytes()!=Path(reference).read_bytes()
+    if changed:Path(path).write_bytes(Path(reference).read_bytes())
+    return {'serialization_restored':changed,'oriented_triangle_position_tolerance_m':1e-9,
+            'max_precanonical_normal_error':normal_error,'unused_uvs_restored_from_frozen_reference':True}

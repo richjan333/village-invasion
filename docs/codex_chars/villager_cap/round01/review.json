@@ -1,0 +1,11 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: round 02 required",
+  "model_sha256": "ea1f47a7eb930ba701acb213e6db771347e840e1bef272236cdaf4d66db22c56",
+  "notes": [
+    "Silhouette is too slim against target; broaden jacket and trouser legs in r02.",
+    "Cream chevron is visibly stepped; rebuild it with analytic shared boundaries.",
+    "Cap brim and two-handed grip fixed and checked in six views.",
+    "Hands are readable, but receiver is plainer than target; add lock detail in r02."
+  ]
+}
