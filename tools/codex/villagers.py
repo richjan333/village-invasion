@@ -26,6 +26,7 @@ SPECS={
 def build(model):
     rnd=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')),'02')
     assert rnd in ('01','02');polish=int(rnd)>=2;s=SPECS[model];w=s['width']
+    if polish and model=='villager_cap':w*=1.065
     dest=BASE/'docs/codex_chars'/model/f'round{rnd}';dest.mkdir(parents=True,exist_ok=True)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     root=toy.empty(model+'Codex');root['forward']='+X';root['style']='Kaja milestone1 / Milan r03 matte vinyl'
@@ -51,6 +52,10 @@ def build(model):
     ll=toy.empty('LegL',(0,-.157*w,.69),root);lr=toy.empty('LegR',(0,.157*w,.69),root)
     before=set(bpy.data.objects)
     toy.trouser_leg('Left_trousers',-.157*w,pants,pants if model=='villager_m3' else cuff,root)
+    if polish and model=='villager_cap':
+        for name in ('Left_trousers','Left_trousers_cuff'):
+            for v in bpy.data.objects[name].data.vertices:
+                v.co.x*=1.10;v.co.y=-.157*w+(v.co.y+.157*w)*1.10
     if model in ('villager_scarf','villager_f2'):
         # Visible stockings / bare calves under skirt and soft low clogs.
         upper=toy.loft('Left_clog',[(.045,-.157*w,.039,.154,.108),(.045,-.157*w,.08,.150,.102),
@@ -78,6 +83,12 @@ def build(model):
     if s['armed']:
         gp,ab=toy.armed_vinyl_arms(root,(.035,sy,1.184),cloth,cuff,skin,wood,iron,brass,
             short=model=='villager_m3',thickness=.94 if model=='villager_f3' else 1)
+        if polish:
+            before=set(bpy.data.objects)
+            for side in (-1,1):
+                toy.box('Lock_plate',(.55,-sy+side*.044,1.198),(.132,.007,.066),brass,.008,root)
+                for x in (.504,.59):toy.blob('Lock_screw',(x,-sy+side*.050,1.199),(.008,.004,.008),iron,root,seg=12,rings=8)
+            toy.join_parts('Lock_plate_detail',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],gp)
     else:
         al=toy.empty('ArmL',(.035,-sy,1.184),root);ar=toy.empty('ArmR',(.035,sy,1.184),root)
         before=set(bpy.data.objects)
@@ -209,13 +220,38 @@ def build(model):
     # Character-specific garments retain the legacy colors and accessories.
     if model=='villager_cap':
         teal=toy.material('tracksuit_teal','1c9aa0',.80)
-        torso.data.materials.append(teal);torso.data.materials.append(cream)
-        for p in torso.data.polygons:
-            center=p.center;v=[torso.data.vertices[i].co for i in p.vertices]
-            zz=sum(p.z for p in v)/len(v);yy=sum(abs(p.y) for p in v)/len(v)
-            chevron=1.03+.33*yy
-            if zz>chevron: p.material_index=1
-            if abs(zz-chevron)<(.039 if polish else .026):p.material_index=2
+        if polish:
+            # Two continuous shared-vertex boundaries form a real chevron.
+            bpy.data.objects.remove(torso,do_unlink=True)
+            levels=[.692,.728,.82,.895,.955,1.008,1.10,1.17,1.215]
+            verts=[];faces=[];N=64
+            for k,level in enumerate(levels):
+                for j in range(N):
+                    a=2*math.pi*j/N
+                    z=level+(.115*abs(math.sin(a)) if k in (4,5) else 0)
+                    if k==6:z=1.15+.025*abs(math.sin(a))
+                    if k==7:z=1.17+.025*abs(math.sin(a))
+                    c=next((i for i in range(len(controls)-1) if controls[i][2]<=z<=controls[i+1][2]),len(controls)-2)
+                    t=max(0,min(1,(z-controls[c][2])/(controls[c+1][2]-controls[c][2])))
+                    p=toy.catmull(controls[max(0,c-1)],controls[c],controls[c+1],controls[min(len(controls)-1,c+2)],t)
+                    verts.append((p[0]+p[3]*math.cos(a),p[4]*math.sin(a),z))
+            for k in range(len(levels)-1):
+                for j in range(N):faces.append((k*N+j,k*N+(j+1)%N,(k+1)*N+(j+1)%N,(k+1)*N+j))
+            faces += [tuple(reversed(range(N))),tuple((len(levels)-1)*N+j for j in range(N))]
+            torso=toy.mesh('Torso',verts,faces,cloth,root)
+            torso.data.materials.append(teal);torso.data.materials.append(cream)
+            for p in torso.data.polygons:
+                ring=p.index//N
+                if ring==4:p.material_index=2
+                elif ring in (5,6,7):p.material_index=1
+        else:
+            torso.data.materials.append(teal);torso.data.materials.append(cream)
+            for p in torso.data.polygons:
+                v=[torso.data.vertices[i].co for i in p.vertices]
+                zz=sum(p.z for p in v)/len(v);yy=sum(abs(p.y) for p in v)/len(v)
+                chevron=1.03+.33*yy
+                if zz>chevron:p.material_index=1
+                if abs(zz-chevron)<.026:p.material_index=2
         toy.loft('Tracksuit_hem',[(0,0,.686,rx*.91,ry*.95),(0,0,.721,rx*.98,ry*.99)],cuff,root,seg=48,steps=3,vertical=True)
         tube('Jacket_zip',[(rx*.91+.011,0,.708),(rx*1.07,0,.88),(rx+.011,0,1.015),(.174,0,1.13)],.006,cream)
         toy.open_garment('Stand_collar',[(1.17,.12,.139,.6,.025),(1.235,.105,.132,.55,.028)],cloth,root,segments=32)

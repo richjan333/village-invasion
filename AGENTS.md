@@ -87,3 +87,11 @@ contracts and reviews live in docs/codex_chars/<model>/roundNN/.
 `verify_chars_regression.py --rebuild` uses isolated outputs to prove both
 frozen builders stay binary-identical to Kaja r12 and Milan r03. Never edit
 old toylib functions or change the frozen GLBs to conceal legacy QA failures.
+Milan's original constructive export has unstable triangle order / unused UVs.
+`preserve_frozen_vinyl_export` guards nodes/materials/oriented triangle positions
+(<=1 nm cancellation noise) and normals (<=1e-6), then restores r03 serialization.
+The returned GLB is byte-identical; a changed surface fails the guard. Kaja's
+rebuild is already byte-stable without this step. See regression logs and hashes.
+On this host Blender background shutdown hangs in PulseAudio. New village
+wrappers exit with os._exit only after export/snapshots/log flushing are complete;
+the isolated regression runner uses the same shutdown workaround.

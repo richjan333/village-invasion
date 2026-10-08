@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Broader neighbour silhouette, continuous chevron and detailed editable shotgun.",
+  "notes": [
+    "Chevron boundaries are now continuous in front/back views; cap brim and both grips checked.",
+    "Remaining: cap-panel seams are subtle, facial sculpt and trouser folds are simpler than the concept."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "458ccac7bb24314eb7e0e7aa4b9abac9504297b6e0eafa297c1c4354588dc5d2"
+}

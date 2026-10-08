@@ -25,7 +25,7 @@ Rest arm/body overlaps are accepted. No external textures or game-script changes
 
 | Model | Height | Character | Completed rounds |
 |---|---:|---|---|
-| villager_cap | 1.72 m | blue shellsuit, cap, brown moustache | pending |
+| villager_cap | 1.72 m | blue shellsuit, cap, brown moustache | r01, r02 |
 | villager_m3 | 1.75 m | denim vest, brown mullet, earring | pending |
 | villager_old | 1.59 m | cardigan, white hair, glasses, pipe, cane | pending |
 | villager_scarf | 1.55 m | navy scarf, pink dress, cream apron | pending |

@@ -17,7 +17,7 @@ if not GIT.exists():
     subprocess.run(['git','clone','--bare','--no-hardlinks',str(BASE),str(GIT)],check=True)
 def git(*args):return subprocess.check_output(['git',f'--git-dir={GIT}',f'--work-tree={BASE}',*args],cwd=BASE,text=True).strip()
 assert subprocess.run(['git',f'--git-dir={GIT}','show-ref','--verify','--quiet',f'refs/tags/{tag}']).returncode!=0,'existing immutable tag'
-for name in ('villagers','toylib','verify_chars','render_chars','compare_chars','archive_chars','verify_chars_regression',f'make_{model}'):
+for name in ('villagers','toylib','make_milan','verify_chars','render_chars','compare_chars','archive_chars','verify_chars_regression','run_char_round','review_char_round',f'make_{model}'):
     source=BASE/f'tools/codex/{name}.py'
     if source.exists():shutil.copy2(source,dest/f'{name}_snapshot.txt')
 files={str(p.relative_to(dest)):hashlib.sha256(p.read_bytes()).hexdigest() for p in dest.rglob('*') if p.is_file() and p.name!='manifest.json'}
@@ -26,7 +26,8 @@ paths=['AGENTS.md',f'assets/models_codex/{model}_codex.glb',f'docs/reference/{mo
        f'docs/reference/{model}_target_prompt.txt',f'docs/codex_chars/{model}/round{rnd}',
        'docs/codex_chars/README.md','docs/codex_chars/regression']
 paths += [str(p.relative_to(BASE)) for p in (BASE/'tools/codex').glob('*.py') if p.name in
-    ('villagers.py','toylib.py','make_milan.py','verify_chars.py','render_chars.py','compare_chars.py','archive_chars.py','verify_chars_regression.py',f'make_{model}.py','check_chars.gd')]
+    ('villagers.py','toylib.py','make_milan.py','verify_chars.py','render_chars.py','compare_chars.py','archive_chars.py','verify_chars_regression.py','run_char_round.py','review_char_round.py',f'make_{model}.py')]
+paths.append('tools/codex/check_chars.gd')
 paths=[p for p in paths if (BASE/p).exists()]
 git('read-tree','HEAD');git('add','--',*paths)
 git('-c','user.name=Codex','-c','user.email=codex@local','commit','-m',title);git('tag',tag)

@@ -1,0 +1,61 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+09:47:33 | INFO: Data are loaded, start creating Blender stuff
+09:47:33 | INFO: Blender create Mesh node Sphere.002
+09:47:33 | INFO: Blender create Mesh node Brow
+09:47:33 | INFO: Blender create Mesh node Brow.001
+09:47:33 | INFO: Blender create Mesh node Sphere.026
+09:47:33 | INFO: Blender create Mesh node Cap_crown
+09:47:33 | INFO: Blender create Mesh node Cap_panel_seam
+09:47:33 | INFO: Blender create Mesh node Cap_panel_seam.001
+09:47:33 | INFO: Blender create Mesh node Cap_panel_seam.002
+09:47:33 | INFO: Blender create Mesh node Cap_panel_seam.003
+09:47:33 | INFO: Blender create Mesh node Cube.010
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.001
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.002
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.003
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.004
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.005
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.006
+09:47:33 | INFO: Blender create Mesh node Cap_side_hair.007
+09:47:33 | INFO: Blender create Mesh node Cream_cap_visor
+09:47:33 | INFO: Blender create Mesh node Sphere.013
+09:47:33 | INFO: Blender create Mesh node Sphere.019
+09:47:33 | INFO: Blender create Mesh node Sphere.014
+09:47:33 | INFO: Blender create Mesh node Sphere.020
+09:47:33 | INFO: Blender create Mesh node Sphere.018
+09:47:33 | INFO: Blender create Mesh node Sphere.024
+09:47:33 | INFO: Blender create Mesh node Sphere.016
+09:47:33 | INFO: Blender create Mesh node Sphere.022
+09:47:33 | INFO: Blender create Mesh node Sphere.017
+09:47:33 | INFO: Blender create Mesh node Sphere.023
+09:47:33 | INFO: Blender create Mesh node Sphere.015
+09:47:33 | INFO: Blender create Mesh node Sphere.021
+09:47:33 | INFO: Blender create Mesh node Cube.005
+09:47:33 | INFO: Blender create Mesh node Sphere.001
+09:47:33 | INFO: Blender create Mesh node Cube.008
+09:47:33 | INFO: Blender create Mesh node Sphere.003
+09:47:33 | INFO: Blender create Mesh node Cube.003
+09:47:33 | INFO: Blender create Mesh node Sphere.009
+09:47:33 | INFO: Blender create Mesh node Jacket_pocket_welt
+09:47:33 | INFO: Blender create Mesh node Jacket_pocket_welt.001
+09:47:33 | INFO: Blender create Mesh node Jacket_zip
+09:47:33 | INFO: Blender create Mesh node Left_sneaker_lace
+09:47:33 | INFO: Blender create Mesh node Left_sneaker_lace.003
+09:47:33 | INFO: Blender create Mesh node Moustache
+09:47:33 | INFO: Blender create Mesh node Moustache.001
+09:47:33 | INFO: Blender create Mesh node Mouth
+09:47:33 | INFO: Blender create Mesh node Sphere
+09:47:33 | INFO: Blender create Mesh node Sphere.025
+09:47:33 | INFO: Blender create Mesh node Stand_collar
+09:47:33 | INFO: Blender create Mesh node Torso.001
+09:47:33 | INFO: Blender create Mesh node Tracksuit_hem
+09:47:33 | INFO: glTF import finished in 0.21s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:28.882  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_cap/round02/back.png'
+00:55.124  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_cap/round02/face_detail.png'
+01:23.944  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_cap/round02/hands_detail.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_cap/round02
