@@ -610,7 +610,7 @@ def shotgun(pivot, wood, iron, brass, parent=None):
 
 
 def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, brass,
-                     short=False, thickness=1):
+                     short=False, thickness=1, clean_cuffs=False):
     """Kaja's shoulder convention and +pi/2 support-arm rest encoding.
 
     Both shoulders share X/Z so applying GP angle and AB angle+pi/2 preserves
@@ -626,7 +626,12 @@ def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, bra
     if short:
         budget(sleeve('Firing_short_sleeve',points[:3],root,sleeve_mat,sleeve_mat),.24)
         loft('Firing_bare_forearm',[(*p,r,r) for p,r in points[2:]],skin,root,seg=28,steps=4)
-    else:budget(sleeve('Firing_sleeve',points,root,sleeve_mat,cuff_mat),.24)
+    else:budget(sleeve('Firing_sleeve',points,root,sleeve_mat,sleeve_mat if clean_cuffs else cuff_mat),.24)
+    firing_cuff=None
+    if clean_cuffs and not short:
+        wrist=Vector(points[-1][0]);direction=(wrist-Vector(points[-2][0])).normalized()
+        firing_cuff=loft('Firing_cuff',[( *(wrist-direction*.046),.068,.068),
+            (*(wrist-direction*.022),.068,.068),(*(wrist+direction*.006),.064,.064)],cuff_mat,root,seg=32,steps=3)
     fingers=[]
     for i in range(3):
         zz=-.13-i*.032
@@ -636,7 +641,8 @@ def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, bra
     hand=glove('Firing_hand',pt(.321,-sy-.047,-.149),(.061,.049,.075),fingers,
         [pt(.295,-sy-.012,-.116),pt(.325,-sy+.027,-.055),pt(.372,-sy+.012,-.033)],root,skin)
     budget(hand,.20)
-    join_parts('Firing_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],gp)
+    join_parts('Firing_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH' and o!=firing_cuff],gp)
+    if firing_cuff:join_parts('Firing_cuff',[firing_cuff],gp)
     before=set(bpy.data.objects)
     points=[(pt(0,sy,0),.103*thickness),(pt(.08,sy+.036,-.12),.098*thickness),
             (pt(.225,sy+.020,-.252),.085*thickness),
@@ -644,7 +650,12 @@ def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, bra
     if short:
         budget(sleeve('Support_short_sleeve',points[:3],root,sleeve_mat,sleeve_mat),.24)
         loft('Support_bare_forearm',[(*p,r,r) for p,r in points[2:]],skin,root,seg=28,steps=4)
-    else:budget(sleeve('Support_sleeve',points,root,sleeve_mat,cuff_mat),.24)
+    else:budget(sleeve('Support_sleeve',points,root,sleeve_mat,sleeve_mat if clean_cuffs else cuff_mat),.24)
+    support_cuff=None
+    if clean_cuffs and not short:
+        wrist=Vector(points[-1][0]);direction=(wrist-Vector(points[-2][0])).normalized()
+        support_cuff=loft('Support_cuff',[( *(wrist-direction*.047),.066,.066),
+            (*(wrist-direction*.022),.066,.066),(*(wrist+direction*.006),.062,.062)],cuff_mat,root,seg=32,steps=3)
     fingers=[]
     for i in range(4):
         xx=.616+i*.035
@@ -653,8 +664,10 @@ def armed_vinyl_arms(root, shoulder, sleeve_mat, cuff_mat, skin, wood, iron, bra
     hand=glove('Support_hand',pt(.679,-sy+.014,-.095),(.090,.055,.046),fingers,
         [pt(.620,-sy+.045,-.080),pt(.645,-sy+.057,-.024),pt(.674,-sy+.033,-.005)],root,skin)
     budget(hand,.20)
-    arm=join_parts('Support_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH'],ab)
+    arm=join_parts('Support_arm_and_hand',[o for o in bpy.data.objects if o not in before and o.type=='MESH' and o!=support_cuff],ab)
     arm.data.transform(Matrix.Rotation(math.pi/2,4,'Y'))
+    if support_cuff:
+        join_parts('Support_cuff',[support_cuff],ab).data.transform(Matrix.Rotation(math.pi/2,4,'Y'))
     shotgun(gp,wood,iron,brass,root)
     return gp,ab
 

@@ -51,7 +51,7 @@ def build(model):
     # Lower half has no static pelvis. Every trouser/skin surface belongs to legs.
     ll=toy.empty('LegL',(0,-.157*w,.69),root);lr=toy.empty('LegR',(0,.157*w,.69),root)
     before=set(bpy.data.objects)
-    leg_cuff=pants if model=='villager_m3' or (polish and model=='villager_old') else cuff
+    leg_cuff=pants if model=='villager_m3' or (polish and model in ('villager_old','villager_scarf','villager_f2')) else cuff
     toy.trouser_leg('Left_trousers',-.157*w,pants,leg_cuff,root)
     if polish and model=='villager_cap':
         for name in ('Left_trousers','Left_trousers_cuff'):
@@ -83,7 +83,8 @@ def build(model):
             (0,0,.365,rx*1.25,ry*1.25)],cloth,ll,lr,root)
     if s['armed']:
         gp,ab=toy.armed_vinyl_arms(root,(.035,sy,1.184),cloth,cuff,skin,wood,iron,brass,
-            short=model=='villager_m3',thickness=.94 if model=='villager_f3' else 1)
+            short=model=='villager_m3',thickness=.94 if model=='villager_f3' else 1,
+            clean_cuffs=polish and model in ('villager_scarf','villager_f2','villager_f3'))
         if polish:
             before=set(bpy.data.objects)
             for side in (-1,1):
@@ -178,9 +179,9 @@ def build(model):
                     (.162*math.cos(a)-.02,.204*math.sin(a),1.69),(-.025,0,1.741)],.002,cuff)
     elif model=='villager_scarf':
         navy=toy.material('headscarf_navy','1f2f6a',.84)
-        toy.open_garment('Headscarf_sides',[(1.225,.129,.160,.70,-.047),(1.37,.216,.251,1.1,-.025),
+        sides=toy.open_garment('Headscarf_sides',[(1.225,.129,.160,.70,-.047),(1.37,.216,.251,1.1,-.025),
             (1.53,.225,.263,1.12,-.023),(1.61,.189,.232,.78,-.017)],navy,root,thickness=.018)
-        toy.loft('Headscarf_crown',[(-.015,0,1.56,.197,.248),(-.025,0,1.63,.201,.247),
+        crown=toy.loft('Headscarf_crown',[(-.015,0,1.56,.197,.248),(-.025,0,1.63,.201,.247),
             (-.031,0,1.69,.128,.175),(-.03,0,1.718,.003,.003)],navy,root,seg=40,steps=4,vertical=True)
         blob('Scarf_knot',(.164,0,1.237),(.037,.049,.033),navy)
         for side in (-1,1):
@@ -188,12 +189,18 @@ def build(model):
                 (.171,side*.087,1.162,.003,.014)],navy,root,seg=20,steps=3,vertical=True)
             blob('Pearl_earring',(.025,side*(hy+.018),hz-.092),(.018,.012,.023),white)
         if polish:
-            # Raised dots on actual scarf shell, deliberately sparse at game scale.
-            for z,rxh,ryh in ((1.41,.217,.263),(1.51,.226,.275),(1.61,.204,.258),(1.66,.18,.226)):
+            hood=toy.union('Headscarf_sculpt',[sides,crown],navy,voxel=.004,ratio=.30,parent=root)
+            toy.hair_lock('Gray_fringe_left',[(.111,-.085,1.618),(.176,-.107,1.595),(.169,-.168,1.531)],.040,hair,root)
+            toy.hair_lock('Gray_fringe_right',[(.112,.016,1.650),(.179,.068,1.613),(.167,.151,1.545)],.039,hair,root)
+            bpy.context.view_layer.update()
+            # Thin discs sit on ray-cast scarf surfaces, never floating beads.
+            for z in (1.41,1.51,1.61,1.66):
                 for j in range(9):
                     a=1.17+j*(2*math.pi-2.34)/8
-                    p=(-.025+rxh*math.cos(a),ryh*math.sin(a),z)
-                    o=blob('Scarf_cream_dot',p,(.010,.010,.010),cream)
+                    hit,p,n,_=hood.ray_cast(Vector((.50*math.cos(a),.55*math.sin(a),z)),Vector((-math.cos(a),-math.sin(a),0)))
+                    if hit:
+                        o=toy.blob('Scarf_cream_dot',tuple(p+n*.0015),(.010,.010,.0018),cream,root,seg=16,rings=8)
+                        o.rotation_euler=n.to_track_quat('Z','Y').to_euler()
     else:
         blob('Hair_back',(-.122,0,hz+.045),(.135,hy+.01,.218),hair)
         for side in (-1,1):
@@ -312,10 +319,24 @@ def build(model):
                     (.731,rx+.026,ry+.025,.56,0)],cuff,root,segments=40)
     elif model=='villager_scarf':
         # Bib on torso; apron below waist is leg-attached, like the dress.
-        toy.loft('Apron_bib',[(.185,0,1.17,.013,.078),(.228,0,1.045,.018,.128),
-            (.260,0,.85,.016,.196),(.246,0,.704,.015,.205)],cream,root,seg=32,steps=4,vertical=True)
-        toy.split_skirt('Lower_apron',[(.244,0,.699,.021,.200),(.297,0,.55,.021,.244),
-            (.329,0,.378,.018,.248)],cream,ll,lr,root)
+        if polish:
+            toy.front_panel('Apron_bib',[(.704,rx*.96+.018,ry*.98+.018,0),
+                (.85,rx*1.04+.020,ry*1.04+.020,.002),(1.045,rx*.96+.018,ry*.97+.018,.012),
+                (1.17,.164,.167,.021)],cream,root,arc=.72)
+            panel=toy.front_panel('Lower_apron',[(.378,rx*1.245+.018,ry*1.245+.018,0),
+                (.56,rx*1.14+.019,ry*1.15+.019,0),(.699,rx*.96+.018,ry*.98+.018,0)],cream,root,arc=.75)
+            toy.split_panel(panel,ll,lr,'Lower_apron')
+            pocket=toy.front_panel('Lower_apron_pocket',[(.468,rx*1.20+.036,ry*1.20+.031,0),
+                (.579,rx*1.13+.036,ry*1.13+.031,0)],cream,root,arc=.22,segments=12)
+            toy.split_panel(pocket,ll,lr,'Lower_apron_pocket')
+            toy.loft('Apron_waist_tie',[(0,0,.705,rx+.020,ry+.013),(0,0,.731,rx+.021,ry+.014)],cream,root,seg=48,steps=2,vertical=True)
+            blob('Apron_back_knot',(-rx-.028,0,.72),(.030,.031,.030),cream)
+            for side in (-1,1):blob('Apron_back_bow',(-rx-.030,side*.054,.72),(.025,.052,.026),cream)
+        else:
+            toy.loft('Apron_bib',[(.185,0,1.17,.013,.078),(.228,0,1.045,.018,.128),
+                (.260,0,.85,.016,.196),(.246,0,.704,.015,.205)],cream,root,seg=32,steps=4,vertical=True)
+            toy.split_skirt('Lower_apron',[(.244,0,.699,.021,.200),(.297,0,.55,.021,.244),
+                (.329,0,.378,.018,.248)],cream,ll,lr,root)
         for side in (-1,1):tube('Apron_strap',[(.192,side*.064,1.167),(.082,side*.106,1.23),(-.04,side*.13,1.223)],.015,cream)
         if polish:
             # Decorative six-petal flowers placed on rear/side dress, away from apron.
@@ -323,9 +344,27 @@ def build(model):
             for side in (-1,1):
                 for z in (.78,.94,1.08):
                     center=Vector((-.035,side*(ry+.006),z))
-                    blob('Flower_center',tuple(center),(.013,.009,.013),green)
+                    toy.blob('Flower_center',tuple(center),(.011,.005,.011),green,root,seg=10,rings=6)
                     for j in range(5):
-                        a=j*2*math.pi/5;blob('Flower_petal',tuple(center+Vector((.021*math.cos(a),0,.021*math.sin(a)))),(.014,.008,.014),floral)
+                        a=j*2*math.pi/5
+                        toy.blob('Flower_petal',tuple(center+Vector((.019*math.cos(a),0,.019*math.sin(a)))),(.012,.005,.012),floral,root,seg=10,rings=6)
+            # Sparse, mirrored skirt flowers are themselves lower-half geometry.
+            left_dress=bpy.data.objects['Lower_dress_L'];bpy.context.view_layer.update();before=set(bpy.data.objects)
+            for z in (.45,.57):
+                for a in (-1.13,-1.88,-2.58):
+                    world_origin=Vector((.6*math.cos(a),.6*math.sin(a),z))
+                    hit,p,n,_=left_dress.ray_cast(left_dress.matrix_world.inverted()@world_origin,Vector((-math.cos(a),-math.sin(a),0)))
+                    if not hit:continue
+                    center=left_dress.matrix_world@p+n*.002;u=Vector((0,0,1));v=n.cross(u).normalized()
+                    toy.blob('Skirt_flower_center',tuple(center),(.010,.010,.010),green,root,seg=10,rings=6)
+                    for j in range(5):
+                        theta=j*2*math.pi/5;pos=center+(u*math.cos(theta)+v*math.sin(theta))*.019
+                        toy.blob('Skirt_flower_petal',tuple(pos),(.011,.011,.011),floral,root,seg=10,rings=6)
+            parts=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
+            if parts:
+                flowers=toy.join_parts('Lower_flowers_L',parts,ll)
+                toy.active(flowers);mod=flowers.modifiers.new('mirror_triangles','TRIANGULATE');bpy.ops.object.modifier_apply(modifier=mod.name)
+                toy.mirror_parts([flowers],lr,'Mirror_')[0].name='Lower_flowers_R'
     elif model=='villager_f2':
         for side in (-1,1):
             toy.loft('Housecoat_shawl_collar',[(.13,side*.062,1.223,.024,.037),(.213,side*.102,1.104,.029,.037),
@@ -384,7 +423,7 @@ def build(model):
     tris=sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons)
     # Preserve leg reflection by decimating torso/head/arms only when necessary.
     if tris>38000:
-        editable=[o for o in meshes if not o.name.startswith(('Left_leg','Right_leg','Lower_'))]
+        editable=[o for o in meshes if not o.name.startswith(('Left_leg','Right_leg','Lower_','Firing_cuff','Support_cuff'))]
         fixed=tris-sum(len(p.vertices)-2 for o in editable for p in o.data.polygons)
         ratio=(37000-fixed)/(tris-fixed)
         for o in editable:toy.budget(o,ratio)

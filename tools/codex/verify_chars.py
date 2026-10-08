@@ -92,11 +92,12 @@ def verify(path):
     assert not any('skull' in n['name'].lower() for n in g.nodes),'unrequested skull accessory'
     # Lower garments disappear completely when legs are hidden in window mode.
     legs=descendants(g,pivots['LegL'])|descendants(g,pivots['LegR'])
+    arms=set().union(*(descendants(g,i) for n,i in pivots.items() if n not in ('LegL','LegR')))
     hip=l[1];window=[]
     for i,n in enumerate(g.nodes):
         if 'mesh' not in n:continue
         if n['name'].startswith(('Left_leg','Right_leg','Lower_')):assert i in legs,n['name']
-        if i not in legs and 'arm' not in n['name'].lower() and n['name']!='Walking_stick':
+        if i not in legs and i not in arms:
             assert g.bounds(n['name'])[0][1]>=hip-.032,(n['name'],'static lower half visible in window')
         if i in legs:window.append(n['name'])
     contact={}
