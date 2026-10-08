@@ -193,6 +193,12 @@ def build(model):
                 toy.hair_lock('Side_lock',[(-.004-i*.045,side*(hy-.007),1.53),
                     (-.051-i*.040,side*(hy+.009),1.38 if model=='villager_m3' else 1.40)],.039,hair,root)
         if model=='villager_m3':
+            if polish:
+                blob('Mullet_crown_mass',(-.003,0,1.615),(.188,.216,.091),hair)
+                for j in range(5):
+                    o=blob('Swept_crown_lobe',(.055,-.14+j*.067,1.665+(.022 if j in (1,2) else 0)),(.121,.061,.064),hair)
+                    o.rotation_euler.z=-.30;o.rotation_euler.y=-.12
+                toy.hair_lock('Mullet_cowlick',[(.064,-.023,1.642),(.106,-.037,1.716),(.066,-.012,1.73)],.032,hair,root)
             for side in (-1,1):
                 for j in range(4):
                     toy.hair_lock('Mullet_lock',[(-.15-j*.013,side*(.08+j*.035),1.56),
@@ -272,7 +278,14 @@ def build(model):
         if model=='villager_m3':
             for j,col in enumerate(('c8322d','f2f0ea','d1a63a')):
                 patch=toy.material('band_patch_'+str(j),col,.82)
-                p=box('Band_patch',(.169,-.214,1.12-j*.075),(.024,.045,.040),patch,.005);p.rotation_euler.z=-.65
+                p=box('Band_patch',(.224,-.145,1.03-j*.075) if polish else (.169,-.214,1.12-j*.075),(.024,.045,.040),patch,.005);p.rotation_euler.z=-.30 if polish else -.65
+            if polish:
+                toy.open_garment('Vest_hem',[(.695,rx+.029,ry+.028,.58,0),(.735,rx+.030,ry+.025,.57,0)],outer,root,segments=40)
+                belt=toy.material('rocker_leather_belt','1a1410',.75)
+                toy.loft('Black_leather_belt',[(0,0,.686,rx*.93,ry*.95),(0,0,.718,rx*.99,ry)],belt,root,seg=40,steps=2,vertical=True)
+                box('Rocker_belt_buckle',(rx+.023,0,.701),(.018,.063,.046),brass,.006)
+                box('Rocker_buckle_inset',(rx+.034,0,.701),(.006,.041,.026),belt,.005)
+                for z in (.81,.895,.98):blob('Vest_brass_button',(rx*.94,.145,z),(.010,.012,.012),brass)
         else:
             for z in (.765,.855,.945):blob('Cardigan_button',(rx*1.065,0,z),(.013,.012,.012),wood)
     elif model=='villager_scarf':

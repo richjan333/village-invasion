@@ -1,0 +1,86 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+09:56:24 | INFO: Data are loaded, start creating Blender stuff
+09:56:24 | INFO: Blender create Mesh node Support_bare_forearm
+09:56:24 | INFO: Blender create Mesh node Cube.020
+09:56:24 | INFO: Blender create Mesh node Cube.021
+09:56:24 | INFO: Blender create Mesh node Cube.022
+09:56:24 | INFO: Blender create Mesh node Black_leather_belt
+09:56:24 | INFO: Blender create Mesh node Brow
+09:56:24 | INFO: Blender create Mesh node Brow.001
+09:56:24 | INFO: Blender create Mesh node Sphere.013
+09:56:24 | INFO: Blender create Mesh node Sphere.019
+09:56:24 | INFO: Blender create Mesh node Sphere.014
+09:56:24 | INFO: Blender create Mesh node Sphere.020
+09:56:24 | INFO: Blender create Mesh node Sphere.018
+09:56:24 | INFO: Blender create Mesh node Sphere.024
+09:56:24 | INFO: Blender create Mesh node Sphere.016
+09:56:24 | INFO: Blender create Mesh node Sphere.022
+09:56:24 | INFO: Blender create Mesh node Sphere.017
+09:56:24 | INFO: Blender create Mesh node Sphere.023
+09:56:24 | INFO: Blender create Mesh node Sphere.015
+09:56:24 | INFO: Blender create Mesh node Sphere.021
+09:56:24 | INFO: Blender create Mesh node Garment_lapel
+09:56:24 | INFO: Blender create Mesh node Garment_lapel.001
+09:56:24 | INFO: Blender create Mesh node Cube.013
+09:56:24 | INFO: Blender create Mesh node Firing_bare_forearm
+09:56:24 | INFO: Blender create Mesh node Cube.016
+09:56:24 | INFO: Blender create Mesh node Sphere.003
+09:56:24 | INFO: Blender create Mesh node Cube.011
+09:56:24 | INFO: Blender create Mesh node Sphere.026
+09:56:24 | INFO: Blender create Mesh node Sphere.009
+09:56:24 | INFO: Blender create Mesh node Left_boot_lace
+09:56:24 | INFO: Blender create Mesh node Left_boot_lace.003
+09:56:24 | INFO: Blender create Mesh node Moustache
+09:56:24 | INFO: Blender create Mesh node Moustache.001
+09:56:24 | INFO: Blender create Mesh node Mouth
+09:56:24 | INFO: Blender create Mesh node Mullet_cowlick
+09:56:24 | INFO: Blender create Mesh node Sphere.027
+09:56:24 | INFO: Blender create Mesh node Mullet_lock
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.001
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.002
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.003
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.004
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.005
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.006
+09:56:24 | INFO: Blender create Mesh node Mullet_lock.007
+09:56:24 | INFO: Blender create Mesh node Sphere
+09:56:24 | INFO: Blender create Mesh node Sphere.025
+09:56:24 | INFO: Blender create Mesh node Open_denim_vest
+09:56:24 | INFO: Blender create Mesh node Cube.018
+09:56:24 | INFO: Blender create Mesh node Cube.019
+09:56:24 | INFO: Blender create Mesh node Cube.023
+09:56:24 | INFO: Blender create Mesh node Cube.024
+09:56:24 | INFO: Blender create Mesh node Rocker_earring
+09:56:24 | INFO: Blender create Mesh node Side_lock
+09:56:24 | INFO: Blender create Mesh node Side_lock.001
+09:56:24 | INFO: Blender create Mesh node Side_lock.002
+09:56:24 | INFO: Blender create Mesh node Side_lock.003
+09:56:24 | INFO: Blender create Mesh node Side_lock.004
+09:56:24 | INFO: Blender create Mesh node Side_lock.005
+09:56:24 | INFO: Blender create Mesh node Sphere.028
+09:56:24 | INFO: Blender create Mesh node Sphere.029
+09:56:24 | INFO: Blender create Mesh node Sphere.030
+09:56:24 | INFO: Blender create Mesh node Sphere.031
+09:56:24 | INFO: Blender create Mesh node Sphere.032
+09:56:24 | INFO: Blender create Mesh node Swept_fringe
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.001
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.002
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.003
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.004
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.005
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.006
+09:56:24 | INFO: Blender create Mesh node Swept_fringe.007
+09:56:24 | INFO: Blender create Mesh node Torso
+09:56:24 | INFO: Blender create Mesh node Sphere.033
+09:56:24 | INFO: Blender create Mesh node Sphere.034
+09:56:24 | INFO: Blender create Mesh node Sphere.035
+09:56:24 | INFO: Blender create Mesh node Vest_hem
+09:56:24 | INFO: glTF import finished in 0.24s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:24.071  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_m3/round02/back.png'
+00:48.348  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_m3/round02/face_detail.png'
+01:12.387  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_m3/round02/hands_detail.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_m3/round02
