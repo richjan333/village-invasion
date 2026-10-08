@@ -1,4 +1,5 @@
 """Read-only GLB contract check, Python standard library only."""
+from toylib import Solid, cross, dot, ray_distance, sub, surface_samples, transformed
 import argparse
 import json
 import math
@@ -39,15 +40,6 @@ triangles = sum(doc['accessors'][p['indices']]['count']//3
 assert triangles <= 40000
 
 
-def transformed(p, n):
-    """glTF quaternion TRS, recursively applied to model-space vertices."""
-    p = [a*b for a,b in zip(p,n.get('scale',[1,1,1]))]
-    x,y,z,w = n.get('rotation',[0,0,0,1])
-    u,v,q = p
-    p = [(1-2*y*y-2*z*z)*u+(2*x*y-2*z*w)*v+(2*x*z+2*y*w)*q,
-         (2*x*y+2*z*w)*u+(1-2*x*x-2*z*z)*v+(2*y*z-2*x*w)*q,
-         (2*x*z-2*y*w)*u+(2*y*z+2*x*w)*v+(1-2*x*x-2*y*y)*q]
-    return [a+b for a,b in zip(p,n.get('translation',[0,0,0]))]
 
 
 def positions(primitive):
@@ -106,16 +98,10 @@ hem_span=max(p[1] for p in hem_boundary)-min(p[1] for p in hem_boundary)
 assert hem_span < .00002, f'Jagged jacket hem: {hem_span}'
 
 
-def cross(a,b):
-    return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
 
 
-def dot(a,b):
-    return sum(x*y for x,y in zip(a,b))
 
 
-def sub(a,b):
-    return tuple(x-y for x,y in zip(a,b))
 
 
 # Geometry checks apply the actual game rotations to BOTH exported pivots.
@@ -187,17 +173,6 @@ for k in range(3):
 assert all(abs(m['min'][1])<.002 for m in leg_metrics), 'Unequal foot heights'
 
 
-def ray_distance(origin,direction,tri):
-    a,b,c=tri
-    e1,e2=sub(b,a),sub(c,a)
-    h=cross(direction,e2);det=dot(e1,h)
-    if abs(det)<1e-12: return None
-    delta=sub(origin,a);u=dot(delta,h)/det
-    if not 0<=u<=1: return None
-    q=cross(delta,e1);v=dot(direction,q)/det
-    if v<0 or u+v>1: return None
-    t=dot(e2,q)/det
-    return t if t>1e-8 else None
 
 
 clothing=[]
@@ -269,41 +244,8 @@ assert max(abs(p[0]-nodes[pivots['ArmB']]['translation'][0]) for p in rest_point
     'Rest hand extends forward instead of hanging'
 # Spatially indexed parity rays through the actual exported closed surfaces.
 # Each ray is along depth (glTF Z); triangles are indexed in the X/Y plane.
-class Solid:
-    def __init__(self, faces):
-        self.cells={}
-        self.step=.07
-        for tri in faces:
-            a,b,c=tri
-            determinant=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
-            if abs(determinant)<1e-12: continue
-            record=(a,b,c,determinant)
-            lo=[math.floor(min(p[k] for p in tri)/self.step) for k in (0,1)]
-            hi=[math.floor(max(p[k] for p in tri)/self.step) for k in (0,1)]
-            for x in range(lo[0],hi[0]+1):
-                for y in range(lo[1],hi[1]+1):
-                    self.cells.setdefault((x,y),[]).append(record)
-
-    def contains(self,p):
-        # Offset avoids shared edges; coalescing hits avoids duplicate surfaces.
-        x,y,z=p[0]+3.1e-8,p[1]+7.3e-8,p[2]
-        hits=[]
-        for a,b,c,det in self.cells.get((math.floor(x/self.step),math.floor(y/self.step)),[]):
-            u=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/det
-            v=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/det
-            if u>=0 and v>=0 and u+v<=1:
-                distance=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2])-z
-                if abs(distance)<1e-5: return False  # surface tolerance 0.01 mm
-                if distance>0: hits.append(round(distance,7))
-        return len(set(hits))%2==1
 
 
-def surface_samples(faces):
-    points=set(p for tri in faces for p in tri)
-    points.update(tuple(sum(p[k] for p in tri)/3 for k in range(3)) for tri in faces)
-    points.update(tuple((a[k]+b[k])/2 for k in range(3))
-                  for tri in faces for a,b in zip(tri,tri[1:]+tri[:1]))
-    return points
 
 # Both gloves share the body skin material. Check actual finger channels rather
 # than relying on four duplicate skin materials as component identifiers.

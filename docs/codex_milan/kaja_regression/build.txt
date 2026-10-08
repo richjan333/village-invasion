@@ -1,0 +1,25 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+07:31:39 | INFO: Data are loaded, start creating Blender stuff
+07:31:39 | INFO: Blender create Mesh node Sphere.001
+07:31:39 | INFO: Blender create Mesh node Sphere
+07:31:39 | INFO: Blender create Mesh node Jeans_LegL
+07:31:39 | INFO: Blender create Mesh node Jeans_LegL.001
+07:31:39 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+07:31:40 | INFO: glTF import finished in 0.17s
+INFO Draco is available, use library at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+07:31:40 | INFO: Starting glTF 2.0 export
+07:31:40 | INFO: Extracting primitive: Support_sleeve
+07:31:40 | INFO: Primitives created: 3
+07:31:40 | INFO: Extracting primitive: Sphere
+07:31:40 | INFO: Primitives created: 10
+07:31:40 | INFO: Extracting primitive: Jeans_LegL
+07:31:40 | INFO: Primitives created: 6
+07:31:40 | INFO: Extracting primitive: Jeans_LegL.001
+07:31:40 | INFO: Primitives created: 6
+07:31:40 | INFO: Extracting primitive: Accepted_r09_body_surfaces
+07:31:40 | INFO: Primitives created: 14
+07:31:40 | INFO: Finished glTF 2.0 export in 0.18331623077392578 s
+
+KAJA_EXPORT 39336
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)

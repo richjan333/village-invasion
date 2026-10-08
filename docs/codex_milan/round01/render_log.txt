@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_milan.py", line 43, in <module>
+    render(dest/f'hero_milan_codex_r{rnd}.glb',dest)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_milan.py", line 12, in render
+    bpy.ops.import_scene.gltf(filepath=str(model))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: Please select a file
+
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+Error: Please select a file
+
+Error: script failed, file: 'tools/codex/render_milan.py', exiting.
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

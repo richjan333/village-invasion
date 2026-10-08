@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/disk3/ai/projekty/richard-codex/tools/codex/verify_milan.py", line 54, in <module>
+    assert not hits,('Rest limb penetrates body',name,other,len(hits),hits[:3])
+           ^^^^^^^^
+AssertionError: ('Rest limb penetrates body', 'Left_leg_and_boot', 'Open_long_coat', 11, [(0.08810236304998398, 0.4753373712301254, 0.2651451751589775), (0.06528390571475029, 0.5237293392419815, 0.27661651745438576), (0.07205190012852351, 0.5394213149944941, 0.27356073757012683)])

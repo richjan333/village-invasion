@@ -10,6 +10,7 @@ from pathlib import Path
 import bpy
 
 BASE = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(BASE/'tools/codex'))
 ROUND = next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')), None)
 PREVIEW = BASE/'docs/codex_kaja'
 if ROUND:
@@ -26,6 +27,7 @@ if model is None or not model.exists():
     model = BASE/'assets/models_codex/hero_codex.glb'
 bpy.ops.import_scene.gltf(filepath=str(model))
 ROOT = bpy.data.objects['HeroCodex']
+from toylib import box, material, aim, light
 AB = bpy.data.objects['ArmB']
 GP = bpy.data.objects['GunPivot']
 GP.rotation_mode = 'XYZ'

@@ -1,0 +1,506 @@
+[
+  {
+    "mesh": "Left_arm_and_hand",
+    "triangles": 3412,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Right_arm_and_hand",
+    "triangles": 3412,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Belt",
+    "triangles": 122,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Beret_band",
+    "triangles": 218,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Beret_stalk",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Buckle_back",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Buckle_inset",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Buckle_tongue",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Coat_back_seam",
+    "triangles": 104,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Coat_patch_pocket",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Coat_patch_pocket.001",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Ear",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Ear.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Ear_inner",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Ear_inner.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_glint",
+    "triangles": 64,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_glint.001",
+    "triangles": 64,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_iris",
+    "triangles": 172,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_iris.001",
+    "triangles": 172,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_pupil",
+    "triangles": 138,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_pupil.001",
+    "triangles": 138,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_white",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Eye_white.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Green_beret",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Grey_brow",
+    "triangles": 390,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Grey_brow.001",
+    "triangles": 390,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Lapel",
+    "triangles": 202,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Lapel.001",
+    "triangles": 202,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Left_leg_and_boot",
+    "triangles": 1588,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Right_leg_and_boot",
+    "triangles": 1588,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Milan_head",
+    "triangles": 9176,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Moustache_lobe",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Moustache_lobe.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Moustache_tip",
+    "triangles": 326,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Moustache_tip.001",
+    "triangles": 326,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Mouth",
+    "triangles": 54,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Neck",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Nose",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Nose_bridge",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Nose_bridge.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Open_long_coat",
+    "triangles": 2226,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Pelvis",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Pocket_flap",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Pocket_flap.001",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Red_suspender",
+    "triangles": 148,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Red_suspender.001",
+    "triangles": 148,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_body",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_button",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_button.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_button.002",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_button.003",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_collar",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Shirt_collar.001",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.001",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.002",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.003",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.004",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.005",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.006",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Side_grey_hair.007",
+    "triangles": 282,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Suspender_clip",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  },
+  {
+    "mesh": "Suspender_clip.001",
+    "triangles": 116,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0,
+    "nonfinite_vertices": 0
+  }
+]

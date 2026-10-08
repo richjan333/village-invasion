@@ -3,6 +3,10 @@ import bpy, bmesh, math, sys, json, hashlib
 from pathlib import Path
 from mathutils import Vector, Matrix
 BASE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(BASE/'tools/codex'))
+from functools import partial
+from toylib import material, active, catmull, aim, light
+import toylib
 OUT = BASE/'assets/models_codex/hero_codex.glb'
 ROUND = next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')), None)
 PREVIEW = BASE/'docs/codex_kaja'
@@ -12,188 +16,40 @@ bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round11/hero_codex_
 ROOT=bpy.data.objects['HeroCodex']; GP=bpy.data.objects['GunPivot']; AB=bpy.data.objects['ArmB']
 for o in (GP,AB): o.rotation_mode='XYZ'
 TEAL=bpy.data.materials['jacket_teal']; RIB=bpy.data.materials['jacket_rib']; SKIN=bpy.data.materials['skin_peach']
-def material(name, hex_color, rough=.56, metal=0):
-    rgb = [int(hex_color[i:i+2], 16)/255 for i in (0, 2, 4)]
-    rgb = [v/12.92 if v < .04045 else ((v+.055)/1.055)**2.4 for v in rgb]
-    m = bpy.data.materials.new(name)
-    m.diffuse_color = (*rgb, 1)
-    m.use_nodes = True
-    bs = m.node_tree.nodes.get('Principled BSDF')
-    bs.inputs['Base Color'].default_value = (*rgb, 1)
-    bs.inputs['Roughness'].default_value = rough
-    bs.inputs['Metallic'].default_value = metal
-    bs.inputs['Specular IOR Level'].default_value = .14 if name == 'hair_dark_cocoa' else .24
-    return m
-
-
-def finish(o, name, mat, parent=ROOT):
-    o.name = name
-    o.parent = parent
-    o.data.materials.clear()
-    o.data.materials.append(mat)
-    for p in o.data.polygons:
-        p.use_smooth = True
-    return o
-
-
-def active(o):
-    bpy.ops.object.select_all(action='DESELECT')
-    o.select_set(True)
-    bpy.context.view_layer.objects.active = o
-
-
-def blob(name, pos, scale, mat, parent=ROOT, seg=24, rings=16):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, location=pos)
-    o = bpy.context.object
-    o.scale = scale
-    active(o)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    return finish(o, name, mat, parent)
-
-
-def box(name, pos, dims, mat, bevel=.012, parent=ROOT):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=pos)
-    o = bpy.context.object
-    o.scale = dims
-    active(o)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    b = o.modifiers.new('soft_edges', 'BEVEL')
-    b.width = bevel
-    b.segments = 4
-    bpy.ops.object.modifier_apply(modifier=b.name)
-    finish(o, name, mat, parent)
-    # Flat panels, smoothly rounded edge loops. Weighted normals survive GLB.
-    n = o.modifiers.new('panel_normals', 'WEIGHTED_NORMAL')
-    n.keep_sharp = True
-    bpy.ops.object.modifier_apply(modifier=n.name)
-    return o
-
-
-def mesh(name, verts, faces, mat, parent=ROOT):
-    data = bpy.data.meshes.new(name)
-    data.from_pydata(verts, [], faces)
-    data.update()
-    o = bpy.data.objects.new(name, data)
-    bpy.context.collection.objects.link(o)
-    return finish(o, name, mat, parent)
-
-
-def catmull(a, b, c, d, t):
-    return [.5*((2*bb)+(-aa+cc)*t+(2*aa-5*bb+4*cc-dd)*t*t+(-aa+3*bb-3*cc+dd)*t*t*t)
-            for aa,bb,cc,dd in zip(a,b,c,d)]
-
-
-def loft(name, control, mat, parent=ROOT, seg=32, steps=5, ref=(0, 1, 0), power=2, vertical=False):
-    """Smooth tube, analytic rings: clean material boundaries, no voxel color cuts."""
-    ctrl = [list(c) for c in control]
-    samples = []
-    for i in range(len(ctrl)-1):
-        for k in range(steps):
-            samples.append(catmull(ctrl[max(i-1, 0)], ctrl[i], ctrl[i+1], ctrl[min(i+2, len(ctrl)-1)], k/steps))
-    samples.append(ctrl[-1])
-    verts = []
-    for i, c in enumerate(samples):
-        p = Vector(c[:3])
-        tangent = Vector(samples[min(i+1, len(samples)-1)][:3])-Vector(samples[max(0, i-1)][:3])
-        tangent.normalize()
-        if vertical:
-            tangent = Vector((0,0,1))
-        v = Vector(ref)
-        if abs(v.dot(tangent)) > .94:
-            v = Vector((0,0,1)) if abs(tangent.z) < .94 else Vector((1,0,0))
-        v = (v-tangent*v.dot(tangent)).normalized()
-        u = v.cross(tangent).normalized()
-        for j in range(seg):
-            a = 2*math.pi*j/seg
-            co, si = math.cos(a), math.sin(a)
-            co = math.copysign(abs(co)**(2/power), co)
-            si = math.copysign(abs(si)**(2/power), si)
-            verts.append(tuple(p+u*co*c[3]+v*si*c[4]))
-    faces = []
-    for i in range(len(samples)-1):
-        for j in range(seg):
-            faces.append((i*seg+j, i*seg+(j+1)%seg, (i+1)*seg+(j+1)%seg, (i+1)*seg+j))
-    faces += [tuple(reversed(range(seg))), tuple((len(samples)-1)*seg+j for j in range(seg))]
-    return mesh(name, verts, faces, mat, parent)
-
-
-def tube(name, pts, radius, mat, parent=ROOT, seg=8, steps=4):
-    return loft(name, [(*p, radius, radius) for p in pts], mat, parent, seg, steps)
-
-
-def ring(name, center, r1, r2, thickness, mat, parent=ROOT, plane='YZ', segments=40):
-    # Closed torus topology: no coincident end caps at the frame's seam.
-    axis_a, axis_b = {
-        'YZ': ((0,1,0),(0,0,1)), 'XY': ((1,0,0),(0,1,0)),
-        'XZ': ((1,0,0),(0,0,1))}[plane]
-    axis_a, axis_b = Vector(axis_a), Vector(axis_b)
-    normal = axis_a.cross(axis_b)
-    center = Vector(center)
-    verts, faces = [], []
-    cross_segments = 8
-    for i in range(segments):
-        t = i*2*math.pi/segments
-        p = center+axis_a*r1*math.cos(t)+axis_b*r2*math.sin(t)
-        radial = (axis_a*math.cos(t)/r1+axis_b*math.sin(t)/r2).normalized()
-        for j in range(cross_segments):
-            a = j*2*math.pi/cross_segments
-            verts.append(tuple(p+thickness*(normal*math.cos(a)+radial*math.sin(a))))
-    for i in range(segments):
-        for j in range(cross_segments):
-            ni, nj = (i+1)%segments, (j+1)%cross_segments
-            faces.append((i*cross_segments+j,i*cross_segments+nj,
-                          ni*cross_segments+nj,ni*cross_segments+j))
-    return mesh(name,verts,faces,mat,parent)
+# Bind only legacy defaults; explicit positional parent calls remain supported.
+import types
+for _name in ('finish','blob','box','mesh','loft','tube','ring'):
+    _fn=getattr(toylib,_name)
+    _defaults=tuple(ROOT if _k=='parent' else _v for _k,_v in
+        zip(_fn.__code__.co_varnames[_fn.__code__.co_argcount-len(_fn.__defaults__):_fn.__code__.co_argcount],_fn.__defaults__))
+    globals()[_name]=types.FunctionType(_fn.__code__,_fn.__globals__,_name,_defaults)
+sleeve=partial(toylib.sleeve, teal=TEAL, rib=RIB)
+capsule=partial(toylib.capsule, skin=SKIN)
+glove=partial(toylib.glove, skin=SKIN)
 
 
 
-def sleeve(name, points, parent):
-    """One continuous circular profile, monotonic taper and integral ribbed cuff."""
-    first=Vector(points[0][0]); direction=(Vector(points[1][0])-first).normalized()
-    control=[(*(first-direction*.045),.025,.025)]+[(*p,r,r) for p,r in points]
-    o=loft(name,control,TEAL,parent,seg=48,steps=10)
-    o.data.materials.append(RIB)
-    rings=(len(control)-1)*10+1
-    # Last section is cuff: shallow longitudinal ribbing in the same mesh.
-    for v in o.data.vertices:
-        k=v.index//48
-        if k>=rings-12:
-            center=Vector(catmull(control[-3],control[-2],control[-1],control[-1],
-                                 (k-(rings-11))/10)[:3]) if k>=rings-11 else None
-            # Rib depth stays subtle; no extra torus or cuff blobs.
-            if center is not None:
-                delta=v.co-center
-                v.co += delta.normalized()*(.0016*math.cos(2*math.pi*(v.index%48)/6))
-    for f in o.data.polygons:
-        if 48*(rings-12)<=f.index<48*(rings-1) or f.index==48*(rings-1)+1: f.material_index=1
-    return o
 
-def capsule(name, centers, radius, parent):
-    # Rounded end profiles rather than flat-ended tubes or knuckle spheres.
-    a,b=Vector(centers[0]),Vector(centers[1]);d=(b-a).normalized()
-    z,w=Vector(centers[-1]),Vector(centers[-2]);e=(z-w).normalized()
-    ctrl=[(*(a-d*radius),.0002,.0002),(*(a-d*radius*.7),radius*.714,radius*.714),
-          (*a,radius,radius)]
-    ctrl += [(*p,radius,radius) for p in centers[1:]]
-    ctrl += [(*(z+e*radius*.7),radius*.714,radius*.714),(*(z+e*radius),.0002,.0002)]
-    return loft(name,ctrl,SKIN,parent,seg=20,steps=4,ref=(1,0,0))
 
-def glove(name, palm, scale, fingers, thumb, parent):
-    # Palm is one broad vinyl form; four evenly spaced capsule fingers.
-    o=blob(name+'_palm',palm,scale,SKIN,parent,seg=40,rings=24)
-    parts=[o]
-    for i,(path,r) in enumerate(fingers): parts.append(capsule(name+'_finger_'+str(i),path,r,parent))
-    parts.append(capsule(name+'_thumb',thumb,.022,parent))
-    # A single shallow weld makes a clean palm/finger base; channels remain open.
-    bpy.ops.object.select_all(action='DESELECT')
-    for part in parts:part.select_set(True)
-    bpy.context.view_layer.objects.active=o;bpy.ops.object.join()
-    mod=o.modifiers.new('vinyl_base_weld','REMESH');mod.mode='VOXEL'
-    mod.voxel_size=.0022;mod.use_smooth_shade=True
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    mod=o.modifiers.new('vinyl_surface','SMOOTH');mod.factor=.35;mod.iterations=2
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    return o
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Preserve the clean r11 hand. Unbake it to horizontal aim, reflect to the
 # far side of the foreend, and rebase onto the actual left shoulder.
@@ -261,20 +117,8 @@ floor_mat = material('studio_floor', 'aeb0b4', .75)
 box('Studio_floor', (0,0,-.045), (200,200,.08), floor_mat, .005, parent=None)
 
 
-def aim(o, target):
-    o.rotation_euler = (Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 
 
-def light(name, pos, energy, size, color):
-    data = bpy.data.lights.new(name,'AREA')
-    data.energy = energy
-    data.shape = 'DISK'
-    data.size = size
-    data.color = color
-    o = bpy.data.objects.new(name,data)
-    bpy.context.collection.objects.link(o)
-    o.location = pos
-    aim(o,(0,0,.85))
 
 
 light('Key', (1.2,-3.2,4.5), 450, 4, (1,.94,.86))
