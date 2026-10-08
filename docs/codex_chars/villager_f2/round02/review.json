@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Open slippers, connected bare calves, hollow blue rollers, crown volume and full lips; all six views reviewed.",
+  "notes": [
+    "Rollers and straight side fringe remain more angular than the rounded reference; housecoat folds and bow tails are simplified.",
+    "Ankle continuity now passes; historical r01 has the documented gap."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "9caac8fac7b8d2fa0808fb7b097a731118462d41656ed3da5df23ec3020d0939"
+}

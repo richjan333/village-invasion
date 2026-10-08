@@ -759,3 +759,22 @@ def split_panel(o,left_pivot,right_pivot,name):
     left=join_parts(name+'_L',[o],left_pivot)
     right=mirror_parts([left],right_pivot,'Mirror_')[0];right.name=name+'_R'
     return left,right
+
+
+def hollow_roller(name, center, axis, length, outer, inner, mat, parent=None, segments=24):
+    """Open annular cylinder; blue curler ends retain an actual hollow bore."""
+    a=Vector(axis).normalized();c=Vector(center)
+    u=a.cross(Vector((0,0,1)))
+    if u.length<.01:u=a.cross(Vector((0,1,0)))
+    u.normalize();v=a.cross(u)
+    verts=[]
+    for z,r in ((-length/2,outer),(length/2,outer),(-length/2,inner),(length/2,inner)):
+        for i in range(segments):
+            t=2*math.pi*i/segments
+            verts.append(tuple(c+a*z+r*(u*math.cos(t)+v*math.sin(t))))
+    faces=[]
+    for i in range(segments):
+        j=(i+1)%segments;n=segments
+        faces.extend([(i,j,n+j,n+i),(2*n+i,3*n+i,3*n+j,2*n+j),
+                      (i,2*n+i,2*n+j,j),(n+i,n+j,3*n+j,3*n+i)])
+    return mesh(name,verts,faces,mat,parent)

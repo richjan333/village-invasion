@@ -24,8 +24,8 @@ SPECS={
 }
 
 def build(model):
-    rnd=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')),'02')
-    assert rnd in ('01','02');polish=int(rnd)>=2;s=SPECS[model];w=s['width']
+    rnd=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--round=')),'03' if model=='villager_scarf' else '02')
+    assert rnd in ('01','02','03');polish=int(rnd)>=2;s=SPECS[model];w=s['width']
     if polish and model=='villager_cap':w*=1.065
     dest=BASE/'docs/codex_chars'/model/f'round{rnd}';dest.mkdir(parents=True,exist_ok=True)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -52,16 +52,26 @@ def build(model):
     ll=toy.empty('LegL',(0,-.157*w,.69),root);lr=toy.empty('LegR',(0,.157*w,.69),root)
     before=set(bpy.data.objects)
     leg_cuff=pants if model=='villager_m3' or (polish and model in ('villager_old','villager_scarf','villager_f2')) else cuff
-    toy.trouser_leg('Left_trousers',-.157*w,pants,leg_cuff,root)
+    low_ankles=(model=='villager_f2' and polish) or (model=='villager_scarf' and int(rnd)>=3)
+    if low_ankles:
+        y=-.157*w
+        toy.loft('Left_calf',[(0,y,.69,.12,.115),(.008,y,.54,.12,.115),
+            (.008,y,.37,.100,.095),(-.025,y,.23,.078,.074),(-.025,y,.10,.065,.067)],
+            skin if model=='villager_f2' else pants,root,seg=32,steps=5,vertical=True)
+        if model=='villager_f2':toy.blob('Left_bare_heel',(-.025,y,.082),(.085,.078,.051),skin,root)
+    else:toy.trouser_leg('Left_trousers',-.157*w,pants,leg_cuff,root)
     if polish and model=='villager_cap':
         for name in ('Left_trousers','Left_trousers_cuff'):
             for v in bpy.data.objects[name].data.vertices:
                 v.co.x*=1.10;v.co.y=-.157*w+(v.co.y+.157*w)*1.10
     if model in ('villager_scarf','villager_f2'):
         # Visible stockings / bare calves under skirt and soft low clogs.
-        upper=toy.loft('Left_clog',[(.045,-.157*w,.039,.154,.108),(.045,-.157*w,.08,.150,.102),
-            (.033,-.157*w,.119,.121,.087),(-.025,-.157*w,.15,.077,.076)],shoe,root,
-            seg=32,steps=4,power=2.8,vertical=True)
+        if model=='villager_f2' and polish:
+            toy.blob('Left_slipper_toe',(.098,-.157*w,.087),(.106,.103,.065),shoe,root)
+        else:
+            toy.loft('Left_clog',[(.045,-.157*w,.039,.154,.108),(.045,-.157*w,.08,.150,.102),
+                (.033,-.157*w,.119,.121,.087),(-.025,-.157*w,.15,.077,.076)],shoe,root,
+                seg=32,steps=4,power=2.8,vertical=True)
         toy.loft('Left_clog_sole',[(.04,-.157*w,0,.156,.107),(.04,-.157*w,.008,.164,.113),
             (.04,-.157*w,.042,.164,.113)],sole,root,seg=32,steps=3,power=3,vertical=True)
     elif model in ('villager_cap','villager_f3'):
@@ -139,6 +149,9 @@ def build(model):
     nose_scale=(.076,.062,.052) if model=='villager_old' else ((.062,.052,.046) if not female else (.047,.045,.037))
     blob('Nose',(.259 if not female else .251,0,hz+.008),nose_scale,skin)
     tube('Mouth',[(.220,-.043,hz-.112),(.236,0,hz-.119),(.220,.043,hz-.112)],.005,lip if female else wood)
+    if polish and model in ('villager_f2','villager_f3'):
+        blob('Upper_lip',(.240,0,hz-.111),(.010,.034,.010),lip)
+        blob('Lip_lower',(.242,0,hz-.123),(.011,.030,.009),lip)
     if model in ('villager_cap','villager_m3','villager_old'):
         for side in (-1,1):
             controls_stache=[ (.252,side*.016,hz-.033,.010,.023),
@@ -224,12 +237,19 @@ def build(model):
                         (-.204-j*.003,side*(.10+j*.031),1.39),(-.189,side*(.12+j*.025),1.258)],.044,hair,root)
             toy.ring('Rocker_earring',(.027,-hy-.033,hz-.091),.020,.027,.004,brass,root,plane='XZ',segments=24)
         elif model=='villager_f2':
+            if polish:
+                blob('Rolled_crown',(-.01,0,1.622),(.198,.224,.101),hair)
             for j in range(9):
                 a=2*math.pi*j/9;xx=-.026+.15*math.cos(a);yy=.195*math.sin(a)
                 zz=1.639+.052*(1-abs(math.sin(a)))
-                toy.loft('Blue_curler',[(xx,yy-.032,zz,.027,.027),(xx,yy+.032,zz,.027,.027)],accent,root,
-                    seg=20,steps=2,ref=(1,0,0))
-                for dy in (-.033,.033):toy.ring('Curler_rim',(xx,yy+dy,zz),.025,.025,.004,cream,root,plane='XZ',segments=20)
+                if polish:
+                    axis=Vector((math.cos(a),math.sin(a),.2)).normalized()
+                    toy.hollow_roller('Blue_curler',(xx,yy,zz),axis,.14,.031,.021,accent,root)
+                    blob('Rolled_hair',(xx,yy,zz),(.052,.052,.043),hair)
+                else:
+                    toy.loft('Blue_curler',[(xx,yy-.032,zz,.027,.027),(xx,yy+.032,zz,.027,.027)],accent,root,
+                        seg=20,steps=2,ref=(1,0,0))
+                    for dy in (-.033,.033):toy.ring('Curler_rim',(xx,yy+dy,zz),.025,.025,.004,cream,root,plane='XZ',segments=20)
                 if polish:
                     tube('Curler_pin',[(xx+.025,yy-.035,zz),(xx+.031,yy,zz+.015),(xx+.025,yy+.035,zz)],.004,cream)
             for side in (-1,1):toy.ring('Housecoat_earring',(.029,side*(hy+.035),hz-.091),.019,.025,.004,brass,root,plane='XZ',segments=24)

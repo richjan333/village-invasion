@@ -29,5 +29,5 @@ Rest arm/body overlaps are accepted. No external textures or game-script changes
 | villager_m3 | 1.75 m | denim vest, brown mullet, earring | r01, r02 |
 | villager_old | 1.59 m | cardigan, white hair, glasses, pipe, cane | r01, r02 |
 | villager_scarf | 1.55 m | navy scarf, pink dress, cream apron | r01, r02 |
-| villager_f2 | 1.63 m | pink housecoat, blue curlers, slippers | pending |
+| villager_f2 | 1.63 m | pink housecoat, blue curlers, slippers | r01, r02 |
 | villager_f3 | 1.67 m | striped shirt, pink legwarmers, auburn ponytail | pending |

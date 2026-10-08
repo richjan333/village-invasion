@@ -82,6 +82,11 @@ def verify(path):
     assert 1.549<height<1.751,height
     assert abs(bounds[0][1])<.001,bounds
     symmetry={'legs':mirrored_surface_error(g.faces('Left_leg'),g.faces('Right_leg'))}
+    calf=g.faces('Left_leg',['pants_vinyl','skin_vinyl'])
+    shoe=g.faces('Left_leg',['shoe_vinyl'])
+    assert calf and shoe,'missing calf or footwear'
+    ankle_gap=min(v[1] for t in calf for v in t)-max(v[1] for t in shoe for v in t)
+    assert ankle_gap<.005,('disconnected ankle above footwear',ankle_gap)
     for n in ('Lower_dress','Lower_apron'):
         if any(v['name']==n+'_L' for v in g.nodes):symmetry[n]=mirrored_surface_error(g.faces(n+'_L'),g.faces(n+'_R'))
     l=g.nodes[pivots['LegL']]['translation'];r=g.nodes[pivots['LegR']]['translation']
@@ -115,7 +120,7 @@ def verify(path):
         assert not any(n['name']=='GunPivot' for n in g.nodes)
         symmetry['arms']=mirrored_surface_error(g.faces('Left_arm_and_hand'),g.faces('Right_arm_and_hand'))
     return {'result':'PASS','model':model,'armed':armed,'height_m':height,'triangles':tris,
-        'feet_y_up_m':bounds[0][1],'bounds':bounds,'symmetry_error_m':symmetry,
+        'feet_y_up_m':bounds[0][1],'ankle_vertical_gap_m':ankle_gap,'bounds':bounds,'symmetry_error_m':symmetry,
         'pivots':{n:g.nodes[i]['translation'] for n,i in pivots.items()},
         'posed_contacts':contact,'window_hidden_meshes':window,'opaque_materials':len(d['materials']),
         'limitations':['NPC currently does not animate ArmB; integration must apply GP angle + pi/2.',

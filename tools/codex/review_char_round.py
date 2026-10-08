@@ -9,7 +9,7 @@ for n in ('comparison.png','contract_check.json','godot_check.json'):
     assert (dest/n).exists(),n
 assert json.loads((dest/'contract_check.json').read_text())['result']=='PASS'
 assert json.loads((dest/'godot_check.json').read_text())['result']=='PASS'
-result='SHIP WITH NOTES' if a.round=='02' else 'NO-SHIP: requires round 02'
+result='SHIP WITH NOTES' if int(a.round)>=2 else 'NO-SHIP: requires round 02'
 report={'reviewed':True,'verdict':result,'summary':a.summary,'notes':a.note,
     'screenshots':['comparison.png','three_quarter.png','left_side.png','front.png','back.png','face_detail.png','hands_detail.png'],
     'model_sha256':hashlib.sha256((dest/f'{a.model}_codex_r{a.round}.glb').read_bytes()).hexdigest()}
