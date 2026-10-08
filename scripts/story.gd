@@ -67,6 +67,7 @@ func skip() -> void:
 	level.door_pivot.rotation_degrees.y = 80.0
 	level.milan.visible = false
 	_forget_milan()
+	level.swap_to_exterior(false)
 	finished.emit()
 
 func _wait(sec: float) -> void:
@@ -214,12 +215,19 @@ func _exit_house() -> void:
 	player.velocity = Vector3.ZERO
 	player.facing = 1
 	hud.set_objective("")
+	# Milan calls from the street over the fence, Kája answers from inside; only then does he step out
+	cam.focus_active = true
+	cam.focus_pos = Vector2(1.0, 1.5)
+	cam.focus_dist = 11.0
+	Game.say("STRÝC MILAN: Kájo! Kájo, jsi doma?! Schovej se, jsou tu Američani!!!", 3.8)
+	await _wait(4.1)
+	Game.say("KÁJA: Strejdo?! Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.4)
+	await _wait(4.6)
 	door_opened.emit()
 	Sfx.play("door")
 	var tw := create_tween()
 	tw.tween_property(level.door_pivot, "rotation_degrees:y", 80.0, 1.1).set_trans(Tween.TRANS_SINE)
 	await tw.finished
-	cam.focus_active = true
 	cam.focus_pos = Vector2(2.6, 1.5)
 	cam.focus_dist = 9.5
 	player.script_speed = 3.0
@@ -227,14 +235,13 @@ func _exit_house() -> void:
 	walk.tween_property(player, "global_position", Vector3(1.9, 0.05, 0), 1.4)
 	await walk.finished
 	player.script_speed = 0.0
-	await _wait(0.5)
-	Game.say("STRÝC MILAN: Kájo! Schovej se, jsou tu Američani!!!", 3.6)
-	await _wait(3.9)
-	Game.say("KÁJA: Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.4)
-	await _wait(4.6)
+	# the cutaway is gone: from the street Kája's house is an ordinary house in the row
+	Sfx.play("door", -4.0, 0.8)
+	level.swap_to_exterior(true)
+	await _wait(0.9)
 	var run := create_tween()
 	level.milan.facing = 1
-	run.tween_property(level.milan, "position:x", 5.6, 1.2)
+	run.tween_property(level.milan, "position:x", 7.6, 1.4)
 	await run.finished
 	level.milan.visible = false
 	_forget_milan()

@@ -48,10 +48,12 @@ func build() -> void:
 	Game.level_min_x = MIN_X
 	Game.level_max_x = MAX_X
 	_ground()
+	var n0 := get_child_count()
 	_bedroom()
 	_attic()
 	_house_colliders()
 	_door()
+	_group_interior(n0)
 	_layout()
 	_milan()
 	_garden_dressing()
@@ -63,6 +65,8 @@ func build() -> void:
 	_backdrop()
 	_signs()
 	_walls()
+	_collect_exterior()
+	_street_dressing()
 
 
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
@@ -374,14 +378,14 @@ func _garden_dressing() -> void:
 		if garden and prev_garden and start - prev_end >= 1.8:
 			var gx := prev_end + 1.0
 			while gx < start - 0.5:
-				_prop("fence_wire", Vector3(gx, 0, zline), 1.0)
+				_fence_piece("fence_wire", gx, zline)
 				gx += 2.0
 		if garden:
 			var x := start + 1.0
 			while x <= hx + w / 2.0 - 0.9:
 				if absf((x - hx) - door) > 1.3:
 					var kind := "hedge" if style == 0 else ("fence_wire" if style == 1 else ("hedge" if int(x / 2.0) % 2 == 0 else "fence_wire"))
-					_prop(kind, Vector3(x, 0, zline), 1.0)
+					_fence_piece(kind, x, zline)
 				x += 2.0
 		prev_end = hx + w / 2.0
 		prev_garden = garden
@@ -959,9 +963,113 @@ const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_kostka", "ho
 const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_kostka": 2, "house_kostka2": 2}
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 
+
+# ------------------------------------------------------------------ Kája's house: cutaway interior -> ordinary house in the row
+
+var interior: Node3D       # the three-storey cutaway the intro plays in
+var exterior: Node3D       # Kája's ordinary house, garden and fence in the same row as the neighbours (appears when he leaves)
+const KAJA_HOUSE_X := -3.1
+
+func _group_interior(n0: int) -> void:
+	interior = Node3D.new()
+	interior.name = "KajaInterior"
+	var kids := get_children().slice(n0)
+	add_child(interior)
+	for k in kids:
+		k.reparent(interior, false)
+
+func _collect_exterior() -> void:
+	exterior = Node3D.new()
+	exterior.name = "KajaExterior"
+	add_child(exterior)
+	for k in get_children():
+		if k is Node3D and k != interior and k != exterior and not (k is StaticBody3D):
+			var p := (k as Node3D).position
+			if p.x > MIN_X - 0.6 and p.x < 0.6 and p.z < -0.5 and p.z > -3.7 and p.y < 0.6:
+				k.reparent(exterior, false)
+	exterior.visible = false
+
+func swap_to_exterior(animate := true) -> void:
+	interior.visible = false
+	_disable_colliders(interior)
+	exterior.visible = true
+	if animate:
+		exterior.scale = Vector3(1.0, 0.02, 1.0)
+		var tw := create_tween()
+		tw.tween_property(exterior, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _disable_colliders(n: Node) -> void:
+	if n is CollisionShape3D:
+		(n as CollisionShape3D).set_deferred("disabled", true)
+	for c in n.get_children():
+		_disable_colliders(c)
+
+func _fence_piece(kind: String, x: float, z := -0.7) -> void:
+	_prop(kind, Vector3(x, 0, z), 1.0)
+	if kind == "fence_wire":
+		# low concrete plinth under the wire mesh, like the fences along real streets
+		var pl := _box(Vector3(x, 0.2, z + 0.1), Vector3(2.0, 0.4, 0.2), Color(0.62, 0.6, 0.57))
+		pl.material_override = Art.pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+
+# Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
+func _street_dressing() -> void:
+	var poles: Array = []
+	for seg in [[MIN_X - 1.0, 150.0], [392.0, END_X + 3.0]]:
+		var x0: float = seg[0]
+		var x1: float = seg[1]
+		var len := x1 - x0
+		var cx := (x0 + x1) / 2.0
+		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.64, 0.62, 0.58))
+		pave.material_override = Art.pattern(Color(0.66, 0.64, 0.6), Color(0.6, 0.58, 0.55), 1, 0.9, true)
+		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
+		_box(Vector3(cx, 0.0, 2.72), Vector3(len, 0.008, 1.9), Color(0.3, 0.29, 0.33))
+		var px := ceilf(x0 / 34.0) * 34.0 + 6.0
+		while px < x1 - 2.0:
+			poles.append(px)
+			px += 34.0
+		poles.append("|")
+	var run: Array = []
+	for e in poles:
+		if e is String:
+			_wire_run(run)
+			run = []
+		else:
+			run.append(e)
+
+func _wire_run(xs: Array) -> void:
+	for x in xs:
+		_cyl(Vector3(x, 3.9, -0.3), 0.1, 7.8, Color(0.62, 0.6, 0.57), false)
+		_box(Vector3(x, 7.45, -0.3), Vector3(0.12, 0.12, 1.7), Color(0.4, 0.34, 0.3))
+		for dz in [-0.7, 0.0, 0.7]:
+			_box(Vector3(x, 7.6, -0.3 + dz), Vector3(0.1, 0.16, 0.1), Color(0.85, 0.88, 0.9))
+	var wire_mat := StandardMaterial3D.new()
+	wire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wire_mat.albedo_color = Color(0.08, 0.06, 0.1)
+	for i in xs.size() - 1:
+		for dz in [-0.7, 0.0, 0.7]:
+			var im := ImmediateMesh.new()
+			im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, wire_mat)
+			for k in 13:
+				var t := k / 12.0
+				im.surface_add_vertex(Vector3(lerpf(xs[i], xs[i + 1], t), 7.7 - 0.55 * sin(t * PI), -0.3 + dz))
+			im.surface_end()
+			var mi := MeshInstance3D.new()
+			mi.mesh = im
+			add_child(mi)
+
 func _layout() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1984
+	# 0) Kája's own house in the same row (hidden until he leaves the cutaway), with a fenced garden to its left
+	_house("house_c", KAJA_HOUSE_X)
+	if not interactables.is_empty() and interactables.back().id == "home":
+		remove_interactable_at(interactables.back())
+	var fx := -16.4
+	while fx < KAJA_HOUSE_X - 3.2:
+		_fence_piece("hedge" if int(fx) % 6 == 0 else "fence_wire", fx)
+		fx += 2.0
+	_garden_gap(-14.0, rng)
+	_prop("oak", Vector3(-12.0, 0, -3.0), 0.8, false)
 	# 1) a long row of family houses
 	_row_family(6.0, 11, rng)
 	# 2) prefab blocks, the supermarket and the cinema

@@ -81,6 +81,8 @@ func _ready() -> void:
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
 		_introtest.call_deferred()
+	if _flag("--exittest"):
+		_exittest.call_deferred()
 
 func _add_crt() -> void:
 	var layer := CanvasLayer.new()
@@ -363,6 +365,17 @@ func _it(id: String) -> Dictionary:
 		if it.id == id:
 			return it
 	return {}
+
+# Dev: jumps to the moment Kája has the gun and walks to the door; checks Milan's call, the exit and the house swap.
+func _exittest() -> void:
+	await get_tree().create_timer(3.0).timeout
+	story.stage = "gun"
+	player.locked = false
+	player.global_position = Vector3(-1.5, 0.05, 0)
+	await get_tree().create_timer(20.0).timeout
+	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done"
+	print("EXITTEST ", "PASS" if ok else "FAIL", " x=%.1f stage=%s exterior=%s interior=%s locked=%s" % [player.global_position.x, story.stage, level.exterior.visible, level.interior.visible, player.locked])
+	get_tree().quit(0 if ok else 1)
 
 func _introtest() -> void:
 	var fails: Array[String] = []
