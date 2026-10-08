@@ -62,6 +62,7 @@ func build() -> void:
 	_roof_guards()
 	_street_lamps()
 	_dress_windows()
+	_depth_rows()
 	_backdrop()
 	_signs()
 	_walls()
@@ -392,7 +393,7 @@ func _garden_dressing() -> void:
 		var style := rng.randi() % 3
 		var start := hx - w / 2.0
 		# continue the fence across the gap to the previous garden
-		if garden and prev_garden and start - prev_end >= 1.8:
+		if garden and prev_garden and start - prev_end >= 1.8 and not _is_side_gap((start + prev_end) / 2.0):
 			var gx := prev_end + 1.0
 			while gx < start - 0.5:
 				_fence_piece("fence_wire", gx, zline)
@@ -973,6 +974,96 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 	chim.material_override = Art.soil(Color(0.52, 0.27, 0.2))
 	_box(Vector3(-15.0, ceil_y + 2.5, -0.8), Vector3(0.9, 0.12, 0.9), Color(0.55, 0.55, 0.58))
 
+# ------------------------------------------------------------------ depth: back gardens, a second and third row of houses, side streets
+# Not playable, only seen through the gaps between the front houses.
+
+func _is_side_gap(gx: float) -> bool:
+	var i := int(roundf((gx - 6.0) / 12.5))
+	if gx > 20.0 and gx < 150.0:
+		return i % 5 == 2
+	if gx > 398.0 and gx < 450.0:
+		return i % 3 == 1
+	return false
+
+func _family_xs() -> Array:
+	var out: Array = []
+	for h in _houses:
+		if FAMILY.has(h[0]) and h[1] > 0.0:
+			out.append(h[1])
+	return out
+
+func _in_villa_gap(x: float) -> bool:
+	var best := 1e9
+	for hx in _family_xs():
+		best = minf(best, absf(x - hx))
+	return best > 3.5 and best < 8.0
+
+func _depth_rows() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var xs := _family_xs()
+	for i in xs.size() - 1:
+		if xs[i + 1] - xs[i] > 14.0:
+			continue
+		var gx: float = (xs[i] + xs[i + 1]) / 2.0
+		if _is_side_gap(gx):
+			_side_street(gx, rng)
+		else:
+			_backyards(gx, rng)
+
+func _far_house(gx: float, z: float, scale_f: float, rng: RandomNumberGenerator, rot := 0.0) -> void:
+	var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx, 0, z), scale_f)
+	if m:
+		m.rotation_degrees.y = rot
+		if rot == 0.0 and rng.randf() < 0.5:
+			m.scale.x = -scale_f
+
+# Back gardens between two houses: a boundary hedge, beds, fruit trees, and the roofs of the next two rows behind them.
+func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
+	_far_house(gx + rng.randf_range(-2.5, 2.5), -15.0 + rng.randf_range(-2.0, 2.0), 1.0, rng)
+	_far_house(gx + rng.randf_range(-5.0, 5.0), -27.0 + rng.randf_range(-3.0, 3.0), 1.2, rng)
+	for k in range(-3, 4):
+		_prop("hedge", Vector3(gx + k * 2.0, 0, -9.5), 1.0)
+	for t in rng.randi_range(2, 3):
+		_prop("oak", Vector3(gx + rng.randf_range(-3.0, 3.0), 0, rng.randf_range(-8.0, -4.2)), rng.randf_range(0.5, 0.85), false)
+	for b in rng.randi_range(1, 2):
+		var bx := gx + rng.randf_range(-2.4, 2.4)
+		_box(Vector3(bx, 0.07, rng.randf_range(-7.0, -5.6)), Vector3(2.2, 0.14, 0.9), Color(0.34, 0.22, 0.15))
+		for k in 5:
+			_box(Vector3(bx - 0.8 + k * 0.4, 0.28, -6.3), Vector3(0.22, 0.28, 0.22), Color(0.3, 0.55, 0.28))
+	if rng.randf() < 0.5:
+		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0), rng.randf_range(1.6, 2.4), false)
+
+# A side street running away from the main one: kerbs, pavements, lamps and houses lining it, seen between two front houses.
+func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
+	var z0 := -1.6
+	var z1 := -70.0
+	var zc := (z0 + z1) / 2.0
+	var len := z0 - z1
+	_box(Vector3(gx, 0.008, zc), Vector3(5.0, 0.012, len), Color(0.3, 0.29, 0.33))
+	for sgn in [-1.0, 1.0]:
+		var pave := _box(Vector3(gx + sgn * 3.3, 0.012, zc), Vector3(1.4, 0.03, len), Color(0.64, 0.62, 0.58))
+		pave.material_override = Art.pattern(Color(0.66, 0.64, 0.6), Color(0.6, 0.58, 0.55), 1, 0.9, true)
+		_box(Vector3(gx + sgn * 2.6, 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
+		var z := -7.0
+		while z > -60.0:
+			_far_house(gx + sgn * 4.6, z, 1.0, rng, 90.0 * sgn)
+			z -= 8.5 + rng.randf_range(-1.0, 1.5)
+		# garden walls between the pavement and the houses
+		_box(Vector3(gx + sgn * 4.05, 0.3, zc), Vector3(0.18, 0.6, len), Color(0.62, 0.6, 0.57))
+	var lz := -9.0
+	var side := 1.0
+	while lz > -50.0:
+		_prop("lamp", Vector3(gx + side * 2.9, 0, lz), 1.0)
+		side = -side
+		lz -= 16.0
+	if rng.randf() < 0.7:
+		_prop("car_pink" if rng.randf() < 0.5 else "car_teal", Vector3(gx + rng.randf_range(-0.6, 0.6), 0, -16.0), 1.0).rotation_degrees.y = 90.0
+	# the end of the street: a wall of trees
+	for k in 6:
+		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false)
+
+
 # ------------------------------------------------------------------ the village, west to east
 # family houses -> prefab blocks, supermarket, cinema -> the square -> Tuzex, fire station -> prefab blocks -> family houses -> gate
 
@@ -1141,13 +1232,16 @@ func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 1
 			_forest(hx - spacing / 2.0, hx + spacing / 2.0, rng)
 		if i < count - 1:
 			_gap_decor(hx + spacing / 2.0, rng)
-			_garden_gap(hx + spacing / 2.0, rng)
+			if not _is_side_gap(hx + spacing / 2.0):
+				_garden_gap(hx + spacing / 2.0, rng)
 
 # A stretch of woods behind the houses (the rest of the street keeps the estate skyline).
 func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
+	# only directly behind the house: the gaps between houses show the back gardens and the next rows
+	var c := (xa + xb) / 2.0
 	for k in 15:
 		var m := "pine" if rng.randf() < 0.6 else "oak"
-		_prop(m, Vector3(rng.randf_range(xa, xb), 0, rng.randf_range(-11.0, -5.2)), rng.randf_range(1.5, 2.6), false)
+		_prop(m, Vector3(rng.randf_range(c - 3.3, c + 3.3), 0, rng.randf_range(-11.0, -5.2)), rng.randf_range(1.5, 2.6), false)
 
 # Gap between two family houses: living hedge, a flower bed, fruit trees, sometimes a shed.
 func _garden_gap(gx: float, rng: RandomNumberGenerator) -> void:
@@ -1266,7 +1360,8 @@ func _backdrop() -> void:
 	x = -14.0
 	while x < MAX_X + 10.0:
 		var m := "pine" if rng.randf() < 0.55 else "oak"
-		_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6)), rng.randf_range(0.8, 1.45))
+		if not _in_villa_gap(x):
+			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6)), rng.randf_range(0.8, 1.45))
 		x += rng.randf_range(3.5, 7.5)
 	for sx in [28.0, 118.0, 205.0]:
 		var s := _prop("mothership", Vector3(sx, 27.0, -80.0), 2.0, false)
