@@ -245,12 +245,19 @@ func _p2(n: Node3D) -> void:
 var _houses: Array = []          # [model, x]
 var _used_windows := {}          # "x|wx" -> true (windows with a villager)
 
+var _npc_count := {}             # hx -> neighbours already placed at this house
+var _mirrored := {}              # hx -> true when the house model is flipped (door on the left)
+
 func _house(model: String, hx: float, label := "") -> void:
-	_prop(model, Vector3(hx, 0, -1.5))
-	_houses.append([model, hx, label])
+	var m := _prop(model, Vector3(hx, 0, -1.5))
+	var mir := FAMILY.has(model) and hx > 0.0 and int(hx * 3.0) % 2 == 1
+	if mir and m:
+		m.scale.x = -1.0
+		_mirrored[hx] = true
+	_houses.append([model, hx, label, mir])
 	if FAMILY.has(model):
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
-		add_interactable("home", hx + info[1], 0.0, 0.7, "Vejít do domu")
+		add_interactable("home", hx + info[1] * (-1.0 if mir else 1.0), 0.0, 0.7, "Vejít do domu")
 		_balcony_npc(model, hx)
 
 # The kostka houses have a balcony over the door: some neighbours stand behind its railing (cover mode, like a barricade).
@@ -258,7 +265,9 @@ func _balcony_npc(model: String, hx: float) -> void:
 	if not model.begins_with("house_kostka") or hx < 0.0 or int(hx * 2.0) % 2 != 0:
 		return
 	var vm: String = VILLAGERS[int(hx) % VILLAGERS.size()]
-	_npc(vm, vm != "villager_old", "cover", Vector3(hx + 2.1 + (0.3 if int(hx) % 2 == 0 else -0.3), 3.1, -0.85), 1 if int(hx) % 2 == 0 else -1)
+	var sgn := -1.0 if _mirrored.has(hx) else 1.0
+	_npc(vm, vm != "villager_old", "cover", Vector3(hx + sgn * (2.1 + (0.3 if int(hx) % 2 == 0 else -0.3)), 3.1, -0.85), 1 if int(hx) % 2 == 0 else -1)
+	_npc_count[hx] = _npc_count.get(hx, 0) + 1
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
@@ -364,7 +373,7 @@ const WINDOW_SLOTS := {
 	"shop_a": [0.0, 1.9], "samoska": [0.0, 1.9], "panelak3": [-4.0, -1.9, 0.0, 2.1], "panelak3b": [-4.0, -1.9, 0.0, 2.1],
 	"kaple": [], "kulturak": [], "hasicarna": [], "trafo": [],
 }
-const GARDEN := ["house_a", "house_b", "house_c", "house_d", "house_kostka", "house_kostka2", "house_bungalow", "house_bungalow2", "posta", "panelak3", "panelak3b", "kaple"]
+const GARDEN := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2", "house_bungalow", "house_bungalow2", "posta", "panelak3", "panelak3b", "kaple"]
 
 # Front gardens: privet hedges and red wire-mesh fences along the street, with a gap at each front door.
 func _garden_dressing() -> void:
@@ -378,7 +387,7 @@ func _garden_dressing() -> void:
 		var hx: float = h[1]
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		var w: float = info[0]
-		var door: float = info[1]
+		var door: float = info[1] * (-1.0 if (h.size() > 3 and h[3]) else 1.0)
 		var garden := GARDEN.has(model)
 		var style := rng.randi() % 3
 		var start := hx - w / 2.0
@@ -967,8 +976,9 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 # ------------------------------------------------------------------ the village, west to east
 # family houses -> prefab blocks, supermarket, cinema -> the square -> Tuzex, fire station -> prefab blocks -> family houses -> gate
 
-const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_kostka", "house_kostka2"]
-const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_kostka": 2, "house_kostka2": 2}
+const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2"]
+const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_e": 1, "house_f": 2, "house_g": 1, "house_h": 2, "house_kostka": 2, "house_kostka2": 2}
+const MAX_NEIGHBOURS := 2   # armed neighbours per family house (windows + balcony)
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 
 
@@ -1183,10 +1193,24 @@ func _slots(model: String) -> Array:
 	return out
 
 func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void:
-	for sl in _slots(model):
-		if rng.randf() < 0.55:
+	var slots := _slots(model)
+	var sgn := -1.0 if _mirrored.has(hx) else 1.0
+	if FAMILY.has(model):
+		# villa district: one or two neighbours per house in total (balcony included), at random windows
+		var target := 1 + rng.randi() % MAX_NEIGHBOURS
+		var n: int = maxi(0, target - int(_npc_count.get(hx, 0)))
+		var idx := range(slots.size())
+		idx.shuffle()
+		for k in mini(n, idx.size()):
+			var sl: Array = slots[idx[k]]
 			var vm: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
-			_window_npc(hx, sl[0], vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
+			_window_npc(hx, sl[0] * sgn, vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
+		_npc_count[hx] = int(_npc_count.get(hx, 0)) + mini(n, idx.size())
+		return
+	for sl in slots:
+		if rng.randf() < 0.55:
+			var vm2: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
+			_window_npc(hx, sl[0], vm2, vm2 != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
 
 # What fills the gap between two buildings: a barricade, a parked car, crates, a barrel.
 func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:

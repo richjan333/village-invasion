@@ -2276,6 +2276,11 @@ build(make_barrel); build(make_sandbags); build(make_barricade_planks); build(ma
 build(make_skoda, "car_teal", CARTEAL); build(make_trabant, "car_pink", CARPINK)
 build(make_house, "house_a", CREAM, TILE, floors=2); build(make_house, "house_b", SALMON, SLATE, floors=3)
 build(make_house, "house_c", SAGE, TILE, floors=2); build(make_house, "house_d", MUSTARD, SLATE, floors=3)
+# more variety for the villa district: stucco in beige/ochre/grey/white with red-clay or brown tiles, one to three floors
+build(make_house, "house_e", mat("wallbeige", "#d8c8a4"), TILE, floors=1, antenna=False)
+build(make_house, "house_f", mat("wallochre", "#dcc27a"), TILE, floors=2, chimney=False)
+build(make_house, "house_g", mat("wallgrey", "#b4b0a4"), mat("tilebrown", "#6f4636"), floors=1)
+build(make_house, "house_h", mat("wallwhite", "#e4e0d4"), mat("tilebrown", "#6f4636"), floors=2, antenna=False)
 build(make_house_flat, "shop_a", mat("wallshop", "#b6c2d8"), SLATE)
 build(make_tree, "pine", True); build(make_tree, "oak", False)
 build(make_lamp); build(make_antenna); build(make_well); build(make_crt); build(make_boombox)
