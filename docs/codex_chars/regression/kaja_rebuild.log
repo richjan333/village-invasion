@@ -1,26 +1,26 @@
 Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
 [ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
 Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
-09:44:06 | INFO: Data are loaded, start creating Blender stuff
-09:44:06 | INFO: Blender create Mesh node Sphere.001
-09:44:06 | INFO: Blender create Mesh node Sphere
-09:44:06 | INFO: Blender create Mesh node Jeans_LegL
-09:44:06 | INFO: Blender create Mesh node Jeans_LegL.001
-09:44:06 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
-09:44:06 | INFO: glTF import finished in 0.15s
+11:04:51 | INFO: Data are loaded, start creating Blender stuff
+11:04:51 | INFO: Blender create Mesh node Sphere.001
+11:04:51 | INFO: Blender create Mesh node Sphere
+11:04:51 | INFO: Blender create Mesh node Jeans_LegL
+11:04:51 | INFO: Blender create Mesh node Jeans_LegL.001
+11:04:51 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+11:04:51 | INFO: glTF import finished in 0.31s
 INFO Draco is available, use library at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
 ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
-09:44:07 | INFO: Starting glTF 2.0 export
-09:44:07 | INFO: Extracting primitive: Support_sleeve
-09:44:07 | INFO: Primitives created: 3
-09:44:07 | INFO: Extracting primitive: Sphere
-09:44:07 | INFO: Primitives created: 10
-09:44:07 | INFO: Extracting primitive: Jeans_LegL
-09:44:07 | INFO: Primitives created: 6
-09:44:07 | INFO: Extracting primitive: Jeans_LegL.001
-09:44:07 | INFO: Primitives created: 6
-09:44:07 | INFO: Extracting primitive: Accepted_r09_body_surfaces
-09:44:07 | INFO: Primitives created: 14
-09:44:07 | INFO: Finished glTF 2.0 export in 0.2301490306854248 s
+11:04:51 | INFO: Starting glTF 2.0 export
+11:04:51 | INFO: Extracting primitive: Support_sleeve
+11:04:51 | INFO: Primitives created: 3
+11:04:51 | INFO: Extracting primitive: Sphere
+11:04:51 | INFO: Primitives created: 10
+11:04:51 | INFO: Extracting primitive: Jeans_LegL
+11:04:51 | INFO: Primitives created: 6
+11:04:52 | INFO: Extracting primitive: Jeans_LegL.001
+11:04:52 | INFO: Primitives created: 6
+11:04:52 | INFO: Extracting primitive: Accepted_r09_body_surfaces
+11:04:52 | INFO: Primitives created: 14
+11:04:52 | INFO: Finished glTF 2.0 export in 0.28667759895324707 s
 
 KAJA_EXPORT 39336

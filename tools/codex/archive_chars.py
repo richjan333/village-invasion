@@ -28,6 +28,7 @@ paths=['AGENTS.md',f'assets/models_codex/{model}_codex.glb',f'docs/reference/{mo
 paths += [str(p.relative_to(BASE)) for p in (BASE/'tools/codex').glob('*.py') if p.name in
     ('villagers.py','toylib.py','make_milan.py','verify_chars.py','render_chars.py','compare_chars.py','archive_chars.py','verify_chars_regression.py','run_char_round.py','review_char_round.py',f'make_{model}.py')]
 paths.append('tools/codex/check_chars.gd')
+paths.extend(['docs/codex_chars/overview.png','docs/codex_chars/batch_report.json'])
 paths=[p for p in paths if (BASE/p).exists()]
 git('read-tree','HEAD');git('add','--',*paths)
 git('-c','user.name=Codex','-c','user.email=codex@local','commit','-m',title);git('tag',tag)

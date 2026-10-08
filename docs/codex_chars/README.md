@@ -30,4 +30,31 @@ Rest arm/body overlaps are accepted. No external textures or game-script changes
 | villager_old | 1.59 m | cardigan, white hair, glasses, pipe, cane | r01, r02 |
 | villager_scarf | 1.55 m | navy scarf, pink dress, cream apron | r01, r02, r03 |
 | villager_f2 | 1.63 m | pink housecoat, blue curlers, slippers | r01, r02 |
-| villager_f3 | 1.67 m | striped shirt, pink legwarmers, auburn ponytail | pending |
+| villager_f3 | 1.67 m | striped shirt, pink legwarmers, auburn ponytail | r01, r02 |
+
+Latest comparisons: [cap](villager_cap/round02/comparison.png),
+[rocker](villager_m3/round02/comparison.png), [grandpa](villager_old/round02/comparison.png),
+[scarf](villager_scarf/round03/comparison.png), [curlers](villager_f2/round02/comparison.png),
+[eighties](villager_f3/round02/comparison.png). [All six figures](overview.png).
+
+Current assets pass the added ankle continuity check. Historical scarf r01/r02
+and curlers r01 have a documented calf/low-shoe gap and predate this check;
+use scarf r03 and curlers r02. Their immutable archived verifier snapshots
+record what was actually tested at the time.
+
+Frozen r12 Kaja still has its known 3448-sample rest arm/body collision failure
+in verify_kaja.py; it is preserved rather than concealed. Current Milan contract
+passes. Binary regression, including isolated rebuilds, is recorded in
+regression/binary_and_geometry.json. Read-only game-source hashes are checked.
+
+Bundles contain complete histories. Inspect/import them into a separate repo:
+```bash
+git bundle verify docs/codex_chars/villager_f3-codex-r02.bundle
+git clone --bare docs/codex_chars/villager_f3-codex-r02.bundle /tmp/village-review.git
+```
+
+During this authoring batch the main repository independently advanced art.gd
+at commit de22ccf (2026-10-08 10:25 CEST, vinyl shader experiment). Its hash differs
+from the initial read-only baseline. See regression/read_only_source_audit.json;
+the baseline is preserved and this observation is separate from frozen GLB QA.
+This batch made no writes to main-game files or either active Git metadata.

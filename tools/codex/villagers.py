@@ -51,7 +51,7 @@ def build(model):
     # Lower half has no static pelvis. Every trouser/skin surface belongs to legs.
     ll=toy.empty('LegL',(0,-.157*w,.69),root);lr=toy.empty('LegR',(0,.157*w,.69),root)
     before=set(bpy.data.objects)
-    leg_cuff=pants if model=='villager_m3' or (polish and model in ('villager_old','villager_scarf','villager_f2')) else cuff
+    leg_cuff=pants if model=='villager_m3' or (polish and model in ('villager_old','villager_scarf','villager_f2','villager_f3')) else cuff
     low_ankles=(model=='villager_f2' and polish) or (model=='villager_scarf' and int(rnd)>=3)
     if low_ankles:
         y=-.157*w
@@ -78,12 +78,15 @@ def build(model):
         toy.sneaker('Left_sneaker',(-.025,-.157*w,0),shoe,sole,accent,root)
     else:toy.boot('Left_boot',(-.025,-.157*w,0),shoe,sole,brass,root)
     if model=='villager_f3':
-        toy.loft('Pink_legwarmer',[(-.025,-.157*w,.18,.106,.104),(-.025,-.157*w,.27,.113,.108),
-            (-.017,-.157*w,.36,.111,.103)],accent,root,seg=32,steps=4,vertical=True)
+        warmer=[(-.025,-.157*w,.18,.125,.124),(-.016,-.157*w,.27,.142,.140),
+            (.003,-.157*w,.36,.140,.140)] if polish else [(-.025,-.157*w,.18,.106,.104),
+            (-.025,-.157*w,.27,.113,.108),(-.017,-.157*w,.36,.111,.103)]
+        toy.loft('Pink_legwarmer',warmer,accent,root,seg=32,steps=4,vertical=True)
         if polish:
             for z in (.215,.26,.305,.35):
-                toy.loft('Legwarmer_rib',[(-.025,-.157*w,z-.005,.112,.108),
-                    (-.025,-.157*w,z+.005,.113,.109)],accent,root,seg=32,steps=1,vertical=True)
+                cx=-.025+.028*(z-.18)/.18
+                toy.loft('Legwarmer_rib',[(cx,-.157*w,z-.006,.145,.143),
+                    (cx,-.157*w,z+.006,.147,.145)],accent,root,seg=32,steps=1,vertical=True)
     parts=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
     leg=toy.join_parts('Left_leg',parts,ll)
     toy.active(leg);mod=leg.modifiers.new('mirror_triangles','TRIANGULATE');bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -94,7 +97,8 @@ def build(model):
     if s['armed']:
         gp,ab=toy.armed_vinyl_arms(root,(.035,sy,1.184),cloth,cuff,skin,wood,iron,brass,
             short=model=='villager_m3',thickness=.94 if model=='villager_f3' else 1,
-            clean_cuffs=polish and model in ('villager_scarf','villager_f2','villager_f3'))
+            clean_cuffs=polish and model in ('villager_scarf','villager_f2','villager_f3'),
+            stripe_mat=cuff if polish and model=='villager_f3' else None)
         if polish:
             before=set(bpy.data.objects)
             for side in (-1,1):
@@ -152,6 +156,7 @@ def build(model):
     if polish and model in ('villager_f2','villager_f3'):
         blob('Upper_lip',(.240,0,hz-.111),(.010,.034,.010),lip)
         blob('Lip_lower',(.242,0,hz-.123),(.011,.030,.009),lip)
+        if model=='villager_f3':box('Smile_teeth',(.250,0,hz-.116),(.008,.039,.006),white,.002)
     if model in ('villager_cap','villager_m3','villager_old'):
         for side in (-1,1):
             controls_stache=[ (.252,side*.016,hz-.033,.010,.023),
@@ -255,12 +260,21 @@ def build(model):
             for side in (-1,1):toy.ring('Housecoat_earring',(.029,side*(hy+.035),hz-.091),.019,.025,.004,brass,root,plane='XZ',segments=24)
         else:
             # High side ponytail creates a distinct asymmetric silhouette.
+            if polish:
+                blob('Pony_crown',(-.012,0,1.620),(.191,.205,.104),hair)
+                blob('High_pony_volume',(-.104,.212,1.728),(.102,.100,.113),hair)
+                for j in range(3):
+                    toy.hair_lock('Pony_flow',[(-.105+j*.023,.22,1.731),(-.15+j*.02,.30,1.777),
+                        (-.231+j*.026,.353,1.645),(-.240+j*.025,.343,1.468),(-.189+j*.018,.314,1.401)],.052,hair,root)
             blob('Ponytail_base',(-.12,.177,1.655),(.069,.074,.075),hair)
             toy.hair_lock('High_side_ponytail',[(-.13,.206,1.662),(-.174,.307,1.65),
                 (-.226,.363,1.49),(-.188,.345,1.355)],.073,hair,root)
             toy.ring('Ponytail_tie',(-.134,.23,1.65),.064,.062,.014,accent,root,plane='XZ',segments=28)
-            tube('Pink_headband',[(.045,-.215,1.477),(.062,-.196,1.574),(.038,-.128,1.655),
-                (.012,0,1.69),(.038,.128,1.655),(.062,.196,1.574),(.045,.215,1.477)],.019,accent)
+            band=[(.084,-.218,1.49),(.074,-.197,1.613),(.036,-.13,1.714),(-.005,0,1.739),
+                (.036,.13,1.714),(.074,.197,1.613),(.084,.218,1.49)] if polish else [(.045,-.215,1.477),
+                (.062,-.196,1.574),(.038,-.128,1.655),(.012,0,1.69),(.038,.128,1.655),
+                (.062,.196,1.574),(.045,.215,1.477)]
+            tube('Pink_headband',band,.021 if polish else .019,accent)
             for side in (-1,1):toy.ring('Big_hoop_earring',(.031,side*(hy+.032),hz-.12),.025,.037,.005,brass,root,plane='XZ',segments=28)
     # Character-specific garments retain the legacy colors and accessories.
     if model=='villager_cap':
@@ -407,7 +421,10 @@ def build(model):
         box('Belt_buckle',(.214,0,.704),(.020,.055,.044),brass,.006)
         box('Belt_buckle_inset',(.226,0,.704),(.005,.032,.024),red,.004)
         if polish:
-            for side in (-1,1):tube('Jeans_pocket_stitch',[(.111,side*.121,.648),(.105,side*.182,.608),(.064,side*.219,.586)],.003,cream)
+            stitch=tube('Jeans_pocket_stitch',[(.111,-.121,.648),(.105,-.182,.608),(.064,-.219,.586)],.003,cream)
+            stitch=toy.join_parts('Lower_pocket_L',[stitch],ll)
+            toy.active(stitch);mod=stitch.modifiers.new('mirror_triangles','TRIANGULATE');bpy.ops.object.modifier_apply(modifier=mod.name)
+            toy.mirror_parts([stitch],lr,'Mirror_')[0].name='Lower_pocket_R'
     # Keep width expressive; normalize only vertical size (weapon X origins fixed).
     if s['armed']:ab.rotation_euler.y=-math.pi/2
     bpy.context.view_layer.update()
@@ -443,8 +460,11 @@ def build(model):
     tris=sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons)
     # Preserve leg reflection by decimating torso/head/arms only when necessary.
     if tris>38000:
-        editable=[o for o in meshes if not o.name.startswith(('Left_leg','Right_leg','Lower_','Firing_cuff','Support_cuff'))]
+        protected=('Left_leg','Right_leg','Lower_','Firing_cuff','Support_cuff')
+        if polish and model=='villager_f3':protected+=('Torso','Firing_striped_sleeve','Support_striped_sleeve')
+        editable=[o for o in meshes if not o.name.startswith(protected)]
         fixed=tris-sum(len(p.vertices)-2 for o in editable for p in o.data.polygons)
+        assert fixed<37000,('protected geometry exceeds budget; reduce its sampling',fixed)
         ratio=(37000-fixed)/(tris-fixed)
         for o in editable:toy.budget(o,ratio)
     tris=sum(len(p.vertices)-2 for o in meshes for p in o.data.polygons);assert tris<=40000,tris

@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Clean navy/ivory torso and analytic striped sleeves, connected pink ribbed legwarmers, visible headband, larger ponytail and toothy lips; all six final views reviewed.",
+  "notes": [
+    "Ponytail and straight fringe remain less flowing than reference; headband, lips and belt edges show some faceting.",
+    "Legwarmers now fully cover lower jeans; all lower pocket stitches hide with legs in window mode."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "c86831d34c49f42cff5e28f16f76a8d0feaf4eca42409168ca12749fce23f435"
+}

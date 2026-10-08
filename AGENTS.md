@@ -101,3 +101,8 @@ clogs/slippers, not the trouser helper's high cuff. F2 heels remain exposed.
 The verifier checks ankle vertical continuity; scarf r01/r02 and f2 r01
 predate this added check and have a documented ankle gap. Scarf defaults to
 round03, other village wrappers round02. Never overwrite existing round tags.
+F3 r02 uses additive `striped_sweep` for smooth material boundaries on sleeves;
+its torso and separate striped sleeves are excluded from the final collapse reduction.
+Protect circumferential color boundaries instead of allowing random material
+patches. Original toylib definitions remain AST-identical to Milan r03;
+verify_chars_regression.py checks them as well as frozen output bytes.

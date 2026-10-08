@@ -27,7 +27,13 @@ def main():
     (dest/'frozen_functions.json').write_text(json.dumps({'result':'PASS',
         'unchanged_original_definitions':list(original),'new_helpers_are_additive':True},indent=2)+'\n')
     sources=json.loads((dest/'read_only_game_sources.json').read_text())
-    assert all(sha(Path(path))==expected for path,expected in sources.items()),'read-only game source changed'
+    differences={path:{'baseline_sha256':expected,'current_sha256':sha(Path(path))}
+                 for path,expected in sources.items() if sha(Path(path))!=expected}
+    (dest/'read_only_source_audit.json').write_text(json.dumps({
+        'result':'CHANGED SINCE BASELINE' if differences else 'UNCHANGED',
+        'differences':differences,
+        'note':'Read-only observations, separate from frozen asset regression. Baseline is never replaced.'},indent=2)+'\n')
+    if differences:print('READ_ONLY_SOURCE_CHANGED',json.dumps(differences),flush=True)
     pairs={'kaja':('make_kaja.py',BASE/'docs/codex_kaja/round12/hero_codex_r12.glb',BASE/'assets/models_codex/hero_codex.glb'),
            'milan':('make_milan.py',BASE/'docs/codex_milan/round03/hero_milan_codex_r03.glb',BASE/'assets/models_codex/milan_codex.glb')}
     baseline=json.loads((dest/'baseline.json').read_text());out={}
