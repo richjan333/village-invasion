@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: requires round 02",
+  "summary": "Eighties colors, side ponytail, headband, hoops and shotgun established; six views reviewed.",
+  "notes": [
+    "Material boundaries on shirt and legwarmers visibly break during decimation; protect analytic stripes and cover navy trouser cuffs in round 02.",
+    "Ponytail needs more volume and face a small toothy smile."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "15dd682f6d441fe80775e3e21268098bd67733685eb5b128658dd607132ba4f7"
+}

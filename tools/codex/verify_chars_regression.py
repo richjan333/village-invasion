@@ -18,6 +18,16 @@ def compare(before,after):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rebuild',action='store_true');a=p.parse_args()
     dest=BASE/'docs/codex_chars/regression';dest.mkdir(parents=True,exist_ok=True)
+    def definitions(path):
+        return {n.name:ast.dump(n,include_attributes=False) for n in ast.parse(path.read_text()).body
+                if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
+    original=definitions(BASE/'docs/codex_milan/round03/toylib_snapshot.txt')
+    current_definitions=definitions(BASE/'tools/codex/toylib.py')
+    assert all(current_definitions.get(n)==body for n,body in original.items()),'frozen toylib definition changed'
+    (dest/'frozen_functions.json').write_text(json.dumps({'result':'PASS',
+        'unchanged_original_definitions':list(original),'new_helpers_are_additive':True},indent=2)+'\n')
+    sources=json.loads((dest/'read_only_game_sources.json').read_text())
+    assert all(sha(Path(path))==expected for path,expected in sources.items()),'read-only game source changed'
     pairs={'kaja':('make_kaja.py',BASE/'docs/codex_kaja/round12/hero_codex_r12.glb',BASE/'assets/models_codex/hero_codex.glb'),
            'milan':('make_milan.py',BASE/'docs/codex_milan/round03/hero_milan_codex_r03.glb',BASE/'assets/models_codex/milan_codex.glb')}
     baseline=json.loads((dest/'baseline.json').read_text());out={}
