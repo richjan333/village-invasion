@@ -369,6 +369,10 @@ func set_lying(on: bool) -> void:
 	_model.rotation.z = PI / 2.0 if on else 0.0
 	_gun_pivot.visible = not on and has_gun
 
+# Cutscenes: turn the model around the vertical axis (0 = facing along +X, -90 = toward the camera, 90 = away from it).
+func set_yaw(deg: float) -> void:
+	_model.rotation_degrees.y = deg
+
 func stand_up(duration := 0.7) -> void:
 	var tw := create_tween()
 	tw.tween_property(_model, "rotation:z", 0.0, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

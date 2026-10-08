@@ -228,17 +228,30 @@ func _exit_house() -> void:
 	var tw := create_tween()
 	tw.tween_property(level.door_pivot, "rotation_degrees:y", 80.0, 1.1).set_trans(Tween.TRANS_SINE)
 	await tw.finished
-	cam.focus_pos = Vector2(2.6, 1.5)
-	cam.focus_dist = 9.5
+	# Kája sinks into the depth of the house through the doorway (the cutaway is just the inside of his house) ...
 	player.script_speed = 3.0
-	var walk := create_tween()
-	walk.tween_property(player, "global_position", Vector3(1.9, 0.05, 0), 1.4)
-	await walk.finished
+	player.set_yaw(90.0)
+	var inn := create_tween()
+	inn.tween_property(player, "global_position", Vector3(-0.9, 0.05, -1.3), 1.0)
+	await inn.finished
 	player.script_speed = 0.0
-	# the cutaway is gone: from the street Kája's house is an ordinary house in the row
+	# ... the cutaway turns into an ordinary house in the row, and he steps out of its front door toward the camera, onto the pavement
 	Sfx.play("door", -4.0, 0.8)
 	level.swap_to_exterior(true)
-	await _wait(0.9)
+	cam.focus_pos = Vector2(0.2, 1.5)
+	cam.focus_dist = 10.5
+	player.set_yaw(-75.0)
+	await _wait(0.6)
+	player.script_speed = 3.0
+	var out := create_tween()
+	out.tween_property(player, "global_position", Vector3(-0.9, 0.05, 0.0), 1.4)
+	await out.finished
+	var turn := create_tween()
+	turn.tween_method(player.set_yaw, -75.0, 0.0, 0.4)
+	turn.parallel().tween_property(player, "global_position", Vector3(1.9, 0.05, 0.0), 1.6)
+	await turn.finished
+	player.script_speed = 0.0
+	await _wait(0.3)
 	var run := create_tween()
 	level.milan.facing = 1
 	run.tween_property(level.milan, "position:x", 7.6, 1.4)

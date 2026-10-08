@@ -215,6 +215,16 @@ func _shot() -> void:
 		Input.action_press("cover")
 		await get_tree().create_timer(0.1).timeout
 		Input.action_release("cover")
+	if _flag("--shot-exit"):
+		# Dev: skip to the moment Kája has the gun and reaches the door; --shot-delay is counted from there
+		await get_tree().create_timer(3.0).timeout
+		story.stage = "gun"
+		player.locked = false
+		player.global_position = Vector3(-1.5, 0.05, 0)
+	if _flag("--shot-kill"):
+		await get_tree().create_timer(1.0).timeout
+		for n in get_tree().get_nodes_in_group("enemy"):
+			(n as Enemy).take_damage(9999)
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()

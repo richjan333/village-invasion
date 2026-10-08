@@ -273,7 +273,43 @@ func _balcony_npc(model: String, hx: float) -> void:
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
 	_used_windows["%.1f|%.1f|%.1f" % [hx, wx, y]] = true
+	_open_window(hx + wx, y + 0.76)
 	_npc(model, armed, "window", Vector3(hx + wx, y, -1.15), face)
+
+static var _room_shader: Shader = load("res://shaders/window_room.gdshader")
+
+# An open window: the pane is replaced by a view into a small lit room (interior mapping), with curtains and the two sashes
+# swung out into the street. Only windows with a neighbour in them get this.
+func _open_window(x: float, cy: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 31.0) + int(cy * 7.0)
+	var z := -1.31
+	var room := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.3, 1.62)
+	room.mesh = qm
+	var m := ShaderMaterial.new()
+	m.shader = _room_shader
+	m.set_shader_parameter("half_size", Vector2(0.65, 0.81))
+	m.set_shader_parameter("seed", rng.randf() * 3.0)
+	var tones := [[Color(0.78, 0.62, 0.44), Color(0.66, 0.5, 0.36)], [Color(0.74, 0.7, 0.5), Color(0.62, 0.58, 0.4)], [Color(0.72, 0.5, 0.52), Color(0.6, 0.4, 0.44)], [Color(0.55, 0.68, 0.64), Color(0.45, 0.58, 0.55)]]
+	var tn: Array = tones[rng.randi() % tones.size()]
+	m.set_shader_parameter("wall_a", tn[0])
+	m.set_shader_parameter("wall_b", tn[1])
+	room.material_override = m
+	room.position = Vector3(x, cy, z)
+	add_child(room)
+	var white := Color(0.93, 0.92, 0.88)
+	_box(Vector3(x, cy + 0.84, z + 0.02), Vector3(1.5, 0.08, 0.1), white)
+	_box(Vector3(x, cy - 0.84, z + 0.02), Vector3(1.5, 0.08, 0.1), white)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(x + sx * 0.71, cy, z + 0.02), Vector3(0.08, 1.76, 0.1), white)
+		# the sash, opened outwards: seen nearly edge-on from the street
+		var sash := _box(Vector3(x + sx * 0.9, cy, z + 0.34), Vector3(0.5, 1.5, 0.045), white)
+		sash.rotation_degrees.y = sx * 68.0
+		# curtain
+		var cc: Color = [Color(0.85, 0.35, 0.3), Color(0.9, 0.8, 0.5), Color(0.4, 0.6, 0.55)][rng.randi() % 3]
+		_box(Vector3(x + sx * 0.52, cy + 0.05, z + 0.03), Vector3(0.2, 1.5, 0.05), cc)
 
 # Sandbag/plank barricade standing in front of the hero's plane; villagers
 # crouch behind it. A crouching hero in its x range counts as covered.

@@ -241,7 +241,32 @@ func _die() -> void:
 	dead = true
 	remove_from_group("enemy")
 	Game.kills += 1
+	collision_layer = 0
+	collision_mask = 0
+	for c in get_children():
+		if c is CollisionShape3D:
+			(c as CollisionShape3D).set_deferred("disabled", true)
+	Art.set_flash(_model, 0.0)
+	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
-	Fx.explosion(aim_point(), Color(1.0, 0.45, 0.15), big)
 	Fx.burst(aim_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
-	queue_free()
+	var tw := create_tween()
+	if cfg.flying:
+		# the drone drops, spinning, and bursts on impact
+		if _spin:
+			_spin.rotation.z = 0.0
+		var spin := 5.0 * (1.0 if randf() < 0.5 else -1.0)
+		tw.tween_property(self, "position:y", 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
+		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
+		tw.tween_interval(1.4)
+	else:
+		# tip over backwards from the facing direction, resting on its back
+		var back := 1.0 if _model.scale.x > 0.0 else -1.0
+		var rest: float = float(cfg.radius) * 0.9
+		tw.tween_property(self, "rotation:z", back * PI / 2.0, 0.5 if kind == "runner" else 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "position:y", position.y + rest, 0.5 if kind == "runner" else 0.75)
+		tw.tween_callback(func(): Fx.burst(global_position + Vector3(0, 0.2, 0), Color(0.75, 0.6, 0.5), 8, 2.5, 0.12, 0.6, 4.0))
+		tw.tween_interval(2.6)
+		tw.tween_property(self, "position:y", position.y - 0.9, 1.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(queue_free)
