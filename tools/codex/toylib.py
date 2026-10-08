@@ -374,6 +374,11 @@ def boot(name, center, leather, rubber, lace, parent=None):
             hit,co,no,_=upper.ray_cast(Vector((xx,yy,z+.4)),Vector((0,0,-1)))
             if hit:pts.append(tuple(co+no*.003))
         if len(pts)>1:tube(name+'_lace',pts,.004,lace,parent,seg=8,steps=2)
+    # Rounded side tread blocks visually separate work boots from sneakers.
+    for side in (-1,1):
+        for i in range(5):
+            box(name+'_rubber_tread',(x-.085+i*.056,y+side*.107,z+.018),
+                (.037,.021,.025),rubber,.004,parent)
     return upper
 
 
@@ -448,3 +453,19 @@ Avoid decimal rounding boundary artifacts from float32 pivot rebasing.
         error=max(error,distance);mapping[p]=i
     assert sorted(tuple(sorted(lookup[p] for p in t)) for t in left)==sorted(tuple(sorted(mapping[p] for p in t)) for t in right),'Mirror triangle topology differs'
     return error
+
+
+def bind_parent(parent):
+    """Legacy default-parent adapter, preserving explicit positional overrides.
+
+    Used by the frozen Kaja builder; new builders pass parents explicitly.
+    Clone only the function defaults, leaving its geometry code unchanged.
+    """
+    import types
+    bound={}
+    for name in ('finish','blob','box','mesh','loft','tube','ring'):
+        fn=globals()[name]
+        keys=fn.__code__.co_varnames[fn.__code__.co_argcount-len(fn.__defaults__):fn.__code__.co_argcount]
+        defaults=tuple(parent if k=='parent' else v for k,v in zip(keys,fn.__defaults__))
+        bound[name]=types.FunctionType(fn.__code__,fn.__globals__,name,defaults)
+    return bound

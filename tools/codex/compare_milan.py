@@ -12,8 +12,8 @@ crops={'three_quarter':(0,0,.40,.94),'left_side':(0,0,.40,.94),
 canvas=Image.new('RGB',(1800,1260),'#d0d0d0');draw=ImageDraw.Draw(canvas)
 for i,(view,rect) in enumerate(crops.items()):
  x=(i%3)*600;y=(i//3)*630
- draw.text((x+10,y+8),f'Milan r{rnd} — {view}',fill='black',font_size=23)
- inputs=[ref.crop(tuple(int(a*b) for a,b in zip(rect,(w,h,w,h)))),Image.open(dest/f'{view}.png')]
+ draw.text((x+10,y+8),f'Milan r{rnd} - {view}',fill='black',font_size=23)
+ inputs=[ref.crop(tuple(int(a*b) for a,b in zip(rect,(w,h,w,h)))),Image.open(dest/f'{view}.png').crop((130,20,570,690)) if view not in ('face_detail','hands_detail') else Image.open(dest/f'{view}.png')]
  for j,img in enumerate(inputs):
   img=ImageOps.contain(img,(292,570));canvas.paste(img,(x+j*300+(300-img.width)//2,y+45+(570-img.height)//2))
 canvas.save(dest/'comparison.png')

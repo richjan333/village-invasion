@@ -9,13 +9,15 @@ p.add_argument('--report',type=Path,default=BASE/'docs/codex_milan/contract_chec
 a=p.parse_args();g=GLB(a.model);d=g.doc;root=g.index('MilanCodex')
 names=('LegL','LegR','ArmL','ArmR');pivots={n:g.index(n) for n in names}
 assert not any(n['name']=='GunPivot' for n in g.nodes)
-assert not d.get('images') and not d.get('textures') and not d.get('skins') and not d.get('animations')
+assert not d.get('images') and not d.get('textures') and not d.get('skins') and not d.get('animations') and not d.get('cameras')
 assert all('uri' not in b for b in d['buffers'])
 assert all(m.get('alphaMode','OPAQUE')=='OPAQUE' and 'pbrMetallicRoughness' in m for m in d['materials'])
 for name,i in pivots.items():
  n=g.nodes[i]
  assert g.parents[i]==root and 'mesh' not in n and n.get('children'),name
  assert n.get('rotation',[0,0,0,1])==[0,0,0,1] and n.get('scale',[1,1,1])==[1,1,1],name
+for i,n in enumerate(g.nodes):
+ if 'mesh' in n:assert g.parents[i] in {root,*pivots.values()},('Unexpected mesh parent',n['name'])
 for left,right in (('ArmL','ArmR'),('LegL','LegR')):
  l=g.nodes[pivots[left]].get('translation',[0,0,0]);r=g.nodes[pivots[right]].get('translation',[0,0,0])
  assert l[2]>0 and r[2]<0,(left,right,'Blender left=-Y, GLB left=+Z',l,r)

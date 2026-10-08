@@ -1,0 +1,29 @@
+{
+  "tag": "milan-codex-r03",
+  "sha256": {
+    "render_details.txt": "df308aee52ed5b7eb2b17c1efad0e4d87382f19388cca812032554ff42c9490d",
+    "model_stats.json": "58a611e09448f2cb6de38570416702239dbdbb4b924292b3ad4dda7c080a35bc",
+    "left_side.png": "6a71afef8cc52155dc2a116aefaf79860970f66224aa8110b75d71205ccef8d8",
+    "front.png": "655172cf5942fb9302a7e0e83e30e15ce115dba6e0df937758790919bb91b940",
+    "validation.txt": "bea4d90ac998ef741831a0b45bcdc320f313f916167a38359bc18a6ac512bc86",
+    "back.png": "07a0cc1484ccaa78cbce42ed0c1b09d1b2231febcd56e91adfa2467a1dcf89eb",
+    "build_log.txt": "ecc02970d1d6f65e169c3710c1823a066371de6d1d8104ad76340ccf3ac207e4",
+    "compare_milan_snapshot.txt": "9b54e2aa3702ec4aae8c28f611f2ed0b3eb3772e37dd8dfc57f0c1b007877130",
+    "verify_milan_snapshot.txt": "0833004b151e65d60540a31189dd1652b54c1a918d8b3c60c5e655dd323948d8",
+    "three_quarter.png": "b217daa0c5085a30959c53dbe636b0ff0dbeeaeaffdfd7f593d35fcc6c584032",
+    "godot_import.txt": "7ca64ef1171da59c3a05c2401c5ade3134d3e44c94983c36dd3829c3d4540742",
+    "godot_runtime.txt": "37cdc1b6e94b34eaedcceef0a28c569870731393db0fa3d6e696eba1d8d98bc4",
+    "face_detail.png": "8868163302fa77e7e40fe7f876400706d4f041a692db953ebfe2a2066257285b",
+    "toylib_snapshot.txt": "bff4a077c4a6236b8fb2a5a3854c361575001214423225e2f18434166f871cfb",
+    "hero_milan_codex_r03.glb": "1a18e6c497cacd47ba352bb317abbd467aa068389b2ec80ead8322b0f1bf010c",
+    "godot_check_snapshot.txt": "c6bc1b0897c05292092cb928f5057503c633e67fc2c82e0ff8a17a7d80c4e53a",
+    "contract_check.json": "bea4d90ac998ef741831a0b45bcdc320f313f916167a38359bc18a6ac512bc86",
+    "make_milan_snapshot.txt": "257550438fca46ac10a4f9bf2b19714743e023d8092646b6738c7a7a79396919",
+    "README.md": "d174a568f174e10a820f6d20abf8d6d054f74ad7c864ce674f39b32028c3175e",
+    "render_milan_snapshot.txt": "488df90dbc8f2a95e4a6849c2075171801e007444e6b717d4a93cd57fbb83aaf",
+    "comparison.png": "470182ac11d4edfbd73605459e035d7c9128ec7bb0174435f88ec6dec1716370",
+    "audit_log.txt": "ab3ea7ce0a6c466567f7214137f8ed924a1b1ee252c92251ffbc88ba82fe0b22",
+    "hands_detail.png": "2b60e582bb7a555cb38c54b938449b4f80921e51265bdceb20f0d68da4eaf447",
+    "geometry_audit.json": "af3c7e04144a21b73a1c2d0f8febc26d1628448673ca6749b644cd2ac8b01e58"
+  }
+}

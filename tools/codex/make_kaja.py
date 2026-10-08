@@ -16,39 +16,10 @@ bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round11/hero_codex_
 ROOT=bpy.data.objects['HeroCodex']; GP=bpy.data.objects['GunPivot']; AB=bpy.data.objects['ArmB']
 for o in (GP,AB): o.rotation_mode='XYZ'
 TEAL=bpy.data.materials['jacket_teal']; RIB=bpy.data.materials['jacket_rib']; SKIN=bpy.data.materials['skin_peach']
-# Bind only legacy defaults; explicit positional parent calls remain supported.
-import types
-for _name in ('finish','blob','box','mesh','loft','tube','ring'):
-    _fn=getattr(toylib,_name)
-    _defaults=tuple(ROOT if _k=='parent' else _v for _k,_v in
-        zip(_fn.__code__.co_varnames[_fn.__code__.co_argcount-len(_fn.__defaults__):_fn.__code__.co_argcount],_fn.__defaults__))
-    globals()[_name]=types.FunctionType(_fn.__code__,_fn.__globals__,_name,_defaults)
+globals().update(toylib.bind_parent(ROOT))
 sleeve=partial(toylib.sleeve, teal=TEAL, rib=RIB)
 capsule=partial(toylib.capsule, skin=SKIN)
 glove=partial(toylib.glove, skin=SKIN)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 # Preserve the clean r11 hand. Unbake it to horizontal aim, reflect to the
@@ -115,10 +86,6 @@ scene.world.node_tree.nodes['Background'].inputs[1].default_value = .4
 scene.view_settings.view_transform = 'AgX'
 floor_mat = material('studio_floor', 'aeb0b4', .75)
 box('Studio_floor', (0,0,-.045), (200,200,.08), floor_mat, .005, parent=None)
-
-
-
-
 
 
 light('Key', (1.2,-3.2,4.5), 450, 4, (1,.94,.86))

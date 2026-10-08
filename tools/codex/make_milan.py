@@ -29,7 +29,7 @@ RUBBER=toy.material('rubber_sole','352c25',.86)
 BELT=toy.material('belt_leather','503629',.78)
 BRASS=toy.material('buckle_brass','bc9252',.66,.25)
 HAIR=toy.material('hair_silver','a9aaa8',.75)
-HAT=toy.material('beret_dark_green','334b3b',.85)
+HAT=toy.material('beret_dark_green','293e2d',.85)
 WHITE=toy.material('eyes_ivory','f7efe1',.57)
 BLUE=toy.material('eyes_blue','3c7baf',.57)
 BLACK=toy.material('eyes_pupil','202126',.58)
@@ -39,8 +39,12 @@ def box(n,p,d,m,b=.01):return toy.box(n,p,d,m,b,ROOT)
 def tube(n,p,r,m):return toy.tube(n,p,r,m,ROOT)
 
 # Rounded inner shirt provides a broad belly. The coat remains visibly open.
-blob('Shirt_body',(0,0,.92),(.230,.263,.305),CREAM)
-blob('Pelvis',(0,0,.655),(.18,.260,.11),PANTS)
+toy.loft('Shirt_body',[(0,0,.721,.183,.246),(0,0,.75,.205,.254),
+    (0,0,.87,.232,.265),(.002,0,.99,.222,.250),(.008,0,1.11,.181,.208),
+    (.021,0,1.215,.105,.135)],CREAM,ROOT,seg=40,steps=5,vertical=True)
+toy.loft('Pelvis',[(0,0,.691,.154,.251),(0,0,.710,.177,.261),
+    (0,0,.735,.175,.258)],PANTS,ROOT,seg=40,steps=3,vertical=True)
+blob('Trouser_crotch_bridge',(0,0,.675),(.113,.031,.034),PANTS)
 blob('Neck',(.035,0,1.225),(.091,.106,.115),SKIN)
 # Angular open coat shell, smoothly lofted height rings with actual inner wall.
 controls=[(.350,.240,.328,.69),(.385,.253,.340,.69),(.56,.264,.347,.65),
@@ -105,7 +109,7 @@ LL=toy.empty('LegL',(0,-.16,.67),ROOT);LR=toy.empty('LegR',(0,.16,.67),ROOT)
 AL=toy.empty('ArmL',(.005,-.32,1.175),ROOT);AR=toy.empty('ArmR',(.005,.32,1.175),ROOT)
 before=set(bpy.data.objects)
 toy.trouser_leg('Left_trousers',-.16,PANTS,HEM,ROOT)
-toy.boot('Left_boot',(-.025,-.16,0),LEATHER,RUBBER,BELT,ROOT)
+toy.boot('Left_boot',(-.025,-.16,0),LEATHER,RUBBER,BRASS,ROOT)
 left=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
 leg=toy.join_parts('Left_leg_and_boot',left,LL)
 right=toy.mirror_parts([leg],LR,'Right_');right[0].name='Right_leg_and_boot'
@@ -144,13 +148,13 @@ for s in (-1,1):
   blob('Side_grey_hair',(-.058-j*.027,s*(.210-.012*j),1.501-j*.026),(.052,.038,.056),HAIR)
  # One continuous drooping moustache lobe per side, softly welded ridges.
  lobe=toy.loft('Moustache_sculpt',[ (.252,s*.022,1.362,.021,.038),
-     (.265,s*.060,1.351,.044,.053),(.258,s*.108,1.330,.044,.055),
-     (.242,s*.144,1.296,.027,.037),(.231,s*.151,1.282,.002,.003)],HAIR,ROOT,
+     (.265,s*.060,1.351,.051,.058),(.258,s*.108,1.325,.053,.061),
+     (.242,s*.150,1.283,.030,.043),(.231,s*.163,1.266,.002,.003)],HAIR,ROOT,
      seg=28,steps=5,ref=(1,0,0))
 blob('Nose',(.290,0,1.407),(.069,.059,.048),SKIN)
 tube('Mouth',[ (.199,-.043,1.283),(.210,0,1.273),(.199,.043,1.283)],.005,TRIM)
 # Beret asymmetric crown, broad band, small stalk.
-beret=blob('Green_beret',(-.019,.015,1.636),(.243,.279,.075),HAT)
+beret=toy.blob('Green_beret',(-.019,.015,1.631),(.243,.279,.086),HAT,ROOT,seg=48,rings=24)
 beret.rotation_euler.x=math.radians(-7)
 toy.loft('Beret_band',[(-.009,0,1.580,.193,.237),(-.009,0,1.604,.211,.248),
     (-.009,0,1.620,.207,.245)],HAT,ROOT,seg=40,steps=3,vertical=True)
@@ -167,7 +171,7 @@ tris=sum(len(p.vertices)-2 for o in ROOT.children_recursive if o.type=='MESH' fo
 if tris>36000:
     ratio=34000/tris
     for o in ROOT.children_recursive:
-        if o.type!='MESH' or o.name in ('Right_leg_and_boot','Right_arm_and_hand'):continue
+        if o.type!='MESH' or o.name in ('Right_leg_and_boot','Right_arm_and_hand','Green_beret'):continue
         toy.active(o)
         mod=o.modifiers.new('game_triangle_budget','DECIMATE')
         mod.ratio=ratio;mod.delimit={'MATERIAL'}
@@ -192,4 +196,5 @@ for file in ('make_milan.py','toylib.py','verify_milan.py'):
 print('MILAN_EXPORT',tris,flush=True)
 if '--export-only' not in sys.argv:
     import render_milan
-    render_milan.render(OUT,DEST)
+    views=next((set(a.split('=',1)[1].split(',')) for a in sys.argv if a.startswith('--views=')),None)
+    render_milan.render(OUT,DEST,views=views)

@@ -1,7 +1,7 @@
 {
   "triangles": 39336,
   "round": "../codex_milan/kaja_regression",
-  "builder_sha256": "ed584bb113dc4e2588390dc4af1a60af19ca577d06e22641610c14352d0b0d55",
+  "builder_sha256": "bee05b22006548485ee98e24927895d6adff5c5813683a949c887fd50603f72f",
   "pivot_positions_blender": {
     "GunPivot": [
       0.03500000014901161,

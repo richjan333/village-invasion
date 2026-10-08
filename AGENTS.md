@@ -1,6 +1,6 @@
-# Kája – Codex branch (chars-codex)
+# Vinyl characters – Codex branch (chars-codex)
 
-Task: improve `assets/models_codex/hero_codex.glb` (builder `tools/codex/make_kaja.py`) towards `docs/reference/kaja_target.png`.
+Kája milestone1/r12 (`assets/models_codex/hero_codex.glb`, builder `tools/codex/make_kaja.py`) is geometrically frozen. Current pilot: Uncle Milan using the shared toylib.
 The user picked `docs/codex_kaja/user_pick_target_render.jpg` as the closest render so far; keep its strengths, fix remaining differences from the reference.
 
 Skills for Blender modeling live in `.agents/skills/` (character artist, stylized style, modeler, rigging, materials, hair, QA, Godot export...).
@@ -35,3 +35,11 @@ creates comparison sheets. Rounds, snapshots and bundles live in docs/codex_mila
 Git metadata are read-only outside this workspace: create commits/tags in a
 separate bare repository in /tmp and write round bundles to docs/codex_milan.
 Never modify /mnt/disk3/ai/projekty/richard or its Git metadata.
+
+Render long batches in separate `--views=three_quarter,left_side,front` and
+`--views=back,face_detail,hands_detail` invocations. Review the comparison sheet
+before archiving. `archive_milan.py NN 'Milan round NN: ...'` uses an isolated
+bare repository and initializes its index from HEAD, preserving all other files.
+The crotch bridge must fit between both mirrored leg solids; do not restore a
+wide spherical pelvis that intersects the legs. Keep main game integration
+separate from asset authoring.
