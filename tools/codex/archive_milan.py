@@ -23,7 +23,7 @@ paths=['AGENTS.md','tools/codex/toylib.py','tools/codex/make_kaja.py','tools/cod
  'tools/codex/verify_kaja_regression.py','tools/codex/make_milan.py','tools/codex/verify_milan.py',
  'tools/codex/render_milan.py','tools/codex/compare_milan.py','tools/codex/archive_milan.py','tools/codex/audit_milan.py',
  'assets/models_codex/hero_codex.glb','assets/models_codex/milan_codex.glb','docs/reference/milan_target.png',
- 'docs/codex_milan/kaja_regression',f'docs/codex_milan/round{rnd}']
+ 'docs/reference/milan_target_prompt.txt','docs/codex_milan/kaja_regression',f'docs/codex_milan/round{rnd}']
 if (BASE/'docs/codex_milan/README.md').exists():paths.append('docs/codex_milan/README.md')
 git('read-tree','HEAD')
 git('add','--',*paths)

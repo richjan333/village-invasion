@@ -1,0 +1,75 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+07:43:45 | INFO: Data are loaded, start creating Blender stuff
+07:43:45 | INFO: Blender create Mesh node Left_coat_fold
+07:43:45 | INFO: Blender create Mesh node Left_coat_fold.002
+07:43:45 | INFO: Blender create Mesh node Belt
+07:43:45 | INFO: Blender create Mesh node Beret_band
+07:43:45 | INFO: Blender create Mesh node Sphere.038
+07:43:45 | INFO: Blender create Mesh node Cube.009
+07:43:45 | INFO: Blender create Mesh node Cube.010
+07:43:45 | INFO: Blender create Mesh node Cube.011
+07:43:45 | INFO: Blender create Mesh node Coat_back_seam
+07:43:45 | INFO: Blender create Mesh node Cube.002
+07:43:45 | INFO: Blender create Mesh node Cube.005
+07:43:45 | INFO: Blender create Mesh node Sphere.003
+07:43:45 | INFO: Blender create Mesh node Sphere.004
+07:43:45 | INFO: Blender create Mesh node Sphere.014
+07:43:45 | INFO: Blender create Mesh node Sphere.025
+07:43:45 | INFO: Blender create Mesh node Sphere.015
+07:43:45 | INFO: Blender create Mesh node Sphere.026
+07:43:45 | INFO: Blender create Mesh node Sphere.019
+07:43:45 | INFO: Blender create Mesh node Sphere.030
+07:43:45 | INFO: Blender create Mesh node Sphere.017
+07:43:45 | INFO: Blender create Mesh node Sphere.028
+07:43:45 | INFO: Blender create Mesh node Sphere.018
+07:43:45 | INFO: Blender create Mesh node Sphere.029
+07:43:45 | INFO: Blender create Mesh node Sphere.016
+07:43:45 | INFO: Blender create Mesh node Sphere.027
+07:43:45 | INFO: Blender create Mesh node Sphere.037
+07:43:45 | INFO: Blender create Mesh node Grey_brow
+07:43:45 | INFO: Blender create Mesh node Grey_brow.001
+07:43:45 | INFO: Blender create Mesh node Lapel
+07:43:45 | INFO: Blender create Mesh node Lapel.001
+07:43:45 | INFO: Blender create Mesh node Left_boot_lace
+07:43:45 | INFO: Blender create Mesh node Left_boot_lace.004
+07:43:45 | INFO: Blender create Mesh node Sphere.010
+07:43:45 | INFO: Blender create Mesh node Moustache_sculpt
+07:43:45 | INFO: Blender create Mesh node Moustache_sculpt.001
+07:43:45 | INFO: Blender create Mesh node Mouth
+07:43:45 | INFO: Blender create Mesh node Sphere.002
+07:43:45 | INFO: Blender create Mesh node Sphere.036
+07:43:45 | INFO: Blender create Mesh node Sphere.020
+07:43:45 | INFO: Blender create Mesh node Sphere.031
+07:43:45 | INFO: Blender create Mesh node Open_long_coat
+07:43:45 | INFO: Blender create Mesh node Sphere.001
+07:43:45 | INFO: Blender create Mesh node Cube.003
+07:43:45 | INFO: Blender create Mesh node Cube.006
+07:43:45 | INFO: Blender create Mesh node Red_suspender
+07:43:45 | INFO: Blender create Mesh node Red_suspender.001
+07:43:45 | INFO: Blender create Mesh node Sphere
+07:43:45 | INFO: Blender create Mesh node Sphere.005
+07:43:45 | INFO: Blender create Mesh node Sphere.006
+07:43:45 | INFO: Blender create Mesh node Sphere.007
+07:43:45 | INFO: Blender create Mesh node Sphere.008
+07:43:45 | INFO: Blender create Mesh node Cube.007
+07:43:45 | INFO: Blender create Mesh node Cube.008
+07:43:45 | INFO: Blender create Mesh node Sphere.021
+07:43:45 | INFO: Blender create Mesh node Sphere.022
+07:43:45 | INFO: Blender create Mesh node Sphere.023
+07:43:45 | INFO: Blender create Mesh node Sphere.024
+07:43:45 | INFO: Blender create Mesh node Sphere.032
+07:43:45 | INFO: Blender create Mesh node Sphere.033
+07:43:45 | INFO: Blender create Mesh node Sphere.034
+07:43:45 | INFO: Blender create Mesh node Sphere.035
+07:43:45 | INFO: Blender create Mesh node Cube.001
+07:43:45 | INFO: Blender create Mesh node Cube.004
+07:43:45 | INFO: glTF import finished in 0.22s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_milan.py:17: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:29.727  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round02/back.png'
+01:00.749  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round02/face_detail.png'
+01:32.171  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round02/hands_detail.png'
+MILAN_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round02
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

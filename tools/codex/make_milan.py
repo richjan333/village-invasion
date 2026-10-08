@@ -43,8 +43,8 @@ blob('Shirt_body',(0,0,.92),(.230,.263,.305),CREAM)
 blob('Pelvis',(0,0,.655),(.18,.260,.11),PANTS)
 blob('Neck',(.035,0,1.225),(.091,.106,.115),SKIN)
 # Angular open coat shell, smoothly lofted height rings with actual inner wall.
-controls=[(.350,.240,.301,.69),(.385,.253,.310,.69),(.56,.264,.316,.65),
-          (.75,.260,.310,.61),(.94,.248,.300,.59),(1.10,.213,.277,.60),
+controls=[(.350,.240,.328,.69),(.385,.253,.340,.69),(.56,.264,.347,.65),
+          (.75,.260,.339,.61),(.94,.248,.300,.59),(1.10,.213,.277,.60),
           (1.19,.166,.233,.64),(1.24,.114,.155,.77)]
 samples=[]
 for i in range(len(controls)-1):
@@ -71,6 +71,8 @@ for i in (0,len(samples)-1):
  for j in range(N):
   a=i*stride+j;faces.append((a,a+block,a+1+block,a+1) if i==0 else (a+1,a+1+block,a+block,a))
 coat=toy.mesh('Open_long_coat',verts,faces,COAT,ROOT)
+for side in (-1,1):
+ blob('Coat_shoulder_saddle',(.005,side*.255,1.17),(.109,.104,.100),COAT)
 # Rounded lapels taper from the collar and stay outside the shirt.
 for s in (-1,1):
  lapel=toy.loft('Lapel',[(.12,s*.13,1.23,.009,.046),(.174,s*.153,1.15,.018,.065),
@@ -110,9 +112,10 @@ right=toy.mirror_parts([leg],LR,'Right_');right[0].name='Right_leg_and_boot'
 before=set(bpy.data.objects)
 sleeve=toy.sleeve('Left_coat_sleeve',[( (.005,-.32,1.175),.104),
     ((.008,-.383,1.105),.111),((.012,-.408,.99),.103),
-    ((.018,-.430,.89),.084),((.024,-.445,.84),.077)],ROOT,COAT,TRIM)
+    ((.018,-.430,.89),.084),((.024,-.445,.84),.077)],ROOT,COAT,COAT)
 toy.active(sleeve);mod=sleeve.modifiers.new('sleeve_budget','DECIMATE');mod.ratio=.23;mod.delimit={'MATERIAL'}
 bpy.ops.object.modifier_apply(modifier=mod.name)
+toy.loft('Left_coat_fold',[(.023,-.443,.889,.081,.081),(.024,-.445,.862,.084,.084),(.025,-.447,.842,.079,.079)],TRIM,ROOT,seg=32,steps=3)
 toy.loft('Left_rolled_shirt_cuff',[(.024,-.445,.85,.075,.075),(.026,-.449,.822,.080,.080),
     (.030,-.450,.799,.071,.071)],CREAM,ROOT,seg=32,steps=3)
 # Palm, separated capsule channels and opposing thumb. Rounded end hand.
@@ -129,27 +132,28 @@ left=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
 arm=toy.join_parts('Left_arm_and_hand',left,AL)
 right=toy.mirror_parts([arm],AR,'Right_');right[0].name='Right_arm_and_hand'
 # Large soft head, ears, readable blue eyes; no glasses or weapon.
-toy.head('Milan_head',(.022,0,1.416),(.197,.220,.224),SKIN,ROOT)
+toy.head('Milan_head',(.022,0,1.416),(.211,.247,.224),SKIN,ROOT)
 for s in (-1,1):
- blob('Ear',(.02,s*.224,1.405),(.051,.032,.061),SKIN)
- blob('Ear_inner',(.043,s*.246,1.405),(.025,.008,.033),SKIN)
- toy.eye('Eye',(.202,s*.085,1.463),WHITE,BLUE,BLACK,ROOT,size=.047)
+ blob('Ear',(.02,s*.249,1.405),(.051,.032,.061),SKIN)
+ blob('Ear_inner',(.043,s*.271,1.405),(.025,.008,.033),SKIN)
+ toy.eye('Eye',(.216,s*.095,1.463),WHITE,BLUE,BLACK,ROOT,size=.047)
  toy.hair_lock('Grey_brow',[(.200,s*.040,1.536),(.192,s*.080,1.550),(.177,s*.123,1.536)],.023,HAIR,ROOT)
  blob('Nose_bridge',(.216,0,1.428),(.037,.037,.054),SKIN)
  # Side locks beneath beret. Chunky clumps, not strands.
  for j in range(4):
-  blob('Side_grey_hair',(-.058-j*.027,s*(.175-.012*j),1.501-j*.026),(.052,.038,.056),HAIR)
- # Downward ends: two broad moustache lobes.
- moust=blob('Moustache_lobe',(.242,s*.068,1.345),(.051,.088,.061),HAIR)
- moust.rotation_euler.x=s*.40
- toy.hair_lock('Moustache_tip',[(.236,s*.105,1.337),(.226,s*.142,1.298)],.033,HAIR,ROOT)
-blob('Nose',(.276,0,1.407),(.065,.056,.046),SKIN)
+  blob('Side_grey_hair',(-.058-j*.027,s*(.210-.012*j),1.501-j*.026),(.052,.038,.056),HAIR)
+ # One continuous drooping moustache lobe per side, softly welded ridges.
+ lobe=toy.loft('Moustache_sculpt',[ (.252,s*.022,1.362,.021,.038),
+     (.265,s*.060,1.351,.044,.053),(.258,s*.108,1.330,.044,.055),
+     (.242,s*.144,1.296,.027,.037),(.231,s*.151,1.282,.002,.003)],HAIR,ROOT,
+     seg=28,steps=5,ref=(1,0,0))
+blob('Nose',(.290,0,1.407),(.069,.059,.048),SKIN)
 tube('Mouth',[ (.199,-.043,1.283),(.210,0,1.273),(.199,.043,1.283)],.005,TRIM)
 # Beret asymmetric crown, broad band, small stalk.
-beret=blob('Green_beret',(-.019,.015,1.636),(.229,.257,.075),HAT)
+beret=blob('Green_beret',(-.019,.015,1.636),(.243,.279,.075),HAT)
 beret.rotation_euler.x=math.radians(-7)
-toy.loft('Beret_band',[(-.009,0,1.580,.183,.213),(-.009,0,1.604,.198,.227),
-    (-.009,0,1.620,.194,.223)],HAT,ROOT,seg=40,steps=3,vertical=True)
+toy.loft('Beret_band',[(-.009,0,1.580,.193,.237),(-.009,0,1.604,.211,.248),
+    (-.009,0,1.620,.207,.245)],HAT,ROOT,seg=40,steps=3,vertical=True)
 blob('Beret_stalk',(-.065,.032,1.701),(.019,.016,.018),HAT)
 # Back seam stays subtly raised on the outer coat.
 tube('Coat_back_seam',[(-.263,0,.385),(-.282,0,.56),(-.277,0,.75),
