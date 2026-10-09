@@ -50,9 +50,9 @@ static func attach(level: Node3D) -> void:
 		if zone_name in ["SÍDLIŠTĚ", "NÁMĚSTÍ MÍRU", "SÍDLIŠTĚ II", "TUZEX A HASIČI"]:
 			density = 0.8
 		elif zone_name in ["RODINNÉ DOMKY"]:
-			density = 0.5
+			density = 0.0      # the family-house streets stay clean like the reference picture
 		else:  # villas
-			density = 0.3
+			density = 0.0
 
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(hx * 13.0 + 7)  # deterministic seed per house
