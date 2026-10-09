@@ -1,3 +1,4 @@
 .godot/
 *.import
 docs/analysis/shots/
+.claude/worktrees/

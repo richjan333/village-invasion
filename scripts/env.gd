@@ -41,5 +41,7 @@ static func build(parent: Node3D) -> void:
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
+	sun.shadow_blur = 1.8          # soft edges: the hard black tree triangles on the facades are gone
+	sun.shadow_opacity = 0.82
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 4 splits redrew the whole street four times: ~35 % faster frames
 	parent.add_child(sun)

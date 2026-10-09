@@ -1602,6 +1602,15 @@ def make_panelak(name, wall, accent):
     prim("cube", "plinth", (0, -0.03, 0.4), (W + 0.1, 0.08, 0.8), tone(wall, 0.65), root)
     prim("cube", "roof", (0, D / 2, H + 0.1), (W + 0.3, D + 0.3, 0.22), tone(wall, 0.7), root, bevel=0.03)
     prim("cube", "parapet", (0, -0.12, H + 0.35), (W + 0.3, 0.1, 0.4), tone(wall, 0.85), root, bevel=0.02)
+    # weathered concrete: every panel a slightly different tone, rain streaks under the windows (cheap: merged by material)
+    prnd = random.Random(sum(ord(ch) for ch in name))
+    for k in range(7):
+        for fl in range(3):
+            f = prnd.choice((0.95, 0.97, 1.0, 1.02, 1.04))
+            prim("cube", "panelplate", (-4.5 + k * 1.8, -0.03, 1.5 + fl * 3.0), (1.74, 0.012, 2.94), tone(wall, f), root)
+    for fl in range(3):
+        for x in (-4.0, -1.9, 0.0, 2.1):
+            prim("cube", "stain", (x, -0.032, 0.6 + fl * 3.0), (0.5 + prnd.random() * 0.4, 0.01, 1.1 + prnd.random() * 0.7), tone(wall, 0.8), root)
     for fl in range(3):
         zc = 1.8 + fl * 3.0
         for x in (-4.0, -1.9, 0.0):
