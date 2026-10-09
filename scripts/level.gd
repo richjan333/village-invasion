@@ -82,6 +82,7 @@ func build() -> void:
 	_collect_exterior()
 	_street_dressing()
 	_foreground_layer()
+	Signage.attach(self)
 
 
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
