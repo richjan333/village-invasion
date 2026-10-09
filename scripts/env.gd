@@ -4,12 +4,8 @@ extends RefCounted
 
 static func build(parent: Node3D) -> void:
 	var env := Environment.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.20, 0.14, 0.40)
-	sky_mat.sky_horizon_color = Color(0.98, 0.50, 0.32)
-	sky_mat.sky_curve = 0.18
-	sky_mat.ground_horizon_color = Color(0.55, 0.30, 0.34)
-	sky_mat.ground_bottom_color = Color(0.15, 0.10, 0.20)
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/sky.gdshader")
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
