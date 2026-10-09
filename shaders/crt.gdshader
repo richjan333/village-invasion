@@ -1,10 +1,10 @@
 shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
-uniform float scan_strength = 0.022;
-uniform float vignette = 0.3;
-uniform float grain = 0.018;
-uniform float aberration = 0.0005;
+uniform float scan_strength = 0.0;
+uniform float vignette = 0.18;
+uniform float grain = 0.006;
+uniform float aberration = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);

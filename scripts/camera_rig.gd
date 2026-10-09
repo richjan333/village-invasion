@@ -28,11 +28,11 @@ func _ready() -> void:
 		var at := CameraAttributesPractical.new()
 		at.dof_blur_far_enabled = true
 		at.dof_blur_far_distance = distance + 14.0
-		at.dof_blur_far_transition = 22.0
+		at.dof_blur_far_transition = 40.0
 		at.dof_blur_near_enabled = true
 		at.dof_blur_near_distance = maxf(distance - 7.0, 1.0)
 		at.dof_blur_near_transition = 5.0
-		at.dof_blur_amount = 0.08
+		at.dof_blur_amount = 0.035
 		attributes = at
 	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
 

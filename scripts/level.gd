@@ -174,10 +174,10 @@ func _far_layers() -> void:
 	var shader := load("res://shaders/far_layer.gdshader") as Shader
 	var spec := [
 		# z, kind, colour, haze, max height, seed, tower
-		[-100.0, 0, Color(0.30, 0.20, 0.36), 0.28, 20.0, 1.0, Vector2(-1000.0, 0.0)],
-		[-135.0, 1, Color(0.42, 0.25, 0.40), 0.40, 34.0, 2.0, Vector2(-1000.0, 0.0)],
-		[-170.0, 0, Color(0.58, 0.34, 0.46), 0.52, 40.0, 3.0, Vector2(-1000.0, 0.0)],
-		[-210.0, 1, Color(0.74, 0.46, 0.52), 0.64, 52.0, 4.0, Vector2(238.0, 96.0)],
+		[-100.0, 0, Color(0.14, 0.30, 0.22), 0.30, 22.0, 1.0, Vector2(-1000.0, 0.0)],
+		[-135.0, 1, Color(0.36, 0.42, 0.52), 0.42, 34.0, 2.0, Vector2(-1000.0, 0.0)],
+		[-170.0, 0, Color(0.30, 0.46, 0.44), 0.52, 40.0, 3.0, Vector2(-1000.0, 0.0)],
+		[-210.0, 1, Color(0.58, 0.60, 0.68), 0.62, 52.0, 4.0, Vector2(238.0, 96.0)],
 	]
 	for sp in spec:
 		var q := MeshInstance3D.new()
@@ -205,15 +205,15 @@ func _skyline() -> void:
 	var k := 0
 	while x < MAX_X + 80.0:
 		var w := rng.randf_range(14.0, 22.0)
-		var h := rng.randf_range(20.0, 34.0)
+		var h := rng.randf_range(11.0, 19.0)
 		var d := rng.randf_range(7.0, 9.0)
-		var z := rng.randf_range(-52.0, -44.0) - setback      # far enough back to leave the sky open above the houses
-		var mi := _box(Vector3(x, h / 2.0 - 0.5, z), Vector3(w, h, d), Color(0.62, 0.6, 0.66))
-		mi.material_override = Art.pattern(Color(0.62, 0.58, 0.62), Color(0.5, 0.48, 0.55), 8, 1.35, false, Vector2.ZERO, Vector2.ONE, float(k) * 7.0)
+		var z := rng.randf_range(-58.0, -50.0) - setback      # far enough back to leave the sky open above the houses
+		var mi := _box(Vector3(x, h / 2.0 - 0.5, z), Vector3(w, h, d), Color(0.52, 0.56, 0.64))
+		mi.material_override = Art.pattern(Color(0.56, 0.60, 0.68), Color(0.44, 0.48, 0.58), 8, 1.35, false, Vector2.ZERO, Vector2.ONE, float(k) * 7.0)
 		_box(Vector3(x, h + 0.2, z), Vector3(w + 0.2, 0.4, d + 0.2), Color(0.35, 0.34, 0.4))
 		_cyl(Vector3(x + w * 0.3, h + 1.6, z), 0.06, 2.4, Color(0.4, 0.4, 0.45), false)
 		_box(Vector3(x - w * 0.3, h + 0.9, z), Vector3(0.2, 0.2, 0.2), Color(0.1, 0.1, 0.1), Color(1, 0.1, 0.1), 3.0)
-		x += w + rng.randf_range(26.0, 46.0)
+		x += w + rng.randf_range(44.0, 80.0)
 		k += 1
 	for tx in [60.0, 190.0, 310.0, 430.0]:
 		var ct := MeshInstance3D.new()
@@ -1226,8 +1226,8 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	var len := z0 - z1
 	_box(Vector3(gx, 0.008, zc), Vector3(5.0, 0.012, len), Color(0.3, 0.29, 0.33))
 	for sgn in [-1.0, 1.0]:
-		var pave := _box(Vector3(gx + sgn * 3.3, 0.012, zc), Vector3(1.4, 0.03, len), Color(0.64, 0.62, 0.58))
-		pave.material_override = Art.pattern(Color(0.66, 0.64, 0.6), Color(0.6, 0.58, 0.55), 1, 0.9, true)
+		var pave := _box(Vector3(gx + sgn * 3.3, 0.012, zc), Vector3(1.4, 0.03, len), Color(0.7, 0.69, 0.66))
+		pave.material_override = Art.pattern(Color(0.74, 0.73, 0.70), Color(0.64, 0.63, 0.62), 1, 0.9, true)
 		_box(Vector3(gx + sgn * 2.6, 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
 		var z := -7.0
 		while z > -60.0:
@@ -1314,8 +1314,8 @@ func _street_dressing() -> void:
 		var x1: float = seg[1]
 		var len := x1 - x0
 		var cx := (x0 + x1) / 2.0
-		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.64, 0.62, 0.58))
-		pave.material_override = Art.pattern(Color(0.66, 0.64, 0.6), Color(0.6, 0.58, 0.55), 1, 0.9, true)
+		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.7, 0.69, 0.66))
+		pave.material_override = Art.pattern(Color(0.74, 0.73, 0.70), Color(0.64, 0.63, 0.62), 1, 0.9, true)
 		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
 		_box(Vector3(cx, 0.0, 2.72), Vector3(len, 0.008, 1.9), Color(0.3, 0.29, 0.33))
 		var mx := x0 + 20.0
