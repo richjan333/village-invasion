@@ -37,8 +37,8 @@ const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villag
 const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
 const CHAR_OUTLINE := 0.013
 
-static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0) -> ShaderMaterial:
-	var key := "%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow]
+static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0, vcol := false, vsrgb := false) -> ShaderMaterial:
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow, vcol, vsrgb]
 	if _cache.has(key):
 		return _cache[key]
 	var m := ShaderMaterial.new()
@@ -46,6 +46,8 @@ static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline :
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("emission_color", Vector3(emission.r, emission.g, emission.b))
 	m.set_shader_parameter("emission_energy", energy)
+	m.set_shader_parameter("use_vertex_color", vcol)
+	m.set_shader_parameter("vertex_srgb", vsrgb)
 	if ow > 0.0:
 		m.set_shader_parameter("rim", 0.32)
 		m.set_shader_parameter("band_soft", 0.22)
@@ -228,9 +230,11 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
 				else:
 					var col := sm.albedo_color
+					if String(sm.resource_name) == "MAT_leaf" and not sm.vertex_color_use_as_albedo and col.r > 0.95 and col.g > 0.95 and col.b > 0.95:
+						col = Color(0.27, 0.5, 0.24)      # a few kit models (hedge, flowerbed) shipped a white leaf material without vertex colours
 					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12:
 						col = Color.from_hsv(_tint_hue, col.s, col.v)
-					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0))
+					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo, sm.vertex_color_is_srgb))
 	for c in n.get_children():
 		_restyle(c, outline, thin)
 

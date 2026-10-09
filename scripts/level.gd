@@ -263,7 +263,16 @@ func _no_shadow(n: Node) -> void:
 	for c in n.get_children():
 		_no_shadow(c)
 
+func _variant(model: String, pos: Vector3) -> String:
+	var h := int(absf(pos.x * 13.0 + pos.z * 7.0)) % 3
+	if model == "oak":
+		return ["oak", "oak2", "oak3"][h]
+	if model == "pine":
+		return ["pine", "pine2", "pine"][h]
+	return model
+
 func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow := true) -> Node3D:
+	model = _variant(model, pos)
 	var m := Art.model(model, outline)
 	if m == null:
 		return null
@@ -312,9 +321,38 @@ func _house(model: String, hx: float, label := "") -> void:
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		add_interactable("home", hx + info[1] * (-1.0 if mir else 1.0), 0.0, 0.7, "Vejít do domu")
 		_balcony_npc(model, hx)
+		_house_details(model, hx, mir)
 	elif REST_BUILDINGS.has(model):
 		var rinfo: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		add_interactable("home", hx + rinfo[1], 0.0, 0.8, "Vejít dovnitř")   # a rest spot in the harder zones too
+
+# Small things that make a house somebody's home: number plate, door lamp, letter box, drainpipe, bin.
+func _house_details(model: String, hx: float, mir: bool) -> void:
+	var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
+	var sgn := -1.0 if mir else 1.0
+	var dx: float = hx + info[1] * sgn
+	var zf := -1.5 - _sb(hx) + 0.02          # the facade plane
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(hx * 17.0) + 5
+	var plate := _prop("house_number_plate", Vector3(dx + 0.95 * sgn, 1.85, zf), 1.0, false, false)
+	if plate:
+		var num := Label3D.new()
+		num.text = str(3 + int(maxf(hx, 0.0) / 6.0) * 2 + (1 if hx < 0.0 else 0))
+		num.font_size = 72
+		num.pixel_size = 0.0028
+		num.modulate = Color(0.1, 0.18, 0.4)
+		num.no_depth_test = false
+		num.position = Vector3(dx + 0.95 * sgn, 1.85, zf + 0.03)
+		add_child(num)
+	_prop("door_lamp", Vector3(dx - 0.8 * sgn, 2.1, zf), 1.0, false, false)
+	if rng.randf() < 0.6:
+		_prop("mailbox_wall", Vector3(dx - 1.25 * sgn, 1.2, zf), 1.0, false, false)
+	elif rng.randf() < 0.7:
+		_prop("mailbox_post", Vector3(dx + 1.55 * sgn, 0.0, -0.75), 1.0, false, false)
+	if rng.randf() < 0.7:
+		_prop("drainpipe", Vector3(hx - sgn * (float(info[0]) / 2.0 - 0.15) * sgn * 1.0 * (-1.0 if info[1] * sgn > 0.0 else 1.0), 1.6, zf), 1.0, false, false)
+	if rng.randf() < 0.45:
+		_prop("trash_bin", Vector3(dx - 1.9 * sgn, 0.0, zf + 0.6), 1.0, false, false)
 
 # The kostka houses have a balcony over the door: some neighbours stand behind its railing (cover mode, like a barricade).
 func _balcony_npc(model: String, hx: float) -> void:
@@ -1087,14 +1125,13 @@ func _front_yards() -> void:
 		for side in [-1.0, 1.0]:
 			var bx: float = dx + side * 1.6
 			if absf(bx - hx) < 2.9:
-				_box(Vector3(bx, 0.08, (-0.9 + zf) / 2.0), Vector3(1.5, 0.16, 1.2), Color(0.34, 0.22, 0.15))
-				for k in 4:
-					var c: Color = [Color(0.95, 0.35, 0.5), Color(1.0, 0.85, 0.3), Color(0.9, 0.25, 0.25), Color(0.95, 0.95, 1.0)][rng.randi() % 4]
-					_box(Vector3(bx - 0.5 + k * 0.33, 0.3, (-0.9 + zf) / 2.0 + rng.randf_range(-0.2, 0.2)), Vector3(0.18, 0.22, 0.18), c)
+				_prop("flowerbed", Vector3(bx, 0.0, (-0.9 + zf) / 2.0), 1.0, false, false)
+				if rng.randf() < 0.5:
+					_prop("bush_round", Vector3(bx + side * 1.0, 0.0, (-0.9 + zf) / 2.0 + 0.3), rng.randf_range(0.8, 1.1), false, false)
 		if rng.randf() < 0.4:
 			var tx := hx + rng.randf_range(-2.8, 2.8)
 			if absf(tx - dx) > 1.6:      # never in front of the door
-				_prop("oak", Vector3(tx, 0, zf + 1.6 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.4, 0.58), false, false)
+				_prop("fruit_tree" if rng.randf() < 0.5 else "oak", Vector3(tx, 0, zf + 1.6 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.9, 1.1) if rng.randf() < 0.5 else rng.randf_range(0.4, 0.58), false, false)
 
 # Foreground layer near the camera (low things on the pavement and overhanging crowns above): depth cues, never in front of the hero.
 func _foreground_layer() -> void:
@@ -1110,8 +1147,7 @@ func _foreground_layer() -> void:
 			if kind == 0:
 				_prop("hedge", Vector3(x, 0, 1.3), 0.8, true, false)
 			elif kind == 1:
-				_box(Vector3(x, 0.45, 1.25), Vector3(0.5, 0.9, 0.5), Color(0.3, 0.42, 0.34))      # litter bin
-				_box(Vector3(x, 0.93, 1.25), Vector3(0.56, 0.08, 0.56), Color(0.22, 0.3, 0.25))
+				_prop("trash_bin", Vector3(x, 0.0, 1.25), 1.0, false, false)
 			else:
 				var cr := _prop("oak", Vector3(x, 7.4, 3.0), rng.randf_range(0.8, 1.15), false, false)   # a crown hanging into the top of the picture
 				if cr:
@@ -1278,6 +1314,10 @@ func _street_dressing() -> void:
 		pave.material_override = Art.pattern(Color(0.66, 0.64, 0.6), Color(0.6, 0.58, 0.55), 1, 0.9, true)
 		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
 		_box(Vector3(cx, 0.0, 2.72), Vector3(len, 0.008, 1.9), Color(0.3, 0.29, 0.33))
+		var mx := x0 + 20.0
+		while mx < x1:
+			_prop("manhole", Vector3(mx, 0.012, 2.6), 1.0, false, false)
+			mx += 38.0
 		var px := ceilf(x0 / 34.0) * 34.0 + 6.0
 		while px < x1 - 2.0:
 			poles.append(px)
