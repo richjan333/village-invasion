@@ -332,13 +332,7 @@ func _house_details(model: String, hx: float, mir: bool) -> void:
 		num.no_depth_test = false
 		num.position = Vector3(dx + 0.95 * sgn, 1.85, zf + 0.03)
 		add_child(num)
-	_prop("door_lamp", Vector3(dx - 0.8 * sgn, 2.1, zf), 1.0, false, false)
-	if rng.randf() < 0.6:
-		_prop("mailbox_wall", Vector3(dx - 1.25 * sgn, 1.2, zf), 1.0, false, false)
-	elif rng.randf() < 0.7:
-		_prop("mailbox_post", Vector3(dx + 1.55 * sgn, 0.0, -0.75), 1.0, false, false)
-	if rng.randf() < 0.7:
-		_prop("drainpipe", Vector3(hx - sgn * (float(info[0]) / 2.0 - 0.15) * sgn * 1.0 * (-1.0 if info[1] * sgn > 0.0 else 1.0), 1.6, zf), 1.0, false, false)
+	# (door lamp, letter box, drainpipe and flower boxes are part of the house models now)
 	if rng.randf() < 0.45:
 		_prop("trash_bin", Vector3(dx - 1.9 * sgn, 0.0, zf + 0.6), 1.0, false, false)
 
