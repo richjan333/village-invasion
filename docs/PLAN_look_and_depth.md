@@ -28,3 +28,7 @@ Cíl: pryč od low-poly. Hladší vinylové tvary i u světa (domy, paneláky, s
 - **Codex gpt-6-luna:** domy a paneláky (zaoblené římsy, parapety, okapy, tašky, komíny, balkony), další rekvizity (ploty s brankou, záhonky, kolo u zdi, sušák, kolna, studna, zastávka, kiosky, výlohy Tuzexu). Po dávkách, 2 kola, tagy v bundle (`docs/codex_world/`).
 - **Haiku subagenti (každý vlastní soubor i větev, v worktree):** A `scripts/signage.gd` (dobové nápisy, plakáty), B `scripts/litter.gd` (listí, papír, kaluže, sutiny jako MultiMesh), C `scripts/dressing.gd` (pravidla rozmístění nových dílů), D HUD ikony.
 - **Já:** integrace, 4 testy, měření výkonu, snímky před a po. Push jen na `milestone2`.
+
+## Stav 9. 10. (večer): ladění podle chatgpt reference
+Hotovo: sluneční obloha, CRT vypnut, dlaždicový chodník, Codex 6.1 sol domy (a-h, kostky, bungalovy), červené ploty s kamennými sloupky, lampy s megafonem, stromy, paneláky a veřejné budovy v paletě reference, HUD ikony, vyšší plošší kamera.
+Rozdíly proti referenci (neodstraněno): podzemí je pixelová hlína (cíl: cihlová zeď, trubka), siluety a rozložení domů jsou původní, tašky pravidelnější, postavy a HUD panel neladěny, světlo méně kontrastní než v cíli.
