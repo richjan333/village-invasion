@@ -6,7 +6,7 @@ const ROWS := [
 	["crate", "crate_small", "barrel", "sandbags", "planks", "fence", "car_teal", "car_pink", "well"],
 	["house_a", "house_b", "house_c", "house_d", "shop_a"],
 	["pine", "oak", "lamp", "antenna", "gate", "bed", "nightstand", "wardrobe", "poster", "flintlock"],
-	["car_teal", "car_pink"],
+	["car_teal", "car_pink", "car_wartburg"],
 	["fridge", "kitchen", "chair", "sofa", "tvstand", "floorlamp", "desk", "bookshelf"],
 	["guitar", "amp", "pizza_pile", "wallshelf", "bed", "nightstand", "wardrobe", "poster"],
 	["sofa_cs", "wallunit", "bunkbed", "phonetable", "coatrack", "radio", "chandelier", "kidsdesk"],

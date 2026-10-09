@@ -1110,7 +1110,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		side = -side
 		lz -= 16.0
 	if rng.randf() < 0.7:
-		_prop("car_pink" if rng.randf() < 0.5 else "car_teal", Vector3(gx + rng.randf_range(-0.6, 0.6), 0, -16.0), 1.0).rotation_degrees.y = 90.0
+		_prop(CARS[rng.randi() % CARS.size()], Vector3(gx + rng.randf_range(-0.6, 0.6), 0, -16.0), 1.0).rotation_degrees.y = 90.0
 	# the end of the street: a wall of trees
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
@@ -1121,6 +1121,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 
 const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2"]
 const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_e": 1, "house_f": 2, "house_g": 1, "house_h": 2, "house_kostka": 2, "house_kostka2": 2}
+const CARS := ["car_teal", "car_pink", "car_wartburg"]   # Škoda 120 L, Trabant 601, Wartburg 353
 const REST_BUILDINGS := ["panelak3", "panelak3b", "posta", "samoska", "kulturak"]
 const MAX_NEIGHBOURS := 2   # armed neighbours per family house (windows + balcony)
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
@@ -1249,7 +1250,7 @@ func _layout() -> void:
 	_barricade("panels", 275.0, [["villager_old", false], ["villager_cap", true]])
 	_barricade("sandbags", 284.0, [["villager_scarf", true], ["villager_cap", true]])
 	_prop("car_pink", Vector3(236.0, 0, 0))
-	_solid(Vector3(236.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_solid(Vector3(236.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
 	_prop("tractor", Vector3(280.0, 0, 0))
 	_solid(Vector3(280.0, 0.75, 0), Vector3(2.8, 1.5, 1.4))
 	_crate(248.0)
@@ -1264,12 +1265,12 @@ func _layout() -> void:
 	# 6) family houses again, then the gate
 	_row_family(398.0, 4, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
-	_prop("car_teal", Vector3(END_X - 12.0, 0, 0))
-	_solid(Vector3(END_X - 12.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_prop("car_wartburg", Vector3(END_X - 12.0, 0, 0))
+	_solid(Vector3(END_X - 12.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
 	_prop("antenna", Vector3(73.0, 0, -3.0))
 	_prop("phonebooth", Vector3(80.4, 0, -0.5))
 	_prop("car_teal", Vector3(52.0, 0, 0))
-	_solid(Vector3(52.0, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+	_solid(Vector3(52.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
 
 func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 12.5) -> void:
 	var prev := ""
@@ -1367,9 +1368,9 @@ func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
 		0, 1, 2, 3, 4:
 			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
 		5, 6:
-			var car := "car_teal" if rng.randf() < 0.5 else "car_pink"
+			var car: String = CARS[rng.randi() % CARS.size()]
 			_prop(car, Vector3(gx, 0, 0))
-			_solid(Vector3(gx, 0.525, 0), Vector3(3.4, 1.05, 1.7))
+			_solid(Vector3(gx, 0.525, 0), Vector3(3.8, 1.05, 1.7))
 			_crate(gx + 3.0, 0.6)
 		7:
 			_p2(_prop("barrel", Vector3(gx, 0, 0)))
