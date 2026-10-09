@@ -21,3 +21,10 @@ G. Nezpracované návrhy z analýzy: tuzexové bony, sousedé házející zásob
 - Testy hlavy: `godot --headless --path . -- --selftest|--phasetest|--exittest|--hometest`.
 - Nikdy `git checkout <soubor>` na rozpracovaných souborech; nikdy `rm` přes proměnné.
 - Push jen po souhlasu uživatele (už jednou dal; repo `origin`, větev `chars-01`).
+
+## Milestone2 (větev `milestone2`, založena z chars-01 @ e77ff4d)
+Cíl: pryč od low-poly. Hladší vinylové tvary i u světa (domy, paneláky, střechy, římsy, okapy, balkony, stromy), ale beze ztráty výkonu.
+- **Pravidlo výkonu:** úzké hrdlo jsou volání vykreslení (~10 000), ne trojúhelníky. Víc polygonů do méně sítí: sloučit dům/úsek do jednoho meshe, stíny jen u velkých věcí, obrys jen u postav a blízkých věcí, LOD pro vzdálené, jemnost pečenou do textur (AO/normály).
+- **Codex gpt-6-luna:** domy a paneláky (zaoblené římsy, parapety, okapy, tašky, komíny, balkony), další rekvizity (ploty s brankou, záhonky, kolo u zdi, sušák, kolna, studna, zastávka, kiosky, výlohy Tuzexu). Po dávkách, 2 kola, tagy v bundle (`docs/codex_world/`).
+- **Haiku subagenti (každý vlastní soubor i větev, v worktree):** A `scripts/signage.gd` (dobové nápisy, plakáty), B `scripts/litter.gd` (listí, papír, kaluže, sutiny jako MultiMesh), C `scripts/dressing.gd` (pravidla rozmístění nových dílů), D HUD ikony.
+- **Já:** integrace, 4 testy, měření výkonu, snímky před a po. Push jen na `milestone2`.
