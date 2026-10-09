@@ -18,8 +18,9 @@ static func build(parent: Node3D) -> void:
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 1.6
 	env.adjustment_enabled = true       # a little more contrast and saturation: the reference is crisper and more saturated
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.12
+	env.adjustment_brightness = 0.7
+	env.adjustment_contrast = 1.25
+	env.adjustment_saturation = 1.4
 	env.glow_enabled = true
 	env.glow_intensity = 0.25
 	env.glow_bloom = 0.05
