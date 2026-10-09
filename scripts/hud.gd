@@ -17,6 +17,10 @@ var _center: Label
 var _flash: ColorRect
 var _dim: ColorRect
 var _caption_tw: Tween
+var _ammo_coins: Control
+var _ammo_cur := 2
+var _ammo_max := 2
+var _ammo_reload := false
 var _green := Color(0.45, 1.0, 0.65)
 var _amber := Color(1.0, 0.75, 0.3)
 
@@ -36,7 +40,11 @@ func bind(p: Player) -> void:
 
 func _label(size: int, color: Color) -> Label:
 	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.variation_embolden = 0.55
+	l.add_theme_font_override("font", fv)
+	l.add_theme_font_size_override("font_size", int(size * 1.18))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.05, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
@@ -58,17 +66,17 @@ func _icon(kind: String, color: Color) -> Control:
 
 func _build() -> void:
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(18, 16)
+	_panel.position = Vector2(20, 18)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.08, 0.08, 0.72)
-	sb.border_color = Color(0.3, 0.95, 0.85, 0.9)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
+	sb.bg_color = Color(0.04, 0.11, 0.15, 0.94)
+	sb.border_color = Color(0.25, 0.85, 0.78, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(14)
 	_panel.add_theme_stylebox_override("panel", sb)
 	add_child(_panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 8)
 	_panel.add_child(v)
 	var zh := HBoxContainer.new()
 	zh.add_theme_constant_override("separation", 8)
@@ -84,18 +92,33 @@ func _build() -> void:
 	_health_label.text = "ZDRAVÍ"
 	hb.add_child(_health_label)
 	_health_bar = ProgressBar.new()
-	_health_bar.custom_minimum_size = Vector2(190, 18)
+	_health_bar.custom_minimum_size = Vector2(220, 22)
 	_health_bar.show_percentage = false
 	_health_bar.max_value = Player.MAX_HEALTH
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.0, 0.0, 0.0, 0.6)
+	bg.bg_color = Color(0.0, 0.03, 0.04, 0.7)
+	bg.set_corner_radius_all(6)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = _green
+	fill.bg_color = Color(0.2, 0.86, 0.58)
+	fill.set_corner_radius_all(6)
 	_health_bar.add_theme_stylebox_override("background", bg)
 	_health_bar.add_theme_stylebox_override("fill", fill)
 	hb.add_child(_health_bar)
+	var ah := HBoxContainer.new()
+	ah.add_theme_constant_override("separation", 10)
+	v.add_child(ah)
 	_ammo_label = _label(18, _amber)
-	v.add_child(_ammo_label)
+	ah.add_child(_ammo_label)
+	_ammo_coins = Control.new()
+	_ammo_coins.custom_minimum_size = Vector2(120, 26)
+	_ammo_coins.draw.connect(func():
+		for i in _ammo_max:
+			var full := i < _ammo_cur and not _ammo_reload
+			var c := Vector2(13 + i * 28, 13)
+			_ammo_coins.draw_circle(c, 10.0, Color(1.0, 0.8, 0.25) if full else Color(0.25, 0.22, 0.15, 0.8))
+			if full:
+				_ammo_coins.draw_circle(c + Vector2(-2.5, -2.5), 3.5, Color(1.0, 0.95, 0.65)))
+	ah.add_child(_ammo_coins)
 	_stats_label = _label(16, Color(0.85, 0.8, 1.0))
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_stats_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -163,10 +186,12 @@ func _on_health(cur: int, mx: int) -> void:
 		create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
 
 func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
-	if reloading:
-		_ammo_label.text = "PŘEBÍJÍM…"
-	else:
-		_ammo_label.text = "NÁBOJE " + "●".repeat(cur) + "○".repeat(mx - cur)
+	_ammo_cur = cur
+	_ammo_max = mx
+	_ammo_reload = reloading
+	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
+	if _ammo_coins:
+		_ammo_coins.queue_redraw()
 
 func _on_zone(zone_name: String) -> void:
 	_zone_label.text = zone_name
