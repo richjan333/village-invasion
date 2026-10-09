@@ -521,11 +521,7 @@ func _garden_dressing() -> void:
 				x += 2.0
 		if garden and hx > 0.0:
 			for ps in [-1.0, 1.0]:      # stone gate pillars either side of the garden path
-				var px2: float = hx + door + ps * 1.3
-				var pil := _box(Vector3(px2, 0.55, zline), Vector3(0.36, 1.1, 0.36), Color(0.62, 0.62, 0.6))
-				pil.material_override = Art.pattern(Color(0.66, 0.66, 0.64), Color(0.56, 0.56, 0.55), 1, 0.3, false)
-				_box(Vector3(px2, 1.14, zline), Vector3(0.46, 0.08, 0.46), Color(0.5, 0.5, 0.49))
-				pil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_prop("gate_pillar", Vector3(hx + door + ps * 1.3, 0.0, zline), 1.0, false, false)
 		prev_end = hx + w / 2.0
 		prev_garden = garden
 
@@ -1142,9 +1138,7 @@ func _foreground_layer() -> void:
 			elif kind == 1:
 				_prop("trash_bin", Vector3(x, 0.0, 1.25), 1.0, false, false)
 			else:
-				var cr := _prop("oak", Vector3(x, 7.4, 3.0), rng.randf_range(0.8, 1.15), false, false)   # a crown hanging into the top of the picture
-				if cr:
-					cr.rotation_degrees.y = rng.randf() * 360.0
+				_prop("bush_round", Vector3(x, 0.0, 1.2), 0.9, false, false)      # (the hanging crowns showed bare trunks with the flatter camera)
 
 # ------------------------------------------------------------------ depth: back gardens, a second and third row of houses, side streets
 # Not playable, only seen through the gaps between the front houses.
