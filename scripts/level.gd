@@ -241,7 +241,7 @@ func _solid(center: Vector3, size: Vector3) -> StaticBody3D:
 	add_child(b)
 	return b
 
-const NO_SHADOW_MODELS := ["hedge", "fence_wire", "fence", "plant"]
+const NO_SHADOW_MODELS := ["hedge", "hedge2", "hedge3", "fence_wire", "fence", "plant", "oak", "oak2", "oak3", "pine", "pine2", "fruit_tree", "bush_round"]   # the crowns are thousands of triangles: no shadow-cascade pass for them
 
 func _no_shadow(n: Node) -> void:
 	if n is GeometryInstance3D:
@@ -252,7 +252,7 @@ func _no_shadow(n: Node) -> void:
 func _variant(model: String, pos: Vector3) -> String:
 	var h := int(absf(pos.x * 13.0 + pos.z * 7.0)) % 3
 	if model == "oak":
-		return ["oak", "oak2", "oak3"][h]
+		return ["oak", "oak", "oak", "oak3", "oak", "oak", "oak2", "oak"][int(absf(pos.x * 7.0 + pos.z * 3.0)) % 8]
 	if model == "pine":
 		return ["pine", "pine2", "pine"][h]
 	if model == "hedge":
@@ -1458,7 +1458,7 @@ func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 1
 func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
 	# only directly behind the house: the gaps between houses show the back gardens and the next rows
 	var c := (xa + xb) / 2.0
-	for k in 15:
+	for k in 5:      # was 15: every crown is thousands of triangles now
 		var m := "pine" if rng.randf() < 0.6 else "oak"
 		_prop(m, Vector3(rng.randf_range(c - 3.3, c + 3.3), 0, rng.randf_range(-11.0, -5.2) - setback), rng.randf_range(1.5, 2.6), false)
 
@@ -1580,7 +1580,7 @@ func _backdrop() -> void:
 		var m := "pine" if rng.randf() < 0.55 else "oak"
 		if not _in_villa_gap(x):
 			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6) - setback), rng.randf_range(0.8, 1.45))
-		x += rng.randf_range(3.5, 7.5)
+		x += rng.randf_range(8.0, 15.0)      # fewer background trees: each Codex crown is thousands of triangles
 	# (the big mother ships were removed from the skyline: the small saucers and beams of Ambient stay)
 
 func _process(delta: float) -> void:
