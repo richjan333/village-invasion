@@ -164,11 +164,13 @@ func _builder(idx: int) -> void:
 			pass
 	if _next >= SLOTS.size() and not complete:
 		complete = true
+		level.activate_cover_at(site_x)      # a finished barricade is cover straight away, not only after the first minute
 
 # Phase 2 arrives: whatever is still missing is stacked up at once.
 func finish(instant := false) -> void:
 	_stopped = true
 	complete = true
+	level.activate_cover_at(site_x)
 	for c in _carriers:
 		if is_instance_valid(c):
 			c.queue_free()

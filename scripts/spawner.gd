@@ -25,7 +25,7 @@ const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:
-	if not active or player == null or player.dead or Game.state != Game.State.PLAY:
+	if not active or player == null or player.dead or Game.state != Game.State.PLAY or Game.resting:
 		return
 	_cull()
 	if _next_wave < WAVES.size() and player.global_position.x >= WAVES[_next_wave]:

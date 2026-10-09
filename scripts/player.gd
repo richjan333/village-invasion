@@ -20,7 +20,10 @@ const JUMP_BUFFER := 0.12
 const MAX_AMMO := 2
 const FIRE_INTERVAL := 0.6
 const RELOAD_TIME := 1.1
-const DAMAGE := 12
+const PELLETS := 9          # break-action shotgun: a cone of pellets, strong up close, weak at range
+const PELLET_DAMAGE := 3
+const SPREAD := 0.09        # half-cone in radians (~5 degrees)
+const DAMAGE := PELLETS * PELLET_DAMAGE   # best case at point blank
 const RANGE := 40.0
 const MUZZLE_LEN := 1.05
 const MAX_HEALTH := 100
@@ -250,22 +253,35 @@ func shoot() -> Dictionary:
 	var dir3 := Vector3(aim_dir.x, aim_dir.y, 0.0)
 	var origin := _gun_pivot.global_position
 	origin.z = 0.0
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir3 * RANGE, 1 | 4)
-	query.exclude = [get_rid()]
-	query.hit_from_inside = true
-	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
 	var muzzle := muzzle_position()
-	var end := origin + dir3 * RANGE
-	if result:
-		end = result.position
-		var target: Object = result.collider
-		if target and target.has_method("take_damage"):
-			target.take_damage(DAMAGE)
-		else:
-			Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
-	var tr_end := end
-	tr_end.z = muzzle.z
-	Fx.tracer(muzzle, tr_end)
+	var hits := {}            # collider -> pellets that hit it (one take_damage call per target, so it flashes once)
+	var result := {}
+	var base_ang := atan2(dir3.y, dir3.x)
+	for i in PELLETS:
+		var ang := base_ang + (0.0 if i == 0 else randf_range(-SPREAD, SPREAD))
+		var d := Vector3(cos(ang), sin(ang), 0.0)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * RANGE, 1 | 4)
+		query.exclude = [get_rid()]
+		query.hit_from_inside = true
+		var r := space.intersect_ray(query)
+		if i == 0:
+			result = r
+		var end := origin + d * RANGE
+		if r:
+			end = r.position
+			var target: Object = r.collider
+			if target and target.has_method("take_damage"):
+				hits[target] = int(hits.get(target, 0)) + 1
+			elif i < 3:
+				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
+		if i < 4:
+			var tr_end := end
+			tr_end.z = muzzle.z
+			Fx.tracer(muzzle, tr_end)
+	for t in hits:
+		if is_instance_valid(t):
+			(t as Object).take_damage(int(hits[t]) * PELLET_DAMAGE)
 	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Sfx.play("shot", -2.0)

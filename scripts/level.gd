@@ -260,6 +260,9 @@ func _house(model: String, hx: float, label := "") -> void:
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		add_interactable("home", hx + info[1] * (-1.0 if mir else 1.0), 0.0, 0.7, "Vejít do domu")
 		_balcony_npc(model, hx)
+	elif REST_BUILDINGS.has(model):
+		var rinfo: Array = HOUSE_INFO.get(model, [6.0, 2.1])
+		add_interactable("home", hx + rinfo[1], 0.0, 0.8, "Vejít dovnitř")   # a rest spot in the harder zones too
 
 # The kostka houses have a balcony over the door: some neighbours stand behind its railing (cover mode, like a barricade).
 func _balcony_npc(model: String, hx: float) -> void:
@@ -1105,6 +1108,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 
 const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2"]
 const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_e": 1, "house_f": 2, "house_g": 1, "house_h": 2, "house_kostka": 2, "house_kostka2": 2}
+const REST_BUILDINGS := ["panelak3", "panelak3b", "posta", "samoska", "kulturak"]
 const MAX_NEIGHBOURS := 2   # armed neighbours per family house (windows + balcony)
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 
@@ -1704,6 +1708,19 @@ func nearest_door(x: float) -> float:
 			bd = absf(dx - x)
 			best = dx
 	return best
+
+# Cover is tied to place, not to the clock: a barricade counts as cover as soon as the neighbours have finished it.
+func activate_cover_at(x: float) -> void:
+	for i in range(_pending_covers.size() - 1, -1, -1):
+		var c: Vector2 = _pending_covers[i]
+		if x >= c.x and x <= c.y:
+			Game.covers.append(c)
+			_pending_covers.remove_at(i)
+	for i in range(_pending_marks.size() - 1, -1, -1):
+		var m: Dictionary = _pending_marks[i]
+		if absf(float(m.mid) - x) < 0.6:
+			_cover_marks.append(m)
+			_pending_marks.remove_at(i)
 
 func activate_phase2(instant := false) -> void:
 	if Game.phase >= 2:

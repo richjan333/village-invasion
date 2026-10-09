@@ -287,6 +287,7 @@ func _enter_home(it: Dictionary) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
 	Sfx.play("door", -4.0)
+	Game.resting = true
 	player.set_inside(true)
 	level.remove_interactable_at(it)
 	Game.say("SOUSEDKA: " + HEAL_LINES[randi() % HEAL_LINES.size()], 4.6)
@@ -298,6 +299,7 @@ func _enter_home(it: Dictionary) -> void:
 	await hud.show_rest(5)
 	player.heal(Player.MAX_HEALTH)
 	Sfx.play("door", -6.0, 1.2)
+	Game.resting = false
 	player.set_inside(false)
 	player.locked = false
 	Game.say("KÁJA: Uf, to zabralo. Jdeme dál!", 2.6)
