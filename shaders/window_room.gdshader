@@ -36,7 +36,7 @@ void fragment() {
 	vec3 col;
 	float beat = step(0.5, fract(TIME * 0.9));
 	float noise = hash(floor(TIME * 20.0));
-	float tv = (0.5 + 0.28 * beat + 0.22 * noise);
+	float tv = (0.5 + 0.22 * beat + 0.12 * noise);
 	vec3 tvcol = mix(vec3(1.0, 0.6, 0.3), vec3(0.62, 0.82, 1.0), 0.3 + 0.45 * beat) * tv;
 	if (t == tz) {
 		// back wall: striped wallpaper, a shelf line, a small picture and a flickering TV glow

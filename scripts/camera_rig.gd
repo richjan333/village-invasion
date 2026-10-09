@@ -3,8 +3,8 @@ extends Camera3D
 
 var target: Player
 var distance := 17.0
-var height := 4.2
-var look_ahead := 2.2
+var height := 3.4        # lower: the underground strip takes ~25 % of the picture instead of ~35 %
+var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
 var _x := 0.0
 var _y := 0.0

@@ -12,9 +12,30 @@ const BROADCASTS := [
 	[52.0, "Rozhlas: Dokončit barikády! Opakuji, dokončit barikády!"],
 ]
 
+# The loudspeaker keeps talking after the first minute: one remark when the hero enters each zone.
+const ZONE_LINES := {
+	"RODINNÉ DOMKY": "Rozhlas: Majitelé rodinných domků, sundejte prádlo ze šňůr. Vetřelci jsou na barvu citliví.",
+	"SÍDLIŠTĚ": "Rozhlas: Obyvatelé sídliště, výtahy nejsou v provozu. Vetřelci také ne.",
+	"NÁMĚSTÍ MÍRU": "Rozhlas: Na náměstí je zakázáno shromažďování. Výjimkou jsou pochodové útvary.",
+	"TUZEX A HASIČI": "Rozhlas: Tuzex je z technických důvodů zavřen. Bony držte u srdce.",
+	"SÍDLIŠTĚ II": "Rozhlas: Akce Z pokračuje i za vyšší moci. Lešení neodstraňovat.",
+	"OKRAJ OBCE": "Rozhlas: Poslední úsek, soudruzi. Ústřední výbor vás očekává s rozpočtem.",
+}
+var _said_zones := {}
 var level: Level
 var hud: Hud
 var _next := 0
+
+func _ready() -> void:
+	Game.zone_changed.connect(_on_zone)
+
+func _on_zone(zone_name: String) -> void:
+	if Game.state != Game.State.PLAY or _said_zones.has(zone_name) or Game.time < 20.0:
+		return
+	_said_zones[zone_name] = true
+	if ZONE_LINES.has(zone_name):
+		Game.say(ZONE_LINES[zone_name], 4.6)
+		Sfx.play("siren", -18.0, 1.5)
 
 func _process(_delta: float) -> void:
 	if Game.state != Game.State.PLAY or Game.phase >= 2:

@@ -49,6 +49,14 @@ func _cull() -> void:
 			e.remove_from_group("enemy")
 			e.queue_free()
 
+# Half of the visible width at the hero's plane, so aliens appear off-screen on any aspect ratio (21:9 included).
+func _half_w() -> float:
+	if camera == null:
+		return 12.0
+	var vp := camera.get_viewport().get_visible_rect().size
+	var aspect := vp.x / maxf(vp.y, 1.0)
+	return camera.global_position.z * tan(deg_to_rad(camera.fov * 0.5)) * aspect
+
 func _pick(w: Array) -> String:
 	var total := 0
 	for v in w:
@@ -71,20 +79,21 @@ func _wave() -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	for i in n:
 		var side := 1.0 if i % 2 == 0 else -1.0
-		var x := cx + side * (13.5 + (i / 2) * 1.8)
+		var x := cx + side * (_half_w() + 2.0 + (i / 2) * 1.8)
 		_spawn_at(_pick(tune.w), x)
 
 func _spawn(tune: Dictionary) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	var ahead := randf() < 0.68
-	var x := cx + (randf_range(13.5, 18.5) if ahead else -randf_range(13.5, 16.0))
+	var hw := _half_w()
+	var x := cx + (randf_range(hw + 2.0, hw + 7.0) if ahead else -randf_range(hw + 2.0, hw + 4.5))
 	_spawn_at(_pick(tune.w), x)
 
 func _spawn_at(kind: String, x: float) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	x = clampf(x, Game.level_min_x + 3.0, Game.level_max_x - 2.0)
 	# stay off-screen even when clamped against a level edge
-	if absf(x - cx) < 12.0:
+	if absf(x - cx) < _half_w() + 0.5:
 		return
 	# find the floor under the spawn point
 	var space := player.get_world_3d().direct_space_state

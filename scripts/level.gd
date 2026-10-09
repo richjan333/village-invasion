@@ -213,10 +213,20 @@ func _solid(center: Vector3, size: Vector3) -> StaticBody3D:
 	add_child(b)
 	return b
 
-func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true) -> Node3D:
+const NO_SHADOW_MODELS := ["hedge", "fence_wire", "fence", "plant"]
+
+func _no_shadow(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_shadow(c)
+
+func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow := true) -> Node3D:
 	var m := Art.model(model, outline)
 	if m == null:
 		return null
+	if not shadow or model in NO_SHADOW_MODELS:
+		_no_shadow(m)      # small or distant things do not need to be redrawn into the shadow cascades
 	m.position = pos
 	m.scale = Vector3.ONE * scale_f
 	add_child(m)
@@ -284,6 +294,7 @@ static var _room_shader: Shader = load("res://shaders/window_room.gdshader")
 # An open window: the pane is replaced by a view into a small lit room (interior mapping), with curtains and the two sashes
 # swung out into the street. Only windows with a neighbour in them get this.
 func _open_window(x: float, cy: float) -> void:
+	var n0 := get_child_count()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 31.0) + int(cy * 7.0)
 	var z := -1.31
@@ -313,6 +324,8 @@ func _open_window(x: float, cy: float) -> void:
 		# curtain
 		var cc: Color = [Color(0.85, 0.35, 0.3), Color(0.9, 0.8, 0.5), Color(0.4, 0.6, 0.55)][rng.randi() % 3]
 		_box(Vector3(x + sx * 0.52, cy + 0.05, z + 0.03), Vector3(0.2, 1.5, 0.05), cc)
+	for i in range(n0, get_child_count()):
+		_no_shadow(get_child(i))      # window dressing is too small to be worth a shadow-cascade draw
 
 # Sandbag/plank barricade standing in front of the hero's plane; villagers
 # crouch behind it. A crouching hero in its x range counts as covered.
@@ -1051,7 +1064,7 @@ func _depth_rows() -> void:
 			_backyards(gx, rng)
 
 func _far_house(gx: float, z: float, scale_f: float, rng: RandomNumberGenerator, rot := 0.0) -> void:
-	var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx, 0, z), scale_f)
+	var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx, 0, z), scale_f, true, false)
 	if m:
 		m.rotation_degrees.y = rot
 		if rot == 0.0 and rng.randf() < 0.5:
@@ -1064,14 +1077,14 @@ func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
 	for k in range(-3, 4):
 		_prop("hedge", Vector3(gx + k * 2.0, 0, -9.5), 1.0)
 	for t in rng.randi_range(2, 3):
-		_prop("oak", Vector3(gx + rng.randf_range(-3.0, 3.0), 0, rng.randf_range(-8.0, -4.2)), rng.randf_range(0.5, 0.85), false)
+		_prop("oak", Vector3(gx + rng.randf_range(-3.0, 3.0), 0, rng.randf_range(-8.0, -4.2)), rng.randf_range(0.5, 0.85), false, false)
 	for b in rng.randi_range(1, 2):
 		var bx := gx + rng.randf_range(-2.4, 2.4)
 		_box(Vector3(bx, 0.07, rng.randf_range(-7.0, -5.6)), Vector3(2.2, 0.14, 0.9), Color(0.34, 0.22, 0.15))
 		for k in 5:
 			_box(Vector3(bx - 0.8 + k * 0.4, 0.28, -6.3), Vector3(0.22, 0.28, 0.22), Color(0.3, 0.55, 0.28))
 	if rng.randf() < 0.5:
-		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0), rng.randf_range(1.6, 2.4), false)
+		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0), rng.randf_range(1.6, 2.4), false, false)
 
 # A side street running away from the main one: kerbs, pavements, lamps and houses lining it, seen between two front houses.
 func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
@@ -1093,14 +1106,14 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	var lz := -9.0
 	var side := 1.0
 	while lz > -50.0:
-		_prop("lamp", Vector3(gx + side * 2.9, 0, lz), 1.0)
+		_prop("lamp", Vector3(gx + side * 2.9, 0, lz), 1.0, true, false)
 		side = -side
 		lz -= 16.0
 	if rng.randf() < 0.7:
 		_prop("car_pink" if rng.randf() < 0.5 else "car_teal", Vector3(gx + rng.randf_range(-0.6, 0.6), 0, -16.0), 1.0).rotation_degrees.y = 90.0
 	# the end of the street: a wall of trees
 	for k in 6:
-		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false)
+		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
 
 
 # ------------------------------------------------------------------ the village, west to east

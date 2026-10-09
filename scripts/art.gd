@@ -9,6 +9,13 @@ static var _cache := {}
 static var _outline_thin := {}
 static var no_outline := false     # dev: gallery --nooutline to inspect geometry
 
+# F toggles the window flashing (photosensitivity): all lit panes share one material
+static func set_window_calm(on: bool) -> void:
+	if _tvwin_mat == null:
+		_tvwin_mat = ShaderMaterial.new()
+		_tvwin_mat.shader = _tvwin
+	_tvwin_mat.set_shader_parameter("calm", 1.0 if on else 0.0)
+
 static func outline_material(width := 0.0) -> ShaderMaterial:
 	if no_outline:
 		width = 0.0001
@@ -28,7 +35,7 @@ static func outline_material(width := 0.0) -> ShaderMaterial:
 # Models made by tools/make_characters.py: finer outlines, and no outline at all on the small face parts.
 const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone"]
 const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
-const CHAR_OUTLINE := 0.011
+const CHAR_OUTLINE := 0.013
 
 static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0) -> ShaderMaterial:
 	var key := "%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow]
@@ -51,6 +58,8 @@ static var _fabric: Shader = load("res://shaders/fabric.gdshader")
 static var _mono: Shader = load("res://shaders/monoscope.gdshader")
 static var _tvwin: Shader = load("res://shaders/tvwindow.gdshader")
 static var _tvwin_mat: ShaderMaterial = null
+static var _tint_hue := -1.0      # alien kinds get their own hue (emissive parts keep theirs)
+const ALIEN_HUES := {"runner": 0.96, "heavy": 0.30, "drone": 0.07}
 static var _building := false
 const BUILDING_PREFIXES := ["house_", "panelak", "shop_a", "samoska", "posta", "kulturak", "hasicarna", "kaple"]
 const WINDOW_PANES := ["winglass", "winlit", "atticglass", "doorglass", "stairglass", "stairwin"]
@@ -173,6 +182,7 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.remove_child(inner)
 		inst.free()
 		inst = inner
+	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
 	_building = false
 	for bp in BUILDING_PREFIXES:
 		if model_name.begins_with(bp):
@@ -217,7 +227,10 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35):
 					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
 				else:
-					mi.set_surface_override_material(s, toon(sm.albedo_color, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0))
+					var col := sm.albedo_color
+					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12:
+						col = Color.from_hsv(_tint_hue, col.s, col.v)
+					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0))
 	for c in n.get_children():
 		_restyle(c, outline, thin)
 

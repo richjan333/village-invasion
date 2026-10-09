@@ -25,8 +25,12 @@ static func build(parent: Node3D) -> void:
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 28.0
+	env.fog_depth_end = 95.0
+	env.fog_depth_curve = 1.4
+	env.fog_density = 0.6
 	env.fog_light_color = Color(0.85, 0.45, 0.4)
-	env.fog_density = 0.0008
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env

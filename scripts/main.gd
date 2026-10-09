@@ -142,6 +142,13 @@ func _pickup_gun(silent := false) -> void:
 
 # ------------------------------------------------------------------ per frame
 
+var _calm_windows := false
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+		_calm_windows = not _calm_windows
+		Art.set_window_calm(_calm_windows)
+		Game.say("Blikání oken: %s" % ("vypnuto" if _calm_windows else "zapnuto"), 1.6)
+
 func _process(_delta: float) -> void:
 	if Input.is_key_pressed(KEY_ESCAPE):
 		get_tree().quit()
@@ -355,6 +362,7 @@ func _hometest() -> void:
 	if Game.state != Game.State.PLAY:
 		story.skip()
 		await get_tree().create_timer(0.5).timeout
+	player.locked = false
 	var it := _it("home")
 	if it.is_empty():
 		fails.append("no family house door found")
