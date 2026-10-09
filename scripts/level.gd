@@ -1144,7 +1144,7 @@ func _foreground_layer() -> void:
 # Not playable, only seen through the gaps between the front houses.
 
 func _is_side_gap(gx: float) -> bool:
-	var i := int(roundf((gx - 6.0) / 12.5))
+	var i := int(roundf((gx - 6.0) / 13.8))
 	if gx > 20.0 and gx < 150.0:
 		return i % 5 == 2
 	if gx > 398.0 and gx < 450.0:
@@ -1391,7 +1391,7 @@ func _layout() -> void:
 	_prop("car_teal", Vector3(52.0, 0, 0))
 	_solid(Vector3(52.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
 
-func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 12.5) -> void:
+func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 13.8) -> void:
 	var prev := ""
 	for i in count:
 		var model: String = FAMILY[rng.randi() % FAMILY.size()]
@@ -1418,19 +1418,17 @@ func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
 
 # Gap between two family houses: living hedge, a flower bed, fruit trees, sometimes a shed.
 func _garden_gap(gx: float, rng: RandomNumberGenerator) -> void:
-	var hx := gx - 2.6
-	while hx <= gx + 2.7:
-		_prop("hedge", Vector3(hx, 0, -0.7), 1.0)
+	# the gap between two houses (about 6 m): lawn, two tall trees with conifers behind, a hedge section and a fruit tree, flower bed in front
+	var zb := -0.7 - setback
+	var hx := gx - 2.0
+	while hx <= gx + 2.1:
+		_prop("hedge", Vector3(hx, 0, zb + 0.3), 1.0)
 		hx += 2.0
-	for t in rng.randi_range(1, 2):
-		_prop("oak", Vector3(gx + rng.randf_range(-2.2, 2.2), 0, rng.randf_range(-3.0, -2.2)), rng.randf_range(0.55, 0.85), false)
-	# flower bed
-	_box(Vector3(gx, 0.08, -1.6), Vector3(3.4, 0.16, 0.9), Color(0.32, 0.2, 0.14))
-	for k in 9:
-		var c: Color = [Color(0.95, 0.35, 0.5), Color(1.0, 0.85, 0.3), Color(0.9, 0.25, 0.25), Color(0.9, 0.9, 0.95)][rng.randi() % 4]
-		var f := _box(Vector3(gx - 1.5 + k * 0.375, 0.28, -1.6 + rng.randf_range(-0.25, 0.25)), Vector3(0.16, 0.2, 0.16), c)
-		f.rotation_degrees.y = rng.randf_range(0, 90)
-		_box(Vector3(f.position.x, 0.18, f.position.z), Vector3(0.05, 0.2, 0.05), Color(0.2, 0.5, 0.25))
+	_prop("oak", Vector3(gx - 2.4 + rng.randf_range(-0.4, 0.4), 0, zb - 1.2), rng.randf_range(1.1, 1.45), false)
+	_prop("pine", Vector3(gx + 2.3 + rng.randf_range(-0.4, 0.4), 0, zb - 1.6), rng.randf_range(0.95, 1.25), false)
+	if rng.randf() < 0.6:
+		_prop("fruit_tree", Vector3(gx + rng.randf_range(-1.0, 1.0), 0, zb - 0.4), rng.randf_range(0.9, 1.1), false)
+	_prop("flowerbed", Vector3(gx + rng.randf_range(-0.8, 0.8), 0, zb + 1.0), 1.0, false, false)
 	if rng.randf() < 0.4:
 		var sx := gx + rng.randf_range(-1.2, 1.2)
 		_box(Vector3(sx, 0.9, -3.4), Vector3(1.7, 1.8, 1.3), Color(0.55, 0.4, 0.26), Color.BLACK, 0.0, true)
