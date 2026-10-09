@@ -63,6 +63,7 @@ func build() -> void:
 	_street_lamps()
 	_dress_windows()
 	_depth_rows()
+	Ambient.attach(self)
 	_backdrop()
 	_signs()
 	_walls()
