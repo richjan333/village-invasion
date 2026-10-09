@@ -25,11 +25,11 @@ void vertex() {
 void fragment() {
 	vec2 p = wpos.xy;
 	float n = vnoise(p * vec2(1.6, 4.0)) * 0.6 + vnoise(p * 7.0) * 0.4;
-	float speck = step(0.93, hash(floor(p * 9.0)));
-	float pebble = step(0.985, hash(floor(p * 3.0 + 17.0))) ;
-	vec3 c = albedo.rgb * (1.0 + (n - 0.5) * grain * 2.5);
-	c = mix(c, c * 1.6, speck * 0.5);
-	c = mix(c, c * 0.45, pebble * 0.8);
+	float speck = step(0.985, hash(floor(p * 6.0)));
+	float pebble = step(0.997, hash(floor(p * 2.0 + 17.0)));
+	vec3 c = albedo.rgb * (1.0 + (n - 0.5) * grain * 1.2);
+	c = mix(c, c * 1.25, speck * 0.4);
+	c = mix(c, c * 0.6, pebble * 0.6);
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 }
