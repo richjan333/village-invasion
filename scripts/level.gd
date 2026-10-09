@@ -83,6 +83,7 @@ func build() -> void:
 	_street_dressing()
 	_foreground_layer()
 	Litter.attach(self)
+	Signage.attach(self)
 
 
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
