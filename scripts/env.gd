@@ -26,7 +26,7 @@ static func build(parent: Node3D) -> void:
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 28.0
+	env.fog_depth_begin = float(OS.get_environment("FOGBEGIN")) if OS.get_environment("FOGBEGIN") != "" else 16.0
 	env.fog_depth_end = 95.0
 	env.fog_depth_curve = 1.4
 	env.fog_density = 0.6

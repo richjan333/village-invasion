@@ -218,7 +218,7 @@ func _exit_house() -> void:
 	# Milan calls from the street over the fence, Kája answers from inside; only then does he step out
 	cam.focus_active = true
 	cam.focus_pos = Vector2(1.0, 1.5)
-	cam.focus_dist = 11.0
+	cam.focus_dist = 8.8
 	Game.say("STRÝC MILAN: Kájo! Kájo, jsi doma?! Schovej se, jsou tu Američani!!!", 3.8)
 	await _wait(4.1)
 	Game.say("KÁJA: Strejdo?! Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.4)
@@ -239,7 +239,7 @@ func _exit_house() -> void:
 	Sfx.play("door", -4.0, 0.8)
 	level.swap_to_exterior(true)
 	cam.focus_pos = Vector2(0.2, 1.5)
-	cam.focus_dist = 10.5
+	cam.focus_dist = 8.4
 	player.set_yaw(-75.0)
 	await _wait(0.6)
 	player.script_speed = 3.0

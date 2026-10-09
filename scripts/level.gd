@@ -12,6 +12,17 @@ const ZONES := [
 	{"name": "SÍDLIŠTĚ II", "x0": 348.0, "x1": 390.0},
 	{"name": "OKRAJ OBCE", "x0": 390.0, "x1": 460.0},
 ]
+static func _env_f(name: String, dflt: float) -> float:
+	var v := OS.get_environment(name)
+	return float(v) if v != "" else dflt
+
+var setback := _env_f("SETBACK", 4.5)    # metres the family houses stand behind the old house line (front gardens)
+# houses from Kája's own one on stand behind the front gardens; the old part on the left (his cutaway) keeps the old line
+func _sb(x: float) -> float:
+	return setback if x > -4.0 else 0.0
+
+var foreground := _env_f("FG", 1.0) > 0.5
+
 const MIN_X := -17.0
 const MAX_X := 453.0
 const END_X := 445.0
@@ -67,8 +78,10 @@ func build() -> void:
 	_backdrop()
 	_signs()
 	_walls()
+	_front_yards()
 	_collect_exterior()
 	_street_dressing()
+	_foreground_layer()
 
 
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
@@ -261,7 +274,7 @@ var _npc_count := {}             # hx -> neighbours already placed at this house
 var _mirrored := {}              # hx -> true when the house model is flipped (door on the left)
 
 func _house(model: String, hx: float, label := "") -> void:
-	var m := _prop(model, Vector3(hx, 0, -1.5))
+	var m := _prop(model, Vector3(hx, 0, -1.5 - _sb(hx)))
 	var mir := FAMILY.has(model) and hx > 0.0 and int(hx * 3.0) % 2 == 1
 	if mir and m:
 		m.scale.x = -1.0
@@ -281,14 +294,14 @@ func _balcony_npc(model: String, hx: float) -> void:
 		return
 	var vm: String = VILLAGERS[int(hx) % VILLAGERS.size()]
 	var sgn := -1.0 if _mirrored.has(hx) else 1.0
-	_npc(vm, vm != "villager_old", "cover", Vector3(hx + sgn * (2.1 + (0.3 if int(hx) % 2 == 0 else -0.3)), 3.1, -0.85), 1 if int(hx) % 2 == 0 else -1)
+	_npc(vm, vm != "villager_old", "cover", Vector3(hx + sgn * (2.1 + (0.3 if int(hx) % 2 == 0 else -0.3)), 3.1, -0.85 - _sb(hx)), 1 if int(hx) % 2 == 0 else -1)
 	_npc_count[hx] = _npc_count.get(hx, 0) + 1
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
 	_used_windows["%.1f|%.1f|%.1f" % [hx, wx, y]] = true
 	_open_window(hx + wx, y + 0.76)
-	_npc(model, armed, "window", Vector3(hx + wx, y, -1.15), face)
+	_npc(model, armed, "window", Vector3(hx + wx, y, -1.15 - _sb(hx)), face)
 
 static var _room_shader: Shader = load("res://shaders/window_room.gdshader")
 
@@ -298,7 +311,7 @@ func _open_window(x: float, cy: float) -> void:
 	var n0 := get_child_count()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 31.0) + int(cy * 7.0)
-	var z := -1.31
+	var z := -1.31 - _sb(x)
 	var room := MeshInstance3D.new()
 	var qm := QuadMesh.new()
 	qm.size = Vector2(1.3, 1.62)
@@ -1027,6 +1040,53 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 	chim.material_override = Art.soil(Color(0.52, 0.27, 0.2))
 	_box(Vector3(-15.0, ceil_y + 2.5, -0.8), Vector3(0.9, 0.12, 0.9), Color(0.55, 0.55, 0.58))
 
+# Front gardens between the fence and the set-back houses: a paved path to the door, flower beds, a small tree.
+func _front_yards() -> void:
+	if setback < 1.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 321
+	for h in _houses:
+		var model: String = h[0]
+		var hx: float = h[1]
+		if not FAMILY.has(model) or hx < -4.0:
+			continue
+		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
+		var dx: float = hx + info[1] * (-1.0 if (h.size() > 3 and h[3]) else 1.0)
+		var zf := -1.5 - setback
+		var path := _box(Vector3(dx, 0.015, (-0.55 + zf) / 2.0), Vector3(1.0, 0.03, -0.55 - zf), Color(0.66, 0.63, 0.58))
+		path.material_override = Art.pattern(Color(0.68, 0.65, 0.6), Color(0.6, 0.57, 0.53), 1, 0.5, true)
+		for side in [-1.0, 1.0]:
+			var bx: float = dx + side * 1.6
+			if absf(bx - hx) < 2.9:
+				_box(Vector3(bx, 0.08, (-0.9 + zf) / 2.0), Vector3(1.5, 0.16, 1.2), Color(0.34, 0.22, 0.15))
+				for k in 4:
+					var c: Color = [Color(0.95, 0.35, 0.5), Color(1.0, 0.85, 0.3), Color(0.9, 0.25, 0.25), Color(0.95, 0.95, 1.0)][rng.randi() % 4]
+					_box(Vector3(bx - 0.5 + k * 0.33, 0.3, (-0.9 + zf) / 2.0 + rng.randf_range(-0.2, 0.2)), Vector3(0.18, 0.22, 0.18), c)
+		if rng.randf() < 0.6:
+			_prop("oak", Vector3(hx + rng.randf_range(-2.8, 2.8), 0, zf + 1.4 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.45, 0.7), false, false)
+
+# Foreground layer near the camera (low things on the pavement and overhanging crowns above): depth cues, never in front of the hero.
+func _foreground_layer() -> void:
+	if not foreground:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 654
+	for seg in [[6.0, 150.0], [394.0, 447.0]]:
+		var x: float = seg[0]
+		while x < seg[1]:
+			x += rng.randf_range(14.0, 26.0)
+			var kind := rng.randi() % 3
+			if kind == 0:
+				_prop("hedge", Vector3(x, 0, 1.3), 0.8, true, false)
+			elif kind == 1:
+				_box(Vector3(x, 0.45, 1.25), Vector3(0.5, 0.9, 0.5), Color(0.3, 0.42, 0.34))      # litter bin
+				_box(Vector3(x, 0.93, 1.25), Vector3(0.56, 0.08, 0.56), Color(0.22, 0.3, 0.25))
+			else:
+				var cr := _prop("oak", Vector3(x, 6.4, 3.0), rng.randf_range(1.1, 1.6), false, false)   # a crown hanging into the top of the picture
+				if cr:
+					cr.rotation_degrees.y = rng.randf() * 360.0
+
 # ------------------------------------------------------------------ depth: back gardens, a second and third row of houses, side streets
 # Not playable, only seen through the gaps between the front houses.
 
@@ -1052,6 +1112,7 @@ func _in_villa_gap(x: float) -> bool:
 	return best > 3.5 and best < 8.0
 
 func _depth_rows() -> void:
+	setback = maxf(setback, 0.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
 	var xs := _family_xs()
@@ -1073,19 +1134,19 @@ func _far_house(gx: float, z: float, scale_f: float, rng: RandomNumberGenerator,
 
 # Back gardens between two houses: a boundary hedge, beds, fruit trees, and the roofs of the next two rows behind them.
 func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
-	_far_house(gx + rng.randf_range(-2.5, 2.5), -15.0 + rng.randf_range(-2.0, 2.0), 1.0, rng)
-	_far_house(gx + rng.randf_range(-5.0, 5.0), -27.0 + rng.randf_range(-3.0, 3.0), 1.2, rng)
+	_far_house(gx + rng.randf_range(-2.5, 2.5), -15.0 - setback + rng.randf_range(-2.0, 2.0), 1.0, rng)
+	_far_house(gx + rng.randf_range(-5.0, 5.0), -27.0 - setback + rng.randf_range(-3.0, 3.0), 1.2, rng)
 	for k in range(-3, 4):
-		_prop("hedge", Vector3(gx + k * 2.0, 0, -9.5), 1.0)
+		_prop("hedge", Vector3(gx + k * 2.0, 0, -9.5 - setback), 1.0)
 	for t in rng.randi_range(2, 3):
-		_prop("oak", Vector3(gx + rng.randf_range(-3.0, 3.0), 0, rng.randf_range(-8.0, -4.2)), rng.randf_range(0.5, 0.85), false, false)
+		_prop("oak", Vector3(gx + rng.randf_range(-3.0, 3.0), 0, rng.randf_range(-8.0, -4.2) - setback), rng.randf_range(0.5, 0.85), false, false)
 	for b in rng.randi_range(1, 2):
 		var bx := gx + rng.randf_range(-2.4, 2.4)
-		_box(Vector3(bx, 0.07, rng.randf_range(-7.0, -5.6)), Vector3(2.2, 0.14, 0.9), Color(0.34, 0.22, 0.15))
+		_box(Vector3(bx, 0.07, rng.randf_range(-7.0, -5.6) - setback), Vector3(2.2, 0.14, 0.9), Color(0.34, 0.22, 0.15))
 		for k in 5:
-			_box(Vector3(bx - 0.8 + k * 0.4, 0.28, -6.3), Vector3(0.22, 0.28, 0.22), Color(0.3, 0.55, 0.28))
+			_box(Vector3(bx - 0.8 + k * 0.4, 0.28, -6.3 - setback), Vector3(0.22, 0.28, 0.22), Color(0.3, 0.55, 0.28))
 	if rng.randf() < 0.5:
-		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0), rng.randf_range(1.6, 2.4), false, false)
+		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0 - setback), rng.randf_range(1.6, 2.4), false, false)
 
 # A side street running away from the main one: kerbs, pavements, lamps and houses lining it, seen between two front houses.
 func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
@@ -1149,7 +1210,7 @@ func _collect_exterior() -> void:
 	for k in get_children():
 		if k is Node3D and k != interior and k != exterior and not (k is StaticBody3D):
 			var p := (k as Node3D).position
-			if p.x > MIN_X - 0.6 and p.x < 0.6 and p.z < -0.5 and p.z > -3.7 and p.y < 0.6:
+			if p.x > MIN_X - 0.6 and p.x < 0.6 and p.z < -0.5 and p.z > -3.7 - setback and p.y < 0.6:
 				k.reparent(exterior, false)
 	exterior.visible = false
 

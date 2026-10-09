@@ -2,7 +2,7 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 17.0
+var distance := 13.5
 var height := 3.4        # lower: the underground strip takes ~25 % of the picture instead of ~35 %
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
@@ -11,7 +11,7 @@ var _y := 0.0
 var _shake := 0.0
 var _house := 0.0      # 0 on the street .. 1 inside the hero's house (camera pulls back to show every floor)
 const HOUSE_X := -8.7
-const HOUSE_DIST := 25.5
+const HOUSE_DIST := 20.5
 const HOUSE_Y := 7.2
 # cutscene close-up: set focus_active, focus_pos (x, y) and focus_dist
 var focus_active := false
@@ -20,10 +20,25 @@ var focus_dist := 8.0
 var _focus := 0.0
 
 func _ready() -> void:
-	fov = 42.0
+	fov = _env_f("CAMFOV", 52.0)
+	distance = _env_f("CAMDIST", distance)
 	current = true
-	rotation_degrees.x = -5.5
+	rotation_degrees.x = _env_f("CAMPITCH", -9.0)
+	if _env_f("DOF", 1.0) > 0.5:
+		var at := CameraAttributesPractical.new()
+		at.dof_blur_far_enabled = true
+		at.dof_blur_far_distance = distance + 14.0
+		at.dof_blur_far_transition = 22.0
+		at.dof_blur_near_enabled = true
+		at.dof_blur_near_distance = maxf(distance - 7.0, 1.0)
+		at.dof_blur_near_transition = 5.0
+		at.dof_blur_amount = 0.08
+		attributes = at
 	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
+
+static func _env_f(n: String, d: float) -> float:
+	var v := OS.get_environment(n)
+	return float(v) if v != "" else d
 
 func _house_blend() -> float:
 	return smoothstep(4.0, -1.0, target.global_position.x)
@@ -50,7 +65,8 @@ func _physics_process(delta: float) -> void:
 	goal_y = lerpf(goal_y, focus_pos.y, _focus)
 	_x = lerpf(_x, goal_x, t)
 	_y = lerpf(_y, goal_y, t * 0.7)
-	var edge := lerpf(distance, focus_dist, _focus) * 0.615 * (1.0 - _house)   # keep the view inside the level whatever the zoom
+	var aspect := get_viewport().get_visible_rect().size.aspect()
+	var edge := lerpf(distance, focus_dist, _focus) * tan(deg_to_rad(fov * 0.5)) * aspect * (1.0 - _house)   # keep the view inside the level whatever the zoom
 	_x = clampf(_x, Game.level_min_x + edge, Game.level_max_x - edge)
 	_shake = maxf(_shake - delta * 1.8, 0.0)
 	_apply()
