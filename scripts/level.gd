@@ -271,6 +271,8 @@ func _variant(model: String, pos: Vector3) -> String:
 		return ["oak", "oak2", "oak3"][h]
 	if model == "pine":
 		return ["pine", "pine2", "pine"][h]
+	if model == "hedge":
+		return ["hedge", "hedge", "hedge2", "hedge3", "hedge"][int(absf(pos.x * 3.0)) % 5]
 	return model
 
 func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow := true) -> Node3D:
