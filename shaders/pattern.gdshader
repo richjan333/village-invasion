@@ -41,6 +41,12 @@ void fragment() {
 		vec2 q = abs(fract(p) - 0.5);
 		float d = q.x + q.y;
 		c = mix(color_a.rgb, color_b.rgb, step(0.32, d) * 0.55 + step(0.46, d) * 0.45);
+	} else if (mode == 9) {
+		// paving slabs: light stone with slight per-slab tone and dark joints, offset rows
+		vec2 q = vec2(p.x + 0.5 * floor(p.y), p.y);
+		vec2 f = fract(q);
+		float joint = max(step(0.95, f.x), step(0.94, f.y));
+		c = mix(mix(color_a.rgb, color_b.rgb, hash(floor(q)) * 0.6), color_b.rgb * 0.55, joint);
 	} else if (mode == 4) {
 		vec2 f = fract(p);
 		float grout = max(step(0.93, f.x), step(0.93, f.y));

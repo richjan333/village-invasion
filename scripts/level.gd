@@ -1222,7 +1222,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	_box(Vector3(gx, 0.008, zc), Vector3(5.0, 0.012, len), Color(0.3, 0.29, 0.33))
 	for sgn in [-1.0, 1.0]:
 		var pave := _box(Vector3(gx + sgn * 3.3, 0.012, zc), Vector3(1.4, 0.03, len), Color(0.7, 0.69, 0.66))
-		pave.material_override = Art.pattern(Color(0.74, 0.73, 0.70), Color(0.64, 0.63, 0.62), 1, 0.9, true)
+		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
 		_box(Vector3(gx + sgn * 2.6, 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
 		var z := -7.0
 		while z > -60.0:
@@ -1310,7 +1310,7 @@ func _street_dressing() -> void:
 		var len := x1 - x0
 		var cx := (x0 + x1) / 2.0
 		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.7, 0.69, 0.66))
-		pave.material_override = Art.pattern(Color(0.74, 0.73, 0.70), Color(0.64, 0.63, 0.62), 1, 0.9, true)
+		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
 		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
 		_box(Vector3(cx, 0.0, 2.72), Vector3(len, 0.008, 1.9), Color(0.3, 0.29, 0.33))
 		var mx := x0 + 20.0
