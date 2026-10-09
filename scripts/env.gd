@@ -44,3 +44,10 @@ static func build(parent: Node3D) -> void:
 	sun.shadow_opacity = 0.82
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 4 splits redrew the whole street four times: ~35 % faster frames
 	parent.add_child(sun)
+	# cool fill from the opposite side: shaded faces turn teal/blue instead of just darker (the reference has blue-green shadows)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-35, 125, 0)
+	fill.light_color = Color(0.45, 0.62, 0.95)
+	fill.light_energy = 0.3
+	fill.shadow_enabled = false
+	parent.add_child(fill)
