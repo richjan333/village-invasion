@@ -538,37 +538,13 @@ func _ground() -> void:
 	_box(Vector3((x0 + x1) / 2.0, -0.15, zc), Vector3(x1 - x0, 0.3, depth), GROUND_DIRT)
 	_box(Vector3((MIN_X + MAX_X) / 2.0, -0.2, -48.0), Vector3(MAX_X - MIN_X + 200, 0.4, 93.0), GROUND_GRASS)
 	_solid(Vector3((MIN_X + MAX_X) / 2.0, -1.0, 0), Vector3(MAX_X - MIN_X + 20, 2.0, 6.0))
-	# strata: wavy bands built from short columns
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var bands := [
-		{"y": -0.3, "c": Color(0.30, 0.20, 0.16)},
-		{"y": -1.3, "c": Color(0.52, 0.31, 0.22)},
-		{"y": -2.9, "c": Color(0.22, 0.14, 0.24)},
-		{"y": -4.9, "c": Color(0.11, 0.08, 0.19)},
-		{"y": -7.6, "c": Color(0.05, 0.04, 0.10)},
-	]
-	var bottom := -14.0
-	var seg := 2.5
-	var offs: Array = []
-	for b in bands:
-		offs.append(rng.randf_range(-0.2, 0.2))
-	var x := x0
-	while x < x1:
-		var cx := x + seg / 2.0
-		for i in bands.size():
-			var top_y: float = bands[i].y + sin(cx * 0.21 + i * 1.7) * 0.22 + rng.randf_range(-0.07, 0.07)
-			var bot_y: float = bottom if i == bands.size() - 1 else bands[i + 1].y + sin(cx * 0.21 + (i + 1) * 1.7) * 0.22
-			var h := top_y - bot_y + 0.05
-			_box(Vector3(cx, (top_y + bot_y) / 2.0, zc), Vector3(seg + 0.02, h, depth - 0.02), bands[i].c).material_override = Art.soil(bands[i].c)
-		x += seg
+	# cross-section under the road: curb, brick wall and soil tiles from the Codex kit (MultiMesh, so a handful of draw calls)
+	_underground_tiles(x0, x1, rng)
 	_underground(rng, x0, x1)
-	# brick retaining wall right under the road surface, like a street cross-section
-	var wall := _box(Vector3((x0 + x1) / 2.0, -0.62, FACE_Z - 0.2), Vector3(x1 - x0, 0.7, 0.3), Color(0.55, 0.28, 0.2))
-	wall.material_override = Art.pattern(Color(0.6, 0.3, 0.22), Color(0.48, 0.23, 0.17), 2, 0.55, false)
-	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# painted dashes down the road for readability of movement
-	x = -3.0
+	var x := -3.0
 	while x < MAX_X:
 		_box(Vector3(x, 0.005, 2.6), Vector3(1.6, 0.01, 0.16), Color(0.7, 0.55, 0.45))
 		x += 5.0
@@ -739,6 +715,88 @@ func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
 		m.position = Vector3(rng.randf_range(m.x_min, m.x_max), floor_y + 0.06, wz)
 		add_child(m)
 
+# One MultiMeshInstance3D for many copies of a kit model: mesh and (toon-restyled) materials are taken from a regular instance.
+func _multi(model: String, xforms: Array, tint := Color.WHITE) -> void:
+	var inst := Art.model(model, false)
+	if inst == null or xforms.is_empty():
+		return
+	# merge every mesh of the model (they are many small ones) into one ArrayMesh with one surface per material
+	var groups := {}      # material -> SurfaceTool
+	var stack: Array = [inst]
+	var rel := {}
+	rel[inst] = Transform3D.IDENTITY
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		var xf: Transform3D = rel[n]
+		if n is MeshInstance3D and not String(n.name).begins_with("depth_marker"):
+			var mi := n as MeshInstance3D
+			for sidx in mi.mesh.get_surface_count():
+				var ov := mi.get_surface_override_material(sidx)
+				if ov == null:
+					ov = mi.mesh.surface_get_material(sidx)
+				if not groups.has(ov):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					groups[ov] = st
+				(groups[ov] as SurfaceTool).append_from(mi.mesh, sidx, xf)
+		for c in n.get_children():
+			if c is Node3D:
+				rel[c] = xf * (c as Node3D).transform
+				stack.append(c)
+	var mesh := ArrayMesh.new()
+	for mat in groups:
+		var st2: SurfaceTool = groups[mat]
+		var fm: Material = mat
+		if tint != Color.WHITE and mat is ShaderMaterial:
+			fm = (mat as ShaderMaterial).duplicate()
+			(fm as ShaderMaterial).set_shader_parameter("albedo", tint)
+		st2.set_material(fm)
+		st2.commit(mesh)
+	if mesh.get_surface_count() == 0:
+		inst.free()
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	inst.free()
+
+func _underground_tiles(x0: float, x1: float, rng: RandomNumberGenerator) -> void:
+	var fz := FACE_Z
+	var curb: Array = []
+	var wall: Array = []
+	var soil := [[], [], []]
+	var x := x0 + 2.0
+	while x < x1:
+		curb.append(Transform3D(Basis(), Vector3(x, -0.15, fz - 0.15)))
+		wall.append(Transform3D(Basis(), Vector3(x, -0.6, fz - 0.28)))
+		# soil rows below the wall, each tile 2 m high: 7 rows reach the bottom of the cut
+		for row in 7:
+			(soil[rng.randi() % 3] as Array).append(Transform3D(Basis(), Vector3(x, -1.5 - row * 2.0, fz - 0.28)))
+		x += 4.0
+	_multi("under_curb", curb)
+	_multi("under_brick_wall", wall)
+	var dirt := Color(0.5, 0.42, 0.38)       # the clods are a bit too orange for the reference: deeper brown
+	_multi("under_soil", soil[0], dirt)
+	_multi("under_soil2", soil[1], dirt)
+	_multi("under_soil3", soil[2], dirt)
+	# the long copper pipes of the reference, a few depths, joined end to end
+	for py in [-2.4, -4.6]:
+		var pipes: Array = []
+		var px := x0 + rng.randf_range(0.0, 30.0)
+		while px < x1:
+			pipes.append(Transform3D(Basis(), Vector3(px, py, fz - 0.4)))
+			px += 4.0
+			if rng.randf() < 0.045:
+				px += rng.randf_range(10.0, 26.0)
+		_multi("under_pipe_copper", pipes)
+
 func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 	var fz := FACE_Z
 	var tx := x0
@@ -747,18 +805,6 @@ func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 		var gap := rng.randf_range(10.0, 22.0)
 		_sewer(rng, tx, len)
 		tx += len + gap
-	# pipes: long horizontal runs at varying depth, with flanges
-	for run in 45:
-		var px := rng.randf_range(x0, x1 - 30.0)
-		var len := rng.randf_range(14.0, 40.0)
-		var py: float = [-0.95, -1.15, -4.1, -4.6, -6.2][rng.randi() % 5]
-		var r := rng.randf_range(0.12, 0.26)
-		var col: Color = [Color(0.62, 0.38, 0.22), Color(0.35, 0.50, 0.55), Color(0.55, 0.30, 0.40)][rng.randi() % 3]
-		_cyl(Vector3(px + len / 2.0, py, fz + r * 0.6), r, len, col, true, Color.BLACK, 0.0, true)
-		var fx := px + 1.5
-		while fx < px + len:
-			_cyl(Vector3(fx, py, fz + r * 0.6), r * 1.25, 0.14, col.darkened(0.25), true, Color.BLACK, 0.0, true)
-			fx += rng.randf_range(4.0, 7.0)
 	# roots hanging from the surface
 	var x := x0
 	while x < x1:

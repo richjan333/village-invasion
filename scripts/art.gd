@@ -226,7 +226,7 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 				var sm := src as StandardMaterial3D
 				var em := sm.emission if sm.emission_enabled else Color.BLACK
 				var energy := sm.emission_energy_multiplier if sm.emission_enabled else 0.0
-				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35):
+				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35) and not sm.vertex_color_use_as_albedo and not String(sm.resource_name).contains("vertex"):
 					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
 				else:
 					var col := sm.albedo_color
@@ -234,7 +234,7 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 						col = Color(0.27, 0.5, 0.24)      # a few kit models (hedge, flowerbed) shipped a white leaf material without vertex colours
 					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12:
 						col = Color.from_hsv(_tint_hue, col.s, col.v)
-					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo, sm.vertex_color_is_srgb))
+					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5, CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo or String(sm.resource_name).contains("vertex"), sm.vertex_color_is_srgb))
 	for c in n.get_children():
 		_restyle(c, outline, thin)
 
