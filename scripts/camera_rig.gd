@@ -27,8 +27,8 @@ func _ready() -> void:
 	if _env_f("DOF", 1.0) > 0.5:
 		var at := CameraAttributesPractical.new()
 		at.dof_blur_far_enabled = true
-		at.dof_blur_far_distance = distance + 14.0
-		at.dof_blur_far_transition = 40.0
+		at.dof_blur_far_distance = distance + 60.0
+		at.dof_blur_far_transition = 90.0
 		at.dof_blur_near_enabled = true
 		at.dof_blur_near_distance = maxf(distance - 7.0, 1.0)
 		at.dof_blur_near_transition = 5.0

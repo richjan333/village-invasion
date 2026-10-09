@@ -215,23 +215,7 @@ func _skyline() -> void:
 		_box(Vector3(x - w * 0.3, h + 0.9, z), Vector3(0.2, 0.2, 0.2), Color(0.1, 0.1, 0.1), Color(1, 0.1, 0.1), 3.0)
 		x += w + rng.randf_range(44.0, 80.0)
 		k += 1
-	for tx in [60.0, 190.0, 310.0, 430.0]:
-		var ct := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 4.6
-		cm.bottom_radius = 7.6
-		cm.height = 30.0
-		cm.radial_segments = 20
-		ct.mesh = cm
-		ct.material_override = Art.soil(Color(0.72, 0.7, 0.74))
-		ct.position = Vector3(tx, 14.5, -64.0)
-		add_child(ct)
-		var steam := _box(Vector3(tx, 35.0, -64.0), Vector3(9.0, 5.0, 1.0), Color(0.9, 0.88, 0.92), Color(0.5, 0.45, 0.5), 0.3)
-		steam.scale = Vector3(1.0, 1.0, 3.0)
-	for cx in [20.0, 130.0, 255.0, 380.0]:
-		for i in 8:
-			var seg := _cyl(Vector3(cx, 3.5 + i * 7.0, -68.0), 1.4 - i * 0.08, 7.0, Color(0.85, 0.2, 0.2) if i % 2 == 0 else Color(0.92, 0.92, 0.92), false)
-		_box(Vector3(cx, 60.0, -68.0), Vector3(0.3, 0.3, 0.3), Color(0.1, 0.1, 0.1), Color(1, 0.1, 0.1), 3.0)
+	# (the grey cooling towers and striped chimneys were removed: they blocked the sky and the sunset)
 
 # ------------------------------------------------------------------ helpers
 
@@ -1565,10 +1549,7 @@ func _backdrop() -> void:
 		if not _in_villa_gap(x):
 			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6) - setback), rng.randf_range(0.8, 1.45))
 		x += rng.randf_range(3.5, 7.5)
-	for sx in [28.0, 118.0, 205.0]:
-		var s := _prop("mothership", Vector3(sx, 27.0, -80.0), 2.0, false)
-		if s:
-			ships.append(s)
+	# (the big mother ships were removed from the skyline: the small saucers and beams of Ambient stay)
 
 func _process(delta: float) -> void:
 	_clock += delta

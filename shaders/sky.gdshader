@@ -1,12 +1,12 @@
 shader_type sky;
 // Dusk sky: warm horizon, magenta middle, indigo top, a low sun with a glow and long streaky clouds lit from below.
 
-uniform vec3 top_color : source_color = vec3(0.13, 0.10, 0.34);
-uniform vec3 mid_color : source_color = vec3(0.74, 0.30, 0.50);
-uniform vec3 horizon_color : source_color = vec3(1.0, 0.60, 0.28);
+uniform vec3 top_color : source_color = vec3(0.16, 0.10, 0.42);
+uniform vec3 mid_color : source_color = vec3(0.88, 0.30, 0.34);
+uniform vec3 horizon_color : source_color = vec3(1.0, 0.55, 0.12);
 uniform vec3 ground_color : source_color = vec3(0.28, 0.14, 0.22);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.82, 0.48);
-uniform vec3 sun_direction = vec3(0.30, 0.085, -1.0);
+uniform vec3 sun_direction = vec3(0.30, 0.2, -1.0);
 uniform float cloud_amount = 0.62;
 
 float hash(vec2 p) {
@@ -34,13 +34,13 @@ float fbm(vec2 p) {
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = d.y;
-	vec3 col = mix(horizon_color, mid_color, smoothstep(0.0, 0.2, h));
-	col = mix(col, top_color, smoothstep(0.16, 0.8, h));
+	vec3 col = mix(horizon_color, mid_color, smoothstep(0.0, 0.22, h));
+	col = mix(col, top_color, smoothstep(0.2, 0.7, h));
 	col = mix(col, ground_color, smoothstep(0.0, -0.12, h));
 	vec3 sd = normalize(sun_direction);
 	float s = max(dot(d, sd), 0.0);
-	col += glow_color * (pow(s, 90.0) * 0.8 + pow(s, 9.0) * 0.28 + pow(s, 2.0) * 0.06);
-	col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.99935, 0.99965, s));
+	col += glow_color * (pow(s, 120.0) * 1.0 + pow(s, 14.0) * 0.35 + pow(s, 2.5) * 0.08);
+	col = mix(col, vec3(1.0, 0.96, 0.78), smoothstep(0.9986, 0.9990, s));
 	if (h > 0.005) {
 		vec2 uv = d.xz / (h + 0.16);
 		uv = uv * vec2(0.55, 1.35) + vec2(TIME * 0.006, 0.0);
