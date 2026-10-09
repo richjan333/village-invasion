@@ -63,6 +63,8 @@ var _reload_left := 0.0
 var _hurt_cd := 0.0
 var _regen_wait := 0.0
 var _anim := 0.0
+var _ghosted := false
+static var _ghost_mat: ShaderMaterial = null
 var _clock := 0.0
 var _was_on_floor := true
 var _flashing := false
@@ -365,6 +367,9 @@ func _cover_prompt() -> String:
 
 func _cover(delta: float) -> void:
 	covered = in_cover and not exposed and not dashing
+	if covered != _ghosted:
+		_ghosted = covered
+		_apply_ghost(_model, covered)
 	Game.cover_prompt = _cover_prompt()
 	_regen_wait -= delta
 	if covered and _regen_wait <= 0.0 and health < MAX_HEALTH:
@@ -387,6 +392,16 @@ func set_lying(on: bool) -> void:
 	_gun_pivot.visible = not on and has_gun
 
 # Cutscenes: turn the model around the vertical axis (0 = facing along +X, -90 = toward the camera, 90 = away from it).
+# While covered the hero is drawn through the barricade as a faint tint
+func _apply_ghost(n: Node, on: bool) -> void:
+	if n is MeshInstance3D:
+		if on and _ghost_mat == null:
+			_ghost_mat = ShaderMaterial.new()
+			_ghost_mat.shader = load("res://shaders/ghost.gdshader")
+		(n as MeshInstance3D).material_overlay = _ghost_mat if on else null
+	for c in n.get_children():
+		_apply_ghost(c, on)
+
 func set_yaw(deg: float) -> void:
 	_model.rotation_degrees.y = deg
 

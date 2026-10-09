@@ -14,9 +14,9 @@ E interakce (hledání v domě, vstup do domu). Gamepad: levá páka pohyb, prav
 
 ## 3. Hráč (Kája)
 - Zdraví 100, rychlost 4,6 m/s (v dřepu 1,9), skok 7,6, gravitace 22. Kojot-čas 0,1 s, skokový buffer 0,12 s.
-- Zbraň: dvouhlavňová křesadlovka, **hitscan**, 2 náboje, mezi ranami 0,6 s, přebití 1,1 s, poškození 12, dostřel 40 m, hlaveň 1,05 m od ramenního pivotu. Kopnutí odstrčí hráče o 2 m/s, kamera se zatřese.
+- Zbraň: dvouhlavňová křesadlovka, **brokovnice**: 9 broků v kuželu ±5° (3 poškození na brok, takže zblízka až 27, na dálku mnohem méně), 2 náboje, mezi ranami 0,6 s, přebití 1,1 s, dostřel 40 m, hlaveň 1,05 m od ramenního pivotu. Kopnutí odstrčí hráče o 2 m/s, kamera se zatřese.
 - Úkryt: dřep za barikádou blokuje projektily a pomalu léčí. C se přichytí k barikádě (`covers`), střelba z krytu hráče na 0,5 s vysune; dash 9,5 m/s k další barikádě.
-- Domácí odpočinek: na dveřích rodinného domu E → 5 s odpočinek, plné uzdravení, dveře se pak zavřou (jednou na dům).
+- Domácí odpočinek: na dveřích rodinného domu, paneláku, pošty, samošky nebo kina E → 5 s odpočinek (útok se během něj zastaví), plné uzdravení, dveře se pak zavřou (jednou na dům).
 - Podpůrná ruka modelu (`ArmB`) se při míření otáčí jako úhel zbraně + π/2, nohy (`LegL/LegR`) a ruka se kývou při chůzi.
 
 ## 4. Nepřátelé (`enemy.gd`, spawner `spawner.gd`)
@@ -79,3 +79,12 @@ Vilová čtvrť (x 6 až 150 a 392 až 447): chodník, obrubník, asfalt, sloupy
 01 intro probuzení, 02 řez domem, 03 pohled z okna, 04 až 09 odchod z domu (Milan volá, Kája vstoupí do hloubky, dům se změní, vyjde ke kameře, chodník, Milan uteče),
 10 začátek ulice, 11 detail otevřeného okna, 12 balkon, 13 boční ulice, 14 zahrady a další řady domů, 15 příchod vetřelců, 16 střelba, 17 až 19 pád vetřelců (3 okamžiky),
 20 fáze 2 s barikádami, 21 úkryt, 22 až 26 zóny (sídliště, náměstí, Tuzex, sídliště II, okraj obce), 27 brána, 28 podzemí.
+
+## Změny po první analýze (9. 10. 2026)
+Opravené chyby: počítání zabití při výhře, chyba „junk“ v barikádách, `--phasetest` a `--hometest`, přepadení respektují strop, hitscan z kapsle nepřítele,
+runneři se nenavrství na hráče, dron padá na skutečnou zem, Milan se nepočítá mezi občany, sousedé míří většinou na nepřátele (94 %).
+Herní změny: brokovnice s kuželem broků, hotová barikáda je kryt okamžitě (ne až po 60 s), další místa k odpočinku, spawn vždy mimo obraz podle poměru stran,
+kamera nižší (podzemí ~25 % obrazu) s delším výhledem, Rozhlas komentuje každou zónu, konec ukazuje „skutečně X %“.
+Vizuál: každý druh vetřelce má vlastní odstín (runner vínový, heavy zelený, dron oranžový), obrysy světa tenčí než postav, hloubková mlha, blikání oken zklidněné a vypínatelné klávesou F,
+Kája je za barikádou vidět jako průsvitná silueta. Záměrně nezměněno: rychlý postup doprava je žádoucí a kryt proti střelám a dronům zůstává silný.
+Nezpracováno: tuzexové bony, sousedé házející zásoby, walkman jako zpomalení, rozdělení `level.gd`, bubliny sousedů se stále mohou překrývat.
