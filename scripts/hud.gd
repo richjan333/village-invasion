@@ -42,6 +42,20 @@ func _label(size: int, color: Color) -> Label:
 	l.add_theme_constant_override("outline_size", 4)
 	return l
 
+# Tiny vector icons drawn in code (house, heart) so the HUD does not depend on font glyphs.
+func _icon(kind: String, color: Color) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(24, 22)
+	c.draw.connect(func():
+		if kind == "house":
+			c.draw_colored_polygon(PackedVector2Array([Vector2(12, 1), Vector2(23, 11), Vector2(19, 11), Vector2(19, 21), Vector2(5, 21), Vector2(5, 11), Vector2(1, 11)]), color)
+			c.draw_rect(Rect2(10, 13, 5, 8), Color(0.03, 0.08, 0.08))
+		else:
+			c.draw_circle(Vector2(7.5, 8), 5.5, color)
+			c.draw_circle(Vector2(16.5, 8), 5.5, color)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(2.2, 10.5), Vector2(21.8, 10.5), Vector2(12, 21)]), color))
+	return c
+
 func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.position = Vector2(18, 16)
@@ -56,11 +70,16 @@ func _build() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	_panel.add_child(v)
+	var zh := HBoxContainer.new()
+	zh.add_theme_constant_override("separation", 8)
+	v.add_child(zh)
+	zh.add_child(_icon("house", Color(0.35, 0.95, 0.9)))
 	_zone_label = _label(16, Color(0.35, 0.95, 0.9))
-	v.add_child(_zone_label)
+	zh.add_child(_zone_label)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
 	v.add_child(hb)
+	hb.add_child(_icon("heart", Color(0.95, 0.22, 0.28)))
 	_health_label = _label(18, _green)
 	_health_label.text = "ZDRAVÍ"
 	hb.add_child(_health_label)
@@ -150,7 +169,7 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 		_ammo_label.text = "NÁBOJE " + "●".repeat(cur) + "○".repeat(mx - cur)
 
 func _on_zone(zone_name: String) -> void:
-	_zone_label.text = "◢ " + zone_name
+	_zone_label.text = zone_name
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text

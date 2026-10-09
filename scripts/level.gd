@@ -541,6 +541,13 @@ func _garden_dressing() -> void:
 					var kind := "hedge" if style == 0 else ("fence_wire" if style == 1 else ("hedge" if int(x / 2.0) % 2 == 0 else "fence_wire"))
 					_fence_piece(kind, x, zline)
 				x += 2.0
+		if garden and hx > 0.0:
+			for ps in [-1.0, 1.0]:      # stone gate pillars either side of the garden path
+				var px2: float = hx + door + ps * 1.3
+				var pil := _box(Vector3(px2, 0.55, zline), Vector3(0.36, 1.1, 0.36), Color(0.62, 0.62, 0.6))
+				pil.material_override = Art.pattern(Color(0.66, 0.66, 0.64), Color(0.56, 0.56, 0.55), 1, 0.3, false)
+				_box(Vector3(px2, 1.14, zline), Vector3(0.46, 0.08, 0.46), Color(0.5, 0.5, 0.49))
+				pil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prev_end = hx + w / 2.0
 		prev_garden = garden
 
@@ -582,6 +589,10 @@ func _ground() -> void:
 			_box(Vector3(cx, (top_y + bot_y) / 2.0, zc), Vector3(seg + 0.02, h, depth - 0.02), bands[i].c).material_override = Art.soil(bands[i].c)
 		x += seg
 	_underground(rng, x0, x1)
+	# brick retaining wall right under the road surface, like a street cross-section
+	var wall := _box(Vector3((x0 + x1) / 2.0, -0.62, FACE_Z - 0.2), Vector3(x1 - x0, 0.7, 0.3), Color(0.55, 0.28, 0.2))
+	wall.material_override = Art.pattern(Color(0.6, 0.3, 0.22), Color(0.48, 0.23, 0.17), 2, 0.55, false)
+	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# painted dashes down the road for readability of movement
 	x = -3.0
 	while x < MAX_X:

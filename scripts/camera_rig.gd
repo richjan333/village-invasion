@@ -2,8 +2,8 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 13.5
-var height := 3.4        # lower: the underground strip takes ~25 % of the picture instead of ~35 %
+var distance := 17.0
+var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
 var _x := 0.0
@@ -23,7 +23,7 @@ func _ready() -> void:
 	fov = _env_f("CAMFOV", 52.0)
 	distance = _env_f("CAMDIST", distance)
 	current = true
-	rotation_degrees.x = _env_f("CAMPITCH", -9.0)
+	rotation_degrees.x = _env_f("CAMPITCH", -3.0)
 	if _env_f("DOF", 1.0) > 0.5:
 		var at := CameraAttributesPractical.new()
 		at.dof_blur_far_enabled = true
