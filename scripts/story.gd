@@ -266,8 +266,6 @@ func _exit_house() -> void:
 
 func _forget_milan() -> void:
 	if level.milan and is_instance_valid(level.milan):
-		Game.npcs_total -= 1
-		Game.npcs_alive -= 1
 		level.milan.queue_free()
 
 # ------------------------------------------------------------------ family houses: rest for five seconds and heal

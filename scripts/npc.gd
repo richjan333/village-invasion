@@ -96,7 +96,7 @@ func _ready() -> void:
 	var wr := randf()
 	weapon = "pistol" if wr < 0.3 else ("rifle" if wr < 0.55 else "shotgun")
 	var sr := randf()
-	style = "up" if sr < 0.22 else ("straight" if sr < 0.45 else "reactive")
+	style = "up" if sr < 0.06 else ("straight" if sr < 0.16 else "reactive")
 	_talker = randf() < 0.4
 	var w: Array = WEAPONS[weapon]
 	_max_ammo = w[0]

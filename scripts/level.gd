@@ -1519,6 +1519,8 @@ func _milan() -> void:
 	milan.setup("milan", false, "stand", -1)
 	milan.position = Vector3(4.4, 0, 0.2)
 	add_child(milan)
+	Game.npcs_total -= 1      # Milan is part of the story, not of the citizens' count
+	Game.npcs_alive -= 1
 
 func _attic() -> void:
 	var x0 := -17.7

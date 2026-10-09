@@ -29,7 +29,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_cull()
 	if _next_wave < WAVES.size() and player.global_position.x >= WAVES[_next_wave]:
-		_next_wave += 1
+		while _next_wave < WAVES.size() and player.global_position.x >= WAVES[_next_wave]:
+			_next_wave += 1          # several thresholds passed at once (checkpoint, teleport): one ambush only
 		_wave()
 	_cd -= delta
 	if _cd > 0.0:
@@ -63,7 +64,9 @@ func _pick(w: Array) -> String:
 func _wave() -> void:
 	var z := level.zone_at(player.global_position.x)
 	var tune: Dictionary = TUNING[z]
+	var alive := get_tree().get_nodes_in_group("enemy").size()
 	var n := mini(3 + z + (1 if _next_wave > 6 else 0), 8)
+	n = maxi(2, mini(n, tune.max + 3 - alive))   # an ambush may overshoot the zone cap by three, not pile up on a crowd
 	Game.say("Rozhlas hlásí další vlnu!", 2.0)
 	var cx := camera.global_position.x if camera else player.global_position.x
 	for i in n:

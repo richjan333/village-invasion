@@ -172,10 +172,12 @@ func _win() -> void:
 	spawner.active = false
 	player.set_invulnerable()
 	Sfx.play("win")
+	Game.counting_kills = false
 	for n in get_tree().get_nodes_in_group("enemy"):
 		var e := n as Enemy
 		if e:
 			e.take_damage(9999)
+	Game.counting_kills = true
 
 # ------------------------------------------------------------------ dev helpers
 
@@ -317,6 +319,9 @@ func _selftest() -> void:
 func _phasetest() -> void:
 	var fails: Array[String] = []
 	await get_tree().create_timer(0.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
 	if not Game.covers.is_empty():
 		fails.append("covers active in phase 1")
 	var hidden := 0

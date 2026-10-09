@@ -12,6 +12,7 @@ enum State { INTRO, PLAY, WIN, LOSE }
 var state: int = State.INTRO
 var phase := 1                    # 1: first minute (windows only), 2: barricades, rooftops and crates
 var kills := 0
+var counting_kills := true      # false while the win purges the remaining aliens (they must not inflate the final score)
 var npcs_total := 0
 var npcs_alive := 0
 var time := 0.0
@@ -25,6 +26,7 @@ func reset() -> void:
 	phase = 1
 	Npc.bubbles_open = 0
 	kills = 0
+	counting_kills = true
 	npcs_total = 0
 	npcs_alive = 0
 	time = 0.0

@@ -98,6 +98,8 @@ func _physics_process(delta: float) -> void:
 	var tpos := global_position
 	if target and is_instance_valid(target):
 		tpos = target.global_position + Vector3(_lane, 0, 0)
+		if absf(tpos.x - global_position.x) < 2.5 and not cfg.get("ranged", false):
+			tpos.x = target.global_position.x      # the final approach goes straight at the target, the lane offset only spreads a pack out
 		dx = tpos.x - global_position.x
 	if cfg.flying:
 		_fly(delta, tpos, dx)
@@ -130,7 +132,7 @@ func _pick_target() -> void:
 
 func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	var speed: float = cfg.speed * _speed_mul
-	var stop_at := 0.9
+	var stop_at := 1.05
 	if cfg.get("ranged", false):
 		stop_at = cfg.range * 0.6
 	var dir := 0.0
@@ -240,7 +242,8 @@ func take_damage(amount: int, _kind := "") -> void:
 func _die() -> void:
 	dead = true
 	remove_from_group("enemy")
-	Game.kills += 1
+	if Game.counting_kills:
+		Game.kills += 1
 	collision_layer = 0
 	collision_mask = 0
 	for c in get_children():
@@ -256,7 +259,12 @@ func _die() -> void:
 		if _spin:
 			_spin.rotation.z = 0.0
 		var spin := 5.0 * (1.0 if randf() < 0.5 else -1.0)
-		tw.tween_property(self, "position:y", 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		var floor_y := 0.0
+		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3(0, -40, 0), 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			floor_y = hit.position.y      # it crashes onto the roof or scaffold it was shot over, not through it
+		tw.tween_property(self, "position:y", floor_y + 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
 		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
 		tw.tween_interval(1.4)

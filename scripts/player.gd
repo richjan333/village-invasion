@@ -252,6 +252,7 @@ func shoot() -> Dictionary:
 	origin.z = 0.0
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir3 * RANGE, 1 | 4)
 	query.exclude = [get_rid()]
+	query.hit_from_inside = true
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	var muzzle := muzzle_position()
 	var end := origin + dir3 * RANGE

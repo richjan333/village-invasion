@@ -111,7 +111,7 @@ func _walk(c: Node3D, to: Vector3) -> void:
 	var dir := signf(to.x - from.x)
 	if absf(to.x - from.x) > 0.1:
 		model.scale.x = dir
-		var junk := c.get_meta("junk", null) as Node3D
+		var junk: Node3D = c.get_meta("junk") as Node3D if c.has_meta("junk") else null
 		if is_instance_valid(junk):
 			junk.position.x = 0.45 * dir
 	var legl := model.get_node_or_null("LegL") as Node3D
@@ -143,7 +143,7 @@ func _builder(idx: int) -> void:
 		if _stopped or not is_instance_valid(c):
 			return
 		var junk := c.get_meta("junk") as Node3D
-		c.set_meta("junk", null)
+		c.remove_meta("junk")
 		var from := junk.global_position
 		junk.reparent(self, true)
 		var to := _slot_pos(slot)
