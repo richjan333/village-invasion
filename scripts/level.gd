@@ -1063,8 +1063,10 @@ func _front_yards() -> void:
 				for k in 4:
 					var c: Color = [Color(0.95, 0.35, 0.5), Color(1.0, 0.85, 0.3), Color(0.9, 0.25, 0.25), Color(0.95, 0.95, 1.0)][rng.randi() % 4]
 					_box(Vector3(bx - 0.5 + k * 0.33, 0.3, (-0.9 + zf) / 2.0 + rng.randf_range(-0.2, 0.2)), Vector3(0.18, 0.22, 0.18), c)
-		if rng.randf() < 0.6:
-			_prop("oak", Vector3(hx + rng.randf_range(-2.8, 2.8), 0, zf + 1.4 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.45, 0.7), false, false)
+		if rng.randf() < 0.4:
+			var tx := hx + rng.randf_range(-2.8, 2.8)
+			if absf(tx - dx) > 1.6:      # never in front of the door
+				_prop("oak", Vector3(tx, 0, zf + 1.6 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.4, 0.58), false, false)
 
 # Foreground layer near the camera (low things on the pavement and overhanging crowns above): depth cues, never in front of the hero.
 func _foreground_layer() -> void:
@@ -1076,14 +1078,14 @@ func _foreground_layer() -> void:
 		var x: float = seg[0]
 		while x < seg[1]:
 			x += rng.randf_range(14.0, 26.0)
-			var kind := rng.randi() % 3
+			var kind := rng.randi() % 4
 			if kind == 0:
 				_prop("hedge", Vector3(x, 0, 1.3), 0.8, true, false)
 			elif kind == 1:
 				_box(Vector3(x, 0.45, 1.25), Vector3(0.5, 0.9, 0.5), Color(0.3, 0.42, 0.34))      # litter bin
 				_box(Vector3(x, 0.93, 1.25), Vector3(0.56, 0.08, 0.56), Color(0.22, 0.3, 0.25))
 			else:
-				var cr := _prop("oak", Vector3(x, 6.4, 3.0), rng.randf_range(1.1, 1.6), false, false)   # a crown hanging into the top of the picture
+				var cr := _prop("oak", Vector3(x, 7.4, 3.0), rng.randf_range(0.8, 1.15), false, false)   # a crown hanging into the top of the picture
 				if cr:
 					cr.rotation_degrees.y = rng.randf() * 360.0
 
@@ -1357,7 +1359,7 @@ func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
 	var c := (xa + xb) / 2.0
 	for k in 15:
 		var m := "pine" if rng.randf() < 0.6 else "oak"
-		_prop(m, Vector3(rng.randf_range(c - 3.3, c + 3.3), 0, rng.randf_range(-11.0, -5.2)), rng.randf_range(1.5, 2.6), false)
+		_prop(m, Vector3(rng.randf_range(c - 3.3, c + 3.3), 0, rng.randf_range(-11.0, -5.2) - setback), rng.randf_range(1.5, 2.6), false)
 
 # Gap between two family houses: living hedge, a flower bed, fruit trees, sometimes a shed.
 func _garden_gap(gx: float, rng: RandomNumberGenerator) -> void:
@@ -1477,7 +1479,7 @@ func _backdrop() -> void:
 	while x < MAX_X + 10.0:
 		var m := "pine" if rng.randf() < 0.55 else "oak"
 		if not _in_villa_gap(x):
-			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6)), rng.randf_range(0.8, 1.45))
+			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6) - setback), rng.randf_range(0.8, 1.45))
 		x += rng.randf_range(3.5, 7.5)
 	for sx in [28.0, 118.0, 205.0]:
 		var s := _prop("mothership", Vector3(sx, 27.0, -80.0), 2.0, false)
