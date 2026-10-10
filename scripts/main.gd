@@ -226,7 +226,7 @@ func _shot() -> void:
 		Input.action_release("cover")
 	if _flag("--shot-exit"):
 		# Dev: skip to the moment Kája has the gun and reaches the door; --shot-delay is counted from there
-		await get_tree().create_timer(3.0).timeout
+		await get_tree().create_timer(5.5).timeout
 		story.stage = "gun"
 		player.locked = false
 		player.global_position = Vector3(-1.5, 0.05, 0)
@@ -394,7 +394,7 @@ func _it(id: String) -> Dictionary:
 
 # Dev: jumps to the moment Kája has the gun and walks to the door; checks Milan's call, the exit and the house swap.
 func _exittest() -> void:
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(5.5).timeout        # the wake-up of the intro unlocks the hero at ~4.4 s
 	story.stage = "gun"
 	player.locked = false
 	player.global_position = Vector3(-1.5, 0.05, 0)

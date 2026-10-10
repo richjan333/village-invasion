@@ -1313,6 +1313,13 @@ func _collect_exterior() -> void:
 				k.reparent(exterior, false)
 	exterior.visible = false
 
+# Where Kája's front door of the row house is (x) and the doorstep (z, a little in front of the facade).
+func kaja_door_x() -> float:
+	return KAJA_HOUSE_X + 2.1
+
+func kaja_door_z() -> float:
+	return -1.5 - _sb(KAJA_HOUSE_X) + 0.5
+
 func swap_to_exterior(animate := true) -> void:
 	interior.visible = false
 	_disable_colliders(interior)
