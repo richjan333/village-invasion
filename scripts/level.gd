@@ -151,16 +151,16 @@ func _signs() -> void:
 	for h in _houses:
 		match h[0]:
 			"shop_a":
-				_label(h[2] if h[2] != "" else names[k % names.size()], Vector3(h[1], 3.5, -1.27), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
+				_label(h[2] if h[2] != "" else names[k % names.size()], Vector3(h[1], 3.5, -1.27 - _sb(h[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
 				k += 1
 			"samoska":
-				_label("SAMOOBSLUHA", Vector3(h[1] + 0.3, 3.25, -1.05), 108, 0.0036, Color(1.0, 0.97, 0.9), Color(0.35, 0.02, 0.05))
+				_label("SAMOOBSLUHA", Vector3(h[1] + 0.3, 3.25, -1.05 - _sb(h[1])), 108, 0.0036, Color(1.0, 0.97, 0.9), Color(0.35, 0.02, 0.05))
 			"posta":
-				_label("POŠTA", Vector3(h[1], 3.2, -1.43), 96, 0.0036, Color(0.1, 0.12, 0.35), Color(0.95, 0.8, 0.2))
+				_label("POŠTA", Vector3(h[1], 3.2, -1.43 - _sb(h[1])), 96, 0.0036, Color(0.1, 0.12, 0.35), Color(0.95, 0.8, 0.2))
 			"kulturak":
-				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
+				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86 - _sb(h[1])), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
 			"hasicarna":
-				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
+				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
 	_bus_stop(77.5)
 	_banner("VZORNÁ OBEC 1984", 41.0, 50.0, 4.3, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))
 	_banner("SPARTAKIÁDA 1985", 296.0, 306.0, 4.3, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
@@ -1877,7 +1877,7 @@ func _roof_guards() -> void:
 		var n := 1 + rng.randi() % 2
 		for i in n:
 			var off := (i - (n - 1) / 2.0) * 2.0
-			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7), 1 if rng.randf() < 0.5 else -1, true)
+			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7 - _sb(h[1])), 1 if rng.randf() < 0.5 else -1, true)
 
 # X of the front door closest to x: where the neighbours carry junk from.
 func nearest_door(x: float) -> float:

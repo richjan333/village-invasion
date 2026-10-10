@@ -24,6 +24,9 @@ func _opt(prefix: String) -> String:
 	return ""
 
 func _ready() -> void:
+	if _opt("--viewbaked=") != "":
+		_view_baked(_opt("--viewbaked="))
+		return
 	Game.reset()
 	Sfx.stop_loop("siren")
 	Sfx.stop_loop("music")
@@ -31,6 +34,9 @@ func _ready() -> void:
 	level = Level.new()
 	add_child(level)
 	level.build()
+	if _flag("--bake"):
+		_bake()
+		return
 	player = Player.new()
 	player.position = Vector3(-11.6, 1.05, 0)
 	add_child(player)
@@ -83,6 +89,50 @@ func _ready() -> void:
 		_introtest.call_deferred()
 	if _flag("--exittest"):
 		_exittest.call_deferred()
+
+# Dev: `godot --headless --path . -- --bake` writes the generated world (environment + level) to res://scenes/world_baked.scn, a scene you can open
+# and edit in the Godot editor. The running game still builds its level from scripts/level.gd; the baked scene is a snapshot for looking at and
+# editing the layout (it does not feed back into the game).
+# Dev: `-- --viewbaked=out.png` loads scenes/world_baked.scn, looks through its PreviewCamera and saves a screenshot (checks the baked scene).
+func _view_baked(out_png: String) -> void:
+	var inst := (load("res://scenes/world_baked.scn") as PackedScene).instantiate()
+	add_child(inst)
+	var pc := inst.get_node_or_null("PreviewCamera") as Camera3D
+	if pc:
+		pc.current = true
+	await get_tree().create_timer(2.5).timeout
+	get_viewport().get_texture().get_image().save_png(out_png)
+	get_tree().quit()
+
+func _bake() -> void:
+	var world := Node3D.new()
+	world.name = "World"
+	for c in get_children():
+		if c is WorldEnvironment or c is DirectionalLight3D or c == level:
+			remove_child(c)
+			world.add_child(c)
+	level.name = "Level"
+	var cam_node := Camera3D.new()
+	cam_node.name = "PreviewCamera"
+	cam_node.fov = 52.0
+	cam_node.position = Vector3(60.0, 4.6, 17.0)
+	cam_node.rotation_degrees = Vector3(-3.0, 0.0, 0.0)
+	world.add_child(cam_node)
+	var stack: Array = [world]
+	var count := 0
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			c.owner = world
+			count += 1
+			stack.append(c)
+	var ps := PackedScene.new()
+	var err := ps.pack(world)
+	if err == OK:
+		err = ResourceSaver.save(ps, "res://scenes/world_baked.scn")
+	print("BAKE nodes=", count, " err=", err)
+	level.set_process(false)
+	get_tree().quit(0 if err == OK else 1)
 
 func _add_crt() -> void:
 	var layer := CanvasLayer.new()
@@ -152,6 +202,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if Input.is_key_pressed(KEY_ESCAPE):
 		get_tree().quit()
+	if player == null:      # --bake / --viewbaked have no hero
+		return
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
 		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
 			get_tree().reload_current_scene()
