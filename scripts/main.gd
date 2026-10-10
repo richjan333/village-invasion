@@ -33,7 +33,11 @@ func _ready() -> void:
 	Env.build(self)
 	level = Level.new()
 	add_child(level)
+	Level.use_scenery = not (_flag("--codeworld") or _flag("--bake-scenery"))
 	level.build()
+	if _flag("--bake-scenery"):
+		get_tree().quit(0 if level.bake_scenery(_flag("--force")) == OK else 1)
+		return
 	if _flag("--bake"):
 		_bake()
 		return

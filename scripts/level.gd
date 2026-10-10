@@ -84,6 +84,62 @@ func build() -> void:
 	_foreground_layer()
 	Litter.attach(self)
 	Signage.attach(self)
+	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
+		_load_scenery()
+		_scenery.clear()
+
+# ------------------------------------------------------------------ editable scenery
+# Houses, trees, fences, lamps ... placed with _prop() are generated here once (`-- --bake-scenery`) into scenes/scenery.tscn, a small text scene of
+# Prop nodes that you edit in the Godot editor. When that file exists the game uses it instead of the generated props (`-- --codeworld` ignores it).
+
+const SCENERY_PATH := "res://scenes/scenery.tscn"
+static var use_scenery := true
+var _scenery: Array = []        # {node, model, outline, shadow, kids} of everything made by _prop()
+
+# Props that are plain scenery: still a direct, untouched, visible child of the level and not referenced by the game logic.
+func _scenery_entries() -> Array:
+	var keep := {}
+	for n in [gun_node, ladder, trunk_lid, door_pivot, milan] + ships + phase2_nodes:
+		if n != null:
+			keep[n] = true
+	var out: Array = []
+	for e in _scenery:
+		var n: Node3D = e.node
+		if not is_instance_valid(n) or n.get_parent() != self or keep.has(n) or not n.visible or n.get_child_count() != e.kids or n.get_script() != null:
+			continue
+		out.append(e)
+	return out
+
+func _load_scenery() -> void:
+	for e in _scenery_entries():
+		(e.node as Node3D).free()
+	add_child((load(SCENERY_PATH) as PackedScene).instantiate())
+
+# Dev: writes the generated props to scenes/scenery.tscn (refuses to overwrite hand edits unless force).
+func bake_scenery(force: bool) -> int:
+	if ResourceLoader.exists(SCENERY_PATH) and not force:
+		print("BAKE-SCENERY refused: ", SCENERY_PATH, " exists (your edits); add --force to overwrite")
+		return ERR_ALREADY_EXISTS
+	var root := Node3D.new()
+	root.name = "Scenery"
+	var i := 0
+	for e in _scenery_entries():
+		var n: Node3D = e.node
+		var p := Prop.new()
+		p.name = "%s_%d" % [e.model, i]
+		i += 1
+		p.transform = n.transform
+		p.outline = e.outline
+		p.shadow = e.shadow
+		p.model = e.model
+		root.add_child(p)
+		p.owner = root
+	var ps := PackedScene.new()
+	var err := ps.pack(root)
+	if err == OK:
+		err = ResourceSaver.save(ps, SCENERY_PATH)
+	print("BAKE-SCENERY props=", i, " err=", err)
+	return err
 
 
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
@@ -241,7 +297,7 @@ func _solid(center: Vector3, size: Vector3) -> StaticBody3D:
 	add_child(b)
 	return b
 
-const NO_SHADOW_MODELS := ["hedge", "hedge2", "hedge3", "fence_wire", "fence", "plant", "oak", "oak2", "oak3", "pine", "pine2", "fruit_tree", "bush_round"]   # the crowns are thousands of triangles: no shadow-cascade pass for them
+const NO_SHADOW_MODELS := Art.NO_SHADOW_MODELS   # the crowns are thousands of triangles: no shadow-cascade pass for them
 
 func _no_shadow(n: Node) -> void:
 	if n is GeometryInstance3D:
@@ -269,6 +325,7 @@ func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow 
 	m.position = pos
 	m.scale = Vector3.ONE * scale_f
 	add_child(m)
+	_scenery.append({"node": m, "model": model, "outline": outline, "shadow": shadow and not model in NO_SHADOW_MODELS, "kids": m.get_child_count()})
 	return m
 
 func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1, p2 := false) -> Npc:

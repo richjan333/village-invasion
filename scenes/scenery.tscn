@@ -1,0 +1,4099 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/prop.gd" id="1_abopq"]
+
+[node name="Scenery" type="Node3D" unique_id=1628716592]
+
+[node name="house_number_plate_0" type="Node3D" parent="." unique_id=589933380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="house_kostka_1" type="Node3D" parent="." unique_id=582064106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+
+[node name="house_number_plate_2" type="Node3D" parent="." unique_id=1862047165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.05, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="pine2_3" type="Node3D" parent="." unique_id=585259852]
+transform = Transform3D(2.539383, 0, 0, 0, 2.539383, 0, 0, 0, 2.539383, 5.5671973, 0, -15.28675)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_4" type="Node3D" parent="." unique_id=1883862367]
+transform = Transform3D(1.9768273, 0, 0, 0, 1.9768273, 0, 0, 0, 1.9768273, 2.905306, 0, -13.906358)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak_5" type="Node3D" parent="." unique_id=264331814]
+transform = Transform3D(1.5878533, 0, 0, 0, 1.5878533, 0, 0, 0, 1.5878533, 6.8821135, 0, -10.965046)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_6" type="Node3D" parent="." unique_id=1699157164]
+transform = Transform3D(2.0841627, 0, 0, 0, 2.0841627, 0, 0, 0, 2.0841627, 7.9202385, 0, -12.469971)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_7" type="Node3D" parent="." unique_id=923501205]
+transform = Transform3D(2.308288, 0, 0, 0, 2.308288, 0, 0, 0, 2.308288, 7.8739643, 0, -11.657805)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="car_wartburg_8" type="Node3D" parent="." unique_id=1525111772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0, 0)
+script = ExtResource("1_abopq")
+model = "car_wartburg"
+
+[node name="hedge2_9" type="Node3D" parent="." unique_id=1756176170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_10" type="Node3D" parent="." unique_id=1451538736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_11" type="Node3D" parent="." unique_id=188261880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_12" type="Node3D" parent="." unique_id=1567040045]
+transform = Transform3D(1.3295431, 0, 0, 0, 1.3295431, 0, 0, 0, 1.3295431, 10.437382, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_13" type="Node3D" parent="." unique_id=1899393444]
+transform = Transform3D(1.0797288, 0, 0, 0, 1.0797288, 0, 0, 0, 1.0797288, 14.868164, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="flowerbed_14" type="Node3D" parent="." unique_id=1992847219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.105321, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_e_15" type="Node3D" parent="." unique_id=708233126]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_e"
+
+[node name="house_number_plate_16" type="Node3D" parent="." unique_id=824902258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="oak_17" type="Node3D" parent="." unique_id=563461413]
+transform = Transform3D(2.4674923, 0, 0, 0, 2.4674923, 0, 0, 0, 2.4674923, 17.056246, 0, -12.689383)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_18" type="Node3D" parent="." unique_id=1092332289]
+transform = Transform3D(1.6530516, 0, 0, 0, 1.6530516, 0, 0, 0, 1.6530516, 18.217686, 0, -10.41415)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="oak_19" type="Node3D" parent="." unique_id=295745507]
+transform = Transform3D(1.8388433, 0, 0, 0, 1.8388433, 0, 0, 0, 1.8388433, 20.359877, 0, -10.464476)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak2_20" type="Node3D" parent="." unique_id=614330254]
+transform = Transform3D(1.7998538, 0, 0, 0, 1.7998538, 0, 0, 0, 1.7998538, 22.62181, 0, -10.7696705)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="oak_21" type="Node3D" parent="." unique_id=1106276107]
+transform = Transform3D(2.3214104, 0, 0, 0, 2.3214104, 0, 0, 0, 2.3214104, 20.76997, 0, -12.847836)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="car_pink_22" type="Node3D" parent="." unique_id=1637295866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, 0, 0)
+script = ExtResource("1_abopq")
+model = "car_pink"
+
+[node name="house_kostka_23" type="Node3D" parent="." unique_id=980815147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.6, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+
+[node name="house_number_plate_24" type="Node3D" parent="." unique_id=454205619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.65, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="pine_25" type="Node3D" parent="." unique_id=2049414658]
+transform = Transform3D(1.8889875, 0, 0, 0, 1.8889875, 0, 0, 0, 1.8889875, 31.81978, 0, -14.122566)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak3_26" type="Node3D" parent="." unique_id=529397720]
+transform = Transform3D(1.5381775, 0, 0, 0, 1.5381775, 0, 0, 0, 1.5381775, 31.64205, 0, -13.926003)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="pine_27" type="Node3D" parent="." unique_id=959312863]
+transform = Transform3D(1.9824133, 0, 0, 0, 1.9824133, 0, 0, 0, 1.9824133, 35.22825, 0, -12.671502)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine2_28" type="Node3D" parent="." unique_id=1554723482]
+transform = Transform3D(1.703501, 0, 0, 0, 1.703501, 0, 0, 0, 1.703501, 33.10012, 0, -13.736872)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine2_29" type="Node3D" parent="." unique_id=854534099]
+transform = Transform3D(2.316204, 0, 0, 0, 2.316204, 0, 0, 0, 2.316204, 30.9797, 0, -13.611924)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="hedge_30" type="Node3D" parent="." unique_id=1561730370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_31" type="Node3D" parent="." unique_id=1824697812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_32" type="Node3D" parent="." unique_id=491455093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak_33" type="Node3D" parent="." unique_id=1152374338]
+transform = Transform3D(1.232929, 0, 0, 0, 1.232929, 0, 0, 0, 1.232929, 38.440987, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_34" type="Node3D" parent="." unique_id=1004341808]
+transform = Transform3D(1.029148, 0, 0, 0, 1.029148, 0, 0, 0, 1.029148, 42.568363, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="fruit_tree_35" type="Node3D" parent="." unique_id=1583010687]
+transform = Transform3D(0.9649293, 0, 0, 0, 0.9649293, 0, 0, 0, 0.9649293, 39.5313, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_36" type="Node3D" parent="." unique_id=1149212126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.742958, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_a_37" type="Node3D" parent="." unique_id=841605592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.4, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_a"
+
+[node name="house_number_plate_38" type="Node3D" parent="." unique_id=601116474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.45, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="hedge_39" type="Node3D" parent="." unique_id=852081489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_40" type="Node3D" parent="." unique_id=1011886716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_41" type="Node3D" parent="." unique_id=2017630247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="oak2_42" type="Node3D" parent="." unique_id=2142489220]
+transform = Transform3D(1.2342192, 0, 0, 0, 1.2342192, 0, 0, 0, 1.2342192, 51.646603, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="pine2_43" type="Node3D" parent="." unique_id=956411390]
+transform = Transform3D(1.2094921, 0, 0, 0, 1.2094921, 0, 0, 0, 1.2094921, 56.429707, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="fruit_tree_44" type="Node3D" parent="." unique_id=552982315]
+transform = Transform3D(0.9434974, 0, 0, 0, 0.9434974, 0, 0, 0, 0.9434974, 53.59087, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_45" type="Node3D" parent="." unique_id=1029466452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.629932, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_f_46" type="Node3D" parent="." unique_id=1147243455]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 61.2, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_f"
+
+[node name="house_number_plate_47" type="Node3D" parent="." unique_id=1015068451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.15, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="hedge3_48" type="Node3D" parent="." unique_id=183267117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_49" type="Node3D" parent="." unique_id=487780176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_50" type="Node3D" parent="." unique_id=1277412658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_51" type="Node3D" parent="." unique_id=1382967187]
+transform = Transform3D(1.3320732, 0, 0, 0, 1.3320732, 0, 0, 0, 1.3320732, 65.54282, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_52" type="Node3D" parent="." unique_id=453211841]
+transform = Transform3D(1.0534126, 0, 0, 0, 1.0534126, 0, 0, 0, 1.0534126, 70.15734, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="fruit_tree_53" type="Node3D" parent="." unique_id=54554960]
+transform = Transform3D(1.0952492, 0, 0, 0, 1.0952492, 0, 0, 0, 1.0952492, 67.167564, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_54" type="Node3D" parent="." unique_id=452760554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.31555, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_e_55" type="Node3D" parent="." unique_id=2095051672]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_e"
+
+[node name="house_number_plate_56" type="Node3D" parent="." unique_id=1878528773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.95, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="hedge_57" type="Node3D" parent="." unique_id=101188141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_58" type="Node3D" parent="." unique_id=719854821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_59" type="Node3D" parent="." unique_id=1852660689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_60" type="Node3D" parent="." unique_id=405709241]
+transform = Transform3D(1.1008384, 0, 0, 0, 1.1008384, 0, 0, 0, 1.1008384, 79.25631, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_61" type="Node3D" parent="." unique_id=712054660]
+transform = Transform3D(1.1796099, 0, 0, 0, 1.1796099, 0, 0, 0, 1.1796099, 83.942955, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="fruit_tree_62" type="Node3D" parent="." unique_id=633990977]
+transform = Transform3D(0.96429926, 0, 0, 0, 0.96429926, 0, 0, 0, 0.96429926, 82.758934, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_63" type="Node3D" parent="." unique_id=1377014412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5902, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_b_64" type="Node3D" parent="." unique_id=1893035273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.8, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_b"
+
+[node name="house_number_plate_65" type="Node3D" parent="." unique_id=1756870777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.85, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_66" type="Node3D" parent="." unique_id=1582905482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="oak_67" type="Node3D" parent="." unique_id=1221311906]
+transform = Transform3D(1.522264, 0, 0, 0, 1.522264, 0, 0, 0, 1.522264, 85.68227, 0, -13.483963)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_68" type="Node3D" parent="." unique_id=1210549240]
+transform = Transform3D(1.891949, 0, 0, 0, 1.891949, 0, 0, 0, 1.891949, 91.69984, 0, -10.37126)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_69" type="Node3D" parent="." unique_id=2077197076]
+transform = Transform3D(1.6447881, 0, 0, 0, 1.6447881, 0, 0, 0, 1.6447881, 89.43738, 0, -11.942288)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak_70" type="Node3D" parent="." unique_id=173060429]
+transform = Transform3D(2.1364632, 0, 0, 0, 2.1364632, 0, 0, 0, 2.1364632, 88.08761, 0, -14.773373)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_71" type="Node3D" parent="." unique_id=1020017366]
+transform = Transform3D(1.8520083, 0, 0, 0, 1.8520083, 0, 0, 0, 1.8520083, 89.076706, 0, -14.394561)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="house_c_72" type="Node3D" parent="." unique_id=1530108731]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 102.6, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_c"
+
+[node name="house_number_plate_73" type="Node3D" parent="." unique_id=675261841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.55, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_74" type="Node3D" parent="." unique_id=384128451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.4, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="pine_75" type="Node3D" parent="." unique_id=102825674]
+transform = Transform3D(2.289921, 0, 0, 0, 2.289921, 0, 0, 0, 2.289921, 102.28389, 0, -10.308502)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak2_76" type="Node3D" parent="." unique_id=463584219]
+transform = Transform3D(1.9280833, 0, 0, 0, 1.9280833, 0, 0, 0, 1.9280833, 101.27028, 0, -10.243479)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="pine_77" type="Node3D" parent="." unique_id=13752938]
+transform = Transform3D(2.243679, 0, 0, 0, 2.243679, 0, 0, 0, 2.243679, 105.84439, 0, -9.80337)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak2_78" type="Node3D" parent="." unique_id=1919600017]
+transform = Transform3D(2.527678, 0, 0, 0, 2.527678, 0, 0, 0, 2.527678, 101.84231, 0, -13.973582)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="pine2_79" type="Node3D" parent="." unique_id=283258196]
+transform = Transform3D(2.1290498, 0, 0, 0, 2.1290498, 0, 0, 0, 2.1290498, 105.360634, 0, -10.712231)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="hedge2_80" type="Node3D" parent="." unique_id=564543567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_81" type="Node3D" parent="." unique_id=908633480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_82" type="Node3D" parent="." unique_id=560973377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 111.5, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_83" type="Node3D" parent="." unique_id=1710586352]
+transform = Transform3D(1.1145618, 0, 0, 0, 1.1145618, 0, 0, 0, 1.1145618, 107.36197, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_84" type="Node3D" parent="." unique_id=814535753]
+transform = Transform3D(1.2371081, 0, 0, 0, 1.2371081, 0, 0, 0, 1.2371081, 111.53955, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="fruit_tree_85" type="Node3D" parent="." unique_id=362213907]
+transform = Transform3D(1.0147005, 0, 0, 0, 1.0147005, 0, 0, 0, 1.0147005, 108.80578, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_86" type="Node3D" parent="." unique_id=1914368437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.60794, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_d_87" type="Node3D" parent="." unique_id=1502293416]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 116.4, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_d"
+
+[node name="house_number_plate_88" type="Node3D" parent="." unique_id=942672898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.35, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_89" type="Node3D" parent="." unique_id=643789382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.2, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="pine_90" type="Node3D" parent="." unique_id=1698462071]
+transform = Transform3D(2.48771, 0, 0, 0, 2.48771, 0, 0, 0, 2.48771, 113.14933, 0, -11.564113)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak3_91" type="Node3D" parent="." unique_id=1623088917]
+transform = Transform3D(2.4408357, 0, 0, 0, 2.4408357, 0, 0, 0, 2.4408357, 115.61043, 0, -9.980986)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="pine2_92" type="Node3D" parent="." unique_id=1516749448]
+transform = Transform3D(2.369206, 0, 0, 0, 2.369206, 0, 0, 0, 2.369206, 115.58324, 0, -9.999277)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_93" type="Node3D" parent="." unique_id=1106991701]
+transform = Transform3D(1.535078, 0, 0, 0, 1.535078, 0, 0, 0, 1.535078, 114.206116, 0, -14.089386)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_94" type="Node3D" parent="." unique_id=301156024]
+transform = Transform3D(1.513657, 0, 0, 0, 1.513657, 0, 0, 0, 1.513657, 116.39188, 0, -13.85541)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="hedge3_95" type="Node3D" parent="." unique_id=173872431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_96" type="Node3D" parent="." unique_id=2002798238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_97" type="Node3D" parent="." unique_id=1321567241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125.3, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_98" type="Node3D" parent="." unique_id=1586024207]
+transform = Transform3D(1.2501657, 0, 0, 0, 1.2501657, 0, 0, 0, 1.2501657, 120.735855, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_99" type="Node3D" parent="." unique_id=132069330]
+transform = Transform3D(1.1672064, 0, 0, 0, 1.1672064, 0, 0, 0, 1.1672064, 125.64235, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="flowerbed_100" type="Node3D" parent="." unique_id=625451301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.37943, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_h_101" type="Node3D" parent="." unique_id=1561174972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.2, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_h"
+
+[node name="house_number_plate_102" type="Node3D" parent="." unique_id=1006462756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133.25, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_103" type="Node3D" parent="." unique_id=424665098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.4, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="hedge_104" type="Node3D" parent="." unique_id=2145433008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_105" type="Node3D" parent="." unique_id=1481889140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_106" type="Node3D" parent="." unique_id=1998205499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 139.1, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak_107" type="Node3D" parent="." unique_id=572132264]
+transform = Transform3D(1.1734397, 0, 0, 0, 1.1734397, 0, 0, 0, 1.1734397, 134.58235, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_108" type="Node3D" parent="." unique_id=1060713250]
+transform = Transform3D(1.0128559, 0, 0, 0, 1.0128559, 0, 0, 0, 1.0128559, 139.44066, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="fruit_tree_109" type="Node3D" parent="." unique_id=1837905739]
+transform = Transform3D(0.9581101, 0, 0, 0, 0.9581101, 0, 0, 0, 0.9581101, 137.56412, 0, -5.6)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_110" type="Node3D" parent="." unique_id=890335381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136.98654, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_g_111" type="Node3D" parent="." unique_id=1249521174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_g"
+
+[node name="house_number_plate_112" type="Node3D" parent="." unique_id=917203103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.05, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_113" type="Node3D" parent="." unique_id=40036513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.2, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="panelak3_114" type="Node3D" parent="." unique_id=1693971422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158, 0, -6)
+script = ExtResource("1_abopq")
+model = "panelak3"
+
+[node name="panelak3b_115" type="Node3D" parent="." unique_id=1457064597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 172, 0, -6)
+script = ExtResource("1_abopq")
+model = "panelak3b"
+
+[node name="samoska_116" type="Node3D" parent="." unique_id=352127595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188, 0, -6)
+script = ExtResource("1_abopq")
+model = "samoska"
+
+[node name="kulturak_117" type="Node3D" parent="." unique_id=480996710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204, 0, -6)
+script = ExtResource("1_abopq")
+model = "kulturak"
+
+[node name="posta_118" type="Node3D" parent="." unique_id=1350604749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228, 0, -6)
+script = ExtResource("1_abopq")
+model = "posta"
+
+[node name="well_119" type="Node3D" parent="." unique_id=1466587533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258, 0, 0)
+script = ExtResource("1_abopq")
+model = "well"
+
+[node name="kaple_120" type="Node3D" parent="." unique_id=1565710001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292, 0, -6)
+script = ExtResource("1_abopq")
+model = "kaple"
+
+[node name="phonebooth_121" type="Node3D" parent="." unique_id=1355200308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238, 0, -0.5)
+script = ExtResource("1_abopq")
+model = "phonebooth"
+
+[node name="antenna_122" type="Node3D" parent="." unique_id=2142627252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 246, 0, -3)
+script = ExtResource("1_abopq")
+model = "antenna"
+
+[node name="car_pink_123" type="Node3D" parent="." unique_id=585706967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 0, 0)
+script = ExtResource("1_abopq")
+model = "car_pink"
+
+[node name="tractor_124" type="Node3D" parent="." unique_id=59372542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 0, 0)
+script = ExtResource("1_abopq")
+model = "tractor"
+
+[node name="shop_a_125" type="Node3D" parent="." unique_id=229491277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 314, 0, -6)
+script = ExtResource("1_abopq")
+model = "shop_a"
+
+[node name="hasicarna_126" type="Node3D" parent="." unique_id=85989013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330, 0, -6)
+script = ExtResource("1_abopq")
+model = "hasicarna"
+
+[node name="trafo_127" type="Node3D" parent="." unique_id=7000250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 342, 0, -6)
+script = ExtResource("1_abopq")
+model = "trafo"
+
+[node name="panelak3_128" type="Node3D" parent="." unique_id=571362924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 356, 0, -6)
+script = ExtResource("1_abopq")
+model = "panelak3"
+
+[node name="panelak3b_129" type="Node3D" parent="." unique_id=182598421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370, 0, -6)
+script = ExtResource("1_abopq")
+model = "panelak3b"
+
+[node name="fence_130" type="Node3D" parent="." unique_id=1953291262]
+transform = Transform3D(6.6666665, 0, 0, 0, 6.6666665, 0, 0, 0, 6.6666665, 357, 3.3, -0.35)
+script = ExtResource("1_abopq")
+model = "fence"
+shadow = false
+
+[node name="hriste_131" type="Node3D" parent="." unique_id=1338164835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386, 0, -1)
+script = ExtResource("1_abopq")
+model = "hriste"
+
+[node name="house_kostka_132" type="Node3D" parent="." unique_id=675560994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+
+[node name="house_number_plate_133" type="Node3D" parent="." unique_id=292534573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.05, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="pine_134" type="Node3D" parent="." unique_id=1840407903]
+transform = Transform3D(2.0641012, 0, 0, 0, 2.0641012, 0, 0, 0, 2.0641012, 395.45993, 0, -13.065049)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine2_135" type="Node3D" parent="." unique_id=745686904]
+transform = Transform3D(2.4395766, 0, 0, 0, 2.4395766, 0, 0, 0, 2.4395766, 394.8359, 0, -15.215649)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_136" type="Node3D" parent="." unique_id=1886626825]
+transform = Transform3D(2.520178, 0, 0, 0, 2.520178, 0, 0, 0, 2.520178, 400.0432, 0, -12.7432995)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak2_137" type="Node3D" parent="." unique_id=1545814641]
+transform = Transform3D(1.906708, 0, 0, 0, 1.906708, 0, 0, 0, 1.906708, 395.8255, 0, -14.695268)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="oak_138" type="Node3D" parent="." unique_id=355987368]
+transform = Transform3D(2.4620316, 0, 0, 0, 2.4620316, 0, 0, 0, 2.4620316, 398.43997, 0, -11.51147)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="hedge3_139" type="Node3D" parent="." unique_id=1071983539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 402.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_140" type="Node3D" parent="." unique_id=764630452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_141" type="Node3D" parent="." unique_id=891239649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 406.9, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_142" type="Node3D" parent="." unique_id=2106494730]
+transform = Transform3D(1.2502224, 0, 0, 0, 1.2502224, 0, 0, 0, 1.2502224, 402.1722, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine2_143" type="Node3D" parent="." unique_id=1977105062]
+transform = Transform3D(1.1723422, 0, 0, 0, 1.1723422, 0, 0, 0, 1.1723422, 407.18817, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="flowerbed_144" type="Node3D" parent="." unique_id=1542851247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.18924, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_d_145" type="Node3D" parent="." unique_id=659040420]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 411.8, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_d"
+
+[node name="house_number_plate_146" type="Node3D" parent="." unique_id=1509513207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408.75, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="trash_bin_147" type="Node3D" parent="." unique_id=2108875730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.6, 0, -5.38)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="oak_148" type="Node3D" parent="." unique_id=1972537210]
+transform = Transform3D(2.2901149, 0, 0, 0, 2.2901149, 0, 0, 0, 2.2901149, 409.5678, 0, -11.704401)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_149" type="Node3D" parent="." unique_id=1462856152]
+transform = Transform3D(2.4539075, 0, 0, 0, 2.4539075, 0, 0, 0, 2.4539075, 410.55945, 0, -9.931741)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak3_150" type="Node3D" parent="." unique_id=8323541]
+transform = Transform3D(2.5254421, 0, 0, 0, 2.5254421, 0, 0, 0, 2.5254421, 410.85516, 0, -13.368891)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="pine_151" type="Node3D" parent="." unique_id=949600284]
+transform = Transform3D(2.2263572, 0, 0, 0, 2.2263572, 0, 0, 0, 2.2263572, 410.25296, 0, -12.189804)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak_152" type="Node3D" parent="." unique_id=127645132]
+transform = Transform3D(2.026249, 0, 0, 0, 2.026249, 0, 0, 0, 2.026249, 412.20773, 0, -14.299531)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="hedge_153" type="Node3D" parent="." unique_id=669086031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 416.7, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_154" type="Node3D" parent="." unique_id=1153415894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418.7, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_155" type="Node3D" parent="." unique_id=137316888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420.7, 0, -4.9)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak2_156" type="Node3D" parent="." unique_id=1143734186]
+transform = Transform3D(1.2019689, 0, 0, 0, 1.2019689, 0, 0, 0, 1.2019689, 416.27094, 0, -6.4)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="pine_157" type="Node3D" parent="." unique_id=587451307]
+transform = Transform3D(1.1887767, 0, 0, 0, 1.1887767, 0, 0, 0, 1.1887767, 420.95624, 0, -6.8)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="flowerbed_158" type="Node3D" parent="." unique_id=1583338260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418.27634, 0, -4.2)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="house_c_159" type="Node3D" parent="." unique_id=999702125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425.6, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_c"
+
+[node name="house_number_plate_160" type="Node3D" parent="." unique_id=1956161284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 428.65, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="pine_161" type="Node3D" parent="." unique_id=457735527]
+transform = Transform3D(1.5084664, 0, 0, 0, 1.5084664, 0, 0, 0, 1.5084664, 422.8936, 0, -12.2250395)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak_162" type="Node3D" parent="." unique_id=274511393]
+transform = Transform3D(2.4687495, 0, 0, 0, 2.4687495, 0, 0, 0, 2.4687495, 424.41727, 0, -13.410946)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_163" type="Node3D" parent="." unique_id=2118231099]
+transform = Transform3D(2.1830392, 0, 0, 0, 2.1830392, 0, 0, 0, 2.1830392, 427.87283, 0, -15.031095)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="oak_164" type="Node3D" parent="." unique_id=1887604604]
+transform = Transform3D(1.8490529, 0, 0, 0, 1.8490529, 0, 0, 0, 1.8490529, 425.93484, 0, -11.944929)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_165" type="Node3D" parent="." unique_id=1244848852]
+transform = Transform3D(2.4769816, 0, 0, 0, 2.4769816, 0, 0, 0, 2.4769816, 423.95932, 0, -13.244883)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_kostka2_166" type="Node3D" parent="." unique_id=2079122908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 439.4, 0, -6)
+script = ExtResource("1_abopq")
+model = "house_kostka2"
+
+[node name="house_number_plate_167" type="Node3D" parent="." unique_id=31120266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 442.45, 1.85, -5.98)
+script = ExtResource("1_abopq")
+model = "house_number_plate"
+outline = false
+shadow = false
+
+[node name="gate_168" type="Node3D" parent="." unique_id=1082710145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 0, 0)
+script = ExtResource("1_abopq")
+model = "gate"
+
+[node name="car_wartburg_169" type="Node3D" parent="." unique_id=284877736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 433, 0, 0)
+script = ExtResource("1_abopq")
+model = "car_wartburg"
+
+[node name="antenna_170" type="Node3D" parent="." unique_id=1075501909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 0, -3)
+script = ExtResource("1_abopq")
+model = "antenna"
+
+[node name="phonebooth_171" type="Node3D" parent="." unique_id=1407761513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.4, 0, -0.5)
+script = ExtResource("1_abopq")
+model = "phonebooth"
+
+[node name="car_teal_172" type="Node3D" parent="." unique_id=1255768770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 0)
+script = ExtResource("1_abopq")
+model = "car_teal"
+
+[node name="fence_wire_173" type="Node3D" parent="." unique_id=720330721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_174" type="Node3D" parent="." unique_id=1700824612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_175" type="Node3D" parent="." unique_id=1972731231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_176" type="Node3D" parent="." unique_id=1571885268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_177" type="Node3D" parent="." unique_id=1187507593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_178" type="Node3D" parent="." unique_id=384203607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_179" type="Node3D" parent="." unique_id=511235071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_180" type="Node3D" parent="." unique_id=1540907546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_181" type="Node3D" parent="." unique_id=1162301392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_182" type="Node3D" parent="." unique_id=1567209873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_183" type="Node3D" parent="." unique_id=1891926408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_184" type="Node3D" parent="." unique_id=747306435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_185" type="Node3D" parent="." unique_id=1728637854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_186" type="Node3D" parent="." unique_id=1468959218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_187" type="Node3D" parent="." unique_id=763142564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_188" type="Node3D" parent="." unique_id=1506532577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_189" type="Node3D" parent="." unique_id=1475162516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_190" type="Node3D" parent="." unique_id=1849596255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_191" type="Node3D" parent="." unique_id=1019186085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_192" type="Node3D" parent="." unique_id=1648084050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_193" type="Node3D" parent="." unique_id=1737234513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_194" type="Node3D" parent="." unique_id=1766902119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_195" type="Node3D" parent="." unique_id=1973988016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="fence_wire_196" type="Node3D" parent="." unique_id=620951023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_197" type="Node3D" parent="." unique_id=1872915519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_198" type="Node3D" parent="." unique_id=1495590055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_199" type="Node3D" parent="." unique_id=1860160464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_200" type="Node3D" parent="." unique_id=52121794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_201" type="Node3D" parent="." unique_id=2133819194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_202" type="Node3D" parent="." unique_id=1209838931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge3_203" type="Node3D" parent="." unique_id=297798571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="fence_wire_204" type="Node3D" parent="." unique_id=1589515754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_205" type="Node3D" parent="." unique_id=1387076091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_206" type="Node3D" parent="." unique_id=871855748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_207" type="Node3D" parent="." unique_id=1468651872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_208" type="Node3D" parent="." unique_id=1850694522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_209" type="Node3D" parent="." unique_id=973124482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_210" type="Node3D" parent="." unique_id=669390903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_211" type="Node3D" parent="." unique_id=2077018188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_212" type="Node3D" parent="." unique_id=353791015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_213" type="Node3D" parent="." unique_id=1700007389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_214" type="Node3D" parent="." unique_id=2115910210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_215" type="Node3D" parent="." unique_id=2076417711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_216" type="Node3D" parent="." unique_id=1659764352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_217" type="Node3D" parent="." unique_id=2098946569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_218" type="Node3D" parent="." unique_id=606292363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_219" type="Node3D" parent="." unique_id=1800219033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_220" type="Node3D" parent="." unique_id=758535433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_221" type="Node3D" parent="." unique_id=1277008925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_222" type="Node3D" parent="." unique_id=555755806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_223" type="Node3D" parent="." unique_id=1326761490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge3_224" type="Node3D" parent="." unique_id=1326922674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="gate_pillar_225" type="Node3D" parent="." unique_id=1164582665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_226" type="Node3D" parent="." unique_id=2113866188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_227" type="Node3D" parent="." unique_id=5155901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_228" type="Node3D" parent="." unique_id=339490255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_229" type="Node3D" parent="." unique_id=1609704635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_230" type="Node3D" parent="." unique_id=790664878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_231" type="Node3D" parent="." unique_id=1676257162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_232" type="Node3D" parent="." unique_id=1053353465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_233" type="Node3D" parent="." unique_id=2010958555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_234" type="Node3D" parent="." unique_id=2015026927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_235" type="Node3D" parent="." unique_id=1554243768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_236" type="Node3D" parent="." unique_id=513898172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_237" type="Node3D" parent="." unique_id=1849249203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_238" type="Node3D" parent="." unique_id=1548953095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_239" type="Node3D" parent="." unique_id=1938574570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_240" type="Node3D" parent="." unique_id=1110693587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_241" type="Node3D" parent="." unique_id=1131228373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_242" type="Node3D" parent="." unique_id=1610003670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_243" type="Node3D" parent="." unique_id=190837269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_244" type="Node3D" parent="." unique_id=78222544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_245" type="Node3D" parent="." unique_id=36551934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_246" type="Node3D" parent="." unique_id=1282780290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_247" type="Node3D" parent="." unique_id=1462898723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_248" type="Node3D" parent="." unique_id=1150472700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="gate_pillar_249" type="Node3D" parent="." unique_id=1842976096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_250" type="Node3D" parent="." unique_id=942592180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_251" type="Node3D" parent="." unique_id=1382622426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_252" type="Node3D" parent="." unique_id=1523000403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_253" type="Node3D" parent="." unique_id=602751388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="fence_wire_254" type="Node3D" parent="." unique_id=1813472524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_255" type="Node3D" parent="." unique_id=1768820649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="fence_wire_256" type="Node3D" parent="." unique_id=929711041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge3_257" type="Node3D" parent="." unique_id=2101403010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="gate_pillar_258" type="Node3D" parent="." unique_id=1538746837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_259" type="Node3D" parent="." unique_id=396814960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_260" type="Node3D" parent="." unique_id=1378048462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_261" type="Node3D" parent="." unique_id=134614894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_262" type="Node3D" parent="." unique_id=740028273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_263" type="Node3D" parent="." unique_id=2124031007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_264" type="Node3D" parent="." unique_id=1379546153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_265" type="Node3D" parent="." unique_id=1945942275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_266" type="Node3D" parent="." unique_id=971241714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_267" type="Node3D" parent="." unique_id=1609411656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_268" type="Node3D" parent="." unique_id=547689312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 226, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_269" type="Node3D" parent="." unique_id=2005739137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_270" type="Node3D" parent="." unique_id=1896413187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_271" type="Node3D" parent="." unique_id=1388102295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 231.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_272" type="Node3D" parent="." unique_id=902116347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_273" type="Node3D" parent="." unique_id=394582919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 234, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_274" type="Node3D" parent="." unique_id=585934059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_275" type="Node3D" parent="." unique_id=1286900843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_276" type="Node3D" parent="." unique_id=461390337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_277" type="Node3D" parent="." unique_id=797823277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_278" type="Node3D" parent="." unique_id=1033459827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_279" type="Node3D" parent="." unique_id=755451089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 246, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_280" type="Node3D" parent="." unique_id=1979601575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_281" type="Node3D" parent="." unique_id=1808475723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_282" type="Node3D" parent="." unique_id=1097198388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_283" type="Node3D" parent="." unique_id=257414629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_284" type="Node3D" parent="." unique_id=1555905689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_285" type="Node3D" parent="." unique_id=316332242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_286" type="Node3D" parent="." unique_id=1559222199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_287" type="Node3D" parent="." unique_id=1425987038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_288" type="Node3D" parent="." unique_id=1633666886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_289" type="Node3D" parent="." unique_id=337919807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 266, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_290" type="Node3D" parent="." unique_id=1801134224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 268, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_291" type="Node3D" parent="." unique_id=1583541188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 270, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_292" type="Node3D" parent="." unique_id=1345179195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 272, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_293" type="Node3D" parent="." unique_id=399411538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 274, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_294" type="Node3D" parent="." unique_id=210014822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 276, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_295" type="Node3D" parent="." unique_id=386770846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 278, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_296" type="Node3D" parent="." unique_id=1122054274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_297" type="Node3D" parent="." unique_id=1237700000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_298" type="Node3D" parent="." unique_id=355427433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_299" type="Node3D" parent="." unique_id=108427736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 286, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_300" type="Node3D" parent="." unique_id=668729533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 288, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_301" type="Node3D" parent="." unique_id=1701393823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_302" type="Node3D" parent="." unique_id=834851612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 290.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_303" type="Node3D" parent="." unique_id=1520340502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 293.3, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="hedge3_304" type="Node3D" parent="." unique_id=1786990944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 351, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_305" type="Node3D" parent="." unique_id=318881518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 353, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_306" type="Node3D" parent="." unique_id=458500249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 355, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_307" type="Node3D" parent="." unique_id=1619986908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 357, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_308" type="Node3D" parent="." unique_id=448639344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 359, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="gate_pillar_309" type="Node3D" parent="." unique_id=267500149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 359.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_310" type="Node3D" parent="." unique_id=633691750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 361.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_311" type="Node3D" parent="." unique_id=91881889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 363, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_312" type="Node3D" parent="." unique_id=1481128528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 365, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="fence_wire_313" type="Node3D" parent="." unique_id=297534045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 367, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge2_314" type="Node3D" parent="." unique_id=1434656642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 369, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="fence_wire_315" type="Node3D" parent="." unique_id=1408151981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 371, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_316" type="Node3D" parent="." unique_id=2025956348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 373, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_317" type="Node3D" parent="." unique_id=218824326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 373.1, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_318" type="Node3D" parent="." unique_id=172721888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375.7, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_319" type="Node3D" parent="." unique_id=590249335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 377, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_320" type="Node3D" parent="." unique_id=1305234763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 379, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_321" type="Node3D" parent="." unique_id=2057882309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 381, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_322" type="Node3D" parent="." unique_id=1794969916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 383, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_323" type="Node3D" parent="." unique_id=678138119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 385, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_324" type="Node3D" parent="." unique_id=81622062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 387, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_325" type="Node3D" parent="." unique_id=1420760614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 389, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_326" type="Node3D" parent="." unique_id=1224585261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 391, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_327" type="Node3D" parent="." unique_id=345891356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 393, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_328" type="Node3D" parent="." unique_id=1682903085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge2_329" type="Node3D" parent="." unique_id=992170714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 397.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="gate_pillar_330" type="Node3D" parent="." unique_id=208572996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_331" type="Node3D" parent="." unique_id=1200969716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_332" type="Node3D" parent="." unique_id=1248551278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 402.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_333" type="Node3D" parent="." unique_id=1802153448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_334" type="Node3D" parent="." unique_id=429632101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 406.5, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_335" type="Node3D" parent="." unique_id=2096898196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_336" type="Node3D" parent="." unique_id=459265755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 413.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_337" type="Node3D" parent="." unique_id=277472544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_338" type="Node3D" parent="." unique_id=778235624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="fence_wire_339" type="Node3D" parent="." unique_id=1708254610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 415.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_340" type="Node3D" parent="." unique_id=1694612576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 417.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_341" type="Node3D" parent="." unique_id=80470842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 419.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_342" type="Node3D" parent="." unique_id=2044315320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 421.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "fence_wire"
+shadow = false
+
+[node name="hedge_343" type="Node3D" parent="." unique_id=1073926050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 423.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_344" type="Node3D" parent="." unique_id=1484435857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425.6, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_345" type="Node3D" parent="." unique_id=431227468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 426.4, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_346" type="Node3D" parent="." unique_id=574761303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 429, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="hedge_347" type="Node3D" parent="." unique_id=523581876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436.9, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_348" type="Node3D" parent="." unique_id=1892784305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 438.9, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="gate_pillar_349" type="Node3D" parent="." unique_id=1888625355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440.2, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="gate_pillar_350" type="Node3D" parent="." unique_id=185287884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 442.8, 0, -0.7)
+script = ExtResource("1_abopq")
+model = "gate_pillar"
+outline = false
+shadow = false
+
+[node name="lamp_351" type="Node3D" parent="." unique_id=1866568118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_352" type="Node3D" parent="." unique_id=163779496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_353" type="Node3D" parent="." unique_id=171287722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_354" type="Node3D" parent="." unique_id=1689133097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_355" type="Node3D" parent="." unique_id=1106529449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_356" type="Node3D" parent="." unique_id=791181475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_357" type="Node3D" parent="." unique_id=1969568510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_358" type="Node3D" parent="." unique_id=1056668981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_359" type="Node3D" parent="." unique_id=122563622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_360" type="Node3D" parent="." unique_id=894002097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp_361" type="Node3D" parent="." unique_id=298251408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 199, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_362" type="Node3D" parent="." unique_id=409304080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_363" type="Node3D" parent="." unique_id=355958983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_364" type="Node3D" parent="." unique_id=326058688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_365" type="Node3D" parent="." unique_id=574353736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 267, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_366" type="Node3D" parent="." unique_id=1925718925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_367" type="Node3D" parent="." unique_id=709959510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 318, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_368" type="Node3D" parent="." unique_id=250979302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 335, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_369" type="Node3D" parent="." unique_id=352824371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_370" type="Node3D" parent="." unique_id=1471193142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 369, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_371" type="Node3D" parent="." unique_id=1402278065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_372" type="Node3D" parent="." unique_id=1990624243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 403, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="lamp_373" type="Node3D" parent="." unique_id=1568758006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp"
+
+[node name="lamp2_374" type="Node3D" parent="." unique_id=1166243894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 437, 0, 1.8)
+script = ExtResource("1_abopq")
+model = "lamp2"
+
+[node name="house_h_375" type="Node3D" parent="." unique_id=1396147430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.532459, 0, -20.474089)
+script = ExtResource("1_abopq")
+model = "house_h"
+shadow = false
+
+[node name="house_b_376" type="Node3D" parent="." unique_id=1171877624]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 15.424102, 0, -34.254444)
+script = ExtResource("1_abopq")
+model = "house_b"
+shadow = false
+
+[node name="hedge_377" type="Node3D" parent="." unique_id=1644574403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_378" type="Node3D" parent="." unique_id=898083199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_379" type="Node3D" parent="." unique_id=1194234443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_380" type="Node3D" parent="." unique_id=812812074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_381" type="Node3D" parent="." unique_id=322884909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_382" type="Node3D" parent="." unique_id=1001507690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_383" type="Node3D" parent="." unique_id=415892187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak3_384" type="Node3D" parent="." unique_id=1236311818]
+transform = Transform3D(0.59050447, 0, 0, 0, 0.59050447, 0, 0, 0, 0.59050447, 15.898612, 0, -11.81832)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="oak_385" type="Node3D" parent="." unique_id=335925684]
+transform = Transform3D(0.67117596, 0, 0, 0, 0.67117596, 0, 0, 0, 0.67117596, 11.15155, 0, -12.425194)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_386" type="Node3D" parent="." unique_id=1036137328]
+transform = Transform3D(0.82234657, 0, 0, 0, 0.82234657, 0, 0, 0, 0.82234657, 13.234261, 0, -11.597906)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="house_f_387" type="Node3D" parent="." unique_id=2143215154]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_f"
+shadow = false
+
+[node name="house_c_388" type="Node3D" parent="." unique_id=632603675]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -15.715038)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_c_389" type="Node3D" parent="." unique_id=587962227]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -25.590387)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_f_390" type="Node3D" parent="." unique_id=961454766]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -34.528)
+script = ExtResource("1_abopq")
+model = "house_f"
+shadow = false
+
+[node name="house_kostka_391" type="Node3D" parent="." unique_id=1890583908]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -43.639107)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="house_e_392" type="Node3D" parent="." unique_id=1600132141]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.1, 0, -51.683365)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_d_393" type="Node3D" parent="." unique_id=1829267051]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_d"
+shadow = false
+
+[node name="house_g_394" type="Node3D" parent="." unique_id=1798786869]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -15.44869)
+script = ExtResource("1_abopq")
+model = "house_g"
+shadow = false
+
+[node name="house_c_395" type="Node3D" parent="." unique_id=601799542]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -24.584208)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_f_396" type="Node3D" parent="." unique_id=1308404818]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -32.770027)
+script = ExtResource("1_abopq")
+model = "house_f"
+shadow = false
+
+[node name="house_kostka_397" type="Node3D" parent="." unique_id=1422220617]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -42.1036)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="house_d_398" type="Node3D" parent="." unique_id=1017586485]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -50.548267)
+script = ExtResource("1_abopq")
+model = "house_d"
+shadow = false
+
+[node name="house_kostka_399" type="Node3D" parent="." unique_id=941999708]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31.3, 0, -58.37187)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="lamp_400" type="Node3D" parent="." unique_id=1068715774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 0, -9)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_401" type="Node3D" parent="." unique_id=1324358158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.8, 0, -25)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_402" type="Node3D" parent="." unique_id=355604010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 0, -41)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="pine2_403" type="Node3D" parent="." unique_id=923509353]
+transform = Transform3D(3.1229353, 0, 0, 0, 3.1229353, 0, 0, 0, 3.1229353, 30.24198, 0, -69.17019)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_404" type="Node3D" parent="." unique_id=160488555]
+transform = Transform3D(2.302325, 0, 0, 0, 2.302325, 0, 0, 0, 2.302325, 27.225632, 0, -67.59894)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_405" type="Node3D" parent="." unique_id=367141810]
+transform = Transform3D(2.700758, 0, 0, 0, 2.700758, 0, 0, 0, 2.700758, 27.595264, 0, -67.22893)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_406" type="Node3D" parent="." unique_id=373833302]
+transform = Transform3D(2.5558028, 0, 0, 0, 2.5558028, 0, 0, 0, 2.5558028, 23.781826, 0, -66.42343)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine2_407" type="Node3D" parent="." unique_id=187855006]
+transform = Transform3D(2.7089567, 0, 0, 0, 2.7089567, 0, 0, 0, 2.7089567, 23.958233, 0, -66.542816)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine2_408" type="Node3D" parent="." unique_id=17652563]
+transform = Transform3D(2.9201863, 0, 0, 0, 2.9201863, 0, 0, 0, 2.9201863, 25.906328, 0, -66.369774)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="house_e_409" type="Node3D" parent="." unique_id=1210578070]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 42.3509, 0, -18.259998)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_f_410" type="Node3D" parent="." unique_id=1820686975]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 36.47574, 0, -30.990786)
+script = ExtResource("1_abopq")
+model = "house_f"
+shadow = false
+
+[node name="hedge3_411" type="Node3D" parent="." unique_id=2144672453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_412" type="Node3D" parent="." unique_id=1606555291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_413" type="Node3D" parent="." unique_id=2009280349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_414" type="Node3D" parent="." unique_id=916394555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_415" type="Node3D" parent="." unique_id=223337207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_416" type="Node3D" parent="." unique_id=695813170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_417" type="Node3D" parent="." unique_id=1757333220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_418" type="Node3D" parent="." unique_id=1727055601]
+transform = Transform3D(0.5094778, 0, 0, 0, 0.5094778, 0, 0, 0, 0.5094778, 39.860477, 0, -9.56383)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_419" type="Node3D" parent="." unique_id=999497669]
+transform = Transform3D(0.55796605, 0, 0, 0, 0.55796605, 0, 0, 0, 0.55796605, 40.518097, 0, -10.300395)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_420" type="Node3D" parent="." unique_id=559084936]
+transform = Transform3D(0.62987894, 0, 0, 0, 0.62987894, 0, 0, 0, 0.62987894, 41.171207, 0, -10.274338)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_421" type="Node3D" parent="." unique_id=356400000]
+transform = Transform3D(2.3888993, 0, 0, 0, 2.3888993, 0, 0, 0, 2.3888993, 41.066658, 0, -24.5)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_h_422" type="Node3D" parent="." unique_id=258906237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.42196, 0, -19.807007)
+script = ExtResource("1_abopq")
+model = "house_h"
+shadow = false
+
+[node name="house_b_423" type="Node3D" parent="." unique_id=1796536772]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 56.96121, 0, -29.434887)
+script = ExtResource("1_abopq")
+model = "house_b"
+shadow = false
+
+[node name="hedge_424" type="Node3D" parent="." unique_id=2033451863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_425" type="Node3D" parent="." unique_id=1185191955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_426" type="Node3D" parent="." unique_id=166409778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_427" type="Node3D" parent="." unique_id=1473167784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_428" type="Node3D" parent="." unique_id=2031424110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_429" type="Node3D" parent="." unique_id=2053985972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_430" type="Node3D" parent="." unique_id=2014653455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_431" type="Node3D" parent="." unique_id=1099848088]
+transform = Transform3D(0.6841125, 0, 0, 0, 0.6841125, 0, 0, 0, 0.6841125, 55.448727, 0, -12.286508)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_432" type="Node3D" parent="." unique_id=63413732]
+transform = Transform3D(0.5553939, 0, 0, 0, 0.5553939, 0, 0, 0, 0.5553939, 53.13418, 0, -12.161327)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_433" type="Node3D" parent="." unique_id=1327861143]
+transform = Transform3D(0.70080924, 0, 0, 0, 0.70080924, 0, 0, 0, 0.70080924, 52.571507, 0, -9.15411)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_434" type="Node3D" parent="." unique_id=1864601583]
+transform = Transform3D(2.275013, 0, 0, 0, 2.275013, 0, 0, 0, 2.275013, 55.95725, 0, -24.5)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_d_435" type="Node3D" parent="." unique_id=1167893917]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 67.71401, 0, -20.143919)
+script = ExtResource("1_abopq")
+model = "house_d"
+shadow = false
+
+[node name="house_kostka_436" type="Node3D" parent="." unique_id=1943891899]
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 67.00169, 0, -31.744205)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="hedge_437" type="Node3D" parent="." unique_id=565657027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_438" type="Node3D" parent="." unique_id=121011745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_439" type="Node3D" parent="." unique_id=1660580796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_440" type="Node3D" parent="." unique_id=610558669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_441" type="Node3D" parent="." unique_id=1286519769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_442" type="Node3D" parent="." unique_id=373968596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_443" type="Node3D" parent="." unique_id=928384820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak_444" type="Node3D" parent="." unique_id=1876162809]
+transform = Transform3D(0.6339737, 0, 0, 0, 0.6339737, 0, 0, 0, 0.6339737, 67.38509, 0, -11.253775)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_445" type="Node3D" parent="." unique_id=215289672]
+transform = Transform3D(0.6695686, 0, 0, 0, 0.6695686, 0, 0, 0, 0.6695686, 67.61076, 0, -12.196853)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_446" type="Node3D" parent="." unique_id=248388756]
+transform = Transform3D(0.50667924, 0, 0, 0, 0.50667924, 0, 0, 0, 0.50667924, 69.86238, 0, -11.863363)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="house_e_447" type="Node3D" parent="." unique_id=1213967664]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 79.597984, 0, -19.454544)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_h_448" type="Node3D" parent="." unique_id=2097981141]
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 78.05362, 0, -28.531416)
+script = ExtResource("1_abopq")
+model = "house_h"
+shadow = false
+
+[node name="hedge2_449" type="Node3D" parent="." unique_id=1168372437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_450" type="Node3D" parent="." unique_id=295038654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_451" type="Node3D" parent="." unique_id=1026667389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_452" type="Node3D" parent="." unique_id=481385008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_453" type="Node3D" parent="." unique_id=1939090789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_454" type="Node3D" parent="." unique_id=1098176821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_455" type="Node3D" parent="." unique_id=572542202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="oak_456" type="Node3D" parent="." unique_id=219491566]
+transform = Transform3D(0.6367127, 0, 0, 0, 0.6367127, 0, 0, 0, 0.6367127, 79.03234, 0, -10.238705)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak2_457" type="Node3D" parent="." unique_id=392339366]
+transform = Transform3D(0.82712185, 0, 0, 0, 0.82712185, 0, 0, 0, 0.82712185, 79.18272, 0, -11.946438)
+script = ExtResource("1_abopq")
+model = "oak2"
+outline = false
+shadow = false
+
+[node name="oak_458" type="Node3D" parent="." unique_id=1353677492]
+transform = Transform3D(0.74074876, 0, 0, 0, 0.74074876, 0, 0, 0, 0.74074876, 82.23109, 0, -10.2336035)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="house_e_459" type="Node3D" parent="." unique_id=123981412]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_c_460" type="Node3D" parent="." unique_id=822914348]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -15.612832)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_g_461" type="Node3D" parent="." unique_id=1215794885]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -25.047869)
+script = ExtResource("1_abopq")
+model = "house_g"
+shadow = false
+
+[node name="house_g_462" type="Node3D" parent="." unique_id=1614878319]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -33.627583)
+script = ExtResource("1_abopq")
+model = "house_g"
+shadow = false
+
+[node name="house_kostka2_463" type="Node3D" parent="." unique_id=1922626500]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -43.263165)
+script = ExtResource("1_abopq")
+model = "house_kostka2"
+shadow = false
+
+[node name="house_kostka_464" type="Node3D" parent="." unique_id=735632594]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 91.1, 0, -51.033573)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="house_h_465" type="Node3D" parent="." unique_id=1245781435]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_h"
+shadow = false
+
+[node name="house_b_466" type="Node3D" parent="." unique_id=449520223]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -16.059427)
+script = ExtResource("1_abopq")
+model = "house_b"
+shadow = false
+
+[node name="house_c_467" type="Node3D" parent="." unique_id=308819419]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -23.736023)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_d_468" type="Node3D" parent="." unique_id=309809044]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -31.677252)
+script = ExtResource("1_abopq")
+model = "house_d"
+shadow = false
+
+[node name="house_a_469" type="Node3D" parent="." unique_id=686111572]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -41.313107)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="house_e_470" type="Node3D" parent="." unique_id=1952217884]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -50.281796)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_e_471" type="Node3D" parent="." unique_id=1962168338]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 100.3, 0, -59.599686)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="lamp_472" type="Node3D" parent="." unique_id=1786021003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.6, 0, -9)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_473" type="Node3D" parent="." unique_id=1516504781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.8, 0, -25)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_474" type="Node3D" parent="." unique_id=1524961629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.6, 0, -41)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="car_teal_475" type="Node3D" parent="." unique_id=566445179]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 95.81677, 0, -16)
+script = ExtResource("1_abopq")
+model = "car_teal"
+
+[node name="pine2_476" type="Node3D" parent="." unique_id=266285886]
+transform = Transform3D(2.786933, 0, 0, 0, 2.786933, 0, 0, 0, 2.786933, 93.8413, 0, -68.27529)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_477" type="Node3D" parent="." unique_id=4727294]
+transform = Transform3D(2.6768653, 0, 0, 0, 2.6768653, 0, 0, 0, 2.6768653, 93.91995, 0, -67.1946)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_478" type="Node3D" parent="." unique_id=1598462815]
+transform = Transform3D(2.6297212, 0, 0, 0, 2.6297212, 0, 0, 0, 2.6297212, 92.70817, 0, -67.950615)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_479" type="Node3D" parent="." unique_id=1159720940]
+transform = Transform3D(2.8411398, 0, 0, 0, 2.8411398, 0, 0, 0, 2.8411398, 90.93111, 0, -69.76398)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_480" type="Node3D" parent="." unique_id=168482697]
+transform = Transform3D(2.9719527, 0, 0, 0, 2.9719527, 0, 0, 0, 2.9719527, 98.74811, 0, -66.941696)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_481" type="Node3D" parent="." unique_id=2131193619]
+transform = Transform3D(2.1523657, 0, 0, 0, 2.1523657, 0, 0, 0, 2.1523657, 100.017654, 0, -66.29964)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_f_482" type="Node3D" parent="." unique_id=813071363]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 107.09357, 0, -19.083317)
+script = ExtResource("1_abopq")
+model = "house_f"
+shadow = false
+
+[node name="house_c_483" type="Node3D" parent="." unique_id=560799506]
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 112.585396, 0, -29.186907)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="hedge_484" type="Node3D" parent="." unique_id=132749032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_485" type="Node3D" parent="." unique_id=1602726542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_486" type="Node3D" parent="." unique_id=612134893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_487" type="Node3D" parent="." unique_id=1045243981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_488" type="Node3D" parent="." unique_id=578831829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 111.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_489" type="Node3D" parent="." unique_id=1088269156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_490" type="Node3D" parent="." unique_id=260965237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.5, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_491" type="Node3D" parent="." unique_id=448111412]
+transform = Transform3D(0.56147563, 0, 0, 0, 0.56147563, 0, 0, 0, 0.56147563, 109.36514, 0, -10.895979)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_492" type="Node3D" parent="." unique_id=4672208]
+transform = Transform3D(0.6172793, 0, 0, 0, 0.6172793, 0, 0, 0, 0.6172793, 107.703514, 0, -11.254375)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_493" type="Node3D" parent="." unique_id=599751802]
+transform = Transform3D(1.8684838, 0, 0, 0, 1.8684838, 0, 0, 0, 1.8684838, 108.44376, 0, -24.5)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_e_494" type="Node3D" parent="." unique_id=1726203524]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 124.87694, 0, -20.80499)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_g_495" type="Node3D" parent="." unique_id=2052546148]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 121.87722, 0, -28.567703)
+script = ExtResource("1_abopq")
+model = "house_g"
+shadow = false
+
+[node name="hedge_496" type="Node3D" parent="." unique_id=1873292178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 117.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_497" type="Node3D" parent="." unique_id=363694554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_498" type="Node3D" parent="." unique_id=1984910690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_499" type="Node3D" parent="." unique_id=810608083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_500" type="Node3D" parent="." unique_id=115675487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_501" type="Node3D" parent="." unique_id=12587817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_502" type="Node3D" parent="." unique_id=456309171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 129.3, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak_503" type="Node3D" parent="." unique_id=1441883147]
+transform = Transform3D(0.65303624, 0, 0, 0, 0.65303624, 0, 0, 0, 0.65303624, 120.55932, 0, -9.557211)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_504" type="Node3D" parent="." unique_id=2046514998]
+transform = Transform3D(0.7343825, 0, 0, 0, 0.7343825, 0, 0, 0, 0.7343825, 124.03595, 0, -10.655137)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="house_kostka_505" type="Node3D" parent="." unique_id=322866990]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 137.40846, 0, -18.657104)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="house_a_506" type="Node3D" parent="." unique_id=1824304588]
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 136.94145, 0, -33.822876)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="hedge3_507" type="Node3D" parent="." unique_id=1859483854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_508" type="Node3D" parent="." unique_id=529330085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_509" type="Node3D" parent="." unique_id=2103001563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_510" type="Node3D" parent="." unique_id=1325609239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_511" type="Node3D" parent="." unique_id=1214434783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 139.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_512" type="Node3D" parent="." unique_id=312881933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_513" type="Node3D" parent="." unique_id=1692167147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.1, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_514" type="Node3D" parent="." unique_id=1344753391]
+transform = Transform3D(0.5971324, 0, 0, 0, 0.5971324, 0, 0, 0, 0.5971324, 136.35425, 0, -10.656734)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_515" type="Node3D" parent="." unique_id=1690014240]
+transform = Transform3D(0.7430281, 0, 0, 0, 0.7430281, 0, 0, 0, 0.7430281, 134.20128, 0, -9.438403)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_516" type="Node3D" parent="." unique_id=1616632318]
+transform = Transform3D(0.8491056, 0, 0, 0, 0.8491056, 0, 0, 0, 0.8491056, 137.25578, 0, -11.893368)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_517" type="Node3D" parent="." unique_id=965528121]
+transform = Transform3D(1.6074693, 0, 0, 0, 1.6074693, 0, 0, 0, 1.6074693, 134.97075, 0, -24.5)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_c_518" type="Node3D" parent="." unique_id=1137318853]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 405.5435, 0, -20.571238)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_c_519" type="Node3D" parent="." unique_id=1891108709]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 407.72308, 0, -33.765423)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="hedge_520" type="Node3D" parent="." unique_id=2074503925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_521" type="Node3D" parent="." unique_id=1077013589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_522" type="Node3D" parent="." unique_id=783183197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 402.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_523" type="Node3D" parent="." unique_id=869398748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_524" type="Node3D" parent="." unique_id=1841169160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 406.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_525" type="Node3D" parent="." unique_id=1136147238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_526" type="Node3D" parent="." unique_id=99452124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 410.9, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="oak3_527" type="Node3D" parent="." unique_id=675111654]
+transform = Transform3D(0.6964449, 0, 0, 0, 0.6964449, 0, 0, 0, 0.6964449, 405.33588, 0, -11.186682)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="oak_528" type="Node3D" parent="." unique_id=1519764992]
+transform = Transform3D(0.52027684, 0, 0, 0, 0.52027684, 0, 0, 0, 0.52027684, 403.43076, 0, -8.879005)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="house_g_529" type="Node3D" parent="." unique_id=1501790774]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 420.08212, 0, -19.810177)
+script = ExtResource("1_abopq")
+model = "house_g"
+shadow = false
+
+[node name="house_c_530" type="Node3D" parent="." unique_id=1169021990]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 422.8525, 0, -30.946577)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="hedge3_531" type="Node3D" parent="." unique_id=917239458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 412.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_532" type="Node3D" parent="." unique_id=627058496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 414.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_533" type="Node3D" parent="." unique_id=568112854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 416.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_534" type="Node3D" parent="." unique_id=520390787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 418.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge2_535" type="Node3D" parent="." unique_id=2007510031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge2"
+shadow = false
+
+[node name="hedge3_536" type="Node3D" parent="." unique_id=1128501734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 422.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="hedge_537" type="Node3D" parent="." unique_id=1942833895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424.7, 0, -14)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="oak_538" type="Node3D" parent="." unique_id=1648775931]
+transform = Transform3D(0.6416838, 0, 0, 0, 0.6416838, 0, 0, 0, 0.6416838, 418.53256, 0, -9.549576)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="oak_539" type="Node3D" parent="." unique_id=1074872481]
+transform = Transform3D(0.600356, 0, 0, 0, 0.600356, 0, 0, 0, 0.600356, 418.8888, 0, -12.178998)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="pine_540" type="Node3D" parent="." unique_id=1898308412]
+transform = Transform3D(1.95152, 0, 0, 0, 1.95152, 0, 0, 0, 1.95152, 419.39557, 0, -24.5)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="house_a_541" type="Node3D" parent="." unique_id=1596788179]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="house_c_542" type="Node3D" parent="." unique_id=943247371]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -16.93113)
+script = ExtResource("1_abopq")
+model = "house_c"
+shadow = false
+
+[node name="house_e_543" type="Node3D" parent="." unique_id=1930961179]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -26.737595)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_b_544" type="Node3D" parent="." unique_id=1278193758]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -35.102013)
+script = ExtResource("1_abopq")
+model = "house_b"
+shadow = false
+
+[node name="house_d_545" type="Node3D" parent="." unique_id=1563282776]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -45.01261)
+script = ExtResource("1_abopq")
+model = "house_d"
+shadow = false
+
+[node name="house_a_546" type="Node3D" parent="." unique_id=1136008284]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 427.9, 0, -54.185345)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="house_kostka2_547" type="Node3D" parent="." unique_id=1366794302]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -7)
+script = ExtResource("1_abopq")
+model = "house_kostka2"
+shadow = false
+
+[node name="house_e_548" type="Node3D" parent="." unique_id=1690989537]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -15.562719)
+script = ExtResource("1_abopq")
+model = "house_e"
+shadow = false
+
+[node name="house_kostka_549" type="Node3D" parent="." unique_id=159895983]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -25.456135)
+script = ExtResource("1_abopq")
+model = "house_kostka"
+shadow = false
+
+[node name="house_a_550" type="Node3D" parent="." unique_id=1017840348]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -35.375313)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="house_a_551" type="Node3D" parent="." unique_id=971778721]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -43.91521)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="house_a_552" type="Node3D" parent="." unique_id=1201644807]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 437.1, 0, -52.849453)
+script = ExtResource("1_abopq")
+model = "house_a"
+shadow = false
+
+[node name="lamp_553" type="Node3D" parent="." unique_id=1949689460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 435.4, 0, -9)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_554" type="Node3D" parent="." unique_id=1927412902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 429.6, 0, -25)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="lamp_555" type="Node3D" parent="." unique_id=826448549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 435.4, 0, -41)
+script = ExtResource("1_abopq")
+model = "lamp"
+shadow = false
+
+[node name="car_pink_556" type="Node3D" parent="." unique_id=427092715]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 432.92422, 0, -16)
+script = ExtResource("1_abopq")
+model = "car_pink"
+
+[node name="pine_557" type="Node3D" parent="." unique_id=114451816]
+transform = Transform3D(2.9513154, 0, 0, 0, 2.9513154, 0, 0, 0, 2.9513154, 432.4171, 0, -67.33282)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_558" type="Node3D" parent="." unique_id=589741062]
+transform = Transform3D(2.117476, 0, 0, 0, 2.117476, 0, 0, 0, 2.117476, 436.52002, 0, -66.64413)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine2_559" type="Node3D" parent="." unique_id=1041828167]
+transform = Transform3D(2.63547, 0, 0, 0, 2.63547, 0, 0, 0, 2.63547, 436.53857, 0, -69.90607)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine2_560" type="Node3D" parent="." unique_id=197418411]
+transform = Transform3D(3.0764327, 0, 0, 0, 3.0764327, 0, 0, 0, 3.0764327, 429.0648, 0, -69.78338)
+script = ExtResource("1_abopq")
+model = "pine2"
+outline = false
+shadow = false
+
+[node name="pine_561" type="Node3D" parent="." unique_id=1063365173]
+transform = Transform3D(2.2179873, 0, 0, 0, 2.2179873, 0, 0, 0, 2.2179873, 431.59427, 0, -67.85288)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="pine_562" type="Node3D" parent="." unique_id=823253104]
+transform = Transform3D(2.6749387, 0, 0, 0, 2.6749387, 0, 0, 0, 2.6749387, 428.82635, 0, -69.90736)
+script = ExtResource("1_abopq")
+model = "pine"
+outline = false
+shadow = false
+
+[node name="hill_563" type="Node3D" parent="." unique_id=263490348]
+transform = Transform3D(1.4361076, 0, 0, 0, 0.81651145, 0, 0, 0, 2, -40, -1, -65.22592)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_564" type="Node3D" parent="." unique_id=1135645708]
+transform = Transform3D(1.727087, 0, 0, 0, 1.4258454, 0, 0, 0, 2, -6.492096, -1, -59.639584)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_565" type="Node3D" parent="." unique_id=2003857099]
+transform = Transform3D(1.8950157, 0, 0, 0, 1.4022732, 0, 0, 0, 2, 34.241135, -1, -56.939728)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_566" type="Node3D" parent="." unique_id=1875068534]
+transform = Transform3D(1.3179643, 0, 0, 0, 0.9065713, 0, 0, 0, 2, 78.44812, -1, -54.847816)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_567" type="Node3D" parent="." unique_id=1583450253]
+transform = Transform3D(1.7733395, 0, 0, 0, 1.5741258, 0, 0, 0, 2, 125.65903, -1, -66.668236)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_568" type="Node3D" parent="." unique_id=1679752092]
+transform = Transform3D(1.4797045, 0, 0, 0, 0.9354443, 0, 0, 0, 2, 162.71085, -1, -63.71352)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_569" type="Node3D" parent="." unique_id=285079474]
+transform = Transform3D(1.6163919, 0, 0, 0, 1.1147274, 0, 0, 0, 2, 197.49864, -1, -64.14218)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_570" type="Node3D" parent="." unique_id=1449955736]
+transform = Transform3D(1.7665102, 0, 0, 0, 1.1343397, 0, 0, 0, 2, 234.07513, -1, -56.496475)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_571" type="Node3D" parent="." unique_id=383751936]
+transform = Transform3D(1.5337828, 0, 0, 0, 1.2726787, 0, 0, 0, 2, 267.3296, -1, -56.21892)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_572" type="Node3D" parent="." unique_id=383711988]
+transform = Transform3D(1.2894572, 0, 0, 0, 1.2938951, 0, 0, 0, 2, 307.28867, -1, -56.876583)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_573" type="Node3D" parent="." unique_id=760032594]
+transform = Transform3D(1.4568877, 0, 0, 0, 0.8534435, 0, 0, 0, 2, 354.16275, -1, -54.793285)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_574" type="Node3D" parent="." unique_id=23292129]
+transform = Transform3D(1.5115086, 0, 0, 0, 1.5800213, 0, 0, 0, 2, 401.0583, -1, -57.726433)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_575" type="Node3D" parent="." unique_id=37968907]
+transform = Transform3D(1.7477548, 0, 0, 0, 1.3736482, 0, 0, 0, 2, 434.37756, -1, -55.664734)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_576" type="Node3D" parent="." unique_id=1971869159]
+transform = Transform3D(1.746798, 0, 0, 0, 1.4448764, 0, 0, 0, 2, 479.41483, -1, -62.599396)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="hill_577" type="Node3D" parent="." unique_id=1006369792]
+transform = Transform3D(1.4384568, 0, 0, 0, 1.2639301, 0, 0, 0, 2, 519.49725, -1, -58.829464)
+script = ExtResource("1_abopq")
+model = "hill"
+outline = false
+
+[node name="pine_578" type="Node3D" parent="." unique_id=1176023694]
+transform = Transform3D(1.1875042, 0, 0, 0, 1.1875042, 0, 0, 0, 1.1875042, -12.932703, 0, -10.674461)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_579" type="Node3D" parent="." unique_id=369844195]
+transform = Transform3D(1.0059581, 0, 0, 0, 1.0059581, 0, 0, 0, 1.0059581, -4.2968593, 0, -9.685819)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_580" type="Node3D" parent="." unique_id=97022090]
+transform = Transform3D(0.913802, 0, 0, 0, 0.913802, 0, 0, 0, 0.913802, 6.709296, 0, -9.822716)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_581" type="Node3D" parent="." unique_id=109149959]
+transform = Transform3D(1.0494368, 0, 0, 0, 1.0494368, 0, 0, 0, 1.0494368, 77.50467, 0, -10.20145)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak_582" type="Node3D" parent="." unique_id=2084063912]
+transform = Transform3D(1.3368793, 0, 0, 0, 1.3368793, 0, 0, 0, 1.3368793, 89.01869, 0, -9.988307)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="oak3_583" type="Node3D" parent="." unique_id=731932512]
+transform = Transform3D(1.1080897, 0, 0, 0, 1.1080897, 0, 0, 0, 1.1080897, 101.82852, 0, -9.92222)
+script = ExtResource("1_abopq")
+model = "oak3"
+shadow = false
+
+[node name="pine_584" type="Node3D" parent="." unique_id=1717864895]
+transform = Transform3D(1.109705, 0, 0, 0, 1.109705, 0, 0, 0, 1.109705, 134.99709, 0, -10.171013)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak2_585" type="Node3D" parent="." unique_id=2110919213]
+transform = Transform3D(1.1663442, 0, 0, 0, 1.1663442, 0, 0, 0, 1.1663442, 145.72318, 0, -9.88517)
+script = ExtResource("1_abopq")
+model = "oak2"
+shadow = false
+
+[node name="oak_586" type="Node3D" parent="." unique_id=2117392661]
+transform = Transform3D(1.0613163, 0, 0, 0, 1.0613163, 0, 0, 0, 1.0613163, 157.97974, 0, -10.718243)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="pine2_587" type="Node3D" parent="." unique_id=489159578]
+transform = Transform3D(1.1535307, 0, 0, 0, 1.1535307, 0, 0, 0, 1.1535307, 169.21628, 0, -10.561289)
+script = ExtResource("1_abopq")
+model = "pine2"
+shadow = false
+
+[node name="oak_588" type="Node3D" parent="." unique_id=1700682965]
+transform = Transform3D(1.3605149, 0, 0, 0, 1.3605149, 0, 0, 0, 1.3605149, 175.83015, 0, -9.622338)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="pine2_589" type="Node3D" parent="." unique_id=803036666]
+transform = Transform3D(1.3886483, 0, 0, 0, 1.3886483, 0, 0, 0, 1.3886483, 184.90967, 0, -9.387428)
+script = ExtResource("1_abopq")
+model = "pine2"
+shadow = false
+
+[node name="oak_590" type="Node3D" parent="." unique_id=2035588468]
+transform = Transform3D(1.0572138, 0, 0, 0, 1.0572138, 0, 0, 0, 1.0572138, 196.27237, 0, -9.903279)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="oak3_591" type="Node3D" parent="." unique_id=841319458]
+transform = Transform3D(1.3610718, 0, 0, 0, 1.3610718, 0, 0, 0, 1.3610718, 205.57643, 0, -9.283098)
+script = ExtResource("1_abopq")
+model = "oak3"
+shadow = false
+
+[node name="pine_592" type="Node3D" parent="." unique_id=1865428621]
+transform = Transform3D(0.8339682, 0, 0, 0, 0.8339682, 0, 0, 0, 0.8339682, 216.43564, 0, -10.335816)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak_593" type="Node3D" parent="." unique_id=1297205768]
+transform = Transform3D(1.4174742, 0, 0, 0, 1.4174742, 0, 0, 0, 1.4174742, 231.7775, 0, -9.814258)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="pine_594" type="Node3D" parent="." unique_id=1458977339]
+transform = Transform3D(1.2225124, 0, 0, 0, 1.2225124, 0, 0, 0, 1.2225124, 242.3194, 0, -10.208917)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak_595" type="Node3D" parent="." unique_id=1974585936]
+transform = Transform3D(1.2083864, 0, 0, 0, 1.2083864, 0, 0, 0, 1.2083864, 252.7497, 0, -10.486343)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="oak_596" type="Node3D" parent="." unique_id=1821961056]
+transform = Transform3D(1.2212118, 0, 0, 0, 1.2212118, 0, 0, 0, 1.2212118, 261.29105, 0, -10.900059)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="pine_597" type="Node3D" parent="." unique_id=1329762621]
+transform = Transform3D(1.1132326, 0, 0, 0, 1.1132326, 0, 0, 0, 1.1132326, 276.60306, 0, -9.289753)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_598" type="Node3D" parent="." unique_id=1634044287]
+transform = Transform3D(1.3055124, 0, 0, 0, 1.3055124, 0, 0, 0, 1.3055124, 284.71707, 0, -9.822435)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak_599" type="Node3D" parent="." unique_id=1943877900]
+transform = Transform3D(1.022811, 0, 0, 0, 1.022811, 0, 0, 0, 1.022811, 295.5971, 0, -10.671795)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="oak3_600" type="Node3D" parent="." unique_id=544408392]
+transform = Transform3D(0.98570615, 0, 0, 0, 0.98570615, 0, 0, 0, 0.98570615, 306.7914, 0, -10.83428)
+script = ExtResource("1_abopq")
+model = "oak3"
+shadow = false
+
+[node name="pine_601" type="Node3D" parent="." unique_id=749421072]
+transform = Transform3D(0.99484193, 0, 0, 0, 0.99484193, 0, 0, 0, 0.99484193, 321.30344, 0, -10.854365)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="oak_602" type="Node3D" parent="." unique_id=543927652]
+transform = Transform3D(0.8469931, 0, 0, 0, 0.8469931, 0, 0, 0, 0.8469931, 331.66553, 0, -9.295568)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="oak_603" type="Node3D" parent="." unique_id=1588191761]
+transform = Transform3D(1.2374617, 0, 0, 0, 1.2374617, 0, 0, 0, 1.2374617, 347.66052, 0, -9.308266)
+script = ExtResource("1_abopq")
+model = "oak"
+shadow = false
+
+[node name="pine_604" type="Node3D" parent="." unique_id=551348578]
+transform = Transform3D(1.4347795, 0, 0, 0, 1.4347795, 0, 0, 0, 1.4347795, 357.78384, 0, -10.767546)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_605" type="Node3D" parent="." unique_id=532757660]
+transform = Transform3D(1.3336879, 0, 0, 0, 1.3336879, 0, 0, 0, 1.3336879, 372.1175, 0, -10.546236)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_606" type="Node3D" parent="." unique_id=1816990583]
+transform = Transform3D(0.9596218, 0, 0, 0, 0.9596218, 0, 0, 0, 0.9596218, 384.93713, 0, -9.428287)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_607" type="Node3D" parent="." unique_id=617018382]
+transform = Transform3D(1.0449853, 0, 0, 0, 1.0449853, 0, 0, 0, 1.0449853, 397.2766, 0, -10.540589)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine_608" type="Node3D" parent="." unique_id=1679564248]
+transform = Transform3D(1.17225, 0, 0, 0, 1.17225, 0, 0, 0, 1.17225, 410.59897, 0, -9.656493)
+script = ExtResource("1_abopq")
+model = "pine"
+shadow = false
+
+[node name="pine2_609" type="Node3D" parent="." unique_id=1472879478]
+transform = Transform3D(1.3893778, 0, 0, 0, 1.3893778, 0, 0, 0, 1.3893778, 460.13953, 0, -9.6318655)
+script = ExtResource("1_abopq")
+model = "pine2"
+shadow = false
+
+[node name="flowerbed_610" type="Node3D" parent="." unique_id=1336681866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="oak_611" type="Node3D" parent="." unique_id=2028955204]
+transform = Transform3D(1.0592726, 0, 0, 0, 1.0592726, 0, 0, 0, 1.0592726, 5.947229, 0, -3.0677347)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="flowerbed_612" type="Node3D" parent="." unique_id=1211232197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_613" type="Node3D" parent="." unique_id=708699876]
+transform = Transform3D(0.8979184, 0, 0, 0, 0.8979184, 0, 0, 0, 0.8979184, 20.3, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="flowerbed_614" type="Node3D" parent="." unique_id=1802652206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.1, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_615" type="Node3D" parent="." unique_id=193728955]
+transform = Transform3D(1.0371138, 0, 0, 0, 1.0371138, 0, 0, 0, 1.0371138, 33.1, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="fruit_tree_616" type="Node3D" parent="." unique_id=77933037]
+transform = Transform3D(0.91281927, 0, 0, 0, 0.91281927, 0, 0, 0, 0.91281927, 30.997828, 0, -3.0126631)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_617" type="Node3D" parent="." unique_id=604671328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.9, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_618" type="Node3D" parent="." unique_id=683901223]
+transform = Transform3D(1.0935581, 0, 0, 0, 1.0935581, 0, 0, 0, 1.0935581, 46.9, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="flowerbed_619" type="Node3D" parent="." unique_id=1021521269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.7, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_620" type="Node3D" parent="." unique_id=1621235414]
+transform = Transform3D(1.0279466, 0, 0, 0, 1.0279466, 0, 0, 0, 1.0279466, 61.7, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="flowerbed_621" type="Node3D" parent="." unique_id=1021737159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.5, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_622" type="Node3D" parent="." unique_id=634783317]
+transform = Transform3D(1.0065856, 0, 0, 0, 1.0065856, 0, 0, 0, 1.0065856, 75.5, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="oak3_623" type="Node3D" parent="." unique_id=1940424197]
+transform = Transform3D(1.0288265, 0, 0, 0, 1.0288265, 0, 0, 0, 1.0288265, 75.04233, 0, -3.3893864)
+script = ExtResource("1_abopq")
+model = "oak3"
+outline = false
+shadow = false
+
+[node name="flowerbed_624" type="Node3D" parent="." unique_id=1896705240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.3, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="flowerbed_625" type="Node3D" parent="." unique_id=1221669869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.1, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="flowerbed_626" type="Node3D" parent="." unique_id=1618748161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.9, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="flowerbed_627" type="Node3D" parent="." unique_id=1503580105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.7, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="fruit_tree_628" type="Node3D" parent="." unique_id=1351247636]
+transform = Transform3D(1.0725675, 0, 0, 0, 1.0725675, 0, 0, 0, 1.0725675, 127.9703, 0, -3.5076787)
+script = ExtResource("1_abopq")
+model = "fruit_tree"
+outline = false
+shadow = false
+
+[node name="flowerbed_629" type="Node3D" parent="." unique_id=1444974843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.5, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_630" type="Node3D" parent="." unique_id=1387855672]
+transform = Transform3D(1.0778004, 0, 0, 0, 1.0778004, 0, 0, 0, 1.0778004, 143.5, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="flowerbed_631" type="Node3D" parent="." unique_id=1982213627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 398.5, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_632" type="Node3D" parent="." unique_id=1803367633]
+transform = Transform3D(0.9240966, 0, 0, 0, 0.9240966, 0, 0, 0, 0.9240966, 397.5, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="oak_633" type="Node3D" parent="." unique_id=1809104724]
+transform = Transform3D(0.40466613, 0, 0, 0, 0.40466613, 0, 0, 0, 0.40466613, 398.2126, 0, -3.8069923)
+script = ExtResource("1_abopq")
+model = "oak"
+outline = false
+shadow = false
+
+[node name="flowerbed_634" type="Node3D" parent="." unique_id=524923820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.3, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="flowerbed_635" type="Node3D" parent="." unique_id=984598437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 426.1, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_636" type="Node3D" parent="." unique_id=1823302505]
+transform = Transform3D(1.0649048, 0, 0, 0, 1.0649048, 0, 0, 0, 1.0649048, 425.1, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="flowerbed_637" type="Node3D" parent="." unique_id=1282074826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 439.9, 0, -3.45)
+script = ExtResource("1_abopq")
+model = "flowerbed"
+outline = false
+shadow = false
+
+[node name="bush_round_638" type="Node3D" parent="." unique_id=1537693123]
+transform = Transform3D(0.8842293, 0, 0, 0, 0.8842293, 0, 0, 0, 0.8842293, 438.9, 0, -3.15)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="manhole_639" type="Node3D" parent="." unique_id=1162340396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.012, 2.6)
+script = ExtResource("1_abopq")
+model = "manhole"
+outline = false
+shadow = false
+
+[node name="manhole_640" type="Node3D" parent="." unique_id=2030251061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.012, 2.6)
+script = ExtResource("1_abopq")
+model = "manhole"
+outline = false
+shadow = false
+
+[node name="manhole_641" type="Node3D" parent="." unique_id=1603582759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0.012, 2.6)
+script = ExtResource("1_abopq")
+model = "manhole"
+outline = false
+shadow = false
+
+[node name="manhole_642" type="Node3D" parent="." unique_id=779514525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116, 0.012, 2.6)
+script = ExtResource("1_abopq")
+model = "manhole"
+outline = false
+shadow = false
+
+[node name="manhole_643" type="Node3D" parent="." unique_id=533149960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 412, 0.012, 2.6)
+script = ExtResource("1_abopq")
+model = "manhole"
+outline = false
+shadow = false
+
+[node name="trash_bin_644" type="Node3D" parent="." unique_id=913315722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.301414, 0, 1.25)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="trash_bin_645" type="Node3D" parent="." unique_id=2076032790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.43995, 0, 1.25)
+script = ExtResource("1_abopq")
+model = "trash_bin"
+outline = false
+shadow = false
+
+[node name="bush_round_646" type="Node3D" parent="." unique_id=1472423166]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 76.75606, 0, 1.2)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="hedge_647" type="Node3D" parent="." unique_id=1133562752]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 101.710815, 0, 1.3)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge_648" type="Node3D" parent="." unique_id=1488247919]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 124.772705, 0, 1.3)
+script = ExtResource("1_abopq")
+model = "hedge"
+shadow = false
+
+[node name="hedge3_649" type="Node3D" parent="." unique_id=1070089082]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 147.88358, 0, 1.3)
+script = ExtResource("1_abopq")
+model = "hedge3"
+shadow = false
+
+[node name="bush_round_650" type="Node3D" parent="." unique_id=1793492399]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 164.62341, 0, 1.2)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="bush_round_651" type="Node3D" parent="." unique_id=1606589722]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 417.87708, 0, 1.2)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="bush_round_652" type="Node3D" parent="." unique_id=440253812]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 433.50757, 0, 1.2)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false
+
+[node name="bush_round_653" type="Node3D" parent="." unique_id=1342226184]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 453.97614, 0, 1.2)
+script = ExtResource("1_abopq")
+model = "bush_round"
+outline = false
+shadow = false

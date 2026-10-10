@@ -1,3 +1,4 @@
+@tool
 class_name Art
 extends RefCounted
 # Loads Blender-made .glb models and restyles them with the toon + outline shaders.
@@ -36,6 +37,7 @@ static func outline_material(width := 0.0) -> ShaderMaterial:
 const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone"]
 const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
 const CHAR_OUTLINE := 0.013
+const NO_SHADOW_MODELS := ["hedge", "hedge2", "hedge3", "fence_wire", "fence", "plant", "oak", "oak2", "oak3", "pine", "pine2", "fruit_tree", "bush_round"]   # the crowns are thousands of triangles: no shadow-cascade pass for them
 
 static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0, vcol := false, vsrgb := false) -> ShaderMaterial:
 	var key := "%s|%s|%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow, vcol, vsrgb]
