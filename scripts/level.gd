@@ -1803,6 +1803,9 @@ func _slots(model: String) -> Array:
 			out.append([wx, 1.04])
 	return out
 
+const TALL_BLOCKS := {"panelak_t5": 5, "panelak_t6": 6, "panelak_t7": 7}    # floors
+const MAX_BLOCK_NEIGHBOURS := 6
+
 func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void:
 	var slots := _slots(model)
 	var sgn := -1.0 if _mirrored.has(hx) else 1.0
@@ -1817,6 +1820,19 @@ func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void
 			var vm: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
 			_window_npc(hx, sl[0] * sgn, vm, vm != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
 		_npc_count[hx] = int(_npc_count.get(hx, 0)) + mini(n, idx.size())
+		return
+	if TALL_BLOCKS.has(model):
+		# a tall block: at most MAX_BLOCK_NEIGHBOURS neighbours at random windows on random floors, not all on the ground floor
+		var all: Array = []
+		for f in int(TALL_BLOCKS[model]):
+			for wx in [-5.0, -3.0, -1.0, 1.0] + ([3.0] if f == 0 else []):
+				all.append([wx, 1.04 + f * 3.0])
+		all.shuffle()
+		var want := 3 + rng.randi() % (MAX_BLOCK_NEIGHBOURS - 2)
+		for k in mini(want, all.size()):
+			var sl2: Array = all[k]
+			var vm3: String = VILLAGERS[rng.randi() % VILLAGERS.size()]
+			_window_npc(hx, sl2[0], vm3, vm3 != "villager_old", 1 if rng.randf() < 0.5 else -1, sl2[1])
 		return
 	for sl in slots:
 		if rng.randf() < 0.55:
