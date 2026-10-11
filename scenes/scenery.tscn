@@ -59,7 +59,7 @@ outline = false
 shadow = false
 
 [node name="car_wartburg_8" type="Node3D" parent="." unique_id=1525111772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 0, 2.15)
 script = ExtResource("1_abopq")
 model = "car_wartburg"
 
@@ -150,7 +150,7 @@ outline = false
 shadow = false
 
 [node name="car_pink_22" type="Node3D" parent="." unique_id=1637295866]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, 0, 2.15)
 script = ExtResource("1_abopq")
 model = "car_pink"
 
@@ -798,7 +798,7 @@ script = ExtResource("1_abopq")
 model = "antenna"
 
 [node name="car_pink_123" type="Node3D" parent="." unique_id=585706967]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 0, 2.15)
 script = ExtResource("1_abopq")
 model = "car_pink"
 
@@ -1087,7 +1087,7 @@ script = ExtResource("1_abopq")
 model = "gate"
 
 [node name="car_wartburg_169" type="Node3D" parent="." unique_id=284877736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 433, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 433, 0, 2.15)
 script = ExtResource("1_abopq")
 model = "car_wartburg"
 
@@ -1102,7 +1102,7 @@ script = ExtResource("1_abopq")
 model = "phonebooth"
 
 [node name="car_teal_172" type="Node3D" parent="." unique_id=1255768770]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 2.15)
 script = ExtResource("1_abopq")
 model = "car_teal"
 

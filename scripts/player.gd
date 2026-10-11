@@ -245,6 +245,8 @@ func _start_reload() -> void:
 func muzzle_position() -> Vector3:
 	return _gun_pivot.global_position + Vector3(aim_dir.x, aim_dir.y, 0.0) * MUZZLE_LEN
 
+const TRACER_SLOPE := 0.22
+
 func shoot() -> Dictionary:
 	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
@@ -279,7 +281,9 @@ func shoot() -> Dictionary:
 				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
 		if i < 4:
 			var tr_end := end
-			tr_end.z = muzzle.z
+			tr_end.z = muzzle.z + minf(absf(end.x - muzzle.x), 14.0) * TRACER_SLOPE      # everyone fires slightly toward the road
+			if r and r.collider is Enemy:
+				tr_end.z = (r.collider as Enemy).visual_point().z
 			Fx.tracer(muzzle, tr_end)
 	for t in hits:
 		if is_instance_valid(t):

@@ -344,7 +344,11 @@ func _selftest() -> void:
 	# cover logic
 	if not Game.covers.is_empty():
 		var c: Vector2 = Game.covers[0]
-		if not Game.is_covered((c.x + c.y) / 2.0) or Game.is_covered(c.x - 1.0):
+		var outside := true      # the spot just left of the first cover must not be covered by a neighbouring range either
+		for o in Game.covers:
+			if o != c and (c.x - 1.0) >= o.x and (c.x - 1.0) <= o.y:
+				outside = false
+		if not Game.is_covered((c.x + c.y) / 2.0) or (outside and Game.is_covered(c.x - 1.0)):
 			fails.append("cover ranges broken")
 	# active cover: C snaps to a barricade, shooting pops the hero up, C again leaves
 	if not Game.covers.is_empty():

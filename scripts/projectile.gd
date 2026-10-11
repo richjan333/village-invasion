@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = to
 	if _cover_absorbs(to):
-		Fx.debris(Vector3(to.x, minf(to.y, 1.0), 0.95), signf(velocity.x))
+		Fx.debris(Vector3(to.x, minf(to.y, 1.0), clampf(to.z, 0.95, Level.CAR_Z)), signf(velocity.x))
 		Game.add_shake(0.06)
 		queue_free()
 		return

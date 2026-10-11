@@ -4,6 +4,9 @@ extends CharacterBody3D
 # drone (flying sniper). They go for the nearest of the hero and the villagers.
 
 const GRAVITY := 22.0
+const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
+const LANE_FAR := 6.0      # farther than this from the target they stay on the road, closer they step up onto the pavement and meet the hero in z = 0
+const LANE_NEAR := 1.6
 
 const KINDS := {
 	"runner": {"hp": 24, "speed": 4.2, "model": "runner", "radius": 0.38, "height": 1.5, "flying": false,
@@ -36,6 +39,7 @@ var _lane := randf_range(-0.7, 0.7)
 var _speed_mul := randf_range(0.9, 1.12)
 var _anim := 0.0
 var _flash := 0.0
+var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
 
 func setup(kind_name: String) -> void:
 	kind = kind_name
@@ -77,6 +81,10 @@ func _ready() -> void:
 	_cannon = _model.get_node_or_null("Cannon") as Node3D
 	_spin = _model.get_node_or_null("Spin") as Node3D
 
+# Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
+func visual_point() -> Vector3:
+	return aim_point() + Vector3(0, 0, _vz)
+
 func aim_point() -> Vector3:
 	return global_position + Vector3(0, cfg.height * 0.5 if not cfg.flying else 0.0, 0)
 
@@ -108,6 +116,15 @@ func _physics_process(delta: float) -> void:
 	if absf(dx) > 0.25:
 		_model.scale.x = 1.0 if dx > 0.0 else -1.0
 	global_position.z = 0.0
+	var want_z := LANE_Z
+	if target and is_instance_valid(target):
+		want_z = LANE_Z * smoothstep(LANE_NEAR, LANE_FAR, absf(dx))
+	_vz = lerpf(_vz, want_z, minf(delta * 3.0, 1.0))
+	_model.position.z = _vz
+	if cfg.get("ranged", false):
+		# ranged ones turn their gun toward the target's depth
+		var yaw := -signf(_model.scale.x) * atan2(_vz, maxf(absf(dx), 2.0)) if target else 0.0
+		_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 8.0, 1.0))
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
 		_burst_left -= 1
@@ -203,9 +220,9 @@ func _fire_projectile() -> void:
 	if kind == "heavy" and _cannon:
 		from = _cannon.global_position + Vector3(_model.scale.x * 1.0, 0, 0)
 	var to := target.global_position + Vector3(0, 0.8, 0)
-	var dir := (to - from)
-	dir.z = 0.0
-	dir = dir.normalized()
+	from.z = _vz
+	to.z = 0.0
+	var dir := (to - from).normalized()
 	var p := Projectile.new()
 	p.damage = cfg.dmg
 	p.velocity = dir * (9.0 if kind == "heavy" else 8.0)
@@ -234,7 +251,7 @@ func take_damage(amount: int, _kind := "") -> void:
 	_flash = 0.1
 	Art.set_flash(_model, 1.0)
 	Sfx.play_at("hit", global_position.x, -2.0)
-	Fx.burst(aim_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
+	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
 	velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
 	if hp <= 0:
 		_die()
@@ -252,7 +269,7 @@ func _die() -> void:
 	Art.set_flash(_model, 0.0)
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
-	Fx.burst(aim_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
+	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
 	var tw := create_tween()
 	if cfg.flying:
 		# the drone drops, spinning, and bursts on impact

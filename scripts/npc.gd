@@ -409,6 +409,9 @@ func _fire() -> void:
 			end = from + dir * along
 			_target.take_damage(_dmg)
 	muzzle = from + dir * (0.7 if weapon == "pistol" else 1.0)
+	# the aliens are drawn on the road: tracers lean toward it, and reach the target's drawn depth
+	var zt: float = _target.visual_point().z if (_target and is_instance_valid(_target)) else from.z + 1.0
+	end.z = from.z + (zt - from.z) * minf(1.0, (end - from).length() / maxf((aim - from).length(), 0.1))
 	Fx.tracer(muzzle, end, Color(1.0, 0.9, 0.6), 0.035, 0.12)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 4, 1.2, 0.08, 0.5, -0.5)
 	Sfx.play_at("npc_shot", global_position.x, -4.0, 1.25 if weapon == "pistol" else (0.85 if weapon == "rifle" else 1.0))

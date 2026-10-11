@@ -26,7 +26,10 @@ var foreground := _env_f("FG", 1.0) > 0.5
 const MIN_X := -17.0
 const MAX_X := 453.0
 const END_X := 445.0
-const FACE_Z := 3.6
+const FACE_Z := 4.6
+const ROAD_Z0 := 1.77     # the kerb: asphalt runs from here to the cut face
+const CAR_Z := 2.15       # parked cars: near wheels on the pavement, the rest on the road
+const LANE_Z := 3.7       # where the aliens walk (Enemy.LANE_Z mirrors this)
 const GROUND_DIRT := Color(0.42, 0.30, 0.27)
 const GROUND_GRASS := Color(0.30, 0.33, 0.30)
 
@@ -503,6 +506,17 @@ func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 			_npc(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
 			i += 1
 
+# A car parked at the kerb: its near wheels are on the pavement, the rest on the road. It stands in front of the hero's plane, so
+# nothing collides with it; it is cover instead (like a barricade), and the aliens' bolts from the road stop at it.
+func _parked_car(model: String, x: float) -> void:
+	_prop(model, Vector3(x, 0, CAR_Z))
+	var half := 1.7
+	_pending_covers.append(Vector2(x - half, x + half))
+	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
+	mk.visible = false
+	mk.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_pending_marks.append({"node": mk, "mid": x, "half": half})
+
 func _crate(x: float, size := 1.0, y := 0.0) -> void:
 	_p2(_prop("crate" if size >= 1.0 else "crate_small", Vector3(x, y, 0)))
 	_p2(_solid(Vector3(x, y + size / 2.0, 0), Vector3(size, size, 1.0)))
@@ -603,7 +617,7 @@ func _ground() -> void:
 	# painted dashes down the road for readability of movement
 	var x := -3.0
 	while x < MAX_X:
-		_box(Vector3(x, 0.005, 2.6), Vector3(1.6, 0.01, 0.16), Color(0.7, 0.55, 0.45))
+		_box(Vector3(x, 0.005, 3.3), Vector3(1.6, 0.01, 0.16), Color(0.7, 0.55, 0.45))
 		x += 5.0
 
 func _cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> MeshInstance3D:
@@ -1410,10 +1424,10 @@ func _street_dressing() -> void:
 		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.7, 0.69, 0.66))
 		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
 		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
-		_box(Vector3(cx, 0.0, 2.72), Vector3(len, 0.008, 1.9), Color(0.3, 0.29, 0.33))
+		_box(Vector3(cx, 0.0, (ROAD_Z0 + FACE_Z + 0.07) / 2.0), Vector3(len, 0.008, FACE_Z + 0.07 - ROAD_Z0), Color(0.3, 0.29, 0.33))
 		var mx := x0 + 20.0
 		while mx < x1:
-			_prop("manhole", Vector3(mx, 0.012, 2.6), 1.0, false, false)
+			_prop("manhole", Vector3(mx, 0.012, 3.3), 1.0, false, false)
 			mx += 38.0
 		var px := ceilf(x0 / 34.0) * 34.0 + 6.0
 		while px < x1 - 2.0:
@@ -1478,8 +1492,7 @@ func _layout() -> void:
 	_barricade("sandbags", 266.0, [["villager_cap", true]])
 	_barricade("panels", 275.0, [["villager_old", false], ["villager_cap", true]])
 	_barricade("sandbags", 284.0, [["villager_scarf", true], ["villager_cap", true]])
-	_prop("car_pink", Vector3(236.0, 0, 0))
-	_solid(Vector3(236.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
+	_parked_car("car_pink", 236.0)
 	_prop("tractor", Vector3(280.0, 0, 0))
 	_solid(Vector3(280.0, 0.75, 0), Vector3(2.8, 1.5, 1.4))
 	_crate(248.0)
@@ -1494,12 +1507,10 @@ func _layout() -> void:
 	# 6) family houses again, then the gate
 	_row_family(398.0, 4, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
-	_prop("car_wartburg", Vector3(END_X - 12.0, 0, 0))
-	_solid(Vector3(END_X - 12.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
+	_parked_car("car_wartburg", END_X - 12.0)
 	_prop("antenna", Vector3(73.0, 0, -3.0))
 	_prop("phonebooth", Vector3(80.4, 0, -0.5))
-	_prop("car_teal", Vector3(52.0, 0, 0))
-	_solid(Vector3(52.0, 0.525, 0), Vector3(3.8, 1.05, 1.7))
+	_parked_car("car_teal", 52.0)
 
 func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 13.8) -> void:
 	var prev := ""
@@ -1596,8 +1607,7 @@ func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
 			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
 		5, 6:
 			var car: String = CARS[rng.randi() % CARS.size()]
-			_prop(car, Vector3(gx, 0, 0))
-			_solid(Vector3(gx, 0.525, 0), Vector3(3.8, 1.05, 1.7))
+			_parked_car(car, gx)
 			_crate(gx + 3.0, 0.6)
 		7:
 			_p2(_prop("barrel", Vector3(gx, 0, 0)))
