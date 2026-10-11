@@ -1639,7 +1639,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
 	var poles: Array = []
-	for seg in [[MIN_X - 1.0, ES_START + ES_LEN], [392.0 + EX + ES, SQ_X0 + 4.0]]:
+	for seg in [[MIN_X - 45.0, ES_START + ES_LEN], [392.0 + EX + ES, SQ_X0 + 4.0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var len := x1 - x0
@@ -1699,6 +1699,7 @@ func _layout() -> void:
 		fx += 2.0
 	_garden_gap(-14.0, rng)
 	_prop("oak", Vector3(-12.0, 0, -3.0), 0.8, false)
+	_west_edge(rng)
 	# 1) a long row of family houses
 	_row_family(6.0, BLOCK * BLOCKS, rng)
 	_side_street_end(rng)
@@ -1734,6 +1735,23 @@ func _layout() -> void:
 	_prop("antenna", Vector3(73.0, 0, -3.0))
 	_prop("phonebooth", Vector3(80.4, 0, -0.5))
 	_parked_car("car_teal", 52.0)
+
+# Beyond the west wall of the level (the hero never gets there) the street goes on with a few houses, fences and trees, so the first screen is not an empty plain.
+func _west_edge(rng: RandomNumberGenerator) -> void:
+	var xs := [-26.0, -40.0, -54.0]
+	for i in xs.size():
+		var hx: float = xs[i]
+		_prop(FAMILY[(i * 3 + 2) % FAMILY.size()], Vector3(hx, 0, -1.5), 1.0, true, false)
+		var fx := hx - 6.0
+		while fx < hx + 7.0:
+			_fence_piece("hedge" if int(fx) % 6 == 0 else "fence_wire", fx)
+			fx += 2.0
+		_prop("flowerbed", Vector3(hx + 2.1, 0, -2.4), 1.0, false, false)
+		_prop("oak" if i % 2 == 0 else "fruit_tree", Vector3(hx + rng.randf_range(-6.5, -4.5), 0, -4.0), rng.randf_range(0.9, 1.2), false, false)
+		_prop("pine", Vector3(hx + rng.randf_range(4.5, 6.5), 0, -5.5), rng.randf_range(1.3, 1.8), false, false)
+		_prop("lamp", Vector3(hx + 6.5, 0, 1.8), 1.0, true, false)
+	for gx in [-32.0, -46.0]:
+		_garden_gap(gx, rng)
 
 # The side street after the last house of the suburb (the rows only make the gaps between two houses): blocked at its mouth like the others.
 func _side_street_end(rng: RandomNumberGenerator) -> void:
