@@ -225,40 +225,43 @@ func _exit_house() -> void:
 	var tw := create_tween()
 	tw.tween_property(level.door_pivot, "rotation_degrees:y", 80.0, 1.1).set_trans(Tween.TRANS_SINE)
 	await tw.finished
-	# Kája sinks into the depth of the house through the doorway (the cutaway is just the inside of his house) ...
+	# Kája walks straight out of the open door (in the end wall of the house) onto the pavement ...
 	player.script_speed = 3.0
-	player.set_yaw(-YAW_TO_CAMERA)   # into the depth of the house: back to the camera
-	var inn := create_tween()
-	inn.tween_property(player, "global_position", Vector3(-0.9, 0.05, -1.3), 1.0)
-	await inn.finished
+	player.facing = 1
+	player.set_yaw(0.0)
+	var outside := create_tween()
+	outside.tween_property(player, "global_position", Vector3(2.6, 0.05, 0.0), 2.0)
+	await outside.finished
 	player.script_speed = 0.0
-	# ... the cutaway turns into an ordinary house in the row (it stands behind the front garden, level with its neighbours), and he steps out
-	# of ITS front door and has to walk toward the camera, down the garden path to the pavement. Uncle Milan talks to him on the way.
+	await _wait(0.3)
+	# ... a black title card (the cutaway house turns into an ordinary house in the row behind the black) and he is on the pavement outside it
+	await hud.card_in("Lhota", "11. května 1984, 6:47", "Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a po ulici pobíhají vetřelci. Strejda Milan to jako první pochopil.", 0.9, 4.6)
 	Sfx.play("door", -4.0, 0.8)
-	level.swap_to_exterior(true)
-	var door_x: float = level.kaja_door_x()
-	var door_z: float = level.kaja_door_z()
-	player.global_position = Vector3(door_x, 0.05, door_z)
-	player.set_yaw(YAW_TO_CAMERA)
-	cam.focus_pos = Vector2(door_x + 2.2, 1.5)
+	level.swap_to_exterior(false)
+	player.global_position = Vector3(2.6, 0.05, 0.0)
+	player.set_yaw(0.0)
+	cam.focus_pos = Vector2(4.4, 1.5)
 	cam.focus_dist = 10.0
-	await _wait(0.6)
+	cam.snap()
+	await hud.card_out(1.0)
+	await _wait(0.4)
 	var talk := create_tween()
-	talk.tween_interval(0.8)
+	talk.tween_interval(0.5)
 	talk.tween_callback(func(): Game.say("STRÝC MILAN: Kájo! Kájo, to jsi ty?! Schovej se, jsou tu Američani!!!", 3.2))
 	talk.tween_interval(3.2)
 	talk.tween_callback(func(): Game.say("KÁJA: Strejdo?! Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 3.8))
 	player.script_speed = 3.0
-	var out := create_tween()
-	out.tween_property(player, "global_position", Vector3(door_x, 0.05, 0.0), 5.4)
-	await out.finished
-	# at the pavement he turns to the right (the direction of the level) and joins Milan, who runs off
-	var turn := create_tween()
-	turn.tween_method(player.set_yaw, YAW_TO_CAMERA, 0.0, 0.5)
-	turn.parallel().tween_property(player, "global_position", Vector3(door_x + 2.9, 0.05, 0.0), 1.7)
-	await turn.finished
+	var step := create_tween()
+	step.tween_property(player, "global_position", Vector3(3.3, 0.05, 0.0), 0.9)
+	await step.finished
 	player.script_speed = 0.0
-	await _wait(0.4)
+	await _wait(6.2)
+	player.script_speed = 3.0
+	var join := create_tween()
+	join.tween_property(player, "global_position", Vector3(5.4, 0.05, 0.0), 1.3)
+	await join.finished
+	player.script_speed = 0.0
+	await _wait(0.2)
 	var run := create_tween()
 	level.milan.facing = 1
 	run.tween_property(level.milan, "position:x", 9.0, 1.4)

@@ -241,6 +241,49 @@ func show_rest(seconds: int) -> void:
 	await tw.finished
 	layer.queue_free()
 
+# A black title card between two scenes, TV-series style (white capitals for place and time, a typed line of description under them).
+# card_in() fades to black and types the text, card_out() fades back to the game.
+var _card: ColorRect
+var _card_label: Label
+
+func card_in(place: String, time: String, description: String, fade := 0.9, hold := 3.2) -> void:
+	_card = ColorRect.new()
+	_card.color = Color(0, 0, 0, 0)
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_card)
+	_card_label = Label.new()
+	_card_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_label.add_theme_font_size_override("font_size", 30)
+	_card_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
+	_card.add_child(_card_label)
+	var tw := create_tween()
+	tw.tween_property(_card, "color:a", 1.0, fade)
+	await tw.finished
+	var head := "%s\n%s\n\n" % [place.to_upper(), time]
+	var total := description.length()
+	var typed_time := minf(hold * 0.7, total * 0.045)
+	var t := 0.0
+	while t < hold:
+		var n := int(clampf(t / maxf(typed_time, 0.01), 0.0, 1.0) * total)
+		_card_label.text = head + description.substr(0, n)
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	_card_label.text = head + description
+
+func card_out(fade := 1.0) -> void:
+	if _card == null:
+		return
+	_card_label.text = ""
+	var tw := create_tween()
+	tw.tween_property(_card, "color:a", 0.0, fade)
+	await tw.finished
+	_card.queue_free()
+	_card = null
+
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
 	_hint.modulate.a = 1.0
