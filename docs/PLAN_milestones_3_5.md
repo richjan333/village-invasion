@@ -1,0 +1,45 @@
+# Plán: milestone 3, 4, 5 (stav 11. 10. 2026)
+
+Větve: `milestone3`, `milestone4`, `milestone5`, každá z předchozí. Po každé milestone: 4 headless testy (`--selftest`, `--phasetest`, `--exittest`, `--hometest`), snímky `--shot-x=40/85/170/252/318/420`, měření volání vykreslení (strop +400). Push jen po souhlasu.
+
+## Milestone 3: silnice jako aréna + pohled z okna
+
+### 3A. Silnice a auta
+- Rozšířit silnici (dnes asfalt z ≈ 1,8 až 3,7, tj. 1,9 m; cíl 3 až 4 m): posunout `FACE_Z` a podzemní řez (`_ground`, `_underground_tiles`, `_street_dressing`).
+- Auta (`level.gd`: `_gap_decor`, `_prop("car_*")` u x = 52, 236, END_X−12; `scenes/scenery.tscn`) přesunout tak, aby jedna řada kol stála na chodníku a zbytek na silnici. Kolidér `_solid` přepočítat.
+- Auta jsou kryt: zapsat jejich x-rozsah do `cover_range_at`, aby je střely nepřátel pohltily jako barikádu (výška < ~1,35).
+
+### 3B. Hloubka v boji
+- Všechny postavy se hýbou v x a y. Hloubku jen nakreslíme:
+  - nepřátelé chodí po pruhu na silnici (z ≈ 3,5, `enemy.gd` dnes drží `z = 0`),
+  - Kája, sousedi i nepřátelé míří šikmo k silnici (vizuální úhel, tracery a střely dostanou z-komponentu, hit-testy zůstanou v 2D).
+- Když se nepřítel přiblíží ke Kájovi (< ~3 m), plynule (lerp) přejde z pruhu na silnici na z = 0. Broky z brokovnice pokryjí rozdíl v z přes rozptyl, takže míření se nemění.
+- Upravit pravidlo „nikdy před hrdinou“ v `_foreground_layer` (nepřátelé jsou teď před ním).
+- Zkontrolovat, že auta nezakrývají Káju a sousedy; případně je posunout dál od kamery nebo snížit.
+
+### 3C. Pohled z Kájova okna (`window_view.gd`)
+Dnes: nakreslená noční ulice v 2D (`_blocks`, ufa, roboti, prchající sousedé), nesouhlasí s naší ulicí.
+- Přestavět podle skutečné ulice: stejné domy (siluety domů a plotů ze scény), lampy, chodník, silnice s auty a sousedy.
+- Nejlépe skutečná 3D scéna (druhá kamera ze stejné `Level` do `SubViewport` z pozice okna), ne nakreslený obrázek. Záloha: pre-render do textury.
+- Animace: ufa přelétají, roboti na silnici, sousedé utíkají ke krytu.
+- Test: snímek okna před a po, srovnat s `--shot-x=0`.
+
+## Milestone 4: předměstí s odbočkami
+
+- Po každých 6 rodinných domech (v zóně `RODINNÉ DOMKY`, x 0 až 150, a dalších) vznikne odbočka (dnes `_side_street` jen nárazově, kolem řádku 1280).
+- Předměstí: **4 bloky po 6 domech** (24 domů, zhruba 0 až 150 m dnes, délky se upraví).
+- Odbočka je plnohodnotná ulice do hloubky z: **dva chodníky, silnice, domy podél**, lampy, zaparkovaná auta (kola na chodníku), ufa na obloze/na ulici, sousedi v oknech a na zahradách.
+- Funkční, i když do ní hráč nevejde: sjednocená šablona `_side_street(gx)`, pevná kolize na vjezdu (např. zátarasy, auto zaparkované napříč), ať hráč nesejde z roviny.
+- Výkon: stejné domy jako MultiMesh, LOD a mlha pro vzdálené, `Ambient` jen na viditelné odbočce.
+- Test: snímek každé odbočky, měření volání vykreslení.
+
+## Milestone 5: centrum města
+
+- Za čtvrtým blokem předměstí začíná centrum: náměstí, vyšší zástavba, obchody, tramvaj/zastávka, kostel, radnice. Zatím se jen nastíní, bude se rozpracovávat až po 3 a 4.
+- Návaznost na zóny `ZONES` (nová zóna za `RODINNÉ DOMKY`), `Spawner.TUNING`, `WAVES`.
+
+## Pořadí práce
+1. 3A, pak 3B, pak 3C.
+2. Merge do `testing`, testy, snímky.
+3. Milestone 4.
+4. Milestone 5.
