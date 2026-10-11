@@ -15,10 +15,11 @@ const ZONES := [
 	{"name": "DOMEK", "x0": -17.5, "x1": 0.0},
 	{"name": "RODINNÉ DOMKY", "x0": 0.0, "x1": 150.0 + EX},
 	{"name": "SÍDLIŠTĚ", "x0": 150.0 + EX, "x1": 215.0 + EX + ES},
-	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0 + EX + ES, "x1": 300.0 + EX + ES},
+	{"name": "STARÁ OBEC", "x0": 215.0 + EX + ES, "x1": 300.0 + EX + ES},
 	{"name": "TUZEX A HASIČI", "x0": 300.0 + EX + ES, "x1": 348.0 + EX + ES},
 	{"name": "SÍDLIŠTĚ II", "x0": 348.0 + EX + ES, "x1": 390.0 + EX + ES},
-	{"name": "OKRAJ OBCE", "x0": 390.0 + EX + ES, "x1": 460.0 + EX + ES},
+	{"name": "OKRAJ OBCE", "x0": 390.0 + EX + ES, "x1": 455.0 + EX + ES + 10.0},
+	{"name": "NÁMĚSTÍ MÍRU", "x0": 455.0 + EX + ES + 10.0, "x1": 600.0 + EX + ES},
 ]
 static func _env_f(name: String, dflt: float) -> float:
 	var v := OS.get_environment(name)
@@ -32,8 +33,12 @@ func _sb(x: float) -> float:
 var foreground := _env_f("FG", 1.0) > 0.5
 
 const MIN_X := -17.0
-const MAX_X := 453.0 + EX + ES
-const END_X := 445.0 + EX + ES
+const MAX_X := 453.0 + EX + ES + 86.0
+const END_X := 445.0 + EX + ES      # the village ends here; the square (milestone 6) follows
+const SQ_X0 := END_X + 10.0         # the square: a paved arena where the first part ends at the Central Committee building
+const SQ_X1 := SQ_X0 + 76.0
+const SQ_ZF := 10.0                 # front edge (toward the camera) and back edge of the paving
+const SQ_ZB := -46.0
 const FACE_Z := 4.6
 const ROAD_Z0 := 1.77     # the kerb: asphalt runs from here to the cut face
 const CAR_Z := 2.15       # parked cars: near wheels on the pavement, the rest on the road
@@ -658,7 +663,7 @@ func _lamp(x: float, old := false) -> void:
 func _street_lamps() -> void:
 	var x := 12.0
 	var k := 0
-	while x < END_X - 6.0:
+	while x < END_X + 6.0:
 		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 + EX + ES and x < 308.0 + EX + ES):
 			_lamp(x, x >= 210.0 + EX and k % 2 == 1)
 			k += 1
@@ -1634,7 +1639,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
 	var poles: Array = []
-	for seg in [[MIN_X - 1.0, ES_START + ES_LEN], [392.0 + EX + ES, END_X + 3.0]]:
+	for seg in [[MIN_X - 1.0, ES_START + ES_LEN], [392.0 + EX + ES, SQ_X0 + 4.0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var len := x1 - x0
@@ -1725,8 +1730,7 @@ func _layout() -> void:
 	_prop("hriste", Vector3(851, 0, -1.0))
 	# 6) family houses again, then the gate
 	_row_family(863, 4, rng)
-	_prop("gate", Vector3(END_X, 0, 0))
-	_parked_car("car_wartburg", END_X - 12.0)
+	Square.build(self)
 	_prop("antenna", Vector3(73.0, 0, -3.0))
 	_prop("phonebooth", Vector3(80.4, 0, -0.5))
 	_parked_car("car_teal", 52.0)
@@ -1893,7 +1897,7 @@ func _backdrop() -> void:
 	x = -14.0
 	while x < MAX_X + 10.0:
 		var m := "pine" if rng.randf() < 0.55 else "oak"
-		if not _in_villa_gap(x):
+		if not _in_villa_gap(x) and not (x > SQ_X0 - 6.0 and x < SQ_X1 + 6.0):      # the square stays clear
 			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6) - setback), rng.randf_range(0.8, 1.45))
 		x += rng.randf_range(8.0, 15.0)      # fewer background trees: each Codex crown is thousands of triangles
 	# (the big mother ships were removed from the skyline: the small saucers and beams of Ambient stay)

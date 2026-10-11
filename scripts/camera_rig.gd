@@ -18,6 +18,12 @@ var focus_active := false
 var focus_pos := Vector2.ZERO
 var focus_dist := 8.0
 var _focus := 0.0
+# the square (milestone 6): the camera climbs and tilts down; blend 0 = the side view, 1 = looking down at the arena
+const ARENA_PITCH := -54.0
+const ARENA_DIST := 31.0
+var _arena := 0.0
+var _ax := 0.0
+var _az := 0.0
 
 func _ready() -> void:
 	fov = _env_f("CAMFOV", 52.0)
@@ -43,11 +49,23 @@ static func _env_f(n: String, d: float) -> float:
 func _house_blend() -> float:
 	return smoothstep(4.0, -1.0, target.global_position.x)
 
+func _arena_blend() -> float:
+	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
+
+func _arena_goal() -> Vector3:
+	var p := target.global_position
+	var pitch := deg_to_rad(ARENA_PITCH)
+	return Vector3(p.x, p.y + ARENA_DIST * sin(-pitch) + 0.8, p.z + ARENA_DIST * cos(pitch))
+
 func snap() -> void:
 	if target:
 		_house = _house_blend()
 		_x = lerpf(target.global_position.x, HOUSE_X, _house)
 		_y = lerpf(target.global_position.y + height, HOUSE_Y, _house)
+		_arena = _arena_blend()
+		var g := _arena_goal()
+		_ax = g.x
+		_az = g.z
 		_apply()
 
 func _physics_process(delta: float) -> void:
@@ -69,8 +87,16 @@ func _physics_process(delta: float) -> void:
 	var edge := lerpf(distance, focus_dist, _focus) * tan(deg_to_rad(fov * 0.5)) * aspect * (1.0 - _house)   # keep the view inside the level whatever the zoom
 	_x = clampf(_x, Game.level_min_x + edge, Game.level_max_x - edge)
 	_shake = maxf(_shake - delta * 1.8, 0.0)
+	_arena = lerpf(_arena, _arena_blend(), 1.0 - exp(-3.0 * delta))
+	var g := _arena_goal()
+	var ta := 1.0 - exp(-6.0 * delta)
+	_ax = lerpf(_ax, g.x, ta)
+	_az = lerpf(_az, g.z, ta)
 	_apply()
 
 func _apply() -> void:
 	var s := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.35
-	global_position = Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus)) + s
+	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
+	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
+	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
+	rotation_degrees.x = lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena)

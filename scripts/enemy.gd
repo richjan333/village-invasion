@@ -40,6 +40,8 @@ var _speed_mul := randf_range(0.9, 1.12)
 var _anim := 0.0
 var _flash := 0.0
 var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
+var arena := false         # on the square: free movement in X and Z toward the hero, from every side
+var _orbit := 1.0 if randf() < 0.5 else -1.0
 
 func setup(kind_name: String) -> void:
 	kind = kind_name
@@ -52,7 +54,9 @@ func _ready() -> void:
 	add_to_group("enemy")
 	collision_layer = 4
 	collision_mask = 1
-	axis_lock_linear_z = true
+	axis_lock_linear_z = not arena
+	if arena:
+		_vz = 0.0
 	var cs := CollisionShape3D.new()
 	if kind == "heavy":
 		var b := BoxShape3D.new()
@@ -102,6 +106,9 @@ func _physics_process(delta: float) -> void:
 		_flash -= delta
 		if _flash <= 0.0:
 			Art.set_flash(_model, 0.0)
+	if arena:
+		_arena_think(delta)
+		return
 	var dx := 0.0
 	var tpos := global_position
 	if target and is_instance_valid(target):
@@ -220,20 +227,98 @@ func _fire_projectile() -> void:
 	if kind == "heavy" and _cannon:
 		from = _cannon.global_position + Vector3(_model.scale.x * 1.0, 0, 0)
 	var to := target.global_position + Vector3(0, 0.8, 0)
-	from.z = _vz
-	to.z = 0.0
+	if arena:
+		to = target.global_position + Vector3(0, 0.9, 0)
+	else:
+		from.z = _vz
+		to.z = 0.0
 	var dir := (to - from).normalized()
 	var p := Projectile.new()
 	p.damage = cfg.dmg
+	p.arena = arena
 	p.velocity = dir * (9.0 if kind == "heavy" else 8.0)
 	p.color = Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(1.0, 0.3, 0.8)
 	get_tree().current_scene.add_child(p)
 	p.global_position = from
 	Sfx.play_at("zap", from.x, -6.0, 0.8 if kind == "heavy" else 1.0)
 
+# ------------------------------------------------------------------ the square: free movement toward the hero
+
+func _arena_think(delta: float) -> void:
+	var pl := Game.player as Player
+	target = pl if (pl and pl.is_alive()) else null
+	var to := Vector3.ZERO
+	if target:
+		to = target.global_position - global_position
+		to.y = 0.0
+	var dist := to.length()
+	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
+	var side := Vector3(-dirv.z, 0.0, dirv.x)
+	var speed: float = cfg.speed * _speed_mul
+	var want := Vector3.ZERO
+	if target:
+		match kind:
+			"runner":
+				if dist > 1.0:
+					want = dirv + side * sin(_t * 2.3 + _lane * 4.0) * (0.45 if dist > 3.0 else 0.0)      # weaves while closing in
+			"heavy":
+				if dist > cfg.range * 0.6:
+					want = dirv
+			"drone":
+				var hold := 6.5
+				want = dirv * clampf((dist - hold) * 0.4, -1.0, 1.0) + side * 0.8 * _orbit
+	if want.length() > 1.0:
+		want = want.normalized()
+	velocity.x = move_toward(velocity.x, want.x * speed, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, want.z * speed, 30.0 * delta)
+	if cfg.flying:
+		velocity.y = (1.35 + sin(_t * 2.0) * 0.15 - global_position.y) * 3.0
+		if _spin:
+			_spin.rotation.y += delta * 25.0
+	elif not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	if dist > 0.4:
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dirv.z, dirv.x), minf(delta * 10.0, 1.0))
+	if target and cfg.get("melee", 0) > 0:
+		if dist < 1.2 and _attack_cd <= 0.0:
+			_attack_cd = cfg.melee_cd
+			target.take_damage(cfg.melee, "melee")
+			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
+	elif target and cfg.get("ranged", false):
+		if cfg.flying:
+			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
+				_telegraph = 0.45
+				Sfx.play_at("zap", global_position.x, -12.0, 1.6)
+			if _telegraph > 0.0:
+				_telegraph -= delta
+				if _telegraph <= 0.0:
+					_attack_cd = cfg.cd
+					_burst_left = 1
+					_burst_cd = 0.0
+		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _arena_clear_shot():
+			_attack_cd = cfg.cd
+			_burst_left = cfg.burst
+			_burst_cd = 0.0
+	if _burst_left > 0 and _burst_cd <= 0.0:
+		_fire_projectile()
+		_burst_left -= 1
+		_burst_cd = 0.28
+	_animate_walk(delta)
+
+func _arena_clear_shot() -> bool:
+	if target == null:
+		return false
+	var from := global_position + Vector3(0, cfg.height * 0.7, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, target.global_position + Vector3(0, 0.9, 0), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
 func _animate_walk(delta: float) -> void:
-	var sp := absf(velocity.x)
-	if is_on_floor() and sp > 0.3:
+	var sp := Vector2(velocity.x, velocity.z).length()
+	if (is_on_floor() or cfg.flying) and sp > 0.3 and not cfg.flying:
 		_anim += delta * sp * (2.6 if kind == "runner" else 3.0)
 		var sw := sin(_anim) * (0.9 if kind == "runner" else 0.45)
 		if _leg_l: _leg_l.rotation.z = sw
@@ -252,7 +337,12 @@ func take_damage(amount: int, _kind := "") -> void:
 	Art.set_flash(_model, 1.0)
 	Sfx.play_at("hit", global_position.x, -2.0)
 	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
-	velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
+	if arena:
+		var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
+		away.y = 0.0
+		velocity += away.normalized() * 1.2 * (1.0 if kind != "heavy" else 0.2)
+	else:
+		velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
 	if hp <= 0:
 		_die()
 

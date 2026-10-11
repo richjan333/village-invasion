@@ -255,7 +255,7 @@ func _on_state(s: int) -> void:
 		# the radio always rounds up to 110 %; the real figure counts citizens saved, aliens shot and (a little) the time
 		var saved := float(Game.npcs_alive) / maxf(float(Game.npcs_total), 1.0)
 		var real := int(round(clampf(20.0 + 50.0 * saved + 25.0 * minf(Game.kills / 60.0, 1.0) + 15.0 * clampf(1.0 - (Game.time - 300.0) / 900.0, 0.0, 1.0), 0.0, 99.0)))
-		_center.text = "PLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
+		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
 		_center.add_theme_font_size_override("font_size", 34)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)

@@ -30,6 +30,7 @@ const ZONE_DENSITY := {
 	4: 1.4,    # TUZEX A HASIČI: moderately dense
 	5: 1.6,    # SÍDLIŠTĚ II: dense
 	6: 0.6,    # OKRAJ OBCE: sparse
+	7: 0.4,    # NÁMĚSTÍ MÍRU (the arena): a little
 }
 
 static func attach(level: Level) -> void:

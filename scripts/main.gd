@@ -59,6 +59,13 @@ func _ready() -> void:
 	hud.bind(player)
 	_add_crt()
 	_add_door_block()
+	arena = Arena.new()
+	arena.player = player
+	arena.level = level
+	arena.hud = hud
+	arena.spawner = spawner
+	arena.finished.connect(_win)
+	add_child(arena)
 	phases = Phases.new()
 	phases.level = level
 	phases.hud = hud
@@ -87,6 +94,8 @@ func _ready() -> void:
 		_selftest.call_deferred()
 	if _flag("--hometest"):
 		_hometest.call_deferred()
+	if _flag("--arenatest"):
+		_arenatest.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -225,10 +234,9 @@ func _process(_delta: float) -> void:
 		Game.zone_changed.emit(Level.ZONES[z].name)
 		if z > 1:
 			Game.say(Level.ZONES[z].name, 2.0)
-	if Game.state == Game.State.PLAY and player.global_position.x >= Level.END_X:
-		_win()
 
 var _nag := false
+var arena: Arena
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -261,8 +269,14 @@ func _shot() -> void:
 	if _opt("--shot-site=") != "":
 		player.global_position.x = level.sites[int(_opt("--shot-site="))].site_x
 		cam.snap()
+	if _flag("--shot-arena"):
+		player.set_arena(true)
+		player.global_position = Vector3(Level.SQ_X0 + 16.0 + (float(_opt("--shot-ax=")) if _opt("--shot-ax=") != "" else 0.0), 0.05, float(_opt("--shot-z=")) if _opt("--shot-z=") != "" else 2.0)
+		cam.snap()
 	if _flag("--shot-win"):
-		player.global_position.x = Level.END_X + 0.5
+		player.set_arena(true)
+		arena.debug_finish_fight()
+		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
 	var spawn := _opt("--shot-spawn=")
 	if spawn != "":
 		var i := 0
@@ -444,6 +458,53 @@ func _hometest() -> void:
 	else:
 		for f in fails:
 			print("HOMETEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
+# fight, the opening door and the win by reaching the Central Committee building.
+func _arenatest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	spawner.active = false
+	player.global_position = Vector3(Level.SQ_X0 + 12.0, 0.05, 3.0)
+	await get_tree().create_timer(1.0).timeout
+	if not player.arena:
+		fails.append("hero did not switch to the arena mode")
+	if arena.state == Arena.State.OFF:
+		fails.append("the arena did not start")
+	await get_tree().create_timer(6.0).timeout
+	var alive := get_tree().get_nodes_in_group("enemy")
+	if alive.is_empty():
+		fails.append("no aliens in wave 1")
+	else:
+		var off_plane := false
+		for n in alive:
+			if absf((n as Node3D).global_position.z) > 1.5:
+				off_plane = true
+		if not off_plane:
+			fails.append("aliens stay on the hero's plane")
+	# the hero shoots north and the shot must fire without error
+	player.test_aim_enabled = true
+	player.test_aim = Vector2(0, 1)
+	await get_tree().physics_frame
+	player.shoot()
+	arena.debug_finish_fight()
+	await get_tree().create_timer(0.5).timeout
+	if arena.state != Arena.State.OPEN:
+		fails.append("the door did not open")
+	player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+	await get_tree().create_timer(0.5).timeout
+	if Game.state != Game.State.WIN:
+		fails.append("reaching the door did not end the first part (state %d)" % Game.state)
+	if fails.is_empty():
+		print("ARENATEST PASS")
+	else:
+		for f in fails:
+			print("ARENATEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
 func _it(id: String) -> Dictionary:

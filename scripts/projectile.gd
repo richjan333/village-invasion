@@ -7,6 +7,7 @@ var damage := 8
 var radius := 0.55
 var life := 4.0
 var color := Color(1.0, 0.25, 0.75)
+var arena := false         # on the square: bolts fly in 3D, hit by distance, and the planters, sandbags and the rocket stop them
 
 func _ready() -> void:
 	var mi := MeshInstance3D.new()
@@ -43,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = to
-	if _cover_absorbs(to):
+	if not arena and _cover_absorbs(to):
 		Fx.debris(Vector3(to.x, minf(to.y, 1.0), clampf(to.z, 0.95, Level.CAR_Z)), signf(velocity.x))
 		Game.add_shake(0.06)
 		queue_free()
@@ -64,6 +65,8 @@ func _physics_process(delta: float) -> void:
 
 func _near(p: Vector3, r: float) -> bool:
 	var d := global_position - p
+	if arena:
+		return d.length() < r
 	return Vector2(d.x, d.y).length() < r
 
 # A barricade eats bolts that would reach the hero (while he is in cover) or a neighbour crouching behind it.

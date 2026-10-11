@@ -19,11 +19,12 @@ const TUNING := [
 	{"max": 8, "interval": 1.8, "w": [46, 20, 34]},
 	{"max": 9, "interval": 1.7, "w": [44, 20, 36]},
 	{"max": 9, "interval": 1.6, "w": [42, 22, 36]},
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},      # the square: Arena spawns its own waves
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
 const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 190.0, 220.0, 250.0, 280.0, 310.0,         # the suburb
 	350.0, 385.0, 420.0, 455.0, 490.0, 525.0, 560.0, 595.0, 630.0, 665.0,                      # the three estates
-	700.0, 735.0, 770.0, 795.0, 823.0, 855.0, 885.0, 913.0, 937.0, 960.0, 980.0, 997.0]     # square, shops, estate II, the edge of the village
+	700.0, 735.0, 770.0, 795.0, 823.0, 855.0, 885.0]     # old square, shops, estate II, the edge of the village (the real square, Arena, spawns its own waves)
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:

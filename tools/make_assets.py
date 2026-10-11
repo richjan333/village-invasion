@@ -1705,6 +1705,154 @@ def make_panelak_tall(name, floors, wall, accent, accent2):
     prim("sphere", "blink", (-4.6, D / 2, H + 2.0), (0.12, 0.12, 0.12), EYE_R, root)
     export_static(root, name)
 
+# --- the square (milestone 6): rocket monument, brutalist culture house, closed department store, the Central Committee building (UV)
+BCONC = mat("bconc", "#9c9a96", rough=1.0); BCONC2 = mat("bconc2", "#85837f", rough=1.0); BCONC3 = mat("bconc3", "#b0aea8", rough=1.0)
+BFORM = mat("bform", "#6d6b68", rough=1.0); STARRED = mat("starred", "#d8261e", rough=0.5, em=0.6, ehex="#ff3a2a")
+SHUTTER = mat("shutter", "#59616b", rough=0.55, metal=0.6); ROCKETW = mat("rocketw", "#e8e6df", rough=0.35, metal=0.3)
+UVSTONE = mat("uvstone", "#b9b3a4", rough=0.9); UVDARK = mat("uvdark", "#3b2a22", rough=0.8)
+
+def star(root, x, y, z, r, m):
+    """A flat five-point star made of two crossed diamonds and a bar (cheap, reads fine at distance)."""
+    for k in range(5):
+        a = math.radians(90 + k * 72)
+        prim("cube", "starray", (x + math.cos(a) * r * 0.5, y, z + math.sin(a) * r * 0.5), (r * 0.34, 0.12, r * 1.0), m, root, rot=(0, a - math.radians(90), 0))
+    prim("cyl", "starhub", (x, y, z), (r * 0.7, r * 0.7, 0.14), m, root, axis="y", seg=10)
+
+def stairs(root, x, w, steps, rise, run, y0=0.0, m=None):
+    for i in range(steps):
+        prim("cube", "step", (x, y0 - run * (steps - 1 - i) - run / 2, rise * (i + 1) / 2), (w, run, rise * (i + 1)), m or BCONC3, root, bevel=0.02)
+
+def make_raketa(name):
+    """Monument: a Vostok-like rocket on a stepped plinth with a red star. Footprint 6 x 6, 16 m tall."""
+    root = empty(name)
+    prim("cube", "base1", (0, 0, 0.25), (7.0, 7.0, 0.5), BCONC3, root, bevel=0.04)
+    prim("cube", "base2", (0, 0, 0.9), (5.4, 5.4, 0.8), BCONC, root, bevel=0.04)
+    prim("cube", "plinth", (0, 0, 2.4), (3.6, 3.6, 2.2), BCONC2, root, bevel=0.04)
+    prim("cube", "plaque", (0, -1.82, 2.0), (2.0, 0.06, 0.9), tone(BRASS2, 0.9), root)
+    star(root, 0, -1.84, 3.0, 0.9, STARRED)
+    prim("cube", "cap", (0, 0, 3.6), (3.9, 3.9, 0.25), BCONC3, root, bevel=0.03)
+    # the rocket: four boosters around a core, red bands, nose cone, little ring fins
+    prim("cyl", "core", (0, 0, 9.0), (1.5, 1.5, 10.0), ROCKETW, root, seg=24)
+    prim("cone", "nose", (0, 0, 15.2), (1.5, 1.5, 3.2), ROCKETW, root, seg=24)
+    prim("cyl", "band1", (0, 0, 11.0), (1.56, 1.56, 0.5), STARRED, root, seg=24)
+    prim("cyl", "band2", (0, 0, 7.2), (1.56, 1.56, 0.5), STARRED, root, seg=24)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        bx, by = math.cos(a) * 1.15, math.sin(a) * 1.15
+        prim("cyl", "booster", (bx, by, 6.6), (0.75, 0.75, 6.0), ROCKETW, root, seg=16)
+        prim("cone", "boosternose", (bx, by, 10.3), (0.75, 0.75, 1.4), ROCKETW, root, seg=16)
+        prim("cube", "fin", (bx * 1.9, by * 1.9, 4.6), (0.1, 0.9, 1.6), STARRED, root, rot=(0, 0, a))
+    prim("cyl", "nozzlering", (0, 0, 4.2), (1.7, 1.7, 0.4), DSTEEL, root, seg=20)
+    prim("cube", "gantry", (0, 0, 8.0), (0.2, 0.2, 9.0), DSTEEL, root)
+    export_static(root, name)
+
+def make_kulturni_dum(name):
+    """Brutalist culture house: a heavy board-marked concrete box, an overhanging upper volume on square piers, deep window slits, wide steps. 20 x 14, 13 m."""
+    root = empty(name)
+    W, D = 20.0, 14.0
+    prim("cube", "plinth", (0, D / 2, 0.4), (W + 0.4, D + 0.4, 0.8), BFORM, root, bevel=0.03)
+    prim("cube", "ground", (0, D / 2 + 1.5, 2.4), (W - 4.0, D - 3.0, 3.2), BCONC2, root, bevel=0.04)       # recessed ground floor
+    for px in (-8.5, -5.5, -2.5, 0.5, 3.5, 6.5, 9.5):                                                     # piers carrying the upper volume
+        if abs(px - 0.5) < 0.1:
+            continue
+        prim("cube", "pier", (px, 1.4, 3.2), (1.2, 1.2, 6.4), BCONC, root, bevel=0.03)
+    prim("cube", "upper", (0, D / 2 + 0.3, 8.6), (W, D + 0.6, 4.8), BCONC, root, bevel=0.04)             # the overhanging volume
+    prim("cube", "top", (-3.0, D / 2 + 1.5, 11.9), (W * 0.6, D - 3.0, 1.8), BCONC3, root, bevel=0.04)    # a stepped top
+    prim("cube", "cornice", (0, D / 2 + 0.3, 11.1), (W + 0.5, D + 0.9, 0.35), BFORM, root, bevel=0.03)
+    # board-marked formwork lines on the upper face and deep window slits with concrete frames
+    for k in range(10):
+        prim("cube", "formline", (0, -0.03, 6.4 + k * 0.5), (W, 0.03, 0.04), BFORM, root)
+    for k in range(8):
+        wx = -8.4 + k * 2.4
+        prim("cube", "slitframe", (wx, -0.14, 8.6), (1.3, 0.34, 3.2), BFORM, root, bevel=0.03)
+        prim("cube", "slit", (wx, -0.34, 8.6), (0.8, 0.06, 2.8), CGLASS, root)
+        if k % 3 == 1:
+            prim("cube", "slitlit", (wx, -0.37, 8.4), (0.7, 0.03, 1.4), GLASS, root)
+    # the ground floor: a glass wall behind the piers, double doors, a canopy and wide steps
+    prim("cube", "glasswall", (0.5, 1.4, 2.3), (8.0, 0.12, 3.4), CGLASS, root)
+    for k in range(9):
+        prim("cube", "mullion", (-3.2 + k * 0.8, 1.32, 2.3), (0.06, 0.06, 3.4), DSTEEL, root)
+    prim("cube", "lobbyglow", (0.5, 1.3, 1.9), (6.0, 0.03, 2.4), GLASS, root)
+    prim("cube", "canopy", (0.5, -0.7, 4.55), (8.4, 3.6, 0.25), BCONC3, root, bevel=0.03)
+    stairs(root, 0.5, 11.0, 6, 0.16, 0.5, y0=0.9, m=BCONC3)
+    # a relief panel and the lettering band
+    prim("cube", "relief", (-6.5, -0.12, 2.6), (3.0, 0.12, 3.0), BCONC3, root, bevel=0.03)
+    for k in range(5):
+        prim("cube", "reliefbar", (-7.6 + k * 0.55, -0.2, 2.6 + (k % 2) * 0.4 - 0.2), (0.3, 0.1, 1.2 + (k % 3) * 0.3), BFORM, root)
+    prim("cube", "signband", (0.5, -0.45, 5.15), (8.0, 0.16, 0.8), STARRED, root, bevel=0.02)
+    star(root, -9.2, -0.3, 8.6, 0.9, STARRED)
+    for k in range(3):
+        prim("cyl", "flagpole", (7.5 + k * 0.8, -2.8, 3.5), (0.05, 0.05, 7.0), STEEL, root, seg=6)
+        prim("cube", "flag", (7.8 + k * 0.8, -2.8, 6.4), (0.6, 0.02, 0.4), [FLAGRED, FLAGBLUE, CREAM][k], root)
+    for ax in (4.0, 6.0, 8.0):
+        prim("cyl", "ac", (ax, D / 2, 12.5), (0.9, 0.9, 0.5), LMETAL, root, seg=12)
+    export_static(root, name)
+
+def make_obchodni_dum(name):
+    """A department store, shut: a concrete frame filled with roll-down shutters and boarded glass, a sign band on top. 20 x 12, 10 m."""
+    root = empty(name)
+    W, D, H = 20.0, 12.0, 10.0
+    prim("cube", "walls", (0, D / 2, H / 2), (W, D, H), BCONC3, root, bevel=0.03)
+    prim("cube", "plinth", (0, D / 2, 0.35), (W + 0.3, D + 0.3, 0.7), BFORM, root, bevel=0.03)
+    # a grid of tall panels: shutters at the ground floor, tinted ribbon windows above, concrete mullions between
+    for k in range(9):
+        x = -8.0 + k * 2.0
+        prim("cube", "shutter", (x, -0.1, 2.2), (1.7, 0.14, 3.0), SHUTTER, root, bevel=0.015)
+        for r in range(6):
+            prim("cube", "shutterrib", (x, -0.19, 0.9 + r * 0.5), (1.7, 0.03, 0.05), DSTEEL, root)
+        prim("cube", "lockbox", (x, -0.2, 0.85), (0.4, 0.05, 0.14), BRASS2, root)
+    for fl in range(2):
+        z = 5.6 + fl * 2.2
+        prim("cube", "ribbon", (0, -0.12, z), (W - 0.6, 0.12, 1.5), CGLASS, root)
+        for k in range(11):
+            prim("cube", "mull", (-9.0 + k * 1.8, -0.2, z), (0.2, 0.2, 1.7), BCONC, root, bevel=0.02)
+    # boards on a few broken panes and the lights of the night watchman
+    for x, z in ((-5.4, 5.6), (1.8, 7.8), (6.6, 5.6)):
+        prim("cube", "board", (x, -0.3, z), (1.6, 0.04, 1.2), WOODB, root, rot=(0, 0, math.radians(3)))
+    prim("cube", "watchlight", (-1.8, -0.22, 7.8), (1.4, 0.03, 1.2), GLASS, root)
+    prim("cube", "roof", (0, D / 2, H + 0.2), (W + 0.6, D + 0.6, 0.4), BFORM, root, bevel=0.03)
+    prim("cube", "signband", (0, -0.5, H - 0.6), (W - 1.0, 0.18, 1.0), SIGNR, root, bevel=0.02)
+    prim("cube", "signglow", (0, -0.62, H - 0.6), (W - 1.4, 0.03, 0.7), tone(SIGNR, 1.3), root)
+    prim("cube", "closed", (0, -0.3, 3.9), (3.4, 0.05, 0.7), CREAM, root)         # a paper notice on the shutters ("closed")
+    for sx in (-1, 1):
+        prim("cube", "pylon", (sx * 7.2, -1.2, 12.0), (0.5, 0.5, 4.0), DSTEEL, root)
+    export_static(root, name)
+
+def make_uv(name):
+    """Central Committee building: monumental, symmetrical, a columned portico, a pediment, wide steps and a double door. 22 x 12, 16 m."""
+    root = empty(name)
+    W, D, H = 22.0, 12.0, 14.0
+    prim("cube", "body", (0, D / 2, H / 2), (W, D, H), UVSTONE, root, bevel=0.05)
+    prim("cube", "plinth", (0, D / 2, 0.6), (W + 0.5, D + 0.5, 1.2), BCONC2, root, bevel=0.04)
+    for k in range(9):                                       # strict rows of tall windows on the two wings
+        for side in (-1, 1):
+            wx = side * (5.5 + (k % 3) * 2.6)
+            wz = 4.0 + (k // 3) * 3.5
+            prim("cube", "winrec", (wx, -0.1, wz), (1.4, 0.3, 2.2), BCONC, root, bevel=0.02)
+            prim("cube", "win", (wx, -0.26, wz), (1.0, 0.05, 1.8), CGLASS, root)
+    prim("cube", "cornice", (0, D / 2, H + 0.3), (W + 0.8, D + 0.8, 0.6), BCONC3, root, bevel=0.04)
+    prim("cube", "attic", (0, D / 2, H + 1.2), (W - 1.0, D - 1.0, 1.2), UVSTONE, root, bevel=0.04)
+    # the portico: six square columns, an entablature and a shallow pediment
+    for k in range(6):
+        prim("cube", "column", (-4.5 + k * 1.8, -2.2, 5.2), (0.9, 0.9, 8.6), BCONC3, root, bevel=0.03)
+    prim("cube", "porticoroof", (0, -0.5, 10.0), (11.2, 4.8, 0.9), BCONC, root, bevel=0.03)
+    prim("cube", "pediment", (0, -2.6, 11.2), (11.6, 0.5, 1.4), BCONC3, root, bevel=0.03)
+    prim("cone", "pedimenttop", (0, -2.9, 11.8), (11.8, 1.2, 1.6), BCONC3, root, seg=3, rot=(math.radians(90), 0, 0))
+    star(root, 0, -2.95, 11.2, 1.1, STARRED)
+    # the big double door at the centre, bronze, with a dark recess
+    prim("cube", "doorrec", (0, 0.3, 3.4), (4.4, 0.6, 5.4), UVDARK, root, bevel=0.02)
+    prim("cube", "doorL", (-1.0, -0.1, 3.0), (1.9, 0.14, 4.8), tone(BRASS2, 0.6), root, bevel=0.03)
+    prim("cube", "doorR", (1.0, -0.1, 3.0), (1.9, 0.14, 4.8), tone(BRASS2, 0.6), root, bevel=0.03)
+    prim("cube", "doorbar", (0, -0.2, 3.0), (0.08, 0.06, 4.8), DSTEEL, root)
+    stairs(root, 0, 12.0, 8, 0.15, 0.5, y0=-0.3, m=BCONC3)
+    # a lettered band, flags on the roof and a red star at the very top
+    prim("cube", "uvband", (0, -0.25, 8.4), (13.0, 0.14, 0.7), STARRED, root, bevel=0.02)
+    for k in range(3):
+        prim("cyl", "flagpole", (-8.0 + k * 8.0, -0.3, H + 3.0), (0.07, 0.07, 6.0), STEEL, root, seg=6)
+        prim("cube", "flag", (-7.6 + k * 8.0, -0.3, H + 5.3), (0.8, 0.02, 0.5), [FLAGRED, FLAGBLUE, FLAGRED][k], root)
+    star(root, 0, 3.0, H + 3.6, 1.4, STARRED)
+    export_static(root, name)
+
 def make_samoska(name):
     """Samoobsluha (self-service shop): flat pavilion with a glass front, concrete frame and a sign band."""
     root = empty(name)
@@ -2361,6 +2509,7 @@ build(make_house_kostka, "house_kostka", PANELP, TILE); build(make_house_kostka,
 build(make_house_bungalow, "house_bungalow", PANELC, SLATE); build(make_house_bungalow, "house_bungalow2", PANELP, SLATE)
 build(make_panelak, "panelak3", PANELC, ORANGE); build(make_panelak, "panelak3b", PANELG, tone(PAINTBLUE, 1.1))
 build(make_panelak_tall, "panelak_t5", 5, PANELC, ORANGE, tone(ORANGE, 0.8)); build(make_panelak_tall, "panelak_t6", 6, PANELG, tone(PAINTBLUE, 1.1), tone(PAINTBLUE, 0.85)); build(make_panelak_tall, "panelak_t7", 7, PANELP, tone(GREEN, 1.3), tone(MUSTARD, 1.0))
+build(make_raketa, "raketa"); build(make_kulturni_dum, "kulturni_dum"); build(make_obchodni_dum, "obchodni_dum"); build(make_uv, "uv")
 build(make_samoska, "samoska"); build(make_posta, "posta"); build(make_kulturak, "kulturak"); build(make_hasicarna, "hasicarna")
 build(make_trafo, "trafo"); build(make_kaple, "kaple"); build(make_hedge, "hedge"); build(make_fence_wire, "fence_wire")
 build(make_kravin, "kravin"); build(make_cow, "cow", COWBLACK); build(make_cow, "cow2", COWBROWN)

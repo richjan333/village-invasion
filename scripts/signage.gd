@@ -47,7 +47,7 @@ static func attach(level: Node3D) -> void:
 
 		# Density: 0.8 in urban areas (sídliště, náměstí), 0.5 in housing, 0.3 in villas
 		var density: float = 0.5
-		if zone_name in ["SÍDLIŠTĚ", "NÁMĚSTÍ MÍRU", "SÍDLIŠTĚ II", "TUZEX A HASIČI"]:
+		if zone_name in ["SÍDLIŠTĚ", "STARÁ OBEC", "SÍDLIŠTĚ II", "TUZEX A HASIČI"]:
 			density = 0.8
 		elif zone_name in ["RODINNÉ DOMKY"]:
 			density = 0.0      # the family-house streets stay clean like the reference picture
@@ -118,7 +118,7 @@ static func attach(level: Node3D) -> void:
 		{x = 120.0, name = "Zákaz parkování"},
 		{x = 240.0, name = "Zákaz stání"},
 		{x = 160.0 + Level.EX, name = "Orientace"},
-		{x = 230.0 + Level.EX + Level.ES, name = "NÁMĚSTÍ MÍRU"},
+		{x = 230.0 + Level.EX + Level.ES, name = "STARÁ OBEC"},
 		{x = 250.0 + Level.EX + Level.ES, name = "Zákaz kouření"},
 		{x = 310.0 + Level.EX + Level.ES, name = "TUZEX"},
 		{x = 370.0 + Level.EX + Level.ES, name = "Brigáda 2000"},

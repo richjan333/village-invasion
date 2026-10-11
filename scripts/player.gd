@@ -53,6 +53,10 @@ var _peek := 0.0
 # Input state; filled from the real input unless a bot drives the hero.
 var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
 var bot := false
+var arena := false          # the square (milestone 6): the hero moves in X and Z, aims over the ground and fires level, the camera looks down
+var arena_aim := Vector3.RIGHT
+var arena_min := Vector2(-1e9, -1e9)     # x / z limits of the arena (set by Arena once the fight begins)
+var arena_max := Vector2(1e9, 1e9)
 var test_aim_enabled := false
 var test_aim := Vector2.RIGHT
 
@@ -145,12 +149,21 @@ func _physics_process(delta: float) -> void:
 		_animate(delta)
 		return
 	_read_input()
+	if arena:
+		_arena_step(delta)
+		_weapon(delta)
+		_animate_arena(delta)
+		_flash_check()
+		return
 	_update_aim()
 	_cover_input(delta)
 	_move(delta)
 	_weapon(delta)
 	_cover(delta)
 	_animate(delta)
+	_flash_check()
+
+func _flash_check() -> void:
 	if _hurt_cd > 0.0:
 		Art.set_flash(_model, 1.0 if int(_clock * 20.0) % 2 == 0 else 0.0)
 		_flashing = true
@@ -248,6 +261,8 @@ func muzzle_position() -> Vector3:
 const TRACER_SLOPE := 0.22
 
 func shoot() -> Dictionary:
+	if arena:
+		return _arena_shoot()
 	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
 	ammo -= 1
@@ -297,6 +312,138 @@ func shoot() -> Dictionary:
 	if ammo <= 0:
 		_start_reload()
 	return result
+
+# ------------------------------------------------------------------ the square: a top-down arena
+
+func set_arena(on: bool) -> void:
+	if arena == on:
+		return
+	arena = on
+	axis_lock_linear_z = not on
+	in_cover = false
+	exposed = false
+	covered = false
+	dashing = false
+	crouching = false
+	_cap.height = STAND_HEIGHT
+	_shape.position.y = STAND_HEIGHT / 2.0
+	_model.rotation.y = 0.0
+	_model.scale = Vector3.ONE
+	_gun_pivot.rotation.z = 0.0
+	if on:
+		arena_aim = Vector3(1.0 if facing >= 0 else -1.0, 0.0, 0.0)
+	else:
+		global_position.z = 0.0
+		velocity.z = 0.0
+
+func _arena_step(delta: float) -> void:
+	# aim: the mouse over the ground plane at chest height, or the right stick
+	var pivot := global_position + Vector3(0, 1.05, 0)
+	if test_aim_enabled:
+		arena_aim = Vector3(test_aim.x, 0.0, -test_aim.y).normalized() if test_aim.length() > 0.01 else arena_aim
+	elif not bot:
+		var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+		if stick.length() > 0.35:
+			arena_aim = Vector3(stick.x, 0.0, stick.y).normalized()
+		else:
+			var cam := get_viewport().get_camera_3d()
+			if cam:
+				var mp := get_viewport().get_mouse_position()
+				var origin := cam.project_ray_origin(mp)
+				var ray := cam.project_ray_normal(mp)
+				var hit: Variant = Plane(Vector3.UP, pivot.y).intersects_ray(origin, ray)
+				if hit != null:
+					var d: Vector3 = (hit as Vector3) - pivot
+					d.y = 0.0
+					if d.length() > 0.3:
+						arena_aim = d.normalized()
+	# movement: WASD / arrows / left stick, in the world's X and Z (up on the screen is -Z)
+	var mv := Vector2(float(inp.move), 0.0)
+	if not bot:
+		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+			mv.y -= 1.0
+		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+			mv.y += 1.0
+		var jy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		if absf(jy) > 0.3:
+			mv.y = jy
+	if mv.length() > 1.0:
+		mv = mv.normalized()
+	velocity.x = move_toward(velocity.x, mv.x * SPEED, ACCEL * delta)
+	velocity.z = move_toward(velocity.z, mv.y * SPEED, ACCEL * delta)
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	global_position.x = clampf(global_position.x, arena_min.x, arena_max.x)
+	global_position.z = clampf(global_position.z, arena_min.y, arena_max.y)
+
+func _arena_shoot() -> Dictionary:
+	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
+		return {}
+	ammo -= 1
+	_fire_cd = FIRE_INTERVAL
+	var origin := global_position + Vector3(0, 1.05, 0)
+	var base := Vector3(arena_aim.x, 0.0, arena_aim.z).normalized()
+	var muzzle := origin + base * MUZZLE_LEN
+	var space := get_world_3d().direct_space_state
+	var hits := {}
+	var result := {}
+	var base_ang := atan2(base.z, base.x)
+	for i in PELLETS:
+		var ang := base_ang + (0.0 if i == 0 else randf_range(-SPREAD, SPREAD))
+		var d := Vector3(cos(ang), 0.0, sin(ang))
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * RANGE, 1 | 4)
+		query.exclude = [get_rid()]
+		query.hit_from_inside = true
+		var r := space.intersect_ray(query)
+		if i == 0:
+			result = r
+		var end := origin + d * RANGE
+		if r:
+			end = r.position
+			var target: Object = r.collider
+			if target and target.has_method("take_damage"):
+				hits[target] = int(hits.get(target, 0)) + 1
+			elif i < 3:
+				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
+		if i < 4:
+			Fx.tracer(muzzle, end)
+	for t in hits:
+		if is_instance_valid(t):
+			(t as Object).take_damage(int(hits[t]) * PELLET_DAMAGE)
+	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
+	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
+	Sfx.play("shot", -2.0)
+	Game.add_shake(0.16)
+	velocity -= base * 2.0
+	ammo_changed.emit(ammo, MAX_AMMO, reloading)
+	if ammo <= 0:
+		_start_reload()
+	return result
+
+func _animate_arena(delta: float) -> void:
+	if dead:
+		return
+	var yaw := atan2(-arena_aim.z, arena_aim.x)
+	_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 16.0, 1.0))
+	_model.scale = Vector3.ONE
+	_model.position.z = 0.0
+	_gun_pivot.rotation.z = 0.0
+	var sp := Vector2(velocity.x, velocity.z).length()
+	if sp > 0.4:
+		_anim += delta * sp * 2.4
+		var swing := sin(_anim) * 0.8
+		if _leg_l: _leg_l.rotation.z = swing
+		if _leg_r: _leg_r.rotation.z = -swing
+		_model.position.y = absf(cos(_anim)) * 0.06
+	else:
+		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.0, delta * 14.0)
+		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, 0.0, delta * 14.0)
+		_model.position.y = 0.0
+	if has_gun and _gun_pivot.visible and _arm_b:
+		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, PI / 2.0, minf(delta * 16.0, 1.0))
 
 func take_damage(amount: int, kind := "") -> void:
 	if dead or invulnerable or _hurt_cd > 0.0:
