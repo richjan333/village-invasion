@@ -3,6 +3,7 @@
 Větve: `milestone3`, `milestone4`, `milestone5`, každá z předchozí. Po každé milestone: 4 headless testy (`--selftest`, `--phasetest`, `--exittest`, `--hometest`), snímky `--shot-x=40/85/170/252/318/420`, měření volání vykreslení (strop +400). Push jen po souhlasu.
 
 ## Milestone 3: silnice jako aréna + pohled z okna
+**Stav (11. 10.): hotovo ve větvi `milestone3`, všechny 4 testy prošly.** Silnice se rozšířila na 2,8 m (`FACE_Z` 4,6), auta stojí na `CAR_Z` 2,15 a jsou kryt (`_parked_car`), nepřátelé chodí po `LANE_Z` 3,7 a při přiblížení ke Kájovi přejdou na z = 0 (`enemy.gd`, jen vizuálně), tracery a střely se naklánějí k silnici. Pohled z okna je 3D scéna `scripts/window_world.gd` v SubViewportu. Nedodělané drobnosti: natočení těla Káji/sousedů do hloubky (jen tracery jsou šikmé), měření volání vykreslení, snímky všech 6 míst.
 
 ### 3A. Silnice a auta
 - Rozšířit silnici (dnes asfalt z ≈ 1,8 až 3,7, tj. 1,9 m; cíl 3 až 4 m): posunout `FACE_Z` a podzemní řez (`_ground`, `_underground_tiles`, `_street_dressing`).
