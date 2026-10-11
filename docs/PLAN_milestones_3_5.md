@@ -35,7 +35,9 @@ Dnes: nakreslená noční ulice v 2D (`_blocks`, ufa, roboti, prchající soused
 - Výkon: stejné domy jako MultiMesh, LOD a mlha pro vzdálené, `Ambient` jen na viditelné odbočce.
 - Test: snímek každé odbočky, měření volání vykreslení.
 
-## Milestone 5: centrum města
+## Milestone 5: sídliště (hotovo 11. 10.) a centrum města
+**Stav: sídliště hotovo ve větvi `milestone5` (z `milestone4`), 4 testy prošly.** Nové paneláky `panelak_t5/t6/t7` (5, 6, 7 pater; přísná síť panelů 2 × 3 m, okna uprostřed panelů, lodžie, schodiště, střecha s výtahovou strojovnou; `make_panelak_tall` v `tools/make_assets.py`) nahradily Codexovy s posunutými panely. Tři sídliště (`Level.ESTATES`, `_estates`) po cca 113 m: bloky, dvorek se střídavě hřištěm, pitch a lavičkami (`_courtyard`) a parkoviště (`_car_park`); samoska je v druhém, kino ve třetím. Vše za sídlišti se posunulo o `Level.ES` = 275 m. Chodník a asfalt vedou i sídlištěm.
+Zbývá centrum města (náměstí, vyšší zástavba, tramvaj) – zatím jen stará pošta, kaple, Tuzex a hasiči.
 
 - Za čtvrtým blokem předměstí začíná centrum: náměstí, vyšší zástavba, obchody, tramvaj/zastávka, kostel, radnice. Zatím se jen nastíní, bude se rozpracovávat až po 3 a 4.
 - Návaznost na zóny `ZONES` (nová zóna za `RODINNÉ DOMKY`), `Spawner.TUNING`, `WAVES`.

@@ -1648,6 +1648,63 @@ def make_panelak(name, wall, accent):
     prim("sphere", "blink", (-4.5, D / 2, H + 2.65), (0.12, 0.12, 0.12), EYE_R, root)
     export_static(root, name)
 
+def make_panelak_tall(name, floors, wall, accent, accent2):
+    """Tall prefab block of flats (milestone 5): a strict 2 m panel grid, every window centred in its panel, floor slabs on a 3 m grid,
+    loggias over the whole height, a stairwell strip with the entrance, a roof with a lift house, antennas and a water tank."""
+    root = empty(name)
+    W, D, FH = 12.0, 5.5, 3.0
+    H = floors * FH
+    prnd = random.Random(sum(ord(ch) for ch in name))
+    prim("cube", "walls", (0, D / 2, H / 2), (W, D, H), wall, root, bevel=0.03)
+    prim("cube", "plinth", (0, -0.04, 0.45), (W + 0.12, 0.1, 0.9), tone(wall, 0.62), root)
+    # panel plates on the exact 2 x 3 m grid, a tone each, and the joints between them
+    for k in range(6):
+        for fl in range(floors):
+            f = prnd.choice((0.95, 0.97, 1.0, 1.02, 1.04))
+            prim("cube", "panelplate", (-5.0 + k * 2.0, -0.03, 1.5 + fl * FH), (1.94, 0.012, 2.94), tone(wall, f), root)
+    for k in range(7):
+        prim("cube", "vseam", (-6.0 + k * 2.0, -0.02, H / 2), (0.04, 0.04, H), tone(wall, 0.74), root)
+    for fl in range(floors + 1):
+        prim("cube", "hseam", (0, -0.02, fl * FH), (W, 0.04, 0.05), tone(wall, 0.74), root)
+    # a slightly darker band at every floor slab and a cornice
+    for fl in range(1, floors):
+        prim("cube", "slabband", (0, -0.06, fl * FH), (W + 0.06, 0.08, 0.22), tone(wall, 0.9), root)
+    prim("cube", "roof", (0, D / 2, H + 0.12), (W + 0.4, D + 0.4, 0.26), tone(wall, 0.68), root, bevel=0.03)
+    prim("cube", "parapet", (0, -0.13, H + 0.42), (W + 0.4, 0.12, 0.5), tone(wall, 0.84), root, bevel=0.02)
+    # windows: bays at x = -5, -3, -1, 1; the bay at x = 3 is a window on the ground floor and a loggia above; the stairwell bay is x = 5
+    for fl in range(floors):
+        zc = 1.8 + fl * FH
+        for x in (-5.0, -3.0, -1.0, 1.0):
+            win(root, x, zc, curtain=True)
+        if fl == 0:
+            win(root, 3.0, zc)
+        else:
+            prim("cube", "loggia", (3.0, 0.05, zc), (1.8, 0.4, 2.0), DARK, root)
+            prim("cube", "loggiaslab", (3.0, -0.3, zc - 1.0), (2.0, 0.7, 0.14), CONCRETE, root)
+            prim("cube", "infill", (3.0, -0.62, zc - 0.55), (1.95, 0.05, 0.9), accent if fl % 2 else accent2, root, bevel=0.015)
+            for k, c in enumerate((REDF, CREAM, tone(SWEATER, 1.0), YELLOWF)):
+                if prnd.random() < 0.55:
+                    prim("cube", "laundry", (2.45 + k * 0.32, -0.35, zc + 0.2 - (k % 2) * 0.15), (0.2, 0.03, 0.45), c, root)
+        prim("cube", "stairwin", (5.0, -0.03, zc + 1.4 if fl else 3.3), (0.9, 0.06, 1.1), tone(FRAME, 0.95), root, bevel=0.02)
+        prim("cube", "stairglass", (5.0, -0.07, zc + 1.4 if fl else 3.3), (0.7, 0.05, 0.9), GLASS, root)
+    for fl in range(floors):       # rain streaks under the windows
+        for x in (-5.0, -3.0, -1.0, 1.0):
+            prim("cube", "stain", (x, -0.032, 0.65 + fl * FH), (0.5 + prnd.random() * 0.4, 0.01, 0.9 + prnd.random() * 0.7), tone(wall, 0.82), root)
+    door(root, 5.0, 1.1, 2.1, tone(DWOOD, 1.2), True)
+    prim("cube", "entrycanopy", (5.0, -0.7, 2.55), (1.9, 1.5, 0.14), CONCRETE, root, bevel=0.02)
+    for sx in (-0.85, 0.85):
+        prim("cube", "entrypost", (5.0 + sx, -1.35, 1.25), (0.1, 0.1, 2.5), CONCRETE, root)
+    prim("cube", "mailboxes", (4.1, -0.1, 1.2), (0.4, 0.05, 0.5), DSTEEL, root)
+    # roof: lift house, water tank, forest of TV antennas, vents, a blinking light
+    prim("cube", "liftroom", (5.0, D / 2, H + 0.9), (2.2, 2.6, 1.3), tone(wall, 0.9), root, bevel=0.02)
+    prim("cyl", "tank", (-4.6, D / 2, H + 0.9), (1.4, 1.4, 1.2), LMETAL, root, seg=14)
+    for ax in (-2.8, -1.0, 0.8, 2.6):
+        prim("cyl", "mast", (ax, D / 2, H + 1.6), (0.05, 0.05, 2.6), STEEL, root, seg=6)
+        for i, zz in enumerate((H + 2.6, H + 2.1, H + 1.6)):
+            prim("cube", "arm", (ax, D / 2, zz), (0.03, 0.9 - i * 0.2, 0.03), STEEL, root)
+    prim("sphere", "blink", (-4.6, D / 2, H + 2.0), (0.12, 0.12, 0.12), EYE_R, root)
+    export_static(root, name)
+
 def make_samoska(name):
     """Samoobsluha (self-service shop): flat pavilion with a glass front, concrete frame and a sign band."""
     root = empty(name)
@@ -2303,6 +2360,7 @@ build(make_coffeetable); build(make_plant)
 build(make_house_kostka, "house_kostka", PANELP, TILE); build(make_house_kostka, "house_kostka2", PANELG, SLATE)
 build(make_house_bungalow, "house_bungalow", PANELC, SLATE); build(make_house_bungalow, "house_bungalow2", PANELP, SLATE)
 build(make_panelak, "panelak3", PANELC, ORANGE); build(make_panelak, "panelak3b", PANELG, tone(PAINTBLUE, 1.1))
+build(make_panelak_tall, "panelak_t5", 5, PANELC, ORANGE, tone(ORANGE, 0.8)); build(make_panelak_tall, "panelak_t6", 6, PANELG, tone(PAINTBLUE, 1.1), tone(PAINTBLUE, 0.85)); build(make_panelak_tall, "panelak_t7", 7, PANELP, tone(GREEN, 1.3), tone(MUSTARD, 1.0))
 build(make_samoska, "samoska"); build(make_posta, "posta"); build(make_kulturak, "kulturak"); build(make_hasicarna, "hasicarna")
 build(make_trafo, "trafo"); build(make_kaple, "kaple"); build(make_hedge, "hedge"); build(make_fence_wire, "fence_wire")
 build(make_kravin, "kravin"); build(make_cow, "cow", COWBLACK); build(make_cow, "cow2", COWBROWN)

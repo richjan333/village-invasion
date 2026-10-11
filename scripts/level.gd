@@ -6,16 +6,19 @@ extends Node3D
 # The suburb is four blocks of six family houses with a side street after each block (milestone 4); everything that used to follow the first
 # eleven houses was pushed EX metres to the right.
 const EX := 190.0
+const ES_START := 150.0 + EX       # the three prefab estates (milestone 5) fill the stretch after the suburb
+const ES_LEN := 340.0
+const ES := ES_LEN - 65.0          # how far everything that used to follow the old estate moved on
 const BLOCK := 6                 # family houses per block
 const BLOCKS := 4
 const ZONES := [
 	{"name": "DOMEK", "x0": -17.5, "x1": 0.0},
 	{"name": "RODINNÉ DOMKY", "x0": 0.0, "x1": 150.0 + EX},
-	{"name": "SÍDLIŠTĚ", "x0": 150.0 + EX, "x1": 215.0 + EX},
-	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0 + EX, "x1": 300.0 + EX},
-	{"name": "TUZEX A HASIČI", "x0": 300.0 + EX, "x1": 348.0 + EX},
-	{"name": "SÍDLIŠTĚ II", "x0": 348.0 + EX, "x1": 390.0 + EX},
-	{"name": "OKRAJ OBCE", "x0": 390.0 + EX, "x1": 460.0 + EX},
+	{"name": "SÍDLIŠTĚ", "x0": 150.0 + EX, "x1": 215.0 + EX + ES},
+	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0 + EX + ES, "x1": 300.0 + EX + ES},
+	{"name": "TUZEX A HASIČI", "x0": 300.0 + EX + ES, "x1": 348.0 + EX + ES},
+	{"name": "SÍDLIŠTĚ II", "x0": 348.0 + EX + ES, "x1": 390.0 + EX + ES},
+	{"name": "OKRAJ OBCE", "x0": 390.0 + EX + ES, "x1": 460.0 + EX + ES},
 ]
 static func _env_f(name: String, dflt: float) -> float:
 	var v := OS.get_environment(name)
@@ -29,8 +32,8 @@ func _sb(x: float) -> float:
 var foreground := _env_f("FG", 1.0) > 0.5
 
 const MIN_X := -17.0
-const MAX_X := 453.0 + EX
-const END_X := 445.0 + EX
+const MAX_X := 453.0 + EX + ES
+const END_X := 445.0 + EX + ES
 const FACE_Z := 4.6
 const ROAD_Z0 := 1.77     # the kerb: asphalt runs from here to the cut face
 const CAR_Z := 2.15       # parked cars: near wheels on the pavement, the rest on the road
@@ -280,6 +283,113 @@ func _skyline() -> void:
 		x += w + rng.randf_range(44.0, 80.0)
 		k += 1
 	# (the grey cooling towers and striped chimneys were removed: they blocked the sky and the sunset)
+
+# ------------------------------------------------------------------ the prefab estates (milestone 5)
+# Three estates, each a run of tall panel blocks around a mown lawn with a playground or pitch, plus a car park. Along the hero's street a courtyard is an open
+# gap that shows the lawn, the play things and the blocks closing the yard at the back; the car park shows rows of parked cars.
+const ESTATES := [
+	[["b", "panelak_t6"], ["b", "panelak_t5"], ["court", 34.0, "play"], ["b", "panelak_t7"], ["park", 24.0], ["b", "panelak_t5"]],
+	[["b", "panelak_t5"], ["b", "panelak_t7"], ["b", "samoska"], ["court", 34.0, "pitch"], ["b", "panelak_t6"], ["park", 22.0]],
+	[["b", "kulturak"], ["b", "panelak_t6"], ["court", 34.0, "mix"], ["b", "panelak_t7"], ["park", 24.0], ["b", "panelak_t5"]],
+]
+const ESTATE_SPACING := 14.0
+const BLOCK_MODELS := ["panelak_t5", "panelak_t6", "panelak_t7"]
+
+func _estates(rng: RandomNumberGenerator) -> void:
+	var x := ES_START
+	var ei := 0
+	for est in ESTATES:
+		var prev_building := -1.0
+		for seg in est:
+			match seg[0]:
+				"b":
+					var cx := x + ESTATE_SPACING / 2.0
+					var label := "KINO" if seg[1] == "kulturak" else ""
+					_house(seg[1], cx, label)
+					_window_slots(cx, seg[1], rng)
+					if prev_building > 0.0:
+						_gap_decor((prev_building + cx) / 2.0, rng)
+					prev_building = cx
+					x += ESTATE_SPACING
+				"court":
+					_courtyard(x, seg[1], seg[2], rng)
+					prev_building = -1.0
+					x += seg[1]
+				"park":
+					_car_park(x, seg[1], rng)
+					prev_building = -1.0
+					x += seg[1]
+		ei += 1
+
+func _paved(cx: float, cz: float, w: float, d: float, color := Color(0.7, 0.69, 0.66), y := 0.02) -> MeshInstance3D:
+	var m := _box(Vector3(cx, y, cz), Vector3(w, 0.03, d), color)
+	m.material_override = Art.pattern(color.lightened(0.08), color.darkened(0.06), 9, 1.2, true)
+	return m
+
+func _courtyard(x0: float, len: float, kind: String, rng: RandomNumberGenerator) -> void:
+	var cx := x0 + len / 2.0
+	var z_front := -2.2
+	var z_back := -29.0
+	var zc := (z_front + z_back) / 2.0
+	# the mown lawn with two crossing paths
+	var lawn := _box(Vector3(cx, 0.012, zc), Vector3(len - 1.0, 0.02, z_front - z_back), Color(0.36, 0.52, 0.30))
+	_paved(cx, zc, 2.0, z_front - z_back)
+	_paved(cx, -14.0, len - 1.0, 1.6)
+	# the blocks that close the yard at the back (seen between the front blocks)
+	var back_models := ["panelak_t5", "panelak_t6", "panelak_t7"]
+	_prop(back_models[rng.randi() % 3], Vector3(cx - 8.0, 0, z_back - 1.0), 1.0, true, false)
+	_prop(back_models[rng.randi() % 3], Vector3(cx + 8.0, 0, z_back - 1.0), 1.0, true, false)
+	# play things
+	if kind == "play" or kind == "mix":
+		_prop("hriste", Vector3(cx - 9.0, 0, -9.0), 1.0, true, false)
+		_box(Vector3(cx - 8.0, 0.09, -5.4), Vector3(3.2, 0.18, 3.0), Color(0.82, 0.72, 0.5))        # the sandpit
+	if kind == "pitch" or kind == "mix":
+		_prop("pitch", Vector3(cx + (7.0 if kind == "mix" else 5.0), 0, -20.0), 1.0, true, false)
+	if kind == "pitch":
+		_prop("hriste", Vector3(cx - 11.0, 0, -9.0), 1.0, true, false)
+	# benches along the path, a few trees, lamps, bins, a carpet-beating frame
+	for bx in [-4.0, 4.0]:
+		_bench_at(cx + bx, -3.4)
+		_bench_at(cx + bx, -14.8)
+	for k in 6:
+		_prop("oak" if rng.randf() < 0.5 else "fruit_tree", Vector3(x0 + 2.0 + rng.randf() * (len - 4.0), 0, rng.randf_range(-27.0, -3.5)), rng.randf_range(0.7, 1.0), false, false)
+	_prop("lamp", Vector3(cx - 2.6, 0, -8.0), 1.0, true, false)
+	_prop("lamp", Vector3(cx + 2.6, 0, -19.0), 1.0, true, false)
+	_prop("trash_bin", Vector3(cx + 2.2, 0, -3.6), 1.0, false, false)
+	for px in [-7.0, 7.0]:       # the carpet-beating frame every estate has
+		_box(Vector3(cx + px, 1.2, -25.0), Vector3(0.12, 2.4, 0.12), Color(0.35, 0.35, 0.4))
+	_box(Vector3(cx, 2.35, -25.0), Vector3(14.0, 0.1, 0.1), Color(0.35, 0.35, 0.4))
+	# cover in the open stretch: two barricades the neighbours build
+	_barricade("sandbags", x0 + 7.0, [["villager_cap", true]])
+	_barricade("panels", x0 + len - 8.0, [["villager_scarf", true], ["villager_f2", true]])
+
+func _bench_at(x: float, z: float) -> void:
+	_box(Vector3(x, 0.45, z), Vector3(1.6, 0.08, 0.45), Color(0.55, 0.36, 0.22))
+	_box(Vector3(x, 0.72, z - 0.22), Vector3(1.6, 0.4, 0.06), Color(0.5, 0.33, 0.2))
+	for lx in [-0.7, 0.7]:
+		_box(Vector3(x + lx, 0.22, z), Vector3(0.08, 0.44, 0.4), Color(0.25, 0.25, 0.3))
+
+func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
+	var cx := x0 + len / 2.0
+	var asphalt := Color(0.28, 0.27, 0.31)
+	_box(Vector3(cx, 0.016, -9.0), Vector3(len - 1.0, 0.02, 14.0), asphalt)
+	var bays := int((len - 3.0) / 2.6)
+	var bx0 := cx - bays * 2.6 / 2.0
+	for row in [[-4.7, -2.2, -7.2], [-12.9, -10.4, -15.4]]:
+		for i in bays + 1:
+			_box(Vector3(bx0 + i * 2.6, 0.03, row[0]), Vector3(0.08, 0.01, 5.0), Color(0.85, 0.85, 0.8))
+		for i in bays:
+			if rng.randf() < 0.62:
+				var c := _prop(CARS[rng.randi() % CARS.size()], Vector3(bx0 + (i + 0.5) * 2.6, 0, row[0]), 1.0, true, false)
+				if c:
+					c.rotation_degrees.y = 90.0 if rng.randf() < 0.5 else -90.0
+	# the sign, a barrier at the entrance, a lamp, and a few cars at the kerb: those are cover for the hero
+	var sign_ := _label("P", Vector3(x0 + 2.0, 2.7, -3.0), 160, 0.01, Color(1, 1, 1), Color(0.1, 0.25, 0.7))
+	sign_.no_depth_test = false
+	_box(Vector3(x0 + 2.0, 1.2, -3.05), Vector3(0.1, 2.4, 0.1), Color(0.35, 0.35, 0.4))
+	_prop("lamp", Vector3(cx, 0, -8.6), 1.0, true, false)
+	_parked_car(CARS[rng.randi() % CARS.size()], x0 + len * 0.3)
+	_parked_car(CARS[rng.randi() % CARS.size()], x0 + len * 0.72)
 
 # ------------------------------------------------------------------ helpers
 
@@ -549,7 +659,7 @@ func _street_lamps() -> void:
 	var x := 12.0
 	var k := 0
 	while x < END_X - 6.0:
-		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 + EX and x < 308.0 + EX):
+		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 + EX + ES and x < 308.0 + EX + ES):
 			_lamp(x, x >= 210.0 + EX and k % 2 == 1)
 			k += 1
 		x += 17.0
@@ -557,14 +667,14 @@ func _street_lamps() -> void:
 const HOUSE_INFO := {
 	"house_a": [6.0, 2.1], "house_b": [6.0, 2.1], "house_c": [6.0, 2.1], "house_d": [6.0, 2.1],
 	"house_kostka": [7.0, 2.1], "house_kostka2": [7.0, 2.1], "house_bungalow": [9.0, -3.4], "house_bungalow2": [9.0, -3.4],
-	"panelak3": [12.0, 4.4], "panelak3b": [12.0, 4.4], "posta": [6.0, 2.1], "kaple": [4.6, 0.0],
+	"panelak3": [12.0, 4.4], "panelak3b": [12.0, 4.4], "panelak_t5": [12.0, 5.0], "panelak_t6": [12.0, 5.0], "panelak_t7": [12.0, 5.0], "posta": [6.0, 2.1], "kaple": [4.6, 0.0],
 	"shop_a": [6.0, -2.0], "samoska": [9.0, -2.0], "kulturak": [12.0, 0.0], "hasicarna": [8.0, 99.0], "trafo": [2.4, 99.0],
 }
 const WINDOW_SLOTS := {
-	"shop_a": [0.0, 1.9], "samoska": [0.0, 1.9], "panelak3": [-4.0, -1.9, 0.0, 2.1], "panelak3b": [-4.0, -1.9, 0.0, 2.1],
+	"shop_a": [0.0, 1.9], "samoska": [0.0, 1.9], "panelak3": [-4.0, -1.9, 0.0, 2.1], "panelak3b": [-4.0, -1.9, 0.0, 2.1], "panelak_t5": [-5.0, -3.0, -1.0, 1.0, 3.0], "panelak_t6": [-5.0, -3.0, -1.0, 1.0, 3.0], "panelak_t7": [-5.0, -3.0, -1.0, 1.0, 3.0],
 	"kaple": [], "kulturak": [], "hasicarna": [], "trafo": [],
 }
-const GARDEN := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2", "house_bungalow", "house_bungalow2", "posta", "panelak3", "panelak3b", "kaple"]
+const GARDEN := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2", "house_bungalow", "house_bungalow2", "posta", "panelak3", "panelak3b", "panelak_t5", "panelak_t6", "panelak_t7", "kaple"]
 
 # Front gardens: privet hedges and red wire-mesh fences along the street, with a gap at each front door.
 func _garden_dressing() -> void:
@@ -1250,7 +1360,7 @@ func _foreground_layer() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 654
-	for seg in [[6.0, 150.0 + EX], [394.0 + EX, 447.0 + EX]]:
+	for seg in [[6.0, ES_START + ES_LEN], [394.0 + EX + ES, 447.0 + EX + ES]]:
 		var x: float = seg[0]
 		while x < seg[1]:
 			x += rng.randf_range(14.0, 26.0)
@@ -1270,8 +1380,8 @@ func _is_side_gap(gx: float) -> bool:
 	if gx > 20.0 and gx < 6.0 + 13.8 * (BLOCK * BLOCKS) + 12.0:
 		var k := int(roundf((gx - 6.9 - 6.0) / 13.8))
 		return (k + 1) % BLOCK == 0
-	if gx > 398.0 + EX and gx < 450.0 + EX:
-		return int(roundf((gx - EX - 6.0) / 13.8)) % 3 == 1
+	if gx > 398.0 + EX + ES and gx < 450.0 + EX + ES:
+		return int(roundf((gx - EX - ES - 6.0) / 13.8)) % 3 == 1
 	return false
 
 func _family_xs() -> Array:
@@ -1462,7 +1572,7 @@ func _update_street_actors(delta: float) -> void:
 const FAMILY := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h", "house_kostka", "house_kostka2"]
 const FLOORS := {"house_a": 2, "house_b": 3, "house_c": 2, "house_d": 3, "house_e": 1, "house_f": 2, "house_g": 1, "house_h": 2, "house_kostka": 2, "house_kostka2": 2}
 const CARS := ["car_teal", "car_pink", "car_wartburg"]   # Škoda 120 L, Trabant 601, Wartburg 353
-const REST_BUILDINGS := ["panelak3", "panelak3b", "posta", "samoska", "kulturak"]
+const REST_BUILDINGS := ["panelak3", "panelak3b", "panelak_t5", "panelak_t6", "panelak_t7", "posta", "samoska", "kulturak"]
 const MAX_NEIGHBOURS := 2   # armed neighbours per family house (windows + balcony)
 const VILLAGERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 
@@ -1524,7 +1634,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
 	var poles: Array = []
-	for seg in [[MIN_X - 1.0, 150.0 + EX], [392.0 + EX, END_X + 3.0]]:
+	for seg in [[MIN_X - 1.0, ES_START + ES_LEN], [392.0 + EX + ES, END_X + 3.0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var len := x1 - x0
@@ -1587,34 +1697,34 @@ func _layout() -> void:
 	# 1) a long row of family houses
 	_row_family(6.0, BLOCK * BLOCKS, rng)
 	_side_street_end(rng)
-	# 2) prefab blocks, the supermarket and the cinema
-	_building_row([["panelak3", 348, ""], ["panelak3b", 362, ""], ["samoska", 378, ""], ["kulturak", 394, "KINO"]], rng)
+	# 2) three prefab estates with a lawn, playground and car park each, the supermarket and the cinema among them
+	_estates(rng)
 	# 3) the square: post office, well, benches, phone booth, a chapel
-	_building_row([["posta", 418, ""]], rng)
-	_prop("well", Vector3(448, 0, 0))
-	_solid(Vector3(448, 0.45, 0), Vector3(1.6, 0.9, 1.6))
-	_house("kaple", 482)
-	_prop("phonebooth", Vector3(428, 0, -0.5))
-	_prop("antenna", Vector3(436, 0, -3.0))
-	_barricade("sandbags", 434, [["villager_cap", true], ["villager_scarf", true]])
-	_barricade("hay", 442, [["villager_scarf", true]])
-	_barricade("sandbags", 456, [["villager_cap", true]])
-	_barricade("panels", 465, [["villager_old", false], ["villager_cap", true]])
-	_barricade("sandbags", 474, [["villager_scarf", true], ["villager_cap", true]])
-	_parked_car("car_pink", 426)
-	_prop("tractor", Vector3(470, 0, 0))
-	_solid(Vector3(470, 0.75, 0), Vector3(2.8, 1.5, 1.4))
-	_crate(438)
-	_crate(460, 0.6)
-	_crate(478.5)
+	_building_row([["posta", 693, ""]], rng)
+	_prop("well", Vector3(723, 0, 0))
+	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_house("kaple", 757)
+	_prop("phonebooth", Vector3(703, 0, -0.5))
+	_prop("antenna", Vector3(711, 0, -3.0))
+	_barricade("sandbags", 709, [["villager_cap", true], ["villager_scarf", true]])
+	_barricade("hay", 717, [["villager_scarf", true]])
+	_barricade("sandbags", 731, [["villager_cap", true]])
+	_barricade("panels", 740, [["villager_old", false], ["villager_cap", true]])
+	_barricade("sandbags", 749, [["villager_scarf", true], ["villager_cap", true]])
+	_parked_car("car_pink", 701)
+	_prop("tractor", Vector3(745, 0, 0))
+	_solid(Vector3(745, 0.75, 0), Vector3(2.8, 1.5, 1.4))
+	_crate(713)
+	_crate(735, 0.6)
+	_crate(753.5)
 	# 4) Tuzex, the fire station, the transformer
-	_building_row([["shop_a", 504, "TUZEX"], ["hasicarna", 520, ""], ["trafo", 532, ""]], rng)
+	_building_row([["shop_a", 779, "TUZEX"], ["hasicarna", 795, ""], ["trafo", 807, ""]], rng)
 	# 5) second prefab estate with scaffolding ("akce Z")
-	_building_row([["panelak3", 546, ""], ["panelak3b", 560, ""]], rng)
-	_scaffolds(528)
-	_prop("hriste", Vector3(576, 0, -1.0))
+	_building_row([["panelak_t5", 821, ""], ["panelak_t6", 835, ""]], rng)
+	_scaffolds(803)
+	_prop("hriste", Vector3(851, 0, -1.0))
 	# 6) family houses again, then the gate
-	_row_family(588, 4, rng)
+	_row_family(863, 4, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
 	_parked_car("car_wartburg", END_X - 12.0)
 	_prop("antenna", Vector3(73.0, 0, -3.0))

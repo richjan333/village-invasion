@@ -22,7 +22,8 @@ const TUNING := [
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
 const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 190.0, 220.0, 250.0, 280.0, 310.0,         # the suburb
-	350.0, 375.0, 395.0, 420.0, 448.0, 480.0, 510.0, 538.0, 562.0, 585.0, 605.0, 622.0]     # estates, square, shops, the edge of the village (Level.EX further than before)
+	350.0, 385.0, 420.0, 455.0, 490.0, 525.0, 560.0, 595.0, 630.0, 665.0,                      # the three estates
+	700.0, 735.0, 770.0, 795.0, 823.0, 855.0, 885.0, 913.0, 937.0, 960.0, 980.0, 997.0]     # square, shops, estate II, the edge of the village
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:
@@ -46,8 +47,11 @@ func _physics_process(delta: float) -> void:
 # The suburb is one long zone; its second half is tuned like the next one so the pressure still grows along it.
 func _tuning_zone() -> int:
 	var z := level.zone_at(player.global_position.x)
-	if z == 1 and player.global_position.x > 165.0:
+	var px := player.global_position.x
+	if z == 1 and px > 165.0:
 		return 2
+	if z == 2 and px > Level.ES_START + Level.ES_LEN * 0.5:
+		return 3        # the second half of the estates is tuned like the square
 	return z
 
 func _cull() -> void:
