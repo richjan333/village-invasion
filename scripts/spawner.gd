@@ -21,7 +21,8 @@ const TUNING := [
 	{"max": 9, "interval": 1.6, "w": [42, 22, 36]},
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
-const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 185.0, 205.0, 230.0, 258.0, 290.0, 320.0, 348.0, 372.0, 395.0, 415.0, 432.0]
+const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 190.0, 220.0, 250.0, 280.0, 310.0,         # the suburb
+	350.0, 375.0, 395.0, 420.0, 448.0, 480.0, 510.0, 538.0, 562.0, 585.0, 605.0, 622.0]     # estates, square, shops, the edge of the village (Level.EX further than before)
 var _next_wave := 0
 
 func _physics_process(delta: float) -> void:
@@ -35,12 +36,19 @@ func _physics_process(delta: float) -> void:
 	_cd -= delta
 	if _cd > 0.0:
 		return
-	var z := level.zone_at(player.global_position.x)
+	var z := _tuning_zone()
 	var tune: Dictionary = TUNING[z]
 	_cd = tune.interval * randf_range(0.8, 1.2)
 	if get_tree().get_nodes_in_group("enemy").size() >= tune.max:
 		return
 	_spawn(tune)
+
+# The suburb is one long zone; its second half is tuned like the next one so the pressure still grows along it.
+func _tuning_zone() -> int:
+	var z := level.zone_at(player.global_position.x)
+	if z == 1 and player.global_position.x > 165.0:
+		return 2
+	return z
 
 func _cull() -> void:
 	for n in get_tree().get_nodes_in_group("enemy"):
@@ -70,7 +78,7 @@ func _pick(w: Array) -> String:
 	return "runner"
 
 func _wave() -> void:
-	var z := level.zone_at(player.global_position.x)
+	var z := _tuning_zone()
 	var tune: Dictionary = TUNING[z]
 	var alive := get_tree().get_nodes_in_group("enemy").size()
 	var n := mini(3 + z + (1 if _next_wave > 6 else 0), 8)

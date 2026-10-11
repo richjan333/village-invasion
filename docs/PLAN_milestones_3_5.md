@@ -26,6 +26,7 @@ Dnes: nakreslená noční ulice v 2D (`_blocks`, ufa, roboti, prchající soused
 - Test: snímek okna před a po, srovnat s `--shot-x=0`.
 
 ## Milestone 4: předměstí s odbočkami
+**Stav (11. 10.): hotovo ve větvi `milestone4` (z `milestone3`), všechny 4 testy prošly.** Předměstí má 4 bloky po 6 rodinných domech (`Level.BLOCK`, `BLOCKS`), vše za ním je posunuté o `Level.EX` = 190 m (zóny, vlny, ambient, nápisy). Po každém bloku je odbočka (`_side_street`, poslední přes `_side_street_end`): sjezd z chodníku, silnice, dva chodníky, domy čelem k ulici, lampy, zaparkovaná auta, honička ufonů se sousedy (`_street_actor`), vrtulník, talíř s paprskem. Zátaras (`_gap_decor`) zůstává v ústí. `scenery.tscn` je znovu vygenerovaný (`--bake-scenery --force`), takže ruční úpravy z editoru před tímto commitem by byly pryč (v gitu jich nebylo).
 
 - Po každých 6 rodinných domech (v zóně `RODINNÉ DOMKY`, x 0 až 150, a dalších) vznikne odbočka (dnes `_side_street` jen nárazově, kolem řádku 1280).
 - Předměstí: **4 bloky po 6 domech** (24 domů, zhruba 0 až 150 m dnes, délky se upraví).

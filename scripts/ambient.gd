@@ -734,8 +734,8 @@ func _field_and_railway() -> void:
 	_put("bus", Vector3(x1, 0, lane_b), 1.0, Vector3(0, PI, 0), Vector4(1, 0.9, 10.0, span))
 	# cows on the meadow in front of the road (between the prefab blocks), one in a panic, one abducted
 	var spots: Array = []
-	var x := 152.0
-	while x < 392.0:
+	var x := 152.0 + Level.EX
+	while x < 392.0 + Level.EX:
 		if _clear_of_slabs(x, 4.0):
 			spots.append(x)
 		x += 9.0
@@ -763,7 +763,7 @@ func _field_and_railway() -> void:
 		used += 1
 	# people running away across the meadow
 	for k in 4:
-		var rx := 160.0 + k * 55.0
+		var rx := 160.0 + Level.EX + k * 55.0
 		var dir := 1.0 if k % 2 == 0 else -1.0
 		_put("person", Vector3(rx if dir > 0.0 else rx + 110.0, 0, -30.8 - k * 0.6), 1.0, Vector3(0, 0.0 if dir > 0.0 else PI, 0), Vector4(1, _rng.randi() % 8 + _ph(), _rng.randf_range(3.2, 4.4), 110.0))
 
@@ -798,7 +798,7 @@ func _estate_roofs() -> void:
 	# one roof sign, as on every estate - lit even tonight
 	var best: Dictionary = {}
 	for s in _slabs:
-		if best.is_empty() or absf(s.x - 262.0) < absf(best.x - 262.0):
+		if best.is_empty() or absf(s.x - 262.0 - Level.EX) < absf(best.x - 262.0 - Level.EX):
 			best = s
 	if not best.is_empty():
 		var l := Label3D.new()
@@ -816,9 +816,9 @@ func _estate_roofs() -> void:
 # ------------------------------------------------------------------ the square: a queue for bananas
 
 func _square() -> void:
-	var kx := 266.0
+	var kx := 266.0 + Level.EX
 	for k in 12:
-		var tx := 262.0 + (k / 2) * 4.0 * (1.0 if k % 2 == 0 else -1.0)
+		var tx := 262.0 + Level.EX + (k / 2) * 4.0 * (1.0 if k % 2 == 0 else -1.0)
 		if _clear_of_slabs(tx, 6.0):
 			kx = tx
 			break
@@ -862,11 +862,11 @@ func _square() -> void:
 func _sky() -> void:
 	# searchlights of the anti-aircraft defence sweeping behind the hills
 	var x := -20.0
-	while x < 480.0:
+	while x < 480.0 + Level.EX:
 		_put("glow", Vector3(x + _rng.randf_range(-10, 10), 0, -72.0 - _rng.randf() * 10.0), Vector3(7.0, 90.0, 1.0), Vector3.ZERO, Vector4(0, 0 + _ph(), _rng.randf_range(0.15, 0.3), 0))
 		x += _rng.randf_range(60.0, 90.0)
 	# big fires on the horizon: whatever burns there, nobody is coming to put it out
-	for fx in [55.0, 170.0, 262.0, 345.0, 440.0]:
+	for fx in [55.0, 170.0, 262.0, 345.0, 440.0, 520.0, 600.0, 640.0]:
 		var p := Vector3(fx + _rng.randf_range(-15, 15), 0, -_rng.randf_range(78.0, 95.0))
 		_put("glow", p + Vector3(0, 6.0, 0), 14.0, Vector3.ZERO, Vector4(0, 3 + _ph(), 0, 0))
 		var ph := _ph()
@@ -891,7 +891,7 @@ func _sky() -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ship.add_child(mmi)
 	# two more motherships over the far end of the village, hovering and drifting
-	for e in [[300.0, 26.0, -96.0, 2.25], [415.0, 23.0, -88.0, 1.75]]:
+	for e in [[110.0, 24.0, -92.0, 1.9], [300.0, 26.0, -96.0, 2.25], [415.0 + Level.EX, 23.0, -88.0, 1.75]]:
 		var ph := _ph()
 		var cu := Vector4(4, ph, 1.0, 12.0)
 		_put("mothership", Vector3(e[0], e[1], e[2]), e[3], Vector3.ZERO, cu)
@@ -899,7 +899,7 @@ func _sky() -> void:
 		_put("glow", Vector3(e[0], bottom, e[2]), Vector3(4.5 * e[3], bottom, 1.0), Vector3.ZERO, Vector4(4 + 32 * roundf(e[3] * 4.0), 1 + ph, 1.0, 12.0))
 	# patrol drones over the far rows
 	x = 4.0
-	while x < 452.0:
+	while x < 452.0 + Level.EX:
 		var z := _rng.randf_range(-42.0, -26.0)
 		var d := 17.0 - z
 		_drone(Vector3(x + _rng.randf_range(-8, 8), 3.4 + 0.16 * d, z), _rng.randf_range(6.0, 12.0), _rng.randf_range(0.12, 0.25))
@@ -912,7 +912,7 @@ func _sky() -> void:
 
 # Flocks of crows circling over the rows, each bird a little behind the one in front.
 func _birds() -> void:
-	for fx in [10.0, 48.0, 95.0, 128.0, 230.0, 330.0, 404.0, 436.0]:
+	for fx in [10.0, 48.0, 95.0, 128.0, 180.0, 230.0, 280.0, 330.0, 404.0, 436.0, 520.0, 590.0, 626.0]:
 		var z := _rng.randf_range(-30.0, -18.0)
 		var y := 3.4 + (17.0 - z) * 0.2 + _rng.randf_range(-1.0, 1.0)
 		var r := _rng.randf_range(5.0, 9.0)

@@ -3,14 +3,19 @@ extends Node3D
 # Builds the whole first level in code: bedroom intro, then three zones
 # (street, rooftops/scaffolds, village square) and the gate at the end.
 
+# The suburb is four blocks of six family houses with a side street after each block (milestone 4); everything that used to follow the first
+# eleven houses was pushed EX metres to the right.
+const EX := 190.0
+const BLOCK := 6                 # family houses per block
+const BLOCKS := 4
 const ZONES := [
 	{"name": "DOMEK", "x0": -17.5, "x1": 0.0},
-	{"name": "RODINNÉ DOMKY", "x0": 0.0, "x1": 150.0},
-	{"name": "SÍDLIŠTĚ", "x0": 150.0, "x1": 215.0},
-	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0, "x1": 300.0},
-	{"name": "TUZEX A HASIČI", "x0": 300.0, "x1": 348.0},
-	{"name": "SÍDLIŠTĚ II", "x0": 348.0, "x1": 390.0},
-	{"name": "OKRAJ OBCE", "x0": 390.0, "x1": 460.0},
+	{"name": "RODINNÉ DOMKY", "x0": 0.0, "x1": 150.0 + EX},
+	{"name": "SÍDLIŠTĚ", "x0": 150.0 + EX, "x1": 215.0 + EX},
+	{"name": "NÁMĚSTÍ MÍRU", "x0": 215.0 + EX, "x1": 300.0 + EX},
+	{"name": "TUZEX A HASIČI", "x0": 300.0 + EX, "x1": 348.0 + EX},
+	{"name": "SÍDLIŠTĚ II", "x0": 348.0 + EX, "x1": 390.0 + EX},
+	{"name": "OKRAJ OBCE", "x0": 390.0 + EX, "x1": 460.0 + EX},
 ]
 static func _env_f(name: String, dflt: float) -> float:
 	var v := OS.get_environment(name)
@@ -24,8 +29,8 @@ func _sb(x: float) -> float:
 var foreground := _env_f("FG", 1.0) > 0.5
 
 const MIN_X := -17.0
-const MAX_X := 453.0
-const END_X := 445.0
+const MAX_X := 453.0 + EX
+const END_X := 445.0 + EX
 const FACE_Z := 4.6
 const ROAD_Z0 := 1.77     # the kerb: asphalt runs from here to the cut face
 const CAR_Z := 2.15       # parked cars: near wheels on the pavement, the rest on the road
@@ -544,8 +549,8 @@ func _street_lamps() -> void:
 	var x := 12.0
 	var k := 0
 	while x < END_X - 6.0:
-		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 and x < 308.0):
-			_lamp(x, x >= 210.0 and k % 2 == 1)
+		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 + EX and x < 308.0 + EX):
+			_lamp(x, x >= 210.0 + EX and k % 2 == 1)
 			k += 1
 		x += 17.0
 
@@ -1245,7 +1250,7 @@ func _foreground_layer() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 654
-	for seg in [[6.0, 150.0], [394.0, 447.0]]:
+	for seg in [[6.0, 150.0 + EX], [394.0 + EX, 447.0 + EX]]:
 		var x: float = seg[0]
 		while x < seg[1]:
 			x += rng.randf_range(14.0, 26.0)
@@ -1261,11 +1266,12 @@ func _foreground_layer() -> void:
 # Not playable, only seen through the gaps between the front houses.
 
 func _is_side_gap(gx: float) -> bool:
-	var i := int(roundf((gx - 6.0) / 13.8))
-	if gx > 20.0 and gx < 150.0:
-		return i % 5 == 2
-	if gx > 398.0 and gx < 450.0:
-		return i % 3 == 1
+	# a side street after every BLOCK-th house of the suburb (the gap after house k is centred at 6 + 13.8 k + 6.9)
+	if gx > 20.0 and gx < 6.0 + 13.8 * (BLOCK * BLOCKS) + 12.0:
+		var k := int(roundf((gx - 6.9 - 6.0) / 13.8))
+		return (k + 1) % BLOCK == 0
+	if gx > 398.0 + EX and gx < 450.0 + EX:
+		return int(roundf((gx - EX - 6.0) / 13.8)) % 3 == 1
 	return false
 
 func _family_xs() -> Array:
@@ -1318,34 +1324,136 @@ func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
 	if rng.randf() < 0.5:
 		_prop("pine", Vector3(gx + rng.randf_range(-3.5, 3.5), 0, -20.0 - setback), rng.randf_range(1.6, 2.4), false, false)
 
-# A side street running away from the main one: kerbs, pavements, lamps and houses lining it, seen between two front houses.
+# A side street running away from the main one (milestone 4): a dropped kerb at the main pavement, a road with a pavement on each side, family houses
+# facing it, lamps, parked cars, an alien chase and a saucer. The hero never gets in, but it is a working street seen through the gap between two houses.
+const SIDE_HALF := 1.7         # half the road width; the pavements run from here to SIDE_OUT
+const SIDE_OUT := 3.3          # the front houses' side walls
+var _street_actors: Array = []   # {node, legs, arms, z0, z1, speed, dir, phase}: aliens and neighbours moving along a side street
+
 func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
-	var z0 := -1.6
+	var z0 := -0.5
 	var z1 := -70.0
 	var zc := (z0 + z1) / 2.0
 	var len := z0 - z1
-	_box(Vector3(gx, 0.008, zc), Vector3(5.0, 0.012, len), Color(0.3, 0.29, 0.33))
+	var asphalt := Color(0.3, 0.29, 0.33)
+	# the road runs across the main pavement and kerb (a dropped kerb), then away between the houses
+	_box(Vector3(gx, 0.045, 0.55), Vector3(SIDE_HALF * 2.0, 0.03, 2.1), asphalt)
+	_box(Vector3(gx, 0.08, 1.64), Vector3(SIDE_HALF * 2.0, 0.16, 0.24), asphalt)
+	_box(Vector3(gx, 0.014, zc), Vector3(SIDE_HALF * 2.0, 0.012, len), asphalt)
+	var dz := -3.0
+	while dz > z1:
+		_box(Vector3(gx, 0.022, dz), Vector3(0.16, 0.01, 1.6), Color(0.7, 0.55, 0.45))
+		dz -= 5.0
 	for sgn in [-1.0, 1.0]:
-		var pave := _box(Vector3(gx + sgn * 3.3, 0.012, zc), Vector3(1.4, 0.03, len), Color(0.7, 0.69, 0.66))
-		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
-		_box(Vector3(gx + sgn * 2.6, 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
-		var z := -7.0
-		while z > -60.0:
-			_far_house(gx + sgn * 4.6, z, 1.0, rng, 90.0 * sgn)
-			z -= 8.5 + rng.randf_range(-1.0, 1.5)
-		# garden walls between the pavement and the houses
-		_box(Vector3(gx + sgn * 4.05, 0.3, zc), Vector3(0.18, 0.6, len), Color(0.62, 0.6, 0.57))
+		var pw: float = SIDE_OUT - SIDE_HALF - 0.2
+		var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, zc), Vector3(pw, 0.03, len), Color(0.7, 0.69, 0.66))
+		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
+		_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
+		# behind the front houses: low garden walls and hedges along the pavement, family houses facing the street
+		var wall := _box(Vector3(gx + sgn * (SIDE_OUT + 0.1), 0.3, (-8.4 + z1) / 2.0), Vector3(0.2, 0.6, -8.4 - z1), Color(0.62, 0.6, 0.57))
+		wall.material_override = Art.pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+		var z := -13.5
+		while z > -66.0:
+			var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx + sgn * (SIDE_OUT + 2.3 + 0.92), 0, z), 1.0, true, false)
+			if m:
+				m.rotation_degrees.y = -90.0 * sgn           # the façade (local +Z) turned toward the street
+			if rng.randf() < 0.6:
+				_prop("hedge" if rng.randf() < 0.5 else "bush_round", Vector3(gx + sgn * (SIDE_OUT + 0.7), 0, z + rng.randf_range(-2.5, 2.5)), 0.9, false, false)
+			z -= 8.4 + rng.randf_range(-0.3, 0.6)
+	# lamps alternate sides, arms reaching over the road
 	var lz := -9.0
 	var side := 1.0
-	while lz > -50.0:
-		_prop("lamp", Vector3(gx + side * 2.9, 0, lz), 1.0, true, false)
+	while lz > -64.0:
+		var l := _prop("lamp", Vector3(gx + side * (SIDE_HALF + 1.0), 0, lz), 1.0, true, false)
+		if l and side > 0.0:
+			l.rotation_degrees.y = 180.0
 		side = -side
 		lz -= 16.0
-	if rng.randf() < 0.7:
-		_prop(CARS[rng.randi() % CARS.size()], Vector3(gx + rng.randf_range(-0.6, 0.6), 0, -16.0), 1.0).rotation_degrees.y = 90.0
+	# parked cars, near wheels on the pavement like on the main road
+	var cl := _prop(CARS[rng.randi() % CARS.size()], Vector3(gx - SIDE_HALF + 0.51, 0, -19.0), 1.0)
+	if cl:
+		cl.rotation_degrees.y = 90.0
+	var cr := _prop(CARS[rng.randi() % CARS.size()], Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0)
+	if cr:
+		cr.rotation_degrees.y = -90.0
+	# the invasion in the side street: aliens chasing neighbours, a heavy at the far end, a drone and a saucer with a beam
+	_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
+	_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
+	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx + 0.2, -30.0, 3.2, rng)
+	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx - 0.5, -36.0, 3.0, rng)
+	_street_actor("heavy", gx, -52.0, 0.9, rng)
+	var drone := _street_actor("drone", gx, -26.0, 1.0, rng)
+	if drone:
+		drone.node.position.y = 7.0
+	var ufo := _prop("mothership", Vector3(gx + rng.randf_range(-3.0, 3.0), 17.0, -34.0), 0.55, false, false)
+	if ufo:
+		var beam := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.7
+		cone.bottom_radius = 4.2
+		cone.height = 17.0
+		cone.radial_segments = 14
+		beam.mesh = cone
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.albedo_color = Color(0.5, 1.0, 0.8, 0.12)
+		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		beam.material_override = bm
+		beam.position = Vector3(ufo.position.x, 8.5, ufo.position.z)
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(beam)
 	# the end of the street: a wall of trees
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
+
+# One walker of a side street: runs along z, back and forth (aliens toward the camera side, neighbours away from it).
+func _street_actor(model: String, x: float, z: float, speed: float, rng: RandomNumberGenerator) -> Dictionary:
+	var holder := Node3D.new()
+	var m := Art.model(model, true)
+	if m == null:
+		return {}
+	holder.add_child(m)
+	holder.position = Vector3(x, 0.0, z)
+	add_child(holder)
+	var alien := model in ["runner", "heavy", "drone"]
+	var dir := 1.0 if alien else -1.0          # +1: toward the camera (+Z)
+	holder.rotation_degrees.y = -90.0 * dir
+	var a := {"node": holder, "model": m, "legs": [m.get_node_or_null("LegL"), m.get_node_or_null("LegR")],
+		"arms": [m.get_node_or_null("ArmL"), m.get_node_or_null("ArmR")], "z0": -4.0, "z1": -66.0, "speed": speed, "dir": dir,
+		"phase": rng.randf() * 6.0, "fly": model == "drone", "kind": model}
+	_street_actors.append(a)
+	return a
+
+func _update_street_actors(delta: float) -> void:
+	for a in _street_actors:
+		var n: Node3D = a.node
+		n.position.z += a.dir * a.speed * delta
+		if n.position.z > a.z0:
+			a.dir = -1.0
+			n.rotation_degrees.y = 90.0
+		elif n.position.z < a.z1:
+			a.dir = 1.0
+			n.rotation_degrees.y = -90.0
+		var ph: float = a.phase + _clock * a.speed * 2.6
+		if a.fly:
+			n.position.y = 7.0 + sin(_clock * 2.0 + a.phase) * 0.4
+			var spin := (a.model as Node3D).get_node_or_null("Spin") as Node3D
+			if spin:
+				spin.rotation.y += delta * 25.0
+			continue
+		var sw := sin(ph) * (0.9 if a.kind == "runner" else 0.5)
+		var legs: Array = a.legs
+		if legs[0]:
+			(legs[0] as Node3D).rotation.z = sw
+		if legs[1]:
+			(legs[1] as Node3D).rotation.z = -sw
+		var arms: Array = a.arms
+		if arms[0]:
+			(arms[0] as Node3D).rotation.z = -sw * 0.6
+		if arms[1]:
+			(arms[1] as Node3D).rotation.z = sw * 0.6
+		(a.model as Node3D).position.y = absf(cos(ph)) * 0.05
 
 
 # ------------------------------------------------------------------ the village, west to east
@@ -1416,7 +1524,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
 	var poles: Array = []
-	for seg in [[MIN_X - 1.0, 150.0], [392.0, END_X + 3.0]]:
+	for seg in [[MIN_X - 1.0, 150.0 + EX], [392.0 + EX, END_X + 3.0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var len := x1 - x0
@@ -1477,40 +1585,47 @@ func _layout() -> void:
 	_garden_gap(-14.0, rng)
 	_prop("oak", Vector3(-12.0, 0, -3.0), 0.8, false)
 	# 1) a long row of family houses
-	_row_family(6.0, 11, rng)
+	_row_family(6.0, BLOCK * BLOCKS, rng)
+	_side_street_end(rng)
 	# 2) prefab blocks, the supermarket and the cinema
-	_building_row([["panelak3", 158.0, ""], ["panelak3b", 172.0, ""], ["samoska", 188.0, ""], ["kulturak", 204.0, "KINO"]], rng)
+	_building_row([["panelak3", 348, ""], ["panelak3b", 362, ""], ["samoska", 378, ""], ["kulturak", 394, "KINO"]], rng)
 	# 3) the square: post office, well, benches, phone booth, a chapel
-	_building_row([["posta", 228.0, ""]], rng)
-	_prop("well", Vector3(258.0, 0, 0))
-	_solid(Vector3(258.0, 0.45, 0), Vector3(1.6, 0.9, 1.6))
-	_house("kaple", 292.0)
-	_prop("phonebooth", Vector3(238.0, 0, -0.5))
-	_prop("antenna", Vector3(246.0, 0, -3.0))
-	_barricade("sandbags", 244.0, [["villager_cap", true], ["villager_scarf", true]])
-	_barricade("hay", 252.0, [["villager_scarf", true]])
-	_barricade("sandbags", 266.0, [["villager_cap", true]])
-	_barricade("panels", 275.0, [["villager_old", false], ["villager_cap", true]])
-	_barricade("sandbags", 284.0, [["villager_scarf", true], ["villager_cap", true]])
-	_parked_car("car_pink", 236.0)
-	_prop("tractor", Vector3(280.0, 0, 0))
-	_solid(Vector3(280.0, 0.75, 0), Vector3(2.8, 1.5, 1.4))
-	_crate(248.0)
-	_crate(270.0, 0.6)
-	_crate(288.5)
+	_building_row([["posta", 418, ""]], rng)
+	_prop("well", Vector3(448, 0, 0))
+	_solid(Vector3(448, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_house("kaple", 482)
+	_prop("phonebooth", Vector3(428, 0, -0.5))
+	_prop("antenna", Vector3(436, 0, -3.0))
+	_barricade("sandbags", 434, [["villager_cap", true], ["villager_scarf", true]])
+	_barricade("hay", 442, [["villager_scarf", true]])
+	_barricade("sandbags", 456, [["villager_cap", true]])
+	_barricade("panels", 465, [["villager_old", false], ["villager_cap", true]])
+	_barricade("sandbags", 474, [["villager_scarf", true], ["villager_cap", true]])
+	_parked_car("car_pink", 426)
+	_prop("tractor", Vector3(470, 0, 0))
+	_solid(Vector3(470, 0.75, 0), Vector3(2.8, 1.5, 1.4))
+	_crate(438)
+	_crate(460, 0.6)
+	_crate(478.5)
 	# 4) Tuzex, the fire station, the transformer
-	_building_row([["shop_a", 314.0, "TUZEX"], ["hasicarna", 330.0, ""], ["trafo", 342.0, ""]], rng)
+	_building_row([["shop_a", 504, "TUZEX"], ["hasicarna", 520, ""], ["trafo", 532, ""]], rng)
 	# 5) second prefab estate with scaffolding ("akce Z")
-	_building_row([["panelak3", 356.0, ""], ["panelak3b", 370.0, ""]], rng)
-	_scaffolds(338.0)
-	_prop("hriste", Vector3(386.0, 0, -1.0))
+	_building_row([["panelak3", 546, ""], ["panelak3b", 560, ""]], rng)
+	_scaffolds(528)
+	_prop("hriste", Vector3(576, 0, -1.0))
 	# 6) family houses again, then the gate
-	_row_family(398.0, 4, rng)
+	_row_family(588, 4, rng)
 	_prop("gate", Vector3(END_X, 0, 0))
 	_parked_car("car_wartburg", END_X - 12.0)
 	_prop("antenna", Vector3(73.0, 0, -3.0))
 	_prop("phonebooth", Vector3(80.4, 0, -0.5))
 	_parked_car("car_teal", 52.0)
+
+# The side street after the last house of the suburb (the rows only make the gaps between two houses): blocked at its mouth like the others.
+func _side_street_end(rng: RandomNumberGenerator) -> void:
+	var gx := 6.0 + 13.8 * (BLOCK * BLOCKS - 1) + 6.9
+	_gap_decor(gx, rng)
+	_side_street(gx, rng)
 
 func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 13.8) -> void:
 	var prev := ""
@@ -1671,6 +1786,7 @@ func _process(delta: float) -> void:
 		if f.bad and sin(_clock * 23.0 + f.ph) * sin(_clock * 7.3 + f.ph * 2.0) > 0.55:
 			k = 0.15
 		(f.l as OmniLight3D).light_energy = f.base * k
+	_update_street_actors(delta)
 	for i in ships.size():
 		ships[i].position.x += delta * (0.5 + i * 0.15)
 		ships[i].rotation.y = sin(_clock * 0.3 + i) * 0.05

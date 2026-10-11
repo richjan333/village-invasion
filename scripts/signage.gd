@@ -42,7 +42,7 @@ static func attach(level: Node3D) -> void:
 		var zone_name: String = level.ZONES[zone_idx]["name"]
 
 		# Skip intro house and very far locations
-		if hx < 0.0 or hx > 440.0:
+		if hx < 0.0 or hx > 440.0 + Level.EX:
 			continue
 
 		# Density: 0.8 in urban areas (sídliště, náměstí), 0.5 in housing, 0.3 in villas
@@ -116,11 +116,12 @@ static func attach(level: Node3D) -> void:
 	rng2.seed = 42
 	var pole_locations := [
 		{x = 120.0, name = "Zákaz parkování"},
-		{x = 160.0, name = "Orientace"},
-		{x = 230.0, name = "NÁMĚSTÍ MÍRU"},
-		{x = 250.0, name = "Zákaz kouření"},
-		{x = 310.0, name = "TUZEX"},
-		{x = 370.0, name = "Brigáda 2000"},
+		{x = 240.0, name = "Zákaz stání"},
+		{x = 160.0 + Level.EX, name = "Orientace"},
+		{x = 230.0 + Level.EX, name = "NÁMĚSTÍ MÍRU"},
+		{x = 250.0 + Level.EX, name = "Zákaz kouření"},
+		{x = 310.0 + Level.EX, name = "TUZEX"},
+		{x = 370.0 + Level.EX, name = "Brigáda 2000"},
 	]
 	for pole in pole_locations:
 		if rng2.randf() < 0.7:
