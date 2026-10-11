@@ -95,6 +95,7 @@ func build() -> void:
 	_signs()
 	_walls()
 	_front_yards()
+	_suburb_lawn()
 	_collect_exterior()
 	_street_dressing()
 	_foreground_layer()
@@ -704,10 +705,12 @@ func _garden_dressing() -> void:
 				_fence_piece("fence_wire", gx, zline)
 				gx += 2.0
 		if garden:
+			# every house the same: red wire fence at both ends, the hedge in the middle around the door
 			var x := start + 1.0
-			while x <= hx + w / 2.0 - 0.9:
+			var end := hx + w / 2.0
+			while x <= end - 0.9:
 				if absf((x - hx) - door) > 1.3:
-					var kind := "hedge" if style == 0 else ("fence_wire" if style == 1 else ("hedge" if int(x / 2.0) % 2 == 0 else "fence_wire"))
+					var kind := "fence_wire" if (x < start + 2.2 or x > end - 2.2) else "hedge"
 					_fence_piece(kind, x, zline)
 				x += 2.0
 		if garden and hx > 0.0:
@@ -717,6 +720,15 @@ func _garden_dressing() -> void:
 		prev_garden = garden
 
 # ------------------------------------------------------------------ pieces
+
+# A mown lawn along the whole suburb between the front fences and the houses (and in the gaps), so the gardens are green, not bare ground.
+func _suburb_lawn() -> void:
+	var x0 := MIN_X - 40.0
+	var x1 := ES_START
+	var depth := 9.0
+	var lawn := _box(Vector3((x0 + x1) / 2.0, 0.006, -0.78 - depth / 2.0), Vector3(x1 - x0, 0.012, depth), Color(0.36, 0.52, 0.30))
+	lawn.material_override = Art.toon(Color(0.36, 0.52, 0.30), Color.BLACK, 0.0, false)
+
 
 func _ground() -> void:
 	# Cross-section of the world: the front of the ground is cut away at FACE_Z so the
@@ -1354,7 +1366,7 @@ func _front_yards() -> void:
 				_prop("flowerbed", Vector3(bx, 0.0, (-0.9 + zf) / 2.0), 1.0, false, false)
 				if rng.randf() < 0.5:
 					_prop("bush_round", Vector3(bx + side * 1.0, 0.0, (-0.9 + zf) / 2.0 + 0.3), rng.randf_range(0.8, 1.1), false, false)
-		if rng.randf() < 0.4:
+		if rng.randf() < (0.8 if hx < 130.0 else 0.4):
 			var tx := hx + rng.randf_range(-2.8, 2.8)
 			if absf(tx - dx) > 1.6:      # never in front of the door
 				_prop("fruit_tree" if rng.randf() < 0.5 else "oak", Vector3(tx, 0, zf + 1.6 + rng.randf_range(0.0, 1.4)), rng.randf_range(0.9, 1.1) if rng.randf() < 0.5 else rng.randf_range(0.4, 0.58), false, false)
@@ -1769,7 +1781,7 @@ func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 1
 		var hx := x0 + i * spacing
 		_house(model, hx)
 		_window_slots(hx, model, rng)
-		if (i / 3) % 2 == 0:
+		if (i / 3) % 2 == 0 or hx < 130.0:
 			_forest(hx - spacing / 2.0, hx + spacing / 2.0, rng)
 		if i < count - 1:
 			_gap_decor(hx + spacing / 2.0, rng)
