@@ -66,6 +66,19 @@ func _ready() -> void:
 	arena.spawner = spawner
 	arena.finished.connect(_win)
 	add_child(arena)
+	cheats = Cheats.new()
+	cheats.player = player
+	cheats.level = level
+	cheats.spawner = spawner
+	cheats.arena = arena
+	cheats.cam = cam
+	add_child(cheats)
+	if _flag("--god"):
+		player.god = true
+	if _flag("--infammo"):
+		player.inf_ammo = true
+	if _flag("--nospawn"):
+		spawner.active = false
 	phases = Phases.new()
 	phases.level = level
 	phases.hud = hud
@@ -96,6 +109,8 @@ func _ready() -> void:
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
 		_arenatest.call_deferred()
+	if _opt("--tour=") != "":
+		_tour.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -185,7 +200,7 @@ func _start_play() -> void:
 	if Game.state != Game.State.INTRO:
 		return
 	Game.set_state(Game.State.PLAY)
-	spawner.active = true
+	spawner.active = not _flag("--nospawn")
 	if not _flag("--skipintro") and not _flag("--autoplay") and not _flag("--selftest"):
 		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
 		hud.set_objective("Dojdi na konec obce – na ÚV")
@@ -237,6 +252,7 @@ func _process(_delta: float) -> void:
 
 var _nag := false
 var arena: Arena
+var cheats: Cheats
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -459,6 +475,68 @@ func _hometest() -> void:
 		for f in fails:
 			print("HOMETEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Dev: a tour of the whole map with godmode: teleports the hero along the village and saves one screenshot per stop into the --tour=<dir> folder
+# (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).
+func _tour_points() -> Array:
+	var pts: Array = []
+	pts.append(["house_bedroom", -9.0, 0.0, 0.05])
+	pts.append(["house_attic", -9.0, 0.0, 10.6])
+	var x := 6.0
+	while x < Level.ES_START:
+		pts.append(["suburb", x, 0.0, 0.05])
+		x += 22.0
+	for sx in [81.9, 164.7, 247.5, 330.3]:
+		pts.append(["sidestreet", sx, 0.0, 0.05])
+	x = Level.ES_START + 10.0
+	while x < Level.ES_START + Level.ES_LEN:
+		pts.append(["estate", x, 0.0, 0.05])
+		x += 26.0
+	for tx in [700.0, 722.0, 750.0, 782.0, 808.0, 830.0, 852.0, 872.0, 896.0, 908.0]:
+		pts.append(["village", tx, 0.0, 0.05])
+	var ax := Level.SQ_X0
+	pts.append(["arena_entry", ax - 6.0, 0.0, 0.05])
+	pts.append(["arena_mouth", ax + 8.0, 3.0, 0.05])
+	pts.append(["arena_left", ax + 14.0, -20.0, 0.05])
+	pts.append(["arena_rocket", ax + 38.0, -8.0, 0.05])
+	pts.append(["arena_uv", ax + 38.0, -33.0, 0.05])
+	pts.append(["arena_right", ax + 62.0, -20.0, 0.05])
+	pts.append(["arena_front", ax + 38.0, 6.0, 0.05])
+	return pts
+
+func _tour() -> void:
+	var dir := _opt("--tour=")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var combat := _flag("--tour-combat")
+	await get_tree().create_timer(1.5).timeout
+	player.locked = false
+	player.god = true
+	player.inf_ammo = true
+	spawner.active = false
+	arena.set_physics_process(false)
+	level.activate_phase2(true)
+	var pts := _tour_points()
+	var n := 0
+	for p in pts:
+		var label: String = p[0]
+		var in_arena := label.begins_with("arena_") and label != "arena_entry"
+		cheats.teleport_to(float(p[1]), float(p[2]))
+		player.global_position.y = float(p[3])
+		if label.begins_with("house"):
+			player.set_arena(false)
+		if combat:
+			for k in ["runner", "heavy", "drone"]:
+				var e := Enemy.new()
+				e.arena = in_arena
+				e.setup(k)
+				e.position = player.global_position + Vector3(4.0 + randf() * 3.0, 0.1 if k != "drone" else (1.4 if in_arena else 2.2), (randf() - 0.5) * 6.0 if in_arena else 0.0)
+				add_child(e)
+		await get_tree().create_timer(1.6).timeout
+		var path := "%s/%02d_%s_x%d.png" % [dir, n, label, int(p[1])]
+		get_viewport().get_texture().get_image().save_png(path)
+		n += 1
+	print("TOUR DONE ", n, " shots in ", dir)
+	get_tree().quit(0)
 
 # Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
 # fight, the opening door and the win by reaching the Central Committee building.

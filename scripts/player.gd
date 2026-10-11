@@ -53,6 +53,8 @@ var _peek := 0.0
 # Input state; filled from the real input unless a bot drives the hero.
 var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
 var bot := false
+var god := false            # cheat (F1): no damage
+var inf_ammo := false       # cheat (F2): never runs dry
 var arena := false          # the square (milestone 6): the hero moves in X and Z, aims over the ground and fires level, the camera looks down
 var arena_aim := Vector3.RIGHT
 var arena_min := Vector2(-1e9, -1e9)     # x / z limits of the arena (set by Arena once the fight begins)
@@ -234,6 +236,10 @@ func _update_aim() -> void:
 
 func _weapon(delta: float) -> void:
 	_fire_cd -= delta
+	if inf_ammo and (ammo < MAX_AMMO or reloading):
+		ammo = MAX_AMMO
+		reloading = false
+		ammo_changed.emit(ammo, MAX_AMMO, false)
 	if not has_gun:
 		return
 	if reloading:
@@ -446,7 +452,7 @@ func _animate_arena(delta: float) -> void:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, PI / 2.0, minf(delta * 16.0, 1.0))
 
 func take_damage(amount: int, kind := "") -> void:
-	if dead or invulnerable or _hurt_cd > 0.0:
+	if dead or god or invulnerable or _hurt_cd > 0.0:
 		return
 	if covered and kind == "proj":
 		return
