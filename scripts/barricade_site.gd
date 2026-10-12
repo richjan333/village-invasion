@@ -134,8 +134,9 @@ func _builder(idx: int) -> void:
 		_next += 1
 		var kind := _kinds[slot]
 		var door_x := level.nearest_door(site_x)
+		var door_z := level.door_z(door_x)
 		var c := _make_carrier(kind)
-		c.position = Vector3(door_x, 0.0, -1.0)
+		c.position = Vector3(door_x, 0.0, door_z)       # out of the front door, down the garden path, through the gate
 		await _walk(c, Vector3(door_x, 0.0, 0.6))
 		if _stopped or not is_instance_valid(c):
 			return
@@ -156,7 +157,7 @@ func _builder(idx: int) -> void:
 		Fx.burst(to + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
 		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
 		await _walk(c, Vector3(door_x, 0.0, 0.6))
-		await _walk(c, Vector3(door_x, 0.0, -1.0))
+		await _walk(c, Vector3(door_x, 0.0, door_z))
 		if is_instance_valid(c):
 			_carriers.erase(c)
 			c.queue_free()

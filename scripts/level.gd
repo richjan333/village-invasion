@@ -1832,7 +1832,6 @@ func _west_edge(rng: RandomNumberGenerator) -> void:
 # The side street after the last house of the suburb (the rows only make the gaps between two houses): blocked at its mouth like the others.
 func _side_street_end(rng: RandomNumberGenerator) -> void:
 	var gx := 6.0 + 13.8 * (BLOCK * BLOCKS - 1) + 6.9
-	_gap_decor(gx, rng)
 	_side_street(gx, rng)
 
 func _row_family(x0: float, count: int, _rng: RandomNumberGenerator, spacing := 13.8) -> void:
@@ -1853,9 +1852,13 @@ func _row_family(x0: float, count: int, _rng: RandomNumberGenerator, spacing := 
 		if (i / 3) % 2 == 0 or hx < 130.0:
 			_forest(hx - spacing / 2.0, hx + spacing / 2.0, lr)
 		if i < count - 1:
-			_gap_decor(hx + spacing / 2.0, lr)
-			if not _is_side_gap(hx + spacing / 2.0):
-				_garden_gap(hx + spacing / 2.0, lr)
+			var gap := hx + spacing / 2.0
+			if not _is_side_gap(gap):             # the mouth of a side street stays open
+				var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
+				var mir: bool = _houses.back()[3]
+				var gate_x: float = hx + info[1] * (-1.0 if mir else 1.0)
+				_gap_decor(gap, lr, gate_x)
+				_garden_gap(gap, lr)
 
 # A stretch of woods behind the houses (the rest of the street keeps the estate skyline).
 func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
@@ -1945,12 +1948,13 @@ func _window_slots(hx: float, model: String, rng: RandomNumberGenerator) -> void
 			_window_npc(hx, sl[0], vm2, vm2 != "villager_old", 1 if rng.randf() < 0.5 else -1, sl[1])
 
 # What fills the gap between two buildings: a barricade, a parked car, crates, a barrel.
-func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
+func _gap_decor(gx: float, rng: RandomNumberGenerator, barricade_x := NAN) -> void:
+	var bx := gx if is_nan(barricade_x) else barricade_x      # in the villa streets the neighbours build in front of their own gate
 	var groups := [[["villager_cap", true]], [["villager_scarf", true]], [["villager_m3", true]], [["villager_f2", true]], [["villager_f3", true], ["villager_m3", true]], [["villager_old", false], ["villager_cap", true]], [["villager_scarf", true], ["villager_cap", true]], [["villager_f2", true], ["villager_old", false]]]
 	var kinds := ["sandbags", "panels", "hay"]
 	match rng.randi() % 10:
 		0, 1, 2, 3, 4:
-			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
+			_barricade(kinds[rng.randi() % 3], bx, groups[rng.randi() % groups.size()])
 		5, 6:
 			var car: String = CARS[rng.randi() % CARS.size()]
 			_parked_car(car, gx)
@@ -1960,7 +1964,7 @@ func _gap_decor(gx: float, rng: RandomNumberGenerator) -> void:
 			_p2(_solid(Vector3(gx, 0.45, 0), Vector3(0.7, 0.9, 0.7)))
 			_crate(gx + 1.6)
 		8:
-			_barricade(kinds[rng.randi() % 3], gx, groups[rng.randi() % groups.size()])
+			_barricade(kinds[rng.randi() % 3], bx, groups[rng.randi() % groups.size()])
 			_crate(gx + 2.4, 0.6)
 		_:
 			_crate(gx)
@@ -2296,6 +2300,10 @@ func _roof_guards() -> void:
 			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7 - _sb(h[1])), 1 if rng.randf() < 0.5 else -1, true)
 
 # X of the front door closest to x: where the neighbours carry junk from.
+# z of a family house's front door (the end of the garden path)
+func door_z(x: float) -> float:
+	return -1.5 - _sb(x) + 0.5
+
 func nearest_door(x: float) -> float:
 	var best := x
 	var bd := 1e9
