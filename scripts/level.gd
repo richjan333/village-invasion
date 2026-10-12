@@ -705,13 +705,15 @@ func _garden_dressing() -> void:
 				_fence_piece("fence_wire", gx, zline)
 				gx += 2.0
 		if garden:
-			# every house the same: red wire fence at both ends, the hedge in the middle around the door
+			# one unbroken red wire fence along the frontage (only the door gap is open); some houses also have a hedge right behind it
 			var x := start + 1.0
 			var end := hx + w / 2.0
+			var hedge_behind := rng.randf() < 0.55
 			while x <= end - 0.9:
 				if absf((x - hx) - door) > 1.3:
-					var kind := "fence_wire" if (x < start + 2.2 or x > end - 2.2) else "hedge"
-					_fence_piece(kind, x, zline)
+					_fence_piece("fence_wire", x, zline)
+					if hedge_behind:
+						_prop("hedge", Vector3(x, 0, zline - 0.62), 1.0, true, false)
 				x += 2.0
 		if garden and hx > 0.0:
 			for ps in [-1.0, 1.0]:      # stone gate pillars either side of the garden path
