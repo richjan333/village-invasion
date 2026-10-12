@@ -7,6 +7,10 @@ const MODELS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3"
 const LINES := ["Aaaaa!", "Utíkejte!", "Jsou tady!", "Maminko!", "Pomoc!", "Kam to běžíte?!", "Zachraň se, kdo můžeš!", "Já chci domů!", "Ne, ne, ne!", "To je konec míru!"]
 const MAX_BUBBLES := 2
 static var bubbles := 0
+const MAX_STEPS := 3        # footsteps allowed per physics tick bucket (shared by the whole crowd)
+static var _steps_frame := -1
+static var _steps_left := 0
+static var _scream_cool := 0.0
 
 var _model: Node3D
 var _loco: Locomotion
@@ -19,6 +23,7 @@ var _repath_in := 0.0
 var _leaving := false
 var _cur := 0.0
 var _arm: Node3D
+var _step_in := randf_range(0.0, 0.5)
 
 static func spawn_group(parent: Node, count: int) -> void:
 	for k in count:
@@ -69,11 +74,17 @@ func _physics_process(delta: float) -> void:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
 	if _arm:      # the one arm these models have is thrown up in the air, flailing
 		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5
+	if moving:
+		_step_in -= delta
+		if _step_in <= 0.0:
+			_step_in = 0.9 / _speed * 2.6 * randf_range(0.9, 1.2)
+			_footstep()
 	_say_in -= delta
 	if _say_in <= 0.0:
 		_say_in = randf_range(3.0, 8.0)
 		if not _leaving and bubbles < MAX_BUBBLES:
 			_shout(LINES[randi() % LINES.size()])
+			_scream()
 	if _leaving and _i >= _path.size() - 1 and _path.size() > 0:
 		queue_free()
 
@@ -124,3 +135,24 @@ func _shout(text: String) -> void:
 	tw.tween_callback(func():
 		bubbles -= 1
 		l.queue_free())
+
+# Sparse crowd audio: only ~1 in 3 steps sounds, at most MAX_STEPS per frame, and only nearby (Sfx.play_at attenuates by distance).
+func _footstep() -> void:
+	if randf() > 0.33:
+		return
+	var f := Engine.get_physics_frames()
+	if f != _steps_frame:
+		_steps_frame = f
+		_steps_left = MAX_STEPS
+	if _steps_left <= 0:
+		return
+	_steps_left -= 1
+	Sfx.play_at("crowd_step", global_position.x, -14.0, randf_range(0.85, 1.15))
+
+# At most one scream per ~1.2 s across the whole crowd, tied to the speech bubble.
+func _scream() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _scream_cool:
+		return
+	_scream_cool = now + 1.2
+	Sfx.play_at("crowd_scream%d" % (1 + randi() % 3), global_position.x, -10.0, randf_range(0.9, 1.15))

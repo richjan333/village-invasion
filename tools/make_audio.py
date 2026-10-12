@@ -275,8 +275,32 @@ def enemy_death():
         out.append(body + dust)
     save("enemy_death", lowpass(out, 0.2), 0.75)
 
+def crowd_step():
+    # A short dull footfall on the cobbles.
+    L = n(0.09); out = []
+    for i in range(L):
+        t = i / SR
+        out.append((noise() * 0.5 + sine(95 * t) * 0.9) * math.exp(-t * 55))
+    save("crowd_step", lowpass(out, 0.3), 0.5)
+
+def crowd_scream(k):
+    # A panicked shout: rising-falling vowel-ish pitch with vibrato and breath.
+    L = n(0.55 + 0.1 * k); out = []; ph = 0.0
+    base = (430, 520, 360)[k]
+    for i in range(L):
+        t = i / SR; u = t / (L / SR)
+        f = base * (1.0 + 0.5 * math.sin(math.pi * min(1.0, u * 1.2))) * (1.0 + 0.03 * sine(7 * t))
+        ph += f / SR
+        env = min(1.0, t / 0.05) * max(0.0, 1.0 - u) ** 0.7
+        v = saw(ph) * 0.5 + sine(ph * 2) * 0.3 + noise() * 0.15
+        out.append(v * env)
+    save("crowd_scream%d" % (k + 1), lowpass(out, 0.45), 0.6)
+
+def crowd_screams():
+    for k in range(3): crowd_scream(k)
+
 import sys
-for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death):
+for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
         continue
     f()
