@@ -478,7 +478,8 @@ func take_damage(amount: int, _kind := "") -> void:
 		_loco.flinch(0.35 if kind == "heavy" else 1.0)
 	_flash = 0.1
 	Art.set_flash(_model, 1.0)
-	Sfx.play_at("hit", global_position.x, -2.0)
+	if hp > 0:
+		Sfx.play_at("hit", global_position.x, -2.0)
 	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
 	if arena:
 		var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
@@ -558,6 +559,7 @@ func _die() -> void:
 
 # Impact: the dust cloud, the shake if the hero is close, the body splatting flat and the oozing puddle.
 func _splat() -> void:
+	Sfx.play_at("enemy_death", global_position.x, -1.5, 0.9 if kind == "heavy" else 1.0)
 	var heavy := kind == "heavy"
 	var pl := Game.player as Node3D
 	Fx.burst(global_position + Vector3(0, 0.12, 0), Color(0.75, 0.6, 0.5), 14 if heavy else 10, 2.6, 0.15 if heavy else 0.12, 0.6, 1.0)

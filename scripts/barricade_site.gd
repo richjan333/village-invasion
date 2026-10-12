@@ -220,7 +220,7 @@ func _collapse() -> void:
 	Fx.debris(Vector3(site_x, 0.8, 0.9), -1.0)
 	Fx.burst(Vector3(site_x, 0.6, 0.9), Color(0.7, 0.62, 0.45), 16, 4.0, 0.2, 0.9, 3.0)
 	Game.add_shake(0.2)
-	Sfx.play_at("hit", site_x, -3.0, 0.5)
+	Sfx.play_at("barricade_break", site_x, -2.0, 0.8)
 	for c in get_children():
 		if c is Node3D:
 			var n := c as Node3D

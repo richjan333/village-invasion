@@ -121,7 +121,7 @@ static func _burst_bags(at: Vector3, size: Vector3, yaw: float) -> void:
 	Fx.burst(at + Vector3(0, 0.7, 0), Color(0.78, 0.68, 0.45), 18, 4.0, 0.2, 1.0, 3.0)
 	Fx.burst(at + Vector3(0, 0.5, 0), Color(0.62, 0.52, 0.32), 10, 3.0, 0.1, 0.8, 8.0)
 	Game.add_shake(0.14)
-	Sfx.play_at("hit", at.x, -3.0, 0.6)
+	Sfx.play_at("bag_break", at.x, -2.5, 0.9)
 	var basis := Basis(Vector3.UP, yaw)
 	for i in 14:
 		var local := Vector3(randf_range(-size.x * 0.4, size.x * 0.4), randf_range(0.2, 1.2), randf_range(-size.z * 0.3, size.z * 0.3))

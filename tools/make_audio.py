@@ -240,8 +240,43 @@ def rummage():
         out.append(noise() * (math.exp(-t * 14) * 0.5 + (0.25 if 0.18 < t < 0.3 else 0.0) * math.exp(-(t - 0.18) * 20)) + sine(140 * t) * math.exp(-t * 18) * 0.5)
     save("rummage", lowpass(out, 0.4), 0.55)
 
+def bag_break():
+    # A compact dull sack impact followed by a short, dry sand spill.
+    L = n(0.72); out = []
+    for i in range(L):
+        t = i / SR
+        thud = (noise() * 0.55 + sine(72 * t) * 1.1) * math.exp(-t * 24)
+        spill_env = max(0.0, 1.0 - t / 0.72) ** 1.5
+        spill = noise() * spill_env * (0.28 if t > 0.035 else 0.0)
+        out.append(thud + spill)
+    save("bag_break", lowpass(out, 0.32), 0.72)
+
+def barricade_break():
+    # Several heavy wooden impacts, then a broad gritty fall and settling debris.
+    L = n(1.25); out = [0.0] * L
+    for start, strength, freq in ((0.0, 1.0, 58), (0.16, 0.72, 76), (0.34, 0.48, 48)):
+        for i in range(n(0.3)):
+            t = i / SR
+            k = int(start * SR) + i
+            if k < L:
+                out[k] += (noise() * 0.48 + sine(freq * t) * 1.2) * math.exp(-t * 14) * strength
+    for i in range(L):
+        t = i / SR
+        out[i] += noise() * max(0.0, 1.0 - t / 1.25) ** 1.4 * (0.35 if t > 0.12 else 0.0)
+    save("barricade_break", lowpass(out, 0.22), 0.82)
+
+def enemy_death():
+    # A wet, low body impact with a brief dusty tail.
+    L = n(0.62); out = []
+    for i in range(L):
+        t = i / SR
+        body = (sine(54 * t) * 1.15 + noise() * 0.55) * math.exp(-t * 11)
+        dust = noise() * math.exp(-max(0.0, t - 0.06) * 8) * 0.2
+        out.append(body + dust)
+    save("enemy_death", lowpass(out, 0.2), 0.75)
+
 import sys
-for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage):
+for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death):
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
         continue
     f()
