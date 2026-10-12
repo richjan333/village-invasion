@@ -311,8 +311,10 @@ func shoot() -> Dictionary:
 			(t as Object).take_damage(int(hits[t]) * PELLET_DAMAGE)
 	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
+	Fx.burst(muzzle + Vector3(aim_dir.x, aim_dir.y, 0) * 0.3, Color(0.75, 0.75, 0.78), 5, 0.7, 0.14, 1.2, -0.9)      # a wisp of powder smoke
 	Sfx.play("shot", -2.0)
 	Game.add_shake(0.16)
+	_kick_gun()
 	velocity.x -= aim_dir.x * 2.0
 	ammo_changed.emit(ammo, MAX_AMMO, reloading)
 	if ammo <= 0:
@@ -451,6 +453,8 @@ func take_damage(amount: int, kind := "") -> void:
 		return
 	if covered and kind == "proj":
 		return
+	if _loco:
+		_loco.flinch(1.0)
 	health = maxi(health - amount, 0)
 	_hurt_cd = 0.4
 	_regen_wait = 2.5
@@ -570,6 +574,13 @@ func set_gun(on: bool) -> void:
 	if _arm_b:
 		_arm_b.visible = true
 
+var _gun_kick := 0.0         # the gun jumps up when fired, then settles (rad)
+
+func _kick_gun() -> void:
+	_gun_kick = 0.55
+	if _loco:
+		_loco.recoil(1.0)
+
 var _loco: Locomotion
 var _lying := false
 var _standing := false
@@ -589,7 +600,12 @@ func _animate(delta: float) -> void:
 			if _loco.step_side >= 0 and script_speed > 0.3:
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
-	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x))
+	_gun_kick = lerpf(_gun_kick, 0.0, minf(delta * 9.0, 1.0))
+	var reload_dip := 0.0
+	if reloading:
+		var prog := 1.0 - clampf(_reload_left / RELOAD_TIME, 0.0, 1.0)
+		reload_dip = -0.9 * sin(prog * PI)          # the gun tips down while the shells go in, then comes back up
+	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x)) + _gun_kick + reload_dip
 	var ground_speed := absf(velocity.x) if is_on_floor() else absf(velocity.x)
 	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
 	_loco.update(delta, ground_speed, is_on_floor(), velocity.y, _crouch_blend)

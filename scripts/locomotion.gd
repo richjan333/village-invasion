@@ -30,6 +30,7 @@ var lean := 0.0
 var squash := 0.0          # >0 squashed, <0 stretched
 var step_side := -1        # 0 / 1 for one update after a foot lands, else -1 (dust, sound)
 
+var windup := 0.0          # 0..1 set by the owner before an attack: leans back, knees bend (anticipation)
 var _lean_v := 0.0
 var _squash_v := 0.0
 var _was_floor := true
@@ -47,6 +48,19 @@ func _init(m: Node3D, kind: String) -> void:
 	arm_r = m.get_node_or_null("ArmR") as Node3D
 	if leg_l:
 		leg_len = leg_l.position.y
+
+# Impulses on the springs (the cartoon 'juice'): a gun kick, a hit, a lunge forward.
+func recoil(strength := 1.0) -> void:
+	_lean_v -= 3.2 * strength
+	_squash_v += 4.0 * strength
+
+func flinch(strength := 1.0) -> void:
+	_lean_v -= 5.5 * strength
+	_squash_v += 7.0 * strength
+
+func lunge(strength := 1.0) -> void:
+	_lean_v += 7.0 * strength
+	_squash_v -= 5.0 * strength
 
 func update(delta: float, speed: float, on_floor: bool, vel_y: float, crouch := 0.0) -> void:
 	step_side = -1
@@ -67,7 +81,7 @@ func update(delta: float, speed: float, on_floor: bool, vel_y: float, crouch := 
 	squash += _squash_v * delta
 	squash = clampf(squash, -0.5, 0.7)
 	# lean on a spring: lags when starting, overshoots (backwards) when stopping
-	var lean_goal: float = float(style.lean) * clampf(sn, 0.0, 1.0) * (1.0 if on_floor else 0.6)
+	var lean_goal: float = float(style.lean) * clampf(sn, 0.0, 1.0) * (1.0 if on_floor else 0.6) - 0.4 * windup
 	_lean_v += ((lean_goal - lean) * 120.0 - _lean_v * 11.0) * delta
 	lean += _lean_v * delta
 	if on_floor:
@@ -99,8 +113,9 @@ func update(delta: float, speed: float, on_floor: bool, vel_y: float, crouch := 
 			thigh[side] = (0.85 if side == 0 else -0.35) * tuck
 			flex[side] = (1.2 if side == 0 else 0.7) * tuck + 0.2
 		# crouching: thighs forward, knees deeply bent
-		thigh[side] = lerpf(thigh[side], 0.9, crouch)
-		flex[side] = lerpf(flex[side], 1.7, crouch)
+		var bend := clampf(crouch + 0.45 * windup, 0.0, 1.0)
+		thigh[side] = lerpf(thigh[side], 0.9, bend)
+		flex[side] = lerpf(flex[side], 1.7, bend)
 	# hips: the lower the support foot would be, the lower the body (so the feet touch the ground), plus a little hop between steps
 	var reach := 0.0
 	var half := leg_len * 0.5

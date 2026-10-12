@@ -178,6 +178,8 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 		var dy: float = absf(target.global_position.y - global_position.y)
 		if absf(dx) < 1.15 and dy < 1.8 and _attack_cd <= 0.0:
 			_attack_cd = cfg.melee_cd
+			if _loco:
+				_loco.lunge(1.0)
 			if target.has_method("take_damage"):
 				target.take_damage(cfg.melee, "melee")
 			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
@@ -235,6 +237,14 @@ func _fire_projectile() -> void:
 		from.z = _vz
 		to.z = 0.0
 	var dir := (to - from).normalized()
+	if kind == "heavy" and _cannon:
+		if _cannon_x == INF:
+			_cannon_x = _cannon.position.x
+		var ctw := create_tween()
+		ctw.tween_property(_cannon, "position:x", _cannon_x - 0.3, 0.05)
+		ctw.tween_property(_cannon, "position:x", _cannon_x, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		if _loco:
+			_loco.recoil(0.7)
 	var p := Projectile.new()
 	p.damage = cfg.dmg
 	p.arena = arena
@@ -287,6 +297,8 @@ func _arena_think(delta: float) -> void:
 	if target and cfg.get("melee", 0) > 0:
 		if dist < 1.2 and _attack_cd <= 0.0:
 			_attack_cd = cfg.melee_cd
+			if _loco:
+				_loco.lunge(1.0)
 			target.take_damage(cfg.melee, "melee")
 			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
 			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
@@ -320,13 +332,20 @@ func _arena_clear_shot() -> bool:
 
 var _loco: Locomotion
 var _face := 1.0
+var _cannon_x := INF
 
 func _animate_walk(delta: float) -> void:
 	if cfg.flying:
 		return
 	if _loco == null:
 		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
+		_loco.squash = 0.65          # pops up out of the street when it appears
 	var sp := Vector2(velocity.x, velocity.z).length()
+	var wind := 0.0
+	if cfg.get("melee", 0) > 0 and target and is_instance_valid(target):
+		var gap := absf(target.global_position.x - global_position.x) if not arena else Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
+		wind = 1.0 if (gap < 2.4 and _attack_cd < 0.3) else 0.0      # anticipation before the strike
+	_loco.windup = lerpf(_loco.windup, wind, minf(delta * 14.0, 1.0))
 	_loco.update(delta, sp, is_on_floor(), velocity.y)
 	_loco.apply(1.0 if arena else _face)
 	if _loco.step_side >= 0 and sp > 1.0:
@@ -342,6 +361,8 @@ func take_damage(amount: int, _kind := "") -> void:
 	if dead:
 		return
 	hp -= amount
+	if _loco:
+		_loco.flinch(0.35 if kind == "heavy" else 1.0)
 	_flash = 0.1
 	Art.set_flash(_model, 1.0)
 	Sfx.play_at("hit", global_position.x, -2.0)

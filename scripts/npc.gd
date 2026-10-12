@@ -56,6 +56,11 @@ var _duck_depth := 0.5
 var _base := 0.0                # lifts neighbours behind a barricade so head and shoulders show above it
 var _bubble_node: Node3D
 
+var _gun_jump := 0.0
+var _applied_jump := 0.0
+var _kick := 0.0                 # recoil / flinch of the body, a decaying spring (rad)
+var _kick_v := 0.0
+var _breath := randf() * 6.0
 var _model: Node3D
 var _gun_pivot: Node3D
 var _state := "idle"
@@ -152,7 +157,11 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	if mode == "stand":
-		_model.scale.x = float(facing)
+		_breath += delta
+		_model.scale = Vector3(float(facing), 1.0 + 0.012 * sin(_breath * 2.2), 1.0)
+		_kick_v += (-_kick * 220.0 - _kick_v * 14.0) * delta
+		_kick += _kick_v * delta
+		_model.rotation.z = -_kick * facing + 0.02 * sin(_breath * 1.1)      # a slow sway on the spot
 		return
 	_timer -= delta
 	_scan_in -= delta
@@ -166,6 +175,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_civilian_logic(delta, threatened)
 	if _gun_pivot:
+		_gun_pivot.rotation.z -= _applied_jump
 		if _state == "reload":
 			_animate_reload()
 		else:
@@ -174,7 +184,15 @@ func _physics_process(delta: float) -> void:
 				_hinge.rotation.z = lerpf(_hinge.rotation.z, 0.0, delta * 18.0)
 		if _arm_b and _gun_pivot.visible:
 			_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, clampf(delta * 16.0, 0.0, 1.0))
-	_model.scale.x = float(facing)
+	_kick_v += (-_kick * 220.0 - _kick_v * 14.0) * delta
+	_kick += _kick_v * delta
+	_gun_jump = lerpf(_gun_jump, 0.0, minf(delta * 10.0, 1.0))
+	if _gun_pivot:
+		_gun_pivot.rotation.z += _gun_jump
+		_applied_jump = _gun_jump
+	_breath += delta
+	var wob := 1.0 + 0.012 * sin(_breath * 2.2)
+	_model.scale = Vector3(float(facing), wob, 1.0)
 	if mode == "window":
 		var lean := 0.14
 		if _state == "peek":
@@ -184,11 +202,13 @@ func _physics_process(delta: float) -> void:
 		elif _state == "reload":
 			lean = -0.06
 		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
-		var a := -_lean * facing
+		var a := -_lean * facing - _kick * facing
 		_model.rotation.z = a
 		_model.position.z = _lean * 0.5
 		_model.position.x = 0.82 * sin(a)                      # bend at the hips
 		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a))
+	else:
+		_model.rotation.z = -_kick * facing
 	_bubble_check()
 
 # --- speech bubble: shouted once when the hero comes near
@@ -412,6 +432,8 @@ func _fire() -> void:
 	# the aliens are drawn on the road: tracers lean toward it, and reach the target's drawn depth
 	var zt: float = _target.visual_point().z if (_target and is_instance_valid(_target)) else from.z + 1.0
 	end.z = from.z + (zt - from.z) * minf(1.0, (end - from).length() / maxf((aim - from).length(), 0.1))
+	_kick_v -= 5.0
+	_gun_jump = 0.4
 	Fx.tracer(muzzle, end, Color(1.0, 0.9, 0.6), 0.035, 0.12)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 4, 1.2, 0.08, 0.5, -0.5)
 	Sfx.play_at("npc_shot", global_position.x, -4.0, 1.25 if weapon == "pistol" else (0.85 if weapon == "rifle" else 1.0))
@@ -420,6 +442,7 @@ func take_damage(amount: int, _kind := "") -> void:
 	if dead:
 		return
 	health -= amount
+	_kick_v -= 9.0
 	Fx.burst(global_position + Vector3(0, 0.9, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.3)
 	if health <= 0:
 		_die()
