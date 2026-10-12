@@ -519,12 +519,86 @@ func _die() -> void:
 		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
 		tw.tween_interval(1.4)
 	else:
-		# tip over backwards from the facing direction, resting on its back
-		var back := 1.0 if _model.scale.x > 0.0 else -1.0
+		# knocked back, toppled over and splatted flat on the pavement (heavy is the tame version:
+		# a shorter hop, a slower topple and no bounce)
+		var heavy := kind == "heavy"
+		var dir := Vector3(-(1.0 if _model.scale.x > 0.0 else -1.0), 0.0, 0.0)      # side mode: away from the way it used to face
+		if arena:
+			var pl := Game.player as Node3D
+			var away := global_position - pl.global_position if pl else Vector3(0.0, 0.0, 1.0)
+			away.y = 0.0
+			dir = away.normalized() if away.length() > 0.05 else Vector3(0.0, 0.0, 1.0)
+		var hop := 0.22 if heavy else 0.5
+		var fall_t := 0.55 if heavy else 0.35
+		var bounce := 0.0 if heavy else 0.15
+		var kick := 0.7 if heavy else 1.5
+		var y0 := position.y
 		var rest: float = float(cfg.radius) * 0.9
-		tw.tween_property(self, "rotation:z", back * PI / 2.0, 0.5 if kind == "runner" else 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(self, "position:y", position.y + rest, 0.5 if kind == "runner" else 0.75)
-		tw.tween_callback(func(): Fx.burst(global_position + Vector3(0, 0.2, 0), Color(0.75, 0.6, 0.5), 8, 2.5, 0.12, 0.6, 4.0))
-		tw.tween_interval(2.6)
-		tw.tween_property(self, "position:y", position.y - 0.9, 1.0).set_trans(Tween.TRANS_SINE)
+		var kb := create_tween()      # the push slides the body along while it is still in the air
+		kb.tween_property(self, "position:x", position.x + dir.x * kick, 0.5).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		if arena:
+			kb.parallel().tween_property(self, "position:z", position.z + dir.z * kick, 0.5).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "position:y", y0 + hop, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if arena:
+			# topple around the horizontal axis perpendicular to the fall, so it lands on its back
+			var axis := Vector3.UP.cross(dir).normalized()
+			var q0 := quaternion
+			var q1 := Quaternion(axis, PI / 2.0) * q0
+			tw.tween_method(func(t: float): quaternion = q0.slerp(q1, t), 0.0, 1.0, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		else:
+			tw.tween_property(self, "rotation:z", (1.0 if _model.scale.x > 0.0 else -1.0) * PI / 2.0, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "position:y", y0 + rest, fall_t + 0.02)
+		tw.tween_callback(_splat)      # dust, shake, squash, sprawled limbs and the puddle: all on impact
+		if bounce > 0.0:
+			tw.tween_property(self, "position:y", y0 + rest + bounce, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(self, "position:y", y0 + rest, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_interval(2.5)
+		tw.tween_property(self, "position:y", y0 - 0.9, 1.0).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(queue_free)
+
+# Impact: the dust cloud, the shake if the hero is close, the body splatting flat and the oozing puddle.
+func _splat() -> void:
+	var heavy := kind == "heavy"
+	var pl := Game.player as Node3D
+	Fx.burst(global_position + Vector3(0, 0.12, 0), Color(0.75, 0.6, 0.5), 14 if heavy else 10, 2.6, 0.15 if heavy else 0.12, 0.6, 1.0)
+	if pl and global_position.distance_to(pl.global_position) < 10.0:
+		Game.add_shake(0.12 if heavy else 0.1)
+	# squash it flat, keeping the mirroring sign of _model.scale.x in side mode
+	var sx := signf(_model.scale.x)
+	var up_l := (_model.global_transform.basis.orthonormalized().inverse() * Vector3.UP).abs()      # which model axis points up now that it lies on its back
+	var flat := Vector3(1.3, 1.3, 1.3)
+	flat[up_l.max_axis_index()] = 0.35
+	var splat := create_tween()
+	splat.tween_property(_model, "scale", Vector3(flat.x * sx, flat.y, flat.z), 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
+		if limb:
+			var lt := create_tween().set_parallel(true)
+			lt.tween_property(limb, "rotation:z", randf_range(-1.2, 1.2), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			lt.tween_property(limb, "rotation:x", randf_range(-1.2, 1.2), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_make_puddle()
+
+# A flat, unshaded stain under the body that spreads out and fades away.
+func _make_puddle() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var stain := MeshInstance3D.new()
+	stain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.1
+	disc.bottom_radius = 0.1
+	disc.height = 0.01
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.15, 0.5, 0.35, 0.7) if kind == "heavy" else Color(0.55, 0.08, 0.4, 0.7)
+	disc.material = mat
+	stain.mesh = disc
+	scene.add_child(stain)
+	stain.global_position = global_position + Vector3(0, 0.02, 0)
+	var pt := stain.create_tween()
+	pt.tween_property(stain, "scale", Vector3(7.0, 1.0, 7.0), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	pt.tween_interval(4.0)
+	pt.tween_property(mat, "albedo_color:a", 0.0, 0.6)
+	pt.parallel().tween_property(stain, "scale", Vector3.ZERO, 0.6)
+	pt.tween_callback(stain.queue_free)

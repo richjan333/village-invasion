@@ -24,10 +24,14 @@ var _next := 0
 var _stopped := false
 var _carriers: Array = []
 var _rng := RandomNumberGenerator.new()
+var hp := 90
+var cover := Vector2.ZERO        # the x range this barricade covers (set by the level)
+var broken := false
 
 func setup(l: Level, x: float, seed_v: int) -> void:
 	level = l
 	site_x = x
+	add_to_group("barricade_site")
 	_rng.seed = seed_v
 	start_t = _rng.randf_range(3.0, 22.0)
 	var b := BOTTOM.duplicate()
@@ -192,3 +196,48 @@ func finish(instant := false) -> void:
 			tw.tween_interval(_rng.randf_range(0.0, 1.5))
 			tw.tween_property(piece, "scale", base, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_next = SLOTS.size()
+
+# ------------------------------------------------------------------ damage
+
+# An alien bolt landed in the finished barricade.
+func take_hit(dmg: int) -> void:
+	if broken or not complete:
+		return
+	hp -= dmg
+	for c in get_children():
+		if c is Node3D:
+			var n := c as Node3D
+			var tw := n.create_tween()
+			tw.tween_property(n, "position:x", n.position.x + randf_range(-0.04, 0.04), 0.04)
+			tw.tween_property(n, "position:x", n.position.x, 0.1)
+	if hp <= 0:
+		_collapse()
+
+# The pile bursts apart, the cover is gone and the neighbours behind it run for their houses.
+func _collapse() -> void:
+	broken = true
+	Fx.debris(Vector3(site_x, 0.8, 0.9), 1.0)
+	Fx.debris(Vector3(site_x, 0.8, 0.9), -1.0)
+	Fx.burst(Vector3(site_x, 0.6, 0.9), Color(0.7, 0.62, 0.45), 16, 4.0, 0.2, 0.9, 3.0)
+	Game.add_shake(0.2)
+	Sfx.play_at("hit", site_x, -3.0, 0.5)
+	for c in get_children():
+		if c is Node3D:
+			var n := c as Node3D
+			var ang := randf() * TAU
+			Destructible.throw_piece(n, n.position, Vector3(cos(ang) * randf_range(1.0, 3.0), 0, sin(ang) * 0.5), randf_range(2.0, 4.5), 0.12, Vector3(randf_range(-3, 3), randf_range(-3, 3), randf_range(-3, 3)))
+	if cover != Vector2.ZERO:
+		Game.covers.erase(cover)
+		level._pending_covers.erase(cover)
+		for m in level._cover_marks.duplicate():
+			if absf(float(m.mid) - site_x) < 0.6:
+				(m.node as Node3D).visible = false
+				level._cover_marks.erase(m)
+		var pl := Game.player as Player
+		if pl:
+			pl.lose_cover(cover)
+	var door_x := level.nearest_door(site_x)
+	for n in get_tree().get_nodes_in_group("npc"):
+		var npc := n as Npc
+		if npc and npc.protected and npc.global_position.x >= site_x - 2.0 and npc.global_position.x <= site_x + 2.0:
+			npc.flee_to_house(door_x, level.door_z(door_x))

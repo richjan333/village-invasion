@@ -516,6 +516,13 @@ func _cover_input(delta: float) -> void:
 			velocity.x = 0.0
 			Sfx.play("pickup", -16.0)
 
+# The barricade the hero crouched behind fell apart.
+func lose_cover(range_: Vector2) -> void:
+	if in_cover and cover_range == range_:
+		in_cover = false
+		exposed = false
+		_peek = 0.0
+
 func _cover_prompt() -> String:
 	if in_cover:
 		return "C – opustit kryt    střelba – vykouknout    C + směr – přeběh ke krytu"

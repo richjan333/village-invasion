@@ -675,6 +675,7 @@ func _barricade_realize(model: String, x: float, villagers: PackedStringArray) -
 	sites.append(site)
 	var half := 1.45 if model == "sandbags" else (1.5 if model == "hay" else (1.45 if model == "panels" else 1.35))
 	_pending_covers.append(Vector2(x - half, x + half))
+	site.cover = Vector2(x - half, x + half)
 	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
 	mk.visible = false
 	mk.billboard = BaseMaterial3D.BILLBOARD_ENABLED

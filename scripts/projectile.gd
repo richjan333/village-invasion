@@ -47,6 +47,9 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = to
 	if not arena and _cover_absorbs(to):
+		for site in get_tree().get_nodes_in_group("barricade_site"):
+			if absf((site as BarricadeSite).site_x - to.x) < 1.6:
+				(site as BarricadeSite).take_hit(damage)
 		Fx.debris(Vector3(to.x, minf(to.y, 1.0), clampf(to.z, 0.95, Level.CAR_Z)), signf(velocity.x))
 		Game.add_shake(0.06)
 		queue_free()

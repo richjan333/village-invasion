@@ -139,6 +139,46 @@ func make_protected() -> void:
 	_base = 0.5
 	_set_duck(_duck)
 
+# The cover collapsed: drop the gun, run along the street to the nearest front door and vanish into the house.
+var fleeing := false
+
+func flee_to_house(door_x: float, door_z: float) -> void:
+	if dead or fleeing or dormant:
+		return
+	fleeing = true
+	protected = false
+	remove_from_group("npc")
+	collision_layer = 0
+	set_physics_process(false)
+	if _gun_pivot:
+		_gun_pivot.visible = false
+	if _arm_b:
+		_arm_b.visible = false
+	say("Do baráku!", 1.6)
+	var dir := signf(door_x - position.x)
+	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0)
+	_model.rotation.z = 0.0
+	_model.position = Vector3.ZERO
+	var legl := _model.get_node_or_null("LegL") as Node3D
+	var legr := _model.get_node_or_null("LegR") as Node3D
+	var run_to := Vector3(door_x, position.y, 0.6)
+	var at_door := Vector3(door_x, position.y, door_z)
+	var d1 := position.distance_to(run_to)
+	var dur := (d1 + run_to.distance_to(at_door)) / 5.5
+	var from := position
+	var tw := create_tween()
+	tw.tween_method(func(t: float):
+		var along := t * (d1 + run_to.distance_to(at_door))
+		position = from.lerp(run_to, along / maxf(d1, 0.01)) if along < d1 else run_to.lerp(at_door, (along - d1) / maxf(run_to.distance_to(at_door), 0.01))
+		var sw := sin(t * dur * 16.0) * 0.9
+		if legl: legl.rotation.z = sw
+		if legr: legr.rotation.z = -sw
+		_model.position.y = absf(cos(t * dur * 16.0)) * 0.08
+		_model.rotation.z = -0.12 * dir, 0.0, 1.0, dur)
+	tw.tween_callback(func():
+		visible = false
+		Fx.burst(global_position + Vector3(0, 1.0, 0), Color(0.8, 0.7, 0.5), 4, 1.5, 0.08, 0.4))
+
 func set_dormant(on: bool) -> void:
 	dormant = on
 	visible = not on
@@ -204,7 +244,7 @@ func _physics_process(delta: float) -> void:
 		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
 		var a := -_lean * facing - _kick * facing
 		_model.rotation.z = a
-		_model.position.z = _lean * 0.5
+		_model.position.z = 0.4 + _lean * 1.2                  # out over the sill, in front of the frame and the flower box
 		_model.position.x = 0.82 * sin(a)                      # bend at the hips
 		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a))
 	else:

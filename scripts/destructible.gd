@@ -75,35 +75,118 @@ static func hit(collider: Object, pos: Vector3, dmg: int) -> bool:
 			Fx.burst(so.global_position + Vector3(0, 1.0, 0), Color(0.2, 0.2, 0.22), 6, 1.0, 0.18, 1.2, -0.8)      # smoke from under the bonnet
 	return true
 
-static func _collapse(so: Solid, pos: Vector3) -> void:
+static func _collapse(so: Solid, _pos: Vector3) -> void:
 	var kind: String = so.get_meta("kind")
 	var at := so.global_position
 	var size := so.size
-	if kind == "wreck":
-		Fx.explosion(at + Vector3(0, 0.6, 0), Color(1.0, 0.45, 0.15), 1.1)
-		Game.add_shake(0.3)
-	else:
-		Fx.debris(at + Vector3(0, 0.5, 0), 1.0)
-		Fx.debris(at + Vector3(0, 0.5, 0), -1.0)
-		Game.add_shake(0.12)
 	so.collision_layer = 0
 	for c in so.get_children():
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	for v in so.get_meta("vis"):
 		if is_instance_valid(v):
-			var n := v as Node3D
-			var tw := n.create_tween()      # the pieces drop into the paving and vanish; the rubble stays
-			tw.tween_property(n, "position:y", n.position.y - 2.5, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(n, "rotation:z", n.rotation.z + randf_range(-0.4, 0.4), 0.5)
-			tw.tween_callback(n.queue_free)
+			(v as Node3D).queue_free()
 	if _level:
-		var rubble_col := Color(0.30, 0.27, 0.25) if kind != "wreck" else Color(0.12, 0.11, 0.12)
-		var rb := Block.box(Vector3(at.x, 0.1, at.z), Vector3(size.x * 0.9, 0.2, size.z * 1.1), rubble_col)
-		_level.add_child(rb)
+		match kind:
+			"bags":
+				_burst_bags(at, size, so.rotation.y)
+			"planter":
+				_burst_planter(at, size)
+			_:
+				_burn_out(at, size, so.rotation.y)
 	so.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	so.remove_meta("hp")
 	_schedule_rebake()
+
+# A thrown piece: flies on a parabola from `from` with horizontal velocity `vel` and vertical speed `vy`, spins, and lies where it lands.
+static func throw_piece(n: Node3D, from: Vector3, vel: Vector3, vy: float, rest_y: float, spin: Vector3) -> void:
+	var g := 14.0
+	var dur := (vy + sqrt(vy * vy + 2.0 * g * maxf(from.y - rest_y, 0.0))) / g
+	n.position = from
+	var rot0 := n.rotation
+	var tw := n.create_tween()
+	tw.tween_method(func(t: float):
+		var tt := t * dur
+		n.position = Vector3(from.x + vel.x * tt, from.y + vy * tt - 0.5 * g * tt * tt, from.z + vel.z * tt)
+		n.rotation = rot0 + spin * t, 0.0, 1.0, dur)
+	tw.tween_callback(func():
+		n.position.y = rest_y
+		Fx.burst(n.global_position, Color(0.72, 0.62, 0.42), 2, 1.0, 0.06, 0.3, 5.0))
+
+static func _sand() -> Color:
+	return [Color(0.78, 0.66, 0.4), Color(0.7, 0.58, 0.34), Color(0.82, 0.72, 0.48), Color(0.62, 0.52, 0.32)][randi() % 4]
+
+# Sandbags: the wall bursts into single bags that fly apart and stay lying around, with sand spilled between them.
+static func _burst_bags(at: Vector3, size: Vector3, yaw: float) -> void:
+	Fx.burst(at + Vector3(0, 0.7, 0), Color(0.78, 0.68, 0.45), 18, 4.0, 0.2, 1.0, 3.0)
+	Fx.burst(at + Vector3(0, 0.5, 0), Color(0.62, 0.52, 0.32), 10, 3.0, 0.1, 0.8, 8.0)
+	Game.add_shake(0.14)
+	Sfx.play_at("hit", at.x, -3.0, 0.6)
+	var basis := Basis(Vector3.UP, yaw)
+	for i in 14:
+		var local := Vector3(randf_range(-size.x * 0.4, size.x * 0.4), randf_range(0.2, 1.2), randf_range(-size.z * 0.3, size.z * 0.3))
+		var bag := Block.cyl(Vector3.ZERO, 0.2, 0.6, _sand(), true)
+		bag.scale = Vector3(1.0, 1.0, randf_range(0.8, 1.1))
+		bag.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		_level.add_child(bag)
+		var out := basis * Vector3(local.x, 0.0, local.z).normalized() * randf_range(1.5, 3.8)
+		throw_piece(bag, at + basis * local, out, randf_range(2.5, 5.5), 0.2, Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)))
+	for i in 3:      # the torn ones: a bag lying flat with the sand run out of it
+		var torn := Block.box(at + basis * Vector3(randf_range(-1.4, 1.4), 0.04, randf_range(-0.7, 0.7)), Vector3(0.7, 0.07, 0.45), Color(0.66, 0.55, 0.34))
+		torn.rotation.y = randf() * TAU
+		_level.add_child(torn)
+	var spill := Block.cyl(at + Vector3(0, 0.02, 0), 1.3, 0.04, Color(0.74, 0.64, 0.42), false)
+	spill.scale = Vector3(1.0, 1.0, 0.55)
+	spill.rotation.y = yaw
+	_level.add_child(spill)
+
+# Concrete planter: slabs and lumps of concrete fly out, soil and a green tuft stay on the ground.
+static func _burst_planter(at: Vector3, size: Vector3) -> void:
+	Fx.burst(at + Vector3(0, 0.8, 0), Color(0.62, 0.6, 0.57), 16, 4.0, 0.2, 1.0, 3.0)
+	Fx.burst(at + Vector3(0, 1.0, 0), Color(0.35, 0.25, 0.15), 10, 3.5, 0.1, 0.8, 8.0)
+	Game.add_shake(0.14)
+	Sfx.play_at("hit", at.x, -3.0, 0.5)
+	for i in 10:
+		var d := randf_range(0.18, 0.5)
+		var chunk := Block.box(Vector3.ZERO, Vector3(d, d * randf_range(0.5, 1.0), d * randf_range(0.6, 1.3)), Color(0.6, 0.58, 0.55) if i % 3 else Color(0.5, 0.48, 0.46))
+		chunk.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		_level.add_child(chunk)
+		var ang := randf() * TAU
+		throw_piece(chunk, at + Vector3(randf_range(-0.8, 0.8), randf_range(0.6, 1.4), randf_range(-0.4, 0.4)), Vector3(cos(ang), 0, sin(ang)) * randf_range(1.5, 3.5), randf_range(2.5, 5.0), d * 0.3, Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5)))
+	var soil := Block.cyl(at + Vector3(0, 0.02, 0), 1.2, 0.05, Color(0.3, 0.22, 0.14), false)
+	soil.scale = Vector3(1.0, 1.0, 0.6)
+	_level.add_child(soil)
+	for k in 3:
+		var tuft := Block.box(at + Vector3(randf_range(-0.9, 0.9), 0.1, randf_range(-0.5, 0.5)), Vector3(0.35, 0.2, 0.3), Color(0.3, 0.5, 0.26))
+		tuft.rotation.y = randf() * TAU
+		_level.add_child(tuft)
+	var base := Block.box(at + Vector3(0, 0.12, 0), Vector3(size.x * 0.8, 0.24, size.z * 0.8), Color(0.55, 0.53, 0.5))      # the broken plinth
+	base.rotation = Vector3(randf_range(-0.05, 0.05), randf() * 0.2, randf_range(-0.05, 0.05))
+	_level.add_child(base)
+
+# Car wreck: explodes and stays as a black burnt-out shell on its rims that smokes for a while.
+static func _burn_out(at: Vector3, size: Vector3, yaw: float) -> void:
+	Fx.explosion(at + Vector3(0, 0.6, 0), Color(1.0, 0.45, 0.15), 1.3)
+	Game.add_shake(0.3)
+	var hull := Node3D.new()
+	hull.position = at
+	hull.rotation.y = yaw
+	_level.add_child(hull)
+	var char := Color(0.1, 0.09, 0.1)
+	hull.add_child(Block.box(Vector3(0, 0.42, 0), Vector3(size.x * 0.78, 0.5, size.z * 0.75), char))
+	var roof := Block.box(Vector3(-0.1, 0.85, 0), Vector3(size.x * 0.4, 0.34, size.z * 0.68), Color(0.16, 0.14, 0.14))
+	roof.rotation.z = 0.06
+	hull.add_child(roof)
+	for wx in [-1.2, 1.2]:
+		for wz in [-0.85, 0.85]:
+			hull.add_child(Block.cyl(Vector3(wx, 0.28, wz), 0.28, 0.2, Color(0.05, 0.05, 0.05), false))
+	var rust := Block.box(Vector3(0.7, 0.7, 0.2), Vector3(0.8, 0.06, 0.6), Color(0.35, 0.18, 0.1))      # the bonnet blown open
+	rust.rotation.z = -0.6
+	hull.add_child(rust)
+	var tw := hull.create_tween()
+	tw.set_loops(5)
+	tw.tween_callback(func(): Fx.burst(at + Vector3(0, 0.9, 0), Color(0.3, 0.3, 0.33), 4, 1.2, 0.22, 1.5, -1.4))
+	tw.tween_interval(0.9)
 
 static func _schedule_rebake() -> void:
 	if _rebake_pending or _level == null:
