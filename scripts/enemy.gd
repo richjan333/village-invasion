@@ -124,8 +124,8 @@ func _damage_fx(delta: float) -> void:
 		return
 	_smoke_cd -= delta
 	if _smoke_cd <= 0.0:
-		_smoke_cd = 0.18
-		Fx.burst(visual_point(), Color(0.25, 0.25, 0.28), 3, 0.9, 0.1, 0.7, -0.6)
+		_smoke_cd = 0.12
+		Fx.burst(visual_point() + Vector3(0, 0.3, 0), Color(0.55, 0.55, 0.6), 4, 1.5, 0.2, 1.2, -1.5)
 	if frac < 0.25:
 		_spark_cd -= delta
 		if _spark_cd <= 0.0:

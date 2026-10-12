@@ -6,15 +6,18 @@ const MAX_MARKS := 80
 const SMALL_SIZE := 0.14
 const BIG_SIZE := 0.3
 
-static var _mesh: QuadMesh                 # shared, built once
+static var _mesh: SphereMesh                 # shared, built once
 static var _mats: Array[StandardMaterial3D] = []   # shared tint variants, built once
 static var _marks: Array[MeshInstance3D] = []
 
 # Shared mesh; the mark size is set per instance by scaling.
-static func _shared_mesh() -> QuadMesh:
+static func _shared_mesh() -> SphereMesh:
 	if _mesh == null:
-		_mesh = QuadMesh.new()
-		_mesh.size = Vector2(SMALL_SIZE, SMALL_SIZE)
+		_mesh = SphereMesh.new()      # a flattened sphere reads as a round chip
+		_mesh.radius = SMALL_SIZE / 2.0
+		_mesh.height = SMALL_SIZE
+		_mesh.radial_segments = 10
+		_mesh.rings = 4
 	return _mesh
 
 # A handful of ready-made dark tints so every mark gets a random shade for free.
@@ -51,7 +54,7 @@ static func add(pos: Vector3, normal: Vector3, big := false) -> void:
 	mi.mesh = _shared_mesh()
 	mi.material_override = _shared_mat()          # random tint per mark
 	var s := BIG_SIZE / SMALL_SIZE if big else 1.0
-	mi.scale = Vector3(s * randf_range(0.85, 1.15), s * randf_range(0.85, 1.15), 1.0)   # slightly irregular
+	mi.scale = Vector3(s * randf_range(0.85, 1.15), s * randf_range(0.85, 1.15), 0.25)   # slightly irregular
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 	mi.global_transform = Transform3D(_surface_basis(normal), pos + normal.normalized() * 0.02)

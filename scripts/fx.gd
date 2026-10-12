@@ -41,6 +41,7 @@ static func burst(pos: Vector3, color: Color, count := 12, speed := 4.0, size :=
 	root.add_child(p)
 	p.global_position = pos
 	p.emitting = true
+	p.restart()
 	p.finished.connect(p.queue_free)
 
 static func explosion(pos: Vector3, color := Color(1.0, 0.45, 0.15), big := 1.0) -> void:
@@ -115,6 +116,7 @@ static func debris(pos: Vector3, from_dir := 1.0) -> void:
 	root.add_child(p)
 	p.global_position = pos
 	p.emitting = true
+	p.restart()
 	p.finished.connect(p.queue_free)
 	flash(pos, Color(0.4, 0.95, 1.0), 1.4, 0.08)
 	Sfx.play_at("hit", pos.x, -6.0, 0.7)

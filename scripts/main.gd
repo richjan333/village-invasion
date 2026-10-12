@@ -109,6 +109,8 @@ func _ready() -> void:
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
 		_arenatest.call_deferred()
+	if _opt("--demoshots=") != "":
+		_demoshots.call_deferred()
 	if _flag("--covertest"):
 		_covertest.call_deferred()
 	if _flag("--navtest"):
@@ -622,6 +624,77 @@ func _tour() -> void:
 		n += 1
 	print("TOUR DONE ", n, " shots in ", dir)
 	get_tree().quit(0)
+
+# Dev: screenshots of the damage on the square into the folder given by --demoshots= (needs a window, not --headless).
+func _demoshots() -> void:
+	var dir := _opt("--demoshots=")
+	DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	arena.set_physics_process(false)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	var X0 := Square.X0
+	player.set_arena(true)
+	player.arena_min = Vector2(-1e9, -1e9)
+	player.arena_max = Vector2(1e9, 1e9)
+	player.global_position = Vector3(X0 + 27.0, 0.05, -22.0)
+	cam.snap()
+	var pieces := level.find_children("*", "Solid", true, false).filter(func(n): return n.has_meta("hp"))
+	for so in pieces:
+		var at: Vector3 = so.global_position
+		if absf(at.x - (X0 + 22.0)) < 0.2 and absf(at.z + 28.0) < 0.2:
+			while so.get_meta("hp") > 12:
+				Destructible.hit(so, at, 3)
+		elif absf(at.x - (X0 + 30.0)) < 0.2 and absf(at.z + 14.0) < 0.2:
+			while so.collision_layer != 0:
+				Destructible.hit(so, at, 5)
+		elif absf(at.x - (X0 + 26.0)) < 0.2 and absf(at.z + 32.0) < 0.2:
+			while so.get_meta("hp") > 70:
+				Destructible.hit(so, at, 5)
+	for i in 14:
+		HitMarks.add(Vector3(X0 + 6.0 + randf() * 14.0, 0.8 + randf() * 3.0, -41.9), Vector3(0, 0, 1), i % 4 == 0)
+	var kinds := ["runner", "heavy", "drone"]
+	var offs := [Vector3(-5, 0.1, -3), Vector3(5, 0.1, -8), Vector3(0, 1.4, -10)]
+	for i in 3:
+		var e := Enemy.new()
+		e.arena = true
+		e.setup(kinds[i])
+		e.position = player.global_position + offs[i]
+		add_child(e)
+		e.take_damage(int(e.cfg.hp * 0.78))      # about a quarter of the health left
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png(dir + "/00_overview.png")
+	var dc := Camera3D.new()
+	dc.fov = 45.0
+	add_child(dc)
+	dc.make_current()
+	player.global_position = Vector3(X0 + 60.0, 0.05, 0.0)      # the hero is out of the picture
+	var views := [
+		["01_cover", Vector3(X0 + 24.0, 3.2, -22.0), Vector3(X0 + 24.0, 0.6, -30.0)],
+		["02_wounded", null, null],
+		["03_wall_marks", Vector3(X0 + 13.0, 3.0, -33.0), Vector3(X0 + 13.0, 2.2, -42.0)],
+		["04_collapsed_planter", Vector3(X0 + 30.0, 3.5, -8.0), Vector3(X0 + 30.0, 0.3, -14.0)],
+	]
+	for v in views:
+		if v[1] == null:
+			var ref: Enemy = null
+			for n in get_tree().get_nodes_in_group("enemy"):
+				if (n as Enemy).kind == "heavy":
+					ref = n
+			var pp := ref.global_position
+			dc.global_position = pp + Vector3(0, 4.0, 6.5)
+			dc.look_at(pp + Vector3(1.0, 1.0, 0))
+		else:
+			dc.global_position = v[1]
+			dc.look_at(v[2])
+		await get_tree().create_timer(0.8).timeout
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, v[0]])
+	get_tree().quit()
 
 # Dev: breakable cover on the square: every piece is found, takes damage in stages and collapses into rubble that no longer blocks.
 func _covertest() -> void:

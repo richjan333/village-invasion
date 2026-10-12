@@ -68,7 +68,7 @@ static func hit(collider: Object, pos: Vector3, dmg: int) -> bool:
 		for v in vis:
 			if is_instance_valid(v):
 				var n := v as Node3D
-				n.scale *= Vector3(1.0, 0.88, 1.0)      # sags a little with every stage
+				n.position.y -= 0.06 * (stage + 1)      # sinks and leans a little with every stage
 				n.rotation.z += randf_range(-0.07, 0.07)
 				n.rotation.x += randf_range(-0.05, 0.05)
 		if kind == "wreck":
@@ -93,9 +93,9 @@ static func _collapse(so: Solid, pos: Vector3) -> void:
 	for v in so.get_meta("vis"):
 		if is_instance_valid(v):
 			var n := v as Node3D
-			var tw := n.create_tween()
-			tw.tween_property(n, "scale", Vector3(n.scale.x * 1.1, 0.12, n.scale.z * 1.1), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.tween_property(n, "position:y", n.position.y - 0.5, 1.2).set_delay(6.0)
+			var tw := n.create_tween()      # the pieces drop into the paving and vanish; the rubble stays
+			tw.tween_property(n, "position:y", n.position.y - 2.5, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(n, "rotation:z", n.rotation.z + randf_range(-0.4, 0.4), 0.5)
 			tw.tween_callback(n.queue_free)
 	if _level:
 		var rubble_col := Color(0.30, 0.27, 0.25) if kind != "wreck" else Color(0.12, 0.11, 0.12)
