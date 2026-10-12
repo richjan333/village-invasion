@@ -238,8 +238,8 @@ func _signs() -> void:
 			"hasicarna":
 				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
 	_bus_stop(bus_stop_x)
-	_banner("VZORNÁ OBEC 1984", 41.0, 50.0, 4.3, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))
-	_banner("SPARTAKIÁDA 1985", 296.0, 306.0, 4.3, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
+	_banner("VZORNÁ OBEC 1984", ES_START + 30.0, ES_START + 40.0, 4.6, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))
+	_banner("SPARTAKIÁDA 1985", ES_START + 158.0, ES_START + 168.0, 4.6, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
 	_plate("LHOTA", END_X - 7.0, 1.7)
 	var slash := _box(Vector3(END_X - 7.0, 2.0, 1.78), Vector3(0.08, 0.95, 0.03), Color(0.85, 0.12, 0.12))
 	slash.rotation_degrees.z = -50.0
