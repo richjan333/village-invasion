@@ -74,6 +74,7 @@ func zone_at(x: float) -> int:
 func build() -> void:
 	Game.level_min_x = MIN_X
 	Game.level_max_x = MAX_X
+	_peek_scenery()
 	_ground()
 	var n0 := get_child_count()
 	_bedroom()
@@ -143,12 +144,39 @@ func _static_nodes() -> Array:
 			out.append(c)
 	return out
 
+# scenes/scenery.tscn is instantiated once at the start: if it holds neighbour / barricade / parked-car markers, those (not the generator) decide who stands where.
+func _peek_scenery() -> void:
+	_use_markers = false
+	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
+		_scene_root = (load(SCENERY_PATH) as PackedScene).instantiate() as Node3D
+		for c in _scene_root.get_children():
+			if c is NeighbourSpot or c is BarricadeSpot or c is ParkedCar:
+				_use_markers = true
+				break
+
+func _realize_markers() -> void:
+	if not _use_markers:
+		return
+	for c in _scene_root.get_children():
+		if c is NeighbourSpot:
+			var n := c as NeighbourSpot
+			_neighbour_realize(n.model, n.armed, n.mode, n.position, n.face, n.phase2, n.open_window)
+			n.queue_free()
+		elif c is BarricadeSpot:
+			var b := c as BarricadeSpot
+			_barricade_realize(b.kind, b.position.x, b.models)
+			b.queue_free()
+		elif c is ParkedCar:
+			var pc := c as ParkedCar
+			_car_cover(pc.position.x, pc.cover_half)
+
 func _load_scenery() -> void:
 	for e in _scenery_entries():
 		(e.node as Node3D).free()
 	for n in _static_nodes():
 		n.free()
-	add_child((load(SCENERY_PATH) as PackedScene).instantiate())
+	add_child(_scene_root)
+	_realize_markers()
 
 # Dev: writes the generated props to scenes/scenery.tscn (refuses to overwrite hand edits unless force).
 func bake_scenery(force: bool) -> int:
@@ -160,7 +188,9 @@ func bake_scenery(force: bool) -> int:
 	var i := 0
 	for e in _scenery_entries():
 		var n: Node3D = e.node
-		var p := Prop.new()
+		var p: Prop = ParkedCar.new() if _car_nodes.has(e.node) else Prop.new()
+		if p is ParkedCar:
+			(p as ParkedCar).cover_half = float(_car_nodes[e.node])
 		p.name = "%s_%d" % [e.model, i]
 		i += 1
 		p.transform = n.transform
@@ -169,6 +199,29 @@ func bake_scenery(force: bool) -> int:
 		p.model = e.model
 		root.add_child(p)
 		p.owner = root
+	for sp in _spots:
+		var m: Node3D
+		if sp.type == "neighbour":
+			var ns := NeighbourSpot.new()
+			ns.model = sp.model
+			ns.armed = sp.armed
+			ns.mode = sp.mode
+			ns.face = sp.face
+			ns.phase2 = sp.p2
+			ns.open_window = sp.open_window
+			ns.position = sp.pos
+			ns.name = "Neighbour_%d" % i
+			m = ns
+		else:
+			var bs := BarricadeSpot.new()
+			bs.kind = sp.kind
+			bs.models = sp.models
+			bs.position = Vector3(sp.x, 0, 0)
+			bs.name = "Barricade_%d" % i
+			m = bs
+		i += 1
+		root.add_child(m)
+		m.owner = root
 	for n in _static_nodes():
 		var copy: Node = n.to_scene_node()
 		copy.name = "%s_%d" % [n.get_class() if n.get_script() == null else String(n.get_script().get_global_name()), i]
@@ -469,6 +522,21 @@ func _prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow 
 	_scenery.append({"node": m, "model": model, "outline": outline, "shadow": shadow and not model in NO_SHADOW_MODELS, "kids": m.get_child_count()})
 	return m
 
+# Neighbours (window, balcony, roof, scaffold): recorded as specs; made straight away from code, or (when scenes/scenery.tscn has NeighbourSpot markers) from the markers.
+var _spots: Array = []                 # specs recorded while the level is generated (what --bake-scenery writes)
+var _use_markers := false
+var _scene_root: Node3D                # scenes/scenery.tscn instantiated once at the start of build()
+
+func _neighbour(model: String, armed: bool, mode: String, pos: Vector3, face := 1, p2 := false, open_window := false) -> void:
+	_spots.append({"type": "neighbour", "model": model, "armed": armed, "mode": mode, "pos": pos, "face": face, "p2": p2, "open_window": open_window})
+	if not _use_markers:
+		_neighbour_realize(model, armed, mode, pos, face, p2, open_window)
+
+func _neighbour_realize(model: String, armed: bool, mode: String, pos: Vector3, face: int, p2: bool, open_window: bool) -> void:
+	if open_window:
+		_open_window(pos.x, pos.y + 0.76)
+	_npc(model, armed, mode, pos, face, p2)
+
 func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1, p2 := false) -> Npc:
 	var n := Npc.new()
 	n.setup(model, armed, mode, face)
@@ -540,14 +608,13 @@ func _balcony_npc(model: String, hx: float) -> void:
 		return
 	var vm: String = VILLAGERS[int(hx) % VILLAGERS.size()]
 	var sgn := -1.0 if _mirrored.has(hx) else 1.0
-	_npc(vm, vm != "villager_old", "cover", Vector3(hx + sgn * (2.1 + (0.3 if int(hx) % 2 == 0 else -0.3)), 3.1, -0.85 - _sb(hx)), 1 if int(hx) % 2 == 0 else -1)
+	_neighbour(vm, vm != "villager_old", "cover", Vector3(hx + sgn * (2.1 + (0.3 if int(hx) % 2 == 0 else -0.3)), 3.1, -0.85 - _sb(hx)), 1 if int(hx) % 2 == 0 else -1)
 	_npc_count[hx] = _npc_count.get(hx, 0) + 1
 
 # NPC in a window: x offset is the window's local x (see tools/make_assets.py).
 func _window_npc(hx: float, wx: float, model: String, armed := true, face := 1, y := 1.04) -> void:
 	_used_windows["%.1f|%.1f|%.1f" % [hx, wx, y]] = true
-	_open_window(hx + wx, y + 0.76)
-	_npc(model, armed, "window", Vector3(hx + wx, y, -1.15 - _sb(hx)), face)
+	_neighbour(model, armed, "window", Vector3(hx + wx, y, -1.15 - _sb(hx)), face, false, true)
 
 static var _room_shader: Shader = load("res://shaders/window_room.gdshader")
 
@@ -592,6 +659,14 @@ func _open_window(x: float, cy: float) -> void:
 var _cover_marks: Array = []     # {node, mid, half}: "[C]" prompts floating above barricades
 
 func _barricade(model: String, x: float, villagers: Array) -> void:
+	var names := PackedStringArray()
+	for v in villagers:
+		names.append(v[0])
+	_spots.append({"type": "barricade", "kind": model, "x": x, "models": names})
+	if not _use_markers:
+		_barricade_realize(model, x, names)
+
+func _barricade_realize(model: String, x: float, villagers: PackedStringArray) -> void:
 	var site := BarricadeSite.new()
 	add_child(site)
 	site.setup(self, x, int(x * 10.0))
@@ -605,7 +680,7 @@ func _barricade(model: String, x: float, villagers: Array) -> void:
 	var i := 0
 	for v in villagers:
 		var off := (i - (villagers.size() - 1) / 2.0) * 1.0
-		_npc(v[0], v[1], "cover", Vector3(x + off, 0, 0.2), v[2] if v.size() > 2 else 1, true).make_protected()
+		_npc(v, v != "villager_old", "cover", Vector3(x + off, 0, 0.2), 1, true).make_protected()
 		i += 1
 
 func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
@@ -641,14 +716,21 @@ func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 		var i := 0
 		for v in villagers:
 			var off := (i - (villagers.size() - 1) / 2.0) * 3.0
-			_npc(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
+			_neighbour(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
 			i += 1
 
 # A car parked at the kerb: its near wheels are on the pavement, the rest on the road. It stands in front of the hero's plane, so
 # nothing collides with it; it is cover instead (like a barricade), and the aliens' bolts from the road stop at it.
 func _parked_car(model: String, x: float) -> void:
-	_prop(model, Vector3(x, 0, CAR_Z))
-	var half := 1.7
+	var car := _prop(model, Vector3(x, 0, CAR_Z))
+	if car:
+		_car_nodes[car] = 1.7
+	if not _use_markers:
+		_car_cover(x, 1.7)
+
+var _car_nodes := {}      # car prop -> cover half-length (baked as ParkedCar)
+
+func _car_cover(x: float, half: float) -> void:
 	_pending_covers.append(Vector2(x - half, x + half))
 	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
 	mk.visible = false
@@ -2016,7 +2098,7 @@ func _roof_guards() -> void:
 		var n := 1 + rng.randi() % 2
 		for i in n:
 			var off := (i - (n - 1) / 2.0) * 2.0
-			_npc(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7 - _sb(h[1])), 1 if rng.randf() < 0.5 else -1, true)
+			_neighbour(ROOF_MODELS[rng.randi() % ROOF_MODELS.size()], true, "cover", Vector3(h[1] + off, ROOF_Y[h[0]], -1.7 - _sb(h[1])), 1 if rng.randf() < 0.5 else -1, true)
 
 # X of the front door closest to x: where the neighbours carry junk from.
 # z of a family house's front door (the end of the garden path)
