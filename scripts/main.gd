@@ -371,6 +371,9 @@ func _selftest() -> void:
 		fails.append("shot did not hit the runner (res=%s player=%s enemy=%s)" % [res, player.global_position, e.global_position])
 	elif (res.collider as Enemy).hp >= 24:
 		fails.append("runner hp wrong: %d" % (res.collider as Enemy).hp)
+	var misplaced := level.audit_furniture()
+	if not misplaced.is_empty():
+		fails.append("street furniture in front of a gate or side street: %s" % str(misplaced))
 	# cover logic
 	if not Game.covers.is_empty():
 		var c: Vector2 = Game.covers[0]

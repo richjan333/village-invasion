@@ -84,6 +84,10 @@ func build() -> void:
 	_layout()
 	_milan()
 	_garden_dressing()
+	_build_keepouts()
+	bus_stop_x = _free_near(77.5, 2.2, 12.0)
+	if is_nan(bus_stop_x):
+		bus_stop_x = 77.5
 	_benches()
 	_rubble()
 	_roof_guards()
@@ -218,7 +222,6 @@ func _bus_stop(x: float) -> void:
 
 func _signs() -> void:
 	# village entry sign, shop fascias, bus stop, banners and the end-of-village gate
-	_plate("LHOTA", 3.3, 1.7)
 	var names := ["POTRAVINY", "HOSPODA", "TUZEX", "UZENINY"]
 	var k := 0
 	for h in _houses:
@@ -234,7 +237,7 @@ func _signs() -> void:
 				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86 - _sb(h[1])), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
 			"hasicarna":
 				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
-	_bus_stop(77.5)
+	_bus_stop(bus_stop_x)
 	_banner("VZORNÁ OBEC 1984", 41.0, 50.0, 4.3, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))
 	_banner("SPARTAKIÁDA 1985", 296.0, 306.0, 4.3, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
 	_plate("LHOTA", END_X - 7.0, 1.7)
@@ -311,18 +314,24 @@ func _estates(rng: RandomNumberGenerator) -> void:
 				"b":
 					var cx := x + ESTATE_SPACING / 2.0
 					var label := "KINO" if seg[1] == "kulturak" else ""
+					var lr := RandomNumberGenerator.new()
+					lr.seed = int(cx * 31.0) + 41
 					_house(seg[1], cx, label)
-					_window_slots(cx, seg[1], rng)
+					_window_slots(cx, seg[1], lr)
 					if prev_building > 0.0:
-						_gap_decor((prev_building + cx) / 2.0, rng)
+						_gap_decor((prev_building + cx) / 2.0, lr)
 					prev_building = cx
 					x += ESTATE_SPACING
 				"court":
-					_courtyard(x, seg[1], seg[2], rng)
+					var cr := RandomNumberGenerator.new()
+					cr.seed = int(x * 31.0) + 43
+					_courtyard(x, seg[1], seg[2], cr)
 					prev_building = -1.0
 					x += seg[1]
 				"park":
-					_car_park(x, seg[1], rng)
+					var pr := RandomNumberGenerator.new()
+					pr.seed = int(x * 31.0) + 47
+					_car_park(x, seg[1], pr)
 					prev_building = -1.0
 					x += seg[1]
 		ei += 1
@@ -661,12 +670,56 @@ func _lamp(x: float, old := false) -> void:
 	if int(x) % 7 == 3:
 		_flicker.append({"l": l, "base": l.light_energy, "ph": x, "bad": true})
 
+# Street furniture (lamps, benches, bins, bus stop) never stands in front of a garden gate or the mouth of a side street.
+var bus_stop_x := 77.5
+var _keepouts: Array = []          # x ranges: the gates of the family houses and the mouths of the side streets
+var furniture: Array = []          # [kind, x]: what was placed, for the audit in the selftest
+
+func _build_keepouts() -> void:
+	_keepouts.clear()
+	for h in _houses:
+		if FAMILY.has(h[0]) and h[1] > 0.0:
+			var info: Array = HOUSE_INFO.get(h[0], [6.0, 2.1])
+			var dx: float = h[1] + info[1] * (-1.0 if (h.size() > 3 and h[3]) else 1.0)
+			_keepouts.append(Vector2(dx - 1.7, dx + 1.7))
+	for k in range(BLOCK - 1, BLOCK * BLOCKS, BLOCK):
+		var gx := 6.0 + 13.8 * k + 6.9
+		_keepouts.append(Vector2(gx - 4.0, gx + 4.0))
+
+# Selftest: every placed lamp / bench / foreground object clear of the gates and side-street mouths? Returns the offenders.
+func audit_furniture() -> Array:
+	var bad: Array = []
+	for f in furniture:
+		if not _free_at(f[1], 0.3):
+			bad.append(f)
+	if not _free_at(bus_stop_x, 1.3):
+		bad.append(["bus_stop", bus_stop_x])
+	return bad
+
+func _free_at(x: float, half := 0.6) -> bool:
+	for r in _keepouts:
+		if x + half >= r.x and x - half <= r.y:
+			return false
+	return true
+
+# The nearest free x to the wanted one (searching outward), or NAN when nothing within `reach` is free (the caller then skips the object).
+func _free_near(x: float, half := 0.6, reach := 7.0) -> float:
+	var d := 0.0
+	while d <= reach:
+		for sgn in [1.0, -1.0]:
+			if _free_at(x + sgn * d, half):
+				return x + sgn * d
+		d += 0.5
+	return NAN
+
 func _street_lamps() -> void:
 	var x := 12.0
 	var k := 0
 	while x < END_X + 6.0:
-		if absf(x - 77.5) > 2.2 and not (x > 40.0 and x < 51.0 and absf(x - 45.5) < 5.0) and not (x > 294.0 + EX + ES and x < 308.0 + EX + ES):
-			_lamp(x, x >= 210.0 + EX and k % 2 == 1)
+		var lx := _free_near(x, 1.0, 5.0)
+		if not is_nan(lx) and absf(lx - bus_stop_x) > 2.4 and not (lx > 40.0 and lx < 51.0 and absf(lx - 45.5) < 5.0) and not (lx > 294.0 + EX + ES and lx < 308.0 + EX + ES):
+			furniture.append(["lamp", lx])
+			_lamp(lx, lx >= 210.0 + EX and k % 2 == 1)
 			k += 1
 		x += 17.0
 
@@ -696,7 +749,7 @@ func _garden_dressing() -> void:
 		var w: float = info[0]
 		var door: float = info[1] * (-1.0 if (h.size() > 3 and h[3]) else 1.0)
 		var garden := GARDEN.has(model)
-		var style := rng.randi() % 3
+		rng.seed = int(hx * 17.0) + 21
 		var start := hx - w / 2.0
 		# continue the fence across the gap to the previous garden
 		if garden and prev_garden and start - prev_end >= 1.8 and not _is_side_gap((start + prev_end) / 2.0):
@@ -1359,6 +1412,7 @@ func _front_yards() -> void:
 			continue
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		var dx: float = hx + info[1] * (-1.0 if (h.size() > 3 and h[3]) else 1.0)
+		rng.seed = int(hx * 19.0) + 321
 		var zf := -1.5 - setback
 		var path := _box(Vector3(dx, 0.015, (-0.55 + zf) / 2.0), Vector3(1.0, 0.03, -0.55 - zf), Color(0.66, 0.63, 0.58))
 		path.material_override = Art.pattern(Color(0.68, 0.65, 0.6), Color(0.6, 0.57, 0.53), 1, 0.5, true)
@@ -1383,13 +1437,17 @@ func _foreground_layer() -> void:
 		var x: float = seg[0]
 		while x < seg[1]:
 			x += rng.randf_range(14.0, 26.0)
+			var fgx := _free_near(x, 1.0, 5.0)
 			var kind := rng.randi() % 4
+			if is_nan(fgx):
+				continue
+			furniture.append(["foreground", fgx])
 			if kind == 0:
-				_prop("hedge", Vector3(x, 0, 1.3), 0.8, true, false)
+				_prop("hedge", Vector3(fgx, 0, 1.3), 0.8, true, false)
 			elif kind == 1:
-				_prop("trash_bin", Vector3(x, 0.0, 1.25), 1.0, false, false)
+				_prop("trash_bin", Vector3(fgx, 0.0, 1.25), 1.0, false, false)
 			else:
-				_prop("bush_round", Vector3(x, 0.0, 1.2), 0.9, false, false)      # (the hanging crowns showed bare trunks with the flatter camera)
+				_prop("bush_round", Vector3(fgx, 0.0, 1.2), 0.9, false, false)      # (the hanging crowns showed bare trunks with the flatter camera)
 
 # ------------------------------------------------------------------ depth: back gardens, a second and third row of houses, side streets
 # Not playable, only seen through the gaps between the front houses.
@@ -1746,8 +1804,12 @@ func _layout() -> void:
 	# 6) family houses again, then the gate
 	_row_family(863, 4, rng)
 	Square.build(self)
-	_prop("antenna", Vector3(73.0, 0, -3.0))
-	_prop("phonebooth", Vector3(80.4, 0, -0.5))
+	_build_keepouts()
+	var ax := _free_near(73.0, 1.0, 8.0)
+	_prop("antenna", Vector3(73.0 if is_nan(ax) else ax, 0, -3.0))
+	var px := _free_near(80.4, 1.0, 8.0)
+	_prop("phonebooth", Vector3(80.4 if is_nan(px) else px, 0, -0.5))
+	furniture.append(["phonebooth", 80.4 if is_nan(px) else px])
 	_parked_car("car_teal", 52.0)
 
 # Beyond the west wall of the level (the hero never gets there) the street goes on with a few houses, fences and trees, so the first screen is not an empty plain.
@@ -1773,22 +1835,27 @@ func _side_street_end(rng: RandomNumberGenerator) -> void:
 	_gap_decor(gx, rng)
 	_side_street(gx, rng)
 
-func _row_family(x0: float, count: int, rng: RandomNumberGenerator, spacing := 13.8) -> void:
+func _row_family(x0: float, count: int, _rng: RandomNumberGenerator, spacing := 13.8) -> void:
+	# every house, its windows, woods and gap decoration are seeded by their own position: changing one part never reshuffles the others
 	var prev := ""
 	for i in count:
-		var model: String = FAMILY[rng.randi() % FAMILY.size()]
-		while model == prev:
-			model = FAMILY[rng.randi() % FAMILY.size()]
-		prev = model
 		var hx := x0 + i * spacing
+		var hr := RandomNumberGenerator.new()
+		hr.seed = 7000 + int(hx * 131.0)
+		var model: String = FAMILY[hr.randi() % FAMILY.size()]
+		while model == prev:
+			model = FAMILY[hr.randi() % FAMILY.size()]
+		prev = model
+		var lr := RandomNumberGenerator.new()
+		lr.seed = int(hx * 31.0) + 17
 		_house(model, hx)
-		_window_slots(hx, model, rng)
+		_window_slots(hx, model, lr)
 		if (i / 3) % 2 == 0 or hx < 130.0:
-			_forest(hx - spacing / 2.0, hx + spacing / 2.0, rng)
+			_forest(hx - spacing / 2.0, hx + spacing / 2.0, lr)
 		if i < count - 1:
-			_gap_decor(hx + spacing / 2.0, rng)
+			_gap_decor(hx + spacing / 2.0, lr)
 			if not _is_side_gap(hx + spacing / 2.0):
-				_garden_gap(hx + spacing / 2.0, rng)
+				_garden_gap(hx + spacing / 2.0, lr)
 
 # A stretch of woods behind the houses (the rest of the street keeps the estate skyline).
 func _forest(xa: float, xb: float, rng: RandomNumberGenerator) -> void:
@@ -1820,10 +1887,12 @@ func _garden_gap(gx: float, rng: RandomNumberGenerator) -> void:
 func _building_row(list: Array, rng: RandomNumberGenerator) -> void:
 	for i in list.size():
 		var e: Array = list[i]
+		var lr := RandomNumberGenerator.new()
+		lr.seed = int(float(e[1]) * 31.0) + 29
 		_house(e[0], e[1], e[2])
-		_window_slots(e[1], e[0], rng)
+		_window_slots(e[1], e[0], lr)
 		if i < list.size() - 1:
-			_gap_decor((e[1] + list[i + 1][1]) / 2.0, rng)
+			_gap_decor((e[1] + list[i + 1][1]) / 2.0, lr)
 
 # Window slots of a building as [x offset, sill height]; family houses have a row of windows per floor.
 func _slots(model: String) -> Array:
@@ -2181,12 +2250,14 @@ const ROOF_MODELS := ["villager_cap", "villager_scarf", "villager_m3", "villager
 func _benches() -> void:
 	var x := 17.0
 	while x < END_X - 12.0:
-		if absf(x - 77.5) > 3.0 and not (x > 40.0 and x < 51.0):
+		var bx := _free_near(x, 1.0, 5.0)
+		if not is_nan(bx) and absf(bx - bus_stop_x) > 3.0 and not (bx > 40.0 and bx < 51.0):
+			furniture.append(["bench", bx])
 			var wood := Color(0.55, 0.36, 0.2)
-			_box(Vector3(x, 0.5, -0.45), Vector3(1.6, 0.07, 0.45), wood)
-			_box(Vector3(x, 0.8, -0.65), Vector3(1.6, 0.35, 0.05), wood)
+			_box(Vector3(bx, 0.5, -0.45), Vector3(1.6, 0.07, 0.45), wood)
+			_box(Vector3(bx, 0.8, -0.65), Vector3(1.6, 0.35, 0.05), wood)
 			for sx in [-0.65, 0.65]:
-				_box(Vector3(x + sx, 0.25, -0.45), Vector3(0.07, 0.5, 0.4), Color(0.25, 0.25, 0.3))
+				_box(Vector3(bx + sx, 0.25, -0.45), Vector3(0.07, 0.5, 0.4), Color(0.25, 0.25, 0.3))
 		x += 23.0
 
 # Rubble heaps that litter the street once the fighting is on.

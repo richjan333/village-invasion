@@ -107,9 +107,9 @@ static func attach(level: Node3D) -> void:
 
 	# Add bus stop signs (if they exist and need decoration)
 	# The main bus stop is at x=77.5, add route signs
-	for route in [BUS_ROUTES[0], BUS_ROUTES[int(77.5 * 0.3) % BUS_ROUTES.size()]]:
-		_add_sign_on_post(level, 77.5 - 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
-		_add_sign_on_post(level, 77.5 + 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
+	for route in [BUS_ROUTES[0], BUS_ROUTES[int(level.bus_stop_x * 0.3) % BUS_ROUTES.size()]]:
+		_add_sign_on_post(level, level.bus_stop_x - 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
+		_add_sign_on_post(level, level.bus_stop_x + 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
 
 	# Pole-mounted signs in the square and near shops
 	var rng2 := RandomNumberGenerator.new()
