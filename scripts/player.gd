@@ -434,20 +434,15 @@ func _animate_arena(delta: float) -> void:
 		return
 	var yaw := atan2(-arena_aim.z, arena_aim.x)
 	_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 16.0, 1.0))
-	_model.scale = Vector3.ONE
 	_model.position.z = 0.0
 	_gun_pivot.rotation.z = 0.0
+	if _loco == null:
+		_loco = Locomotion.new(_model, "hero")
 	var sp := Vector2(velocity.x, velocity.z).length()
-	if sp > 0.4:
-		_anim += delta * sp * 2.4
-		var swing := sin(_anim) * 0.8
-		if _leg_l: _leg_l.rotation.z = swing
-		if _leg_r: _leg_r.rotation.z = -swing
-		_model.position.y = absf(cos(_anim)) * 0.06
-	else:
-		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.0, delta * 14.0)
-		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, 0.0, delta * 14.0)
-		_model.position.y = 0.0
+	_loco.update(delta, sp, is_on_floor(), velocity.y, 0.0)
+	_loco.apply(1.0)
+	if _loco.step_side >= 0 and sp > 1.0:
+		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	if has_gun and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, PI / 2.0, minf(delta * 16.0, 1.0))
 
@@ -545,6 +540,7 @@ func _die() -> void:
 	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 func set_lying(on: bool) -> void:
+	_lying = on
 	_model.rotation.z = PI / 2.0 if on else 0.0
 	_gun_pivot.visible = not on and has_gun
 
@@ -563,7 +559,9 @@ func set_yaw(deg: float) -> void:
 	_model.rotation_degrees.y = deg
 
 func stand_up(duration := 0.7) -> void:
+	_standing = true
 	var tw := create_tween()
+	tw.finished.connect(func(): _standing = false)
 	tw.tween_property(_model, "rotation:z", 0.0, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func set_gun(on: bool) -> void:
@@ -572,43 +570,32 @@ func set_gun(on: bool) -> void:
 	if _arm_b:
 		_arm_b.visible = true
 
+var _loco: Locomotion
+var _lying := false
+var _standing := false
+var _crouch_blend := 0.0
+
 func _animate(delta: float) -> void:
 	if dead:
 		return
-	_model.scale.x = float(facing)
+	if _loco == null:
+		_loco = Locomotion.new(_model, "hero")
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
-	var sy := 0.72 if crouching else 1.0
+	var crouch_f := 1.0 if crouching else 0.0
 	if locked:
-		if script_speed > 0.3:
-			_anim += delta * script_speed * 2.4
-			var sw := sin(_anim) * 0.8
-			if _leg_l: _leg_l.rotation.z = sw
-			if _leg_r: _leg_r.rotation.z = -sw
-			if _arm_b: _arm_b.rotation.z = -sw * 0.7
-			_model.position.y = absf(cos(_anim)) * 0.06
+		if script_speed > 0.3 or not _lying:
+			_loco.update(delta, script_speed, true, 0.0, 0.0)
+			_loco.apply(float(facing), 1.0, not _lying and not _standing)
+			if _loco.step_side >= 0 and script_speed > 0.3:
+				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
 	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x))
-	var speed_x := absf(velocity.x)
-	if is_on_floor() and speed_x > 0.4:
-		_anim += delta * speed_x * 2.4
-		var swing := sin(_anim) * 0.8
-		if _leg_l: _leg_l.rotation.z = swing
-		if _leg_r: _leg_r.rotation.z = -swing
-		if _arm_b: _arm_b.rotation.z = -swing * 0.7
-		_model.position.y = absf(cos(_anim)) * 0.06
-		_model.scale.y = sy
-	elif not is_on_floor():
-		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.55, delta * 12.0)
-		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, -0.45, delta * 12.0)
-		if _arm_b: _arm_b.rotation.z = lerpf(_arm_b.rotation.z, 1.0, delta * 10.0)
-		_model.position.y = 0.0
-		_model.scale.y = 1.0
-	else:
-		if _leg_l: _leg_l.rotation.z = lerpf(_leg_l.rotation.z, 0.0, delta * 14.0)
-		if _leg_r: _leg_r.rotation.z = lerpf(_leg_r.rotation.z, 0.0, delta * 14.0)
-		if _arm_b: _arm_b.rotation.z = lerpf(_arm_b.rotation.z, 0.0, delta * 10.0)
-		_model.position.y = 0.0
-		_model.scale.y = lerpf(_model.scale.y, sy * (1.0 + 0.012 * sin(_clock * 2.2)), delta * 14.0)
+	var ground_speed := absf(velocity.x) if is_on_floor() else absf(velocity.x)
+	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
+	_loco.update(delta, ground_speed, is_on_floor(), velocity.y, _crouch_blend)
+	_loco.apply(float(facing), 1.0 - 0.1 * _crouch_blend)
+	if _loco.step_side >= 0 and ground_speed > 1.0:
+		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
 	if has_gun and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))

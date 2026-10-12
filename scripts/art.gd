@@ -192,6 +192,8 @@ static func model(model_name: String, outline := true) -> Node3D:
 		if model_name.begins_with(bp):
 			_building = true
 	_restyle(inst, outline, model_name in CHAR_MODELS)
+	if model_name in CHAR_MODELS:
+		Rig.split_legs(inst)
 	return inst
 
 static func _restyle(n: Node, outline: bool, thin := false) -> void:

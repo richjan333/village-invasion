@@ -111,6 +111,8 @@ func _ready() -> void:
 		_arenatest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
+	if _opt("--cycle=") != "":
+		_cycle.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -302,6 +304,18 @@ func _shot() -> void:
 			e.position = Vector3(player.global_position.x + 3.0 + i * 2.5, 2.0 if k == "drone" else 0.05, 0)
 			add_child(e)
 			i += 1
+	if _opt("--knee=") != "":
+		# dev: freeze the hero (and spawned aliens) with bent knees and swung thighs, to check the two-segment legs
+		var kf := float(_opt("--knee="))
+		player.locked = true
+		for pn in ["LegL", "LegR"]:
+			var lg := player.get_node("hero").get_node_or_null(pn) if player.has_node("hero") else null
+		var hm: Node3D = player._model
+		for pn in ["LegL", "LegR"]:
+			var lg := hm.get_node_or_null(pn) as Node3D
+			if lg:
+				Rig.set_knee(lg, kf)
+				lg.rotation.z = 0.5 if pn == "LegL" else -0.4
 	if _flag("--shot-fire"):
 		player.test_aim_enabled = true
 		player.test_aim = Vector2(1, 0.35)
@@ -478,6 +492,31 @@ func _hometest() -> void:
 		for f in fails:
 			print("HOMETEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Dev: a contact sheet of the walk cycle: the hero (and one runner, one heavy, one neighbour model) walks in place in front of a close camera and 8 frames
+# of one cycle are saved into the --cycle=<dir> folder (names <model>_NN.png); --cycle-speed=<m/s> (default 4.6).
+func _cycle() -> void:
+	var dir := _opt("--cycle=")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var spd := float(_opt("--cycle-speed=")) if _opt("--cycle-speed=") != "" else 4.6
+	await get_tree().create_timer(1.5).timeout
+	player.locked = false
+	spawner.active = false
+	cheats.teleport_to(30.0)
+	player.global_position.y = 0.05
+	player.god = true
+	cam.distance = 7.0
+	cam.height = 1.1
+	cam.snap()
+	player.locked = true
+	player.script_speed = spd
+	await get_tree().create_timer(1.0).timeout
+	var period := 1.0 / (spd * Locomotion.STYLES["hero"].cpm)
+	for k in 8:
+		await get_tree().create_timer(period / 8.0 - 0.001).timeout
+		get_viewport().get_texture().get_image().save_png("%s/hero_%02d.png" % [dir, k])
+	print("CYCLE DONE")
+	get_tree().quit(0)
 
 # Dev: a tour of the whole map with godmode: teleports the hero along the village and saves one screenshot per stop into the --tour=<dir> folder
 # (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).

@@ -121,7 +121,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(delta, tpos, dx)
 	if absf(dx) > 0.25:
-		_model.scale.x = 1.0 if dx > 0.0 else -1.0
+		_face = 1.0 if dx > 0.0 else -1.0
+		if cfg.flying:
+			_model.scale.x = _face
 	global_position.z = 0.0
 	var want_z := LANE_Z
 	if target and is_instance_valid(target):
@@ -225,7 +227,7 @@ func _fire_projectile() -> void:
 		return
 	var from := global_position + Vector3(0, cfg.height * 0.7 if not cfg.flying else 0.0, 0)
 	if kind == "heavy" and _cannon:
-		from = _cannon.global_position + Vector3(_model.scale.x * 1.0, 0, 0)
+		from = _cannon.global_position + Vector3(signf(_model.scale.x) * 1.0, 0, 0)
 	var to := target.global_position + Vector3(0, 0.8, 0)
 	if arena:
 		to = target.global_position + Vector3(0, 0.9, 0)
@@ -316,18 +318,25 @@ func _arena_clear_shot() -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, target.global_position + Vector3(0, 0.9, 0), 1)
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
+var _loco: Locomotion
+var _face := 1.0
+
 func _animate_walk(delta: float) -> void:
+	if cfg.flying:
+		return
+	if _loco == null:
+		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
 	var sp := Vector2(velocity.x, velocity.z).length()
-	if (is_on_floor() or cfg.flying) and sp > 0.3 and not cfg.flying:
-		_anim += delta * sp * (2.6 if kind == "runner" else 3.0)
-		var sw := sin(_anim) * (0.9 if kind == "runner" else 0.45)
-		if _leg_l: _leg_l.rotation.z = sw
-		if _leg_r: _leg_r.rotation.z = -sw
-		if _arm_l: _arm_l.rotation.z = -sw * 0.6
-		if _arm_r: _arm_r.rotation.z = sw * 0.6
-		_model.position.y = absf(cos(_anim)) * (0.08 if kind == "runner" else 0.05)
-	else:
-		_model.position.y = 0.0
+	_loco.update(delta, sp, is_on_floor(), velocity.y)
+	_loco.apply(1.0 if arena else _face)
+	if _loco.step_side >= 0 and sp > 1.0:
+		var heavy := kind == "heavy"
+		Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.7, 0.6, 0.5), 4 if heavy else 2, 1.8 if heavy else 1.0, 0.07 if heavy else 0.05, 0.35, 3.0)
+		if heavy:
+			var pl := Game.player as Node3D
+			if pl and absf(pl.global_position.x - global_position.x) < 12.0:
+				Game.add_shake(0.07)
+			Sfx.play_at("hit", global_position.x, -12.0, 0.5)
 
 func take_damage(amount: int, _kind := "") -> void:
 	if dead:
