@@ -113,6 +113,10 @@ func _ready() -> void:
 		_demoshots.call_deferred()
 	if _opt("--demodeath=") != "":
 		_demodeath.call_deferred()
+	if _opt("--democrowd=") != "":
+		_democrowd.call_deferred()
+	if _flag("--crowdtest"):
+		_crowdtest.call_deferred()
 	if _flag("--barricadetest"):
 		_barricadetest.call_deferred()
 	if _flag("--covertest"):
@@ -717,6 +721,71 @@ func _demodeath() -> void:
 			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [dir, k, int(t * 100)])
 		await get_tree().create_timer(3.0).timeout
 	get_tree().quit()
+
+# Dev: close screenshots of the panicking crowd into the folder given by --democrowd= (needs a window).
+func _democrowd() -> void:
+	var dir := _opt("--democrowd=")
+	DirAccess.make_dir_recursive_absolute(dir)
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	player.global_position = Vector3(Level.SQ_X0 + 16.0, 0.05, 2.0)
+	await get_tree().create_timer(5.0).timeout
+	var dc := Camera3D.new()
+	dc.fov = 50.0
+	add_child(dc)
+	dc.make_current()
+	for k in 4:
+		var crowd := get_tree().get_nodes_in_group("crowd")
+		var c: Node3D = crowd[0]
+		dc.global_position = c.global_position + Vector3(2.0, 3.0, 7.0)
+		dc.look_at(c.global_position + Vector3(0, 1.0, 0))
+		await get_tree().create_timer(0.7).timeout
+		get_viewport().get_texture().get_image().save_png("%s/crowd_%d.png" % [dir, k])
+	get_tree().quit()
+
+# Dev: the panicking crowd on the square: it appears with the fight, keeps running, and leaves when the door opens.
+func _crowdtest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	player.global_position = Vector3(Level.SQ_X0 + 12.0, 0.05, 3.0)
+	await get_tree().create_timer(1.5).timeout
+	var crowd := get_tree().get_nodes_in_group("crowd")
+	if crowd.size() < 4:
+		fails.append("too few townspeople: %d" % crowd.size())
+	var before := {}
+	for c in crowd:
+		before[c] = c.global_position
+	await get_tree().create_timer(4.0).timeout
+	var moved := 0
+	for c in crowd:
+		if is_instance_valid(c) and c.global_position.distance_to(before[c]) > 4.0:
+			moved += 1
+	print("CROWDTEST ", crowd.size(), " people, ", moved, " ran more than 4 m")
+	if moved < crowd.size() / 2:
+		fails.append("most of the crowd does not run")
+	arena.debug_finish_fight()
+	arena._open_door()
+	await get_tree().create_timer(20.0).timeout
+	var left := get_tree().get_nodes_in_group("crowd").size()
+	print("CROWDTEST left on the square after the door opened: ", left)
+	if left > crowd.size() / 2:
+		fails.append("the crowd did not leave (%d of %d still there)" % [left, crowd.size()])
+	if fails.is_empty():
+		print("CROWDTEST OK")
+	else:
+		for f in fails:
+			print("CROWDTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # Dev: a street barricade that takes enough bolts collapses, stops being cover and the neighbours behind it run into their house.
 func _barricadetest() -> void:

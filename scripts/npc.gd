@@ -41,6 +41,7 @@ var weapon := "shotgun"        # pistol / shotgun (break-action) / rifle
 var style := "reactive"         # up: always aims skyward, straight: always level, reactive: raises the gun when robots approach
 var _talker := true
 var _lean := 0.0
+var _pitch := 0.0
 var _threat := false
 var _ammo := 2
 var _max_ammo := 2
@@ -244,9 +245,19 @@ func _physics_process(delta: float) -> void:
 		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
 		var a := -_lean * facing - _kick * facing
 		_model.rotation.z = a
-		_model.position.z = 0.4 + _lean * 1.2                  # out over the sill, in front of the frame and the flower box
+		# the body points into the room (hips on the sill, legs behind the wall), head, shoulders and gun lean out of the window
+		var pitch := 0.55
+		if _state == "peek":
+			pitch = 0.8
+		elif _state == "duck":
+			pitch = 0.1
+		elif _state == "reload":
+			pitch = 0.25
+		_pitch = lerpf(_pitch, pitch, clampf(delta * 8.0, 0.0, 1.0))
+		_model.rotation.x = _pitch
+		_model.position.z = 0.12 - 0.82 * sin(_pitch)         # the hips stay on the sill whatever the lean
 		_model.position.x = 0.82 * sin(a)                      # bend at the hips
-		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a))
+		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a)) + 0.82 * (1.0 - cos(_pitch))
 	else:
 		_model.rotation.z = -_kick * facing
 	_bubble_check()

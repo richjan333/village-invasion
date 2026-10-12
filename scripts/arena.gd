@@ -79,6 +79,7 @@ func _begin() -> void:
 		(n as Node).queue_free()
 	player.arena_min = Vector2(Level.SQ_X0 + 3.0, Level.SQ_ZB + 3.0)
 	player.arena_max = Vector2(Level.SQ_X1 - 2.0, Level.SQ_ZF - 2.0)
+	CrowdPerson.spawn_group(self, 6)      # townspeople fleeing the invasion pour onto the square
 	Game.say("NÁMĚSTÍ MÍRU – ÚV je přímo před tebou! WASD – pohyb, myš – míření. Udrž náměstí!", 5.0)
 	if hud:
 		hud.set_objective("Udrž náměstí, než se otevřou dveře ÚV")
@@ -98,6 +99,8 @@ func _start_wave() -> void:
 	_queue.shuffle()
 	state = State.FIGHT
 	_spawn_cd = 0.0
+	if get_tree().get_nodes_in_group("crowd").size() < 16:
+		CrowdPerson.spawn_group(self, 3)
 	Game.say("Vlna %d/%d" % [wave, WAVES.size()], 2.2)
 	Sfx.play("siren", -14.0, 1.4)
 	if hud:
@@ -126,6 +129,7 @@ func _wave_cleared() -> void:
 
 func _open_door() -> void:
 	state = State.OPEN
+	get_tree().call_group("crowd", "leave")
 	Game.say("ÚV: Dveře se otevírají! Dovnitř, Kájo!", 4.0)
 	Sfx.play("win", -8.0)
 	if hud:
