@@ -105,6 +105,7 @@ Pozn.: manžeta a ruka jsou na renderu malé a světlá manžeta působí na poz
 - `godot --headless --path . --import` skončil s kódem 0 bez chyb v logu.
 - Načtení každého GLB přes `GLTFDocument.append_from_file` + `generate_scene` (skript mimo projekt, `$PAPERCLIP_RUN_SCRATCH_DIR/check_glb.gd`): všech devět souborů vrací `err=0` a vytvoří scénu:
   - villager_cap 55, villager_scarf 130, villager_old 61, villager_m3 82, villager_f2 92, villager_f3 74, runner 10, heavy 13, drone 7 MeshInstance3D.
+- Milan (`assets/models/milan.glb`): `err=0`, 65 MeshInstance3D.
 - Hlášení "RID allocations leaked at exit" z dummy rendereru při ukončení headless procesu je známý šum, ne chyba importu.
 
 ## Známé limity
