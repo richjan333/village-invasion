@@ -42,6 +42,11 @@ var style := "reactive"         # up: always aims skyward, straight: always leve
 var _talker := true
 var _lean := 0.0
 var _pitch := 0.0
+var _head: Node3D
+var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
+var _look_t := randf() * 20.0
+var _look_goal := 0.0
+var _look := 0.0
 var _threat := false
 var _ammo := 2
 var _max_ammo := 2
@@ -91,6 +96,9 @@ func _ready() -> void:
 	_model.scale.x = float(facing)
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
+	_head = _model.get_node_or_null("Head") as Node3D
+	if mode == "stand":
+		_loco_idle = Locomotion.new(_model, "villager")
 	if mode == "window":
 		# leaning out of a window: hips on the sill, no legs; the body bends over the sill
 		_base = -0.7
@@ -203,6 +211,7 @@ func _physics_process(delta: float) -> void:
 		_kick_v += (-_kick * 220.0 - _kick_v * 14.0) * delta
 		_kick += _kick_v * delta
 		_model.rotation.z = -_kick * facing + 0.02 * sin(_breath * 1.1)      # a slow sway on the spot
+		_life(delta)
 		return
 	_timer -= delta
 	_scan_in -= delta
@@ -235,15 +244,7 @@ func _physics_process(delta: float) -> void:
 	var wob := 1.0 + 0.012 * sin(_breath * 2.2)
 	_model.scale = Vector3(float(facing), wob, 1.0)
 	if mode == "window":
-		var lean := 0.14
-		if _state == "peek":
-			lean = 0.45
-		elif _state == "duck":
-			lean = 0.0
-		elif _state == "reload":
-			lean = -0.06
-		_lean = lerpf(_lean, lean, clampf(delta * 8.0, 0.0, 1.0))
-		var a := -_lean * facing - _kick * facing
+		var a := -_kick * facing      # only the recoil kick tilts him sideways; leaning out is the pitch below
 		_model.rotation.z = a
 		# the body points into the room (hips on the sill, legs behind the wall), head, shoulders and gun lean out of the window
 		var pitch := 0.55
@@ -260,7 +261,32 @@ func _physics_process(delta: float) -> void:
 		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a)) + 0.82 * (1.0 - cos(_pitch))
 	else:
 		_model.rotation.z = -_kick * facing
+	_life(delta)
 	_bubble_check()
+
+# Small signs of life: the head glances around (and follows the hero when he is near), standing ones shift their weight from foot to foot.
+func _life(delta: float) -> void:
+	_look_t -= delta
+	if _look_t <= 0.0:
+		_look_t = randf_range(1.5, 4.5)
+		_look_goal = randf_range(-0.6, 0.6)
+		var pl := Game.player as Node3D
+		if pl and absf(pl.global_position.x - global_position.x) < 8.0 and randf() < 0.6:
+			_look_goal = clampf((pl.global_position.x - global_position.x) * float(facing) * 0.25, -0.7, 0.7)
+	_look = lerpf(_look, _look_goal, minf(delta * 3.0, 1.0))
+	if _head:
+		_head.rotation.y = _look
+		_head.rotation.z = sin(_breath * 0.9) * 0.03
+	if _loco_idle:
+		_loco_idle.update(delta, 0.0, true, 0.0)
+		var ll := _model.get_node_or_null("LegL") as Node3D
+		var lr := _model.get_node_or_null("LegR") as Node3D
+		if ll:
+			ll.rotation.z = _loco_idle.thigh[0]
+			Rig.set_knee(ll, _loco_idle.flex[0])
+		if lr:
+			lr.rotation.z = _loco_idle.thigh[1]
+			Rig.set_knee(lr, _loco_idle.flex[1])
 
 # --- speech bubble: shouted once when the hero comes near
 func _bubble_check() -> void:

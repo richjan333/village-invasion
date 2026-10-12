@@ -7,8 +7,8 @@ extends RefCounted
 
 # amplitude (thigh swing, rad), knee (max flexion), cpm (cycles per metre), bob (extra hop, m), lean (rad at top speed), arm (arm swing factor), squash (landing strength)
 const STYLES := {
-	"hero":    {"amp": 1.0, "knee": 1.7, "cpm": 0.46, "bob": 0.07, "lean": 0.20, "arm": 0.0, "squash": 1.0, "top": 4.6},
-	"villager": {"amp": 0.8, "knee": 1.3, "cpm": 0.5, "bob": 0.05, "lean": 0.14, "arm": 0.6, "squash": 0.8, "top": 3.5},
+	"hero":    {"amp": 0.85, "knee": 1.35, "cpm": 0.46, "bob": 0.03, "lean": 0.11, "arm": 0.0, "squash": 0.3, "top": 4.6, "damp": 17.0, "stretch": 2.5},
+	"villager": {"amp": 0.8, "knee": 1.3, "cpm": 0.5, "bob": 0.04, "lean": 0.12, "arm": 0.6, "squash": 0.4, "top": 3.5, "damp": 15.0, "stretch": 3.0},
 	"runner":  {"amp": 1.15, "knee": 1.9, "cpm": 0.42, "bob": 0.09, "lean": 0.30, "arm": 0.9, "squash": 1.1, "top": 4.2},
 	"heavy":   {"amp": 0.6, "knee": 0.9, "cpm": 0.7, "bob": 0.12, "lean": 0.06, "arm": 0.35, "squash": 1.4, "top": 1.5},
 }
@@ -74,15 +74,15 @@ func update(delta: float, speed: float, on_floor: bool, vel_y: float, crouch := 
 		_squash_v += clampf(-_prev_vy, 0.0, 14.0) * 5.0 * float(style.squash)
 		_air = 0.0
 	if not on_floor and _was_floor and vel_y > 1.0:
-		_squash_v -= 9.0                      # a quick stretch as he leaves the ground
+		_squash_v -= float(style.get("stretch", 9.0))      # a quick stretch as he leaves the ground
 	_was_floor = on_floor
 	_prev_vy = vel_y
-	_squash_v += (-squash * 190.0 - _squash_v * 15.0) * delta
+	_squash_v += (-squash * 190.0 - _squash_v * (float(style.get("damp", 11.0)) + 5.0)) * delta
 	squash += _squash_v * delta
 	squash = clampf(squash, -0.5, 0.7)
 	# lean on a spring: lags when starting, overshoots (backwards) when stopping
 	var lean_goal: float = float(style.lean) * clampf(sn, 0.0, 1.0) * (1.0 if on_floor else 0.6) - 0.4 * windup
-	_lean_v += ((lean_goal - lean) * 120.0 - _lean_v * 11.0) * delta
+	_lean_v += ((lean_goal - lean) * 120.0 - _lean_v * float(style.get("damp", 11.0))) * delta
 	lean += _lean_v * delta
 	if on_floor:
 		var cyc: float = float(style.cpm)

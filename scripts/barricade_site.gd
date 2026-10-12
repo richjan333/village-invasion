@@ -94,6 +94,7 @@ func _make_carrier(kind: String) -> Node3D:
 		gp.visible = false
 	c.add_child(model)
 	c.set_meta("model", model)
+	c.set_meta("loco", Locomotion.new(model, "villager"))      # proper steps, bent knees, a little lean
 	var junk := _make_piece(kind)
 	junk.scale *= 0.8
 	junk.position = Vector3(0.45, 1.05, 0)
@@ -118,17 +119,15 @@ func _walk(c: Node3D, to: Vector3) -> void:
 		var junk: Node3D = c.get_meta("junk") as Node3D if c.has_meta("junk") else null
 		if is_instance_valid(junk):
 			junk.position.x = 0.45 * dir
-	var legl := model.get_node_or_null("LegL") as Node3D
-	var legr := model.get_node_or_null("LegR") as Node3D
+	var loco := c.get_meta("loco") as Locomotion
+	var face := dir if absf(to.x - from.x) > 0.1 else signf(model.scale.x)
 	var tw := create_tween()
 	tw.tween_method(func(t: float):
 		if not is_instance_valid(c):
 			return
 		c.position = from.lerp(to, t)
-		var sw := sin(t * dur * WALK_SPEED * 2.6) * 0.8
-		if legl: legl.rotation.z = sw
-		if legr: legr.rotation.z = -sw
-		model.position.y = absf(cos(t * dur * WALK_SPEED * 2.6)) * 0.05, 0.0, 1.0, dur)
+		loco.update(get_physics_process_delta_time(), WALK_SPEED, true, 0.0)
+		loco.apply(signf(face)), 0.0, 1.0, dur)
 	await tw.finished
 
 func _builder(idx: int) -> void:
