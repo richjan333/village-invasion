@@ -127,6 +127,8 @@ func _ready() -> void:
 		_tour.call_deferred()
 	if _opt("--cycle=") != "":
 		_cycle.call_deferred()
+	if _flag("--walktest"):
+		_walktest.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -573,6 +575,70 @@ func _cycle() -> void:
 
 # Dev: a tour of the whole map with godmode: teleports the hero along the village and saves one screenshot per stop into the --tour=<dir> folder
 # (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).
+# Dev: the hero's starts, stops and turns: `godot --path . -- --skipintro --walktest` - a bot sets off, lets go, runs, pushes the other way (a skid, then
+# he walks backwards still aiming ahead), stops, turns round and runs the other way; checks the timings (getting going 0.25-0.6 s, stopping 0.15-0.45 s
+# within 0.3-1.0 m, turning back 0.2-0.75 s, the braking pose shows). Exit code 1 when one is off. The camera sits close and holds the hero in the middle,
+# so `--write-movie <dir>/f.png --fixed-fps 60` before the `--` gives a frame-by-frame look.
+func _walktest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(1.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	spawner.active = false
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	cheats.teleport_to(12.0)
+	player.global_position.y = 0.05
+	player.god = true
+	player.bot = true
+	player.test_aim_enabled = true
+	player.test_aim = Vector2.RIGHT
+	player.inp = {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
+	cam.distance = 6.0
+	cam.height = 1.0
+	cam.look_ahead = 0.0
+	cam.smooth = 60.0
+	cam.snap()
+	await get_tree().create_timer(0.8).timeout
+	# [label, move, aim x, seconds]
+	var steps := [["start", 1.0, 1.0, 1.2], ["stop", 0.0, 1.0, 0.8], ["run", 1.0, 1.0, 0.8], ["skid", -1.0, 1.0, 0.9], ["stop_back", 0.0, 1.0, 0.6],
+			["turn", 0.0, -1.0, 0.5], ["start_left", -1.0, -1.0, 0.8], ["stop_left", 0.0, -1.0, 0.7]]
+	for s in steps:
+		player.inp.move = float(s[1])
+		player.test_aim = Vector2(float(s[2]), 0.0)
+		var t := 0.0
+		var x0 := player.global_position.x
+		var v0 := absf(player.velocity.x)
+		var f0 := Engine.get_frames_drawn()
+		var t_top := -1.0
+		var t_stop := -1.0
+		var brake := 0.0
+		while t < float(s[3]):
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			var v := absf(player.velocity.x)
+			brake = maxf(brake, player._loco.brake)
+			if t_top < 0.0 and float(s[1]) != 0.0 and v >= Player.SPEED * 0.95 and signf(player.velocity.x) == signf(float(s[1])):
+				t_top = t
+			if t_stop < 0.0 and float(s[1]) == 0.0 and v < 0.05:
+				t_stop = t
+		var dist := absf(player.global_position.x - x0)
+		print("WALKTEST %-10s frames %d-%d from %.2f m/s: reached top %.2f s, stopped %.2f s, moved %.2f m, braking pose up to %.2f" % [s[0], f0, Engine.get_frames_drawn(), v0, t_top, t_stop, dist, brake])
+		if s[0] == "start" and (t_top < 0.25 or t_top > 0.6):
+			fails.append("getting going took %.2f s" % t_top)
+		if s[0] == "stop" and (t_stop < 0.15 or t_stop > 0.45 or dist < 0.3 or dist > 1.0 or brake < 0.3):
+			fails.append("stopping took %.2f s over %.2f m (braking pose %.2f)" % [t_stop, dist, brake])
+		if s[0] == "skid" and (t_top < 0.2 or t_top > 0.75 or brake < 0.6):
+			fails.append("turning back took %.2f s (braking pose %.2f)" % [t_top, brake])
+	if fails.is_empty():
+		print("WALKTEST PASS")
+	else:
+		for f in fails:
+			print("WALKTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
 func _tour_points() -> Array:
 	var pts: Array = []
 	pts.append(["house_bedroom", -9.0, 0.0, 0.05])

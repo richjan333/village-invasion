@@ -10,8 +10,13 @@ signal died
 
 const SPEED := 4.6
 const CROUCH_SPEED := 1.9
-const ACCEL := 40.0
-const AIR_ACCEL := 22.0
+const RUN_ACCEL := 19.0      # getting going (m/s²), tapering off near the top speed: about 0.35 s from standstill
+const BRAKE := 17.0          # letting go: he slows over a step or two (~0.27 s, ~0.6 m)
+const TURN_BRAKE := 30.0     # pushing the other way: a short skid before he runs back
+const AIR_ACCEL := 12.0
+const AIR_DRAG := 3.0        # no input in the air: the jump keeps most of its momentum
+const DASH_ACCEL := 32.0     # sprint to the next cover
+const FLIP_RATE := 11.0      # turning around: the body squeezes through edge-on instead of snapping (~0.18 s)
 const JUMP_VELOCITY := 7.6
 const GRAVITY := 22.0
 const COYOTE_TIME := 0.10
@@ -185,8 +190,12 @@ func _move(delta: float) -> void:
 	if dashing:
 		top = COVER_DASH_SPEED
 		move_in = signf((_dash_range.x + _dash_range.y) / 2.0 - global_position.x)
-	var accel := ACCEL if on_floor else AIR_ACCEL
-	velocity.x = move_toward(velocity.x, move_in * top, accel * delta)
+	var vx0 := velocity.x
+	if dashing:
+		velocity.x = move_toward(velocity.x, move_in * top, DASH_ACCEL * delta)
+	else:
+		velocity.x = _approach(Vector2(velocity.x, 0.0), Vector2(move_in * top, 0.0), top, on_floor, delta).x
+	_drive_acc = (velocity.x - vx0) / delta
 	if not on_floor:
 		velocity.y -= GRAVITY * delta
 		_coyote -= delta
@@ -210,6 +219,21 @@ func _move(delta: float) -> void:
 	if in_cover:
 		global_position.x = clampf(global_position.x, cover_range.x + 0.35, cover_range.y - 0.35)
 	global_position.x = clampf(global_position.x, Game.level_min_x_value(), Game.level_max_x_value())
+
+# Horizontal velocity toward the wanted one: speeding up eases in and tapers off near the top speed (a heavy lad gets going),
+# letting go brakes over a step or two, pushing against the motion skids; in the air there is little grip.
+func _approach(v: Vector2, target: Vector2, top: float, on_floor: bool, delta: float) -> Vector2:
+	var rate: float
+	if target.length_squared() < 0.0001:
+		rate = BRAKE if on_floor else AIR_DRAG
+	elif v.dot(target) < 0.0:
+		rate = TURN_BRAKE if on_floor else AIR_ACCEL
+	elif v.length() <= target.length():
+		var f := clampf(v.length() / maxf(top, 0.1), 0.0, 1.0)
+		rate = (RUN_ACCEL if on_floor else AIR_ACCEL) * (1.0 - 0.5 * f * f)
+	else:
+		rate = BRAKE if on_floor else AIR_DRAG      # faster than allowed (crouched down mid-run, a shot's kick)
+	return v.move_toward(target, rate * delta)
 
 func _update_aim() -> void:
 	var pivot := _gun_pivot.global_position
@@ -377,8 +401,11 @@ func _arena_step(delta: float) -> void:
 			mv.y = jy
 	if mv.length() > 1.0:
 		mv = mv.normalized()
-	velocity.x = move_toward(velocity.x, mv.x * SPEED, ACCEL * delta)
-	velocity.z = move_toward(velocity.z, mv.y * SPEED, ACCEL * delta)
+	var hv0 := Vector2(velocity.x, velocity.z)
+	var hv := _approach(hv0, mv * SPEED, SPEED, is_on_floor(), delta)
+	velocity.x = hv.x
+	velocity.z = hv.y
+	_drive_acc_v = (hv - hv0) / delta
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -444,11 +471,17 @@ func _animate_arena(delta: float) -> void:
 	_gun_pivot.rotation.z = 0.0
 	if _loco == null:
 		_loco = Locomotion.new(_model, "hero")
-	var sp := Vector2(velocity.x, velocity.z).length()
-	_loco.update(delta, sp, is_on_floor(), velocity.y, 0.0)
+	# the body faces the aim: moving against it walks backwards, the acceleration is measured along it too
+	var hv := Vector2(velocity.x, velocity.z)
+	var look := Vector2(arena_aim.x, arena_aim.z).normalized()
+	var sp := hv.length()
+	if hv.dot(look) < -0.3 * sp:
+		sp = -sp
+	_loco.update(delta, sp, is_on_floor(), velocity.y, 0.0, _drive_acc_v.dot(look))
 	_loco.apply(1.0)
-	if _loco.step_side >= 0 and sp > 1.0:
+	if _loco.step_side >= 0 and absf(sp) > 1.0:
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
+	_skid_dust(delta)
 	if has_gun and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, PI / 2.0, minf(delta * 16.0, 1.0))
 
@@ -596,6 +629,22 @@ var _loco: Locomotion
 var _lying := false
 var _standing := false
 var _crouch_blend := 0.0
+var _drive_acc := 0.0          # acceleration the controls gave this step (not the shot's kick), along X
+var _drive_acc_v := Vector2.ZERO   # the same on the square, in X / Z
+var _face_s := 1.0             # the drawn facing: follows `facing` through edge-on when turning around
+var _skid_t := 0.0
+
+# Braking hard: puffs of dust from the planted heel.
+func _skid_dust(delta: float) -> void:
+	_skid_t -= delta
+	if _loco.brake > 0.45 and is_on_floor() and Vector2(velocity.x, velocity.z).length() > 1.2 and _skid_t <= 0.0:
+		_skid_t = 0.05
+		var ahead := Vector3(velocity.x, 0.0, velocity.z).normalized() * 0.35
+		Fx.burst(global_position + ahead + Vector3(0.0, 0.04, 0.0), Color(0.8, 0.66, 0.52), 2, 0.9, 0.05, 0.3, 2.5)
+
+func _turn_facing(delta: float) -> float:
+	_face_s = move_toward(_face_s, float(facing), delta * FLIP_RATE)
+	return _face_s if absf(_face_s) > 0.12 else 0.12 * float(facing)
 
 func _animate(delta: float) -> void:
 	if dead:
@@ -604,10 +653,11 @@ func _animate(delta: float) -> void:
 		_loco = Locomotion.new(_model, "hero")
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
 	var crouch_f := 1.0 if crouching else 0.0
+	var face := _turn_facing(delta)
 	if locked:
 		if script_speed > 0.3 or not _lying:
 			_loco.update(delta, script_speed, true, 0.0, 0.0)
-			_loco.apply(float(facing), 1.0, not _lying and not _standing)
+			_loco.apply(face, 1.0, not _lying and not _standing)
 			if _loco.step_side >= 0 and script_speed > 0.3:
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
@@ -617,12 +667,14 @@ func _animate(delta: float) -> void:
 		var prog := 1.0 - clampf(_reload_left / RELOAD_TIME, 0.0, 1.0)
 		reload_dip = -0.9 * sin(prog * PI)          # the gun tips down while the shells go in, then comes back up
 	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x)) + _gun_kick + reload_dip
-	var ground_speed := absf(velocity.x) if is_on_floor() else absf(velocity.x)
+	# speed and acceleration along the way he faces (he aims one way and may walk the other: then the feet step backwards)
+	var along := velocity.x * float(facing)
 	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
-	_loco.update(delta, ground_speed, is_on_floor(), velocity.y, _crouch_blend)
-	_loco.apply(float(facing), 1.0 - 0.1 * _crouch_blend)
-	if _loco.step_side >= 0 and ground_speed > 1.0:
+	_loco.update(delta, along, is_on_floor(), velocity.y, _crouch_blend, _drive_acc * float(facing))
+	_loco.apply(face, 1.0 - 0.1 * _crouch_blend)
+	if _loco.step_side >= 0 and absf(along) > 1.0:
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
+	_skid_dust(delta)
 	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
 	if has_gun and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))
