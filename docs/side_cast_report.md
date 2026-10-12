@@ -1,6 +1,6 @@
-# Side-cast: pět iterací pro devět postav (RDJ-23 / RDJ-18b)
+# Side-cast: pět iterací pro deset postav (RDJ-18, RDJ-23)
 
-Každá postava prošla přesně pěti iteracemi (audit, proporce, kostým a barvy, obličej a čitelnost, polish). Po každé iteraci proběhl render (front, profile, game) do scratch adresáře. Každý modul definuje `ITERATIONS = [it1..it5]` s reálnými úpravami sceny. Pro každou postavu je jeden commit obsahující `tools/side_cast/<name>.py` a `assets/models/<name>.glb`.
+Každá postava prošla přesně pěti iteracemi (audit, proporce, kostým a barvy, obličej a čitelnost, polish). Po každé iteraci proběhl render (front, profile, game) do scratch adresáře. Každý modul definuje `ITERATIONS = [it1..it5]` s reálnými úpravami sceny. Pro každou postavu je jeden commit obsahující `tools/side_cast/<name>.py` a `assets/models/<name>.glb` (Milan: `tools/side_cast/milan.py`).
 
 Před/po renders jsou v `docs/side_cast_renders/<name>/`:
 - `00_base_front.png`, `00_base_game.png` = stav před úpravou (baseline d6e0850)
@@ -10,6 +10,7 @@ Před/po renders jsou v `docs/side_cast_renders/<name>/`:
 
 | Postava | Commit | Trojúhelníky (před → po) |
 |---|---|---|
+| milan | 580e40f | 35404 → 35202 |
 | villager_cap | ceef832 | 32598 → 32358 |
 | villager_scarf | 1074333 | 34610 → 34530 |
 | villager_old | 085d84d | 36950 → 36916 |
@@ -20,9 +21,16 @@ Před/po renders jsou v `docs/side_cast_renders/<name>/`:
 | heavy | b80aaa3 | 39640 → 39664 |
 | drone | 103edfc | 32596 → 32820 |
 
-Milan (580e40f) byl hotový už před touto dávkou.
-
 ## Iterace po postavách
+
+### milan (580e40f)
+1. Audit: duplicitní most nosu (`Nose_bridge.001`) se stejnými hranicemi; hlava 0,45 m z 1,75 m (asi 1:3,9), ramenní sedla přečnívají, obočí jako dvě pásky.
+2. Proporce: hlava zmenšena na 0,84× kolem krku; hem kabátu zvednut o ~0,12 m, aby byly nohy čitelnější.
+3. Kostým: tvíd tmavší hnědý (#5e4229), kalhoty uhelné, košile smetanová, baret tmavě zelený s odznakem, řetízek hodinek.
+4. Obličej: vnitřní konce obočí zvednuty (laskavější, méně zamračený výraz), ústa růžová s mírným úsměvem.
+5. Polish: sloučeno 871 zdvojených vrcholů, přepočet normál.
+
+Pozn.: v průběhu kontroly se po iteraci 2 rozpadly rukávy od ramen a obočí z iterace 4 působilo zamračeně; obě chyby jsou v commitované verzi opravené. Render `milan/05_front.png` je vygenerován z přesně toho GLB, který je v repozitáři (bajtově shodné).
 
 ### villager_cap (ceef832)
 1. Audit: tři značkové pruhy na rukávech, podpůrná ruka visí mimo tělo na y −0,42.
