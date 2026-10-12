@@ -131,9 +131,23 @@ func _scenery_entries() -> Array:
 		out.append(e)
 	return out
 
+# Static geometry made of Blocks, Solids and Undergrounds: direct, visible children of the level that the game logic does not hold on to.
+func _static_nodes() -> Array:
+	var keep := {}
+	for n in [gun_node, ladder, trunk_lid, door_pivot, milan] + ships + phase2_nodes:
+		if n != null:
+			keep[n] = true
+	var out: Array = []
+	for c in get_children():
+		if (c is Block or c is Solid or c is Underground) and not keep.has(c) and (c as Node3D).visible and not c.is_in_group("level_code"):
+			out.append(c)
+	return out
+
 func _load_scenery() -> void:
 	for e in _scenery_entries():
 		(e.node as Node3D).free()
+	for n in _static_nodes():
+		n.free()
 	add_child((load(SCENERY_PATH) as PackedScene).instantiate())
 
 # Dev: writes the generated props to scenes/scenery.tscn (refuses to overwrite hand edits unless force).
@@ -155,6 +169,12 @@ func bake_scenery(force: bool) -> int:
 		p.model = e.model
 		root.add_child(p)
 		p.owner = root
+	for n in _static_nodes():
+		var copy: Node = n.to_scene_node()
+		copy.name = "%s_%d" % [n.get_class() if n.get_script() == null else String(n.get_script().get_global_name()), i]
+		i += 1
+		root.add_child(copy)
+		copy.owner = root
 	var ps := PackedScene.new()
 	var err := ps.pack(root)
 	if err == OK:
@@ -185,9 +205,9 @@ func _plate(text: String, x: float, z: float, y := 1.9, w := 1.5, h := 0.55, bg 
 	_cyl(Vector3(x - w / 2.0 + 0.1, y / 2.0, z), 0.04, y, Color(0.5, 0.5, 0.55), false, Color.BLACK, 0.0, true)
 	_cyl(Vector3(x + w / 2.0 - 0.1, y / 2.0, z), 0.04, y, Color(0.5, 0.5, 0.55), false, Color.BLACK, 0.0, true)
 	var rim := _box(Vector3(x, y + 0.1, z), Vector3(w + 0.1, h + 0.1, 0.04), fg)
-	rim.material_override = Art.shiny(fg, 0.3, 0.4)
+	rim.set_shiny(fg, 0.3, 0.4)
 	var pl := _box(Vector3(x, y + 0.1, z + 0.03), Vector3(w, h, 0.03), bg)
-	pl.material_override = Art.shiny(bg, 0.0, 0.3)
+	pl.set_shiny(bg, 0.0, 0.3)
 	_label(text, Vector3(x, y + 0.1, z + 0.06), font_px, 0.0034, fg, bg)
 
 func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, fg: Color) -> void:
@@ -199,16 +219,16 @@ func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, 
 	for k in 4:
 		_box(Vector3(x0 + 0.1 + k * (w - 0.2) / 3.0, y + 0.52, z), Vector3(0.04, 0.12, 0.04), Color(0.3, 0.3, 0.34))
 	_label(text, Vector3(cx, y, z + 0.03), 120, 0.0042, fg, bg.darkened(0.5))
-	cloth.material_override = Art.toon(bg, Color.BLACK, 0.0, false)
+	cloth.set_toon(bg, Color.BLACK, 0.0, false)
 
 func _bus_stop(x: float) -> void:
 	var z := -0.9
 	for px in [x - 1.3, x + 1.3]:
-		_box(Vector3(px, 1.25, z), Vector3(0.1, 2.5, 0.1), Color(0.55, 0.58, 0.64)).material_override = Art.shiny(Color(0.55, 0.58, 0.64), 0.9, 0.3)
+		_box(Vector3(px, 1.25, z), Vector3(0.1, 2.5, 0.1), Color(0.55, 0.58, 0.64)).set_shiny(Color(0.55, 0.58, 0.64), 0.9, 0.3)
 	var roof := _box(Vector3(x, 2.58, z), Vector3(3.0, 0.14, 1.5), Color(0.5, 0.52, 0.5))
-	roof.material_override = Art.soil(Color(0.5, 0.52, 0.5))
+	roof.set_soil(Color(0.5, 0.52, 0.5))
 	var back := _box(Vector3(x, 1.2, z - 0.6), Vector3(2.5, 1.9, 0.04), Color(0.55, 0.75, 0.78))
-	back.material_override = Art.shiny(Color(0.4, 0.62, 0.66), 0.6, 0.1)
+	back.set_shiny(Color(0.4, 0.62, 0.66), 0.6, 0.1)
 	var bench := _box(Vector3(x, 0.52, z - 0.4), Vector3(2.1, 0.07, 0.4), Color(0.55, 0.36, 0.2))
 	_box(Vector3(x, 0.8, z - 0.57), Vector3(2.1, 0.3, 0.05), Color(0.5, 0.32, 0.18))
 	for sx in [-0.9, 0.9]:
@@ -217,7 +237,7 @@ func _bus_stop(x: float) -> void:
 	_box(Vector3(x, 2.35, z + 0.76), Vector3(3.0, 0.3, 0.04), Color(0.1, 0.35, 0.65))
 	_label("AUTOBUSOVÁ ZASTÁVKA", Vector3(x, 2.35, z + 0.8), 72, 0.0033, Color(1, 1, 1), Color(0.05, 0.15, 0.3))
 	var tt := _box(Vector3(x + 0.95, 1.5, z - 0.57), Vector3(0.45, 0.65, 0.03), Color(0.95, 0.9, 0.5))
-	tt.material_override = Art.toon(Color(0.95, 0.9, 0.5), Color.BLACK, 0.0, false)
+	tt.set_toon(Color(0.95, 0.9, 0.5), Color.BLACK, 0.0, false)
 	_label("JÍZDNÍ\nŘÁD", Vector3(x + 0.95, 1.55, z - 0.54), 40, 0.0033, Color(0.1, 0.1, 0.1), Color(0.95, 0.9, 0.5))
 
 func _signs() -> void:
@@ -285,7 +305,7 @@ func _skyline() -> void:
 		var d := rng.randf_range(7.0, 9.0)
 		var z := rng.randf_range(-58.0, -50.0) - setback      # far enough back to leave the sky open above the houses
 		var mi := _box(Vector3(x, h / 2.0 - 0.5, z), Vector3(w, h, d), Color(0.52, 0.56, 0.64))
-		mi.material_override = Art.pattern(Color(0.56, 0.60, 0.68), Color(0.44, 0.48, 0.58), 8, 1.35, false, Vector2.ZERO, Vector2.ONE, float(k) * 7.0)
+		mi.set_pattern(Color(0.56, 0.60, 0.68), Color(0.44, 0.48, 0.58), 8, 1.35, false, Vector2.ZERO, Vector2.ONE, float(k) * 7.0)
 		_box(Vector3(x, h + 0.2, z), Vector3(w + 0.2, 0.4, d + 0.2), Color(0.35, 0.34, 0.4))
 		_cyl(Vector3(x + w * 0.3, h + 1.6, z), 0.06, 2.4, Color(0.4, 0.4, 0.45), false)
 		_box(Vector3(x - w * 0.3, h + 0.9, z), Vector3(0.2, 0.2, 0.2), Color(0.1, 0.1, 0.1), Color(1, 0.1, 0.1), 3.0)
@@ -338,7 +358,7 @@ func _estates(rng: RandomNumberGenerator) -> void:
 
 func _paved(cx: float, cz: float, w: float, d: float, color := Color(0.7, 0.69, 0.66), y := 0.02) -> MeshInstance3D:
 	var m := _box(Vector3(cx, y, cz), Vector3(w, 0.03, d), color)
-	m.material_override = Art.pattern(color.lightened(0.08), color.darkened(0.06), 9, 1.2, true)
+	m.set_pattern(color.lightened(0.08), color.darkened(0.06), 9, 1.2, true)
 	return m
 
 func _courtyard(x0: float, len: float, kind: String, rng: RandomNumberGenerator) -> void:
@@ -408,25 +428,13 @@ func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 
 # ------------------------------------------------------------------ helpers
 
-func _box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = Art.toon(color, emission, energy, outline)
-	mi.position = pos
-	add_child(mi)
-	return mi
+func _box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
+	var b := Block.box(pos, size, color, emission, energy, outline)
+	add_child(b)
+	return b
 
-func _solid(center: Vector3, size: Vector3) -> StaticBody3D:
-	var b := StaticBody3D.new()
-	b.collision_layer = 1
-	b.position = center
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = size
-	cs.shape = sh
-	b.add_child(cs)
+func _solid(center: Vector3, size: Vector3) -> Solid:
+	var b := Solid.make(center, size)
 	add_child(b)
 	return b
 
@@ -617,17 +625,17 @@ func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 	var sx := x0 + 0.3
 	while sx < x1:
 		var strap := _box(Vector3(sx, top - 0.175, 1.52), Vector3(0.16, 0.36, 0.03), Color(0.62, 0.66, 0.74))
-		strap.material_override = Art.shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
+		strap.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
 		for bz in [-0.12, 0.12]:
 			var bolt := _box(Vector3(sx, top - 0.175 + bz, 1.54), Vector3(0.05, 0.05, 0.02), Color(0.3, 0.3, 0.36))
-			bolt.material_override = Art.shiny(Color(0.3, 0.3, 0.36), 0.9, 0.35)
+			bolt.set_shiny(Color(0.3, 0.3, 0.36), 0.9, 0.35)
 		sx += 3.0
 	if len <= 9.0 and top > 0.8:
 		var rise := top - 0.35
 		var brace_len := sqrt(len * len + rise * rise)
 		var brace := _box(Vector3(cx, rise / 2.0, 1.3), Vector3(brace_len, 0.07, 0.07), Color(0.62, 0.66, 0.74))
 		brace.rotation.z = atan2(rise, len - 0.6)
-		brace.material_override = Art.shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
+		brace.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
 	if villagers.size() > 0:
 		_prop("fence", Vector3(cx, top, -0.35), len / 2.1)
 		var i := 0
@@ -782,7 +790,7 @@ func _suburb_lawn() -> void:
 	var x1 := ES_START
 	var depth := 9.0
 	var lawn := _box(Vector3((x0 + x1) / 2.0, 0.006, -0.78 - depth / 2.0), Vector3(x1 - x0, 0.012, depth), Color(0.36, 0.52, 0.30))
-	lawn.material_override = Art.toon(Color(0.36, 0.52, 0.30), Color.BLACK, 0.0, false)
+	lawn.set_toon(Color(0.36, 0.52, 0.30), Color.BLACK, 0.0, false)
 
 
 func _ground() -> void:
@@ -796,322 +804,33 @@ func _ground() -> void:
 	_box(Vector3((x0 + x1) / 2.0, -0.15, zc), Vector3(x1 - x0, 0.3, depth), GROUND_DIRT)
 	_box(Vector3((MIN_X + MAX_X) / 2.0, -0.2, -48.0), Vector3(MAX_X - MIN_X + 200, 0.4, 93.0), GROUND_GRASS)
 	_solid(Vector3((MIN_X + MAX_X) / 2.0, -1.0, 0), Vector3(MAX_X - MIN_X + 20, 2.0, 6.0))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	# cross-section under the road: curb, brick wall and soil tiles from the Codex kit (MultiMesh, so a handful of draw calls)
-	_underground_tiles(x0, x1, rng)
-	_underground(rng, x0, x1)
+	# cross-section under the road (curb, brick wall, soil, pipes, sewers, relics) in strips of 120 m: each one is an Underground node you can edit or delete
+	var ux := x0
+	var ui := 0
+	while ux < x1:
+		var u := Underground.new()
+		u.x0 = ux
+		u.x1 = minf(ux + 120.0, x1)
+		u.seed_v = 5 + ui
+		u.face_z = FACE_Z
+		add_child(u)
+		ux += 120.0
+		ui += 1
 	# painted dashes down the road for readability of movement
 	var x := -3.0
 	while x < MAX_X:
 		_box(Vector3(x, 0.005, 3.3), Vector3(1.6, 0.01, 0.16), Color(0.7, 0.55, 0.45))
 		x += 5.0
 
-func _cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius
-	cm.height = length
-	cm.radial_segments = 12
-	mi.mesh = cm
-	mi.material_override = Art.shiny(color, 0.7, 0.28, emission, energy) if shiny else Art.toon(color, emission, energy, false)
-	mi.position = pos
-	if along_x:
-		mi.rotation_degrees.z = 90.0
-	add_child(mi)
-	return mi
+func _cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> Block:
+	var b := Block.cyl(pos, radius, length, color, along_x, emission, energy, shiny)
+	add_child(b)
+	return b
 
-const PIPE_RO := 0.46   # outer radius: a ~0.9 m concrete sewer pipe, about half the hero's height
-const PIPE_RI := 0.35
-const PIPE_Y := -2.1
-const RELIEF := 0.3
 const F2 := 4.74        # second-floor surface
 const CEIL2 := 9.14     # second-floor ceiling
 const F3 := 9.26        # attic floor
 const CEIL3 := 12.5     # attic ceiling / eaves
-
-# Tube along +X in the YZ plane. Angle 0 faces the camera (+Z), 90 deg is the top, so the
-# back half of a pipe is [90, 270]. `kind` is "shell" (outside, end rings, cut edges) or "lining".
-func _tube(x0: float, x1: float, ro: float, ri: float, a0_deg: float, a1_deg: float, kind: String, mat: Material, pos: Vector3, zscale := 1.0) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var a0 := deg_to_rad(a0_deg)
-	var a1 := deg_to_rad(a1_deg)
-	var n := maxi(4, int(ceil(24.0 * (a1 - a0) / TAU)))
-	var full := absf(a1_deg - a0_deg - 360.0) < 0.01
-	for i in n:
-		var t0 := a0 + (a1 - a0) * i / n
-		var t1 := a0 + (a1 - a0) * (i + 1) / n
-		if kind == "shell":
-			_ring_quad(x0, x1, ro, t0, t1, 1.0, st)
-			_cap_quad(x0, ro, ri, t0, t1, -1.0, st)
-			_cap_quad(x1, ro, ri, t0, t1, 1.0, st)
-		else:
-			_ring_quad(x0, x1, ri, t0, t1, -1.0, st)
-	if kind == "shell" and not full:
-		for side in [0, 1]:
-			var t := a0 if side == 0 else a1
-			var tang := Vector3(0, cos(t), -sin(t)) * (-1.0 if side == 0 else 1.0)
-			var pa := Vector3(x0, ri * sin(t), ri * cos(t))
-			var pb := Vector3(x1, ri * sin(t), ri * cos(t))
-			var pc := Vector3(x1, ro * sin(t), ro * cos(t))
-			var pd := Vector3(x0, ro * sin(t), ro * cos(t))
-			_quad(pa, pb, pc, pd, tang, tang, tang, tang, st)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	mi.position = pos
-	mi.scale.z = zscale
-	add_child(mi)
-	return mi
-
-func _quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n0: Vector3, n1: Vector3, n2: Vector3, n3: Vector3, st: SurfaceTool) -> void:
-	# Godot's front faces wind clockwise: flip if our winding disagrees with the normal.
-	var facing := (p1 - p0).cross(p2 - p0).dot(n0 + n1 + n2 + n3)
-	var order := [0, 1, 2, 0, 2, 3] if facing < 0.0 else [0, 2, 1, 0, 3, 2]
-	var ps := [p0, p1, p2, p3]
-	var ns := [n0, n1, n2, n3]
-	for k in order:
-		st.set_normal(ns[k])
-		st.add_vertex(ps[k])
-
-func _ring_quad(x0: float, x1: float, r: float, t0: float, t1: float, sgn: float, st: SurfaceTool) -> void:
-	var n0 := Vector3(0, sin(t0), cos(t0)) * sgn
-	var n1 := Vector3(0, sin(t1), cos(t1)) * sgn
-	_quad(Vector3(x0, r * sin(t0), r * cos(t0)), Vector3(x1, r * sin(t0), r * cos(t0)),
-		Vector3(x1, r * sin(t1), r * cos(t1)), Vector3(x0, r * sin(t1), r * cos(t1)), n0, n0, n1, n1, st)
-
-func _cap_quad(x: float, ro: float, ri: float, t0: float, t1: float, sgn: float, st: SurfaceTool) -> void:
-	var nx := Vector3(sgn, 0, 0)
-	_quad(Vector3(x, ri * sin(t0), ri * cos(t0)), Vector3(x, ro * sin(t0), ro * cos(t0)),
-		Vector3(x, ro * sin(t1), ro * cos(t1)), Vector3(x, ri * sin(t1), ri * cos(t1)), nx, nx, nx, nx, st)
-
-# One run of round concrete sewer pipe, with a couple of broken-open windows that show the
-# dim interior. A shaft with a ladder rises from the first window to a drain grate in the road.
-func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
-	var fz := FACE_Z
-	var pz := fz - 0.15
-	var wz := fz + PIPE_RO * RELIEF + 0.01
-	var ty := PIPE_Y
-	var concrete := Art.soil(Color(0.50, 0.49, 0.53))
-	var collar := Art.soil(Color(0.36, 0.35, 0.40))
-	var lining := ShaderMaterial.new()
-	lining.shader = load("res://shaders/lining.gdshader")
-	lining.set_shader_parameter("radius", PIPE_RI)
-	var wins: Array = []
-	var n := 1 if len < 24.0 else 2
-	var slot := len / n
-	for i in n:
-		var w := rng.randf_range(4.5, 6.5)
-		var c := tx + slot * (i + 0.5) + rng.randf_range(-slot * 0.15, slot * 0.15)
-		wins.append(Vector2(c - w / 2.0, c + w / 2.0))
-	var cursor := tx
-	for w in wins:
-		_tube(cursor, w.x, PIPE_RO, PIPE_RI, 0, 360, "shell", concrete, Vector3(0, ty, pz))
-		# the back half sits in the soil, so show it as a shallow relief hugging the cut face
-		_tube(w.x, w.y, PIPE_RO, PIPE_RI, 90, 270, "shell", concrete, Vector3(0, ty, wz), RELIEF)
-		_tube(w.x, w.y, PIPE_RO, PIPE_RI, 90, 270, "lining", lining, Vector3(0, ty, wz), RELIEF)
-		# faint ambient glow in the broken-open stretch, plus a sheen of water on the floor
-		var l := OmniLight3D.new()
-		l.position = Vector3((w.x + w.y) / 2.0, ty, wz + 0.5)
-		l.light_color = Color(0.35, 0.8, 0.85)
-		l.light_energy = 0.3
-		l.omni_range = 3.2
-		add_child(l)
-		_flicker.append({"l": l, "base": 0.3, "ph": rng.randf() * 20.0, "bad": false})
-		var water := _box(Vector3((w.x + w.y) / 2.0, ty - PIPE_RI + 0.025, wz), Vector3(w.y - w.x, 0.05, 0.2), Color(0.1, 0.2, 0.22))
-		water.material_override = Art.shiny(Color(0.08, 0.16, 0.18), 0.3, 0.06)
-		cursor = w.y
-	_tube(cursor, tx + len, PIPE_RO, PIPE_RI, 0, 360, "shell", concrete, Vector3(0, ty, pz))
-	# collars at the pipe joints
-	var jx := tx + 1.2
-	while jx < tx + len:
-		var inside_window := false
-		for w in wins:
-			if jx > w.x - 0.25 and jx < w.y + 0.25:
-				inside_window = true
-		if not inside_window:
-			_tube(jx - 0.09, jx + 0.09, PIPE_RO + 0.045, PIPE_RO - 0.02, 0, 360, "shell", collar, Vector3(0, ty, pz))
-		jx += 2.4
-	# drain shaft down into the first window, with ladder and a faint shaft of light
-	var sx: float = (wins[0].x + wins[0].y) / 2.0
-	var top := -0.3
-	var bot := ty + PIPE_RO
-	_box(Vector3(sx, (top + bot) / 2.0, fz + 0.02), Vector3(1.0, top - bot, 0.3), Color(0.05, 0.04, 0.08))
-	for sgn in [-1.0, 1.0]:
-		_box(Vector3(sx + sgn * 0.28, (top + bot) / 2.0, fz + 0.2), Vector3(0.05, top - bot, 0.05), Color(0.45, 0.4, 0.5))
-	var ry := bot + 0.25
-	while ry < top - 0.1:
-		_cyl(Vector3(sx, ry, fz + 0.2), 0.025, 0.56, Color(0.6, 0.55, 0.6), true, Color.BLACK, 0.0, true)
-		ry += 0.32
-	var floor_y := ty - PIPE_RI
-	var beam := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(2.0, top - floor_y)
-	beam.mesh = qm
-	var bm := ShaderMaterial.new()
-	bm.shader = load("res://shaders/beam.gdshader")
-	bm.set_shader_parameter("strength", 0.28)
-	beam.material_override = bm
-	beam.position = Vector3(sx, (top + floor_y) / 2.0, wz + 0.12)
-	add_child(beam)
-	# the grate at the kerb: dark frame, faintly glowing slots
-	_box(Vector3(sx, 0.012, fz - 0.55), Vector3(1.2, 0.025, 0.9), Color(0.12, 0.1, 0.14))
-	for i in 6:
-		_box(Vector3(sx - 0.45 + i * 0.18, 0.026, fz - 0.55), Vector3(0.07, 0.01, 0.78), Color(0.0, 0.0, 0.0), Color(0.6, 0.8, 0.8), 0.9)
-	# mice patrol the whole run but are only seen while passing a window
-	var wv: Array[Vector2] = []
-	for w in wins:
-		wv.append(w)
-	for i in rng.randi_range(2, 4):
-		var m := Mouse.new()
-		m.x_min = tx + 0.6
-		m.x_max = tx + len - 0.6
-		m.speed = rng.randf_range(0.8, 1.6)
-		m.windows = wv
-		m.position = Vector3(rng.randf_range(m.x_min, m.x_max), floor_y + 0.06, wz)
-		add_child(m)
-
-# One MultiMeshInstance3D for many copies of a kit model: mesh and (toon-restyled) materials are taken from a regular instance.
-func _multi(model: String, xforms: Array, tint := Color.WHITE) -> void:
-	var inst := Art.model(model, false)
-	if inst == null or xforms.is_empty():
-		return
-	# merge every mesh of the model (they are many small ones) into one ArrayMesh with one surface per material
-	var groups := {}      # material -> SurfaceTool
-	var stack: Array = [inst]
-	var rel := {}
-	rel[inst] = Transform3D.IDENTITY
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		var xf: Transform3D = rel[n]
-		if n is MeshInstance3D and not String(n.name).begins_with("depth_marker"):
-			var mi := n as MeshInstance3D
-			for sidx in mi.mesh.get_surface_count():
-				var ov := mi.get_surface_override_material(sidx)
-				if ov == null:
-					ov = mi.mesh.surface_get_material(sidx)
-				if not groups.has(ov):
-					var st := SurfaceTool.new()
-					st.begin(Mesh.PRIMITIVE_TRIANGLES)
-					groups[ov] = st
-				(groups[ov] as SurfaceTool).append_from(mi.mesh, sidx, xf)
-		for c in n.get_children():
-			if c is Node3D:
-				rel[c] = xf * (c as Node3D).transform
-				stack.append(c)
-	var mesh := ArrayMesh.new()
-	for mat in groups:
-		var st2: SurfaceTool = groups[mat]
-		var fm: Material = mat
-		if tint != Color.WHITE and mat is ShaderMaterial:
-			fm = (mat as ShaderMaterial).duplicate()
-			(fm as ShaderMaterial).set_shader_parameter("albedo", tint)
-		st2.set_material(fm)
-		st2.commit(mesh)
-	if mesh.get_surface_count() == 0:
-		inst.free()
-		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		mm.set_instance_transform(i, xforms[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
-	inst.free()
-
-func _underground_tiles(x0: float, x1: float, rng: RandomNumberGenerator) -> void:
-	var fz := FACE_Z
-	var curb: Array = []
-	var wall: Array = []
-	var soil := [[], [], []]
-	var x := x0 + 2.0
-	while x < x1:
-		curb.append(Transform3D(Basis(), Vector3(x, -0.15, fz - 0.15)))
-		wall.append(Transform3D(Basis(), Vector3(x, -0.6, fz - 0.28)))
-		# soil rows below the wall, each tile 2 m high: 7 rows reach the bottom of the cut
-		for row in 7:
-			(soil[rng.randi() % 3] as Array).append(Transform3D(Basis(), Vector3(x, -1.5 - row * 2.0, fz - 0.28)))
-		x += 4.0
-	_multi("under_curb", curb)
-	_multi("under_brick_wall", wall)
-	var dirt := Color(0.5, 0.42, 0.38)       # the clods are a bit too orange for the reference: deeper brown
-	_multi("under_soil", soil[0], dirt)
-	_multi("under_soil2", soil[1], dirt)
-	_multi("under_soil3", soil[2], dirt)
-	# the long copper pipes of the reference, a few depths, joined end to end
-	for py in [-2.4, -4.6]:
-		var pipes: Array = []
-		var px := x0 + rng.randf_range(0.0, 30.0)
-		while px < x1:
-			pipes.append(Transform3D(Basis(), Vector3(px, py, fz - 0.4)))
-			px += 4.0
-			if rng.randf() < 0.045:
-				px += rng.randf_range(10.0, 26.0)
-		_multi("under_pipe_copper", pipes)
-
-func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
-	var fz := FACE_Z
-	var tx := x0
-	while tx < x1:
-		var len := rng.randf_range(18.0, 34.0)
-		var gap := rng.randf_range(10.0, 22.0)
-		_sewer(rng, tx, len)
-		tx += len + gap
-	# roots hanging from the surface
-	var x := x0
-	while x < x1:
-		x += rng.randf_range(2.0, 6.0)
-		var rl := rng.randf_range(0.6, 1.8)
-		_cyl(Vector3(x, -0.3 - rl / 2.0, fz + 0.04), 0.045, rl, Color(0.55, 0.40, 0.28), false)
-	# rocks, bones and buried relics scattered on the face
-	x = x0
-	while x < x1:
-		x += rng.randf_range(2.5, 6.0)
-		var y := rng.randf_range(-12.0, -0.8)
-		var roll := rng.randf()
-		if roll < 0.45:
-			var sm := SphereMesh.new()
-			sm.radial_segments = 10
-			sm.rings = 6
-			var rock := MeshInstance3D.new()
-			rock.mesh = sm
-			rock.material_override = Art.toon(Color(0.30, 0.24, 0.34).lerp(Color(0.10, 0.07, 0.14), clampf(-y / 12.0, 0, 1)), Color.BLACK, 0.0, false)
-			var sc := rng.randf_range(0.25, 0.8)
-			rock.scale = Vector3(sc * 1.4, sc, sc * 0.5)
-			rock.position = Vector3(x, y, fz)
-			add_child(rock)
-		elif roll < 0.7:
-			# bone
-			var bc := Color(0.88, 0.82, 0.70)
-			var a := rng.randf_range(-0.6, 0.6)
-			var b := _cyl(Vector3(x, y, fz + 0.06), 0.06, 0.8, bc)
-			b.rotation_degrees.z = 90.0 + rad_to_deg(a)
-			for e in [-1.0, 1.0]:
-				var k := _cyl(Vector3(x + cos(a) * 0.4 * e, y + sin(a) * 0.4 * e, fz + 0.06), 0.11, 0.1, bc, false)
-				k.rotation_degrees.x = 90.0
-		elif roll < 0.85 and y < -3.0:
-			# glowing alien relic crystal
-			var col := Color(1.0, 0.25, 0.8) if rng.randf() < 0.5 else Color(0.2, 0.9, 1.0)
-			var cm := PrismMesh.new()
-			var cr := MeshInstance3D.new()
-			cr.mesh = cm
-			cr.material_override = Art.toon(col.darkened(0.6), col, 0.7, false)
-			cr.scale = Vector3(0.4, rng.randf_range(0.7, 1.4), 0.3)
-			cr.position = Vector3(x, y, fz + 0.05)
-			cr.rotation_degrees.z = rng.randf_range(-25, 25)
-			add_child(cr)
-			var gl := OmniLight3D.new()
-			gl.position = Vector3(x, y + 0.3, fz + 1.2)
-			gl.light_color = col
-			gl.light_energy = 0.8
-			gl.omni_range = 4.0
-			add_child(gl)
 
 func _walls() -> void:
 	_solid(Vector3(MIN_X - 0.5, 10, 0), Vector3(1, 30, 6))
@@ -1120,7 +839,7 @@ func _walls() -> void:
 # A patterned slab: wallpaper, tiles, floorboards or a rug (see shaders/pattern.gdshader).
 func _pat(pos: Vector3, size: Vector3, a: Color, b: Color, mode: int, cell: float, use_xz := false) -> MeshInstance3D:
 	var mi := _box(pos, size, a)
-	mi.material_override = Art.pattern(a, b, mode, cell, use_xz)
+	mi.set_pattern(a, b, mode, cell, use_xz)
 	return mi
 
 func _furnish(model: String, x: float, z: float, rot_y := 0.0, scale_f := 1.0, y := 0.0, lean := 0.0) -> Node3D:
@@ -1267,7 +986,7 @@ func _upstairs() -> void:
 	_pat(Vector3(-14.0, wall_y, -1.65), Vector3(6.8, wall_h, 0.2), Color(0.88, 0.76, 0.5), Color(0.82, 0.45, 0.2), 7, 0.36)
 	_pat(Vector3(-7.8, wall_y, -1.65), Vector3(5.6, wall_h, 0.2), Color(0.8, 0.88, 0.8), Color(0.5, 0.68, 0.7), 0, 0.3)
 	_pat(Vector3(-2.7, wall_y, -1.65), Vector3(4.6, wall_h, 0.2), Color(0.9, 0.84, 0.66), Color(0.55, 0.62, 0.35), 7, 0.4)
-	_box(Vector3(-2.7, F2 + 0.7, -1.52), Vector3(4.6, 1.4, 0.06), Color(0.5, 0.31, 0.18)).material_override = Art.shiny(Color(0.5, 0.31, 0.18), 0.0, 0.32)
+	_box(Vector3(-2.7, F2 + 0.7, -1.52), Vector3(4.6, 1.4, 0.06), Color(0.5, 0.31, 0.18)).set_shiny(Color(0.5, 0.31, 0.18), 0.0, 0.32)
 	for seg in [[-14.0, 6.8], [-7.8, 5.6], [-2.7, 4.6]]:
 		_box(Vector3(seg[0], F2 + 0.1, -1.5), Vector3(seg[1], 0.2, 0.08), Color(0.36, 0.23, 0.15))
 		_box(Vector3(seg[0], CEIL2 - 0.1, -1.5), Vector3(seg[1], 0.2, 0.1), Color(0.86, 0.78, 0.66))
@@ -1277,7 +996,7 @@ func _upstairs() -> void:
 	_box(Vector3(-8.75, CEIL2 + 0.04, 1.0), Vector3(17.9, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	# the carpet on the wall: a staple of every flat
 	var carpet := _box(Vector3(-11.95, F2 + 2.05, -1.5), Vector3(2.8, 1.7, 0.05), Color(0.6, 0.15, 0.15))
-	carpet.material_override = Art.pattern(Color(0.6, 0.14, 0.14), Color(0.88, 0.7, 0.35), 6, 0.3, false, Vector2(-13.35, F2 + 1.2), Vector2(2.8, 1.7))
+	carpet.set_pattern(Color(0.6, 0.14, 0.14), Color(0.88, 0.7, 0.35), 6, 0.3, false, Vector2(-13.35, F2 + 1.2), Vector2(2.8, 1.7))
 	# ---- living room with the sektorový nábytek wall unit
 	_furnish("wallunit", -15.0, -1.31, 0.0, 1.0, fy)
 	_furnish("radio", -16.0, -1.31, 0.0, 0.9, fy + 2.1)
@@ -1314,14 +1033,14 @@ func _upstairs() -> void:
 	_furnish("phonetable", -0.95, -1.35, 0.0, 1.0, fy)
 	_furnish("coatrack", -2.2, -1.5, 0.0, 1.0, fy)
 	var mir := _box(Vector3(-1.5, F2 + 2.05, -1.5), Vector3(0.6, 0.9, 0.04), Color(0.8, 0.85, 0.95))
-	mir.material_override = Art.shiny(Color(0.8, 0.85, 0.95), 1.0, 0.04)
+	mir.set_shiny(Color(0.8, 0.85, 0.95), 1.0, 0.04)
 	_box(Vector3(-1.5, F2 + 2.05, -1.52), Vector3(0.7, 1.0, 0.03), Color(0.5, 0.3, 0.15))
 	_box(Vector3(-2.8, F2 + 2.9, -1.5), Vector3(0.3, 0.3, 0.04), Color(0.92, 0.9, 0.84))
 	_box(Vector3(-2.8, F2 + 2.9, -1.47), Vector3(0.03, 0.12, 0.02), Color(0.1, 0.1, 0.1))
 	_pendant(Vector3(-1.8, CEIL2 - 0.9, -0.2), Color(1.0, 0.85, 0.55), 0.8, 6.0)
 	# guard rail around the stairwell opening
 	var rail_y := F2 + 0.95
-	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 3.35), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).material_override = Art.shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
+	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 3.35), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
 	for k in 5:
 		_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.24) / 4.0, F2 + 0.5, 3.35), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
 	# balcony flag and wall lamp outside on the street side
@@ -1368,7 +1087,7 @@ func _stairs() -> void:
 	var mid := Vector3((x_bot + x_top) / 2.0, F2 / 2.0 + 0.95, -1.0)
 	var hr := _box(mid, Vector3(length, 0.07, 0.07), Color(0.45, 0.28, 0.16))
 	hr.rotation.z = PI - ang
-	hr.material_override = Art.shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
+	hr.set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
 	for i in range(0, n, 2):
 		var top := (i + 1) * dy
 		_box(Vector3(x_bot - (i + 0.5) * dx, top + 0.5, -1.0), Vector3(0.04, 1.0, 0.04), Color(0.35, 0.22, 0.12))
@@ -1390,13 +1109,13 @@ func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
 		var c := eave + dir.normalized() * t
 		var mi := _box(Vector3(cx, c.y, c.z), Vector3(width, 0.12, step * 0.98), tones[k % 2])
 		mi.rotation.x = ang
-		mi.material_override = Art.shiny(tones[k % 2], 0.25, 0.45)
+		mi.set_shiny(tones[k % 2], 0.25, 0.45)
 	var rcap := _cyl(Vector3(cx, ridge.y + 0.05, ridge.z), 0.14, width + 0.2, Color(0.22, 0.16, 0.26), true)
-	rcap.material_override = Art.shiny(Color(0.22, 0.16, 0.26), 0.3, 0.4)
+	rcap.set_shiny(Color(0.22, 0.16, 0.26), 0.3, 0.4)
 	_cyl(Vector3(cx, ceil_y + 0.05, eave.z + 0.05), 0.09, width + 0.3, Color(0.7, 0.72, 0.78), true, Color.BLACK, 0.0, true)
 	_cyl(Vector3(0.25, (ceil_y + 0.05) / 2.0, 2.45), 0.06, ceil_y + 0.05, Color(0.7, 0.72, 0.78), false, Color.BLACK, 0.0, true)
 	var chim := _box(Vector3(-15.0, ceil_y + 1.75, -0.8), Vector3(0.7, 1.4, 0.7), Color(0.5, 0.26, 0.2))
-	chim.material_override = Art.soil(Color(0.52, 0.27, 0.2))
+	chim.set_soil(Color(0.52, 0.27, 0.2))
 	_box(Vector3(-15.0, ceil_y + 2.5, -0.8), Vector3(0.9, 0.12, 0.9), Color(0.55, 0.55, 0.58))
 
 # Front gardens between the fence and the set-back houses: a paved path to the door, flower beds, a small tree.
@@ -1415,7 +1134,7 @@ func _front_yards() -> void:
 		rng.seed = int(hx * 19.0) + 321
 		var zf := -1.5 - setback
 		var path := _box(Vector3(dx, 0.015, (-0.55 + zf) / 2.0), Vector3(1.0, 0.03, -0.55 - zf), Color(0.66, 0.63, 0.58))
-		path.material_override = Art.pattern(Color(0.68, 0.65, 0.6), Color(0.6, 0.57, 0.53), 1, 0.5, true)
+		path.set_pattern(Color(0.68, 0.65, 0.6), Color(0.6, 0.57, 0.53), 1, 0.5, true)
 		for side in [-1.0, 1.0]:
 			var bx: float = dx + side * 1.6
 			if absf(bx - hx) < 2.9:
@@ -1534,11 +1253,11 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	for sgn in [-1.0, 1.0]:
 		var pw: float = SIDE_OUT - SIDE_HALF - 0.2
 		var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, zc), Vector3(pw, 0.03, len), Color(0.7, 0.69, 0.66))
-		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
+		pave.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
 		_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
 		# behind the front houses: low garden walls and hedges along the pavement, family houses facing the street
 		var wall := _box(Vector3(gx + sgn * (SIDE_OUT + 0.1), 0.3, (-8.4 + z1) / 2.0), Vector3(0.2, 0.6, -8.4 - z1), Color(0.62, 0.6, 0.57))
-		wall.material_override = Art.pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+		wall.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
 		var z := -13.5
 		while z > -66.0:
 			var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx + sgn * (SIDE_OUT + 2.3 + 0.92), 0, z), 1.0, true, false)
@@ -1706,7 +1425,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 	if kind == "fence_wire":
 		# low concrete plinth under the wire mesh, like the fences along real streets
 		var pl := _box(Vector3(x, 0.2, z + 0.1), Vector3(2.0, 0.4, 0.2), Color(0.62, 0.6, 0.57))
-		pl.material_override = Art.pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+		pl.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
 
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
@@ -1717,7 +1436,7 @@ func _street_dressing() -> void:
 		var len := x1 - x0
 		var cx := (x0 + x1) / 2.0
 		var pave := _box(Vector3(cx, 0.012, 0.55), Vector3(len, 0.03, 2.0), Color(0.7, 0.69, 0.66))
-		pave.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
+		pave.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, true)
 		_box(Vector3(cx, 0.075, 1.64), Vector3(len, 0.15, 0.22), Color(0.74, 0.72, 0.68))
 		_box(Vector3(cx, 0.0, (ROAD_Z0 + FACE_Z + 0.07) / 2.0), Vector3(len, 0.008, FACE_Z + 0.07 - ROAD_Z0), Color(0.3, 0.29, 0.33))
 		var mx := x0 + 20.0
@@ -2173,7 +1892,7 @@ func _attic() -> void:
 	trunk_lid.add_child(lid)
 	for sx in [-0.45, 0.45]:
 		var strap := _box(Vector3(tx + sx, F3 + 0.4, -0.09), Vector3(0.1, 0.8, 0.04), Color(0.6, 0.62, 0.7))
-		strap.material_override = Art.shiny(Color(0.6, 0.62, 0.7), 0.9, 0.3)
+		strap.set_shiny(Color(0.6, 0.62, 0.7), 0.9, 0.3)
 	_box(Vector3(tx, F3 + 0.55, -0.09), Vector3(0.16, 0.2, 0.05), Color(0.85, 0.75, 0.3))
 	# --- decoys: skis, a tailor's dummy, a bicycle, a rolled-up carpet, cardboard boxes
 	for k in 2:

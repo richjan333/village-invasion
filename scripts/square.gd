@@ -37,7 +37,7 @@ static func _floor(L: Level) -> void:
 	L._solid(Vector3((X0 + X1) / 2.0, -0.5, (ZF + ZB - 14.0) / 2.0), Vector3(X1 - X0 + 60.0, 1.0, ZF - ZB + 14.0 + 12.0))
 	var cx := (X0 + X1) / 2.0
 	var pav := L._box(Vector3(cx, 0.01, (ZF + ZB - 12.0) / 2.0), Vector3(X1 - X0, 0.03, ZF - ZB + 12.0), Color(0.72, 0.70, 0.66))
-	pav.material_override = Art.pattern(Color(0.80, 0.78, 0.74), Color(0.66, 0.64, 0.62), 9, 2.0, true)
+	pav.set_pattern(Color(0.80, 0.78, 0.74), Color(0.66, 0.64, 0.62), 9, 2.0, true)
 	# grass in front of the paving, so the camera never looks at the void when it is tilted
 	L._box(Vector3(cx, -0.04, (4.6 + 30.0) / 2.0), Vector3(X1 - X0 + 140.0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
 	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + 60.0, 0.06, 30.0), Level.GROUND_GRASS)
