@@ -16,6 +16,15 @@ const OD_X := X0 + 62.5
 const ROCKET := Vector3(X0 + 38.0, 0.0, -21.0)
 const DOOR := Vector3(UV_X, 1.2, UV_FRONT + 0.8)
 
+# Breakable cover: [kind, x, z, hp]; the generator below places these, Destructible.setup() finds their colliders and visuals by position.
+const COVER := [
+	["bags", X0 + 12.0, -10.0, 70], ["bags", X0 + 64.0, -10.0, 70], ["bags", X0 + 22.0, -28.0, 70], ["bags", X0 + 54.0, -28.0, 70],
+	["bags", X0 + 38.0, -4.0, 70], ["bags", X0 + 8.0, -22.0, 70], ["bags", X0 + 68.0, -22.0, 70],
+	["planter", X0 + 30.0, -14.0, 110], ["planter", X0 + 46.0, -14.0, 110], ["planter", X0 + 18.0, -18.0, 110], ["planter", X0 + 58.0, -18.0, 110],
+	["planter", X0 + 30.0, -33.0, 110], ["planter", X0 + 46.0, -33.0, 110],
+	["wreck", X0 + 14.0, -4.0, 160], ["wreck", X0 + 60.0, -5.0, 160], ["wreck", X0 + 26.0, -32.0, 160], ["wreck", X0 + 50.0, -32.0, 160],
+]
+
 # where the aliens come from: both ends of the street, three alleys between the back buildings (and the sky for drones)
 const SPAWNS := [
 	Vector3(X0 - 8.0, 0.0, 2.0), Vector3(X1 + 10.0, 0.0, 2.0),
@@ -37,6 +46,23 @@ static func build(L: Level) -> void:
 const MARGIN := 0.7
 
 static func bake_nav(L: Level) -> void:
+	var data := _nav_data(L)
+	var nm := _nav_mesh()
+	NavigationServer3D.bake_from_source_geometry_data(nm, data)
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nm
+	region.name = "SquareNav"
+	L.add_child(region)
+
+# After cover collapses: bake again in the background and swap the mesh in.
+static func rebake_nav(L: Level) -> void:
+	var region := L.get_node_or_null("SquareNav") as NavigationRegion3D
+	if region == null:
+		return
+	var nm := _nav_mesh()
+	NavigationServer3D.bake_from_source_geometry_data_async(nm, _nav_data(L), func(): region.navigation_mesh = nm)
+
+static func _nav_mesh() -> NavigationMesh:
 	var nm := NavigationMesh.new()
 	nm.cell_size = 0.25
 	nm.cell_height = 0.25
@@ -44,6 +70,9 @@ static func bake_nav(L: Level) -> void:
 	nm.agent_height = 2.0
 	nm.agent_max_climb = 0.25
 	nm.agent_max_slope = 20.0
+	return nm
+
+static func _nav_data(L: Level) -> NavigationMeshSourceGeometryData3D:
 	var data := NavigationMeshSourceGeometryData3D.new()
 	var x0 := X0 - 14.0
 	var x1 := X1 + 16.0
@@ -55,8 +84,8 @@ static func bake_nav(L: Level) -> void:
 	for c in L.find_children("*", "Solid", true, false):
 		var so := c as Solid
 		var p := so.global_position
-		if p.y - so.size.y / 2.0 < -0.1 or absf(so.rotation.x) > 0.01:
-			continue      # the floor collider and the ramp
+		if p.y - so.size.y / 2.0 < -0.1 or absf(so.rotation.x) > 0.01 or so.collision_layer == 0:
+			continue      # the floor collider, the ramp and collapsed cover
 		if p.x < x0 or p.x > x1 or p.z < zb or p.z > zf:
 			continue
 		var hx := so.size.x / 2.0 + MARGIN      # carved obstructions are not eroded by the agent radius, so they are grown by hand
@@ -65,11 +94,7 @@ static func bake_nav(L: Level) -> void:
 		for k in [Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz), Vector2(-hx, hz)]:
 			outline.append(so.global_transform * Vector3(k.x, 0.0, k.y) * Vector3(1, 0, 1))
 		data.add_projected_obstruction(outline, 0.0, p.y + so.size.y / 2.0 + 1.0, true)
-	NavigationServer3D.bake_from_source_geometry_data(nm, data)
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = nm
-	region.name = "SquareNav"
-	L.add_child(region)
+	return data
 
 static func _floor(L: Level) -> void:
 	# the collider under the whole arena and the streets that end in it (the old ground collider is only 6 m deep)

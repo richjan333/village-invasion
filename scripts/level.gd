@@ -109,6 +109,7 @@ func build() -> void:
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
 		_scenery.clear()
+	Destructible.setup(self)
 	Square.bake_nav(self)
 
 # ------------------------------------------------------------------ editable scenery

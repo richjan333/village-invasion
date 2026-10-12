@@ -39,6 +39,10 @@ var _lane := randf_range(-0.7, 0.7)
 var _speed_mul := randf_range(0.9, 1.12)
 var _anim := 0.0
 var _flash := 0.0
+var _smoke_cd := 0.0       # countdowns for the damage smoke / sparks (no Timers)
+var _spark_cd := 0.0
+var _broke_50 := false     # the 50 % / 25 % hit effects fire once
+var _broke_25 := false
 var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
 var arena := false         # on the square: free movement in X and Z toward the hero, from every side
 var _orbit := 1.0 if randf() < 0.5 else -1.0
@@ -92,9 +96,53 @@ func visual_point() -> Vector3:
 func aim_point() -> Vector3:
 	return global_position + Vector3(0, cfg.height * 0.5 if not cfg.flying else 0.0, 0)
 
+# How much health is left, 0..1.
+func _damage_frac() -> float:
+	if cfg.hp <= 0:
+		return 0.0
+	return clampf(float(hp) / float(cfg.hp), 0.0, 1.0)
+
+# Wounded aliens limp: below half health they move slower and the drone sags.
+func _speed_mul_damage() -> float:
+	if _damage_frac() >= 0.5:
+		return 1.0
+	match kind:
+		"runner":
+			return 0.75
+		"heavy":
+			return 0.85
+	return 1.0
+
+# The drone drops smoothly as it is shot up (0 healthy, 1 at a quarter health).
+func _drone_sag() -> float:
+	return smoothstep(0.5, 0.25, _damage_frac()) if cfg.flying else 0.0
+
+# Smoke while badly hurt, sparks once it is nearly gone.
+func _damage_fx(delta: float) -> void:
+	var frac := _damage_frac()
+	if frac >= 0.5:
+		return
+	_smoke_cd -= delta
+	if _smoke_cd <= 0.0:
+		_smoke_cd = 0.18
+		Fx.burst(visual_point(), Color(0.25, 0.25, 0.28), 3, 0.9, 0.1, 0.7, -0.6)
+	if frac < 0.25:
+		_spark_cd -= delta
+		if _spark_cd <= 0.0:
+			_spark_cd = 0.5
+			Fx.burst(visual_point(), Color(1.0, 0.85, 0.3), 4, 6.5, 0.04, 0.3, 2.0)
+
+# Bigger spark shower when the alien crosses the 50 % / 25 % marks.
+func _break_fx() -> void:
+	Fx.burst(visual_point(), Color(1.0, 0.85, 0.3), 8, 5.0, 0.05, 0.4)
+	Sfx.play_at("zap", global_position.x, -8.0, 0.6)
+	if _loco:
+		_loco.flinch(1.0)
+
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
+	_damage_fx(delta)
 	_t += delta
 	_attack_cd -= delta
 	_burst_cd -= delta
@@ -157,7 +205,7 @@ func _pick_target() -> void:
 	target = best
 
 func _walk(delta: float, tpos: Vector3, dx: float) -> void:
-	var speed: float = cfg.speed * _speed_mul
+	var speed: float = cfg.speed * _speed_mul * _speed_mul_damage()
 	var stop_at := 1.05
 	if cfg.get("ranged", false):
 		stop_at = cfg.range * 0.6
@@ -193,7 +241,7 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 
 func _fly(delta: float, tpos: Vector3, dx: float) -> void:
 	var want := Vector3.ZERO
-	var hover_y := tpos.y + 3.4 + sin(_t * 2.0) * 0.4
+	var hover_y := tpos.y + 3.4 + sin(_t * 2.0) * 0.4 - 0.5 * _drone_sag()      # a shot-up drone sinks lower
 	if target:
 		var ax := absf(dx)
 		if ax > 7.0:
@@ -201,11 +249,12 @@ func _fly(delta: float, tpos: Vector3, dx: float) -> void:
 		elif ax < 4.0:
 			want.x = -signf(dx) * 0.6
 		want.y = clampf((hover_y - global_position.y) * 1.5, -2.5, 2.5)
-	velocity = velocity.lerp(Vector3(want.x * cfg.speed * _speed_mul, want.y * cfg.speed * 0.5, 0), 4.0 * delta)
+	var smul := _speed_mul_damage()
+	velocity = velocity.lerp(Vector3(want.x * cfg.speed * _speed_mul * smul, want.y * cfg.speed * 0.5 * smul, 0), 4.0 * delta)
 	move_and_slide()
 	if _spin:
 		_spin.rotation.y += delta * 25.0
-	_model.rotation.z = clampf(velocity.x * 0.04, -0.3, 0.3) * _model.scale.x
+	_model.rotation.z = clampf(velocity.x * 0.04, -0.3, 0.3) * _model.scale.x + sin(_t * 9.0) * 0.12 * _drone_sag()
 	if target and _attack_cd <= 0.0 and absf(dx) < cfg.range and _burst_left == 0:
 		if _telegraph <= 0.0:
 			_telegraph = 0.45
@@ -265,7 +314,7 @@ func _arena_think(delta: float) -> void:
 		to.y = 0.0
 	var dist := to.length()
 	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
-	var speed: float = cfg.speed * _speed_mul
+	var speed: float = cfg.speed * _speed_mul * _speed_mul_damage()
 	var hover := _scan_ahead(dirv) if cfg.flying else 0.0
 	if target and (not cfg.flying or hover > DRONE_CEIL):
 		dirv = _steer(dirv, delta)      # walkers always route around cover; a drone only when the obstacle is too tall to fly over
@@ -287,9 +336,9 @@ func _arena_think(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, want.x * speed, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, want.z * speed, 30.0 * delta)
 	if cfg.flying:
-		_fly_y = lerpf(_fly_y, minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35, minf(delta * 2.5, 1.0))
+		_fly_y = lerpf(_fly_y, (minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35) - 0.5 * _drone_sag(), minf(delta * 2.5, 1.0))
 		velocity.y = (_fly_y + sin(_t * 2.0) * 0.15 - global_position.y) * 4.0
-		_model.rotation.z = lerpf(_model.rotation.z, clampf(velocity.y * 0.08, -0.35, 0.35), minf(delta * 5.0, 1.0))
+		_model.rotation.z = lerpf(_model.rotation.z, clampf(velocity.y * 0.08, -0.35, 0.35) + sin(_t * 9.0) * 0.12 * _drone_sag(), minf(delta * 5.0, 1.0))
 		if _spin:
 			_spin.rotation.y += delta * 25.0
 	elif not is_on_floor():
@@ -417,7 +466,14 @@ func _animate_walk(delta: float) -> void:
 func take_damage(amount: int, _kind := "") -> void:
 	if dead:
 		return
+	var before := _damage_frac()
 	hp -= amount
+	if before >= 0.5 and _damage_frac() < 0.5 and not _broke_50:
+		_broke_50 = true
+		_break_fx()
+	if before >= 0.25 and _damage_frac() < 0.25 and not _broke_25:
+		_broke_25 = true
+		_break_fx()
 	if _loco:
 		_loco.flinch(0.35 if kind == "heavy" else 1.0)
 	_flash = 0.1

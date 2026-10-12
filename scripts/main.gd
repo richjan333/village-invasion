@@ -109,6 +109,8 @@ func _ready() -> void:
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
 		_arenatest.call_deferred()
+	if _flag("--covertest"):
+		_covertest.call_deferred()
 	if _flag("--navtest"):
 		_navtest.call_deferred()
 	if _opt("--tour=") != "":
@@ -620,6 +622,40 @@ func _tour() -> void:
 		n += 1
 	print("TOUR DONE ", n, " shots in ", dir)
 	get_tree().quit(0)
+
+# Dev: breakable cover on the square: every piece is found, takes damage in stages and collapses into rubble that no longer blocks.
+func _covertest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(2.0).timeout
+	var pieces := level.find_children("*", "Solid", true, false).filter(func(n): return n.has_meta("hp"))
+	if pieces.size() != Square.COVER.size():
+		fails.append("found %d breakable pieces, expected %d" % [pieces.size(), Square.COVER.size()])
+	for k in ["bags", "planter", "wreck"]:
+		var so: Solid = null
+		for n in pieces:
+			if n.get_meta("kind") == k:
+				so = n
+				break
+		if so == null:
+			fails.append("no %s found" % k)
+			continue
+		var vis: Array = so.get_meta("vis")
+		if vis.is_empty():
+			fails.append("%s has no visuals" % k)
+		var n_hits := 0
+		while so.collision_layer != 0 and n_hits < 200:
+			Destructible.hit(so, so.global_position, 3)
+			n_hits += 1
+		print("COVERTEST ", k, " collapsed after ", n_hits, " hits, ", vis.size(), " visuals")
+		if so.collision_layer != 0:
+			fails.append("%s never collapsed" % k)
+	await get_tree().create_timer(1.0).timeout
+	if fails.is_empty():
+		print("COVERTEST OK")
+	else:
+		for f in fails:
+			print("COVERTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # Dev: aliens on the square must get around the cover (a runner and a heavy in an alley behind the buildings) and a drone must fly over it.
 func _navtest() -> void:

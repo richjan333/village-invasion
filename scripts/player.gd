@@ -414,8 +414,12 @@ func _arena_shoot() -> Dictionary:
 			var target: Object = r.collider
 			if target and target.has_method("take_damage"):
 				hits[target] = int(hits.get(target, 0)) + 1
+			elif Destructible.hit(target, end, PELLET_DAMAGE):
+				pass      # breakable cover takes the pellet
 			elif i < 3:
 				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
+				if target is Solid:
+					HitMarks.add(end, r.normal)      # a chip in the wall
 		if i < 4:
 			Fx.tracer(muzzle, end)
 	for t in hits:
