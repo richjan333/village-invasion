@@ -3306,13 +3306,13 @@ model = "car_pink"
 shadow = false
 
 [node name="car_wartburg_517" type="Node3D" parent="." unique_id=1475346098]
-transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 946, 0, -38)
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 946, 0, -32)
 script = ExtResource("1_yph88")
 model = "car_wartburg"
 shadow = false
 
 [node name="car_teal_518" type="Node3D" parent="." unique_id=295972946]
-transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 970, 0, -38)
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 970, 0, -32)
 script = ExtResource("1_yph88")
 model = "car_teal"
 shadow = false
@@ -19735,12 +19735,12 @@ script = ExtResource("6_dpyb5")
 size = Vector3(3.6, 1.4, 2)
 
 [node name="Solid_3171" type="StaticBody3D" parent="." unique_id=2065789898]
-transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 946, 0.7, -38)
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 946, 0.7, -32)
 script = ExtResource("6_dpyb5")
 size = Vector3(3.6, 1.4, 2)
 
 [node name="Solid_3172" type="StaticBody3D" parent="." unique_id=277104629]
-transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 970, 0.7, -38)
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 970, 0.7, -32)
 script = ExtResource("6_dpyb5")
 size = Vector3(3.6, 1.4, 2)
 

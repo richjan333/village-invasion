@@ -109,6 +109,8 @@ func _ready() -> void:
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
 		_arenatest.call_deferred()
+	if _flag("--navtest"):
+		_navtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
 	if _opt("--cycle=") != "":
@@ -618,6 +620,58 @@ func _tour() -> void:
 		n += 1
 	print("TOUR DONE ", n, " shots in ", dir)
 	get_tree().quit(0)
+
+# Dev: aliens on the square must get around the cover (a runner and a heavy in an alley behind the buildings) and a drone must fly over it.
+func _navtest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	arena.set_physics_process(false)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	player.global_position = Vector3(Level.SQ_X0 + 12.0, 0.05, 3.0)
+	await get_tree().create_timer(1.0).timeout
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	player.set_arena(true)
+	player.arena_min = Vector2(-1e9, -1e9)
+	player.arena_max = Vector2(1e9, 1e9)
+	player.global_position = Vector3(Square.X0 + 25.2, 0.05, -50.0)      # in the alley behind the buildings: the straight line runs into the culture house
+	var set: Array[Enemy] = []
+	for k in ["runner", "heavy", "drone"]:
+		var e := Enemy.new()
+		e.arena = true
+		e.setup(k)
+		e.position = Vector3(Square.X0 + 25.2 + (-1.0 if k == "heavy" else 1.0), 0.1 if k != "drone" else 1.4, -30.0)
+		add_child(e)
+		set.append(e)
+	var closest := {"runner": INF, "heavy": INF, "drone": INF}
+	var peak := 0.0
+	for i in 1500:
+		await get_tree().physics_frame
+		for e in set:
+			if is_instance_valid(e) and not e.dead:
+				closest[e.kind] = minf(closest[e.kind], e.global_position.distance_to(player.global_position))
+				if e.kind == "drone":
+					peak = maxf(peak, e.global_position.y)
+	print("NAVTEST closest ", closest, " drone peak ", peak)
+	if closest.runner > 2.0:
+		fails.append("runner did not get around the buildings (%.1f m)" % closest.runner)
+	if closest.heavy > 10.0:
+		fails.append("heavy did not get around the buildings (%.1f m)" % closest.heavy)
+	if closest.drone > 9.0:
+		fails.append("drone did not reach the hero (%.1f m)" % closest.drone)
+	if fails.is_empty():
+		print("NAVTEST OK")
+	else:
+		for f in fails:
+			print("NAVTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
 # fight, the opening door and the win by reaching the Central Committee building.

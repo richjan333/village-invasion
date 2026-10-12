@@ -265,8 +265,11 @@ func _arena_think(delta: float) -> void:
 		to.y = 0.0
 	var dist := to.length()
 	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
-	var side := Vector3(-dirv.z, 0.0, dirv.x)
 	var speed: float = cfg.speed * _speed_mul
+	var hover := _scan_ahead(dirv) if cfg.flying else 0.0
+	if target and (not cfg.flying or hover > DRONE_CEIL):
+		dirv = _steer(dirv, delta)      # walkers always route around cover; a drone only when the obstacle is too tall to fly over
+	var side := Vector3(-dirv.z, 0.0, dirv.x)
 	var want := Vector3.ZERO
 	if target:
 		match kind:
@@ -278,13 +281,15 @@ func _arena_think(delta: float) -> void:
 					want = dirv
 			"drone":
 				var hold := 6.5
-				want = dirv * clampf((dist - hold) * 0.4, -1.0, 1.0) + side * 0.8 * _orbit
+				want = dirv * clampf((dist - hold) * 0.4, -1.0, 1.0) + side * 0.8 * _orbit * (0.0 if _routed else 1.0)      # no strafing while it goes around cover
 	if want.length() > 1.0:
 		want = want.normalized()
 	velocity.x = move_toward(velocity.x, want.x * speed, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, want.z * speed, 30.0 * delta)
 	if cfg.flying:
-		velocity.y = (1.35 + sin(_t * 2.0) * 0.15 - global_position.y) * 3.0
+		_fly_y = lerpf(_fly_y, minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35, minf(delta * 2.5, 1.0))
+		velocity.y = (_fly_y + sin(_t * 2.0) * 0.15 - global_position.y) * 4.0
+		_model.rotation.z = lerpf(_model.rotation.z, clampf(velocity.y * 0.08, -0.35, 0.35), minf(delta * 5.0, 1.0))
 		if _spin:
 			_spin.rotation.y += delta * 25.0
 	elif not is_on_floor():
@@ -322,6 +327,58 @@ func _arena_think(delta: float) -> void:
 		_burst_left -= 1
 		_burst_cd = 0.28
 	_animate_walk(delta)
+
+const DRONE_CEIL := 3.2        # cover up to this height is flown over, anything taller is routed around
+const DRONE_CLEAR := 1.1       # how far above the top of the cover the drone hovers
+var _fly_y := 1.35
+var _path := PackedVector3Array()
+var _path_in := 0.0
+var _path_i := 0
+var _routed := false      # this frame the direction comes from the navigation path, not from the straight line
+
+# Height of the tallest cover under the drone and 1.5 / 3.5 m ahead along its heading (0 = open ground).
+func _scan_ahead(dirv: Vector3) -> float:
+	var heading := Vector3(velocity.x, 0.0, velocity.z)
+	heading = heading.normalized() if heading.length() > 0.5 else dirv
+	var top := 0.0
+	var space := get_world_3d().direct_space_state
+	for d in [0.0, 1.5, 3.5]:
+		var at: Vector3 = global_position + heading * d
+		var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, 40.0, at.z), Vector3(at.x, 0.05, at.z), 1)
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty():
+			top = maxf(top, hit.position.y)
+	return top
+
+# Direction to walk toward the target: straight when nothing is in the way, otherwise along the baked navigation path around the cover.
+func _steer(dirv: Vector3, delta: float) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var sp := SphereShape3D.new()
+	sp.radius = 0.7      # the line must be free for the whole body, otherwise it catches a corner of the cover
+	var sq := PhysicsShapeQueryParameters3D.new()
+	sq.shape = sp
+	sq.collision_mask = 1
+	sq.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
+	sq.motion = target.global_position - global_position
+	sq.motion.y = 0.0
+	var free: Array = space.cast_motion(sq)
+	var ray := PhysicsRayQueryParameters3D.create(sq.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
+	_routed = not ((free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
+	if not _routed:
+		_path = PackedVector3Array()
+		return dirv
+	_path_in -= delta
+	if _path.is_empty() or _path_in <= 0.0:
+		_path_in = 0.35
+		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, target.global_position, true)
+		_path_i = 1
+	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.7:
+		_path_i += 1
+	if _path_i >= _path.size():
+		return dirv
+	var step := _path[_path_i] - global_position
+	step.y = 0.0
+	return step.normalized() if step.length() > 0.05 else dirv
 
 func _arena_clear_shot() -> bool:
 	if target == null:

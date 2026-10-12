@@ -32,6 +32,45 @@ static func build(L: Level) -> void:
 	_cover(L, rng)
 	_dressing(L, rng)
 
+# Walkable area for the aliens: the paving plus the street mouths and alleys, with every solid box carved out (agent radius keeps a heavy off the corners).
+# Called by Level.build once the scenery (which holds the solids) is in the tree.
+const MARGIN := 0.7
+
+static func bake_nav(L: Level) -> void:
+	var nm := NavigationMesh.new()
+	nm.cell_size = 0.25
+	nm.cell_height = 0.25
+	nm.agent_radius = 0.75
+	nm.agent_height = 2.0
+	nm.agent_max_climb = 0.25
+	nm.agent_max_slope = 20.0
+	var data := NavigationMeshSourceGeometryData3D.new()
+	var x0 := X0 - 14.0
+	var x1 := X1 + 16.0
+	var zf := ZF + 4.0
+	var zb := ZB - 12.0
+	data.add_faces(PackedVector3Array([
+		Vector3(x0, 0, zb), Vector3(x1, 0, zb), Vector3(x1, 0, zf),
+		Vector3(x0, 0, zb), Vector3(x1, 0, zf), Vector3(x0, 0, zf)]), Transform3D.IDENTITY)
+	for c in L.find_children("*", "Solid", true, false):
+		var so := c as Solid
+		var p := so.global_position
+		if p.y - so.size.y / 2.0 < -0.1 or absf(so.rotation.x) > 0.01:
+			continue      # the floor collider and the ramp
+		if p.x < x0 or p.x > x1 or p.z < zb or p.z > zf:
+			continue
+		var hx := so.size.x / 2.0 + MARGIN      # carved obstructions are not eroded by the agent radius, so they are grown by hand
+		var hz := so.size.z / 2.0 + MARGIN
+		var outline := PackedVector3Array()
+		for k in [Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz), Vector2(-hx, hz)]:
+			outline.append(so.global_transform * Vector3(k.x, 0.0, k.y) * Vector3(1, 0, 1))
+		data.add_projected_obstruction(outline, 0.0, p.y + so.size.y / 2.0 + 1.0, true)
+	NavigationServer3D.bake_from_source_geometry_data(nm, data)
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nm
+	region.name = "SquareNav"
+	L.add_child(region)
+
 static func _floor(L: Level) -> void:
 	# the collider under the whole arena and the streets that end in it (the old ground collider is only 6 m deep)
 	L._solid(Vector3((X0 + X1) / 2.0, -0.5, (ZF + ZB - 14.0) / 2.0), Vector3(X1 - X0 + 60.0, 1.0, ZF - ZB + 14.0 + 12.0))
@@ -100,7 +139,7 @@ static func _cover(L: Level, rng: RandomNumberGenerator) -> void:
 		L._box(Vector3(p.x, 1.05, p.y), Vector3(2.5, 0.2, 1.1), Color(0.30, 0.5, 0.28))
 		L._prop("bush_round", Vector3(p.x, 1.0, p.y), 0.8, false, false)
 		L._solid(Vector3(p.x, 0.8, p.y), Vector3(2.8, 1.6, 1.4))
-	var wrecks := [[X0 + 14.0, -4.0, 20.0], [X0 + 60.0, -5.0, -15.0], [X0 + 26.0, -38.0, 5.0], [X0 + 50.0, -38.0, -8.0]]
+	var wrecks := [[X0 + 14.0, -4.0, 20.0], [X0 + 60.0, -5.0, -15.0], [X0 + 26.0, -32.0, 5.0], [X0 + 50.0, -32.0, -8.0]]
 	for i in wrecks.size():
 		var w: Array = wrecks[i]
 		var c := L._prop(Level.CARS[i % Level.CARS.size()], Vector3(w[0], 0, w[1]), 1.0, true, false)

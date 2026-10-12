@@ -109,6 +109,7 @@ func build() -> void:
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
 		_scenery.clear()
+	Square.bake_nav(self)
 
 # ------------------------------------------------------------------ editable scenery
 # Houses, trees, fences, lamps ... placed with _prop() are generated here once (`-- --bake-scenery`) into scenes/scenery.tscn, a small text scene of
