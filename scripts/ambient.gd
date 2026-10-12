@@ -204,76 +204,173 @@ static func _mat_color(mat: Material, mesh_name: String, lit_glass: bool) -> Col
 
 # ------------------------------------------------------------------ procedural background meshes (+X forward)
 
-static func _person_mesh() -> ArrayMesh:
+# A rounded body part for the figures: a capsule (r radius, h total height) centred at `pos`, scaled and tilted, with its animation part / pivot.
+static func _cap(b: _MB, pos: Vector3, r: float, h: float, col: Color, part := 0, pivot := Vector3.ZERO, scl := Vector3.ONE, tilt := Vector3.ZERO) -> void:
+	var cm := CapsuleMesh.new()
+	cm.radius = r
+	cm.height = maxf(h, 2.0 * r)
+	cm.radial_segments = 8
+	cm.rings = 3
+	b.prim(cm, Transform3D(Basis.from_euler(tilt) * Basis.from_scale(scl), pos), col, part, pivot)
+
+static func _ball(b: _MB, pos: Vector3, r: float, col: Color, part := 0, pivot := Vector3.ZERO, scl := Vector3.ONE) -> void:
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = 2.0 * r
+	sm.radial_segments = 8
+	sm.rings = 5
+	b.prim(sm, Transform3D(Basis.from_scale(scl), pos), col, part, pivot)
+
+# A wheel with a tyre and a hub, axle along Z (the vehicles of the background).
+static func _wheel(b: _MB, pos: Vector3, r: float, w: float, tyre := Color(0.07, 0.07, 0.08), hub := Color(0.62, 0.62, 0.66)) -> void:
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = w
+	cm.radial_segments = 12
+	b.prim(cm, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), pos), tyre)
+	var hm := CylinderMesh.new()
+	hm.top_radius = r * 0.5
+	hm.bottom_radius = r * 0.5
+	hm.height = w + 0.04
+	hm.radial_segments = 8
+	b.prim(hm, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), pos), hub)
+
+# kind: "man" (hair, trousers, shirt), "woman" (skirt, long hair with a bun, apron-ish belt), "cap" (a man in a flat cap and a vest)
+static func _person_mesh(kind := "man") -> ArrayMesh:
 	var b := _MB.new()
 	var skin := Color(0.86, 0.66, 0.55)
 	var shirt := Color(1, 1, 1, 0.0)
 	var trousers := Color(1, 1, 1, 0.5)
+	var shoe := Color(0.12, 0.1, 0.1)
+	var woman := kind == "woman"
 	for side in [-1.0, 1.0]:
 		var part := 3 if side < 0.0 else 4
-		var z: float = side * 0.1
-		b.box(Vector3(0, 0.43, z), Vector3(0.17, 0.82, 0.15), trousers, part, Vector3(0, 0.84, z))
-		b.box(Vector3(0.04, 0.045, z), Vector3(0.27, 0.09, 0.16), Color(0.12, 0.1, 0.1), part, Vector3(0, 0.84, z))
+		var z: float = side * 0.095
+		var hip := Vector3(0, 0.84, z)
+		if woman:
+			_cap(b, Vector3(0, 0.40, z * 0.8), 0.07, 0.62, skin, part, hip)                         # bare-ish shins under the skirt
+			b.box(Vector3(0.05, 0.04, z), Vector3(0.24, 0.08, 0.12), Color(0.55, 0.2, 0.2), part, hip)  # shoes
+		else:
+			_cap(b, Vector3(0, 0.64, z), 0.095, 0.5, trousers, part, hip)                               # thigh
+			_cap(b, Vector3(0.0, 0.27, z), 0.07, 0.46, trousers, part, hip)                             # shin
+			b.box(Vector3(0, 0.10, z), Vector3(0.17, 0.05, 0.17), Color(0.25, 0.22, 0.22), part, hip)   # trouser cuff / sock
+			b.box(Vector3(0.06, 0.04, z), Vector3(0.28, 0.08, 0.14), shoe, part, hip)                   # shoe
 		var arm := 1 if side < 0.0 else 2
-		var az: float = side * 0.29
-		b.box(Vector3(0, 1.13, az), Vector3(0.12, 0.58, 0.12), shirt, arm, Vector3(0, 1.4, az))
-		b.box(Vector3(0, 0.79, az), Vector3(0.11, 0.11, 0.11), skin, arm, Vector3(0, 1.4, az))
-	b.box(Vector3(0, 1.13, 0), Vector3(0.28, 0.62, 0.46), shirt)
-	var head := SphereMesh.new()
-	head.radius = 0.14
-	head.height = 0.3
-	head.radial_segments = 8
-	head.rings = 4
-	b.prim(head, Transform3D(Basis(), Vector3(0, 1.58, 0)), skin)
-	b.box(Vector3(-0.03, 1.68, 0), Vector3(0.24, 0.1, 0.27), Color(0.28, 0.18, 0.12))
+		var az: float = side * 0.275
+		var sh := Vector3(0, 1.4, az)
+		_ball(b, Vector3(0, 1.4, az * 0.95), 0.075, shirt, arm, sh)                                    # shoulder
+		_cap(b, Vector3(0, 1.22, az), 0.058, 0.34, shirt, arm, sh)                                     # upper arm (sleeve)
+		_cap(b, Vector3(0.015, 0.96, az), 0.048, 0.32, skin, arm, sh, Vector3.ONE, Vector3(0, 0, side * 0.05))   # forearm
+		_ball(b, Vector3(0.025, 0.79, az), 0.058, skin, arm, sh)                                       # hand
+	# torso: rounded, a little deeper at the chest, a belt, a neck
+	_cap(b, Vector3(0, 1.13, 0), 0.19, 0.66, shirt, 0, Vector3.ZERO, Vector3(0.78, 1.0, 1.28))
+	if woman:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.2
+		cone.bottom_radius = 0.34
+		cone.height = 0.46
+		cone.radial_segments = 10
+		b.prim(cone, Transform3D(Basis.from_scale(Vector3(0.95, 1.0, 1.15)), Vector3(0, 0.62, 0)), Color(0.75, 0.35, 0.4))      # a skirt
+		b.box(Vector3(0.0, 0.86, 0), Vector3(0.2, 0.05, 0.36), Color(0.95, 0.9, 0.8))                                          # an apron strap
+	else:
+		b.box(Vector3(0.0, 0.87, 0), Vector3(0.22, 0.05, 0.4), Color(0.32, 0.2, 0.12))                                         # a belt
+		b.box(Vector3(0.0, 0.88, 0.0), Vector3(0.235, 0.025, 0.42), Color(0.28, 0.18, 0.1))
+	_cap(b, Vector3(0, 1.47, 0), 0.05, 0.16, skin)
+	# head: a big round head, ears, nose, eyes, and hair or a cap
+	_ball(b, Vector3(0, 1.62, 0), 0.15, skin, 0, Vector3.ZERO, Vector3(0.95, 1.05, 0.95))
+	for sz in [-1.0, 1.0]:
+		_ball(b, Vector3(-0.01, 1.62, sz * 0.15), 0.035, skin)
+		b.box(Vector3(0.14, 1.64, sz * 0.055), Vector3(0.02, 0.025, 0.025), Color(0.08, 0.06, 0.06))
+	b.box(Vector3(0.155, 1.6, 0), Vector3(0.05, 0.05, 0.04), Color(0.82, 0.58, 0.5))                                           # nose
+	b.box(Vector3(0.15, 1.54, 0), Vector3(0.02, 0.012, 0.07), Color(0.6, 0.25, 0.25))                                          # mouth
+	match kind:
+		"woman":
+			_ball(b, Vector3(-0.03, 1.68, 0), 0.165, Color(0.35, 0.22, 0.14), 0, Vector3.ZERO, Vector3(0.95, 0.9, 1.0))
+			_cap(b, Vector3(-0.1, 1.5, 0), 0.07, 0.3, Color(0.35, 0.22, 0.14), 0, Vector3.ZERO, Vector3(0.7, 1.0, 1.5))        # long hair at the back
+			_ball(b, Vector3(-0.1, 1.8, 0), 0.07, Color(0.35, 0.22, 0.14))                                                    # a bun
+		"cap":
+			_ball(b, Vector3(-0.02, 1.7, 0), 0.155, Color(0.3, 0.32, 0.38), 0, Vector3.ZERO, Vector3(1.0, 0.55, 1.0))          # a flat cap
+			b.box(Vector3(0.13, 1.69, 0), Vector3(0.12, 0.02, 0.2), Color(0.25, 0.27, 0.32))
+		_:
+			_ball(b, Vector3(-0.03, 1.68, 0), 0.16, Color(0.28, 0.18, 0.12), 0, Vector3.ZERO, Vector3(0.95, 0.85, 1.0))
+			b.box(Vector3(0.08, 1.71, 0), Vector3(0.1, 0.04, 0.22), Color(0.28, 0.18, 0.12))                                   # a fringe
 	return b.mesh()
 
 static func _dog_mesh() -> ArrayMesh:
 	var b := _MB.new()
 	var fur := Color(0.55, 0.36, 0.2)
 	var dark := Color(0.25, 0.16, 0.1)
-	b.box(Vector3(0, 0.44, 0), Vector3(0.62, 0.26, 0.24), fur)
-	b.box(Vector3(0.38, 0.6, 0), Vector3(0.24, 0.22, 0.2), fur)
-	b.box(Vector3(0.54, 0.55, 0), Vector3(0.14, 0.1, 0.12), dark)
-	for s in [-1.0, 1.0]:
-		b.box(Vector3(0.33, 0.74, s * 0.07), Vector3(0.07, 0.11, 0.06), dark)
-	var legs := [[0.24, -0.08, 3], [-0.24, 0.08, 3], [0.24, 0.08, 4], [-0.24, -0.08, 4]]
+	var light := Color(0.85, 0.72, 0.55)
+	_cap(b, Vector3(0, 0.44, 0), 0.14, 0.62, fur, 0, Vector3.ZERO, Vector3(1.0, 1.0, 0.9), Vector3(0, 0, PI / 2.0))   # the body, lying along X
+	_ball(b, Vector3(0.0, 0.43, 0), 0.15, light, 0, Vector3.ZERO, Vector3(1.4, 0.7, 0.8))                              # a pale belly patch
+	_ball(b, Vector3(0.36, 0.62, 0), 0.115, fur)                                                                       # head
+	_ball(b, Vector3(0.5, 0.57, 0), 0.07, light, 0, Vector3.ZERO, Vector3(1.3, 0.8, 0.9))                                # muzzle
+	_ball(b, Vector3(0.56, 0.59, 0), 0.025, Color(0.05, 0.04, 0.04))                                                   # nose
+	b.box(Vector3(0.335, 0.36, 0), Vector3(0.04, 0.05, 0.2), Color(0.8, 0.2, 0.2))                                       # a collar
+	for s_ in [-1.0, 1.0]:
+		_cap(b, Vector3(0.33, 0.66, s_ * 0.095), 0.04, 0.2, dark, 0, Vector3.ZERO, Vector3(0.7, 1.0, 1.0), Vector3(s_ * 0.35, 0, 0.2))   # floppy ears
+		b.box(Vector3(0.455, 0.65, s_ * 0.045), Vector3(0.02, 0.02, 0.02), Color(0.05, 0.04, 0.04))                  # eyes
+	var legs := [[0.24, -0.09, 3], [-0.24, 0.09, 3], [0.24, 0.09, 4], [-0.24, -0.09, 4]]
 	for l in legs:
-		b.box(Vector3(l[0], 0.16, l[1]), Vector3(0.08, 0.32, 0.08), fur, l[2], Vector3(l[0], 0.32, l[1]))
-	b.box(Vector3(-0.4, 0.6, 0), Vector3(0.24, 0.06, 0.06), fur, 5, Vector3(-0.3, 0.54, 0), Basis(Vector3.BACK, 0.6))
+		var piv := Vector3(l[0], 0.32, l[1])
+		_cap(b, Vector3(l[0], 0.17, l[1]), 0.04, 0.3, fur, l[2], piv)
+		_ball(b, Vector3(l[0] + 0.02, 0.03, l[1]), 0.05, light, l[2], piv, Vector3(1.3, 0.6, 1.0))                  # paw
+	_cap(b, Vector3(-0.38, 0.6, 0), 0.035, 0.3, fur, 5, Vector3(-0.3, 0.54, 0), Vector3.ONE, Vector3(0, 0, 0.9))        # the wagging tail
 	return b.mesh()
 
 static func _hen_mesh() -> ArrayMesh:
 	var b := _MB.new()
 	var body := Color(1, 1, 1, 0.0)
 	var yellow := Color(0.95, 0.7, 0.2)
-	b.box(Vector3(0, 0.25, 0), Vector3(0.28, 0.2, 0.18), body)
-	b.box(Vector3(-0.14, 0.33, 0), Vector3(0.09, 0.16, 0.14), body)
+	_ball(b, Vector3(0, 0.26, 0), 0.16, body, 0, Vector3.ZERO, Vector3(1.3, 1.0, 0.95))                      # a round body
+	_cap(b, Vector3(0.1, 0.36, 0), 0.06, 0.2, body, 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, -0.3))      # the neck
 	var hp := Vector3(0.1, 0.32, 0)
-	b.box(Vector3(0.15, 0.4, 0), Vector3(0.1, 0.12, 0.09), body, 6, hp)
-	b.box(Vector3(0.15, 0.48, 0), Vector3(0.07, 0.05, 0.03), Color(0.85, 0.12, 0.1), 6, hp)
-	b.box(Vector3(0.22, 0.39, 0), Vector3(0.06, 0.03, 0.04), yellow, 6, hp)
-	for s in [-1.0, 1.0]:
-		var z: float = s * 0.05
-		b.box(Vector3(0, 0.075, z), Vector3(0.03, 0.15, 0.03), yellow, 3 if s < 0.0 else 4, Vector3(0, 0.15, z))
-		b.box(Vector3(-0.01, 0.27, s * 0.1), Vector3(0.17, 0.1, 0.03), body, 1 if s < 0.0 else 2, Vector3(0, 0.32, s * 0.1))
+	_ball(b, Vector3(0.16, 0.46, 0), 0.06, body, 6, hp)                                                      # head (pecks)
+	b.box(Vector3(0.155, 0.53, 0), Vector3(0.07, 0.05, 0.02), Color(0.85, 0.12, 0.1), 6, hp)                 # comb
+	b.box(Vector3(0.12, 0.53, 0), Vector3(0.03, 0.04, 0.02), Color(0.85, 0.12, 0.1), 6, hp)
+	b.box(Vector3(0.225, 0.44, 0), Vector3(0.06, 0.03, 0.04), yellow, 6, hp)                                 # beak
+	b.box(Vector3(0.2, 0.41, 0), Vector3(0.02, 0.05, 0.03), Color(0.85, 0.12, 0.1), 6, hp)                   # wattle
+	b.box(Vector3(0.195, 0.47, 0.045), Vector3(0.015, 0.015, 0.012), Color(0.05, 0.04, 0.04), 6, hp)         # eyes
+	b.box(Vector3(0.195, 0.47, -0.045), Vector3(0.015, 0.015, 0.012), Color(0.05, 0.04, 0.04), 6, hp)
+	for k in 3:
+		_cap(b, Vector3(-0.21, 0.34 + 0.03 * k, (k - 1) * 0.045), 0.025, 0.2, body, 0, Vector3.ZERO, Vector3(0.6, 1.0, 1.0), Vector3(0, 0, 0.9 - 0.25 * k))   # tail feathers
+	for s_ in [-1.0, 1.0]:
+		var z: float = s_ * 0.05
+		_cap(b, Vector3(0, 0.1, z), 0.014, 0.18, yellow, 3 if s_ < 0.0 else 4, Vector3(0, 0.18, z))         # legs
+		b.box(Vector3(0.03, 0.01, z), Vector3(0.08, 0.015, 0.05), yellow, 3 if s_ < 0.0 else 4, Vector3(0, 0.18, z))   # feet
+		_ball(b, Vector3(-0.01, 0.27, s_ * 0.13), 0.1, body, 1 if s_ < 0.0 else 2, Vector3(0, 0.32, s_ * 0.1), Vector3(1.2, 0.7, 0.35))   # wings
 	return b.mesh()
 
 # ČSD class 810 motor railcar with its trailer: red and cream, warm lit windows.
 static func _railcar_mesh() -> ArrayMesh:
 	var b := _MB.new()
+	var steel := Color(0.4, 0.4, 0.43)
 	for k in 2:
 		var x0 := k * 14.6
 		b.box(Vector3(x0 + 7, 0.62, 0), Vector3(12, 0.6, 2.4), Color(0.12, 0.1, 0.12))
 		for bx in [2.5, 11.5]:
 			b.box(Vector3(x0 + bx, 0.45, 0), Vector3(2.2, 0.8, 2.6), Color(0.08, 0.07, 0.08))
+			for wxx in [-0.8, 0.8]:                                                       # bogie wheels on both sides
+				for sz in [-1.0, 1.0]:
+					_wheel(b, Vector3(x0 + bx + wxx, 0.42, sz * 1.25), 0.42, 0.12, Color(0.1, 0.1, 0.11), Color(0.5, 0.5, 0.52))
 		b.box(Vector3(x0 + 7, 1.55, 0), Vector3(14, 1.3, 3.0), Color(0.78, 0.13, 0.12))
 		b.box(Vector3(x0 + 7, 2.68, 0), Vector3(14, 0.98, 3.0), Color(0.93, 0.86, 0.68))
 		for w in 9:
 			b.box(Vector3(x0 + 1.6 + w * 1.36, 2.72, 0), Vector3(0.95, 0.62, 3.04), Color(1.0, 0.72, 0.42, 0.45))
+			b.box(Vector3(x0 + 1.6 + w * 1.36, 2.72, 0), Vector3(1.05, 0.72, 3.0), Color(0.85, 0.8, 0.62))        # window frames
+		for dx in [3.4, 10.6]:
+			b.box(Vector3(x0 + dx, 1.8, 0), Vector3(0.1, 1.9, 3.06), Color(0.55, 0.1, 0.1))                      # door seams
 		b.box(Vector3(x0 + 7, 3.35, 0), Vector3(13.8, 0.36, 2.8), Color(0.5, 0.5, 0.53))
+		for vx in [2.5, 5.0, 8.5, 11.0]:
+			b.box(Vector3(x0 + vx, 3.65, 0), Vector3(0.7, 0.3, 0.9), steel)                                       # roof vents
+		for sz in [-1.0, 1.0]:
+			b.box(Vector3(x0 + 7, 1.05, sz * 1.52), Vector3(13.6, 0.12, 0.05), Color(0.3, 0.05, 0.05))           # a skirt rail
 	b.box(Vector3(29.25, 1.4, 0.9), Vector3(0.06, 0.22, 0.3), Color(1.0, 0.95, 0.7, 0.2))
 	b.box(Vector3(29.25, 1.4, -0.9), Vector3(0.06, 0.22, 0.3), Color(1.0, 0.95, 0.7, 0.2))
+	b.box(Vector3(29.25, 0.8, 0), Vector3(0.1, 0.12, 2.6), Color(0.3, 0.3, 0.32))                                  # buffer beam
+	for sz in [-1.0, 1.0]:
+		_ball(b, Vector3(29.3, 0.8, sz * 0.9), 0.14, Color(0.65, 0.65, 0.68))
 	return b.mesh()
 
 # Freight: a red "Bardotka" diesel, coal hoppers, box vans, a tank wagon and an army flat with a tarped tank.
@@ -316,13 +413,25 @@ static func _freight_mesh() -> ArrayMesh:
 static func _truck_mesh() -> ArrayMesh:
 	var b := _MB.new()
 	var olive := Color(0.33, 0.38, 0.22)
-	b.box(Vector3(4.2, 0.75, 0), Vector3(8.4, 0.5, 2.2), Color(0.12, 0.12, 0.1))
-	b.box(Vector3(7.5, 1.35, 0), Vector3(1.4, 1.1, 2.2), olive)
-	b.box(Vector3(6.2, 1.75, 0), Vector3(1.6, 1.9, 2.4), olive)
-	b.box(Vector3(6.75, 2.1, 0), Vector3(0.5, 0.7, 2.44), Color(0.2, 0.26, 0.32))
-	b.box(Vector3(2.7, 2.0, 0), Vector3(4.6, 2.3, 2.45), Color(0.4, 0.42, 0.3))
+	var dark := Color(0.12, 0.12, 0.1)
+	b.box(Vector3(4.2, 0.75, 0), Vector3(8.4, 0.5, 2.2), dark)
+	b.box(Vector3(7.5, 1.35, 0), Vector3(1.4, 1.1, 2.2), olive)                                  # bonnet
+	b.box(Vector3(8.25, 1.35, 0), Vector3(0.08, 0.7, 1.7), dark)                                  # radiator grille
+	b.box(Vector3(6.2, 1.75, 0), Vector3(1.6, 1.9, 2.4), olive)                                   # cab
+	b.box(Vector3(6.75, 2.1, 0), Vector3(0.5, 0.7, 2.44), Color(0.2, 0.26, 0.32))                 # windscreen / side windows
+	b.box(Vector3(6.1, 2.1, 0), Vector3(0.9, 0.62, 2.46), Color(0.2, 0.26, 0.32))
+	b.box(Vector3(6.2, 2.85, 0), Vector3(1.7, 0.1, 2.5), Color(0.28, 0.32, 0.2))                  # cab roof
+	b.box(Vector3(2.7, 2.0, 0), Vector3(4.6, 2.3, 2.45), Color(0.4, 0.42, 0.3))                   # the canvas load
+	for ribs in 5:
+		b.box(Vector3(0.7 + ribs * 0.95, 3.18, 0), Vector3(0.08, 0.1, 2.5), Color(0.3, 0.32, 0.22))   # canvas ribs
+	b.box(Vector3(8.3, 0.7, 0), Vector3(0.18, 0.2, 2.4), Color(0.3, 0.3, 0.32))                   # bumper
+	for sz in [-1.0, 1.0]:
+		b.box(Vector3(8.2, 1.5, sz * 0.8), Vector3(0.08, 0.2, 0.28), Color(1.0, 0.95, 0.7, 0.2))   # headlights
+		b.box(Vector3(5.55, 2.3, sz * 1.27), Vector3(0.12, 0.2, 0.12), dark)                       # mirrors
+	_cap(b, Vector3(5.1, 2.9, 1.0), 0.07, 1.1, Color(0.2, 0.2, 0.2))                               # exhaust stack
 	for wx in [1.6, 3.0, 7.0]:
-		b.box(Vector3(wx, 0.5, 0), Vector3(1.0, 1.0, 2.5), Color(0.08, 0.08, 0.08))
+		for sz in [-1.0, 1.0]:
+			_wheel(b, Vector3(wx, 0.5, sz * 1.18), 0.5, 0.3, Color(0.07, 0.07, 0.07), Color(0.33, 0.36, 0.22))
 	return b.mesh()
 
 # Karosa ŠM 11 of ČSAD, cream with a red skirt.
@@ -331,9 +440,22 @@ static func _bus_mesh() -> ArrayMesh:
 	b.box(Vector3(5.5, 1.85, 0), Vector3(11, 2.3, 2.5), Color(0.93, 0.87, 0.68))
 	b.box(Vector3(5.5, 0.95, 0), Vector3(11.02, 0.5, 2.52), Color(0.78, 0.16, 0.12))
 	b.box(Vector3(5.6, 2.25, 0), Vector3(10.4, 0.85, 2.54), Color(1.0, 0.75, 0.45, 0.55))
+	for k in 9:
+		b.box(Vector3(0.9 + k * 1.1, 2.25, 0), Vector3(0.12, 0.9, 2.58), Color(0.93, 0.87, 0.68))     # window pillars
 	b.box(Vector3(5.5, 3.05, 0), Vector3(10.8, 0.2, 2.3), Color(0.6, 0.6, 0.6))
+	b.box(Vector3(5.5, 1.35, 0), Vector3(11.04, 0.06, 2.54), Color(0.6, 0.1, 0.08))                   # a trim line
+	b.box(Vector3(10.95, 1.3, 0), Vector3(0.12, 0.3, 2.3), Color(0.35, 0.35, 0.37))                   # bumpers
+	b.box(Vector3(0.05, 1.3, 0), Vector3(0.12, 0.3, 2.3), Color(0.35, 0.35, 0.37))
+	b.box(Vector3(10.98, 2.0, 0), Vector3(0.06, 1.0, 2.2), Color(0.22, 0.28, 0.34))                   # the big windscreen
+	b.box(Vector3(10.98, 2.85, 0), Vector3(0.06, 0.25, 1.6), Color(1.0, 0.85, 0.4, 0.4))              # destination board (lit)
+	for sz in [-1.0, 1.0]:
+		b.box(Vector3(10.98, 1.15, sz * 0.9), Vector3(0.06, 0.2, 0.3), Color(1.0, 0.95, 0.7, 0.2))    # headlights
+		b.box(Vector3(0.0, 1.15, sz * 0.9), Vector3(0.06, 0.2, 0.3), Color(0.9, 0.1, 0.1, 0.2))        # tail lights
+		b.box(Vector3(10.3, 2.2, sz * 1.38), Vector3(0.1, 0.3, 0.08), Color(0.1, 0.1, 0.12))          # mirror arms
+	b.box(Vector3(9.4, 1.6, 1.27), Vector3(1.1, 1.9, 0.06), Color(0.2, 0.26, 0.32))                   # the door
 	for wx in [2.3, 8.6]:
-		b.box(Vector3(wx, 0.5, 0), Vector3(1.0, 1.0, 2.6), Color(0.08, 0.08, 0.08))
+		for sz in [-1.0, 1.0]:
+			_wheel(b, Vector3(wx, 0.5, sz * 1.18), 0.5, 0.3, Color(0.07, 0.07, 0.07), Color(0.7, 0.7, 0.72))
 	return b.mesh()
 
 # MiG-21 silhouette: fuselage, delta wing, fin, a glowing nozzle.
@@ -342,13 +464,25 @@ static func _jet_mesh() -> ArrayMesh:
 	var metal := Color(0.6, 0.62, 0.66)
 	b.box(Vector3(0, 0, 0), Vector3(9, 0.9, 0.9), metal)
 	b.box(Vector3(5.0, 0, 0), Vector3(1.2, 0.55, 0.55), Color(0.35, 0.36, 0.4))
+	var nose := CylinderMesh.new()                                                                       # an intake cone and a nose probe
+	nose.top_radius = 0.02
+	nose.bottom_radius = 0.38
+	nose.height = 1.6
+	nose.radial_segments = 8
+	b.prim(nose, Transform3D(Basis(Vector3.BACK, -PI / 2.0), Vector3(4.9, 0, 0)), Color(0.55, 0.57, 0.62))
+	_cap(b, Vector3(6.0, 0, 0), 0.015, 1.4, Color(0.3, 0.3, 0.32), 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	_ball(b, Vector3(2.4, 0.55, 0), 0.4, Color(0.3, 0.5, 0.6, 1.0), 0, Vector3.ZERO, Vector3(2.4, 0.9, 0.8))   # the canopy
 	var wing := PrismMesh.new()
 	wing.size = Vector3(7.0, 5.0, 0.15)
 	b.prim(wing, Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)), Vector3(-1.4, 0, 0)), metal)
+	for sz in [-1.0, 1.0]:
+		_cap(b, Vector3(-2.2, -0.12, sz * 1.5), 0.13, 1.6, Color(0.5, 0.52, 0.56), 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI / 2.0))   # a drop tank under each wing
+		b.box(Vector3(-2.2, 0.05, sz * 2.45), Vector3(0.9, 0.08, 0.3), Color(0.85, 0.12, 0.1))      # red star-ish wing-tip marking
 	var fin := PrismMesh.new()
 	fin.size = Vector3(2.2, 1.7, 0.12)
 	fin.left_to_right = 0.0
 	b.prim(fin, Transform3D(Basis(), Vector3(-3.4, 1.2, 0)), metal)
+	b.box(Vector3(-3.6, 1.0, 0.07), Vector3(0.5, 0.5, 0.02), Color(0.85, 0.12, 0.1))                 # a red marking on the fin
 	b.box(Vector3(-4.55, 0, 0), Vector3(0.12, 0.6, 0.6), Color(1.0, 0.55, 0.2, 0.1))
 	return b.mesh()
 
@@ -356,12 +490,14 @@ static func _jet_mesh() -> ArrayMesh:
 static func _bird_mesh() -> ArrayMesh:
 	var b := _MB.new()
 	var black := Color(0.09, 0.08, 0.1)
-	b.box(Vector3(0, 0, 0), Vector3(0.3, 0.08, 0.1), black)
-	b.box(Vector3(0.17, 0.02, 0), Vector3(0.08, 0.07, 0.07), black)
-	b.box(Vector3(0.23, 0.01, 0), Vector3(0.05, 0.02, 0.03), Color(0.3, 0.28, 0.25))
-	b.box(Vector3(-0.19, 0.0, 0), Vector3(0.1, 0.02, 0.09), black)
-	for s in [-1.0, 1.0]:
-		b.box(Vector3(0, 0.02, s * 0.2), Vector3(0.15, 0.02, 0.32), black, 1 if s < 0.0 else 2, Vector3(0, 0.02, s * 0.04))
+	_ball(b, Vector3(0, 0, 0), 0.07, black, 0, Vector3.ZERO, Vector3(2.0, 0.8, 0.9))
+	_ball(b, Vector3(0.16, 0.025, 0), 0.04, black)
+	b.box(Vector3(0.22, 0.015, 0), Vector3(0.06, 0.02, 0.03), Color(0.32, 0.3, 0.26))
+	b.box(Vector3(-0.2, 0.0, 0), Vector3(0.12, 0.015, 0.1), black)
+	b.box(Vector3(-0.27, 0.0, 0), Vector3(0.05, 0.012, 0.07), black)
+	for s_ in [-1.0, 1.0]:
+		b.box(Vector3(-0.01, 0.02, s_ * 0.2), Vector3(0.17, 0.018, 0.32), black, 1 if s_ < 0.0 else 2, Vector3(0, 0.02, s_ * 0.04), Basis(Vector3.RIGHT, -s_ * 0.0))
+		b.box(Vector3(-0.1, 0.02, s_ * 0.33), Vector3(0.1, 0.015, 0.12), black, 1 if s_ < 0.0 else 2, Vector3(0, 0.02, s_ * 0.04))     # a feathered tip
 	return b.mesh()
 
 static func _glow_quad() -> ArrayMesh:
@@ -385,7 +521,12 @@ func _batch(key: String, mesh: Mesh, mat: Material) -> void:
 	if not _batches.has(key):
 		_batches[key] = {"mesh": mesh, "mat": mat, "xf": [], "cu": []}
 
+var _vrng := RandomNumberGenerator.new()      # which kind of person: its own generator, so the layout (_rng) stays as it was
+
 func _put(key: String, pos: Vector3, scale_f: Variant = 1.0, euler := Vector3.ZERO, cu := Vector4.ZERO) -> int:
+	if key == "person":
+		var r := _vrng.randf()
+		key = "person_f" if r < 0.3 else ("person_c" if r < 0.55 else "person")
 	var b: Dictionary = _batches[key]
 	var sc: Vector3 = Vector3.ONE * scale_f if scale_f is float or scale_f is int else scale_f
 	var xf := Transform3D(Basis.from_euler(euler) * Basis.from_scale(sc), pos)
@@ -438,6 +579,7 @@ func _build() -> void:
 	var t0 := Time.get_ticks_msec()
 	_lap_t = t0
 	_rng.seed = 841984
+	_vrng.seed = 7777
 	_prop_mat = _shader_mat("res://shaders/ambient_prop.gdshader")
 	var outline := _shader_mat("res://shaders/ambient_figure_outline.gdshader")
 	_fig_mat = _shader_mat("res://shaders/ambient_figure.gdshader")
@@ -457,7 +599,9 @@ func _build() -> void:
 	_batch("truck", _truck_mesh(), _prop_mat)
 	_batch("bus", _bus_mesh(), _prop_mat)
 	_batch("jet", _jet_mesh(), _prop_mat)
-	_batch("person", _person_mesh(), _fig_mat)
+	_batch("person", _person_mesh("man"), _fig_mat)
+	_batch("person_f", _person_mesh("woman"), _fig_mat)
+	_batch("person_c", _person_mesh("cap"), _fig_mat)
 	_batch("dog", _dog_mesh(), _fig_mat)
 	_batch("hen", _hen_mesh(), _hen_mat)
 	_batch("bird", _bird_mesh(), _fig_mat)

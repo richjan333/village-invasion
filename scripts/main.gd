@@ -304,6 +304,45 @@ func _shot() -> void:
 			e.position = Vector3(player.global_position.x + 3.0 + i * 2.5, 2.0 if k == "drone" else 0.05, 0)
 			add_child(e)
 			i += 1
+	if _flag("--showcase-veh"):
+		var vm := ShaderMaterial.new()
+		vm.shader = load("res://shaders/ambient_prop.gdshader")
+		var vx: float = player.global_position.x
+		var vehicles := [[Ambient._bus_mesh(), -12.0, 0.0], [Ambient._truck_mesh(), 2.0, 0.0], [Ambient._jet_mesh(), 12.0, 3.5]]
+		for v in vehicles:
+			var vi := MeshInstance3D.new()
+			vi.mesh = v[0]
+			vi.material_override = vm
+			vi.position = Vector3(vx + float(v[1]) - 3.0, float(v[2]), 4.0)
+			add_child(vi)
+	if _flag("--showcase"):
+		# dev: the background figures (people, dog, hen, crow) in a row in front of the camera, to judge their modelling
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/ambient_figure.gdshader")
+		var hm := ShaderMaterial.new()
+		hm.shader = load("res://shaders/ambient_figure.gdshader")
+		hm.set_shader_parameter("palette", 1)
+		var items := [["man", 0.0], ["woman", 1.0], ["cap", 2.0], ["dog", 0.0], ["hen", 0.0], ["bird", 0.0]]
+		var sx0: float = player.global_position.x
+		for k in items.size():
+			var kind: String = items[k][0]
+			var mesh: Mesh = null
+			match kind:
+				"man", "woman", "cap":
+					mesh = Ambient._person_mesh(kind)
+				"dog":
+					mesh = Ambient._dog_mesh()
+				"hen":
+					mesh = Ambient._hen_mesh()
+				"bird":
+					mesh = Ambient._bird_mesh()
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = hm if kind == "hen" else sm
+			mi.position = Vector3(sx0 - 3.2 + k * 1.3, 0.9 if kind == "bird" else 0.0, 1.0)
+			mi.rotation.y = -PI / 2.0
+			mi.scale = Vector3.ONE * (3.0 if kind in ["hen", "bird"] else 1.0)
+			add_child(mi)
 	if _opt("--knee=") != "":
 		# dev: freeze the hero (and spawned aliens) with bent knees and swung thighs, to check the two-segment legs
 		var kf := float(_opt("--knee="))
