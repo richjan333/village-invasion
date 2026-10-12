@@ -3,6 +3,7 @@ extends RefCounted
 # Two-segment legs without touching the models: every leg mesh (one piece: jeans + shoe) gets a tiny 2-bone skeleton (thigh at the hip pivot, shin at the knee) and
 # smooth skin weights, so the knee can bend like a rubber hose. The bone poses are driven by Locomotion; the materials and outlines are untouched.
 
+static var _cache := {}
 const KNEE := 0.5          # knee height as a fraction of the way from the hip pivot down to the foot
 const BLEND := 0.22        # half-height of the smooth zone around the knee, as a fraction of the leg length
 
@@ -41,7 +42,10 @@ static func split_legs(root: Node3D) -> bool:
 			var overrides: Array = []
 			for s in m.mesh.get_surface_count():
 				overrides.append(m.get_surface_override_material(s))
-			m.mesh = _weighted(m.mesh, knee_y, leg_len * BLEND)
+			var ck := "%d|%.3f" % [m.mesh.get_instance_id(), knee_y]
+			if not _cache.has(ck):
+				_cache[ck] = _weighted(m.mesh, knee_y, leg_len * BLEND)       # the weighted copy is shared by every character made from the same model
+			m.mesh = _cache[ck]
 			for s in overrides.size():
 				m.set_surface_override_material(s, overrides[s])
 			m.reparent(skel, false)
