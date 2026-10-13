@@ -173,7 +173,8 @@ func _build() -> void:
 
 func _process(_delta: float) -> void:
 	_cover_label.text = Game.cover_prompt
-	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d" % [Game.kills, Game.npcs_alive, Game.npcs_total]
+	var metres := roundi(player.global_position.x) if player else 0
+	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
 
 func _on_health(cur: int, mx: int) -> void:
 	var prev := _health_bar.value

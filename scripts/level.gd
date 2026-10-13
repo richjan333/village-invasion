@@ -488,6 +488,38 @@ func _box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, en
 	add_child(b)
 	return b
 
+func _ruler() -> void:
+	const TOP := -0.3
+	const BAR := 0.84
+	const Z := FACE_Z + 0.02
+	var bar := SurfaceTool.new()
+	bar.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ticks := SurfaceTool.new()
+	ticks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_ruler_quad(bar, MIN_X, MAX_X, TOP - BAR, TOP, Z)
+	for i in range(int(floor(MIN_X / 10.0)), int(ceil(MAX_X / 10.0)) + 1):
+		var m := i * 10
+		var big := m % 50 == 0
+		var half := 0.1 if big else 0.06
+		_ruler_quad(ticks, m - half, m + half, TOP - BAR, TOP - BAR + (0.34 if big else 0.2), Z + 0.05)
+		if big:
+			_label(str(m), Vector3(m, TOP - BAR + 0.58, Z + 0.08), 96, 0.0045, Color(0.2, 0.15, 0.13), Color(0.84, 0.8, 0.68))
+	var am := ArrayMesh.new()
+	bar.set_material(Art.toon(Color(0.84, 0.8, 0.68), Color.BLACK, 0.0, false))
+	bar.commit(am)
+	ticks.set_material(Art.toon(Color(0.2, 0.15, 0.13), Color.BLACK, 0.0, false))
+	ticks.commit(am)
+	var mi := MeshInstance3D.new()
+	mi.name = "Ruler"
+	mi.mesh = am
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _ruler_quad(st: SurfaceTool, x0: float, x1: float, y0: float, y1: float, z: float) -> void:
+	st.set_normal(Vector3.BACK)
+	for p in [Vector3(x0, y0, z), Vector3(x1, y1, z), Vector3(x1, y0, z), Vector3(x0, y0, z), Vector3(x0, y1, z), Vector3(x1, y1, z)]:
+		st.add_vertex(p)
+
 func _solid(center: Vector3, size: Vector3) -> Solid:
 	var b := Solid.make(center, size)
 	add_child(b)
@@ -901,6 +933,7 @@ func _ground() -> void:
 		add_child(u)
 		ux += 120.0
 		ui += 1
+	_ruler()
 	# painted dashes down the road for readability of movement
 	var x := -3.0
 	while x < MAX_X:
