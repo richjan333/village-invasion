@@ -515,13 +515,17 @@ func _die() -> void:
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
 			floor_y = hit.position.y      # it crashes onto the roof or scaffold it was shot over, not through it
+		_floor_y = floor_y
 		tw.tween_property(self, "position:y", floor_y + 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
 		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
-		tw.tween_interval(1.4)
+		tw.tween_interval(0.4)
+		tw.tween_callback(_recycle)
+		tw.tween_interval(RECYCLE_T)
 	else:
 		# Runners die in one of three ways (back flip, face-plant, spinning roll); heavies stagger, drop to their knees and topple slowly.
-		# Everything lands in _splat(); the twitching and sparks after it in _twitch().
+		# The body is not stiff: the knees give way first, the arms and legs trail behind the fall and whip past on impact, and the body
+		# bounces back a little before it settles. Everything lands in _splat(); the twitching after it in _twitch(), then _recycle().
 		var heavy := kind == "heavy"
 		var variant := 0 if heavy else randi() % 3
 		var sgn := 1.0 if _model.scale.x > 0.0 else -1.0
@@ -544,33 +548,51 @@ func _die() -> void:
 				tw.tween_property(_model, "rotation:z", sway, 0.11)
 				tw.tween_callback(func(): Fx.burst(_cannon.global_position if _cannon else visual_point(), Color(0.3, 0.95, 1.0), 4, 4.0, 0.05, 0.3, 4.0))
 			tw.tween_property(self, "position:y", y0 - 0.3, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_method(_knees, 0.3, 1.5, 0.2)
 			tw.tween_property(_model, "rotation:z", 0.0, 0.05)
+		else:
+			# the knees buckle and the body sags before it goes over
+			var kt := create_tween()
+			kt.tween_method(_knees, 0.3, 1.3, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			kt.tween_method(_knees, 1.3, 0.4, fall_t * 0.6)
 		var kb := create_tween()      # the push slides the body along
 		kb.tween_interval(0.5 if heavy else 0.0)
 		kb.tween_property(self, "position:x", position.x + dir.x * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		if arena:
 			kb.parallel().tween_property(self, "position:z", position.z + dir.z * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		# the rotation of the whole body (starts when the up-and-down motion does)
-		var rot_delay := 0.5 + 0.2 if heavy else 0.0
-		var rt := create_tween()
-		rt.tween_interval(rot_delay)
+		var rot_delay := 0.58 if heavy else 0.0      # heavy: after the stagger, so that it lands with the up-and-down motion
+		var set_angle: Callable
 		if arena:
 			var axis := Vector3.UP.cross(dir).normalized()
 			if variant == 2:
 				axis = dir      # roll onto the side
 			var q0 := quaternion
-			rt.tween_method(func(t: float): quaternion = Quaternion(axis, angle_end * t) * q0, 0.0, 1.0, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not heavy else Tween.EASE_IN_OUT)
+			set_angle = func(a: float): quaternion = Quaternion(axis, a) * q0
 		else:
 			var z0 := rotation.z
-			rt.tween_method(func(t: float): rotation.z = z0 + sgn * angle_end * t, 0.0, 1.0, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not heavy else Tween.EASE_IN_OUT)
+			set_angle = func(a: float): rotation.z = z0 + sgn * a
+		var back := angle_end - signf(angle_end) * (0.12 if heavy else 0.2)      # the bounce back off the ground
+		var rt := create_tween()
+		rt.tween_interval(rot_delay)
+		rt.tween_method(set_angle, 0.0, angle_end, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not heavy else Tween.EASE_IN_OUT)
 		if variant == 2:
 			rt.parallel().tween_property(_model, "rotation:y", _model.rotation.y + TAU * 1.5, fall_t)
-		for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:      # limbs flail through the air
+		rt.tween_method(set_angle, angle_end, back, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		rt.tween_method(set_angle, back, angle_end, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		# the limbs trail behind the turn (arms most, the legs less), then whip past on impact in _splat()
+		var trail := -signf(angle_end)
+		for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
 			if limb:
+				var arm: bool = limb == _arm_l or limb == _arm_r
 				var ft := create_tween()
 				ft.tween_interval(rot_delay)
-				ft.tween_property(limb, "rotation:z", randf_range(-1.6, 1.6), fall_t * 0.5)
-				ft.tween_property(limb, "rotation:z", randf_range(-1.0, 1.0), fall_t * 0.5)
+				ft.tween_property(limb, "rotation:z", trail * randf_range(1.2, 2.0) if arm else trail * randf_range(0.3, 0.7), fall_t * 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				ft.parallel().tween_property(limb, "rotation:x", randf_range(-0.6, 0.6), fall_t * 0.7)
+		# a stretch through the fall (the squash comes on impact)
+		var st := create_tween()
+		st.tween_interval(rot_delay)
+		st.tween_property(_model, "scale", Vector3(_model.scale.x * 0.92, _model.scale.y * 1.12, _model.scale.z * 0.92), fall_t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		# up (a hop), down onto the pavement
 		tw.tween_property(self, "position:y", y0 + hop, fall_t * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(self, "position:y", y0 + rest, fall_t * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -579,9 +601,14 @@ func _die() -> void:
 			tw.tween_property(self, "position:y", y0 + rest + 0.15, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tw.tween_property(self, "position:y", y0 + rest, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(_twitch)
-		tw.tween_interval(2.4)
-		tw.tween_property(self, "position:y", y0 - 0.9, 1.0).set_trans(Tween.TRANS_SINE)
+		tw.tween_interval(0.5)
+		tw.tween_callback(_recycle)
+		tw.tween_interval(RECYCLE_T)
 	tw.tween_callback(queue_free)
+
+func _knees(flex: float) -> void:
+	Rig.set_knee(_leg_l, flex)
+	Rig.set_knee(_leg_r, flex * 0.85)
 
 # Impact: the dust cloud, the shake if the hero is close, the body splatting flat and the oozing puddle.
 func _splat() -> void:
@@ -601,11 +628,17 @@ func _splat() -> void:
 	flat[up_l.max_axis_index()] = 0.35
 	var splat := create_tween()
 	splat.tween_property(_model, "scale", Vector3(flat.x * sx, flat.y, flat.z), 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	# the limbs whip past their trailing pose and settle loosely with a wobble; the knees go soft at random
 	for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
 		if limb:
+			var z1: float = -limb.rotation.z * randf_range(0.3, 0.7) + randf_range(-0.4, 0.4)
 			var lt := create_tween().set_parallel(true)
-			lt.tween_property(limb, "rotation:z", randf_range(-1.2, 1.2), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			lt.tween_property(limb, "rotation:x", randf_range(-1.2, 1.2), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			lt.tween_property(limb, "rotation:z", z1, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+			lt.tween_property(limb, "rotation:x", randf_range(-1.0, 1.0), 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	for leg in [_leg_l, _leg_r]:
+		if leg:
+			var f := randf_range(0.2, 1.4)
+			create_tween().tween_method(func(v: float): Rig.set_knee(leg, v), 0.4, f, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_make_puddle()
 
 var _floor_y := 0.0
@@ -618,7 +651,7 @@ func _body_ground() -> Vector3:
 # After the impact: a few twitches, sparks and a wisp of smoke from the wound.
 func _twitch() -> void:
 	var tt := create_tween()
-	tt.set_loops(4)
+	tt.set_loops(3)
 	tt.tween_callback(func():
 		var c := _body_ground() + Vector3(0, 0.25, 0)
 		Fx.burst(c, Color(1.0, 0.85, 0.3), 3, 5.0, 0.04, 0.3, 3.0)
@@ -647,6 +680,7 @@ func _make_puddle() -> void:
 	scene.add_child(stain)
 	var gp := _body_ground()
 	stain.global_position = Vector3(gp.x, gp.y + 0.02, gp.z)
+	_stains.append(stain)
 	for k in 3:      # a few small droplets around the main stain, sharing its colour and fade
 		var drop := MeshInstance3D.new()
 		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -660,6 +694,7 @@ func _make_puddle() -> void:
 		var ang := randf() * TAU
 		drop.global_position = Vector3(gp.x + cos(ang) * randf_range(0.5, 0.9), gp.y + 0.02, gp.z + sin(ang) * randf_range(0.5, 0.9))
 		drop.scale = Vector3.ZERO
+		_stains.append(drop)
 		var dt := drop.create_tween()
 		dt.tween_property(drop, "scale", Vector3.ONE, 0.4).set_delay(0.2)
 		dt.tween_interval(4.0)
@@ -670,3 +705,124 @@ func _make_puddle() -> void:
 	pt.tween_property(mat, "albedo_color:a", 0.0, 0.6)
 	pt.parallel().tween_property(stain, "scale", Vector3.ZERO, 0.6)
 	pt.tween_callback(stain.queue_free)
+
+const RECYCLE_T := 1.8      # the saucer's whole visit, from arrival to departure (the task allows at most 2 s)
+const BEAM_COL := Color(0.55, 1.0, 0.8)
+var _stains: Array[Node3D] = []      # the puddle and its droplets: the beam takes them too
+static var _saucer_parts: Array = []
+
+# Recycling: a small saucer drops in above the body and shines a cone of light down on it. The body glows, lifts, shrinks and
+# goes up the beam in sparks, the puddle dries up, the beam closes and the saucer zips away. RECYCLE_T in all.
+func _recycle() -> void:
+	var heavy := kind == "heavy"
+	var mid := _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # the middle of the lying body, not its pivot at the feet
+	var g := Vector3(mid.x, _floor_y, mid.z)
+	var r := 1.5 if heavy else (0.7 if kind == "drone" else 0.9)       # beam radius on the ground
+	var h := 3.6 if heavy else 3.0                                      # saucer height above the body
+	var fx := Node3D.new()
+	fx.top_level = true      # does not turn with the fallen body; freed with it
+	add_child(fx)
+	fx.global_transform = Transform3D(Basis(), g)
+	var ufo := _saucer()
+	ufo.scale = Vector3.ONE * (1.3 if heavy else 1.0)
+	fx.add_child(ufo)
+	var side := 1.0 if randf() < 0.5 else -1.0
+	ufo.position = Vector3(-3.5 * side, h + 3.0, 0.0)
+	var beam_mat := _beam_material()
+	var beam := MeshInstance3D.new()
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.18
+	cone.bottom_radius = r
+	cone.height = h - 0.1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	cone.material = beam_mat
+	beam.mesh = cone
+	beam.position.y = (h - 0.1) * 0.5
+	beam.scale = Vector3(0.0, 1.0, 0.0)
+	fx.add_child(beam)
+	var pool_mat := _beam_material()
+	var pool := MeshInstance3D.new()
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var disc := CylinderMesh.new()
+	disc.top_radius = r
+	disc.bottom_radius = r
+	disc.height = 0.01
+	disc.material = pool_mat
+	pool.mesh = disc
+	pool.position.y = 0.04
+	pool.scale = Vector3(0.0, 1.0, 0.0)
+	fx.add_child(pool)
+	Sfx.play_at("zap", g.x, -6.0, 0.6)
+	var tw := create_tween().set_parallel(true)
+	# 0.0-0.3 the saucer arrives, 0.25 the beam opens
+	tw.tween_property(ufo, "position", Vector3(0.0, h, 0.0), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float): ufo.rotation.z = 0.12 * sin(t * 14.0) * (1.0 - t * 0.5), 0.0, 1.0, RECYCLE_T)
+	tw.tween_property(beam, "scale", Vector3.ONE, 0.15).set_delay(0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(beam_mat, "albedo_color:a", 0.32, 0.15).set_delay(0.25)
+	tw.tween_property(pool, "scale", Vector3.ONE, 0.2).set_delay(0.3)
+	tw.tween_property(pool_mat, "albedo_color:a", 0.5, 0.2).set_delay(0.3)
+	# 0.35-0.8 the body lights up; 0.6-1.35 it lifts and shrinks into the beam; the puddle dries up
+	tw.tween_method(func(v: float): Art.set_flash(_model, v), 0.0, 1.0, 0.45).set_delay(0.35)
+	tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	for s in _stains:
+		if is_instance_valid(s):
+			tw.tween_property(s, "scale", Vector3.ZERO, 0.45).set_delay(0.7 + randf() * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 9:      # sparks drift up the beam
+		tw.tween_callback(func():
+			if is_instance_valid(_model) and _model.scale.length() > 0.1:
+				var c := _model.to_global(Vector3(0.0, float(cfg.height) * 0.3, 0.0))
+				Fx.burst(c, BEAM_COL, 5, 1.0, 0.05, 0.7, -6.0)).set_delay(0.45 + i * 0.1)
+	tw.tween_callback(func(): Fx.flash(g + Vector3(0, h * 0.5, 0), BEAM_COL, 2.0, 0.12)).set_delay(1.35)
+	# 1.35-1.55 the beam closes, 1.5-1.8 the saucer leaves
+	tw.tween_property(beam, "scale", Vector3(0.0, 1.0, 0.0), 0.2).set_delay(1.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(pool_mat, "albedo_color:a", 0.0, 0.2).set_delay(1.35)
+	tw.tween_property(ufo, "position", Vector3(4.0 * side, h + 4.5, 0.0), 0.3).set_delay(1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(ufo, "scale", Vector3.ZERO, 0.3).set_delay(1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+static func _beam_material() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = false
+	m.albedo_color = Color(BEAM_COL.r, BEAM_COL.g, BEAM_COL.b, 0.0)
+	return m
+
+# The recycling saucer: a flat metal disc, a glowing dome and a ring of lights. Meshes and materials are shared.
+static func _saucer() -> Node3D:
+	if _saucer_parts.is_empty():
+		var hull := SphereMesh.new()
+		hull.radius = 0.55
+		hull.height = 0.2
+		hull.material = Art.shiny(Color(0.62, 0.66, 0.72), 0.8, 0.3)
+		var dome := SphereMesh.new()
+		dome.radius = 0.22
+		dome.height = 0.26
+		var dm := StandardMaterial3D.new()
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dm.albedo_color = BEAM_COL
+		dome.material = dm
+		var lamp := SphereMesh.new()
+		lamp.radius = 0.05
+		lamp.height = 0.1
+		var lm := StandardMaterial3D.new()
+		lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lm.albedo_color = Color(1.0, 0.85, 0.3)
+		lamp.material = lm
+		_saucer_parts = [hull, dome, lamp]
+	var root := Node3D.new()
+	var parts: Array = [[_saucer_parts[0], Vector3.ZERO], [_saucer_parts[1], Vector3(0, 0.08, 0)]]
+	for k in 6:
+		var a := TAU * k / 6.0
+		parts.append([_saucer_parts[2], Vector3(cos(a) * 0.47, -0.01, sin(a) * 0.47)])
+	for p in parts:
+		var mi := MeshInstance3D.new()
+		mi.mesh = p[0]
+		mi.position = p[1]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	return root

@@ -770,7 +770,7 @@ func _demodeath() -> void:
 	dc.fov = 45.0
 	add_child(dc)
 	dc.make_current()
-	var kinds := ["runner", "heavy"]
+	var kinds := ["runner", "heavy", "drone"]
 	for k in kinds:
 		var e := Enemy.new()
 		e.arena = true
@@ -779,13 +779,15 @@ func _demodeath() -> void:
 		add_child(e)
 		await get_tree().create_timer(0.3).timeout
 		var c0 := e.global_position
-		dc.global_position = c0 + Vector3(0, 3.0, 5.0)
-		dc.look_at(c0 + Vector3(0, 0.3, 0))
+		dc.global_position = c0 + Vector3(0, 3.2, 8.0)
+		dc.look_at(c0 + Vector3(0, 1.4, 0))      # high enough to see the recycling saucer
 		e.take_damage(9999)
-		for t in [0.15, 0.3, 0.6, 1.2]:
-			await get_tree().create_timer(t if t == 0.15 else 0.2).timeout
-			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [dir, k, int(t * 100)])
-		await get_tree().create_timer(3.0).timeout
+		var prev := 0.0
+		for t in [0.15, 0.3, 0.45, 0.6, 0.9, 1.3, 1.6, 1.9, 2.2, 2.5, 2.8, 3.4]:      # the fall, then the saucer's recycling beam
+			await get_tree().create_timer(t - prev).timeout
+			prev = t
+			get_viewport().get_texture().get_image().save_png("%s/%s_%03d.png" % [dir, k, int(t * 100)])
+		await get_tree().create_timer(1.5).timeout
 	get_tree().quit()
 
 # Dev: close screenshots of the panicking crowd into the folder given by --democrowd= (needs a window).
