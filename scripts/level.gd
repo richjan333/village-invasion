@@ -500,12 +500,12 @@ func _ruler() -> void:
 	for i in range(int(floor(MIN_X / 10.0)), int(ceil(MAX_X / 10.0)) + 1):
 		var m := i * 10
 		var big := m % 50 == 0
-		var half := 0.1 if big else 0.06
+		var half := 0.14 if big else 0.08
 		_ruler_quad(ticks, m - half, m + half, TOP - BAR, TOP - BAR + (0.34 if big else 0.2), Z + 0.05)
 		if big:
 			_label(str(m), Vector3(m, TOP - BAR + 0.58, Z + 0.08), 96, 0.0045, Color(0.2, 0.15, 0.13), Color(0.84, 0.8, 0.68))
 	var am := ArrayMesh.new()
-	bar.set_material(Art.toon(Color(0.84, 0.8, 0.68), Color.BLACK, 0.0, false))
+	bar.set_material(Art.toon(Color(0.84, 0.8, 0.68), Color(0.84, 0.8, 0.68), 0.35, false))
 	bar.commit(am)
 	ticks.set_material(Art.toon(Color(0.2, 0.15, 0.13), Color.BLACK, 0.0, false))
 	ticks.commit(am)

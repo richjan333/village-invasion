@@ -12,6 +12,7 @@ var phases: Phases
 var _zone := -1
 var _door_block: StaticBody3D
 var _picked_up := false
+var _uv_scene_started := false
 var _args := OS.get_cmdline_user_args()
 
 func _flag(name: String) -> bool:
@@ -64,7 +65,7 @@ func _ready() -> void:
 	arena.level = level
 	arena.hud = hud
 	arena.spawner = spawner
-	arena.finished.connect(_win)
+	arena.finished.connect(_play_uv_scene)
 	add_child(arena)
 	cheats = Cheats.new()
 	cheats.player = player
@@ -127,10 +128,10 @@ func _ready() -> void:
 		_navtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
-	if _opt("--cycle=") != "":
-		_cycle.call_deferred()
 	if _flag("--walktest"):
 		_walktest.call_deferred()
+	if _opt("--cycle=") != "":
+		_cycle.call_deferred()
 	if _flag("--phasetest"):
 		_phasetest.call_deferred()
 	if _flag("--introtest"):
@@ -285,6 +286,20 @@ func _win() -> void:
 		if e:
 			e.take_damage(9999)
 	Game.counting_kills = true
+
+func _play_uv_scene() -> void:
+	if _uv_scene_started:
+		return
+	_uv_scene_started = true
+	spawner.active = false
+	player.set_invulnerable()
+	Game.counting_kills = false
+	for n in get_tree().get_nodes_in_group("enemy"):
+		n.queue_free()
+	Game.counting_kills = true
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	await cutscene.play(player, cam, hud)
 
 # ------------------------------------------------------------------ dev helpers
 
@@ -575,8 +590,6 @@ func _cycle() -> void:
 	print("CYCLE DONE")
 	get_tree().quit(0)
 
-# Dev: a tour of the whole map with godmode: teleports the hero along the village and saves one screenshot per stop into the --tour=<dir> folder
-# (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).
 # Dev: the hero's starts, stops and turns: `godot --path . -- --skipintro --walktest` - a bot sets off, lets go, runs, pushes the other way (a skid, then
 # he walks backwards still aiming ahead), stops, turns round and runs the other way; checks the timings (getting going 0.25-0.6 s, stopping 0.15-0.45 s
 # within 0.3-1.0 m, turning back 0.2-0.75 s, the braking pose shows). Exit code 1 when one is off. The camera sits close and holds the hero in the middle,
@@ -641,6 +654,8 @@ func _walktest() -> void:
 			print("WALKTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev: a tour of the whole map with godmode: teleports the hero along the village and saves one screenshot per stop into the --tour=<dir> folder
+# (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).
 func _tour_points() -> Array:
 	var pts: Array = []
 	pts.append(["house_bedroom", -9.0, 0.0, 0.05])
@@ -792,7 +807,9 @@ func _demodeath() -> void:
 		await get_tree().create_timer(1.5).timeout
 	get_tree().quit()
 
-# Dev: close screenshots of the panicking crowd into the folder given by --democrowd= (needs a window).
+# Dev: close screenshots of the panicking crowd into the folder given by --democrowd= (needs a window): crowd_0..3 the running crowd, then
+# react_0..5 every 0.6 s after an explosion beside the first person: people in range drop flat (tilted back, lowered), a few stumble or run
+# for the door of the Committee building, and the last frames show them getting up again.
 func _democrowd() -> void:
 	var dir := _opt("--democrowd=")
 	DirAccess.make_dir_recursive_absolute(dir)

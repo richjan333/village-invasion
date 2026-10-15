@@ -1,5 +1,6 @@
 # The cast: one function per character returning (root, ctx). Built with tools/people.py (see build_human).
-import bpy, math, random
+import bpy, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import charlib as L
 from charlib import mat, fabric, loft, blob, box, strand, cyl, smoothstep, gauss
 import make_characters as mc
@@ -422,3 +423,12 @@ def kaja3():
     return build_human("hero", P)
 
 CAST["hero"] = kaja3
+
+SIDE_CAST = ["milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
+
+if __name__ == "__main__":
+    for key in SIDE_CAST:
+        if not mc.ONLY or key in mc.ONLY:
+            root, _ = CAST[key]()
+            mc.finish(root, key)
+    print("CAST DONE")
