@@ -542,8 +542,6 @@ func _cover_input(delta: float) -> void:
 				_dash_range = nxt
 				Sfx.play("jump", -12.0)
 			return
-		if inp.shoot and has_gun and ammo > 0 and not reloading:
-			_peek = PEEK_TIME
 		exposed = _peek > 0.0
 		return
 	exposed = false
