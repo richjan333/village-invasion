@@ -109,6 +109,7 @@ func build() -> void:
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
 		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay)
+		VillageGreen.strip_old(_scene_root)      # the well on the village green
 		_scenery.clear()
 	Destructible.setup(self)
 	Square.bake_nav(self)
@@ -1632,10 +1633,10 @@ func _layout() -> void:
 	_side_street_end(rng)
 	# 2) three prefab estates with a lawn, playground and car park each, the supermarket and the cinema among them
 	_estates(rng)
-	# 3) the square: post office, well, benches, phone booth, a chapel
+	# 3) the village green: post office, war memorial, benches, phone booth, cottages, a chapel
 	_building_row([["posta", 693, ""]], rng)
-	_prop("well", Vector3(723, 0, 0))
-	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
+	VillageGreen.build(self)
 	_house("kaple", 757)
 	_prop("phonebooth", Vector3(703, 0, -0.5))
 	_prop("antenna", Vector3(711, 0, -3.0))

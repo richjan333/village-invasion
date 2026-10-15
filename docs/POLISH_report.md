@@ -12,6 +12,7 @@ Větev `polish/all` (základ `be032d3`). Každá část vznikla ve vlastní vět
 | Pravítko pod silnicí: číslice po 5 m, malé čárky po 5 m, číslice mizí za 40 m od kamery | `level.gd` (`_ruler_fives`) | |
 | Podzemí: tmavší a klidnější kameny, trubky, žebříky | `underground.gd` | světlý pás je pravítko, ne podzemí |
 | Dráty: jeden pás na ulici místo desítek aliasovaných čar | `level.gd` (`_wire_run`) | Codex |
+| **Náves ve Staré obci**: studna u plotu pryč, na jejím místě pomník s červenou hvězdou (tři stupně = původní kolize), záhony, lípy, úřední deska, pět chalup se zahradami za plotem | `village_green.gd`, `level.gd` | úsek 697–757 m byl holá pláň |
 | **Lešení „Akce Z“: nové ocelové trubkové lešení** (stojky, příčle, šikmá ztužidla, dřevěné paluby s fošnami, zábradlí, žebříky, bezpečnostní síť, lampy, cedule, výstražné pásy) | `scaffold.gd`, `level.gd` | staré: plovoucí desky + plot zvětšený ×6,7 |
 
 ## Mechanika
