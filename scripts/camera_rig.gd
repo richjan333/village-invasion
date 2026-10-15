@@ -2,7 +2,7 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 17.0
+var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
 var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
