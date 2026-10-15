@@ -46,6 +46,12 @@ var _broke_25 := false
 var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
 var arena := false         # on the square: free movement in X and Z toward the hero, from every side
 var _orbit := 1.0 if randf() < 0.5 else -1.0
+var _heavy_telegraph := 0.0    # heavy cannon charge wind-up
+var _lunge_wind_up := 0.0      # runner melee wind-up before damage
+var _lunge_target: Node3D = null   # target during lunge wind-up
+var _lunge_pending := false        # the lunge has started and its hit lands when _lunge_wind_up runs out
+var _charging := false             # the heavy is charging its cannon: the burst starts when _heavy_telegraph runs out
+var _stagger_in := 0.0         # time remaining in knockback stagger state
 
 func setup(kind_name: String) -> void:
 	kind = kind_name
@@ -90,6 +96,12 @@ func _ready() -> void:
 	_spin = _model.get_node_or_null("Spin") as Node3D
 	if arena:
 		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
+	# E2: initialize cached shapes for path queries
+	_steer_shape = SphereShape3D.new()
+	_steer_shape.radius = 0.7
+	_steer_query = PhysicsShapeQueryParameters3D.new()
+	_steer_query.shape = _steer_shape
+	_steer_query.collision_mask = 1
 
 # Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
 func visual_point() -> Vector3:
@@ -149,6 +161,22 @@ func _physics_process(delta: float) -> void:
 	_attack_cd -= delta
 	_burst_cd -= delta
 	_retarget_in -= delta
+	_heavy_telegraph -= delta
+	_lunge_wind_up -= delta
+	_stagger_in -= delta
+	if _lunge_pending and _lunge_wind_up <= 0.0:
+		_lunge_pending = false
+		_lunge_strike()
+	if _charging:
+		if _heavy_telegraph > 0.0:
+			_model.scale.y = 1.0 + 0.08 * sin(_t * 80.0)      # the whole body shakes while the cannon charges
+		else:
+			_charging = false
+			_model.scale.y = 1.0
+			if target and _burst_left == 0:
+				_attack_cd = cfg.cd
+				_burst_left = cfg.burst
+				_burst_cd = 0.0
 	if _retarget_in <= 0.0:
 		_pick_target()
 		_retarget_in = 0.5
@@ -214,7 +242,9 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	var dir := 0.0
 	if target and absf(dx) > stop_at:
 		dir = signf(dx)
-	velocity.x = move_toward(velocity.x, dir * speed, 30.0 * delta)
+	# stagger: reduced acceleration during knockback recovery
+	var accel := 30.0 if _stagger_in <= 0.0 else 6.0
+	velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -227,19 +257,32 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	if target and cfg.get("melee", 0) > 0:
 		var dy: float = absf(target.global_position.y - global_position.y)
 		if absf(dx) < 1.15 and dy < 1.8 and _attack_cd <= 0.0:
-			_attack_cd = cfg.melee_cd
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
 			if _loco:
 				_loco.lunge(1.0)
-			if target.has_method("take_damage"):
-				target.take_damage(cfg.melee, "melee")
-			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 	elif target and cfg.get("ranged", false):
-		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _clear_shot(tpos):
-			_attack_cd = cfg.cd
-			_burst_left = cfg.burst
-			_burst_cd = 0.0
+		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _clear_shot(tpos):
+			_heavy_telegraph = 0.4      # 0.4 s of charging before the burst, so the player can react
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	_animate_walk(delta)
+
+# The hit of a runner's lunge: it only lands if the target is still within reach after the wind-up.
+func _lunge_strike() -> void:
+	if dead or _lunge_target == null or not is_instance_valid(_lunge_target) or not _lunge_target.has_method("take_damage"):
+		return
+	var gap := _lunge_target.global_position - global_position
+	if not arena:
+		gap.z = 0.0
+	gap.y = 0.0
+	if gap.length() >= 1.3:
+		return
+	_lunge_target.take_damage(cfg.melee, "melee")
+	Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+	Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 
 func _fly(delta: float, tpos: Vector3, dx: float) -> void:
 	var want := Vector3.ZERO
@@ -335,8 +378,10 @@ func _arena_think(delta: float) -> void:
 				want = dirv * clampf((dist - hold) * 0.4, -1.0, 1.0) + side * 0.8 * _orbit * (0.0 if _routed else 1.0)      # no strafing while it goes around cover
 	if want.length() > 1.0:
 		want = want.normalized()
-	velocity.x = move_toward(velocity.x, want.x * speed, 30.0 * delta)
-	velocity.z = move_toward(velocity.z, want.z * speed, 30.0 * delta)
+	# stagger: reduced acceleration during knockback recovery
+	var accel := 30.0 if _stagger_in <= 0.0 else 6.0
+	velocity.x = move_toward(velocity.x, want.x * speed, accel * delta)
+	velocity.z = move_toward(velocity.z, want.z * speed, accel * delta)
 	if cfg.flying:
 		_fly_y = lerpf(_fly_y, (minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35) - 0.5 * _drone_sag(), minf(delta * 2.5, 1.0))
 		velocity.y = (_fly_y + sin(_t * 2.0) * 0.15 - global_position.y) * 4.0
@@ -352,12 +397,12 @@ func _arena_think(delta: float) -> void:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dirv.z, dirv.x), minf(delta * 10.0, 1.0))
 	if target and cfg.get("melee", 0) > 0:
 		if dist < 1.2 and _attack_cd <= 0.0:
-			_attack_cd = cfg.melee_cd
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
 			if _loco:
 				_loco.lunge(1.0)
-			target.take_damage(cfg.melee, "melee")
-			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 	elif target and cfg.get("ranged", false):
 		if cfg.flying:
 			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
@@ -369,10 +414,10 @@ func _arena_think(delta: float) -> void:
 					_attack_cd = cfg.cd
 					_burst_left = 1
 					_burst_cd = 0.0
-		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _arena_clear_shot():
-			_attack_cd = cfg.cd
-			_burst_left = cfg.burst
-			_burst_cd = 0.0
+		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _arena_clear_shot():
+			_heavy_telegraph = 0.4
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
 		_burst_left -= 1
@@ -386,6 +431,8 @@ var _path := PackedVector3Array()
 var _path_in := 0.0
 var _path_i := 0
 var _routed := false      # this frame the direction comes from the navigation path, not from the straight line
+var _steer_shape: SphereShape3D      # E2: cached shape for _steer path queries
+var _steer_query: PhysicsShapeQueryParameters3D      # E2: cached query params
 
 # Height of the tallest cover under the drone and 1.5 / 3.5 m ahead along its heading (0 = open ground).
 func _scan_ahead(dirv: Vector3) -> float:
@@ -404,25 +451,26 @@ func _scan_ahead(dirv: Vector3) -> float:
 # Direction to walk toward the target: straight when nothing is in the way, otherwise along the baked navigation path around the cover.
 func _steer(dirv: Vector3, delta: float) -> Vector3:
 	var space := get_world_3d().direct_space_state
-	var sp := SphereShape3D.new()
-	sp.radius = 0.7      # the line must be free for the whole body, otherwise it catches a corner of the cover
-	var sq := PhysicsShapeQueryParameters3D.new()
-	sq.shape = sp
-	sq.collision_mask = 1
-	sq.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
-	sq.motion = target.global_position - global_position
-	sq.motion.y = 0.0
-	var free: Array = space.cast_motion(sq)
-	var ray := PhysicsRayQueryParameters3D.create(sq.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
-	_routed = not ((free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
+	# E2: use cached shapes, just update transform and motion
+	_steer_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
+	_steer_query.motion = target.global_position - global_position
+	_steer_query.motion.y = 0.0
+	var free: Array = space.cast_motion(_steer_query)
+	var ray := PhysicsRayQueryParameters3D.create(_steer_query.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
+	# E3: guard free[0] access
+	_routed = not ((free.size() > 0 and free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
 	if not _routed:
 		_path = PackedVector3Array()
 		return dirv
 	_path_in -= delta
-	if _path.is_empty() or _path_in <= 0.0:
+	# E1: re-query only when _path_in <= 0.0, not every frame when path is empty
+	if _path_in <= 0.0:
 		_path_in = 0.35
 		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, target.global_position, true)
 		_path_i = 1
+	# E1: if path is empty, just return direct direction
+	if _path.is_empty():
+		return dirv
 	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.7:
 		_path_i += 1
 	if _path_i >= _path.size():
@@ -483,14 +531,44 @@ func take_damage(amount: int, _kind := "") -> void:
 	if hp > 0:
 		Sfx.play_at("hit", global_position.x, -2.0)
 	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
-	if arena:
-		var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
-		away.y = 0.0
-		velocity += away.normalized() * 1.2 * (1.0 if kind != "heavy" else 0.2)
+	# knockback: push away from the shot, scaled by damage and enemy type
+	if hp > 0:  # don't knock back dying enemies
+		var kb_scale := 1.0
+		match kind:
+			"runner":
+				kb_scale = 1.5  # runner gets strong knockback
+			"heavy":
+				kb_scale = 0.3  # heavy gets little knockback
+			"drone":
+				kb_scale = 0.4  # drone gets a small nudge
+		if arena:
+			var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
+			away.y = 0.0
+			velocity += away.normalized() * amount * 0.08 * kb_scale
+		else:
+			# push along x (away from the hero: negative if hero is to the left, positive if to the right)
+			var hero := Game.player as Node3D
+			var push_dir := 1.0 if (hero and hero.global_position.x < global_position.x) else -1.0
+			velocity.x += push_dir * amount * 0.08 * kb_scale
+		# stagger: reduced acceleration during knockback recovery
+		_stagger_in = 0.08 if kind == "heavy" else 0.18
 	else:
-		velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
-	if hp <= 0:
 		_die()
+
+# A dead alien fades to a dark, dull body: a translucent overlay on every surface, so the bodies do not read as live threats.
+func _darken_corpse() -> void:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.07, 0.05, 0.1, 0.0)
+	_overlay_all(_model, shade)
+	create_tween().tween_property(shade, "albedo_color:a", 0.62, 0.5)
+
+func _overlay_all(n: Node, mat: Material) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_overlay = mat
+	for c in n.get_children():
+		_overlay_all(c, mat)
 
 func _die() -> void:
 	dead = true
@@ -503,9 +581,11 @@ func _die() -> void:
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
+	Game.hitstop(0.08 if kind == "heavy" else 0.05)      # a short freeze so the kill lands
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
+	_darken_corpse()
 	var tw := create_tween()
 	if cfg.flying:
 		# the drone drops, spinning, and bursts on impact
