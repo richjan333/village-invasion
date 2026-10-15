@@ -7,11 +7,12 @@ void fragment() {
 	vec2 center = vec2(0.5, 0.5);
 	vec2 pos = UV - center;
 	float dist = length(pos);
-	// Vignette curve: subtle at edges, stronger falloff toward center
-	// Using a smoother curve that starts almost invisible and ramps up at the edges
-	float vignette = smoothstep(0.3, 1.0, dist);
 
-	// Red color with vignette alpha modulated by intensity
-	// Use a darker red to avoid overwhelming the HUD
-	COLOR = vec4(1.0, 0.25, 0.25, vignette * intensity * 0.7);
+	// Vignette gradient: fade from center (0) to edges (1)
+	// smoothstep creates smooth transition from inner (0.2) to outer (0.8) radius
+	float vignette = smoothstep(0.2, 0.85, dist);
+
+	// Bright red with vignette alpha modulated by intensity
+	// At intensity 0.6 and vignette 1.0 at edges: alpha = 0.6 (visible)
+	COLOR = vec4(1.0, 0.3, 0.3, vignette * intensity);
 }

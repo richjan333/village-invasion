@@ -139,7 +139,7 @@ func _build() -> void:
 	_ammo_label = _label(18, _amber)
 	ah.add_child(_ammo_label)
 	_ammo_shells = Control.new()
-	_ammo_shells.custom_minimum_size = Vector2(60, 30)
+	_ammo_shells.custom_minimum_size = Vector2(60, 26)  # 10+6+10 px width, 24 px height
 	_ammo_shells.draw.connect(_draw_shells)
 	ah.add_child(_ammo_shells)
 	# Top-right stats panel (same style as left panel)
@@ -160,9 +160,9 @@ func _build() -> void:
 	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_panel.add_child(_stats_label)
 	_caption = _label(26, Color(1.0, 0.95, 0.8))
-	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.position = Vector2(-500, -150)
+	_caption.position = Vector2(-500, 120)  # Upper third, about 120 px from top at 720p
 	_caption.size = Vector2(1000, 50)
 	_caption.modulate.a = 0.0
 	add_child(_caption)
@@ -186,14 +186,24 @@ func _build() -> void:
 	_hint.size = Vector2(1000, 30)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
-	# Red hurt vignette (under panels)
+	# Red hurt vignette (under panels, full screen)
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette.z_index = -100  # Behind 3D content but in CanvasLayer
 	var vignette_mat := ShaderMaterial.new()
 	vignette_mat.shader = load("res://shaders/hurt_vignette.gdshader")
 	_vignette.material = vignette_mat
 	add_child(_vignette)
+	# Ensure vignette covers full viewport
+	_vignette.anchor_left = 0.0
+	_vignette.anchor_top = 0.0
+	_vignette.anchor_right = 1.0
+	_vignette.anchor_bottom = 1.0
+	_vignette.offset_left = 0.0
+	_vignette.offset_top = 0.0
+	_vignette.offset_right = 0.0
+	_vignette.offset_bottom = 0.0
 	_dim = ColorRect.new()
 	_dim.color = Color(0.02, 0.0, 0.06, 0.0)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -292,23 +302,27 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 		_ammo_shells.queue_redraw()
 
 func _draw_shells() -> void:
-	# Draw shotgun shells: red body with brass base (12x26 px each)
+	# Draw shotgun shells: 10×24 px each (18 px body + 6 px brass base), 6 px gap, vertically centered
 	for i in _ammo_max:
 		var full := i < _ammo_cur and not _ammo_reload
-		var x := 4 + i * 25  # 25 px spacing (12 px shell + 13 px gap)
-		var y := 2
+		var x := 2 + i * 16  # 10 px shell + 6 px gap
+		var y := 1  # Vertically center 24 px height in 26 px container
 
-		# Brass base (tan, wider bottom) - 10 px wide, 3 px tall
-		var brass_color := Color(0.9, 0.75, 0.35) if full else Color(0.45, 0.38, 0.18, 0.7)
-		_ammo_shells.draw_rect(Rect2(x - 4, y + 17, 10, 3), brass_color)
+		# Brass base (tan, wider bottom) - 10 px wide, 6 px tall at bottom
+		var brass_color := Color(0.92, 0.78, 0.35) if full else Color(0.45, 0.38, 0.18, 0.7)
+		_ammo_shells.draw_rect(Rect2(x, y + 18, 10, 6), brass_color)
 
-		# Shell body (red cylinder) - 8 px wide, 17 px tall
-		var body_color := Color(1.0, 0.35, 0.2) if full else Color(0.45, 0.15, 0.1, 0.7)
-		_ammo_shells.draw_rect(Rect2(x - 3, y, 8, 17), body_color)
+		# Shell body (red cylinder) - 10 px wide, 18 px tall
+		var body_color := Color(1.0, 0.35, 0.25) if full else Color(0.45, 0.15, 0.1, 0.7)
+		_ammo_shells.draw_rect(Rect2(x, y, 10, 18), body_color)
 
-		# Highlight stripe on full shell
+		# Highlight stripe on full shell (left edge)
 		if full:
-			_ammo_shells.draw_rect(Rect2(x - 1, y + 3, 1.5, 10), Color(1.0, 0.65, 0.45, 0.7))
+			_ammo_shells.draw_rect(Rect2(x + 2, y + 3, 2, 12), Color(1.0, 0.65, 0.45, 0.8))
+
+		# Rim detail (line between body and brass)
+		if full:
+			_ammo_shells.draw_line(Vector2(x, y + 18), Vector2(x + 10, y + 18), Color(0.75, 0.62, 0.25, 0.9), 0.5)
 
 	# Draw reload progress bar if reloading - thin (3 px tall)
 	if _ammo_reload:
@@ -327,12 +341,12 @@ func _on_zone(zone_name: String) -> void:
 	_zone_label.text = zone_name
 
 func _flash_vignette() -> void:
-	# Flash the vignette red on damage
+	# Flash the vignette red on damage (strong, visible flash)
 	if _vignette_tw:
 		_vignette_tw.kill()
-	_vignette.material.set_shader_parameter("intensity", 0.6)
+	_vignette.material.set_shader_parameter("intensity", 0.8)
 	_vignette_tw = create_tween()
-	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.0, 0.3)
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.0, 0.4)
 
 func _pulse_vignette() -> void:
 	# Gently pulse the vignette when health is below 30%
@@ -340,8 +354,8 @@ func _pulse_vignette() -> void:
 		_vignette_tw.kill()
 	_vignette_tw = create_tween()
 	_vignette_tw.set_loops()
-	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.2, 1.0)
-	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.05, 1.0)
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.35, 1.2)
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.15, 1.2)
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text
