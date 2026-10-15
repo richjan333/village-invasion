@@ -511,6 +511,8 @@ func take_damage(amount: int, _kind := "") -> void:
 			var hero := Game.player as Node3D
 			var push_dir := 1.0 if (hero and hero.global_position.x < global_position.x) else -1.0
 			velocity.x += push_dir * amount * 0.08 * kb_scale
+	else:
+		_die()
 
 func _die() -> void:
 	dead = true
@@ -523,8 +525,7 @@ func _die() -> void:
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
-	# hitstop on kill for combat feel
-	Game.hitstop(0.08, 0.05)
+	Game.hitstop(0.08 if kind == "heavy" else 0.05)      # a short freeze so the kill lands
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
