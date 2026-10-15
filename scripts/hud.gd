@@ -39,6 +39,12 @@ func _ready() -> void:
 	Game.zone_changed.connect(_on_zone)
 	Game.state_changed.connect(_on_state)
 
+	# Dev flag: simulate damage for demo
+	if "--hud-demo" in OS.get_cmdline_user_args():
+		await get_tree().create_timer(1.0).timeout
+		if player:
+			_on_health(22, Player.MAX_HEALTH)
+
 func bind(p: Player) -> void:
 	player = p
 	p.ammo_changed.connect(_on_ammo)
@@ -127,13 +133,13 @@ func _build() -> void:
 	_health_chip_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_health_chip_display.draw.connect(_draw_health_chip)
 	health_container.add_child(_health_chip_display)
-	var ah := VBoxContainer.new()
-	ah.add_theme_constant_override("separation", 6)
+	var ah := HBoxContainer.new()
+	ah.add_theme_constant_override("separation", 10)
 	v.add_child(ah)
 	_ammo_label = _label(18, _amber)
 	ah.add_child(_ammo_label)
 	_ammo_shells = Control.new()
-	_ammo_shells.custom_minimum_size = Vector2(120, 30)
+	_ammo_shells.custom_minimum_size = Vector2(60, 30)
 	_ammo_shells.draw.connect(_draw_shells)
 	ah.add_child(_ammo_shells)
 	# Top-right stats panel (same style as left panel)
@@ -148,9 +154,10 @@ func _build() -> void:
 	sb_stats.set_content_margin_all(14)
 	_stats_panel.add_theme_stylebox_override("panel", sb_stats)
 	add_child(_stats_panel)
-	_stats_label = _label(14, Color(0.85, 0.8, 1.0))
+	_stats_label = _label(16, Color(0.35, 0.95, 0.9))  # Cyan like left panel labels
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stats_label.custom_minimum_size = Vector2(260, 60)
+	_stats_label.custom_minimum_size = Vector2(260, 90)  # Match left panel height
+	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_panel.add_child(_stats_label)
 	_caption = _label(26, Color(1.0, 0.95, 0.8))
 	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -209,6 +216,7 @@ func _build() -> void:
 func _process(delta: float) -> void:
 	_cover_label.text = Game.cover_prompt
 	var metres := roundi(player.global_position.x) if player else 0
+	# Format stats: label name + value, right-aligned
 	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
 
 	# Update reload progress
@@ -284,34 +292,30 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 		_ammo_shells.queue_redraw()
 
 func _draw_shells() -> void:
-	# Draw shotgun shells: red body with brass base
+	# Draw shotgun shells: red body with brass base (12x26 px each)
 	for i in _ammo_max:
 		var full := i < _ammo_cur and not _ammo_reload
-		var x := 13 + i * 50
-		var y := 15
+		var x := 4 + i * 25  # 25 px spacing (12 px shell + 13 px gap)
+		var y := 2
 
-		# Brass base (tan, wider bottom)
+		# Brass base (tan, wider bottom) - 10 px wide, 3 px tall
 		var brass_color := Color(0.9, 0.75, 0.35) if full else Color(0.45, 0.38, 0.18, 0.7)
-		_ammo_shells.draw_rect(Rect2(x - 6, y + 6, 12, 4), brass_color)
+		_ammo_shells.draw_rect(Rect2(x - 4, y + 17, 10, 3), brass_color)
 
-		# Shell body (red cylinder)
+		# Shell body (red cylinder) - 8 px wide, 17 px tall
 		var body_color := Color(1.0, 0.35, 0.2) if full else Color(0.45, 0.15, 0.1, 0.7)
-		_ammo_shells.draw_rect(Rect2(x - 5, y - 6, 10, 12), body_color)
+		_ammo_shells.draw_rect(Rect2(x - 3, y, 8, 17), body_color)
 
 		# Highlight stripe on full shell
 		if full:
-			_ammo_shells.draw_rect(Rect2(x - 3, y - 4, 2, 8), Color(1.0, 0.65, 0.45, 0.7))
+			_ammo_shells.draw_rect(Rect2(x - 1, y + 3, 1.5, 10), Color(1.0, 0.65, 0.45, 0.7))
 
-		# Border/rim detail
-		if full:
-			_ammo_shells.draw_line(Vector2(x - 5, y + 6), Vector2(x + 5, y + 6), Color(0.7, 0.6, 0.2, 0.8), 0.5)
-
-	# Draw reload progress bar if reloading
-	if _ammo_reload and _ammo_reload_progress > 0.0:
-		var bar_width := 100.0
-		var bar_height := 4.0
-		var bar_x := 13.0
-		var bar_y := 32.0
+	# Draw reload progress bar if reloading - thin (3 px tall)
+	if _ammo_reload:
+		var bar_width := 55.0
+		var bar_height := 3.0
+		var bar_x := 2.0
+		var bar_y := 26.0
 
 		# Background
 		_ammo_shells.draw_rect(Rect2(bar_x, bar_y, bar_width, bar_height), Color(0.1, 0.1, 0.1, 0.6))
