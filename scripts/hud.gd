@@ -4,7 +4,9 @@ extends CanvasLayer
 
 var player: Player
 var _panel: PanelContainer
+var _stats_panel: PanelContainer
 var _health_bar: ProgressBar
+var _health_chip_display: Control
 var _health_label: Label
 var _ammo_label: Label
 var _zone_label: Label
@@ -16,11 +18,17 @@ var _objective: Label
 var _center: Label
 var _flash: ColorRect
 var _dim: ColorRect
+var _vignette: ColorRect
 var _caption_tw: Tween
-var _ammo_coins: Control
+var _ammo_shells: Control
 var _ammo_cur := 2
 var _ammo_max := 2
 var _ammo_reload := false
+var _ammo_reload_progress := 0.0
+var _ammo_reload_start_time := 0.0
+var _damage_chip := 100
+var _health_chip_tw: Tween
+var _vignette_tw: Tween
 var _green := Color(0.45, 1.0, 0.65)
 var _amber := Color(1.0, 0.75, 0.3)
 
@@ -84,13 +92,21 @@ func _build() -> void:
 	zh.add_child(_icon("house", Color(0.35, 0.95, 0.9)))
 	_zone_label = _label(16, Color(0.35, 0.95, 0.9))
 	zh.add_child(_zone_label)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
+	var hb := VBoxContainer.new()
+	hb.add_theme_constant_override("separation", 6)
 	v.add_child(hb)
-	hb.add_child(_icon("heart", Color(0.95, 0.22, 0.28)))
+	var hh := HBoxContainer.new()
+	hh.add_theme_constant_override("separation", 8)
+	hb.add_child(hh)
+	hh.add_child(_icon("heart", Color(0.95, 0.22, 0.28)))
 	_health_label = _label(18, _green)
 	_health_label.text = "ZDRAVÍ"
-	hb.add_child(_health_label)
+	hh.add_child(_health_label)
+	# Health bar with damage chip overlay
+	var health_container := Control.new()
+	health_container.custom_minimum_size = Vector2(220, 22)
+	hh.add_child(health_container)
+
 	_health_bar = ProgressBar.new()
 	_health_bar.custom_minimum_size = Vector2(220, 22)
 	_health_bar.show_percentage = false
@@ -103,28 +119,39 @@ func _build() -> void:
 	fill.set_corner_radius_all(6)
 	_health_bar.add_theme_stylebox_override("background", bg)
 	_health_bar.add_theme_stylebox_override("fill", fill)
-	hb.add_child(_health_bar)
-	var ah := HBoxContainer.new()
-	ah.add_theme_constant_override("separation", 10)
+	health_container.add_child(_health_bar)
+
+	# Damage chip overlay (white segment behind current health)
+	_health_chip_display = Control.new()
+	_health_chip_display.custom_minimum_size = Vector2(220, 22)
+	_health_chip_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_health_chip_display.draw.connect(_draw_health_chip)
+	health_container.add_child(_health_chip_display)
+	var ah := VBoxContainer.new()
+	ah.add_theme_constant_override("separation", 6)
 	v.add_child(ah)
 	_ammo_label = _label(18, _amber)
 	ah.add_child(_ammo_label)
-	_ammo_coins = Control.new()
-	_ammo_coins.custom_minimum_size = Vector2(120, 26)
-	_ammo_coins.draw.connect(func():
-		for i in _ammo_max:
-			var full := i < _ammo_cur and not _ammo_reload
-			var c := Vector2(13 + i * 28, 13)
-			_ammo_coins.draw_circle(c, 10.0, Color(1.0, 0.8, 0.25) if full else Color(0.25, 0.22, 0.15, 0.8))
-			if full:
-				_ammo_coins.draw_circle(c + Vector2(-2.5, -2.5), 3.5, Color(1.0, 0.95, 0.65)))
-	ah.add_child(_ammo_coins)
-	_stats_label = _label(16, Color(0.85, 0.8, 1.0))
+	_ammo_shells = Control.new()
+	_ammo_shells.custom_minimum_size = Vector2(120, 30)
+	_ammo_shells.draw.connect(_draw_shells)
+	ah.add_child(_ammo_shells)
+	# Top-right stats panel (same style as left panel)
+	_stats_panel = PanelContainer.new()
+	_stats_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stats_panel.position = Vector2(-300, 18)
+	var sb_stats := StyleBoxFlat.new()
+	sb_stats.bg_color = Color(0.04, 0.11, 0.15, 0.94)
+	sb_stats.border_color = Color(0.25, 0.85, 0.78, 1.0)
+	sb_stats.set_border_width_all(3)
+	sb_stats.set_corner_radius_all(14)
+	sb_stats.set_content_margin_all(14)
+	_stats_panel.add_theme_stylebox_override("panel", sb_stats)
+	add_child(_stats_panel)
+	_stats_label = _label(14, Color(0.85, 0.8, 1.0))
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stats_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_stats_label.position = Vector2(-300, 20)
-	_stats_label.size = Vector2(280, 60)
-	add_child(_stats_label)
+	_stats_label.custom_minimum_size = Vector2(260, 60)
+	_stats_panel.add_child(_stats_label)
 	_caption = _label(26, Color(1.0, 0.95, 0.8))
 	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -152,6 +179,14 @@ func _build() -> void:
 	_hint.size = Vector2(1000, 30)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
+	# Red hurt vignette (under panels)
+	_vignette = ColorRect.new()
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vignette_mat := ShaderMaterial.new()
+	vignette_mat.shader = load("res://shaders/hurt_vignette.gdshader")
+	_vignette.material = vignette_mat
+	add_child(_vignette)
 	_dim = ColorRect.new()
 	_dim.color = Color(0.02, 0.0, 0.06, 0.0)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -171,31 +206,138 @@ func _build() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flash)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_cover_label.text = Game.cover_prompt
 	var metres := roundi(player.global_position.x) if player else 0
 	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
+
+	# Update reload progress
+	if _ammo_reload:
+		var current_time := Time.get_ticks_msec() / 1000.0
+		var elapsed := current_time - _ammo_reload_start_time
+		_ammo_reload_progress = clampf(elapsed / Player.RELOAD_TIME, 0.0, 1.0)
+		_ammo_shells.queue_redraw()
+	else:
+		_ammo_reload_progress = 0.0
+
+	# Redraw health chip
+	if _health_chip_display:
+		_health_chip_display.queue_redraw()
+
+func _draw_health_chip() -> void:
+	# Draw white damage chip segment that lags behind current health
+	var bar_width := 220.0
+	var bar_height := 22.0
+	var mx := Player.MAX_HEALTH
+
+	# Calculate positions
+	var current_pos := (_health_bar.value / float(mx)) * bar_width
+	var chip_pos := (_damage_chip / float(mx)) * bar_width
+
+	# Draw white segment from current health to damage chip (if damage chip is ahead)
+	if chip_pos > current_pos and _damage_chip > _health_bar.value:
+		var chip_width := chip_pos - current_pos
+		_health_chip_display.draw_rect(Rect2(current_pos, 0, chip_width, bar_height), Color(1.0, 1.0, 1.0, 0.4))
 
 func _on_health(cur: int, mx: int) -> void:
 	var prev := _health_bar.value
 	_health_bar.value = cur
 	_health_label.text = "ZDRAVÍ %3d" % cur
+
+	# Update health bar color: green -> amber -> red
 	var fill := _health_bar.get_theme_stylebox("fill") as StyleBoxFlat
-	fill.bg_color = _green if cur > mx * 0.5 else (_amber if cur > mx * 0.25 else Color(1.0, 0.3, 0.3))
+	if cur > mx * 0.5:
+		fill.bg_color = _green
+	elif cur > mx * 0.25:
+		fill.bg_color = _amber
+	else:
+		fill.bg_color = Color(1.0, 0.3, 0.3)
+
+	# Hurt feedback: flash vignette on damage
 	if cur < prev:
-		_flash.color.a = 0.35
-		create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
+		_flash_vignette()
+		# Animate damage chip from previous health down to current health
+		if _health_chip_tw:
+			_health_chip_tw.kill()
+		_damage_chip = prev
+		_health_chip_tw = create_tween()
+		_health_chip_tw.tween_property(self, "_damage_chip", cur, 0.4)
+
+	# Pulse vignette gently if health below 30%
+	if cur < mx * 0.3:
+		_pulse_vignette()
+	else:
+		# Stop pulsing vignette if health recovers above 30%
+		if _vignette_tw:
+			_vignette_tw.kill()
+		_vignette.material.set_shader_parameter("intensity", 0.0)
 
 func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	_ammo_cur = cur
 	_ammo_max = mx
+	if reloading and not _ammo_reload:
+		# Reload started - record the time
+		_ammo_reload_start_time = Time.get_ticks_msec() / 1000.0
 	_ammo_reload = reloading
 	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
-	if _ammo_coins:
-		_ammo_coins.queue_redraw()
+	if _ammo_shells:
+		_ammo_shells.queue_redraw()
+
+func _draw_shells() -> void:
+	# Draw shotgun shells: red body with brass base
+	for i in _ammo_max:
+		var full := i < _ammo_cur and not _ammo_reload
+		var x := 13 + i * 50
+		var y := 15
+
+		# Brass base (tan, wider bottom)
+		var brass_color := Color(0.9, 0.75, 0.35) if full else Color(0.45, 0.38, 0.18, 0.7)
+		_ammo_shells.draw_rect(Rect2(x - 6, y + 6, 12, 4), brass_color)
+
+		# Shell body (red cylinder)
+		var body_color := Color(1.0, 0.35, 0.2) if full else Color(0.45, 0.15, 0.1, 0.7)
+		_ammo_shells.draw_rect(Rect2(x - 5, y - 6, 10, 12), body_color)
+
+		# Highlight stripe on full shell
+		if full:
+			_ammo_shells.draw_rect(Rect2(x - 3, y - 4, 2, 8), Color(1.0, 0.65, 0.45, 0.7))
+
+		# Border/rim detail
+		if full:
+			_ammo_shells.draw_line(Vector2(x - 5, y + 6), Vector2(x + 5, y + 6), Color(0.7, 0.6, 0.2, 0.8), 0.5)
+
+	# Draw reload progress bar if reloading
+	if _ammo_reload and _ammo_reload_progress > 0.0:
+		var bar_width := 100.0
+		var bar_height := 4.0
+		var bar_x := 13.0
+		var bar_y := 32.0
+
+		# Background
+		_ammo_shells.draw_rect(Rect2(bar_x, bar_y, bar_width, bar_height), Color(0.1, 0.1, 0.1, 0.6))
+
+		# Progress fill
+		_ammo_shells.draw_rect(Rect2(bar_x, bar_y, bar_width * _ammo_reload_progress, bar_height), _amber)
 
 func _on_zone(zone_name: String) -> void:
 	_zone_label.text = zone_name
+
+func _flash_vignette() -> void:
+	# Flash the vignette red on damage
+	if _vignette_tw:
+		_vignette_tw.kill()
+	_vignette.material.set_shader_parameter("intensity", 0.6)
+	_vignette_tw = create_tween()
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.0, 0.3)
+
+func _pulse_vignette() -> void:
+	# Gently pulse the vignette when health is below 30%
+	if _vignette_tw:
+		_vignette_tw.kill()
+	_vignette_tw = create_tween()
+	_vignette_tw.set_loops()
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.2, 1.0)
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.05, 1.0)
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text
