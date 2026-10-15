@@ -58,7 +58,7 @@ static func hit(collider: Object, pos: Vector3, dmg: int) -> bool:
 		if is_instance_valid(v):
 			var node3d := v as Node3D
 			var tw := node3d.create_tween()
-			var base: Vector3 = node3d.get_meta_or_default("original_scale", node3d.scale) as Vector3
+			var base: Vector3 = node3d.get_meta("original_scale", node3d.scale)
 			tw.tween_property(node3d, "scale", base * Vector3(1.04, 0.95, 1.04), 0.04)
 			tw.tween_property(node3d, "scale", base, 0.12)
 	if hp <= 0:

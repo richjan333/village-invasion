@@ -171,7 +171,7 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 	_model.position = Vector3.ZERO
 	var legl := _model.get_node_or_null("LegL") as Node3D
 	var legr := _model.get_node_or_null("LegR") as Node3D
-	var run_to := Vector3(door_x, global_position.y, global_position.z)
+	var run_to := Vector3(door_x, global_position.y, 0.6)
 	var at_door := Vector3(door_x, global_position.y, door_z)
 	var d1 := global_position.distance_to(run_to)
 	var dur := (d1 + run_to.distance_to(at_door)) / 5.5
