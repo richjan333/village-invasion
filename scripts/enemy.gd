@@ -49,7 +49,8 @@ var _orbit := 1.0 if randf() < 0.5 else -1.0
 var _heavy_telegraph := 0.0    # heavy cannon charge wind-up
 var _lunge_wind_up := 0.0      # runner melee wind-up before damage
 var _lunge_target: Node3D = null   # target during lunge wind-up
-var _lunge_damage_dealt := false   # track if damage was dealt in current lunge wind-up
+var _lunge_pending := false        # the lunge has started and its hit lands when _lunge_wind_up runs out
+var _charging := false             # the heavy is charging its cannon: the burst starts when _heavy_telegraph runs out
 var _stagger_in := 0.0         # time remaining in knockback stagger state
 
 func setup(kind_name: String) -> void:
@@ -163,6 +164,19 @@ func _physics_process(delta: float) -> void:
 	_heavy_telegraph -= delta
 	_lunge_wind_up -= delta
 	_stagger_in -= delta
+	if _lunge_pending and _lunge_wind_up <= 0.0:
+		_lunge_pending = false
+		_lunge_strike()
+	if _charging:
+		if _heavy_telegraph > 0.0:
+			_model.scale.y = 1.0 + 0.08 * sin(_t * 80.0)      # the whole body shakes while the cannon charges
+		else:
+			_charging = false
+			_model.scale.y = 1.0
+			if target and _burst_left == 0:
+				_attack_cd = cfg.cd
+				_burst_left = cfg.burst
+				_burst_cd = 0.0
 	if _retarget_in <= 0.0:
 		_pick_target()
 		_retarget_in = 0.5
@@ -198,16 +212,6 @@ func _physics_process(delta: float) -> void:
 		# ranged ones turn their gun toward the target's depth
 		var yaw := -signf(_model.scale.x) * atan2(_vz, maxf(absf(dx), 2.0)) if target else 0.0
 		_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 8.0, 1.0))
-	# heavy telegraph: animate and start burst when wind-up finishes (side mode)
-	if kind == "heavy" and _heavy_telegraph > 0.0:
-		_model.scale.y = 1.0 + 0.08 * sin(_t * 80.0)
-	if kind == "heavy" and _heavy_telegraph > 0.0 and _heavy_telegraph - delta <= 0.0 and target and _burst_left == 0:
-		# telegraph just finished: start burst
-		_attack_cd = cfg.cd
-		_burst_left = cfg.burst
-		_burst_cd = 0.0
-		if _cannon:
-			Sfx.play_at("zap", _cannon.global_position.x, -6.0, 0.4)
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
 		_burst_left -= 1
@@ -253,26 +257,32 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	if target and cfg.get("melee", 0) > 0:
 		var dy: float = absf(target.global_position.y - global_position.y)
 		if absf(dx) < 1.15 and dy < 1.8 and _attack_cd <= 0.0:
-			# runner lunge wind-up: delay damage by 0.2s
-			if _lunge_wind_up <= 0.0:
-				_attack_cd = cfg.melee_cd
-				_lunge_wind_up = 0.2
-				_lunge_target = target
-				_lunge_damage_dealt = false
-				if _loco:
-					_loco.lunge(1.0)
-			elif _lunge_wind_up > 0.0 and _lunge_wind_up - delta <= 0.0 and not _lunge_damage_dealt:
-				# wind-up just finished: deal damage if target is still in range
-				_lunge_damage_dealt = true
-				if _lunge_target and _lunge_target.has_method("take_damage") and absf(_lunge_target.global_position.x - global_position.x) < 1.3:
-					_lunge_target.take_damage(cfg.melee, "melee")
-					Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-					Sfx.play_at("hit", global_position.x, -4.0, 0.8)
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
+			if _loco:
+				_loco.lunge(1.0)
 	elif target and cfg.get("ranged", false):
 		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _clear_shot(tpos):
-			# heavy telegraph: 0.4s wind-up before burst
-			_heavy_telegraph = 0.4
+			_heavy_telegraph = 0.4      # 0.4 s of charging before the burst, so the player can react
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	_animate_walk(delta)
+
+# The hit of a runner's lunge: it only lands if the target is still within reach after the wind-up.
+func _lunge_strike() -> void:
+	if dead or _lunge_target == null or not is_instance_valid(_lunge_target) or not _lunge_target.has_method("take_damage"):
+		return
+	var gap := _lunge_target.global_position - global_position
+	if not arena:
+		gap.z = 0.0
+	gap.y = 0.0
+	if gap.length() >= 1.3:
+		return
+	_lunge_target.take_damage(cfg.melee, "melee")
+	Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+	Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 
 func _fly(delta: float, tpos: Vector3, dx: float) -> void:
 	var want := Vector3.ZERO
@@ -387,21 +397,12 @@ func _arena_think(delta: float) -> void:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dirv.z, dirv.x), minf(delta * 10.0, 1.0))
 	if target and cfg.get("melee", 0) > 0:
 		if dist < 1.2 and _attack_cd <= 0.0:
-			# runner lunge wind-up: delay damage by 0.2s
-			if _lunge_wind_up <= 0.0:
-				_attack_cd = cfg.melee_cd
-				_lunge_wind_up = 0.2
-				_lunge_target = target
-				_lunge_damage_dealt = false
-				if _loco:
-					_loco.lunge(1.0)
-			elif _lunge_wind_up > 0.0 and _lunge_wind_up - delta <= 0.0 and not _lunge_damage_dealt:
-				# wind-up just finished: deal damage if target is still in range
-				_lunge_damage_dealt = true
-				if _lunge_target and _lunge_target.has_method("take_damage") and _lunge_target.global_position.distance_to(global_position) < 1.3:
-					_lunge_target.take_damage(cfg.melee, "melee")
-					Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-					Sfx.play_at("hit", global_position.x, -4.0, 0.8)
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
+			if _loco:
+				_loco.lunge(1.0)
 	elif target and cfg.get("ranged", false):
 		if cfg.flying:
 			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
@@ -414,18 +415,9 @@ func _arena_think(delta: float) -> void:
 					_burst_left = 1
 					_burst_cd = 0.0
 		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _arena_clear_shot():
-			# heavy telegraph: 0.4s wind-up before burst in arena
 			_heavy_telegraph = 0.4
-	# heavy telegraph: animate and start burst when wind-up finishes (arena mode)
-	if kind == "heavy" and _heavy_telegraph > 0.0:
-		_model.scale.y = 1.0 + 0.08 * sin(_t * 80.0)
-	if kind == "heavy" and _heavy_telegraph > 0.0 and _heavy_telegraph - delta <= 0.0 and target and _burst_left == 0:
-		# telegraph just finished: start burst
-		_attack_cd = cfg.cd
-		_burst_left = cfg.burst
-		_burst_cd = 0.0
-		if _cannon:
-			Sfx.play_at("zap", _cannon.global_position.x, -6.0, 0.4)
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
 		_burst_left -= 1
@@ -563,6 +555,21 @@ func take_damage(amount: int, _kind := "") -> void:
 	else:
 		_die()
 
+# A dead alien fades to a dark, dull body: a translucent overlay on every surface, so the bodies do not read as live threats.
+func _darken_corpse() -> void:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.07, 0.05, 0.1, 0.0)
+	_overlay_all(_model, shade)
+	create_tween().tween_property(shade, "albedo_color:a", 0.62, 0.5)
+
+func _overlay_all(n: Node, mat: Material) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_overlay = mat
+	for c in n.get_children():
+		_overlay_all(c, mat)
+
 func _die() -> void:
 	dead = true
 	remove_from_group("enemy")
@@ -578,12 +585,7 @@ func _die() -> void:
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
-	# darken corpse: tween to dark desaturated color so it doesn't look like a threat
-	var corpse_color := Color(0.35, 0.35, 0.35, 1.0)  # dark gray
-	for child in _model.get_children():
-		if child is CanvasItem:
-			var tint := create_tween()
-			tint.tween_property(child, "modulate", corpse_color, 0.5)
+	_darken_corpse()
 	var tw := create_tween()
 	if cfg.flying:
 		# the drone drops, spinning, and bursts on impact
