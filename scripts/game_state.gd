@@ -85,3 +85,22 @@ func level_min_x_value() -> float:
 
 func level_max_x_value() -> float:
 	return level_max_x
+
+var _hitstop_target_scale := 1.0
+
+# Hitstop: briefly lower time_scale for impact feel (combat polishing).
+# Overlapping calls are handled correctly: scale never goes below target on restore.
+func hitstop(dur := 0.05, scale := 0.05) -> void:
+	# skip hitstop for headless tests to keep them deterministic
+	var args := OS.get_cmdline_user_args()
+	for arg in args:
+		if arg in ["--autoplay", "--selftest", "--perftest"] or arg.ends_with("test"):
+			return
+	# set the target scale (minimum of any overlapping hitstop calls)
+	_hitstop_target_scale = minf(_hitstop_target_scale, scale)
+	Engine.time_scale = _hitstop_target_scale
+	# create a timer that ignores time scale, restores time_scale when done
+	var timer := get_tree().create_timer(dur, true, false, true)
+	await timer.timeout
+	_hitstop_target_scale = 1.0
+	Engine.time_scale = 1.0

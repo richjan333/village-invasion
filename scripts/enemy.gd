@@ -90,6 +90,12 @@ func _ready() -> void:
 	_spin = _model.get_node_or_null("Spin") as Node3D
 	if arena:
 		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
+	# E2: initialize cached shapes for path queries
+	_steer_shape = SphereShape3D.new()
+	_steer_shape.radius = 0.7
+	_steer_query = PhysicsShapeQueryParameters3D.new()
+	_steer_query.shape = _steer_shape
+	_steer_query.collision_mask = 1
 
 # Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
 func visual_point() -> Vector3:
@@ -386,6 +392,8 @@ var _path := PackedVector3Array()
 var _path_in := 0.0
 var _path_i := 0
 var _routed := false      # this frame the direction comes from the navigation path, not from the straight line
+var _steer_shape: SphereShape3D      # E2: cached shape for _steer path queries
+var _steer_query: PhysicsShapeQueryParameters3D      # E2: cached query params
 
 # Height of the tallest cover under the drone and 1.5 / 3.5 m ahead along its heading (0 = open ground).
 func _scan_ahead(dirv: Vector3) -> float:
@@ -404,25 +412,26 @@ func _scan_ahead(dirv: Vector3) -> float:
 # Direction to walk toward the target: straight when nothing is in the way, otherwise along the baked navigation path around the cover.
 func _steer(dirv: Vector3, delta: float) -> Vector3:
 	var space := get_world_3d().direct_space_state
-	var sp := SphereShape3D.new()
-	sp.radius = 0.7      # the line must be free for the whole body, otherwise it catches a corner of the cover
-	var sq := PhysicsShapeQueryParameters3D.new()
-	sq.shape = sp
-	sq.collision_mask = 1
-	sq.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
-	sq.motion = target.global_position - global_position
-	sq.motion.y = 0.0
-	var free: Array = space.cast_motion(sq)
-	var ray := PhysicsRayQueryParameters3D.create(sq.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
-	_routed = not ((free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
+	# E2: use cached shapes, just update transform and motion
+	_steer_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
+	_steer_query.motion = target.global_position - global_position
+	_steer_query.motion.y = 0.0
+	var free: Array = space.cast_motion(_steer_query)
+	var ray := PhysicsRayQueryParameters3D.create(_steer_query.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
+	# E3: guard free[0] access
+	_routed = not ((free.size() > 0 and free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
 	if not _routed:
 		_path = PackedVector3Array()
 		return dirv
 	_path_in -= delta
-	if _path.is_empty() or _path_in <= 0.0:
+	# E1: re-query only when _path_in <= 0.0, not every frame when path is empty
+	if _path_in <= 0.0:
 		_path_in = 0.35
 		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, target.global_position, true)
 		_path_i = 1
+	# E1: if path is empty, just return direct direction
+	if _path.is_empty():
+		return dirv
 	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.7:
 		_path_i += 1
 	if _path_i >= _path.size():
@@ -483,14 +492,25 @@ func take_damage(amount: int, _kind := "") -> void:
 	if hp > 0:
 		Sfx.play_at("hit", global_position.x, -2.0)
 	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
-	if arena:
-		var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
-		away.y = 0.0
-		velocity += away.normalized() * 1.2 * (1.0 if kind != "heavy" else 0.2)
-	else:
-		velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
-	if hp <= 0:
-		_die()
+	# knockback: push away from the shot, scaled by damage and enemy type
+	if hp > 0:  # don't knock back dying enemies
+		var kb_scale := 1.0
+		match kind:
+			"runner":
+				kb_scale = 1.5  # runner gets strong knockback
+			"heavy":
+				kb_scale = 0.3  # heavy gets little knockback
+			"drone":
+				kb_scale = 0.4  # drone gets a small nudge
+		if arena:
+			var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
+			away.y = 0.0
+			velocity += away.normalized() * amount * 0.08 * kb_scale
+		else:
+			# push along x (away from the hero: negative if hero is to the left, positive if to the right)
+			var hero := Game.player as Node3D
+			var push_dir := 1.0 if (hero and hero.global_position.x < global_position.x) else -1.0
+			velocity.x += push_dir * amount * 0.08 * kb_scale
 
 func _die() -> void:
 	dead = true
@@ -503,6 +523,8 @@ func _die() -> void:
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
+	# hitstop on kill for combat feel
+	Game.hitstop(0.08, 0.05)
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
