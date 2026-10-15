@@ -120,12 +120,9 @@ func _build_body() -> void:
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
 
 func _apply_hero_highlight() -> void:
-	# Add rim light and shadow blob to make the hero stand out.
-	# Can be disabled with --nohighlight flag for A/B testing.
-	if "--nohighlight" in OS.get_cmdline_user_args():
+	if "--nohighlight" in OS.get_cmdline_user_args():      # A/B screenshots
 		return
-	var highlight = HeroHighlight.new()
-	_model.add_child(highlight)
+	HeroHighlight.apply(_model)
 
 var invulnerable := false
 
