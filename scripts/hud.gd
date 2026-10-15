@@ -25,7 +25,6 @@ var _ammo_cur := 2
 var _ammo_max := 2
 var _ammo_reload := false
 var _ammo_reload_progress := 0.0
-var _ammo_reload_start_time := 0.0
 var _damage_chip := 100
 var _health_chip_tw: Tween
 var _vignette_tw: Tween
@@ -231,9 +230,7 @@ func _process(delta: float) -> void:
 
 	# Update reload progress
 	if _ammo_reload:
-		var current_time := Time.get_ticks_msec() / 1000.0
-		var elapsed := current_time - _ammo_reload_start_time
-		_ammo_reload_progress = clampf(elapsed / Player.RELOAD_TIME, 0.0, 1.0)
+		_ammo_reload_progress = 1.0 - clampf(player._reload_left / Player.RELOAD_TIME, 0.0, 1.0)
 		_ammo_shells.queue_redraw()
 	else:
 		_ammo_reload_progress = 0.0
@@ -271,9 +268,10 @@ func _on_health(cur: int, mx: int) -> void:
 	else:
 		fill.bg_color = Color(1.0, 0.3, 0.3)
 
-	# Hurt feedback: flash vignette on damage
+	# Hurt feedback: a red flash on damage that fades into the low-health pulse (below 30 %)
+	var low := cur < mx * 0.3
 	if cur < prev:
-		_flash_vignette()
+		_flash_vignette(low)
 		# Animate damage chip from previous health down to current health
 		if _health_chip_tw:
 			_health_chip_tw.kill()
@@ -281,21 +279,19 @@ func _on_health(cur: int, mx: int) -> void:
 		_health_chip_tw = create_tween()
 		_health_chip_tw.tween_property(self, "_damage_chip", cur, 0.4)
 
-	# Pulse vignette gently if health below 30%
-	if cur < mx * 0.3:
-		_pulse_vignette()
-	else:
-		# Stop pulsing vignette if health recovers above 30%
-		if _vignette_tw:
-			_vignette_tw.kill()
-		_vignette.material.set_shader_parameter("intensity", 0.0)
+	if cur >= prev:
+		if low:
+			if not _pulsing:
+				_pulse_vignette()
+		else:
+			_pulsing = false
+			if _vignette_tw:
+				_vignette_tw.kill()
+			_vignette.material.set_shader_parameter("intensity", 0.0)
 
 func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	_ammo_cur = cur
 	_ammo_max = mx
-	if reloading and not _ammo_reload:
-		# Reload started - record the time
-		_ammo_reload_start_time = Time.get_ticks_msec() / 1000.0
 	_ammo_reload = reloading
 	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
 	if _ammo_shells:
@@ -340,18 +336,24 @@ func _draw_shells() -> void:
 func _on_zone(zone_name: String) -> void:
 	_zone_label.text = zone_name
 
-func _flash_vignette() -> void:
-	# Flash the vignette red on damage (strong, visible flash)
+var _pulsing := false
+
+func _flash_vignette(then_pulse: bool) -> void:
+	# Flash the vignette red on damage (strong, visible flash); at low health it fades into the pulse instead of switching off
 	if _vignette_tw:
 		_vignette_tw.kill()
+	_pulsing = false
 	_vignette.material.set_shader_parameter("intensity", 0.8)
 	_vignette_tw = create_tween()
-	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.0, 0.4)
+	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.35 if then_pulse else 0.0, 0.4)
+	if then_pulse:
+		_vignette_tw.tween_callback(_pulse_vignette)
 
 func _pulse_vignette() -> void:
 	# Gently pulse the vignette when health is below 30%
 	if _vignette_tw:
 		_vignette_tw.kill()
+	_pulsing = true
 	_vignette_tw = create_tween()
 	_vignette_tw.set_loops()
 	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.35, 1.2)

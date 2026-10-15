@@ -167,16 +167,12 @@ func _physics_process(delta: float) -> void:
 	if _lunge_pending and _lunge_wind_up <= 0.0:
 		_lunge_pending = false
 		_lunge_strike()
-	if _charging:
-		if _heavy_telegraph > 0.0:
-			_model.scale.y = 1.0 + 0.08 * sin(_t * 80.0)      # the whole body shakes while the cannon charges
-		else:
-			_charging = false
-			_model.scale.y = 1.0
-			if target and _burst_left == 0:
-				_attack_cd = cfg.cd
-				_burst_left = cfg.burst
-				_burst_cd = 0.0
+	if _charging and _heavy_telegraph <= 0.0:
+		_charging = false
+		if target and _burst_left == 0:
+			_attack_cd = cfg.cd
+			_burst_left = cfg.burst
+			_burst_cd = 0.0
 	if _retarget_in <= 0.0:
 		_pick_target()
 		_retarget_in = 0.5
@@ -277,6 +273,8 @@ func _lunge_strike() -> void:
 	var gap := _lunge_target.global_position - global_position
 	if not arena:
 		gap.z = 0.0
+	if absf(gap.y) >= 1.8:      # the hero jumped out of reach during the wind-up
+		return
 	gap.y = 0.0
 	if gap.length() >= 1.3:
 		return
@@ -504,6 +502,8 @@ func _animate_walk(delta: float) -> void:
 	_loco.windup = lerpf(_loco.windup, wind, minf(delta * 14.0, 1.0))
 	_loco.update(delta, sp, is_on_floor(), velocity.y)
 	_loco.apply(1.0 if arena else _face)
+	if _charging and _heavy_telegraph > 0.0:
+		_model.scale.y *= 1.0 + 0.08 * sin(_t * 80.0)      # the body shakes while the cannon charges (after apply(), which rewrites the scale every frame)
 	if _loco.step_side >= 0 and sp > 1.0:
 		var heavy := kind == "heavy"
 		Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.7, 0.6, 0.5), 4 if heavy else 2, 1.8 if heavy else 1.0, 0.07 if heavy else 0.05, 0.35, 3.0)
