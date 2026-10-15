@@ -2,8 +2,8 @@ extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
 var target: Player
-var distance := 14.0
-var height := 4.8        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
+var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
+var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
 var _x := 0.0
@@ -29,7 +29,7 @@ func _ready() -> void:
 	fov = _env_f("CAMFOV", 52.0)
 	distance = _env_f("CAMDIST", distance)
 	current = true
-	rotation_degrees.x = _env_f("CAMPITCH", -1.0)
+	rotation_degrees.x = _env_f("CAMPITCH", -3.0)
 	if _env_f("DOF", 1.0) > 0.5:
 		var at := CameraAttributesPractical.new()
 		at.dof_blur_far_enabled = true
@@ -99,4 +99,4 @@ func _apply() -> void:
 	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
 	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
 	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
-	rotation_degrees.x = lerpf(_env_f("CAMPITCH", -1.0), ARENA_PITCH, _arena)
+	rotation_degrees.x = lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena)
