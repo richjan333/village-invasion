@@ -34,13 +34,16 @@ static func spawn_group(parent: Node, count: int) -> void:
 
 func _ready() -> void:
 	add_to_group("crowd")
-	_model = Art.model(MODELS[randi() % MODELS.size()])
+	_model = Art.model(MODELS[randi() % MODELS.size()], false)      # no outline pass: halves the draw calls of a crowd
 	if _model == null:
 		_model = Node3D.new()
 	var gp := _model.get_node_or_null("GunPivot") as Node3D
 	if gp:
 		gp.visible = false      # they dropped everything
 	_arm = _model.get_node_or_null("ArmB") as Node3D
+	Art.merge_static(_model, [_arm, _model.get_node_or_null("LegL"), _model.get_node_or_null("LegR"), gp])      # ~100 surfaces -> ~16
+	for m in _model.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # draw-call budget: the crowd is small and fast, no shadow pass
 	add_child(_model)
 	_loco = Locomotion.new(_model, "villager")
 

@@ -196,6 +196,50 @@ static func model(model_name: String, outline := true) -> Node3D:
 		Rig.split_legs(inst)
 	return inst
 
+# Bakes every mesh below `root` that is not part of (or inside) one of the `keep` nodes into one mesh with one surface per
+# material: a villager has ~100 surfaces, but only ~16 distinct materials. `keep` are the animated pivots; hidden nodes are dropped.
+static func merge_static(root: Node3D, keep: Array) -> void:
+	var buckets := {}      # material -> SurfaceTool
+	var gone: Array[Node] = []
+	_collect_static(root, Transform3D.IDENTITY, keep, buckets, gone)
+	if buckets.is_empty():
+		return
+	var am := ArrayMesh.new()
+	var mats: Array = []
+	for mat in buckets:
+		(buckets[mat] as SurfaceTool).commit(am)
+		mats.append(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "Merged"
+	mi.mesh = am
+	for i in mats.size():
+		mi.set_surface_override_material(i, mats[i])      # set_flash() works on the override materials
+	root.add_child(mi)
+	for g in gone:
+		g.get_parent().remove_child(g)
+		g.queue_free()
+
+static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Dictionary, gone: Array[Node]) -> void:
+	for c in n.get_children():
+		if not (c is Node3D) or c in keep or not (c as Node3D).visible or (c is Skeleton3D):
+			continue
+		var cx := xf * (c as Node3D).transform
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).skin == null:
+			var mi := c as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_surface_override_material(si)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(si)
+				if not buckets.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					st.set_material(mat)
+					buckets[mat] = st
+				(buckets[mat] as SurfaceTool).append_from(mi.mesh, si, cx)
+			c.visible = false
+			gone.append(c)
+		_collect_static(c, cx, keep, buckets, gone)
+
 static func _restyle(n: Node, outline: bool, thin := false) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D

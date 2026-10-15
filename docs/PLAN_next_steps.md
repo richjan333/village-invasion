@@ -27,4 +27,6 @@ prchající občané na náměstí. Opravena chyba: `Fx.burst` bez `restart()` s
 
 `--navtest`, `--covertest`, `--barricadetest`, `--crowdtest` (headless testy, přidat `--skipintro --autoplay`),
 `--demoshots=složka`, `--demodeath=složka`, `--democrowd=složka` (snímky, potřebují okno, ne `--headless`).
+`--perftest` (volání vykreslení, objekty a čas snímku na náměstí: klid, boj, po rozpadu všech krytů; strop +400 proti klidu;
+  `godot --disable-vsync --path . -- --skipintro --autoplay --perftest`, potřebuje okno, ne `--headless`).
 Po přidání nového `class_name` skriptu pustit jednou `godot --headless --path . --import`.

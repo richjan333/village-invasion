@@ -115,6 +115,8 @@ func _ready() -> void:
 		_demodeath.call_deferred()
 	if _opt("--democrowd=") != "":
 		_democrowd.call_deferred()
+	if _flag("--perftest"):
+		_perftest.call_deferred()
 	if _flag("--crowdtest"):
 		_crowdtest.call_deferred()
 	if _flag("--barricadetest"):
@@ -814,6 +816,75 @@ func _democrowd() -> void:
 		await get_tree().create_timer(0.7).timeout
 		get_viewport().get_texture().get_image().save_png("%s/crowd_%d.png" % [dir, k])
 	get_tree().quit()
+
+# Dev: `godot --disable-vsync --path . -- --skipintro --autoplay --perftest` (needs a window, not --headless) prints the draw calls /
+# objects / frame time on the square: calm (before the fight), during the fight and after every cover has collapsed, the last two also
+# with the crowd and the aliens hidden. Ceiling (docs/PLAN_milestones_3_5.md): at most +400 draw calls over the calm square.
+func _perftest() -> void:
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	player.god = true
+	player.inf_ammo = true
+	# the calm square: the arena waits, no aliens
+	arena.set_physics_process(false)
+	spawner.active = false
+	for n in get_tree().get_nodes_in_group("enemy"):
+		n.queue_free()
+	player.set_arena(true)
+	player.global_position = Vector3(Level.SQ_X0 + 12.0, 0.05, 3.0)
+	cam.snap()
+	await get_tree().create_timer(8.0).timeout     # the camera climbs to the arena view
+	var calm := await _perf_sample("calm")
+	arena.set_physics_process(true)
+	await get_tree().create_timer(8.0).timeout
+	var fight := await _perf_sample("fight")
+	await _perf_empty("fight")
+	for so in level.find_children("*", "Solid", true, false):
+		if so.has_meta("hp"):
+			var n_hits := 0
+			while so.collision_layer != 0 and n_hits < 300:
+				Destructible.hit(so, so.global_position, 5)
+				n_hits += 1
+	await get_tree().create_timer(1.0).timeout
+	var rubble := await _perf_sample("rubble")
+	await _perf_empty("rubble")
+	var worst := maxi(fight, rubble) - calm
+	print("PERFTEST ", "OK" if worst <= 400 else "FAIL", " largest increase over the calm square=", worst)
+	get_tree().quit(0 if worst <= 400 else 1)
+
+# the same view with the crowd and the aliens hidden; they come back afterwards
+func _perf_empty(label: String) -> int:
+	var hid: Array = []
+	for g in ["crowd", "enemy"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n.visible:
+				n.visible = false
+				hid.append(n)
+	var r := await _perf_sample(label + " without crowd and aliens")
+	for n in hid:
+		if is_instance_valid(n):
+			n.visible = true
+	return r
+
+# average draw calls over 120 frames
+func _perf_sample(label: String) -> int:
+	var dc := 0.0
+	var ob := 0.0
+	var ft := 0.0
+	var mx := 0
+	var n := 120
+	for i in n:
+		await get_tree().process_frame
+		var c := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		dc += c
+		mx = maxi(mx, c)
+		ob += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
+		ft += get_process_delta_time()
+	print("PERFTEST %s drawcalls_avg=%d drawcalls_max=%d objects=%d frame=%.2fms enemies=%d crowd=%d" % [label, int(dc / n), mx, int(ob / n), ft / n * 1000.0, get_tree().get_nodes_in_group("enemy").size(), get_tree().get_nodes_in_group("crowd").size()])
+	return int(dc / n)
 
 # Dev: the panicking crowd on the square: it appears with the fight, keeps running, and leaves when the door opens.
 func _crowdtest() -> void:

@@ -88,6 +88,8 @@ func _ready() -> void:
 	_arm_r = _model.get_node_or_null("ArmR") as Node3D
 	_cannon = _model.get_node_or_null("Cannon") as Node3D
 	_spin = _model.get_node_or_null("Spin") as Node3D
+	if arena:
+		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
 
 # Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
 func visual_point() -> Vector3:
