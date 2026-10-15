@@ -1580,20 +1580,39 @@ func _wire_run(xs: Array) -> void:
 		_box(Vector3(x, 7.45, -0.3), Vector3(0.12, 0.12, 1.7), Color(0.4, 0.34, 0.3))
 		for dz in [-0.7, 0.0, 0.7]:
 			_box(Vector3(x, 7.6, -0.3 + dz), Vector3(0.1, 0.16, 0.1), Color(0.85, 0.88, 0.9))
+	if xs.size() < 2:
+		return
 	var wire_mat := StandardMaterial3D.new()
 	wire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wire_mat.albedo_color = Color(0.08, 0.06, 0.1)
+	wire_mat.albedo_color = Color(0.16, 0.12, 0.16)
+	wire_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	# One ribbon surface per street, with the original twelve sag segments.
 	for i in xs.size() - 1:
 		for dz in [-0.7, 0.0, 0.7]:
-			var im := ImmediateMesh.new()
-			im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, wire_mat)
+			var start := vertices.size()
 			for k in 13:
 				var t := k / 12.0
-				im.surface_add_vertex(Vector3(lerpf(xs[i], xs[i + 1], t), 7.7 - 0.55 * sin(t * PI), -0.3 + dz))
-			im.surface_end()
-			var mi := MeshInstance3D.new()
-			mi.mesh = im
-			add_child(mi)
+				var center := Vector3(lerpf(xs[i], xs[i + 1], t), 7.7 - 0.55 * sin(t * PI), -0.3 + dz)
+				var tangent := Vector2(float(xs[i + 1]) - float(xs[i]), -0.55 * PI * cos(t * PI)).normalized()
+				var side := Vector3(-tangent.y, tangent.x, 0.0) * 0.015
+				vertices.append(center - side)
+				vertices.append(center + side)
+				if k < 12:
+					var v := start + k * 2
+					indices.append_array(PackedInt32Array([v, v + 2, v + 1, v + 1, v + 2, v + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, wire_mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 func _layout() -> void:
 	var rng := RandomNumberGenerator.new()
