@@ -27,12 +27,22 @@ var _rng := RandomNumberGenerator.new()
 var hp := 90
 var cover := Vector2.ZERO        # the x range this barricade covers (set by the level)
 var broken := false
+var stage := 0                   # 0 intact, 1 warped, 2 pieces fallen, 3 smoking (last stand)
+var _pieces: Array = []          # the piece lying in each slot (null until it is put there)
+var _placed := 0
+var _warned := false
+var _smoke_t := 0.0
+var warnings_said := 0
+const STAGE_AT := [0.66, 0.38, 0.18]      # remaining hp fraction at which stages 1..3 start
+const MAX_HP := 90
+const WARN := ["Drží to naposled!", "Střílejí jako diví, schovejte se!", "Ještě jednu salvu a je po nás!", "Kdo má prkno, ať ho sem hodí!"]
 
 func setup(l: Level, x: float, seed_v: int) -> void:
 	level = l
 	site_x = x
 	add_to_group("barricade_site")
 	_rng.seed = seed_v
+	_pieces.resize(SLOTS.size())
 	start_t = _rng.randf_range(3.0, 22.0)
 	var b := BOTTOM.duplicate()
 	b.shuffle()
@@ -46,7 +56,12 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 		else:
 			_kinds.append(t[i % t.size()])
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if stage >= 3 and not broken:
+		_smoke_t -= delta
+		if _smoke_t <= 0.0:
+			_smoke_t = 0.45
+			Fx.burst(Vector3(site_x + _rng.randf_range(-0.8, 0.8), 1.0, 0.95), Color(0.45, 0.42, 0.4), 3, 0.8, 0.14, 1.1, -1.5)
 	if complete or started or Game.state != Game.State.PLAY or Game.phase >= 2:
 		return
 	var pl := Game.player as Node3D
@@ -71,6 +86,11 @@ func _make_piece(kind: String) -> Node3D:
 func _pile_rotation(kind: String) -> Vector3:
 	var roll := _rng.randf_range(10.0, 35.0) * (1.0 if _rng.randf() < 0.5 else -1.0) if kind in FLAT else _rng.randf_range(-8.0, 8.0)
 	return Vector3(0, _rng.randf_range(-18.0, 18.0), roll)
+
+func _remember(piece: Node3D, slot: int, p: Vector3, rot: Vector3) -> void:
+	_pieces[slot] = piece
+	piece.set_meta("rest_pos", p)
+	piece.set_meta("rest_rot", rot)
 
 func _place(piece: Node3D, slot: int, kind: String) -> void:
 	var p := _slot_pos(slot)
@@ -152,21 +172,25 @@ func _builder(idx: int) -> void:
 		junk.reparent(self, true)
 		var to := _slot_pos(slot)
 		var rot := _pile_rotation(kind)
+		_remember(junk, slot, to, rot)
 		var tw := create_tween()
 		tw.tween_property(junk, "global_position", to, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(junk, "rotation_degrees", rot, 0.3)
 		Sfx.play_at("rummage", site_x, -6.0, 0.8)
 		await tw.finished
 		Fx.burst(to + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
+		_placed += 1
+		_check_complete()
 		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
 		await _walk(c, Vector3(door_x, 0.0, 0.6))
 		await _walk(c, Vector3(door_x, 0.0, door_z))
 		if is_instance_valid(c):
 			_carriers.erase(c)
 			c.queue_free()
-		if slot == SLOTS.size() - 1 or _next >= SLOTS.size():
-			pass
-	if _next >= SLOTS.size() and not complete:
+
+# Cover only once the last piece is really lying on the pile, not when the last slot is handed out.
+func _check_complete() -> void:
+	if not complete and _placed >= SLOTS.size():
 		complete = true
 		level.activate_cover_at(site_x)      # a finished barricade is cover straight away, not only after the first minute
 
@@ -181,13 +205,16 @@ func finish(instant := false) -> void:
 	_carriers.clear()
 	var pl := Game.player as Node3D
 	var near := pl != null and absf(pl.global_position.x - site_x) < 60.0 and not instant
-	for slot in range(_next if started else 0, SLOTS.size()):
+	for slot in SLOTS.size():
+		if _pieces[slot] != null:
+			continue      # already lying there, or flying to its place
 		var kind := _kinds[slot]
 		var piece := _make_piece(kind)
 		add_child(piece)
 		var p := _slot_pos(slot)
 		piece.global_position = p
 		piece.rotation_degrees = _pile_rotation(kind)
+		_remember(piece, slot, p, piece.rotation_degrees)
 		if near:
 			var base := piece.scale
 			piece.scale = base * 0.05
@@ -203,14 +230,89 @@ func take_hit(dmg: int) -> void:
 	if broken or not complete:
 		return
 	hp -= dmg
-	for c in get_children():
-		if c is Node3D:
-			var n := c as Node3D
-			var tw := n.create_tween()
-			tw.tween_property(n, "position:x", n.position.x + randf_range(-0.04, 0.04), 0.04)
-			tw.tween_property(n, "position:x", n.position.x, 0.1)
 	if hp <= 0:
 		_collapse()
+		return
+	var frac := float(hp) / MAX_HP
+	while stage < STAGE_AT.size() and frac <= STAGE_AT[stage]:
+		stage += 1
+		_enter_stage(stage)
+	for n in _pieces:
+		if n is Node3D and is_instance_valid(n) and not n.has_meta("fallen"):
+			_shake(n)
+
+func _stop_tween(n: Node3D) -> void:
+	if n.has_meta("tw"):
+		var old = n.get_meta("tw")
+		if old is Tween and old.is_valid():
+			old.kill()
+
+func _shake(n: Node3D) -> void:
+	_stop_tween(n)
+	var rest: Vector3 = n.get_meta("rest_pos")
+	var tw: Tween = n.create_tween()
+	n.set_meta("tw", tw)
+	tw.tween_property(n, "global_position:x", rest.x + randf_range(-0.04, 0.04), 0.04)
+	tw.tween_property(n, "global_position:x", rest.x, 0.1)
+
+func _enter_stage(st: int) -> void:
+	Sfx.play_at("barricade_break", site_x, -10.0 - st, 1.0 + 0.1 * st)
+	Game.add_shake(0.05 * st)
+	if st == 1:
+		# warped: the pieces lean and slide out of their places
+		for n in _pieces:
+			if n is Node3D and is_instance_valid(n):
+				_stop_tween(n)
+				var rp: Vector3 = n.get_meta("rest_pos") + Vector3(randf_range(-0.1, 0.1), 0, 0)
+				var rr: Vector3 = n.get_meta("rest_rot") + Vector3(0, 0, randf_range(8.0, 16.0) * (1.0 if randf() < 0.5 else -1.0))
+				n.set_meta("rest_pos", rp)
+				n.set_meta("rest_rot", rr)
+				var tw: Tween = n.create_tween()
+				n.set_meta("tw", tw)
+				tw.tween_property(n, "global_position", rp, 0.3)
+				tw.parallel().tween_property(n, "rotation_degrees", rr, 0.3)
+	elif st == 2:
+		# the upper pieces drop to the ground in front of the pile (no new nodes, just the existing ones move)
+		var dropped := 0
+		for slot in range(SLOTS.size() - 1, -1, -1):
+			var n = _pieces[slot]
+			if dropped >= 3 or not (n is Node3D) or not is_instance_valid(n) or SLOTS[slot].y < 0.5:
+				continue
+			dropped += 1
+			_stop_tween(n)
+			n.set_meta("fallen", true)
+			var to := Vector3(n.global_position.x + randf_range(-0.5, 0.5), 0.12, 1.45 + randf_range(0.0, 0.5))
+			var tw: Tween = n.create_tween()
+			n.set_meta("tw", tw)
+			tw.tween_property(n, "global_position", to, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(n, "rotation_degrees", Vector3(randf_range(-20, 20), randf_range(-90, 90), 80.0), 0.35)
+			tw.tween_callback(func(): Fx.burst(to, Color(0.7, 0.62, 0.45), 4, 1.5, 0.08, 0.4, 6.0))
+	else:
+		_warn_neighbours()
+
+# Last stand: a neighbour behind the pile shouts a warning, once per barricade.
+func _warn_neighbours() -> void:
+	if _warned:
+		return
+	_warned = true
+	var near: Array = []
+	for n in get_tree().get_nodes_in_group("npc"):
+		var npc := n as Npc
+		if npc and npc.protected and absf(npc.global_position.x - site_x) <= 2.0:
+			near.append(npc)
+	if near.is_empty():
+		return
+	var lines := WARN.duplicate()
+	lines.shuffle()
+	lines.erase(WARN[0])
+	lines = [WARN[0]] + lines.slice(0, 2)
+	for i in lines.size():
+		await get_tree().create_timer(i * 2.4).timeout
+		var speaker = near[i % near.size()]
+		if broken or not is_instance_valid(speaker) or speaker.dead:
+			return
+		speaker.say(lines[i], 2.2)
+		warnings_said += 1
 
 # The pile bursts apart, the cover is gone and the neighbours behind it run for their houses.
 func _collapse() -> void:
@@ -223,6 +325,8 @@ func _collapse() -> void:
 	for c in get_children():
 		if c is Node3D:
 			var n := c as Node3D
+			_stop_tween(n)
+			n.remove_meta("fallen")
 			var ang := randf() * TAU
 			Destructible.throw_piece(n, n.position, Vector3(cos(ang) * randf_range(1.0, 3.0), 0, sin(ang) * 0.5), randf_range(2.0, 4.5), 0.12, Vector3(randf_range(-3, 3), randf_range(-3, 3), randf_range(-3, 3)))
 	if cover != Vector2.ZERO:

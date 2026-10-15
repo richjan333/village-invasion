@@ -951,9 +951,23 @@ func _barricadetest() -> void:
 	else:
 		var covers_before := Game.covers.size()
 		var n_hits := 0
+		var stages: Array[int] = [site.stage]
 		while not site.broken and n_hits < 100:
 			site.take_hit(8)
 			n_hits += 1
+			if site.stage != stages[-1]:
+				stages.append(site.stage)
+			if site.stage == 3 and site.warnings_said == 0 and not site.broken:
+				site.take_hit(0)      # more shots in the last stage must not repeat the warning
+				await get_tree().create_timer(9.0).timeout
+				print("BARRICADETEST warnings said: ", site.warnings_said)
+				if site.warnings_said != 3:
+					fails.append("expected exactly 3 warning lines, got %d" % site.warnings_said)
+		print("BARRICADETEST stages: ", stages)
+		if stages != [0, 1, 2, 3]:
+			fails.append("stages out of order: %s" % [stages])
+		if site.warnings_said != 3:
+			fails.append("warning count %d at the end" % site.warnings_said)
 		print("BARRICADETEST collapsed after ", n_hits, " hits, ", guards.size(), " neighbours behind")
 		if not site.broken:
 			fails.append("barricade never collapsed")

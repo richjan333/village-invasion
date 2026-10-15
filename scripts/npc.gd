@@ -61,6 +61,7 @@ var _bubbled := false
 var _duck_depth := 0.5
 var _base := 0.0                # lifts neighbours behind a barricade so head and shoulders show above it
 var _bubble_node: Node3D
+var _bubble_tw: Tween
 
 var _gun_jump := 0.0
 var _applied_jump := 0.0
@@ -164,21 +165,21 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 	if _arm_b:
 		_arm_b.visible = false
 	say("Do baráku!", 1.6)
-	var dir := signf(door_x - position.x)
+	var dir := signf(door_x - global_position.x)
 	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0)
 	_model.rotation.z = 0.0
 	_model.position = Vector3.ZERO
 	var legl := _model.get_node_or_null("LegL") as Node3D
 	var legr := _model.get_node_or_null("LegR") as Node3D
-	var run_to := Vector3(door_x, position.y, 0.6)
-	var at_door := Vector3(door_x, position.y, door_z)
-	var d1 := position.distance_to(run_to)
+	var run_to := Vector3(door_x, global_position.y, 0.6)
+	var at_door := Vector3(door_x, global_position.y, door_z)
+	var d1 := global_position.distance_to(run_to)
 	var dur := (d1 + run_to.distance_to(at_door)) / 5.5
-	var from := position
+	var from := global_position
 	var tw := create_tween()
 	tw.tween_method(func(t: float):
 		var along := t * (d1 + run_to.distance_to(at_door))
-		position = from.lerp(run_to, along / maxf(d1, 0.01)) if along < d1 else run_to.lerp(at_door, (along - d1) / maxf(run_to.distance_to(at_door), 0.01))
+		global_position = from.lerp(run_to, along / maxf(d1, 0.01)) if along < d1 else run_to.lerp(at_door, (along - d1) / maxf(run_to.distance_to(at_door), 0.01))
 		var sw := sin(t * dur * 16.0) * 0.9
 		if legl: legl.rotation.z = sw
 		if legr: legr.rotation.z = -sw
@@ -302,7 +303,16 @@ func _bubble_check() -> void:
 		_bubbled = true
 		say(LINES[randi() % LINES.size()])
 
+func _close_bubble() -> void:
+	if is_instance_valid(_bubble_node):
+		if _bubble_tw:
+			_bubble_tw.kill()
+		bubbles_open = maxi(bubbles_open - 1, 0)
+		_bubble_node.queue_free()
+	_bubble_node = null
+
 func say(text: String, seconds := 3.6) -> void:
+	_close_bubble()      # one bubble per neighbour, so the open counter always matches
 	bubbles_open += 1
 	var root := Node3D.new()
 	root.position = Vector3(0, 2.5, 0.35)
@@ -345,6 +355,7 @@ func say(text: String, seconds := 3.6) -> void:
 	tail.rotation_degrees.z = 45.0
 	root.scale = Vector3.ONE * 0.2
 	var tw := create_tween()
+	_bubble_tw = tw
 	tw.tween_property(root, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(seconds)
 	tw.tween_property(root, "scale", Vector3.ONE * 0.01, 0.2)
