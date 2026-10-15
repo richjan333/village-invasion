@@ -37,10 +37,13 @@ static func setup(L: Level) -> void:
 		so.set_meta("kind", t[0])
 		so.set_meta("vis", vis)
 		so.set_meta("stage", 0)
+		for v in vis:
+			if not v.has_meta("original_scale"):
+				v.set_meta("original_scale", v.scale)
 
 # True if the collider is breakable cover (so the caller skips its own "spark on a wall" effect).
 static func is_cover(collider: Object) -> bool:
-	return collider != null and collider.has_meta("hp")
+	return is_instance_valid(collider) and collider.has_meta("hp")
 
 static func hit(collider: Object, pos: Vector3, dmg: int) -> bool:
 	if not is_cover(collider) or not is_instance_valid(collider):
@@ -53,10 +56,11 @@ static func hit(collider: Object, pos: Vector3, dmg: int) -> bool:
 	Fx.burst(pos, Color(0.7, 0.62, 0.45) if kind != "wreck" else Color(1.0, 0.85, 0.5), 4, 2.5, 0.05, 0.35)
 	for v in vis:
 		if is_instance_valid(v):
-			var tw := (v as Node3D).create_tween()
-			var base: Vector3 = (v as Node3D).scale
-			tw.tween_property(v, "scale", base * Vector3(1.04, 0.95, 1.04), 0.04)
-			tw.tween_property(v, "scale", base, 0.12)
+			var node3d := v as Node3D
+			var tw := node3d.create_tween()
+			var base: Vector3 = node3d.get_meta_or_default("original_scale", node3d.scale) as Vector3
+			tw.tween_property(node3d, "scale", base * Vector3(1.04, 0.95, 1.04), 0.04)
+			tw.tween_property(node3d, "scale", base, 0.12)
 	if hp <= 0:
 		_collapse(so, pos)
 		return true

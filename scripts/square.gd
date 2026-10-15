@@ -60,7 +60,7 @@ static func rebake_nav(L: Level) -> void:
 	if region == null:
 		return
 	var nm := _nav_mesh()
-	NavigationServer3D.bake_from_source_geometry_data_async(nm, _nav_data(L), func(): region.navigation_mesh = nm)
+	NavigationServer3D.bake_from_source_geometry_data_async(nm, _nav_data(L), func(): if is_instance_valid(region): region.navigation_mesh = nm)
 
 static func _nav_mesh() -> NavigationMesh:
 	var nm := NavigationMesh.new()
