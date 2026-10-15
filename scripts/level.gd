@@ -108,6 +108,7 @@ func build() -> void:
 	Signage.attach(self)
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
+		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay)
 		_scenery.clear()
 	Destructible.setup(self)
 	Square.bake_nav(self)
@@ -745,38 +746,12 @@ func _barricade_realize(model: String, x: float, villagers: PackedStringArray) -
 func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 	var len := x1 - x0
 	var cx := (x0 + x1) / 2.0
-	_box(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0), Color(0.55, 0.36, 0.22), Color.BLACK, 0.0, true)
-	_box(Vector3(cx, top - 0.03, 1.53), Vector3(len, 0.06, 0.08), Color(1.0, 0.25, 0.85), Color(1.0, 0.25, 0.85), 3.0)
-	_solid(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0))
-	for px in [x0 + 0.3, x1 - 0.3]:
-		_box(Vector3(px, (top - 0.35) / 2.0, -1.2), Vector3(0.22, top - 0.35, 0.22), Color(0.36, 0.23, 0.14))
-		_box(Vector3(px, (top - 0.35) / 2.0, 1.3), Vector3(0.22, top - 0.35, 0.22), Color(0.36, 0.23, 0.14), Color.BLACK, 0.0, true)
-	# plank seams, steel straps with bolts, and a diagonal brace between the front posts
-	var k := x0 + 0.9
-	while k < x1 - 0.5:
-		_box(Vector3(k, top - 0.175, 1.51), Vector3(0.03, 0.33, 0.02), Color(0.28, 0.17, 0.1))
-		k += 0.9
-	var sx := x0 + 0.3
-	while sx < x1:
-		var strap := _box(Vector3(sx, top - 0.175, 1.52), Vector3(0.16, 0.36, 0.03), Color(0.62, 0.66, 0.74))
-		strap.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
-		for bz in [-0.12, 0.12]:
-			var bolt := _box(Vector3(sx, top - 0.175 + bz, 1.54), Vector3(0.05, 0.05, 0.02), Color(0.3, 0.3, 0.36))
-			bolt.set_shiny(Color(0.3, 0.3, 0.36), 0.9, 0.35)
-		sx += 3.0
-	if len <= 9.0 and top > 0.8:
-		var rise := top - 0.35
-		var brace_len := sqrt(len * len + rise * rise)
-		var brace := _box(Vector3(cx, rise / 2.0, 1.3), Vector3(brace_len, 0.07, 0.07), Color(0.62, 0.66, 0.74))
-		brace.rotation.z = atan2(rise, len - 0.6)
-		brace.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
-	if villagers.size() > 0:
-		_prop("fence", Vector3(cx, top, -0.35), len / 2.1)
-		var i := 0
-		for v in villagers:
-			var off := (i - (villagers.size() - 1) / 2.0) * 3.0
-			_neighbour(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
-			i += 1
+	_solid(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0))      # the look is Scaffold's (scripts/scaffold.gd)
+	var i := 0
+	for v in villagers:
+		var off := (i - (villagers.size() - 1) / 2.0) * 3.0
+		_neighbour(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
+		i += 1
 
 # A car parked at the kerb: its near wheels are on the pavement, the rest on the road. It stands in front of the hero's plane, so
 # nothing collides with it; it is cover instead (like a barricade), and the aliens' bolts from the road stop at it.
@@ -1856,6 +1831,7 @@ func _scaffolds(o: float) -> void:
 	_platform(o + 12, o + 26, 3.3, [["villager_cap", true], ["villager_scarf", true]])
 	_platform(o + 28, o + 32, 2.2)
 	_platform(o + 34, o + 38, 1.1)
+	Scaffold.build(self, [[o, o + 4, 1.1], [o + 6, o + 10, 2.2], [o + 12, o + 26, 3.3], [o + 28, o + 32, 2.2], [o + 34, o + 38, 1.1]])
 
 # Free windows get a glowing CRT set on the sill: cassette-punk dressing.
 func _dress_windows() -> void:
