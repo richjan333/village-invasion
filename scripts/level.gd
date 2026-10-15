@@ -514,6 +514,30 @@ func _ruler() -> void:
 	mi.mesh = am
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	_ruler_fives()
+
+# The numerals every 5 m (the 10 m ticks and the 50 m numerals are drawn by _ruler): small ticks for the odd fives and a number at every five, from the start of the street.
+func _ruler_fives() -> void:
+	const TOP := -0.3
+	const BAR := 0.84
+	const Z := FACE_Z + 0.02
+	var ticks := SurfaceTool.new()
+	ticks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(int(floor(MIN_X / 5.0)), int(ceil(MAX_X / 5.0)) + 1):
+		var m := i * 5
+		if m % 10 != 0:
+			_ruler_quad(ticks, m - 0.04, m + 0.04, TOP - BAR, TOP - BAR + 0.12, Z + 0.05)
+		if m >= 0 and m % 50 != 0:
+			var l := _label(str(m), Vector3(m, TOP - BAR + 0.55, Z + 0.08), 80, 0.0038, Color(0.2, 0.15, 0.13), Color(0.84, 0.8, 0.68))
+			l.visibility_range_end = 40.0      # ~90 numerals along the street: only the ones near the camera are drawn
+	var am := ArrayMesh.new()
+	ticks.set_material(Art.toon(Color(0.2, 0.15, 0.13), Color.BLACK, 0.0, false))
+	ticks.commit(am)
+	var mi := MeshInstance3D.new()
+	mi.name = "RulerFives"
+	mi.mesh = am
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 func _ruler_quad(st: SurfaceTool, x0: float, x1: float, y0: float, y1: float, z: float) -> void:
 	st.set_normal(Vector3.BACK)

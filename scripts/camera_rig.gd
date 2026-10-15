@@ -3,7 +3,7 @@ extends Camera3D
 
 var target: Player
 var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
-var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
+var height := 4.3        # lower than before so the distance ruler under the road is fully in frame
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
 var _x := 0.0
