@@ -8,10 +8,7 @@ var _log_t := 0.0
 var _crouch_until := 0.0
 var _elapsed := 0.0
 
-func _ready() -> void:
-	# The navigation test drives a stationary hero and measures living enemies.
-	if "--navtest" in OS.get_cmdline_user_args():
-		set_physics_process(false)
+var _legacy_arena := "--navtest" in OS.get_cmdline_user_args()      # navtest drops the hero into the arena flag but expects the side-view bot
 
 func _physics_process(delta: float) -> void:
 	if player == null:
@@ -34,7 +31,7 @@ func _physics_process(delta: float) -> void:
 		print("BOT RESULT: TIMEOUT at x=%.1f" % player.global_position.x)
 		get_tree().quit()
 		return
-	if player.arena:
+	if player.arena and not _legacy_arena:
 		_arena_step()
 		return
 	var px := player.global_position.x
