@@ -94,6 +94,7 @@ func _ready() -> void:
 	axis_lock_linear_z = true
 	Game.player = self
 	_build_body()
+	_apply_hero_highlight()
 	ammo_changed.emit(ammo, MAX_AMMO, reloading)
 	health_changed.emit(health, MAX_HEALTH)
 
@@ -117,6 +118,11 @@ func _build_body() -> void:
 	_leg_l = _model.get_node_or_null("LegL") as Node3D
 	_leg_r = _model.get_node_or_null("LegR") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
+
+func _apply_hero_highlight() -> void:
+	if "--nohighlight" in OS.get_cmdline_user_args():      # A/B screenshots
+		return
+	HeroHighlight.apply(_model)
 
 var invulnerable := false
 
