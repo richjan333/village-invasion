@@ -27,9 +27,9 @@ static func build(parent: Node3D) -> void:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = float(OS.get_environment("FOGBEGIN")) if OS.get_environment("FOGBEGIN") != "" else 25.0
-	env.fog_depth_end = 75.0
-	env.fog_depth_curve = 1.1
-	env.fog_density = 0.6
+	env.fog_depth_end = 52.0
+	env.fog_depth_curve = 0.9
+	env.fog_density = 0.7
 	env.fog_aerial_perspective = 0.4
 	env.fog_light_color = Color(0.72, 0.68, 0.70)	# warm desaturated peach/lilac for dusk
 	env.fog_sky_affect = 0.0
