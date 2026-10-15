@@ -815,6 +815,13 @@ func _democrowd() -> void:
 		dc.look_at(c.global_position + Vector3(0, 1.0, 0))
 		await get_tree().create_timer(0.7).timeout
 		get_viewport().get_texture().get_image().save_png("%s/crowd_%d.png" % [dir, k])
+	var c0: Node3D = get_tree().get_nodes_in_group("crowd")[0]
+	dc.global_position = c0.global_position + Vector3(2.0, 3.0, 7.0)
+	dc.look_at(c0.global_position + Vector3(0, 1.0, 0))
+	Fx.explosion(c0.global_position + Vector3(1.5, 0.5, 0), Color(1.0, 0.45, 0.15), 1.0)
+	for k in 6:
+		await get_tree().create_timer(0.6).timeout
+		get_viewport().get_texture().get_image().save_png("%s/react_%d.png" % [dir, k])
 	get_tree().quit()
 
 # Dev: `godot --disable-vsync --path . -- --skipintro --autoplay --perftest` (needs a window, not --headless) prints the draw calls /
@@ -912,6 +919,46 @@ func _crowdtest() -> void:
 	print("CROWDTEST ", crowd.size(), " people, ", moved, " ran more than 4 m")
 	if moved < crowd.size() / 2:
 		fails.append("most of the crowd does not run")
+	# an explosion in the middle of the crowd: someone drops, someone stumbles or runs for the building, and after a while nobody is stuck
+	var victim: CrowdPerson = crowd[0]
+	var boom_at := victim.global_position
+	var near: Array = []
+	for c in get_tree().get_nodes_in_group("crowd"):
+		if (c as Node3D).global_position.distance_to(boom_at) < 8.0:
+			near.append(c)
+	Fx.explosion(boom_at + Vector3(0, 0.5, 0), Color(1.0, 0.45, 0.15), 1.0)
+	await get_tree().create_timer(0.5).timeout
+	var down := 0
+	var other := 0
+	for c in near:
+		if is_instance_valid(c):
+			if c.is_down():
+				down += 1
+			elif c._was_stumbled or c.is_hiding():
+				other += 1
+	print("CROWDTEST explosion: ", near.size(), " in range, ", down, " on the ground")
+	if down < 1:
+		fails.append("nobody in range dropped to the ground")
+	for k in 6:      # keep blasting (each person reacts at most every few seconds) until someone stumbles or runs
+		if other > 0:
+			break
+		await get_tree().create_timer(4.2).timeout
+		Fx.explosion(boom_at + Vector3(0, 0.5, 0), Color(1.0, 0.45, 0.15), 1.0)
+		await get_tree().create_timer(0.1).timeout
+		for c in get_tree().get_nodes_in_group("crowd"):
+			if c._was_stumbled or c.is_hiding():
+				other += 1
+	print("CROWDTEST stumbled or ran for the building: ", other)
+	if other < 1:
+		fails.append("nobody stumbled or ran into the building")
+	await get_tree().create_timer(8.0).timeout
+	var stuck := 0
+	for c in get_tree().get_nodes_in_group("crowd"):
+		if c.is_down():
+			stuck += 1
+	print("CROWDTEST still lying after 8 s: ", stuck)
+	if stuck > 0:
+		fails.append("%d people stuck on the ground" % stuck)
 	arena.debug_finish_fight()
 	arena._open_door()
 	await get_tree().create_timer(20.0).timeout

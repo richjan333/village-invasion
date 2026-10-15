@@ -24,6 +24,53 @@ var _leaving := false
 var _cur := 0.0
 var _arm: Node3D
 var _step_in := randf_range(0.0, 0.5)
+var _bubble_open := false
+var _down := 0.0            # >0: lying on the ground (seconds left)
+var _down_total := 1.0
+var _stumble := 0.0         # >0: stumbling (slowed, tilted)
+var _hiding := false        # running for the door of a building; disappears there
+var _shock_cool := 0.0      # a person drops at most once per ~4 s, so a barrage does not keep the whole crowd flat
+var _was_down := false
+var _was_stumbled := false
+const SHOCK_R := 9.0
+const HIDE_CHANCE := 0.2
+const STUMBLE_CHANCE := 0.15
+
+# An impact or an explosion at `pos`: everyone close drops flat, a few stumble, a few run for the building.
+static func shock(tree: SceneTree, pos: Vector3, radius := SHOCK_R) -> void:
+	if tree == null:
+		return
+	for c in tree.get_nodes_in_group("crowd"):
+		if c is CrowdPerson:
+			(c as CrowdPerson)._on_shock(pos, radius)
+
+func _on_shock(pos: Vector3, radius: float) -> void:
+	if _leaving or _hiding or _down > 0.0 or _shock_cool > 0.0:
+		return
+	var d := Vector2(global_position.x - pos.x, global_position.z - pos.z).length()
+	if d > radius:
+		return
+	_shock_cool = 4.0
+	var r := randf()
+	if r < HIDE_CHANCE:
+		_hiding = true
+		_repath_in = 0.0
+		_say_in = 0.0
+		_scream()
+	elif r < HIDE_CHANCE + STUMBLE_CHANCE:
+		_stumble = randf_range(0.8, 1.3)
+		_was_stumbled = true
+	else:
+		_down_total = randf_range(1.6, 3.0)
+		_down = _down_total
+		_was_down = true
+		_scream()
+
+func is_down() -> bool:
+	return _down > 0.0
+
+func is_hiding() -> bool:
+	return _hiding
 
 static func spawn_group(parent: Node, count: int) -> void:
 	for k in count:
@@ -52,8 +99,20 @@ func leave() -> void:
 	_leaving = true
 	_repath_in = 0.0
 
+func _exit_tree() -> void:
+	if _bubble_open:      # the tween dies with the node: give the slot back
+		_bubble_open = false
+		bubbles = maxi(bubbles - 1, 0)
+
 func _physics_process(delta: float) -> void:
 	_t += delta
+	_shock_cool = maxf(_shock_cool - delta, 0.0)
+	if _down > 0.0:
+		_lie(delta)
+		return
+	_stumble = maxf(_stumble - delta, 0.0)
+	_model.rotation.x = lerpf(_model.rotation.x, 0.0, minf(delta * 8.0, 1.0))
+	_model.position.y = lerpf(_model.position.y, 0.0, minf(delta * 8.0, 1.0))
 	_repath_in -= delta
 	if _repath_in <= 0.0 or _i >= _path.size():
 		_new_path()
@@ -67,7 +126,10 @@ func _physics_process(delta: float) -> void:
 		else:
 			dir = to.normalized()
 			moving = true
-	var want := dir * _speed * (1.0 + 0.15 * sin(_t * 3.0))
+	var want := dir * _speed * (1.0 + 0.15 * sin(_t * 3.0)) * (0.35 if _stumble > 0.0 else 1.0)
+	if _stumble > 0.0:
+		_model.rotation.x = sin(_t * 18.0) * 0.35
+		want += Vector3(-dir.z, 0.0, dir.x) * sin(_t * 14.0) * 1.5
 	global_position += want * delta
 	global_position.y = 0.0
 	_cur = lerpf(_cur, _speed if moving else 0.0, minf(delta * 6.0, 1.0))
@@ -88,14 +150,28 @@ func _physics_process(delta: float) -> void:
 		if not _leaving and bubbles < MAX_BUBBLES:
 			_shout(LINES[randi() % LINES.size()])
 			_scream()
-	if _leaving and _i >= _path.size() - 1 and _path.size() > 0:
+	if (_leaving or _hiding) and _i >= _path.size() - 1:      # arrived (an empty path counts: nothing to walk)
 		queue_free()
+
+# Flat on the ground for a while, then up again and back to running.
+func _lie(delta: float) -> void:
+	_down -= delta
+	var k := clampf(minf(_down_total - _down, _down) / 0.25, 0.0, 1.0)      # quick drop, quick getting up
+	_model.rotation.x = lerpf(_model.rotation.x, -1.45 * k, minf(delta * 14.0, 1.0))
+	_model.position.y = lerpf(_model.position.y, 0.25 * k, minf(delta * 14.0, 1.0))
+	if _arm:
+		_arm.rotation.z = 0.3
+	_cur = 0.0
+	if _down <= 0.0:
+		_repath_in = 0.0
 
 # Where to run: a random walkable point that is far from the aliens (and not too close to where we stand), or out of the square once the fight is over.
 func _new_path() -> void:
 	var map := get_world_3d().navigation_map
 	var target := global_position
-	if _leaving:
+	if _hiding:
+		target = Square.DOOR + Vector3(0, -Square.DOOR.y, 2.0)
+	elif _leaving:
 		var best := 1e9
 		for sp in Square.SPAWNS:
 			var d := global_position.distance_to(sp)
@@ -120,9 +196,12 @@ func _new_path() -> void:
 	_path = NavigationServer3D.map_get_path(map, global_position, target, true)
 	_i = 1
 	_repath_in = randf_range(2.5, 6.0)
+	if _path.size() < 2 and (_leaving or _hiding):
+		_i = _path.size()      # no way there: let the arrival check remove the person instead of re-planning every frame
 
 func _shout(text: String) -> void:
 	bubbles += 1
+	_bubble_open = true
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
@@ -136,7 +215,9 @@ func _shout(text: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", 2.9, 1.5)
 	tw.tween_callback(func():
-		bubbles -= 1
+		if _bubble_open:
+			_bubble_open = false
+			bubbles -= 1
 		l.queue_free())
 
 # Sparse crowd audio: only ~1 in 3 steps sounds, at most MAX_STEPS per frame, and only nearby (Sfx.play_at attenuates by distance).

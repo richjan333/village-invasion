@@ -50,6 +50,7 @@ static func explosion(pos: Vector3, color := Color(1.0, 0.45, 0.15), big := 1.0)
 	burst(pos, Color(0.35, 0.3, 0.4), int(8 * big), 2.5 * big, 0.18, 0.9, 1.0)
 	flash(pos, color, 4.0 * big, 0.18)
 	Sfx.play_at("explode", pos.x, -2.0)
+	CrowdPerson.shock(Game.get_tree(), pos, 8.0 + 3.0 * big)
 
 static func flash(pos: Vector3, color: Color, energy := 3.0, secs := 0.06) -> void:
 	var root := _root()

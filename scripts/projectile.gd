@@ -41,6 +41,8 @@ func _physics_process(delta: float) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
 		Fx.burst(hit.position, color, 8, 3.0, 0.06, 0.3)
+		if arena:
+			CrowdPerson.shock(get_tree(), hit.position, 4.5)
 		if not Destructible.hit(hit.collider, hit.position, damage) and arena:
 			HitMarks.add(hit.position, hit.normal, true)
 		queue_free()
