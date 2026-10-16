@@ -50,6 +50,8 @@ func _house_blend() -> float:
 	return smoothstep(4.0, -1.0, target.global_position.x)
 
 func _arena_blend() -> float:
+	if focus_active:
+		return 0.0      # a scripted close-up (the house, the Committee room) always uses the side view, even on the square
 	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
 
 func _arena_goal() -> Vector3:
