@@ -37,6 +37,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if arena:
 				arena.debug_finish_fight()
 				Game.say("CHEAT: boj na náměstí ukončen, dveře ÚV jsou otevřené", 2.0)
+		KEY_F9:
+			Enemy.death_style = "B" if Enemy.death_style == "A" else ("C" if Enemy.death_style == "B" else "A")
+			Game.say("CHEAT: smrt vetřelců styl %s" % Enemy.death_style, 1.6)
 
 func set_god(on: bool) -> void:
 	player.god = on

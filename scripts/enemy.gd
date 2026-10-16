@@ -4,6 +4,7 @@ extends CharacterBody3D
 # drone (flying sniper). They go for the nearest of the hero and the villagers.
 
 const GRAVITY := 22.0
+static var death_style := "A"
 const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
 const LANE_FAR := 6.0      # farther than this from the target they stay on the road, closer they step up onto the pavement and meet the hero in z = 0
 const LANE_NEAR := 1.6
@@ -155,6 +156,16 @@ func _break_fx() -> void:
 
 func _physics_process(delta: float) -> void:
 	if dead:
+		if not _death_landed and _death_elapsed >= 0.0:
+			_death_elapsed += delta
+			_death_vertical_speed -= GRAVITY * delta
+			position.y += _death_vertical_speed * delta
+			position.x += _death_horizontal_speed * delta
+			if position.y <= _floor_y + 0.05:
+				position.y = _floor_y
+				_death_landed = true
+				_death_elapsed = -1.0
+				_death_impact()
 		return
 	_damage_fx(delta)
 	_t += delta
@@ -582,124 +593,60 @@ func _die() -> void:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
 	_flash = 0.0
-	Game.hitstop(0.08 if kind == "heavy" else 0.05)      # a short freeze so the kill lands
-	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
-	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
-	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
-	_darken_corpse()
+	Game.hitstop(0.08 if kind == "heavy" else 0.05)
 	_stains.clear()
-	var tw := create_tween()
-	if cfg.flying:
-		# The eye dies first; smoke trails the spiralling crash.
-		Art.set_flash(_model, 0.0)
-		if _spin:
-			_spin.rotation.z = 0.0
-		var spin := 5.0 * (1.0 if randf() < 0.5 else -1.0)
-		var floor_y := 0.0
-		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3(0, -40, 0), 1)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		if not hit.is_empty():
-			floor_y = hit.position.y      # it crashes onto the roof or scaffold it was shot over, not through it
-		_floor_y = floor_y
-		tw.tween_property(self, "position:y", floor_y + 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
-		for i in 4:
-			tw.tween_callback(func(): Fx.burst(global_position, Color(0.18, 0.18, 0.2), 5, 2.0, 0.12, 0.65, -0.5)).set_delay(i * 0.14)
-		tw.tween_callback(func():
-			Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big)
-			_make_puddle())
-		tw.tween_interval(0.4)
-		tw.tween_callback(_recycle)
-		tw.tween_interval(RECYCLE_T)
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3, global_position + Vector3.UP * 0.3 + Vector3.DOWN * 40.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	_floor_y = float(hit.position.y) if not hit.is_empty() else 0.0
+	_death_vertical_speed = 1.2 if not cfg.flying else -1.0
+	_death_horizontal_speed = velocity.x
+	velocity = Vector3.ZERO
+	_death_landed = false
+	_death_elapsed = 0.0
+	if _spin:
+		_spin.rotation.z = 0.0
+
+func _death_impact() -> void:
+	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
+	Fx.burst(global_position + Vector3.UP * 0.1, Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(0.65, 0.08, 0.52), 10, 4.0, 0.07, 0.5)
+	if death_style != "C":
+		_darken_corpse()
+		_splat()
 	else:
-		# Runners die in one of three ways (back flip, face-plant, spinning roll); heavies stagger, drop to their knees and topple slowly.
-		# The body is not stiff: the knees give way first, the arms and legs trail behind the fall and whip past on impact, and the body
-		# bounces back a little before it settles. Everything lands in _splat(); the twitching after it in _twitch(), then _recycle().
-		var heavy := kind == "heavy"
-		var variant := 0 if heavy else randi() % 3
-		var sgn := 1.0 if _model.scale.x > 0.0 else -1.0
-		var dir := Vector3(-sgn, 0.0, 0.0)      # side mode: away from the way it used to face
-		if arena:
-			var pl := Game.player as Node3D
-			var away := global_position - pl.global_position if pl else Vector3(0.0, 0.0, 1.0)
-			away.y = 0.0
-			dir = away.normalized() if away.length() > 0.05 else Vector3(0.0, 0.0, 1.0)
-		var fall_t := 0.9 if heavy else (0.6 if variant == 0 else 0.42)
-		var hop := 0.15 if heavy else (0.95 if variant == 0 else 0.45)
-		var kick := 0.5 if heavy else (1.4 if variant == 0 else (2.6 if variant == 1 else 1.0))
-		var angle_end := -PI / 2.0 if (heavy or variant == 1) else (PI / 2.0 + TAU if variant == 0 else PI / 2.0)
-		var y0 := position.y
-		_floor_y = y0
-		var rest: float = float(cfg.radius) * 0.9
-		if heavy:
-			# a stagger: sways side to side with sparks from the cannon arm, then the knees give way
-			for sway in [0.14, -0.12, 0.08]:
-				tw.tween_property(_model, "rotation:z", sway, 0.11)
-				tw.tween_callback(func(): Fx.burst(_cannon.global_position if _cannon else visual_point(), Color(0.3, 0.95, 1.0), 4, 4.0, 0.05, 0.3, 4.0))
-			tw.tween_property(self, "position:y", y0 - 0.3, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_method(_knees, 0.3, 1.5, 0.2)
-			if _cannon:
-				var cannon_tw := create_tween()
-				cannon_tw.tween_property(_cannon, "position", _cannon.position + Vector3(-1.0, 1.7, 0.0), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-				cannon_tw.parallel().tween_property(_cannon, "rotation:z", 2.8, 0.7)
-			for plate in 3:
-				tw.tween_callback(func(): Fx.burst(visual_point(), Color(0.5, 0.62, 0.68), 5, 4.0, 0.09, 0.55, 5.0))
-			tw.tween_property(_model, "rotation:z", 0.0, 0.05)
-		else:
-			# the knees buckle and the body sags before it goes over
-			var kt := create_tween()
-			kt.tween_method(_knees, 0.3, 1.3, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			kt.tween_method(_knees, 1.3, 0.4, fall_t * 0.6)
-		var kb := create_tween()      # the push slides the body along
-		kb.tween_interval(0.5 if heavy else 0.0)
-		kb.tween_property(self, "position:x", position.x + dir.x * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		if arena:
-			kb.parallel().tween_property(self, "position:z", position.z + dir.z * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		# the rotation of the whole body (starts when the up-and-down motion does)
-		var rot_delay := 0.58 if heavy else 0.0      # heavy: after the stagger, so that it lands with the up-and-down motion
-		var set_angle: Callable
-		if arena:
-			var axis := Vector3.UP.cross(dir).normalized()
-			if variant == 2:
-				axis = dir      # roll onto the side
-			var q0 := quaternion
-			set_angle = func(a: float): quaternion = Quaternion(axis, a) * q0
-		else:
-			var z0 := rotation.z
-			set_angle = func(a: float): rotation.z = z0 + sgn * a
-		var back := angle_end - signf(angle_end) * (0.12 if heavy else 0.2)      # the bounce back off the ground
-		var rt := create_tween()
-		rt.tween_interval(rot_delay)
-		rt.tween_method(set_angle, 0.0, angle_end, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not heavy else Tween.EASE_IN_OUT)
-		if variant == 2:
-			rt.parallel().tween_property(_model, "rotation:y", _model.rotation.y + TAU * 1.5, fall_t)
-		rt.tween_method(set_angle, angle_end, back, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		rt.tween_method(set_angle, back, angle_end, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		# the limbs trail behind the turn (arms most, the legs less), then whip past on impact in _splat()
-		var trail := -signf(angle_end)
-		for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
-			if limb:
-				var arm: bool = limb == _arm_l or limb == _arm_r
-				var ft := create_tween()
-				ft.tween_interval(rot_delay)
-				ft.tween_property(limb, "rotation:z", trail * randf_range(1.2, 2.0) if arm else trail * randf_range(0.3, 0.7), fall_t * 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				ft.parallel().tween_property(limb, "rotation:x", randf_range(-0.6, 0.6), fall_t * 0.7)
-		# a stretch through the fall (the squash comes on impact)
-		var st := create_tween()
-		st.tween_interval(rot_delay)
-		st.tween_property(_model, "scale", Vector3(_model.scale.x * 0.92, _model.scale.y * 1.12, _model.scale.z * 0.92), fall_t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		# up (a hop), down onto the pavement
-		tw.tween_property(self, "position:y", y0 + hop, fall_t * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(self, "position:y", y0 + rest, fall_t * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(_splat)      # dust, shake, squash, sprawled limbs and the puddle: all on impact
-		if not heavy:
-			tw.tween_property(self, "position:y", y0 + rest + 0.15, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tw.tween_property(self, "position:y", y0 + rest, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(_twitch)
-		tw.tween_interval(0.5)
-		tw.tween_callback(_recycle)
-		tw.tween_interval(RECYCLE_T)
-	tw.tween_callback(queue_free)
+		Fx.burst(global_position, Color(1.0, 0.85, 0.3), 12, 4.0, 0.05, 0.25)
+		_make_puddle()
+		var dissolve := create_tween()
+		dissolve.set_parallel(true)
+		dissolve.tween_property(_model, "scale", Vector3.ZERO, 0.8)
+		dissolve.tween_property(_model, "rotation", _model.rotation + Vector3(0.0, TAU, 0.0), 0.8)
+		dissolve.chain().tween_callback(queue_free)
+		return
+	if kind == "drone":
+		Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
+		_make_puddle()
+		var drone_tw := create_tween()
+		drone_tw.tween_interval(0.5)
+		drone_tw.tween_callback(_recycle)
+		drone_tw.tween_interval(RECYCLE_T)
+		drone_tw.tween_callback(queue_free)
+	elif death_style == "B":
+		_make_puddle()
+		var break_tw := create_tween()
+		break_tw.tween_property(_model, "scale", Vector3.ZERO, 0.35)
+		break_tw.tween_interval(2.5)
+		break_tw.tween_callback(_recycle)
+		break_tw.tween_interval(RECYCLE_T)
+		break_tw.tween_callback(queue_free)
+	else:
+		_splat()
+		var impact_tw := create_tween()
+		impact_tw.tween_property(self, "position:y", _floor_y + 0.12, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		impact_tw.tween_property(self, "position:y", _floor_y, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		impact_tw.tween_callback(_twitch)
+		impact_tw.tween_interval(0.5)
+		impact_tw.tween_callback(_recycle)
+		impact_tw.tween_interval(RECYCLE_T)
+		impact_tw.tween_callback(queue_free)
 
 func _knees(flex: float) -> void:
 	Rig.set_knee(_leg_l, flex)
@@ -737,6 +684,10 @@ func _splat() -> void:
 	_make_puddle()
 
 var _floor_y := 0.0
+var _death_landed := false
+var _death_elapsed := -1.0
+var _death_vertical_speed := 0.0
+var _death_horizontal_speed := 0.0
 
 # Where the body actually is on the ground: the model is drawn deeper in z than the physics body in side mode (_vz), and it lies away from its pivot.
 func _body_ground() -> Vector3:

@@ -25,6 +25,9 @@ func _opt(prefix: String) -> String:
 	return ""
 
 func _ready() -> void:
+	var death_arg := _opt("--deathstyle=").to_upper()
+	if death_arg in ["A", "B", "C"]:
+		Enemy.death_style = death_arg
 	if _opt("--viewbaked=") != "":
 		_view_baked(_opt("--viewbaked="))
 		return
@@ -428,10 +431,15 @@ func _shot() -> void:
 		story.stage = "gun"
 		player.locked = false
 		player.global_position = Vector3(-1.5, 0.05, 0)
-	if _flag("--shot-kill"):
+	if _flag("--shot-kill") or _flag("--shot-killair"):
 		await get_tree().create_timer(1.0).timeout
 		for n in get_tree().get_nodes_in_group("enemy"):
-			(n as Enemy).take_damage(9999)
+			var enemy := n as Enemy
+			if _flag("--shot-killair"):
+				enemy.position.y += 1.8
+				if enemy.kind != "drone":
+					enemy.velocity.y = 0.0
+			enemy.take_damage(9999)
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()
