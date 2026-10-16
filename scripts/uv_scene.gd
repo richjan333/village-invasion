@@ -268,8 +268,8 @@ func _official(x: float, z: float, model_name: String, role: String) -> void:
 		_box(_room, Vector3(0.16, 0.12, 0.05), Vector3(x, 2.65, z + 0.37), Color("655d4a"))
 
 func _hide_world_corridor() -> void:
-	var camera_z := cam.global_position.z
 	var room_z := _room.global_position.z
+	var camera_z := room_z + 9.0      # where the side camera will stand; the camera is still in the arena view (far behind the door) when the room is built
 	var room_x := _room.global_position.x
 	for root in get_parent().get_children():
 		if root == self or root == _room or not root is Node3D:
