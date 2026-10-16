@@ -10,14 +10,16 @@ enum State { OFF, WARMUP, FIGHT, BREAK, OPEN, DONE }
 
 # per wave: runners, heavies, drones
 const WAVES := [
-	[6, 0, 0],
-	[6, 0, 2],
-	[6, 2, 2],
-	[8, 2, 3],
-	[10, 3, 4],
+	[3, 0, 0],
+	[3, 1, 0],
+	[3, 0, 1],
+	[3, 1, 0],
 ]
-const BREAK_TIME := 5.0
+const BREAK_TIME := 7.0
 const SPAWN_GAP := 0.55
+const STRIKE_PERIOD := 8.0
+const STRIKE_WARNING := 1.2
+const STRIKE_RADIUS := 3.1
 
 var player: Player
 var level: Level
@@ -30,6 +32,8 @@ var _spawn_cd := 0.0
 var _timer := 0.0
 var _entered := false
 var door_light: OmniLight3D
+var _strike_timers := [3.0, 6.5]
+var _strike_warning := [-1.0, -1.0]
 
 func _physics_process(delta: float) -> void:
 	if player == null or Game.state != Game.State.PLAY:
@@ -48,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if player.dead:
 		return
+	_update_strikes(delta)
 	match state:
 		State.WARMUP:
 			_timer -= delta
@@ -125,7 +130,23 @@ func _wave_cleared() -> void:
 	player.ammo = Player.MAX_AMMO
 	player.reloading = false
 	player.ammo_changed.emit(player.ammo, Player.MAX_AMMO, false)
-	Game.say("Vlna %d odražena. Nabij a drž se!" % wave, 2.6)
+	Game.say("Vlna %d odražena. Krátký oddech — nabij a sleduj červené kruhy!" % wave, 3.2)
+
+func _update_strikes(delta: float) -> void:
+	for i in _strike_timers.size():
+		_strike_timers[i] -= delta
+		if _strike_timers[i] <= 0.0 and _strike_warning[i] < 0.0:
+			_strike_warning[i] = STRIKE_WARNING
+			Game.say("POZOR! Dopad lodi — opusť označenou zónu!", 1.25)
+		if _strike_warning[i] >= 0.0:
+			_strike_warning[i] -= delta
+			if _strike_warning[i] < 0.0:
+				var zone: Vector3 = Square.DANGER_ZONES[i]
+				var dx := player.global_position.x - zone.x
+				var dz := player.global_position.z - zone.z
+				if dx * dx + dz * dz <= STRIKE_RADIUS * STRIKE_RADIUS:
+					player.take_damage(24, "ship impact")
+				_strike_timers[i] = STRIKE_PERIOD
 
 func _open_door() -> void:
 	state = State.OPEN

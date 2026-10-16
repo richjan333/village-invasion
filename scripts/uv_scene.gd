@@ -84,7 +84,7 @@ func _pause(seconds: float) -> void:
 func _set_slide(index: int) -> void:
 	var data: Array = SLIDES[index]
 	_screen.text = "%s\n\n%s" % [data[0], data[1]]
-	_screen.add_theme_color_override("font_color", Color(0.83, 0.94, 0.72) if index < 3 else Color(1.0, 0.86, 0.48))
+	_screen.modulate = Color(0.83, 0.94, 0.72) if index < 3 else Color(1.0, 0.86, 0.48)
 
 func _mat(color: Color, rough := 0.86) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

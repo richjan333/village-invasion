@@ -15,6 +15,7 @@ const KD_X := X0 + 13.5
 const OD_X := X0 + 62.5
 const ROCKET := Vector3(X0 + 38.0, 0.0, -21.0)
 const DOOR := Vector3(UV_X, 1.2, UV_FRONT + 0.8)
+const DANGER_ZONES := [Vector3(X0 + 23.0, 0.04, -15.0), Vector3(X0 + 53.0, 0.04, -25.0)]
 
 # Breakable cover: [kind, x, z, hp]; the generator below places these, Destructible.setup() finds their colliders and visuals by position.
 const COVER := [
@@ -40,6 +41,7 @@ static func build(L: Level) -> void:
 	_rocket(L)
 	_cover(L, rng)
 	_dressing(L, rng)
+	_polish(L)
 
 # Walkable area for the aliens: the paving plus the street mouths and alleys, with every solid box carved out (agent radius keeps a heavy off the corners).
 # Called by Level.build once the scenery (which holds the solids) is in the tree.
@@ -201,3 +203,142 @@ static func _dressing(L: Level, rng: RandomNumberGenerator) -> void:
 		L._box(Vector3(X0 + 30.0 + i * 8.0, 4.0, -39.5), Vector3(0.1, 8.0, 0.1), Color(0.8, 0.8, 0.85))
 		L._box(Vector3(X0 + 30.8 + i * 8.0, 7.4, -39.5), Vector3(1.4, 0.9, 0.03), [Color(0.8, 0.14, 0.18), Color(0.15, 0.25, 0.6), Color(0.8, 0.14, 0.18)][i])
 	L._label("NÁMĚSTÍ MÍRU", Vector3(X0 + 38.0, 0.05, 6.8), 150, 0.012, Color(0.45, 0.43, 0.4), Color(0.7, 0.68, 0.64)).rotation_degrees.x = -90.0
+
+# Extra square dressing shares one vertex-coloured mesh.
+static func _polish(L: Level) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cloth := SurfaceTool.new()
+	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Platform and paired columns around the unchanged entrance.
+	for i in 6:
+		var x := UV_X - 8.0 + float(i) * 3.2
+		_box(st, Vector3(x, 4.0, UV_FRONT + 0.15), Vector3(0.55, 8.0, 0.55), Color(0.78, 0.75, 0.68))
+		_box(st, Vector3(x, 0.3, UV_FRONT + 1.3), Vector3(2.8, 0.3, 3.2), Color(0.58, 0.56, 0.53))
+	_box(st, Vector3(UV_X, 9.2, UV_FRONT + 0.15), Vector3(22.0, 0.65, 0.8), Color(0.72, 0.68, 0.58))
+	_star(st, Vector3(UV_X, 10.25, UV_FRONT + 0.58), 0.72)
+	# Banners, benches, bins, news kiosk and two simple period vehicles at the perimeter.
+	for i in 3:
+		var x := X0 + 24.0 + float(i) * 14.0
+		_box(st, Vector3(x, 4.0, -38.8), Vector3(0.12, 8.0, 0.12), Color(0.75, 0.73, 0.68))
+		_flag(cloth, Vector3(x + 1.05, 7.0, -38.74), Vector2(2.1, 1.35))
+	for x in [X0 + 17.0, X0 + 61.0]:
+		_box(st, Vector3(x, 0.55, -2.0), Vector3(2.4, 0.14, 0.55), Color(0.48, 0.28, 0.15))
+		_box(st, Vector3(x, 0.9, -2.25), Vector3(2.4, 0.65, 0.12), Color(0.52, 0.31, 0.18))
+		_box(st, Vector3(x - 2.1, 0.6, -8.0), Vector3(0.65, 1.2, 0.65), Color(0.28, 0.3, 0.31))
+	# Simple kiosks and background bus/tram silhouettes, outside the combat lanes.
+	for x in [X0 + 5.0, X0 + 70.0]:
+		_box(st, Vector3(x, 1.3, -36.0), Vector3(4.0, 2.6, 2.2), Color(0.72, 0.28, 0.16))
+		_box(st, Vector3(x, 2.75, -36.0), Vector3(4.25, 0.25, 2.4), Color(0.28, 0.3, 0.34))
+		_box(st, Vector3(x, 1.5, -34.85), Vector3(2.8, 0.9, 0.04), Color(0.82, 0.83, 0.76))
+	for x in [X0 + 9.0, X0 + 67.0]:
+		_box(st, Vector3(x, 1.45, 7.0), Vector3(8.0, 2.9, 2.6), Color(0.76, 0.68, 0.24))
+		_box(st, Vector3(x, 1.35, 5.62), Vector3(6.4, 1.15, 0.04), Color(0.2, 0.34, 0.48))
+		for dx in [-2.5, 2.5]:
+			_cylinder(st, Vector3(x + dx, 0.6, 5.5), 0.48, 0.16, Color(0.15, 0.15, 0.16))
+	# Warning rings are decorative ground markers; Arena owns their timing and damage.
+	for center in DANGER_ZONES:
+		_ring(st, center, 3.1, 0.055, Color(0.86, 0.27, 0.12))
+	var mesh := ArrayMesh.new()
+	st.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.004, true, true))
+	st.commit(mesh)
+	var mi := MeshInstance3D.new()
+	mi.name = "SquarePolish"
+	mi.mesh = mesh
+	mi.add_to_group("level_code")
+	L.add_child(mi)
+	var flag_mesh := ArrayMesh.new()
+	cloth.set_material(_cloth_material())
+	cloth.commit(flag_mesh)
+	var flag_node := MeshInstance3D.new()
+	flag_node.name = "SquareFlags"
+	flag_node.mesh = flag_mesh
+	flag_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flag_node.add_to_group("level_code")
+	L.add_child(flag_node)
+	for i in 3:
+		L._label(["OBČANÉ, VPŘED!", "ZA MÍR A SOCIALISMUS", "PŘÁTELSTVÍ NÁRODŮ"][i], Vector3(X0 + 25.0 + i * 14.0, 6.8, -38.55), 58, 0.006, Color(1.0, 0.9, 0.68), Color(0.4, 0.03, 0.04))
+
+static func _box(st: SurfaceTool, center: Vector3, size: Vector3, col: Color) -> void:
+	var h := size * 0.5
+	var faces := [[Vector3(0,0,1),Vector3(1,0,0),Vector3(0,1,0)],[Vector3(0,0,-1),Vector3(-1,0,0),Vector3(0,1,0)],[Vector3(1,0,0),Vector3(0,0,-1),Vector3(0,1,0)],[Vector3(-1,0,0),Vector3(0,0,1),Vector3(0,1,0)],[Vector3(0,1,0),Vector3(1,0,0),Vector3(0,0,-1)],[Vector3(0,-1,0),Vector3(1,0,0),Vector3(0,0,1)]]
+	for f in faces:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var cn := Vector3(n.x*h.x,n.y*h.y,n.z*h.z)
+		var uu := Vector3(u.x*h.x,u.y*h.y,u.z*h.z)
+		var vv := Vector3(v.x*h.x,v.y*h.y,v.z*h.z)
+		for p in [center+cn-uu-vv,center+cn+uu+vv,center+cn+uu-vv,center+cn-uu-vv,center+cn-uu+vv,center+cn+uu+vv]:
+			st.set_color(col)
+			st.set_normal(n)
+			st.add_vertex(p)
+
+static func _cylinder(st: SurfaceTool, center: Vector3, radius: float, depth: float, col: Color) -> void:
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		var b := TAU * float(i + 1) / 12.0
+		for p in [center, center+Vector3(cos(b)*radius,0,sin(b)*radius), center+Vector3(cos(a)*radius,0,sin(a)*radius)]:
+			st.set_color(col)
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p)
+
+static func _ring(st: SurfaceTool, c: Vector3, r: float, width: float, col: Color) -> void:
+	for i in 48:
+		var a := TAU * float(i) / 48.0
+		var b := TAU * float(i + 1) / 48.0
+		var p0 := c + Vector3(cos(a)*r,0,sin(a)*r)
+		var p1 := c + Vector3(cos(b)*r,0,sin(b)*r)
+		var q0 := c + Vector3(cos(a)*(r-width),0,sin(a)*(r-width))
+		var q1 := c + Vector3(cos(b)*(r-width),0,sin(b)*(r-width))
+		for p in [p0,p1,q1,p0,q1,q0]:
+			st.set_color(col)
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p)
+
+static func _star(st: SurfaceTool, c: Vector3, r: float) -> void:
+	for i in 10:
+		var a := PI / 2.0 + TAU * float(i) / 10.0
+		var b := PI / 2.0 + TAU * float(i + 1) / 10.0
+		var ra := r if i % 2 == 0 else r * 0.43
+		var rb := r if (i + 1) % 2 == 0 else r * 0.43
+		for p in [c, c+Vector3(cos(b)*rb,sin(b)*rb,0), c+Vector3(cos(a)*ra,sin(a)*ra,0)]:
+			st.set_color(Color(0.9,0.12,0.1))
+			st.set_normal(Vector3(0,0,1))
+			st.add_vertex(p)
+
+static func _flag(st: SurfaceTool, center: Vector3, size: Vector2) -> void:
+	for y in 4:
+		for x in 8:
+			var u0 := float(x) / 8.0
+			var u1 := float(x + 1) / 8.0
+			var v0 := float(y) / 4.0
+			var v1 := float(y + 1) / 4.0
+			var p0 := center + Vector3((u0 - 0.5) * size.x, (v0 - 0.5) * size.y, 0)
+			var p1 := center + Vector3((u1 - 0.5) * size.x, (v0 - 0.5) * size.y, 0)
+			var p2 := center + Vector3((u1 - 0.5) * size.x, (v1 - 0.5) * size.y, 0)
+			var p3 := center + Vector3((u0 - 0.5) * size.x, (v1 - 0.5) * size.y, 0)
+			for p in [p0, p1, p2, p0, p2, p3]:
+				st.set_uv(Vector2((p.x - (center.x - size.x * 0.5)) / size.x, (p.y - (center.y - size.y * 0.5)) / size.y))
+				st.set_normal(Vector3(0, 0, 1))
+				st.add_vertex(p)
+
+static func _cloth_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+void vertex() {
+	float u = UV.x;
+	VERTEX.z += sin(TIME * 2.2 - u * 5.0) * 0.18 * u + sin(TIME * 3.4 - u * 9.0) * 0.035 * u;
+}
+void fragment() {
+	vec3 red = vec3(0.78, 0.08, 0.11);
+	vec3 white = vec3(0.92, 0.91, 0.84);
+	vec3 blue = vec3(0.08, 0.2, 0.52);
+	ALBEDO = UV.x < 0.5 - abs(UV.y - 0.5) ? blue : (UV.y < 0.5 ? white : red);
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
