@@ -1007,11 +1007,16 @@ func _crowdtest() -> void:
 	print("CROWDTEST explosion: ", near.size(), " in range, ", down, " on the ground")
 	if down < 1:
 		fails.append("nobody in range dropped to the ground")
-	for k in 6:      # keep blasting (each person reacts at most every few seconds) until someone stumbles or runs
+	for k in 12:      # keep blasting (each person reacts at most every few seconds) until someone stumbles or runs
 		if other > 0:
 			break
 		await get_tree().create_timer(4.2).timeout
+		for c in get_tree().get_nodes_in_group("crowd"):      # blast where somebody still is (the first victim may have run off)
+			if is_instance_valid(c) and not c.is_down() and not c.is_hiding():
+				boom_at = (c as Node3D).global_position
+				break
 		Fx.explosion(boom_at + Vector3(0, 0.5, 0), Color(1.0, 0.45, 0.15), 1.0)
+		CrowdPerson.shock(get_tree(), boom_at)
 		await get_tree().create_timer(0.1).timeout
 		for c in get_tree().get_nodes_in_group("crowd"):
 			if c._was_stumbled or c.is_hiding():
@@ -1196,6 +1201,7 @@ func _arenatest() -> void:
 		story.skip()
 		await get_tree().create_timer(0.5).timeout
 	player.locked = false
+	player.set_gun(true)
 	spawner.active = false
 	player.global_position = Vector3(Level.SQ_X0 + 12.0, 0.05, 3.0)
 	await get_tree().create_timer(1.0).timeout
@@ -1225,8 +1231,22 @@ func _arenatest() -> void:
 		fails.append("the door did not open")
 	player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
 	await get_tree().create_timer(0.5).timeout
-	if Game.state != Game.State.WIN:
-		fails.append("reaching the door did not end the first part (state %d)" % Game.state)
+	# the door starts the Committee briefing: the flintlock is taken, and after the (skipped) scene the hero is out on the road with it back
+	if not _uv_scene_started:
+		fails.append("reaching the door did not start the Committee briefing")
+	else:
+		await get_tree().create_timer(2.0).timeout
+		for n in get_children():
+			if n is UvScene:
+				if player.has_gun:
+					fails.append("the hero still has the gun in the briefing room")
+				n._skip = true
+		await get_tree().create_timer(7.0).timeout
+		if player.locked or not player.has_gun:
+			fails.append("after the briefing the hero is still locked or has no gun (locked %s, gun %s)" % [player.locked, player.has_gun])
+		for n in get_children():
+			if n is UvScene:
+				fails.append("the briefing scene did not clean up")
 	if fails.is_empty():
 		print("ARENATEST PASS")
 	else:
