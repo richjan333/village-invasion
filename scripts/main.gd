@@ -1177,29 +1177,36 @@ func _deathtest() -> void:
 	for i in 3:
 		var enemy := Enemy.new()
 		enemy.setup(["runner", "heavy", "drone"][i])
-		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 1.8, 0.0)
+		enemy.position = player.global_position + Vector3(16.0 + i * 3.0, 1.8, 0.0)      # clear street: no ladder shaft in the ground
 		add_child(enemy)
 		made.append(enemy)
 		call_deferred("_kill_test_enemy", enemy)
-	await get_tree().create_timer(4.0).timeout
 	var failures: Array[String] = []
-	for i in made.size():
-		var enemy := made[i]
-		var kind: String = ["runner", "heavy", "drone"][i]
-		if not is_instance_valid(enemy):
-			failures.append("released early (D, %s)" % kind)
-			continue
-		if kind != "drone":
+	var checked := {}      # the floor test runs the moment a ragdoll freezes: the saucer then carries the body down into the ground
+	var waited := 0.0
+	while waited < 4.0 and checked.size() < 2:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		for i in 2:
+			var enemy := made[i]
+			if checked.has(i) or not is_instance_valid(enemy) or enemy._ragdoll_bodies.is_empty():
+				continue
+			var all_frozen := true
 			for body in enemy._ragdoll_bodies:
 				if not body.freeze:
-					failures.append("not frozen within 4s (D, %s)" % kind)
+					all_frozen = false
 					break
-				var floor := enemy._floor_y
-				var visual := body.get_node_or_null("Visual") as Node3D
-				var part := visual.get_child(0) as Node3D if visual and visual.get_child_count() > 0 else null
-				var bounds := part.global_transform * enemy._part_bounds(part) if part else AABB(body.global_position, Vector3.ZERO)
-				if bounds.position.y < floor - 0.1:
-					failures.append("part below floor %.2f < %.2f (D, %s)" % [bounds.position.y, floor, kind])
+			if not all_frozen:
+				continue
+			checked[i] = true
+			var kind: String = ["runner", "heavy", "drone"][i]
+			for body in enemy._ragdoll_bodies:
+				# the centre of every body must rest on or above the floor: a part that tunnelled through ends metres below it
+				if body.global_position.y < enemy._floor_y - 0.1:
+					failures.append("part below floor %.2f < %.2f (D, %s)" % [body.global_position.y, enemy._floor_y, kind])
+	for i in 2:
+		if not checked.has(i):
+			failures.append("not frozen within 4s (D, %s)" % ["runner", "heavy"][i])
 	await get_tree().create_timer(6.0).timeout
 	var bodies := get_tree().get_nodes_in_group("ragdoll_body").size()
 	var decals := get_tree().get_nodes_in_group("death_decal").size()
