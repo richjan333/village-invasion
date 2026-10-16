@@ -21,9 +21,27 @@ const _FACES := [
 const COTTAGES := [["house_e", 700.5, -4.6, 1.0]]
 const TREES := [["oak", 716.8, -3.0, 1.15], ["oak2", 729.4, -3.1, 1.2], ["fruit_tree", 696.8, -3.2, 1.2], ["fruit_tree", 739.4, -3.0, 1.1], ["fruit_tree", 754.6, -3.4, 1.1], ["bush_round", 705.2, -3.0, 1.0], ["bush_round", 742.0, -2.8, 1.0]]
 
+const STORE_X0 := 704.5      # the red wire fence belongs to the family houses: none in front of the department store
+const STORE_X1 := 753.5
+
+# Removes the wire fence and its concrete plinth along the department store.
+static func strip_fence(root: Node) -> int:
+	var n := 0
+	for c in root.get_children():
+		var x: float = c.position.x if c is Node3D else 0.0
+		if x < STORE_X0 or x > STORE_X1:
+			continue
+		if c is Prop and (c as Prop).model == "fence_wire" and absf(c.position.z + 0.7) < 0.2:
+			c.queue_free()
+			n += 1
+		elif c is Block and absf(c.position.z + 0.6) < 0.15 and c.position.y < 0.5 and (c as Block).color.is_equal_approx(Color(0.64, 0.62, 0.58)):
+			c.queue_free()
+			n += 1
+	return n
+
 # Removes the well from the loaded scenery and puts the tractor from the pavement onto the road (its 1.5 m collider goes with it).
 static func strip_old(root: Node) -> int:
-	var n := 0
+	var n := strip_fence(root)
 	for c in root.get_children():
 		if c is Prop and (c as Prop).model == "tractor" and absf(c.position.x - TRACTOR_X) < 1.0:
 			c.position.z = TRACTOR_Z

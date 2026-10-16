@@ -2,11 +2,11 @@ class_name DepartmentStore
 extends RefCounted
 # A low, broad department store with a cylindrical drum and a residential tower behind it.
 
-const CONCRETE := Color(0.62, 0.60, 0.57)
-const CONCRETE_LIGHT := Color(0.69, 0.67, 0.63)
-const CONCRETE_DARK := Color(0.48, 0.47, 0.45)
-const GLASS := Color(0.12, 0.15, 0.18)
-const RED := Color(0.5, 0.22, 0.2)
+const CONCRETE := Color(0.54, 0.52, 0.49)
+const CONCRETE_LIGHT := Color(0.64, 0.62, 0.58)
+const CONCRETE_DARK := Color(0.38, 0.37, 0.36)
+const GLASS := Color(0.06, 0.08, 0.11)
+const RED := Color(0.55, 0.2, 0.16)
 const WATER := Color(0.31, 0.43, 0.48)
 const _FACES := [
 	[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)],
@@ -39,6 +39,10 @@ static func build(level: Node3D) -> void:
 	_box(concrete, Vector3(737.0, 5.45, -9.0), Vector3(30.0, 4.3, 7.0), CONCRETE)
 	_box(trim, Vector3(737.0, 3.82, -5.35), Vector3(30.0, 0.38, 0.28), RED)
 	_box(concrete, Vector3(737.0, 3.48, -5.2), Vector3(31.0, 0.28, 7.7), CONCRETE_LIGHT)
+	# Round columns under the canopy (it must not float), and a taller red fascia band for the sign.
+	for i in 8:
+		_cylinder(concrete, Vector3(723.0 + float(i) * 4.1, 0.0, -1.9), 0.2, 3.4, CONCRETE_LIGHT)
+	_box(trim, Vector3(737.0, 3.82, -5.35), Vector3(30.0, 0.7, 0.3), RED)
 	# Storefront mullions and subtle vertical formwork grooves.
 	for i in 15:
 		var x := 722.5 + float(i) * 2.07
@@ -53,9 +57,9 @@ static func build(level: Node3D) -> void:
 	var mesh := ArrayMesh.new()
 	concrete.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
 	concrete.commit(mesh)
-	glass.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false))
+	glass.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true))
 	glass.commit(mesh)
-	trim.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false))
+	trim.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true))
 	trim.commit(mesh)
 	light.set_material(Art.toon(Color(1.0, 0.78, 0.52), Color(1.0, 0.58, 0.27), 1.5, false))
 	light.commit(mesh)
@@ -71,17 +75,17 @@ static func _add_mesh(level: Node3D, name: String, mesh: ArrayMesh) -> void:
 	level.add_child(mi)
 
 static func _labels(level: Node3D) -> void:
-	_label(level, "OBCHODNÍ DŮM LHOTA", Vector3(737.0, 3.86, -5.12), 0.0031, 2.0)
+	_label(level, "OBCHODNÍ DŮM LHOTA", Vector3(737.0, 3.84, -5.16), 0.0072, 14.0)
 	var names := ["POTRAVINY", "TEXTIL", "OBUV", "ELEKTRO", "HRAČKY", "SPORT", "KNIHY"]
 	for i in names.size():
-		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.18, -5.12), 0.0023, 0.78)
+		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.7, -5.12), 0.0042, 3.0, Color(0.16, 0.13, 0.12))
 
-static func _label(level: Node3D, value: String, pos: Vector3, px: float, width: float) -> void:
+static func _label(level: Node3D, value: String, pos: Vector3, px: float, width: float, color := Color(0.94, 0.88, 0.72)) -> void:
 	var label := Label3D.new()
 	label.text = value
 	label.font_size = 64
 	label.pixel_size = px
-	label.modulate = Color(0.94, 0.88, 0.72)
+	label.modulate = color
 	label.outline_size = 0
 	label.shaded = false
 	label.width = width
