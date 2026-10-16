@@ -38,6 +38,7 @@ var _clock_hand: Node3D
 var _badge: Node3D
 var _gesture_tweens: Array[Tween] = []
 var _test_fast := false
+var _hidden_world_meshes: Array[Dictionary] = []
 
 signal completed
 
@@ -96,6 +97,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		await hud.card_in("1. část – KONEC", "2. část: Kam zmizely krávy?", "", 0.5, 1.6)
 		await hud.card_out(0.6)
 	cam.focus_active = false
+	_restore_world_meshes()
 	player.set_arena(_old_arena)
 	player.locked = false
 	player.global_position = Vector3(Square.DOOR.x + 5.0, 0.05, Square.DOOR.z - 8.0)
@@ -150,6 +152,7 @@ func _build_room() -> void:
 	# Pull the room from inside the 12 m deep UV building into the square as a cutaway.
 	_room.position = Vector3(Square.DOOR.x - 5.8, 0, Square.DOOR.z + 34.0)
 	add_child(_room)
+	_hide_world_corridor()
 	_box(_room, Vector3(15, 0.25, 9), Vector3(0, 0.0, 0), Color("675d46"))
 	_box(_room, Vector3(15, 5, 0.22), Vector3(0, 2.5, -4.5), Color("a99b75"))
 	_box(_room, Vector3(0.22, 5, 9), Vector3(-7.5, 2.5, 0), Color("837b62"))
@@ -164,20 +167,21 @@ func _build_room() -> void:
 	if hero:
 		hero.name = "KajaInDoorway"
 		hero.position = Vector3(6.25, 0, 1.35)
-		hero.rotation.y = PI
+		hero.rotation.y = 0.0
 		hero.scale = Vector3.ONE * 0.92
+		hero.visible = true
 		_room.add_child(hero)
 	# projected slide screen, framed like a ministry presentation board
-	_box(_room, Vector3(5.1, 2.9, 0.18), Vector3(0, 3.15, -4.25), Color("302d25"))
+	_box(_room, Vector3(8.5, 3.2, 0.18), Vector3(0, 3.15, -4.25), Color("302d25"))
 	_screen = Label3D.new()
 	_screen.position = Vector3(0, 3.15, -4.13)
-	_screen.width = 430
+	_screen.width = 780
 	_screen.pixel_size = 0.01
-	_screen.font_size = 32
+	_screen.font_size = 38
 	_screen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_screen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_screen.modulate = Color("dce9c7")
-	_screen.outline_size = 8
+	_screen.outline_size = 10
 	_screen.outline_modulate = Color(0.04, 0.05, 0.03, 1)
 	_room.add_child(_screen)
 	_set_slide(0)
@@ -243,6 +247,9 @@ func _official(x: float, z: float, model_name: String, role: String) -> void:
 	model.rotation.y = PI
 	model.scale = Vector3.ONE * 0.9
 	_room.add_child(model)
+	var gun := model.find_child("GunPivot", true, false)
+	if gun != null:
+		gun.visible = false
 	var loco := Locomotion.new(model, "villager")
 	model.set_meta("uv_loco", loco)
 	var gesture := create_tween().set_loops()
@@ -258,6 +265,41 @@ func _official(x: float, z: float, model_name: String, role: String) -> void:
 	_gesture_tweens.append(gesture)
 	if role == "chair":
 		_box(_room, Vector3(0.16, 0.12, 0.05), Vector3(x, 2.65, z + 0.37), Color("655d4a"))
+
+func _hide_world_corridor() -> void:
+	var camera_z := cam.global_position.z
+	var room_z := _room.global_position.z
+	var room_x := _room.global_position.x
+	for root in get_parent().get_children():
+		if root == self or root == _room or not root is Node3D:
+			continue
+		_hide_corridor_nodes(root as Node3D, room_x, room_z, camera_z)
+
+func _hide_corridor_nodes(node: Node3D, room_x: float, room_z: float, camera_z: float) -> void:
+	var node_name := String(node.name).to_lower()
+	var target := node is Prop or node is Block or node_name.contains("lamp") or node_name.contains("barricade") or node_name.contains("sandbag")
+	if target:
+		var pos := node.global_position
+		if absf(pos.x - room_x) <= 7.5 and pos.z > room_z - 4.5 and pos.z < camera_z:
+			_hide_visuals(node)
+	for child in node.get_children():
+		if child is Node3D:
+			_hide_corridor_nodes(child as Node3D, room_x, room_z, camera_z)
+
+func _hide_visuals(node: Node) -> void:
+	if node is VisualInstance3D:
+		var visual := node as VisualInstance3D
+		_hidden_world_meshes.append({"node": visual, "visible": visual.visible})
+		visual.visible = false
+	for child in node.get_children():
+		_hide_visuals(child)
+
+func _restore_world_meshes() -> void:
+	for entry in _hidden_world_meshes:
+		var visual: VisualInstance3D = entry.node
+		if is_instance_valid(visual):
+			visual.visible = entry.visible
+	_hidden_world_meshes.clear()
 
 func _prop(at: Vector3, size: Vector3, color: Color) -> Node3D:
 	var n := _box(_room, size, at, color)
