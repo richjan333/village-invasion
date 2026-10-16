@@ -6,6 +6,8 @@ extends RefCounted
 # The well's collider (a 1.6 x 0.9 x 1.6 box in the scenery) stays: the memorial's three steps are exactly that big.
 
 const MEMORIAL_X := 723.0
+const TRACTOR_X := 745.0
+const TRACTOR_Z := 3.1      # on the road (kerb at 1.77, the aliens walk at 3.7)
 const STONE := Color(0.7, 0.69, 0.65)
 const STONE_DARK := Color(0.52, 0.52, 0.52)
 const GRANITE := Color(0.2, 0.2, 0.24)
@@ -19,10 +21,16 @@ const _FACES := [
 const COTTAGES := [["house_e", 700.5, -4.6, 1.0], ["house_c", 710.0, -5.4, 1.0], ["house_g", 735.0, -4.5, 1.0], ["house_bungalow", 744.5, -5.0, 1.0], ["house_a", 751.5, -5.6, 1.0]]
 const TREES := [["oak", 716.8, -3.0, 1.15], ["oak2", 729.4, -3.1, 1.2], ["fruit_tree", 696.8, -3.2, 1.2], ["fruit_tree", 739.4, -3.0, 1.1], ["fruit_tree", 754.6, -3.4, 1.1], ["bush_round", 705.2, -3.0, 1.0], ["bush_round", 742.0, -2.8, 1.0]]
 
-# Removes the well from the loaded scenery.
+# Removes the well from the loaded scenery and puts the tractor from the pavement onto the road (its 1.5 m collider goes with it).
 static func strip_old(root: Node) -> int:
 	var n := 0
 	for c in root.get_children():
+		if c is Prop and (c as Prop).model == "tractor" and absf(c.position.x - TRACTOR_X) < 1.0:
+			c.position.z = TRACTOR_Z
+			n += 1
+		elif c is Solid and absf(c.position.x - TRACTOR_X) < 0.5 and absf((c as Solid).size.x - 2.8) < 0.1 and absf((c as Solid).size.y - 1.5) < 0.1:
+			c.queue_free()
+			n += 1
 		if c is Prop and (c as Prop).model == "well" and absf(c.position.x - MEMORIAL_X) < 3.0:
 			c.queue_free()
 			n += 1

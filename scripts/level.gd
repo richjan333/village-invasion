@@ -1646,8 +1646,7 @@ func _layout() -> void:
 	_barricade("panels", 740, [["villager_old", false], ["villager_cap", true]])
 	_barricade("sandbags", 749, [["villager_scarf", true], ["villager_cap", true]])
 	_parked_car("car_pink", 701)
-	_prop("tractor", Vector3(745, 0, 0))
-	_solid(Vector3(745, 0.75, 0), Vector3(2.8, 1.5, 1.4))
+	_prop("tractor", Vector3(745, 0, VillageGreen.TRACTOR_Z))      # parked on the road, not on the pavement: scenery, no collider
 	_crate(713)
 	_crate(735, 0.6)
 	_crate(753.5)
