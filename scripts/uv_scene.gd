@@ -54,9 +54,11 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	player.set_arena(false)
 	_build_room()
 	cam.focus_active = true
-	cam.focus_pos = Vector2(Square.DOOR.x, 2.8)
-	cam.focus_dist = 19.0
-	await _camera_to(Vector2(Square.DOOR.x - 3.0, 2.7), 12.0, 0.45)
+	var room_center := Vector3(_room.global_position.x, 2.5, _room.global_position.z)
+	cam.focus_pos = Vector2(room_center.x, room_center.y)
+	cam.focus_dist = 3.4
+	_log_room_view(room_center)
+	await _camera_to(Vector2(room_center.x, 2.7), 3.4, 0.45)
 	if _test_fast:
 		_skip = true
 		_skip = false
@@ -66,14 +68,14 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 			break
 		if i == 5:
 			_set_slide(0)
-			await _camera_to(Vector2(Square.DOOR.x - 5.8, 3.2), 10.0, 0.35)
+			await _camera_to(Vector2(room_center.x, 2.7), 3.4, 0.35)
 		elif i == 6:
 			_set_slide(1)
 		elif i == 7:
 			_set_slide(2)
 		elif i == 10:
 			_set_slide(3)
-			await _camera_to(Vector2(Square.DOOR.x - 5.8, 3.0), 11.0, 0.3)
+			await _camera_to(Vector2(room_center.x, 2.7), 3.4, 0.3)
 		if i == 4:
 			Sfx.play("door", -5.0, 0.7)
 		if i == 5 or i == 6 or i == 7:
@@ -82,7 +84,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 			Sfx.play("pickup", -3.0, 0.75)
 			var handoff := create_tween()
 			handoff.tween_property(_badge, "position", Vector3(-5.8, 1.6, 1.3), 0.45)
-			await _camera_to(Vector2(Square.DOOR.x - 11.5, 2.4), 7.0, 0.35)
+			await _camera_to(Vector2(room_center.x - 1.0, 2.7), 3.4, 0.35)
 			Sfx.play("hit", -2.0, 0.55)
 		var line: Array = LINES[i]
 		Game.say("%s: %s" % [line[0], line[1]], 3.5)
@@ -145,7 +147,8 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color) -> MeshInsta
 func _build_room() -> void:
 	_room = Node3D.new()
 	_room.name = "UvBriefingRoom"
-	_room.position = Vector3(Square.DOOR.x - 5.8, 0, Square.DOOR.z - 3.0)
+	# Pull the room from inside the 12 m deep UV building into the square as a cutaway.
+	_room.position = Vector3(Square.DOOR.x - 5.8, 0, Square.DOOR.z + 34.0)
 	add_child(_room)
 	_box(_room, Vector3(15, 0.25, 9), Vector3(0, 0.0, 0), Color("675d46"))
 	_box(_room, Vector3(15, 5, 0.22), Vector3(0, 2.5, -4.5), Color("a99b75"))
@@ -160,7 +163,7 @@ func _build_room() -> void:
 	var hero := Art.model("hero")
 	if hero:
 		hero.name = "KajaInDoorway"
-		hero.position = Vector3(-6.25, 0, 1.35)
+		hero.position = Vector3(6.25, 0, 1.35)
 		hero.rotation.y = PI
 		hero.scale = Vector3.ONE * 0.92
 		_room.add_child(hero)
@@ -266,3 +269,10 @@ func _camera_to(pos: Vector2, dist: float, duration: float) -> void:
 	tw.tween_property(cam, "focus_pos", pos, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(cam, "focus_dist", dist, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
+
+func _log_room_view(center: Vector3) -> void:
+	var camera_position := Vector3(center.x, 2.8, cam.focus_dist)
+	var to_room := center - camera_position
+	var forward := Vector3(0.0, -sin(deg_to_rad(3.0)), -cos(deg_to_rad(3.0)))
+	var angle := rad_to_deg(acos(clampf(forward.dot(to_room.normalized()), -1.0, 1.0)))
+	print("UV room view: door=", Square.DOOR, " room_center=", center, " camera≈", camera_position, " axis_angle=", snappedf(angle, 0.1), "°")
