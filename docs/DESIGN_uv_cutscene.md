@@ -73,9 +73,18 @@ Použít vzor z `story.gd`: `hud.card_in/out`, `Game.say` pro titulky s tweeny, 
 
 Rozsah: ~1,5–2 pracovní dny (scéna + modely + slidy), dá se rozdělit: (a) interiér+kamera, (b) úředníci, (c) slidy+text, (d) skript+audio.
 
-## 6. Otevřené otázky pro zadavatele
-1. Souhlas s kombinací „scéna v enginu + slidy na plátně"?
-2. Má scéna být přeskočitelná a hrát se jen při prvním vstupu? (návrh: ano)
-3. Jazyk titulků jen česky? (návrh: ano)
-4. Tón: dnešní návrh je lehce satirický; chcete ostřejší (cenzura, zápis) nebo mírnější?
-5. Co se stalo s krávami (odhalení v 2. části) – zatím ponecháno nezodpovězené; mimozemšťané? Návrh: nechat otevřené.
+## 6. Rozhodnutí a produkční zadání
+
+- **Provedení (schváleno):** animace v herním enginu se slidy promítanými na plátno.
+- **Tón (schváleno):** ponechat navrženou lehkou satiru.
+- **Přeskočení:** scéna půjde přeskočit Enterem/mezerníkem a spustí se jen při prvním vstupu do ÚV.
+- **Jazyk:** české titulky a dialogy.
+- **Odhalení:** příčina zmizení krav zůstane do druhé části nezodpovězená.
+
+### Předání do implementace
+
+Po vstupu do ÚV spustit cutaway scénu v herní grafice. Dialogy a slidy mají předat úkol **„Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami“**; ten se po skončení zobrazí přes `hud.set_objective`. Scéna končí kartou „1. část – KONEC. 2. část: Kam zmizely krávy?“ a hráč pokračuje směrem k JZD. Vtipy zůstávají zaměřené na byrokratický jazyk a statistiky; nepoužívat skutečné politické osoby.
+
+### Rozsah tohoto návrhu
+
+Tento dokument uzavírá obsahové a vizuální rozhodnutí pro RDJ-22. Implementační odhad zůstává přibližně 1,5–2 pracovní dny; samotné vytvoření scény, modelů a návaznosti ve hře je navazující implementační práce.

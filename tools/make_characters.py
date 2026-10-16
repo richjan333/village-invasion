@@ -13,7 +13,7 @@ import charlib as L
 from charlib import mat, fabric, loft, blob, box, strand, cyl, head, face_parts, empty, clear, join, smoothstep, gauss, sample_ctrl
 from mathutils import Vector, Euler
 
-OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models"))
+OUT = os.environ.get("CHAR_OUT") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "models"))
 ONLY = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
 os.makedirs(OUT, exist_ok=True)
 
