@@ -326,7 +326,7 @@ func _arena_think(delta: float) -> void:
 		match kind:
 			"runner":
 				if dist > 1.0:
-					want = dirv + side * sin(_t * 2.3 + _lane * 4.0) * (0.45 if dist > 3.0 else 0.0)      # weaves while closing in
+					want = dirv + side * sin(_t * 2.3 + _lane * 4.0) * (0.45 if dist > 3.0 and not _routed else 0.0)      # weaves while closing in
 			"heavy":
 				if dist > cfg.range * 0.6:
 					want = dirv
@@ -414,16 +414,21 @@ func _steer(dirv: Vector3, delta: float) -> Vector3:
 	sq.motion.y = 0.0
 	var free: Array = space.cast_motion(sq)
 	var ray := PhysicsRayQueryParameters3D.create(sq.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
-	_routed = not ((free[0] >= 1.0 and space.intersect_ray(ray).is_empty()) or global_position.distance_to(target.global_position) < 1.6)
+	# cast_motion ignores initial overlaps. The centre ray can miss a corner that
+	# the body already touches, so test the entire starting footprint as well.
+	var clear: bool = free[0] >= 1.0 and space.intersect_ray(ray).is_empty() and space.intersect_shape(sq, 1).is_empty()
+	_routed = not (clear or global_position.distance_to(target.global_position) < 1.6)
 	if not _routed:
 		_path = PackedVector3Array()
+		_path_in = 0.0
 		return dirv
 	_path_in -= delta
-	if _path.is_empty() or _path_in <= 0.0:
+	if _path_in <= 0.0:
 		_path_in = 0.35
 		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, target.global_position, true)
 		_path_i = 1
-	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.7:
+	# A loose waypoint tolerance cuts the corner of rotated wrecks.
+	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.2:
 		_path_i += 1
 	if _path_i >= _path.size():
 		return dirv

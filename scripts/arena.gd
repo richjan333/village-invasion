@@ -30,6 +30,8 @@ var _spawn_cd := 0.0
 var _timer := 0.0
 var _entered := false
 var door_light: OmniLight3D
+var _next_entry := -1
+var _door_hint: Label
 
 func _physics_process(delta: float) -> void:
 	if player == null or Game.state != Game.State.PLAY:
@@ -55,9 +57,13 @@ func _physics_process(delta: float) -> void:
 				_start_wave()
 		State.FIGHT:
 			_spawn_cd -= delta
+			if not _queue.is_empty() and _next_entry < 0 and _spawn_cd <= 0.35:
+				_next_entry = randi() % Square.SPAWNS.size()
+				Square.warn_entry(level, _next_entry)
 			if not _queue.is_empty() and _spawn_cd <= 0.0:
 				_spawn_cd = SPAWN_GAP
 				_spawn_one(_queue.pop_back())
+				_next_entry = -1
 			if _queue.is_empty() and get_tree().get_nodes_in_group("enemy").is_empty():
 				_wave_cleared()
 		State.BREAK:
@@ -98,7 +104,8 @@ func _start_wave() -> void:
 		_queue.append("drone")
 	_queue.shuffle()
 	state = State.FIGHT
-	_spawn_cd = 0.0
+	_spawn_cd = 0.35
+	_next_entry = -1
 	if get_tree().get_nodes_in_group("crowd").size() < 16:
 		CrowdPerson.spawn_group(self, 3)
 	Game.say("Vlna %d/%d" % [wave, WAVES.size()], 2.2)
@@ -107,12 +114,15 @@ func _start_wave() -> void:
 		hud.set_objective("Vlna %d/%d – udrž náměstí" % [wave, WAVES.size()])
 
 func _spawn_one(kind: String) -> void:
-	var points: Array = Square.SPAWNS
-	var p: Vector3 = points[randi() % points.size()]
+	var entry := _next_entry if _next_entry >= 0 else randi() % Square.SPAWNS.size()
+	var p := Square.spawn_point(level, entry)
+	if not p.is_finite():
+		_queue.append(kind)
+		return
 	var e := Enemy.new()
 	e.arena = true
 	e.setup(kind)
-	e.position = Vector3(p.x + randf_range(-1.0, 1.0), 1.4 if kind == "drone" else 0.1, p.z + randf_range(-1.0, 1.0))
+	e.position = Vector3(p.x, 1.4 if kind == "drone" else 0.1, p.z)
 	get_tree().current_scene.add_child(e)
 
 func _wave_cleared() -> void:
@@ -129,6 +139,9 @@ func _wave_cleared() -> void:
 
 func _open_door() -> void:
 	state = State.OPEN
+	for n in get_tree().get_nodes_in_group("square_uv_panel"):
+		(n as Block).set_toon(Color("ffda9c"), Color("ffc078"), 2.2)
+	_make_door_hint()
 	get_tree().call_group("crowd", "leave")
 	Game.say("ÚV: Dveře se otevírají! Dovnitř, Kájo!", 4.0)
 	Sfx.play("win", -8.0)
@@ -150,3 +163,48 @@ func debug_finish_fight() -> void:
 	_queue.clear()
 	wave = WAVES.size()
 	_open_door()
+
+# Screen-edge objective remains legible even when the entrance is outside the camera.
+func _make_door_hint() -> void:
+	if is_instance_valid(_door_hint):
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 9
+	add_child(layer)
+	_door_hint = Label.new()
+	_door_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_door_hint.add_theme_font_size_override("font_size", 22)
+	_door_hint.add_theme_color_override("font_color", Color("ffda9c"))
+	_door_hint.add_theme_color_override("font_outline_color", Color("252c33"))
+	_door_hint.add_theme_constant_override("outline_size", 5)
+	layer.add_child(_door_hint)
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_door_hint):
+		return
+	_door_hint.visible = state == State.OPEN and Game.state == Game.State.PLAY
+	if not _door_hint.visible:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var viewport_rect := get_viewport().get_visible_rect()
+	if viewport_rect.size.x < 160 or viewport_rect.size.y < 160:
+		_door_hint.visible = false
+		return
+	var rect := viewport_rect.grow(-64.0)
+	var point := camera.unproject_position(Square.DOOR + Vector3(0, 2, 0))
+	var behind := camera.is_position_behind(Square.DOOR)
+	if rect.has_point(point) and not behind:
+		_door_hint.visible = false
+		return
+	var direction := point - rect.get_center()
+	if behind:
+		direction = -direction
+	var half := rect.size * 0.5
+	var ratio := maxf(absf(direction.x) / half.x, absf(direction.y) / half.y)
+	point = rect.get_center() + direction / maxf(ratio, 0.001)
+	_door_hint.text = ("→" if direction.x > 0 else "←") + " ÚV"
+	if absf(direction.y) > absf(direction.x):
+		_door_hint.text = ("↓" if direction.y > 0 else "↑") + " ÚV"
+	_door_hint.position = point - Vector2(30, 16)

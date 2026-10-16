@@ -11,12 +11,9 @@ static var _rebake_pending := false
 static func setup(L: Level) -> void:
 	_level = L
 	var solids := L.find_children("*", "Solid", true, false)
-	var visuals: Array[Node3D] = []
-	for c in L.find_children("*", "Node3D", true, false):
-		if c is Solid or c is Light3D or c is NavigationRegion3D:
-			continue
-		if c.get_parent() == L or (c.get_parent() != null and c.get_parent().name == "Scenery"):
-			visuals.append(c as Node3D)
+	# Explicit roots prevent facade/paving details near a cover from being removed.
+	# They are generated in both scenery modes, then paired with baked Solids by X/Z.
+	var visuals := L.get_tree().get_nodes_in_group("square_cover_visual")
 	for t in Square.COVER:
 		var at := Vector3(t[1], 0.0, t[2])
 		var so: Solid = null
@@ -26,12 +23,15 @@ static func setup(L: Level) -> void:
 				so = s as Solid
 				break
 		if so == null:
+			push_error("Missing square cover collider at %s" % at)
 			continue
 		var vis: Array[Node3D] = []
 		for v in visuals:
-			var vp := v.global_position
+			var vp: Vector3 = v.global_position
 			if absf(vp.x - at.x) < 0.1 and absf(vp.z - at.z) < 0.1:
 				vis.append(v)
+		if vis.size() != 1:
+			push_error("Expected one visual root for cover at %s, found %d" % [at, vis.size()])
 		so.set_meta("hp", t[3])
 		so.set_meta("max_hp", t[3])
 		so.set_meta("kind", t[0])
@@ -189,9 +189,10 @@ static func _burn_out(at: Vector3, size: Vector3, yaw: float) -> void:
 	tw.tween_interval(0.9)
 
 static func _schedule_rebake() -> void:
-	if _rebake_pending or _level == null:
+	if _rebake_pending or not is_instance_valid(_level):
 		return
 	_rebake_pending = true
 	await _level.get_tree().create_timer(0.3).timeout      # several pieces collapsing together are baked once
 	_rebake_pending = false
-	Square.rebake_nav(_level)
+	if is_instance_valid(_level) and _level.is_inside_tree():
+		Square.rebake_nav(_level)

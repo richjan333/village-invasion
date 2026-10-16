@@ -3209,114 +3209,6 @@ transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 958, 0, -21)
 script = ExtResource("1_yph88")
 model = "raketa"
 
-[node name="sandbags_502" type="Node3D" parent="." unique_id=1590152267]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 932, 0, -10)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_503" type="Node3D" parent="." unique_id=1431995876]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 984, 0, -10)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_504" type="Node3D" parent="." unique_id=643934219]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 942, 0, -28)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_505" type="Node3D" parent="." unique_id=1601264404]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 974, 0, -28)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_506" type="Node3D" parent="." unique_id=657688758]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 958, 0, -4)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_507" type="Node3D" parent="." unique_id=1580562722]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 928, 0, -22)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="sandbags_508" type="Node3D" parent="." unique_id=1110313972]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 988, 0, -22)
-script = ExtResource("1_yph88")
-model = "sandbags"
-shadow = false
-
-[node name="bush_round_509" type="Node3D" parent="." unique_id=2018292563]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 950, 1, -14)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_510" type="Node3D" parent="." unique_id=547314576]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 966, 1, -14)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_511" type="Node3D" parent="." unique_id=434739295]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 938, 1, -18)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_512" type="Node3D" parent="." unique_id=341637501]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 978, 1, -18)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_513" type="Node3D" parent="." unique_id=1595507594]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 950, 1, -33)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_514" type="Node3D" parent="." unique_id=474172444]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 966, 1, -33)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="car_teal_515" type="Node3D" parent="." unique_id=380995838]
-transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 934, 0, -4)
-script = ExtResource("1_yph88")
-model = "car_teal"
-shadow = false
-
-[node name="car_pink_516" type="Node3D" parent="." unique_id=823262341]
-transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 980, 0, -5)
-script = ExtResource("1_yph88")
-model = "car_pink"
-shadow = false
-
-[node name="car_wartburg_517" type="Node3D" parent="." unique_id=1475346098]
-transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 946, 0, -32)
-script = ExtResource("1_yph88")
-model = "car_wartburg"
-shadow = false
-
-[node name="car_teal_518" type="Node3D" parent="." unique_id=295972946]
-transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 970, 0, -32)
-script = ExtResource("1_yph88")
-model = "car_teal"
-shadow = false
-
 [node name="hedge2_519" type="Node3D" parent="." unique_id=1473047971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 914, 0, 11.4)
 script = ExtResource("1_yph88")
@@ -19622,102 +19514,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 988, 0.7, -22)
 script = ExtResource("6_dpyb5")
 size = Vector3(3.6, 1.4, 1.2)
 
-[node name="Block_3151" type="MeshInstance3D" parent="." unique_id=918992482]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 0.5, -14)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3152" type="MeshInstance3D" parent="." unique_id=579029809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 1.05, -14)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
-
 [node name="Solid_3153" type="StaticBody3D" parent="." unique_id=547890747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 0.8, -14)
 script = ExtResource("6_dpyb5")
 size = Vector3(2.8, 1.6, 1.4)
-
-[node name="Block_3154" type="MeshInstance3D" parent="." unique_id=813854520]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 0.5, -14)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3155" type="MeshInstance3D" parent="." unique_id=1569008005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 1.05, -14)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
 
 [node name="Solid_3156" type="StaticBody3D" parent="." unique_id=1563304282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 0.8, -14)
 script = ExtResource("6_dpyb5")
 size = Vector3(2.8, 1.6, 1.4)
 
-[node name="Block_3157" type="MeshInstance3D" parent="." unique_id=1187546639]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 938, 0.5, -18)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3158" type="MeshInstance3D" parent="." unique_id=420740984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 938, 1.05, -18)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
-
 [node name="Solid_3159" type="StaticBody3D" parent="." unique_id=19186743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 938, 0.8, -18)
 script = ExtResource("6_dpyb5")
 size = Vector3(2.8, 1.6, 1.4)
-
-[node name="Block_3160" type="MeshInstance3D" parent="." unique_id=1220416776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 978, 0.5, -18)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3161" type="MeshInstance3D" parent="." unique_id=986940789]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 978, 1.05, -18)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
 
 [node name="Solid_3162" type="StaticBody3D" parent="." unique_id=1279001147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 978, 0.8, -18)
 script = ExtResource("6_dpyb5")
 size = Vector3(2.8, 1.6, 1.4)
 
-[node name="Block_3163" type="MeshInstance3D" parent="." unique_id=1320082047]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 0.5, -33)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3164" type="MeshInstance3D" parent="." unique_id=343758347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 1.05, -33)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
-
 [node name="Solid_3165" type="StaticBody3D" parent="." unique_id=1780589568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 0.8, -33)
 script = ExtResource("6_dpyb5")
 size = Vector3(2.8, 1.6, 1.4)
-
-[node name="Block_3166" type="MeshInstance3D" parent="." unique_id=1429492888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 0.5, -33)
-script = ExtResource("5_1u6js")
-size = Vector3(2.8, 1, 1.4)
-color = Color(0.62, 0.6, 0.57, 1)
-
-[node name="Block_3167" type="MeshInstance3D" parent="." unique_id=348069619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 1.05, -33)
-script = ExtResource("5_1u6js")
-size = Vector3(2.5, 0.2, 1.1)
-color = Color(0.3, 0.5, 0.28, 1)
 
 [node name="Solid_3168" type="StaticBody3D" parent="." unique_id=644439004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966, 0.8, -33)
@@ -19924,6 +19744,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 966.8, 7.4, -39.5)
 script = ExtResource("5_1u6js")
 size = Vector3(1.4, 0.9, 0.03)
 color = Color(0.8, 0.14, 0.18, 1)
+
+[node name="SquareEntryPaving1" type="MeshInstance3D" parent="." unique_id=1134524419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 922, 0.065, 0)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(1, 0.7529412, 0.47058824, 1)
+
+[node name="SquareEntryPaving2" type="MeshInstance3D" parent="." unique_id=452589897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 994, 0.065, 0)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(0.47058824, 0.7137255, 0.8784314, 1)
+
+[node name="SquareEntryPaving3" type="MeshInstance3D" parent="." unique_id=1130764291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 921.7, 0.065, -39)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(0.8627451, 0.67058825, 0.40784314, 1)
+
+[node name="SquareEntryPaving4" type="MeshInstance3D" parent="." unique_id=1263122406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 945.25, 0.065, -39)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(0.70980394, 0.42745098, 0.3647059, 1)
+
+[node name="SquareEntryPaving5" type="MeshInstance3D" parent="." unique_id=1869037418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 970.75, 0.065, -39)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(0.4862745, 0.6666667, 0.63529414, 1)
+
+[node name="SquareEntryPaving6" type="MeshInstance3D" parent="." unique_id=1805050332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 994.3, 0.065, -39)
+script = ExtResource("5_1u6js")
+size = Vector3(1.7, 0.04, 2.3)
+color = Color(0.5882353, 0.5921569, 0.7764706, 1)
 
 [node name="Block_3203" type="MeshInstance3D" parent="." unique_id=410411075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.2, -0.6)
