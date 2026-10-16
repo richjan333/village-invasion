@@ -108,6 +108,8 @@ func _ready() -> void:
 		_selftest.call_deferred()
 	if _flag("--uvtest"):
 		_uvtest.call_deferred()
+	if _opt("--uvshot=") != "":
+		_uvshot.call_deferred()
 	if _flag("--hometest"):
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
@@ -1305,3 +1307,20 @@ func _introtest() -> void:
 		for f in fails:
 			print("INTROTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Dev: plays the Committee scene in real time and saves screenshots at the given seconds: --uvshot=1,6,12 -> /tmp/uvs_<t>.png (needs a window).
+func _uvshot() -> void:
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	cutscene.play(player, cam, hud)
+	var t0 := Time.get_ticks_msec()
+	for tt in _opt("--uvshot=").split(","):
+		var target := float(tt)
+		while float(Time.get_ticks_msec() - t0) / 1000.0 < target:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("/tmp/uvs_%s.png" % tt)
+	get_tree().quit()
