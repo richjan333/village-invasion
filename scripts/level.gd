@@ -1020,6 +1020,7 @@ func _bedroom() -> void:
 	_furnish("amp", -15.3, -1.25)
 	_furnish("guitar", -14.75, -1.2, 0.0, 1.0, 0.0, -7.0)
 	_furnish("nightstand", -14.05, -1.15)
+	_furnish("boombox", -14.05, -1.15, 0.0, 0.34, 0.72)
 	_prop("bed", bed_pos)
 	_furnish("desk", -10.95, -1.15)
 	_furnish("chair", -10.95, -0.5, 90.0)
@@ -1038,6 +1039,22 @@ func _bedroom() -> void:
 	_furnish("fridge", -9.3, -1.15)
 	_furnish("boombox", -9.3, -1.15, 0.0, 0.85, 1.9)
 	_furnish("kitchen", -6.8, -1.22)
+	# Enamel pot and a crocheted cloth on the stove; simple blocks reuse the shared Block material.
+	_box(Vector3(-6.8, 1.04, -1.02), Vector3(0.46, 0.06, 0.38), Color(0.86, 0.82, 0.72))
+	_cyl(Vector3(-6.8, 1.2, -1.02), 0.22, 0.27, Color(0.79, 0.83, 0.76), false)
+	_cyl(Vector3(-6.8, 1.35, -1.02), 0.24, 0.035, Color(0.28, 0.34, 0.34), false)
+	_box(Vector3(-7.5, 1.035, -0.8), Vector3(0.52, 0.025, 0.44), Color(0.88, 0.82, 0.72))
+	# 1984 calendar on the kitchen wall.
+	_box(Vector3(-8.1, 2.55, -1.48), Vector3(0.62, 0.88, 0.045), Color(0.92, 0.88, 0.74))
+	var calendar := Label3D.new()
+	calendar.text = "1984\nKVĚTEN\nPo  Út  St  Čt  Pá"
+	calendar.font_size = 52
+	calendar.pixel_size = 0.004
+	calendar.modulate = Color(0.28, 0.18, 0.16)
+	calendar.outline_size = 0
+	calendar.shaded = false
+	calendar.position = Vector3(-8.1, 2.62, -1.44)
+	add_child(calendar)
 	_pendant(Vector3(-7.4, 3.9, -0.1), Color(0.85, 0.95, 1.0), 0.9, 8.0)
 	_cyl(Vector3(-5.4, 0.2, -1.0), 0.13, 0.4, Color(0.55, 0.35, 0.25), false)
 	for k in 5:
@@ -1073,6 +1090,15 @@ func _bedroom() -> void:
 	_furnish("floorlamp", -1.7, -0.4)
 	_furnish("tvstand", -1.0, -0.6, 0.0, 0.85)
 	_furnish("crt", -1.0, -0.6, 0.0, 1.0, 0.54)
+	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
+	# A pair of house slippers by the threshold.
+	_box(Vector3(0.35, 0.08, 0.15), Vector3(0.32, 0.1, 0.16), Color(0.42, 0.32, 0.25))
+	_box(Vector3(0.72, 0.08, 0.35), Vector3(0.32, 0.1, 0.16), Color(0.48, 0.36, 0.26))
+	# A small family photograph in a plain frame beside the television.
+	_box(Vector3(-4.25, 2.15, -1.48), Vector3(0.56, 0.48, 0.05), Color(0.38, 0.25, 0.16))
+	_box(Vector3(-4.25, 2.15, -1.44), Vector3(0.44, 0.36, 0.025), Color(0.76, 0.68, 0.52))
+	for i in 3:
+		_cyl(Vector3(-4.39 + i * 0.14, 2.08, -1.41), 0.055, 0.035, [Color(0.62, 0.35, 0.28), Color(0.3, 0.42, 0.56), Color(0.72, 0.62, 0.43)][i], false)
 	var ll := OmniLight3D.new()
 	ll.position = Vector3(-1.8, 1.8, -0.3)
 	ll.light_color = Color(1.0, 0.75, 0.45)
@@ -1086,6 +1112,8 @@ func _bedroom() -> void:
 		gun_node.visible = false
 	# ---- by the front door: mat and a potted plant
 	_pat(Vector3(0.9, 0.02, 0.2), Vector3(1.3, 0.04, 0.8), Color(0.45, 0.3, 0.2), Color(0.3, 0.2, 0.14), 0, 0.12, true)
+	# Warm street light revealed as the door swings open.
+	_box(Vector3(0.36, 1.45, -1.35), Vector3(0.08, 2.7, 2.8), Color(1.0, 0.72, 0.38), Color(1.0, 0.54, 0.22), 1.2)
 
 
 # ------------------------------------------------------------------ second floor: a 1980s Czechoslovak flat
@@ -1524,13 +1552,22 @@ func kaja_door_z() -> float:
 	return -1.5 - _sb(KAJA_HOUSE_X) + 0.5
 
 func swap_to_exterior(animate := true) -> void:
-	interior.visible = false
-	_disable_colliders(interior)
-	exterior.visible = true
 	if animate:
+		_disable_colliders(interior)
+		var interior_scale := interior.scale
+		var exterior_scale := exterior.scale
+		interior.visible = true
+		exterior.visible = true
 		exterior.scale = Vector3(1.0, 0.02, 1.0)
 		var tw := create_tween()
-		tw.tween_property(exterior, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.set_parallel(true)
+		tw.tween_property(exterior, "scale", exterior_scale, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(interior, "scale", Vector3(interior_scale.x, 0.02, interior_scale.z), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(func(): interior.visible = false)
+	else:
+		interior.visible = false
+		_disable_colliders(interior)
+		exterior.visible = true
 
 func _disable_colliders(n: Node) -> void:
 	if n is CollisionShape3D:
@@ -2087,6 +2124,9 @@ func _attic() -> void:
 	add_interactable("desk", -10.9, 0.0, 0.6)
 	add_interactable("fridge", -9.3, 0.0, 0.6)
 	add_interactable("kitchen", -6.8, 0.0, 0.9)
+	add_interactable("calendar", -8.1, 0.0, 0.7, "Prohlédnout kalendář")
+	add_interactable("radio", -16.0, F2, 0.9, "Zapnout rádio")
+	add_interactable("television", -1.0, 0.0, 0.8, "Zapnout televizor")
 	add_interactable("sofa", -3.1, 0.0, 0.75)
 	add_interactable("wallunit", -15.0, F2, 1.2)
 	add_interactable("sofa_cs", -11.95, F2, 0.9)
