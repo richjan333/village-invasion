@@ -126,6 +126,8 @@ func _ready() -> void:
 		_covertest.call_deferred()
 	if _flag("--navtest"):
 		_navtest.call_deferred()
+	if _flag("--deathtest"):
+		_deathtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
 	if _flag("--walktest"):
@@ -1135,6 +1137,33 @@ func _navtest() -> void:
 		for f in fails:
 			print("NAVTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Dev: exercise all three death sequences and the bounded ground decal pool.
+func _deathtest() -> void:
+	spawner.active = false
+	var made: Array[Enemy] = []
+	for i in 3:
+		var enemy := Enemy.new()
+		enemy.setup(["runner", "heavy", "drone"][i])
+		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 0.0 if i < 2 else 1.4, 0.0)
+		add_child(enemy)
+		made.append(enemy)
+		call_deferred("_kill_test_enemy", enemy)
+	await get_tree().create_timer(8.0).timeout
+	var alive := 0
+	for enemy in made:
+		if is_instance_valid(enemy):
+			alive += 1
+	var stains := get_tree().get_nodes_in_group("death_decal").size()
+	if alive == 0 and stains <= 24:
+		print("DEATHTEST OK")
+	else:
+		print("DEATHTEST FAIL: %d enemies remain, %d decals" % [alive, stains])
+	get_tree().quit(0 if alive == 0 and stains <= 24 else 1)
+
+func _kill_test_enemy(enemy: Enemy) -> void:
+	if is_instance_valid(enemy):
+		enemy.take_damage(999)
 
 # Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
 # fight, the opening door and the win by reaching the Central Committee building.

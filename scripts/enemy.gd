@@ -581,14 +581,17 @@ func _die() -> void:
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
+	_flash = 0.0
 	Game.hitstop(0.08 if kind == "heavy" else 0.05)      # a short freeze so the kill lands
 	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
 	_darken_corpse()
+	_stains.clear()
 	var tw := create_tween()
 	if cfg.flying:
-		# the drone drops, spinning, and bursts on impact
+		# The eye dies first; smoke trails the spiralling crash.
+		Art.set_flash(_model, 0.0)
 		if _spin:
 			_spin.rotation.z = 0.0
 		var spin := 5.0 * (1.0 if randf() < 0.5 else -1.0)
@@ -600,7 +603,11 @@ func _die() -> void:
 		_floor_y = floor_y
 		tw.tween_property(self, "position:y", floor_y + 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
-		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
+		for i in 4:
+			tw.tween_callback(func(): Fx.burst(global_position, Color(0.18, 0.18, 0.2), 5, 2.0, 0.12, 0.65, -0.5)).set_delay(i * 0.14)
+		tw.tween_callback(func():
+			Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big)
+			_make_puddle())
 		tw.tween_interval(0.4)
 		tw.tween_callback(_recycle)
 		tw.tween_interval(RECYCLE_T)
@@ -631,6 +638,12 @@ func _die() -> void:
 				tw.tween_callback(func(): Fx.burst(_cannon.global_position if _cannon else visual_point(), Color(0.3, 0.95, 1.0), 4, 4.0, 0.05, 0.3, 4.0))
 			tw.tween_property(self, "position:y", y0 - 0.3, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_method(_knees, 0.3, 1.5, 0.2)
+			if _cannon:
+				var cannon_tw := create_tween()
+				cannon_tw.tween_property(_cannon, "position", _cannon.position + Vector3(-1.0, 1.7, 0.0), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				cannon_tw.parallel().tween_property(_cannon, "rotation:z", 2.8, 0.7)
+			for plate in 3:
+				tw.tween_callback(func(): Fx.burst(visual_point(), Color(0.5, 0.62, 0.68), 5, 4.0, 0.09, 0.55, 5.0))
 			tw.tween_property(_model, "rotation:z", 0.0, 0.05)
 		else:
 			# the knees buckle and the body sags before it goes over
@@ -702,7 +715,7 @@ func _splat() -> void:
 	if heavy:
 		Fx.explosion(ground + Vector3(0, 0.5, 0), Color(0.3, 0.95, 1.0), 0.6)      # the cannon goes off as it hits the ground
 	if pl and global_position.distance_to(pl.global_position) < (14.0 if heavy else 10.0):
-		Game.add_shake(0.2 if heavy else 0.1)
+			Game.add_shake(0.25 if heavy else 0.1)
 	# squash it flat, keeping the mirroring sign of _model.scale.x in side mode
 	var sx := signf(_model.scale.x)
 	var up_l := (_model.global_transform.basis.orthonormalized().inverse() * Vector3.UP).abs()      # which model axis points up now that it lies on its back
@@ -747,46 +760,10 @@ func _make_puddle() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
-	var stain := MeshInstance3D.new()
-	stain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.1
-	disc.bottom_radius = 0.1
-	disc.height = 0.01
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.15, 0.5, 0.35, 0.7) if kind == "heavy" else Color(0.55, 0.08, 0.4, 0.7)
-	disc.material = mat
-	stain.mesh = disc
-	scene.add_child(stain)
 	var gp := _body_ground()
-	stain.global_position = Vector3(gp.x, gp.y + 0.02, gp.z)
+	var stain := DeathFx.stain(scene, Vector3(gp.x, gp.y + 0.025, gp.z), kind)
 	_stains.append(stain)
-	for k in 3:      # a few small droplets around the main stain, sharing its colour and fade
-		var drop := MeshInstance3D.new()
-		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var dm := CylinderMesh.new()
-		dm.top_radius = randf_range(0.06, 0.16)
-		dm.bottom_radius = dm.top_radius
-		dm.height = 0.01
-		dm.material = mat
-		drop.mesh = dm
-		scene.add_child(drop)
-		var ang := randf() * TAU
-		drop.global_position = Vector3(gp.x + cos(ang) * randf_range(0.5, 0.9), gp.y + 0.02, gp.z + sin(ang) * randf_range(0.5, 0.9))
-		drop.scale = Vector3.ZERO
-		_stains.append(drop)
-		var dt := drop.create_tween()
-		dt.tween_property(drop, "scale", Vector3.ONE, 0.4).set_delay(0.2)
-		dt.tween_interval(4.0)
-		dt.tween_callback(drop.queue_free)
-	var pt := stain.create_tween()
-	pt.tween_property(stain, "scale", Vector3(7.0, 1.0, 7.0), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	pt.tween_interval(4.0)
-	pt.tween_property(mat, "albedo_color:a", 0.0, 0.6)
-	pt.parallel().tween_property(stain, "scale", Vector3.ZERO, 0.6)
-	pt.tween_callback(stain.queue_free)
+	Fx.burst(Vector3(gp.x, gp.y + 0.08, gp.z), Color(0.68, 0.08, 0.55) if kind == "runner" else Color(0.15, 0.72, 0.82), 10, 2.3, 0.07, 0.55, 3.0)
 
 const RECYCLE_T := 1.8      # the saucer's whole visit, from arrival to departure (the task allows at most 2 s)
 const BEAM_COL := Color(0.55, 1.0, 0.8)
