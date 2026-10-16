@@ -5,7 +5,7 @@ Pravidla stejná jako dosud: každý bod ve vlastním worktree `polish2/*`, nic 
 (vzor: `scripts/scaffold.gd`, `scripts/village_green.gd`: sloučené sítě s barvou ve vrcholech, uzly ve skupině `level_code`, staré díly vyřadit po načtení `scenes/scenery.tscn`).
 Svět se načítá ze `scenes/scenery.tscn`: změna generátoru v `level.gd` sama nic neukáže.
 
-Dělba: **Codex Luna** (`gpt-6-luna`) implementuje; **Hermes free** (`openrouter/free`) dodal jen textové podklady (jsou slabé, použité jsou níže po kontrole); **Claude** kontroluje snímky, testy a commituje.
+Dělba: **Codex Luna** (`gpt-6-luna`) implementuje; free modely Hermesu už se nepoužívají (jednorázové podklady byly slabé; použité nápady jsou níže po kontrole); **Claude** kontroluje snímky, testy a commituje.
 
 ---
 
