@@ -96,6 +96,14 @@ static func _label(level: Node3D, value: String, pos: Vector3, px: float, width:
 static func _forecourt(level: Node3D) -> void:
 	var props := SurfaceTool.new()
 	props.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The pavement and kerb, as everywhere else along the street (Block_4095 / Block_4096 in the scenery stop at x 680 and start again at 857):
+	# light slabs 1 m long in two alternating tones, and a 0.15 m kerb. The red fence and its plinth stop at the store, so the street needs its own edge here.
+	var x0 := 704.5
+	var x1 := 753.5
+	for i in int(x1 - x0):
+		var tone := Color(0.8, 0.78, 0.74) if i % 2 == 0 else Color(0.74, 0.72, 0.68)
+		_box(props, Vector3(x0 + 0.5 + float(i), 0.025, 0.55), Vector3(0.98, 0.03, 2.0), tone)
+	_box(props, Vector3((x0 + x1) / 2.0, 0.075, 1.64), Vector3(x1 - x0, 0.15, 0.22), Color(0.74, 0.72, 0.68))
 	_box(props, Vector3(737.0, 0.025, -3.0), Vector3(21.0, 0.05, 2.2), WATER)
 	for x in [728.0, 746.0]:
 		_cylinder(props, Vector3(x, 0.38, -2.4), 0.62, 0.75, CONCRETE_DARK)
@@ -108,6 +116,13 @@ static func _forecourt(level: Node3D) -> void:
 	props.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
 	props.commit(mesh)
 	_add_mesh(level, "StoreForecourt", mesh)
+	# the fence on both sides ends in a gate pillar instead of just stopping
+	for x in [704.2, 753.8]:
+		var pillar := Art.model("gate_pillar", true)
+		if pillar:
+			pillar.position = Vector3(x, 0.0, -0.7)
+			pillar.add_to_group("level_code")
+			level.add_child(pillar)
 
 static func _ellipse(st: SurfaceTool, base: Vector3, rx: float, rz: float, bottom: float, top: float, col: Color) -> void:
 	var n := 48
