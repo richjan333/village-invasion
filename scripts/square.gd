@@ -216,18 +216,22 @@ static func _cover(L: Level) -> void:
 		so.rotation_degrees.y = spec[4]
 		match spec[0]:
 			"bags":
-				# Three solid courses: the silhouette fills the actual bullet blocker.
-				for row in 3:
-					for col in 4:
-						for depth in 2:
-							_detail_box(root, Vector3(-1.35 + col * 0.9, 0.24 + row * 0.46, -0.3 + depth * 0.6), Vector3(0.88, 0.46, 0.59), Color("b5a06e") if (row + col) % 2 == 0 else Color("998453"))
+				# the original sandbag heap (barbed wire, outlines) fills the 3.6 x 1.4 m blocker
+				var heap := L._prop("sandbags", at, 1.3, true, false)
+				if heap:
+					heap.reparent(root, false)
+					heap.position = Vector3.ZERO
+					heap.rotation = Vector3.ZERO
 			"planter":
 				# Concrete reaches 1.6 m; foliage is small and sits inside its lip.
 				_detail_box(root, Vector3(0, 0.72, 0), Vector3(2.8, 1.44, 1.4), Color("8d8982"))
 				_detail_box(root, Vector3(0, 1.52, 0), Vector3(2.8, 0.16, 1.4), Color("c5bda8"))
 				_detail_box(root, Vector3(0, 1.61, 0), Vector3(2.35, 0.04, 1.0), Color("413c2e"))
-				for x in [-0.7, 0.0, 0.7]:
-					_detail_box(root, Vector3(x, 1.7, 0), Vector3(0.58, 0.2, 0.65), Color("596d42"))
+				for x in [-0.7, 0.7]:
+					var bush := L._prop("bush_round", at + Vector3(x, 1.55, 0), 0.65, false, false)
+					if bush:
+						bush.reparent(root, false)
+						bush.position = Vector3(x, 1.55, 0)
 			"wreck":
 				var car := L._prop(Level.CARS[(i - 13) % Level.CARS.size()], at, 1.0, true, false)
 				if car:
@@ -238,7 +242,8 @@ static func _cover(L: Level) -> void:
 				bonnet.rotation.z = -0.16
 				_detail_box(root, Vector3(-0.5, 0.35, 1.01), Vector3(0.9, 0.22, 0.04), Color("392e29"))
 		# Each cover remains independently removable, even after merging its details.
-		Art.merge_static(root, [])
+		if spec[0] != "bags":
+			Art.merge_static(root, [])
 
 static func _dark_wreck_glass(n: Node) -> void:
 	if n is MeshInstance3D and ("glass" in n.name.to_lower() or "win" in n.name.to_lower()):
