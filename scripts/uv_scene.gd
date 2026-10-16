@@ -115,9 +115,10 @@ func _pause(seconds: float) -> void:
 	if _test_fast:
 		await get_tree().process_frame
 		return
-	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
-	while Time.get_ticks_msec() < until and not _skip:
+	var waited := 0.0      # game time, not wall-clock time: the scene must not race when frames are slow (video recording)
+	while waited < seconds and not _skip:
 		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 func _set_slide(index: int) -> void:
 	var data: Array = SLIDES[index]
