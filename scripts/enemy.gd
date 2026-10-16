@@ -4,7 +4,9 @@ extends CharacterBody3D
 # drone (flying sniper). They go for the nearest of the hero and the villagers.
 
 const GRAVITY := 22.0
-static var death_style := "A"
+static var death_style := "D"
+static var _ragdolls: Array[Enemy] = []
+const RAGDOLL_LIMIT := 8
 const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
 const LANE_FAR := 6.0      # farther than this from the target they stay on the road, closer they step up onto the pavement and meet the hero in z = 0
 const LANE_NEAR := 1.6
@@ -95,14 +97,17 @@ func _ready() -> void:
 	_arm_r = _model.get_node_or_null("ArmR") as Node3D
 	_cannon = _model.get_node_or_null("Cannon") as Node3D
 	_spin = _model.get_node_or_null("Spin") as Node3D
-	if arena:
-		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
+	if arena and kind == "drone" and death_style != "D":
+		Art.merge_static(_model, [_spin])
 	# E2: initialize cached shapes for path queries
 	_steer_shape = SphereShape3D.new()
 	_steer_shape.radius = 0.7
 	_steer_query = PhysicsShapeQueryParameters3D.new()
 	_steer_query.shape = _steer_shape
 	_steer_query.collision_mask = 1
+
+func _exit_tree() -> void:
+	_ragdolls.erase(self)
 
 # Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
 func visual_point() -> Vector3:
@@ -156,6 +161,9 @@ func _break_fx() -> void:
 
 func _physics_process(delta: float) -> void:
 	if dead:
+		if _ragdoll_root:
+			_update_ragdoll(delta)
+			return
 		if not _death_landed and _death_elapsed >= 0.0:
 			_death_elapsed += delta
 			_death_vertical_speed -= GRAVITY * delta
@@ -581,6 +589,13 @@ func _overlay_all(n: Node, mat: Material) -> void:
 	for c in n.get_children():
 		_overlay_all(c, mat)
 
+func _corpse_shade() -> StandardMaterial3D:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.07, 0.05, 0.1, 0.62)
+	return shade
+
 func _die() -> void:
 	dead = true
 	remove_from_group("enemy")
@@ -605,22 +620,34 @@ func _die() -> void:
 	_death_elapsed = 0.0
 	if _spin:
 		_spin.rotation.z = 0.0
+	if death_style == "D" and kind != "drone":
+		_start_ragdoll()
+		return
 
 func _death_impact() -> void:
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
 	Fx.burst(global_position + Vector3.UP * 0.1, Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(0.65, 0.08, 0.52), 10, 4.0, 0.07, 0.5)
-	if death_style != "C":
-		_darken_corpse()
-		_splat()
-	else:
-		Fx.burst(global_position, Color(1.0, 0.85, 0.3), 12, 4.0, 0.05, 0.25)
-		_make_puddle()
-		var dissolve := create_tween()
-		dissolve.set_parallel(true)
-		dissolve.tween_property(_model, "scale", Vector3.ZERO, 0.8)
-		dissolve.tween_property(_model, "rotation", _model.rotation + Vector3(0.0, TAU, 0.0), 0.8)
-		dissolve.chain().tween_callback(queue_free)
+	if death_style == "D":
+		if kind == "drone":
+			_break_drone()
+			Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
+		else:
+			if _ragdoll_torso:
+				global_position = _ragdoll_torso.global_position
+			_make_puddle()
+			_splat()
+			for body in _ragdoll_bodies:
+				var visual := body.get_node_or_null("Visual")
+				if visual:
+					_overlay_all(visual, _corpse_shade())
+		var finish := create_tween()
+		finish.tween_interval(2.3)
+		finish.tween_callback(_recycle)
+		finish.tween_interval(RECYCLE_T)
+		finish.tween_callback(queue_free)
 		return
+	_darken_corpse()
+	_splat()
 	if kind == "drone":
 		Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
 		_make_puddle()
@@ -629,14 +656,6 @@ func _death_impact() -> void:
 		drone_tw.tween_callback(_recycle)
 		drone_tw.tween_interval(RECYCLE_T)
 		drone_tw.tween_callback(queue_free)
-	elif death_style == "B":
-		_make_puddle()
-		var break_tw := create_tween()
-		break_tw.tween_property(_model, "scale", Vector3.ZERO, 0.35)
-		break_tw.tween_interval(2.5)
-		break_tw.tween_callback(_recycle)
-		break_tw.tween_interval(RECYCLE_T)
-		break_tw.tween_callback(queue_free)
 	else:
 		_splat()
 		var impact_tw := create_tween()
@@ -688,6 +707,207 @@ var _death_landed := false
 var _death_elapsed := -1.0
 var _death_vertical_speed := 0.0
 var _death_horizontal_speed := 0.0
+var _ragdoll_root: Node3D
+var _ragdoll_bodies: Array[RigidBody3D] = []
+var _ragdoll_torso: RigidBody3D
+var _ragdoll_elapsed := 0.0
+var _ragdoll_done := false
+var _drone_shards: Array[RigidBody3D] = []
+static var _shard_material: PhysicsMaterial
+
+func _start_ragdoll() -> void:
+	if _loco:
+		_loco = null
+	for i in range(_ragdolls.size() - 1, -1, -1):
+		var candidate: Variant = _ragdolls[i]
+		if not is_instance_valid(candidate):
+			_ragdolls.remove_at(i)
+	while _ragdolls.size() >= RAGDOLL_LIMIT:
+		var oldest: Enemy = _ragdolls.pop_front()
+		oldest._freeze_ragdoll()
+	_ragdoll_root = Node3D.new()
+	_ragdoll_root.name = "Ragdoll"
+	add_child(_ragdoll_root)
+	_ragdoll_bodies.clear()
+	var names := ["Body", "ArmL", "ArmR", "LegL", "LegR", "Tail", "Cannon"]
+	var parts: Array[Node3D] = []
+	for part_name in names:
+		var part := _model.get_node_or_null(part_name) as Node3D
+		if part and part not in parts:
+			parts.append(part)
+	if parts.is_empty():
+		parts.append(_model)
+	for part in parts:
+		var body := RigidBody3D.new()
+		body.name = String(part.name) + "Body"
+		body.mass = 1.0 if part.name == "Body" or part == _model else (0.4 if part.name.begins_with("Leg") else 0.3)
+		body.collision_layer = 0
+		body.collision_mask = 1
+		body.linear_damp = 0.25
+		body.angular_damp = 1.5
+		body.continuous_cd = true
+		body.physics_material_override = _ragdoll_material()
+		if not arena:
+			body.axis_lock_linear_z = true
+			body.axis_lock_angular_x = true
+			body.axis_lock_angular_y = true
+		_ragdoll_root.add_child(body)
+		body.add_to_group("ragdoll_body")
+		body.global_transform = part.global_transform
+		var visual := Node3D.new()
+		visual.name = "Visual"
+		body.add_child(visual)
+		visual.global_transform = part.global_transform
+		if not arena:
+			visual.position.z += _vz
+		part.reparent(visual, true)
+		var box := _part_bounds(part)
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = maxf(0.12, minf(box.size.x, box.size.z) * 0.5)
+		capsule.height = maxf(capsule.radius * 2.0, box.size.y)
+		shape.shape = capsule
+		shape.position = box.get_center()
+		body.add_child(shape)
+		_ragdoll_bodies.append(body)
+		if part.name == "Body" or part == _model:
+			_ragdoll_torso = body
+	for body in _ragdoll_bodies:
+		if body == _ragdoll_torso:
+			continue
+		var joint: Joint3D = PinJoint3D.new() if arena else HingeJoint3D.new()
+		joint.exclude_nodes_from_collision = true
+		_ragdoll_root.add_child(joint)
+		joint.global_position = (body.global_position + _ragdoll_torso.global_position) * 0.5
+		joint.node_a = _ragdoll_root.get_path_to(_ragdoll_torso)
+		joint.node_b = _ragdoll_root.get_path_to(body)
+		if joint is HingeJoint3D:
+			(joint as HingeJoint3D).set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
+			(joint as HingeJoint3D).set_param(HingeJoint3D.PARAM_LIMIT_UPPER, deg_to_rad(100.0))
+			(joint as HingeJoint3D).set_param(HingeJoint3D.PARAM_LIMIT_LOWER, deg_to_rad(-100.0))
+	if _ragdoll_torso:
+		_ragdoll_torso.linear_velocity = velocity + Vector3(0, 2.5, 0)
+		var away := Vector3(-1 if _face > 0 else 1, 0, 0)
+		if Game.player:
+			away = (global_position - (Game.player as Node3D).global_position)
+			away.y = 0.0
+		if away.length() > 0.01:
+			_ragdoll_torso.linear_velocity += away.normalized() * 2.5
+	for body in _ragdoll_bodies:
+		body.angular_velocity = Vector3(0, 0, randf_range(-5.0, 5.0) if not arena else 0.0) if not arena else Vector3(randf_range(-5.0, 5.0), randf_range(-5.0, 5.0), randf_range(-5.0, 5.0))
+		body.linear_velocity += _ragdoll_torso.linear_velocity * (0.2 if body != _ragdoll_torso else 0.0)
+	_ragdolls.append(self)
+
+func _part_bounds(part: Node3D) -> AABB:
+	var bounds := AABB()
+	var found := false
+	for node in [part] + part.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		var local := part.global_transform.affine_inverse() * mesh_instance.global_transform * mesh_instance.mesh.get_aabb()
+		bounds = local if not found else bounds.merge(local)
+		found = true
+	return bounds if found else AABB(Vector3(-0.2, -0.3, -0.15), Vector3(0.4, 0.6, 0.3))
+
+static func _ragdoll_material() -> PhysicsMaterial:
+	if _shard_material == null:
+		var material := PhysicsMaterial.new()
+		material.friction = 0.8
+		material.bounce = 0.15
+		_shard_material = material
+	return _shard_material
+
+func _update_ragdoll(delta: float) -> void:
+	if _ragdoll_done:
+		return
+	_ragdoll_elapsed += delta
+	var settled := _ragdoll_torso == null or (_ragdoll_torso.linear_velocity.length() < 0.15 and _ragdoll_torso.angular_velocity.length() < 0.3)
+	if _ragdoll_elapsed >= 1.6 or settled:
+		_freeze_ragdoll()
+		_death_landed = true
+		_death_impact()
+
+func _freeze_ragdoll() -> void:
+	if _ragdoll_done:
+		return
+	_ragdoll_done = true
+	var low := INF
+	for body in _ragdoll_bodies:
+		if is_instance_valid(body):
+			var visual := body.get_node_or_null("Visual") as Node3D
+			if visual:
+				low = minf(low, _visual_low_y(visual))
+	for body in _ragdoll_bodies:
+		if is_instance_valid(body):
+			body.freeze = true
+			body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+			body.collision_mask = 0
+			var visual := body.get_node_or_null("Visual") as Node3D
+			if visual:
+				var body_low := _visual_low_y(visual)
+				if body_low < _floor_y - 0.04:
+					body.global_position.y += _floor_y - 0.04 - body_low
+
+func _visual_low_y(root: Node) -> float:
+	var low := INF
+	if root is MeshInstance3D:
+		var mesh_instance := root as MeshInstance3D
+		if mesh_instance.mesh:
+			var bounds := mesh_instance.global_transform * mesh_instance.mesh.get_aabb()
+			low = bounds.position.y
+	for child in root.get_children():
+		low = minf(low, _visual_low_y(child))
+	return low
+
+func _break_drone() -> void:
+	if not _drone_shards.is_empty():
+		return
+	var pieces: Array[Node3D] = []
+	for part_name in ["Body", "Jaw", "Eye", "Rotor", "PlateL", "PlateR", "Plate"]:
+		var piece := _model.get_node_or_null(part_name) as Node3D
+		if piece and piece not in pieces:
+			pieces.append(piece)
+	if pieces.size() < 5:
+		for part_name in ["Spin", "ArmL", "ArmR", "Tail"]:
+			var piece := _model.get_node_or_null(part_name) as Node3D
+			if piece and piece not in pieces:
+				pieces.append(piece)
+	if pieces.is_empty():
+		pieces.append(_model)
+	for piece in pieces:
+		if _drone_shards.size() >= 7:
+			break
+		var shard := RigidBody3D.new()
+		shard.name = "DroneShard"
+		shard.collision_layer = 0
+		shard.collision_mask = 1
+		shard.mass = 0.25
+		shard.linear_damp = 0.15
+		shard.angular_damp = 0.8
+		shard.continuous_cd = true
+		shard.physics_material_override = _ragdoll_material()
+		add_child(shard)
+		shard.add_to_group("ragdoll_body")
+		shard.global_transform = piece.global_transform
+		piece.reparent(shard, true)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		var bounds := _part_bounds(piece)
+		box.size = Vector3(maxf(0.12, bounds.size.x), maxf(0.12, bounds.size.y), maxf(0.12, bounds.size.z))
+		shape.shape = box
+		shape.position = bounds.get_center()
+		shard.add_child(shape)
+		var away := (shard.global_position - global_position).normalized()
+		if away.length() < 0.1:
+			away = Vector3(randf_range(-1, 1), 0.4, randf_range(-1, 1)).normalized()
+		shard.linear_velocity = away * randf_range(3.0, 6.0) + Vector3.UP * 2.0
+		shard.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5))
+		_drone_shards.append(shard)
+		var fade := shard.create_tween()
+		fade.tween_interval(1.6)
+		fade.tween_property(shard, "scale", Vector3.ZERO, 0.4)
+		fade.tween_callback(shard.queue_free)
 
 # Where the body actually is on the ground: the model is drawn deeper in z than the physics body in side mode (_vz), and it lies away from its pivot.
 func _body_ground() -> Vector3:
@@ -725,7 +945,7 @@ static var _saucer_parts: Array = []
 # goes up the beam in sparks, the puddle dries up, the beam closes and the saucer zips away. RECYCLE_T in all.
 func _recycle() -> void:
 	var heavy := kind == "heavy"
-	var mid := _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # the middle of the lying body, not its pivot at the feet
+	var mid := _ragdoll_torso.global_position if death_style == "D" and _ragdoll_torso else _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # center of the fallen body
 	var g := Vector3(mid.x, _floor_y, mid.z)
 	var r := 1.5 if heavy else (0.7 if kind == "drone" else 0.9)       # beam radius on the ground
 	var h := 3.6 if heavy else 3.0                                      # saucer height above the body
@@ -775,8 +995,9 @@ func _recycle() -> void:
 	tw.tween_property(pool_mat, "albedo_color:a", 0.5, 0.2).set_delay(0.3)
 	# 0.35-0.8 the body lights up; 0.6-1.35 it lifts and shrinks into the beam; the puddle dries up
 	tw.tween_method(func(v: float): Art.set_flash(_model, v), 0.0, 1.0, 0.45).set_delay(0.35)
-	tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	if death_style != "D":
+		tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	for s in _stains:
 		if is_instance_valid(s):
 			tw.tween_property(s, "scale", Vector3.ZERO, 0.45).set_delay(0.7 + randf() * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

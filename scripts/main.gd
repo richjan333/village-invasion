@@ -26,7 +26,7 @@ func _opt(prefix: String) -> String:
 
 func _ready() -> void:
 	var death_arg := _opt("--deathstyle=").to_upper()
-	if death_arg in ["A", "B", "C"]:
+	if death_arg in ["A", "D"]:
 		Enemy.death_style = death_arg
 	if _opt("--viewbaked=") != "":
 		_view_baked(_opt("--viewbaked="))
@@ -1177,21 +1177,45 @@ func _deathtest() -> void:
 	for i in 3:
 		var enemy := Enemy.new()
 		enemy.setup(["runner", "heavy", "drone"][i])
-		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 0.0 if i < 2 else 1.4, 0.0)
+		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 1.8, 0.0)
 		add_child(enemy)
 		made.append(enemy)
 		call_deferred("_kill_test_enemy", enemy)
-	await get_tree().create_timer(8.0).timeout
-	var alive := 0
-	for enemy in made:
-		if is_instance_valid(enemy):
-			alive += 1
-	var stains := get_tree().get_nodes_in_group("death_decal").size()
-	if alive == 0 and stains <= 24:
+	await get_tree().create_timer(4.0).timeout
+	var failures: Array[String] = []
+	for i in made.size():
+		var enemy := made[i]
+		var kind: String = ["runner", "heavy", "drone"][i]
+		if not is_instance_valid(enemy):
+			failures.append("released early (D, %s)" % kind)
+			continue
+		if kind != "drone":
+			for body in enemy._ragdoll_bodies:
+				if not body.freeze:
+					failures.append("not frozen within 4s (D, %s)" % kind)
+					break
+				var floor := enemy._floor_y
+				var visual := body.get_node_or_null("Visual") as Node3D
+				var part := visual.get_child(0) as Node3D if visual and visual.get_child_count() > 0 else null
+				var bounds := part.global_transform * enemy._part_bounds(part) if part else AABB(body.global_position, Vector3.ZERO)
+				if bounds.position.y < floor - 0.1:
+					failures.append("part below floor %.2f < %.2f (D, %s)" % [bounds.position.y, floor, kind])
+	await get_tree().create_timer(6.0).timeout
+	var bodies := get_tree().get_nodes_in_group("ragdoll_body").size()
+	var decals := get_tree().get_nodes_in_group("death_decal").size()
+	for i in made.size():
+		if is_instance_valid(made[i]):
+			failures.append("node survived 10s (D, %s)" % ["runner", "heavy", "drone"][i])
+	if bodies > 64:
+		failures.append("%d rigid bodies remain (D, all)" % bodies)
+	if decals > 24:
+		failures.append("%d stains remain (D, all)" % decals)
+	if failures.is_empty():
 		print("DEATHTEST OK")
 	else:
-		print("DEATHTEST FAIL: %d enemies remain, %d decals" % [alive, stains])
-	get_tree().quit(0 if alive == 0 and stains <= 24 else 1)
+		for reason in failures:
+			print("DEATHTEST FAIL: ", reason)
+	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _kill_test_enemy(enemy: Enemy) -> void:
 	if is_instance_valid(enemy):
