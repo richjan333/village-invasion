@@ -42,3 +42,21 @@ Větev `polish/all` (základ `be032d3`). Každá část vznikla ve vlastní vět
 - `--crowdtest` občas selže hláškou „nikdo nespadl / nikdo nezakopl“: chování davu používá `randf`, test počítá jen lidi v dosahu výbuchu. Na čistém základu selhal v 4 z 8 běhů, na `polish/all` také ve 4 z 8: to není regrese, test je nespolehlivý.
 - Zbývající návrhy Codexu, které jsem nezačal kvůli riziku konfliktu s Paperclipem (`main.gd`, `level.gd`): opakování domů a rytmus sekcí, bot v aréně nad rámec smoke testu, zásah NPC v knockbacku (směr jen od hráče).
 - Sloučení do hlavní větve: Paperclip upravuje ve sdílené kopii `_ruler` (`level.gd`) a `main.gd`; moje změny v `level.gd` jsou lokální (`_ruler_fives`, `_wire_run`, `_platform`, jedno volání po načtení scény).
+
+
+## Polish 2 (16. 10. 2026): hotovo ve větvi `polish2/all` -> `polish/all`
+| Bod | Soubory | Stav |
+|---|---|---|
+| Brutalistní obchodní dům (buben, deska, věžák, nádrž, nápisy), bez červeného plotu a s novým chodníkem a obrubníkem | `department_store.gd`, `village_green.gd` | hotovo, ověřeno snímky |
+| Smrt vetřelců (runner, heavy, dron; kruhový pool skvrn, `--deathtest`) | `enemy.gd`, `death_fx.gd`, `main.gd` | hotovo |
+| Kájův dům: rekvizity, plynulý odchod, interakce na E; `--introtest` opraven | `level.gd`, `story.gd`, `main.gd` | hotovo |
+| Náměstí na konci: tramvaj a autobus místo žluté kostky, zastávka, plakátovací sloup, koše, vlajky, nebezpečné zóny v aréně | `square.gd`, `arena.gd` | hotovo, kouř z vraků a sousoší zatím ne |
+| UV scéna: místnost přesunuta z budovy do záběru, skutečné postavy bez pušek, projektor, slidy, `--uvtest`, `--uvshot=` | `uv_scene.gd`, `main.gd` | hotovo |
+
+Chyby, které z Codexu a z testů vyšly až při pohledu na snímky:
+- sklo a lišta obchoďáku byly bílé (chyběly příznaky barvy ve vrcholech materiálu),
+- UV místnost ležela 12 m uvnitř budovy a nebyla vidět,
+- úředníci drželi pušky (modely vesničanů je mají jako podřízený uzel),
+- po odstranění plotu zmizel i vzhled chodníku (dlážděný pruh existuje jen do x=680 a od x=857).
+
+Zbývá: kolmá ulice s otočením kamery (prototyp), kouř z vraků a sousoší na náměstí, tribuna.
