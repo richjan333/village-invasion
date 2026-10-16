@@ -108,10 +108,22 @@ func _start_wave() -> void:
 	_next_entry = -1
 	if get_tree().get_nodes_in_group("crowd").size() < 16:
 		CrowdPerson.spawn_group(self, 3)
+	_start_gags()
 	Game.say("Vlna %d/%d" % [wave, WAVES.size()], 2.2)
 	Sfx.play("siren", -14.0, 1.4)
 	if hud:
 		hud.set_objective("Vlna %d/%d – udrž náměstí" % [wave, WAVES.size()])
+
+# Every wave an alien chases a citizen like a train; in the 2nd and 4th a granny with a rake chases an alien.
+func _start_gags() -> void:
+	if OS.get_environment("GAGDEBUG") != "":      # dev screenshots show a single hand-placed gag
+		return
+	get_tree().call_group("chase_gag", "finish")
+	ChaseGag.spawn(self, "train")
+	if wave == 2 or wave == 4:
+		get_tree().create_timer(4.0).timeout.connect(func():
+			if state == State.FIGHT:
+				ChaseGag.spawn(self, "granny"))
 
 func _spawn_one(kind: String) -> void:
 	var entry := _next_entry if _next_entry >= 0 else randi() % Square.SPAWNS.size()
@@ -143,6 +155,7 @@ func _open_door() -> void:
 		(n as Block).set_toon(Color("ffda9c"), Color("ffc078"), 2.2)
 	_make_door_hint()
 	get_tree().call_group("crowd", "leave")
+	get_tree().call_group("chase_gag", "finish")
 	Game.say("ÚV: Dveře se otevírají! Dovnitř, Kájo!", 4.0)
 	Sfx.play("win", -8.0)
 	if hud:

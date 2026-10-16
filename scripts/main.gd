@@ -328,6 +328,14 @@ func _shot() -> void:
 		player.set_arena(true)
 		arena.debug_finish_fight()
 		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+	if _opt("--shot-gag=") != "":      # dev: one running gag (train | granny) on the square, e.g. --shot-arena --shot-gag=granny
+		await get_tree().create_timer(1.5).timeout      # the navigation mesh is baked by now
+		var gag := ChaseGag.spawn(self, _opt("--shot-gag="))
+		if OS.get_environment("GAGDEBUG") != "slow":
+			player.global_position = gag.point_after(maxf(delay - 1.5, 0.5)) + Vector3(0, 0.05, 0)
+		cam.snap()
+		if OS.get_environment("GAGDEBUG") == "slow":
+			get_tree().call_group("crowd", "queue_free")
 	var spawn := _opt("--shot-spawn=")
 	if spawn != "":
 		var i := 0
