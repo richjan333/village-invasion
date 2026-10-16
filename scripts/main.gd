@@ -118,6 +118,8 @@ func _ready() -> void:
 		_democrowd.call_deferred()
 	if _flag("--perftest"):
 		_perftest.call_deferred()
+	if _flag("--gagtest"):
+		_gagtest.call_deferred()
 	if _flag("--crowdtest"):
 		_crowdtest.call_deferred()
 	if _flag("--barricadetest"):
@@ -919,6 +921,47 @@ func _perf_sample(label: String) -> int:
 	return int(dc / n)
 
 # Dev: the panicking crowd on the square: it appears with the fight, keeps running, and leaves when the door opens.
+# The running gags: a pair crosses the square, the alien can be hit by the hero's rays and a kill pays a bonus.
+func _gagtest() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	player.set_arena(true)
+	player.global_position = Vector3(Level.SQ_X0 + 5.0, 0.05, 3.0)      # short of the trigger that starts the waves (they clear the gags)
+	await get_tree().create_timer(2.0).timeout
+	for which in ["train", "granny"]:
+		var gag := ChaseGag.spawn(self, which)
+		await get_tree().create_timer(2.0).timeout
+		if not is_instance_valid(gag):
+			fails.append("%s gag vanished at once (no route?)" % which)
+			continue
+		var alien := gag._alien as Node3D
+		var start := alien.global_position
+		await get_tree().create_timer(1.0).timeout
+		if alien.global_position.distance_to(start) < 3.0:
+			fails.append("%s gag does not move" % which)
+		var p := alien.global_position
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.8, 2.0), p + Vector3(0, 0.8, -2.0), 4)
+		var r := get_viewport().world_3d.direct_space_state.intersect_ray(q)
+		if r.is_empty() or not r.collider.has_method("take_damage"):
+			fails.append("%s alien is not hit by a ray" % which)
+		else:
+			var kills := Game.kills
+			player.ammo = 0
+			for k in 8:
+				r.collider.take_damage(Player.PELLET_DAMAGE * 3)
+			if Game.kills != kills + 1 or player.ammo != Player.MAX_AMMO:
+				fails.append("%s: no bonus after the kill (kills %d -> %d, ammo %d)" % [which, kills, Game.kills, player.ammo])
+		await get_tree().create_timer(5.0).timeout
+		print("GAGTEST ", which, " done")
+	print("GAGTEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)
+
 func _crowdtest() -> void:
 	var fails: Array[String] = []
 	await get_tree().create_timer(5.5).timeout
