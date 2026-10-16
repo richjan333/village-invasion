@@ -91,7 +91,7 @@ func _ready() -> void:
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
-	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest"):
+	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest"):
 		_skip_intro()
 	else:
 		_run_intro()
@@ -106,6 +106,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--uvtest"):
+		_uvtest.call_deferred()
 	if _flag("--hometest"):
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
@@ -302,6 +304,26 @@ func _play_uv_scene() -> void:
 	var cutscene := UvScene.new()
 	add_child(cutscene)
 	await cutscene.play(player, cam, hud)
+
+func _uvtest() -> void:
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	await cutscene.play(player, cam, hud)
+	var fails: Array[String] = []
+	if player.locked:
+		fails.append("hero remained locked")
+	if player.arena:
+		fails.append("hero remained in arena mode")
+	if absf(player.global_position.x - (Square.DOOR.x + 5.0)) > 0.1:
+		fails.append("hero did not return to the street")
+	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
+		fails.append("new objective was not set")
+	if fails.is_empty():
+		print("UVTEST OK")
+	else:
+		for reason in fails:
+			print("UVTEST FAIL: ", reason)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # ------------------------------------------------------------------ dev helpers
 
@@ -1203,8 +1225,8 @@ func _arenatest() -> void:
 		fails.append("the door did not open")
 	player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
 	await get_tree().create_timer(0.5).timeout
-	if Game.state != Game.State.WIN:
-		fails.append("reaching the door did not end the first part (state %d)" % Game.state)
+	if Game.state != Game.State.WIN and not _uv_scene_started:
+		fails.append("reaching the door did not start the first-part ending (state %d)" % Game.state)
 	if fails.is_empty():
 		print("ARENATEST PASS")
 	else:
