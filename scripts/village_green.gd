@@ -18,7 +18,7 @@ const _FACES := [
 	[Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)]]
 
 # [model, x, z, scale]: old cottages behind the fence; the gaps are for the flags, the greengrocer's queue and the tractor.
-const COTTAGES := [["house_e", 700.5, -4.6, 1.0], ["house_c", 710.0, -5.4, 1.0], ["house_g", 735.0, -4.5, 1.0], ["house_bungalow", 744.5, -5.0, 1.0], ["house_a", 751.5, -5.6, 1.0]]
+const COTTAGES := [["house_e", 700.5, -4.6, 1.0]]
 const TREES := [["oak", 716.8, -3.0, 1.15], ["oak2", 729.4, -3.1, 1.2], ["fruit_tree", 696.8, -3.2, 1.2], ["fruit_tree", 739.4, -3.0, 1.1], ["fruit_tree", 754.6, -3.4, 1.1], ["bush_round", 705.2, -3.0, 1.0], ["bush_round", 742.0, -2.8, 1.0]]
 
 # Removes the well from the loaded scenery and puts the tractor from the pavement onto the road (its 1.5 m collider goes with it).
@@ -63,6 +63,7 @@ static func build(level: Node3D) -> void:
 	for c in COTTAGES:
 		_model(level, c[0], Vector3(c[1], 0, c[2]), c[3], false)
 		_model(level, "flowerbed", Vector3(c[1] - 1.6, 0, c[2] + 3.0), 1.0, false)
+	DepartmentStore.build(level)
 
 static func _model(level: Node3D, name: String, pos: Vector3, scale_f: float, no_shadow: bool) -> void:
 	var m := Art.model(name, not no_shadow)

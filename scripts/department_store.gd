@@ -1,0 +1,144 @@
+class_name DepartmentStore
+extends RefCounted
+# A low, broad department store with a cylindrical drum and a residential tower behind it.
+
+const CONCRETE := Color(0.62, 0.60, 0.57)
+const CONCRETE_LIGHT := Color(0.69, 0.67, 0.63)
+const CONCRETE_DARK := Color(0.48, 0.47, 0.45)
+const GLASS := Color(0.12, 0.15, 0.18)
+const RED := Color(0.5, 0.22, 0.2)
+const WATER := Color(0.31, 0.43, 0.48)
+const _FACES := [
+	[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)],
+	[Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)], [Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)],
+	[Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)]]
+
+static func build(level: Node3D) -> void:
+	var concrete := SurfaceTool.new()
+	var glass := SurfaceTool.new()
+	var trim := SurfaceTool.new()
+	var light := SurfaceTool.new()
+	for st in [concrete, glass, trim, light]:
+		(st as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Main drum, recessed glazed base and projecting roof rim.
+	_ellipse(concrete, Vector3(717.0, 0, -9.0), 11.0, 8.5, 0.75, 1.0, CONCRETE_DARK)
+	_ellipse(glass, Vector3(717.0, 0.75, -9.0), 9.0, 7.0, 0.8, 1.05, GLASS)
+	_ellipse(concrete, Vector3(717.0, 1.65, -9.0), 10.1, 8.0, 1.0, 8.3, CONCRETE)
+	_ellipse(concrete, Vector3(717.0, 9.0, -9.0), 11.2, 8.7, 0.65, 0.45, CONCRETE_LIGHT)
+	# Rear drum and apartment tower.
+	_ellipse(concrete, Vector3(735.0, 0, -13.0), 5.0, 4.0, 0.65, 0.9, CONCRETE_DARK)
+	_ellipse(glass, Vector3(735.0, 0.65, -13.0), 4.2, 3.3, 0.7, 1.0, GLASS)
+	_ellipse(concrete, Vector3(735.0, 1.4, -13.0), 4.7, 3.8, 0.8, 5.2, CONCRETE)
+	_box(concrete, Vector3(745.0, 20.0, -16.0), Vector3(11.0, 40.0, 9.0), CONCRETE)
+	for floor in range(1, 14):
+		var y := float(floor) * 2.8
+		_box(glass, Vector3(745.0, y, -11.38), Vector3(11.1, 0.18, 0.22), GLASS)
+		_box(concrete, Vector3(745.0, y + 0.12, -11.28), Vector3(11.2, 0.08, 0.35), CONCRETE_LIGHT)
+	# Long retail slab: a dark ground floor, upper concrete band, and deep canopy.
+	_box(glass, Vector3(737.0, 1.65, -9.0), Vector3(30.0, 3.3, 6.2), GLASS)
+	_box(concrete, Vector3(737.0, 5.45, -9.0), Vector3(30.0, 4.3, 7.0), CONCRETE)
+	_box(trim, Vector3(737.0, 3.82, -5.35), Vector3(30.0, 0.38, 0.28), RED)
+	_box(concrete, Vector3(737.0, 3.48, -5.2), Vector3(31.0, 0.28, 7.7), CONCRETE_LIGHT)
+	# Storefront mullions and subtle vertical formwork grooves.
+	for i in 15:
+		var x := 722.5 + float(i) * 2.07
+		_box(trim, Vector3(x, 1.7, -5.78), Vector3(0.16, 3.35, 0.2), CONCRETE_DARK)
+	for i in 31:
+		var x := 722.2 + float(i)
+		_box(trim, Vector3(x, 5.45, -5.47), Vector3(0.035, 4.0, 0.035), CONCRETE_DARK)
+	# One warm emissive material for all ground-floor window bands.
+	for i in 7:
+		var x := 724.0 + float(i) * 4.2
+		_box(light, Vector3(x, 2.45, -5.72), Vector3(2.35, 0.09, 0.035), Color(1.0, 0.68, 0.34))
+	var mesh := ArrayMesh.new()
+	concrete.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
+	concrete.commit(mesh)
+	glass.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false))
+	glass.commit(mesh)
+	trim.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false))
+	trim.commit(mesh)
+	light.set_material(Art.toon(Color(1.0, 0.78, 0.52), Color(1.0, 0.58, 0.27), 1.5, false))
+	light.commit(mesh)
+	_add_mesh(level, "DepartmentStore", mesh)
+	_labels(level)
+	_forecourt(level)
+
+static func _add_mesh(level: Node3D, name: String, mesh: ArrayMesh) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = mesh
+	mi.add_to_group("level_code")
+	level.add_child(mi)
+
+static func _labels(level: Node3D) -> void:
+	_label(level, "OBCHODNÍ DŮM LHOTA", Vector3(737.0, 3.86, -5.12), 0.0031, 2.0)
+	var names := ["POTRAVINY", "TEXTIL", "OBUV", "ELEKTRO", "HRAČKY", "SPORT", "KNIHY"]
+	for i in names.size():
+		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.18, -5.12), 0.0023, 0.78)
+
+static func _label(level: Node3D, value: String, pos: Vector3, px: float, width: float) -> void:
+	var label := Label3D.new()
+	label.text = value
+	label.font_size = 64
+	label.pixel_size = px
+	label.modulate = Color(0.94, 0.88, 0.72)
+	label.outline_size = 0
+	label.shaded = false
+	label.width = width
+	label.position = pos
+	label.add_to_group("level_code")
+	level.add_child(label)
+
+static func _forecourt(level: Node3D) -> void:
+	var props := SurfaceTool.new()
+	props.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_box(props, Vector3(737.0, 0.025, -3.0), Vector3(21.0, 0.05, 2.2), WATER)
+	for x in [728.0, 746.0]:
+		_cylinder(props, Vector3(x, 0.38, -2.4), 0.62, 0.75, CONCRETE_DARK)
+		_cylinder(props, Vector3(x, 0.78, -2.4), 0.48, 0.08, CONCRETE)
+	for x in [728.5, 745.5]:
+		_box(props, Vector3(x, 0.28, -1.55), Vector3(2.0, 0.56, 0.72), CONCRETE_DARK)
+		_box(props, Vector3(x, 0.58, -1.55), Vector3(1.82, 0.12, 0.58), Color(0.28, 0.38, 0.25))
+	_cylinder(props, Vector3(727.0, 1.45, -2.0), 0.3, 2.9, Color(0.22, 0.34, 0.25))
+	var mesh := ArrayMesh.new()
+	props.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
+	props.commit(mesh)
+	_add_mesh(level, "StoreForecourt", mesh)
+
+static func _ellipse(st: SurfaceTool, base: Vector3, rx: float, rz: float, bottom: float, top: float, col: Color) -> void:
+	var n := 48
+	for i in n:
+		var a0 := TAU * float(i) / n
+		var a1 := TAU * float(i + 1) / n
+		var p0 := Vector3(base.x + cos(a0) * rx, base.y + bottom, base.z + sin(a0) * rz)
+		var p1 := Vector3(base.x + cos(a1) * rx, base.y + bottom, base.z + sin(a1) * rz)
+		var q0 := Vector3(base.x + cos(a0) * rx, base.y + top, base.z + sin(a0) * rz)
+		var q1 := Vector3(base.x + cos(a1) * rx, base.y + top, base.z + sin(a1) * rz)
+		_add_tri(st, p0, p1, q1, col, Vector3(cos(a0), 0, sin(a0)))
+		_add_tri(st, p0, q1, q0, col, Vector3(cos(a0), 0, sin(a0)))
+		_add_tri(st, base + Vector3(0, top, 0), q1, q0, col, Vector3.UP)
+
+static func _cylinder(st: SurfaceTool, center: Vector3, radius: float, height: float, col: Color) -> void:
+	_ellipse(st, center, radius, radius, 0, height, col)
+
+static func _box(st: SurfaceTool, center: Vector3, size: Vector3, col: Color) -> void:
+	var h := size * 0.5
+	for face in _FACES:
+		var n: Vector3 = face[0]
+		var u: Vector3 = face[1]
+		var v: Vector3 = face[2]
+		var c := Vector3(n.x * h.x, n.y * h.y, n.z * h.z)
+		var uu := Vector3(u.x * h.x, u.y * h.y, u.z * h.z)
+		var vv := Vector3(v.x * h.x, v.y * h.y, v.z * h.z)
+		var p0 := center + c - uu - vv
+		var p1 := center + c + uu - vv
+		var p2 := center + c + uu + vv
+		var p3 := center + c - uu + vv
+		_add_tri(st, p0, p2, p1, col, n)
+		_add_tri(st, p0, p3, p2, col, n)
+
+static func _add_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color, normal: Vector3) -> void:
+	for p in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(normal)
+		st.add_vertex(p)
