@@ -108,6 +108,8 @@ func _ready() -> void:
 		_selftest.call_deferred()
 	if _flag("--uvtest"):
 		_uvtest.call_deferred()
+	if _opt("--start-x=") != "" or _flag("--clip-exit") or _flag("--clip-win"):
+		_clip.call_deferred()
 	if _opt("--uvshot=") != "":
 		_uvshot.call_deferred()
 	if _flag("--hometest"):
@@ -1324,3 +1326,24 @@ func _uvshot() -> void:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("/tmp/uvs_%s.png" % tt)
 	get_tree().quit()
+
+# Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája
+# has the gun (stairs down, door, Milan); --clip-win ends the fight on the square at once, so the Committee scene starts. Combine with --autoplay --god.
+func _clip() -> void:
+	await get_tree().create_timer(0.2).timeout
+	if _opt("--start-x=") != "":
+		player.global_position.x = float(_opt("--start-x="))
+		cam.snap()
+	if _flag("--clip-exit"):
+		await get_tree().create_timer(5.3).timeout
+		story.stage = "gun"
+		player.has_gun = true
+		player.locked = false
+		player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
+		await get_tree().create_timer(0.3).timeout
+		story.interact(_it("stairs_down"))
+	if _flag("--clip-win"):
+		player.set_arena(true)
+		arena.debug_finish_fight()
+		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+		cam.snap()
