@@ -73,3 +73,60 @@ func _no_shadow(n: Node) -> void:
 		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in n.get_children():
 		_no_shadow(c)
+
+# Soft ground detail without volumetrics or another light. Keep outside static
+# batches (transparent surfaces need their own small bounds for sorting).
+func ground_haze(pos: Vector3, span: Vector2, tint: Color) -> MeshInstance3D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray([tint, Color(tint, tint.a * 0.65), Color(tint, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = texture
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh_instance := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = span
+	mesh_instance.mesh = plane
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mesh_instance)
+	return mesh_instance
+
+# A downward lamp with a faint visible cone. No shadows; callers own the light
+# budget. Cones and their soft pools stay behind the combat silhouettes.
+func down_lamp(pos: Vector3, tint: Color, power: float, radius: float) -> SpotLight3D:
+	var lamp := SpotLight3D.new()
+	lamp.position = pos
+	lamp.rotation_degrees.x = -90
+	lamp.light_color = tint
+	lamp.light_energy = power
+	lamp.spot_range = pos.y + 1.0
+	lamp.spot_angle = rad_to_deg(atan(radius / pos.y))
+	lamp.shadow_enabled = false
+	root.add_child(lamp)
+	var cone := MeshInstance3D.new()
+	var shape := CylinderMesh.new()
+	shape.top_radius = 0.08
+	shape.bottom_radius = radius
+	shape.height = pos.y - 0.12
+	shape.radial_segments = 16
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(tint, 0.025)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cone.mesh = shape
+	cone.material_override = mat
+	cone.position = Vector3(pos.x, (pos.y + 0.12) * 0.5, pos.z)
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(cone)
+	ground_haze(Vector3(pos.x, 0.09, pos.z), Vector2(radius * 2.2, radius * 2.2), Color(tint, 0.16))
+	return lamp

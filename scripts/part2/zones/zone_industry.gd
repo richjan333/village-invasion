@@ -64,15 +64,32 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	var mid := (a + b) * 0.5
 	var length := b - a
 	c.box(Vector3(mid, 0.03, 0), Vector3(length, 0.06, 11), Color("828479"))
-	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("6a7470"))
+	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("7c9290"))
 	c.solid(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38))
-	c.box(Vector3(mid, 0.7, -7.7), Vector3(length, 1.4, 0.15), TEAL)
+	c.box(Vector3(mid, 0.7, -7.7), Vector3(length, 1.4, 0.15), RUST)
+	# Corrugated infill, rust repairs and pale joints break up the rear wall.
+	for n in int(length / 3):
+		var x := a + 1.5 + n * 3
+		c.box(Vector3(x, 2.6, -7.76), Vector3(2.8, 2.1, 0.07), TEAL if n % 3 else RUST)
+		for dx in [-0.9, 0.0, 0.9]:
+			c.box(Vector3(x + dx, 2.6, -7.7), Vector3(0.055, 2.1, 0.06), STEEL)
+		c.box(Vector3(x, 1.52, -7.66), Vector3(2.9, 0.08, 0.08), YELLOW)
 	# Only the rear roof strip remains, so camera and airborne enemies stay clear.
-	c.box(Vector3(mid, 8.0, -5.6), Vector3(length + 0.5, 0.18, 4.6), STEEL)
+	# Leave real openings around the two luminous panes: a solid roof under
+	# them would hide the skylights from the lower side-view camera.
+	for strip in [Vector2(-6.75, 2.3), Vector2(-3.65, 0.7)]:
+		c.box(Vector3(mid, 8.0, strip.x), Vector3(length + 0.5, 0.18, strip.y), STEEL)
+	for span in [Vector2(a - 0.25, mid - 6.9), Vector2(mid - 3.1, mid + 3.1), Vector2(mid + 6.9, b + 0.25)]:
+		c.box(Vector3((span.x + span.y) * 0.5, 8.0, -4.8), Vector3(span.y - span.x, 0.18, 1.6), STEEL)
 	for n in int(length / 6) + 1:
 		var x := minf(a + n * 6, b)
 		for z in [-7.6, 3.5]:
-			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), TEAL)
+			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), Color("bdc5b0"))
+		# Hazard bands remain on the rear columns, away from cover silhouettes.
+		c.box(Vector3(x, 0.95, -7.43), Vector3(0.42, 1.5, 0.04), STEEL)
+		for y in [0.5, 0.95, 1.4]:
+			var stripe := c.box(Vector3(x, y, -7.39), Vector3(0.32, 0.16, 0.035), YELLOW)
+			stripe.rotation_degrees.z = -28
 		# Open structural triangles crossing above the player's head (no collider).
 		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 8.4, -2), 0.17, RUST)
 		Life.beam(c, Vector3(x, 8.4, -2), Vector3(x, 7.2, 3.5), 0.17, RUST)
@@ -92,8 +109,15 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	c.box(Vector3(mid, 3.35, -7.64), Vector3(8, 0.55, 0.05), STEEL)
 	c.label("PROSTOJ: 0 MINUT", Vector3(mid, 3.35, -7.57), 48, 0.004, YELLOW)
 	c.box(Vector3(mid - 4, 6.6, -1.5), Vector3(1.2, 0.12, 0.5), YELLOW, WARM, 0.7)
-	c.light(Vector3(mid - 4, 5.4, -1.5), WARM, 1.3, 9)
+	# Raised skylight panes sit above the remaining rear roof strip.
+	for dx in [-5.0, 5.0]:
+		c.box(Vector3(mid + dx, 8.04, -4.8), Vector3(3.8, 0.16, 1.6), Color("a6c6c9"), Color("a6c6c9"), 0.45)
+		for rib in [-1.6, 0.0, 1.6]:
+			c.box(Vector3(mid + dx + rib, 8.15, -4.8), Vector3(0.07, 0.08, 1.7), STEEL)
 	Life.finish(c, [], true)
+	# Separate transparent cones from the opaque static batch.
+	c.down_lamp(Vector3(mid - 5, 7.91, -4.8), Color("a6c6c9"), 1.8, 3.0)
+	c.ground_haze(Vector3(mid - 4, 0.09, -0.8), Vector2(3, 5), Color(WARM, 0.15))
 
 static func _gantry(k: Part2Kit, x: float) -> void:
 	# Two portal legs straddle the battle lane, linked by a crosswise Z bridge.
@@ -133,14 +157,15 @@ static func _yard(k: Part2Kit, a: float, b: float) -> void:
 	c.box(Vector3(mid, 0.025, -5.3), Vector3(b - a, 0.05, 8), Color("6e756f"))
 	# Loading ramp stays behind z=-4: no step for the ground enemy AI.
 	c.box(Vector3(mid - 3, 0.5, -6), Vector3(9, 1, 3.2), Color("939384"))
+	c.box(Vector3(mid - 3, 0.65, -4.39), Vector3(9, 0.75, 0.04), STEEL)
 	for j in 5:
-		c.box(Vector3(mid - 7 + j * 1.8, 0.65, -4.35), Vector3(0.8, 0.18, 0.035), YELLOW)
+		c.box(Vector3(mid - 7 + j * 1.8, 0.65, -4.35), Vector3(0.7, 0.55, 0.035), YELLOW).rotation_degrees.z = -30
 	for z in [-8.5, -10]:
 		c.box(Vector3(mid, 0.05, z), Vector3(b - a, 0.1, 0.12), RUST)
 	for j in 8:
 		c.box(Vector3(a + j * 3.2, 0.02, -9.2), Vector3(0.3, 0.08, 2.1), STEEL)
 	# Cylindrical tanker and pipe rack form the deep industrial silhouette.
-	var tank := c.cyl(Vector3(mid, 2.0, -13), 1.45, 8, Color("878a78"), true)
+	var tank := c.cyl(Vector3(mid, 2.0, -13), 1.45, 8, TEAL, true)
 	tank.rotation_degrees.x = 0
 	for dx in [-2.5, 2.5]:
 		c.box(Vector3(mid + dx, 0.6, -13), Vector3(0.6, 1.2, 2), TEAL)
@@ -150,10 +175,16 @@ static func _yard(k: Part2Kit, a: float, b: float) -> void:
 	for dx in [-9, 8]:
 		c.box(Vector3(mid + dx, 2.2, -10.8), Vector3(0.18, 4.4, 0.25), TEAL)
 	_container(c, mid + 4, -18)
+	c.label("OLEJE / HOŘLAVINA", Vector3(mid, 2.1, -11.5), 48, 0.004, YELLOW)
+	# Background sheet fencing gives the tank and pipework a contrasting plane.
+	for j in 6:
+		c.box(Vector3(a + 2 + j * 3, 2.6, -22), Vector3(2.8, 5.2, 0.15), RUST if j % 2 else TEAL)
+	c.label("PLÁN NEPOČKÁ", Vector3(mid, 4.1, -21.85), 72, 0.006, YELLOW)
 	c.prop("junk_beam", Vector3(mid - 5, 1.02, -6), 1.1, 0, false, false)
 	c.prop("lamp", Vector3(mid + 6, 0, -3.6), 1, 0, false, false)
 	c.light(Vector3(mid + 6, 3.8, -3), WARM, 1, 7)
 	Life.finish(c)
+	c.ground_haze(Vector3(mid + 6, 0.1, -0.8), Vector2(3.5, 5.8), Color(WARM, 0.16))
 
 static func _container(k: Part2Kit, x: float, z: float) -> void:
 	k.box(Vector3(x, 1.3, z), Vector3(7, 2.6, 2.8), TEAL)

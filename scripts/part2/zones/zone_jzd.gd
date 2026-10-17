@@ -1,6 +1,7 @@
 class_name ZoneJzd
 extends RefCounted
 # Empty farm at night. Finale is deliberately absent; only its staging markers exist.
+const Foreground = preload("res://scripts/part2/zones/jzd_foreground.gd")
 const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
@@ -20,6 +21,9 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			2: Details.yard(d, 1832, 1880)
 			3: Details.yard(d, 1880, 1948)
 		Art.merge_static(section, [])
+	Details.skyline(k)
+	Foreground.build(k, x0, x1)
+	Foreground.lamps(k)
 	# No meshes, lights, collision, scripts or interactions on the future beam nodes.
 	for i in range(3):
 		var marker := Node3D.new()
