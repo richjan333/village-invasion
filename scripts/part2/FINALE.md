@@ -1,0 +1,38 @@
+# Únosový paprsek / Poslední svoz
+
+`Part2Setpieces` se vytváří jediným hookem v `Main.begin_part2()`.
+Převezme existující traktor přes `ZoneFields.beam_site()`; na polní kulisy jinak nesahá.
+
+- Pole: x=1410, první ukázka čeká na konec střetu, pozastaví Director.
+  Uzel x=1405 / y=2.5 má 42 HP (3 zásahy Evidence 58).
+  Odchod o 45 m ukázku bezpečně vypne; žádná kráva ani časový limit.
+- Paprsek: varování 1.2 s → aktivní 2.5 s → klid 3.5 s.
+  Tyrkysový aditivní kužel a obrys podlahy jsou shodné při každém varování.
+  Damage 5 HP / 0.5 s respektuje Player.take_damage včetně jeho imunity.
+- JZD: poslední střet Directoru je x=1792. Finále začne na x=1834 až po
+  vyčištění vstupu. Jedenáctisekundové odhalení zvedne tři krávy.
+  Vlastní konečné vlny: 2 runner + drone / 2 runner + heavy / 2 runner + 2 drone.
+  Další etapa čeká na zničení uzlu **i** doprovodu a 5 s oddechu.
+  Štíty odemykají vždy jeden uzel, na x=1850/1880/1910, y=3.
+  Spawn helper dostane další pokus při neúspěchu; globální strop je 6.
+- Zásahy do trupu se odrážejí. Krávy ani klec nemají bojovou kolizi.
+  Cíl paprsku se volí během klidu; nový cíl vždy dostane plné varování.
+- Třetí etapa otevře klec, spustí tři krávy, odlet a repliky. D5 se připíše
+  teprve po záchraně; finále funguje i bez předchozích důkazů.
+  Karta zakryje původní obrazovku první části a hra přejde do Game.State.WIN.
+- Smrt ve finále: Enter obnoví plné zdraví a zásobník u x=1744, uzly a vlny
+  začnou znovu; zabití a čas se vrátí na začátek pokusu. Les se neopakuje.
+
+```bash
+export XDG_DATA_HOME=/tmp/finale-data XDG_CONFIG_HOME=/tmp/finale-cfg
+godot --headless --path . --import
+godot --headless --path . -- --skipintro --beamtest
+godot --headless --path . -- --skipintro --finaletest
+godot --path . -- --skipintro --part2=fields
+godot --path . -- --skipintro --part2=jzd
+```
+
+Testy používají skutečné raycasty na layer 4, produkční časování, konečné
+vlny, čekání na doprovod, checkpoint a skutečnou záchrannou tween sekvenci.
+Neověřují ruční míření/gamepad, obrazovou čitelnost nebo dobu prvního průchodu.
+Cílových 3–5 minut je třeba změřit při ručním hraní; HP nepřátel nejsou navýšená.
