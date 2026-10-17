@@ -316,6 +316,11 @@ func begin_part2() -> void:
 	player.velocity = Vector3.ZERO
 	cam.focus_active = false
 	cam.snap()
+	if not has_node("Part2EnvController"):
+		var p2_env := Part2EnvController.new()
+		p2_env.name = "Part2EnvController"
+		add_child(p2_env)
+		p2_env.setup_from_level(level)
 
 func _play_uv_scene() -> void:
 	if _uv_scene_started:
