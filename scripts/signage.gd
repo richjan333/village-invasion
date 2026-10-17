@@ -108,6 +108,7 @@ static func _add_facade_sign(level: Node3D, x: float, y: float, z: float, text: 
 	label.alpha_cut = Label3D.ALPHA_CUT_DISABLED
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(label)
+	level._street_signs.append([label, null])
 
 # A red cloth banner with a white slogan, hung on a panel block.
 static func _add_banner(level: Node3D, x: float, y: float, z: float, text: String) -> void:
@@ -131,6 +132,7 @@ static func _add_banner(level: Node3D, x: float, y: float, z: float, text: Strin
 	label.double_sided = false
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(label)
+	level._street_signs.append([label, cloth])
 
 # Add a sign mounted on a pole or post
 static func _add_sign_on_post(level: Node3D, x: float, y: float, z: float, text: String, fg: Color, bg: Color) -> void:
@@ -158,3 +160,4 @@ static func _add_sign_on_post(level: Node3D, x: float, y: float, z: float, text:
 	label.alpha_cut = Label3D.ALPHA_CUT_DISABLED
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(label)
+	level._street_signs.append([label, mi])

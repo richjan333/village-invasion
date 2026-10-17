@@ -33,7 +33,8 @@ func _ready() -> void:
 	cm.bottom_radius = 0.016
 	cm.height = 0.3
 	_part(_tail, cm, Vector3(-0.15, 0, 0), Vector3.ONE, pink, Vector3(0, 0, 90))
-	Game.shake.connect(func(a: float): _panic = minf(_panic + a * 4.0, 2.0))
+	if not Engine.is_editor_hint():      # the sewer (Underground) draws its mice in the editor too, where the Game autoload has no signals
+		Game.shake.connect(func(a: float): _panic = minf(_panic + a * 4.0, 2.0))
 
 func _part(parent: Node3D, mesh: Mesh, pos: Vector3, scl: Vector3, col: Color, rot := Vector3.ZERO) -> void:
 	var mi := MeshInstance3D.new()

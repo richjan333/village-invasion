@@ -15,6 +15,17 @@ var _picked_up := false
 var _uv_scene_started := false
 var _args := OS.get_cmdline_user_args()
 
+# The editor's "Vesnice" dock (addons/village_editor) asks for a start at some metre: no intro, the hero stands there. One run only.
+func _editor_play_from() -> void:
+	const PATH := "user://editor_play_from.cfg"
+	if not OS.has_feature("editor") or not FileAccess.file_exists(PATH):
+		return
+	var cf := ConfigFile.new()
+	if cf.load(PATH) == OK:
+		_args.append("--skipintro")
+		_args.append("--start-x=%s" % cf.get_value("play", "x", 0.0))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
 func _flag(name: String) -> bool:
 	return name in _args
 
@@ -25,6 +36,7 @@ func _opt(prefix: String) -> String:
 	return ""
 
 func _ready() -> void:
+	_editor_play_from()
 	var death_arg := _opt("--deathstyle=").to_upper()
 	if death_arg in ["A", "D"]:
 		Enemy.death_style = death_arg
@@ -41,6 +53,9 @@ func _ready() -> void:
 	level.build()
 	if _flag("--bake-scenery"):
 		get_tree().quit(0 if level.bake_scenery(_flag("--force")) == OK else 1)
+		return
+	if _flag("--organize-scenery"):
+		get_tree().quit(0 if await level.organize_scenery() == OK else 1)
 		return
 	if _flag("--bake"):
 		_bake()

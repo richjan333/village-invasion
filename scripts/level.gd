@@ -114,8 +114,8 @@ func build() -> void:
 	Signage.attach(self)
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
-		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay)
-		VillageGreen.strip_old(_scene_root)      # the well on the village green
+		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay); after --organize-scenery nothing is left to strip
+		VillageGreen.strip_old(_scene_root)      # the well on the village green (likewise)
 		_scenery.clear()
 	Destructible.setup(self)
 	Square.bake_nav(self)
@@ -159,15 +159,27 @@ func _peek_scenery() -> void:
 	_use_markers = false
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_scene_root = (load(SCENERY_PATH) as PackedScene).instantiate() as Node3D
-		for c in _scene_root.get_children():
+		for c in scenery_nodes(_scene_root):
 			if c is NeighbourSpot or c is BarricadeSpot or c is ParkedCar:
 				_use_markers = true
 				break
 
+# Every node of the scenery scene, however deep in the zone / kind folders (Node3D groups) it sits; the props' own model children are skipped.
+static func scenery_nodes(root: Node) -> Array:
+	var out: Array = []
+	for c in root.get_children():
+		if c is Prop or c is Block or c is Solid or c is Underground or c is NeighbourSpot or c is BarricadeSpot or c is StreetSign:
+			out.append(c)
+		elif c.get_class() == "Node3D" and c.get_script() == null:
+			out.append_array(scenery_nodes(c))      # a folder
+		else:
+			out.append(c)
+	return out
+
 func _realize_markers() -> void:
 	if not _use_markers:
 		return
-	for c in _scene_root.get_children():
+	for c in scenery_nodes(_scene_root):
 		if c is NeighbourSpot:
 			var n := c as NeighbourSpot
 			_neighbour_realize(n.model, n.armed, n.mode, n.position, n.face, n.phase2, n.open_window)
@@ -185,6 +197,12 @@ func _load_scenery() -> void:
 		(e.node as Node3D).free()
 	for n in _static_nodes():
 		n.free()
+	if scenery_nodes(_scene_root).any(func(c): return c is StreetSign):
+		for e in _street_signs:      # the scene carries the street's signs itself (editable StreetSign nodes)
+			for k in e:
+				if k != null and is_instance_valid(k):
+					k.free()
+		_street_signs.clear()
 	add_child(_scene_root)
 	_realize_markers()
 
@@ -246,6 +264,120 @@ func bake_scenery(force: bool) -> int:
 	return err
 
 
+# Dev: `-- --organize-scenery` rewrites scenes/scenery.tscn for comfortable editing in the Godot editor:
+# - the flat list of nodes goes into folders: one per zone (RODINNÉ DOMKY, SÍDLIŠTĚ ...), inside them one per kind (Budovy, Ploty, Stromy ...),
+#   sorted by x; blocks longer than 60 m (road, pavement, ground) go to "00 CELÁ ULICE";
+# - the street's signs (shop names, bus stop, banners, plates; until now made in code) become StreetSign nodes;
+# - the fixes the game used to apply after loading (old scaffold planks, the village-green fence, well and tractor) are written into the file;
+# - an EditorLook node gives the editor the game's dusk light and sky.
+# Run it again any time (e.g. after adding things at the top level): it only regroups what is there.
+func organize_scenery() -> int:
+	var root := (load(SCENERY_PATH) as PackedScene).instantiate() as Node3D
+	var stripped := Scaffold.strip_old(root) + VillageGreen.strip_old(root)
+	await get_tree().process_frame      # the strip_old queue_free()s happen now
+	var nodes := scenery_nodes(root).filter(func(c): return is_instance_valid(c) and not c.is_queued_for_deletion() and not (c is EditorLook))
+	var signs := 0
+	if not nodes.any(func(c): return c is StreetSign):
+		for e in _street_signs:
+			var l: Label3D = e[0]
+			if l == null or not is_instance_valid(l) or l.text.strip_edges() == "":
+				continue
+			var st := StreetSign.from_label(l, e[1] if e[1] != null and is_instance_valid(e[1]) else null)
+			st.name = "Sign_%s_%d" % [l.text.split("\n")[0].validate_node_name().replace(" ", "_").left(24), signs]
+			nodes.append(st)
+			signs += 1
+	for c in nodes:
+		if c.get_parent() != null:
+			c.get_parent().remove_child(c)
+	for c in root.get_children():      # old folders and the old EditorLook
+		root.remove_child(c)
+		c.free()
+	var look := EditorLook.new()
+	look.name = "EditorLook"
+	root.add_child(look)
+	look.owner = root
+	nodes.sort_custom(func(a, b): return (a as Node3D).position.x < (b as Node3D).position.x)
+	var folders := {}
+	for c in nodes:
+		var n3 := c as Node3D
+		var zone := _organize_zone(n3)
+		var kind := _organize_kind(n3)
+		var key := zone + "/" + kind
+		if not folders.has(key):
+			if not folders.has(zone):
+				var zf := Node3D.new()
+				zf.name = zone
+				root.add_child(zf)
+				zf.owner = root
+				folders[zone] = zf
+			var kf := Node3D.new()
+			kf.name = kind
+			(folders[zone] as Node3D).add_child(kf)
+			kf.owner = root
+			folders[key] = kf
+		(folders[key] as Node3D).add_child(c, true)
+		c.owner = root
+	_sort_folders(root)
+	var ps := PackedScene.new()
+	var err := ps.pack(root)
+	if err == OK:
+		err = ResourceSaver.save(ps, SCENERY_PATH)
+	print("ORGANIZE-SCENERY nodes=", nodes.size(), " new signs=", signs, " stripped=", stripped, " err=", err)
+	root.free()
+	return err
+
+func _organize_zone(n: Node3D) -> String:
+	if n is Block and (n as Block).size.x > 60.0 or n is Underground or n is Solid and (n as Solid).size.x > 60.0:
+		return "00 CELÁ ULICE"
+	var x := n.position.x
+	if x < ZONES[0].x0:
+		return "01 ZA ZÁPADNÍM OKRAJEM"
+	var i := zone_at(x)
+	return "%02d %s (%d–%d m)" % [i + 2, ZONES[i].name, int(ZONES[i].x0), int(ZONES[i].x1)]
+
+const _KIND_BUILDINGS := ["house", "panelak", "posta", "kaple", "shop_a", "samoska", "kulturak", "hasicarna", "trafo", "obchodni_dum", "kulturni_dum",
+	"hrbitov", "kravin", "lighthouse", "uv", "well"]
+const _KIND_FENCES := ["fence", "gate", "hedge"]
+const _KIND_GREEN := ["oak", "pine", "fruit_tree", "bush_round", "flowerbed", "flower_box", "plant", "hill"]
+
+func _organize_kind(n: Node3D) -> String:
+	if n is StreetSign:
+		return "Nápisy"
+	if n is NeighbourSpot:
+		return "Sousedé"
+	if n is BarricadeSpot:
+		return "Barikády"
+	if n is Underground:
+		return "Podzemí"
+	if n is Solid:
+		return "Kolize (neviditelné)"
+	if n is Block:
+		return "Kvádry (silnice, chodník, zídky…)"
+	if n is Prop:
+		var m := (n as Prop).model
+		if n is ParkedCar or m.begins_with("car") or m == "tractor":
+			return "Auta"
+		for k in _KIND_BUILDINGS:
+			if m.begins_with(k):
+				return "Budovy"
+		for k in _KIND_FENCES:
+			if m.begins_with(k):
+				return "Ploty a živé ploty"
+		for k in _KIND_GREEN:
+			if m.begins_with(k):
+				return "Stromy a zeleň"
+		return "Mobiliář (lampy, lavičky, koše…)"
+	return "Ostatní"
+
+func _sort_folders(root: Node) -> void:
+	var kids := root.get_children()
+	kids.sort_custom(func(a, b): return String(a.name) < String(b.name))
+	for i in kids.size():
+		root.move_child(kids[i], i)
+		var k: Node = kids[i]
+		if k.get_script() == null and k.get_child_count() > 0 and k.get_child(0).get_script() == null:
+			_sort_folders(k)      # a zone folder: sort its kind folders too (the scenery nodes inside them stay sorted by x)
+
 # ------------------------------------------------------------------ signage and the prefab-estate skyline
 
 func _label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1), emissive := false) -> Label3D:
@@ -263,6 +395,15 @@ func _label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color 
 	add_child(l)
 	return l
 
+# A label that belongs to the street (shop names, bus stop, banners, plates): remembered, so `-- --organize-scenery` can move it into
+# scenes/scenery.tscn as an editable StreetSign; once the scene has StreetSigns, these generated ones are dropped (_load_scenery).
+var _street_signs: Array = []      # [Label3D, plate MeshInstance3D or null]
+
+func _street_label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1)) -> Label3D:
+	var l := _label(text, pos, font_px, px_size, color, outline)
+	_street_signs.append([l, null])
+	return l
+
 # Enamel road/village sign on a post: white plate with a black rim and text.
 func _plate(text: String, x: float, z: float, y := 1.9, w := 1.5, h := 0.55, bg := Color(0.95, 0.94, 0.9), fg := Color(0.08, 0.08, 0.1), font_px := 110) -> void:
 	_cyl(Vector3(x - w / 2.0 + 0.1, y / 2.0, z), 0.04, y, Color(0.5, 0.5, 0.55), false, Color.BLACK, 0.0, true)
@@ -271,7 +412,7 @@ func _plate(text: String, x: float, z: float, y := 1.9, w := 1.5, h := 0.55, bg 
 	rim.set_shiny(fg, 0.3, 0.4)
 	var pl := _box(Vector3(x, y + 0.1, z + 0.03), Vector3(w, h, 0.03), bg)
 	pl.set_shiny(bg, 0.0, 0.3)
-	_label(text, Vector3(x, y + 0.1, z + 0.06), font_px, 0.0034, fg, bg)
+	_street_label(text, Vector3(x, y + 0.1, z + 0.06), font_px, 0.0034, fg, bg)
 
 func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, fg: Color) -> void:
 	for px in [x0, x1]:
@@ -281,7 +422,7 @@ func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, 
 	var cloth := _box(Vector3(cx, y, z), Vector3(w - 0.2, 0.95, 0.03), bg)
 	for k in 4:
 		_box(Vector3(x0 + 0.1 + k * (w - 0.2) / 3.0, y + 0.52, z), Vector3(0.04, 0.12, 0.04), Color(0.3, 0.3, 0.34))
-	_label(text, Vector3(cx, y, z + 0.03), 120, 0.0042, fg, bg.darkened(0.5))
+	_street_label(text, Vector3(cx, y, z + 0.03), 120, 0.0042, fg, bg.darkened(0.5))
 	cloth.set_toon(bg, Color.BLACK, 0.0, false)
 
 const BUS_STOP_Z := 0.9      # on the pavement; the hero walks behind the shelter
@@ -300,10 +441,10 @@ func _bus_stop(x: float) -> void:
 		_box(Vector3(x + sx, 0.25, z - 0.4), Vector3(0.06, 0.5, 0.35), Color(0.3, 0.3, 0.34))
 	bench.rotation_degrees.x = 0.0
 	_box(Vector3(x, 2.35, z + 0.76), Vector3(3.0, 0.3, 0.04), Color(0.1, 0.35, 0.65))
-	_label("AUTOBUSOVÁ ZASTÁVKA", Vector3(x, 2.35, z + 0.8), 72, 0.0033, Color(1, 1, 1), Color(0.05, 0.15, 0.3))
+	_street_label("AUTOBUSOVÁ ZASTÁVKA", Vector3(x, 2.35, z + 0.8), 72, 0.0033, Color(1, 1, 1), Color(0.05, 0.15, 0.3))
 	var tt := _box(Vector3(x + 0.95, 1.5, z - 0.57), Vector3(0.45, 0.65, 0.03), Color(0.95, 0.9, 0.5))
 	tt.set_toon(Color(0.95, 0.9, 0.5), Color.BLACK, 0.0, false)
-	_label("JÍZDNÍ\nŘÁD", Vector3(x + 0.95, 1.55, z - 0.54), 40, 0.0033, Color(0.1, 0.1, 0.1), Color(0.95, 0.9, 0.5))
+	_street_label("JÍZDNÍ\nŘÁD", Vector3(x + 0.95, 1.55, z - 0.54), 40, 0.0033, Color(0.1, 0.1, 0.1), Color(0.95, 0.9, 0.5))
 
 # Buildings added to scenes/scenery.tscn after the bake (tools/fix_part1.py old_village) have no entry in _houses: their signs are placed here.
 const OLD_VILLAGE_SIGNS := [["shop_a", 684.3, "HOSPODA"], ["shop_a", 786.4, "MASO UZENINY"], ["kiosk", 802.6, "TRAFIKA"]]
@@ -315,21 +456,21 @@ func _signs() -> void:
 	for h in _houses:
 		match h[0]:
 			"shop_a":
-				_label(h[2] if h[2] != "" else names[k % names.size()], Vector3(h[1], 3.5, -1.27 - _sb(h[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
+				_street_label(h[2] if h[2] != "" else names[k % names.size()], Vector3(h[1], 3.5, -1.27 - _sb(h[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
 				k += 1
 			"samoska":
-				_label("SAMOOBSLUHA", Vector3(h[1] + 0.3, 3.25, -1.05 - _sb(h[1])), 108, 0.0036, Color(1.0, 0.97, 0.9), Color(0.35, 0.02, 0.05))
+				_street_label("SAMOOBSLUHA", Vector3(h[1] + 0.3, 3.25, -1.05 - _sb(h[1])), 108, 0.0036, Color(1.0, 0.97, 0.9), Color(0.35, 0.02, 0.05))
 			"posta":
-				_label("POŠTA", Vector3(h[1], 3.2, -1.43 - _sb(h[1])), 96, 0.0036, Color(0.1, 0.12, 0.35), Color(0.95, 0.8, 0.2))
+				_street_label("POŠTA", Vector3(h[1], 3.2, -1.43 - _sb(h[1])), 96, 0.0036, Color(0.1, 0.12, 0.35), Color(0.95, 0.8, 0.2))
 			"kulturak":
-				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86 - _sb(h[1])), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
+				_street_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86 - _sb(h[1])), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
 			"hasicarna":
-				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
+				_street_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
 	for e in OLD_VILLAGE_SIGNS:
 		if e[0] == "kiosk":
-			_label(e[2], Vector3(e[1], 2.78, -2.22), 80, 0.0036, Color(0.25, 0.1, 0.05), Color(0.95, 0.82, 0.25))
+			_street_label(e[2], Vector3(e[1], 2.78, -2.22), 80, 0.0036, Color(0.25, 0.1, 0.05), Color(0.95, 0.82, 0.25))
 		else:
-			_label(e[2], Vector3(e[1], 3.5, -1.27 - _sb(e[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
+			_street_label(e[2], Vector3(e[1], 3.5, -1.27 - _sb(e[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
 	_bus_stop(bus_stop_x)
 	_banner("VZORNÁ OBEC 1984", ES_START + 32.5, ES_START + 42.5, 4.6, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))      # centred between two street lamps
 	_banner("SPARTAKIÁDA 1985", ES_START + 168.5, ES_START + 178.5, 4.6, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
@@ -491,7 +632,7 @@ func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 				if c:
 					c.rotation_degrees.y = 90.0 if rng.randf() < 0.5 else -90.0
 	# the sign, a barrier at the entrance, a lamp, and a few cars at the kerb: those are cover for the hero
-	var sign_ := _label("P", Vector3(x0 + 2.0, 2.7, -3.0), 160, 0.01, Color(1, 1, 1), Color(0.1, 0.25, 0.7))
+	var sign_ := _street_label("P", Vector3(x0 + 2.0, 2.7, -3.0), 160, 0.01, Color(1, 1, 1), Color(0.1, 0.25, 0.7))
 	sign_.no_depth_test = false
 	_box(Vector3(x0 + 2.0, 1.2, -3.05), Vector3(0.1, 2.4, 0.1), Color(0.35, 0.35, 0.4))
 	_prop("lamp", Vector3(cx, 0, -8.6), 1.0, true, false)
