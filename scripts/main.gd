@@ -772,6 +772,13 @@ func _walktest() -> void:
 # (names NN_<label>.png). --tour-combat adds a few aliens at every stop (the spawner stays off so the clean shots are clean).
 func _tour_points() -> Array:
 	var pts: Array = []
+	if _opt("--tour-step=") != "":      # dev: one stop every N metres along the street instead of the hand-picked stops (x = metres from the street start)
+		var step := float(_opt("--tour-step="))
+		var mx := 0.0
+		while mx < Level.SQ_X0 + 20.0:
+			pts.append(["m", mx, 0.0, 0.05])
+			mx += step
+		return pts
 	pts.append(["house_bedroom", -9.0, 0.0, 0.05])
 	pts.append(["house_attic", -9.0, 0.0, 10.6])
 	var x := 6.0
