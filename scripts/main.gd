@@ -143,8 +143,12 @@ func _ready() -> void:
 		_navtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
-	if _flag("--walktest"):
+	if _flag("--movementtest"):
 		_walktest.call_deferred()
+	if _flag("--walktest"):
+		var walk = load("res://scripts/part2/part2_walktest.gd").new()
+		add_child(walk)
+		walk.run.call_deferred(self)
 	if _opt("--cycle=") != "":
 		_cycle.call_deferred()
 	if _flag("--phasetest"):
@@ -269,12 +273,14 @@ func _process(_delta: float) -> void:
 	if player == null:      # --bake / --viewbaked have no hero
 		return
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
-		if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
+		if not (Game.part2 and Game.state == Game.State.LOSE) and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)):
 			get_tree().reload_current_scene()
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
 		var near := level.nearest_interactable()
-		if not (Game.part2 and evidence != null and evidence.interact(near)):
+		if Game.part2 and checkpoints != null and checkpoints.interact(near):
+			pass
+		elif not (Game.part2 and evidence != null and evidence.interact(near)):
 			story.interact(near)
 	if not _picked_up and not player.locked and player.global_position.x > -1.2 and player.global_position.y < 1.0 and _door_block and Game.state == Game.State.INTRO:
 		if not _nag:
@@ -293,6 +299,7 @@ var arena: Arena
 var cheats: Cheats
 var director: Part2Director
 var evidence: Part2Evidence
+var checkpoints: Part2Checkpoints
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -309,6 +316,7 @@ func _win() -> void:
 # The first part is over: build the road to the JZD (once), put the hero at its start in the side view and give the new objective.
 func begin_part2() -> void:
 	var at := Part2.begin(level)
+	player.set_inside(false)
 	player.equip_weapon("e58")
 	if director == null:
 		director = Part2Director.new()
@@ -319,6 +327,11 @@ func begin_part2() -> void:
 		evidence.name = "Part2Evidence"
 		add_child(evidence)
 		evidence.setup(level, player, hud, director, cam)
+	if checkpoints == null:
+		checkpoints = Part2Checkpoints.new()
+		add_child(checkpoints)
+		checkpoints.setup(level, player, hud, director, cam)
+	spawner.active = false
 	player.set_arena(false)
 	player.arena_min = Vector2(-1e6, -1e6)
 	player.arena_max = Vector2(1e6, 1e6)
@@ -643,7 +656,7 @@ func _cycle() -> void:
 	print("CYCLE DONE")
 	get_tree().quit(0)
 
-# Dev: the hero's starts, stops and turns: `godot --path . -- --skipintro --walktest` - a bot sets off, lets go, runs, pushes the other way (a skid, then
+# Dev: the hero's starts, stops and turns: `godot --path . -- --skipintro --movementtest` - a bot sets off, lets go, runs, pushes the other way (a skid, then
 # he walks backwards still aiming ahead), stops, turns round and runs the other way; checks the timings (getting going 0.25-0.6 s, stopping 0.15-0.45 s
 # within 0.3-1.0 m, turning back 0.2-0.75 s, the braking pose shows). Exit code 1 when one is off. The camera sits close and holds the hero in the middle,
 # so `--write-movie <dir>/f.png --fixed-fps 60` before the `--` gives a frame-by-frame look.
