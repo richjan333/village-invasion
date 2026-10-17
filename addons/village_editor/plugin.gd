@@ -13,8 +13,10 @@ var _zones: ItemList
 var _metre: SpinBox
 var _models: OptionButton
 var _status: Label
+var _pick := preload("res://addons/village_editor/pick_gizmo.gd").new()
 
 func _enter_tree() -> void:
+	add_node_3d_gizmo_plugin(_pick)      # makes houses, trees, signs ... clickable in the 3D view
 	_dock = VBoxContainer.new()
 	_dock.name = "Vesnice"
 	_add_button("Otevřít mapu (scenery.tscn)", _open_map)
@@ -57,6 +59,7 @@ func _enter_tree() -> void:
 	_fill_zones.call_deferred()
 
 func _exit_tree() -> void:
+	remove_node_3d_gizmo_plugin(_pick)
 	if _dock:
 		remove_control_from_docks(_dock)
 		_dock.queue_free()

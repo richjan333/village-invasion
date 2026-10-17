@@ -40,6 +40,7 @@ func _rebuild() -> void:
 	rng.seed = seed_v
 	_underground_tiles(x0, x1, rng)
 	_underground(rng, x0, x1)
+	update_gizmos()
 
 func _box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
 	var b := Block.box(pos, size, color, emission, energy, outline)

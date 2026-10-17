@@ -87,6 +87,7 @@ func _rebuild() -> void:
 	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(l)
 	_kids.append(l)
+	update_gizmos()      # editor: the click box follows the text
 
 # Turns a Label3D made by the level generator (and the plate behind it, if any) into a StreetSign with the same look.
 static func from_label(l: Label3D, plate: MeshInstance3D = null) -> StreetSign:

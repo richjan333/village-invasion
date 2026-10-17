@@ -56,6 +56,7 @@ func _rebuild() -> void:
 	if not shadow or model in Art.NO_SHADOW_MODELS:
 		_no_shadow(_inst)
 	add_child(_inst)          # no owner: the model is not saved into the scene, only this node is
+	update_gizmos()           # editor: the click box (addons/village_editor/pick_gizmo.gd) follows the model
 
 func _no_shadow(n: Node) -> void:
 	if n is GeometryInstance3D:

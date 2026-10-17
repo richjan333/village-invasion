@@ -33,6 +33,7 @@ func _preview() -> void:
 	if _shown:
 		_shown.scale.x = float(face)
 		add_child(_shown)
+	update_gizmos()
 
 func to_scene_node() -> NeighbourSpot:
 	var n := NeighbourSpot.new()
