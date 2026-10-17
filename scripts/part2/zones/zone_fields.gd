@@ -1,14 +1,49 @@
 class_name ZoneFields
 extends RefCounted
-# Part 2, zone "POLE". Stub: a coloured floor only. See docs/PART2_BUILD_GUIDE.md.
+# POLE: a clear side-view route through open farmland. All dressing is local to
+# this zone; camera rotation and beam gameplay belong to a later integration.
+
+const JUNCTION_X := 1450.0
+const CLUE_X := 1410.0
+const Scenery = preload("res://scripts/part2/zones/fields_scenery.gd")
+const Details = preload("res://scripts/part2/zones/fields_details.gd")
+const Motion = preload("res://scripts/part2/zones/fields_motion.gd")
+# 14 m centre spacing: every position is reachable by the existing cover dash.
+const COVER_X := [1358.0, 1372.0, 1386.0, 1400.0, 1414.0, 1428.0,
+	1442.0, 1456.0, 1470.0, 1484.0, 1498.0, 1512.0, 1526.0, 1540.0]
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color(0.33,0.45,0.22))
+	var world := Motion.new()
+	world.name = "Fields"
+	k.root.add_child(world)
+	var kit := Part2Kit.new(world)
+	kit.ground(x0, x1, Color("597843"), -145.0, 12.0)
+	Scenery.build(kit, x0, x1, JUNCTION_X)
+	Details.build(kit, CLUE_X, JUNCTION_X, world)
+	for i in COVER_X.size():
+		var x: float = COVER_X[i]
+		# Only one parked tractor and two small hay stacks. Most cover is low
+		# sandbags on the near verge, leaving the complete z=0 lane open.
+		var model := "tractor" if i == 1 else ("hay" if i in [3, 10] else "sandbags")
+		var prop := kit.prop(model, Vector3(x - (0.9 if model == "hay" else 0.0), 0, 1.5), 1.0, 0, false)
+		if prop:
+			Art.merge_static(prop, [])
+		kit.solid(Vector3(x, 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
+		world.register_cover(Vector2(x - 1.3, x + 1.3))
+	world.finish()
 
-# Fights of the zone: [{"x": trigger x, "waves": [[kind, count], ...], "label": "..."}]
 static func encounters() -> Array:
-	return []
+	# No trigger in JUNCTION_X ±25. Finite waves never overlap; max 4 live
+	# here (below the zone's ceiling of 7), with drones the dominant kind.
+	return [
+		{"x": 1378.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "R"]] ],
+			"label": "Nad polem to bzučí. A po cestě se něco řítí!"},
+		{"x": 1492.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
+			"label": "Další hlídka. Kryj se u meze!"},
+	]
 
-# The one clue of the zone (collected with E after the fight): {"id", "x", "prop", "text", "line"}; {} = none yet.
 static func evidence() -> Dictionary:
-	return {}
+	return {"id": "d3", "x": CLUE_X, "y": 0.0,
+		"text": "D3 – Kruh. Stopy dovnitř, ven žádné. Zvedá to něco z nebe.",
+		"line": "Stopy dovnitř, ven žádné. Je to… výtah.",
+		"next": "Pokračuj přes křižovatku do lesa. Tam prý bučelo ze vzduchu."}
