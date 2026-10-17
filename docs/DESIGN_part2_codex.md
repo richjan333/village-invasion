@@ -1,5 +1,7 @@
 # 2. část: Kam zmizely krávy?
 
+> **Pozor:** příběh (dohoda ÚV s vetřelci, manifest „CELÝ OKRES") byl autorem **zamítnut**. Platí `DESIGN_part2_dukazy_pribeh.md`: krávy unášejí mimozemšťané, žádná dohoda, nový nepřítel „Jezdec", otočka kamery na polní křižovatce. Technické části tohoto dokumentu (zóny, zbraň, obtížnost, milníky) zůstávají v platnosti.
+
 **Stav:** návrh k implementaci. Žádné soubory nebyly změněny; Godot ani testy nebyly spuštěny.
 
 **Záměr:** po obraně obce dostane Kája úřední pověření, náhradní zbraň a zdánlivě banální úkol. Cesta přes sídliště, průmysl, pole a les postupně prokáže, že někdo odváží krávy vzduchem. V JZD Rudý Říjen Kája zastaví poslední nakládku, zachrání několik opozdilých krav a zjistí, že většina stáda už míří k mateřské lodi.
