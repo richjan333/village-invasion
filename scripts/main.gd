@@ -125,6 +125,10 @@ func _ready() -> void:
 		var tests = load("res://scripts/part2/enemies/enemy_tests.gd").new()
 		add_child(tests)
 		tests.run.call_deferred(self, "rider" if _flag("--ridertest") else "burrower")
+	if _flag("--turntest"):
+		_turntest.call_deferred()
+	if _opt("--shot-turn=") != "" and _opt("--part2=") == "" and not _flag("--part2"):
+		_dev_part2.call_deferred()
 	if _flag("--part2test"):
 		_part2test.call_deferred()
 	if _flag("--gagtest"):
@@ -277,7 +281,7 @@ func _process(_delta: float) -> void:
 			_nag = true
 			Game.say("KÁJA: Bez brokovnice ven nejdu. Kde je ta dědova flinta?!", 2.6)
 			get_tree().create_timer(5.0).timeout.connect(func(): _nag = false)
-	var z := level.zone_at(player.global_position.x)
+	var z := level.zone_at(Part2.route_x(player.global_position.x) if Game.part2 else player.global_position.x)
 	if z != _zone:
 		_zone = z
 		Game.zone_changed.emit(Level.ZONES[z].name)
@@ -352,7 +356,7 @@ func _shot() -> void:
 	if _opt("--shot-height=") != "":
 		cam.height = float(_opt("--shot-height="))
 	if px != "":
-		player.global_position.x = float(px)
+		player.global_position.x = Part2.world_x(float(px)) if Game.part2 else float(px)
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
@@ -1005,15 +1009,26 @@ func _dev_part2() -> void:
 	begin_part2()
 	for z in Part2.ZONES:
 		if z.id == _opt("--part2="):
-			player.global_position.x = float(z.x0) + 4.0
+			Part2.set_frame_b(float(z.x0) >= Part2.JUNCTION_X)
+			cam.turn_finished = Part2.frame_b
+			player.global_position.x = Part2.world_x(float(z.x0) + 4.0)
 			cam.snap()
-			while director._next < director._encs.size() and float(director._encs[director._next].x) < player.global_position.x:
+			while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
 				director._next += 1      # a jump into a zone skips the fights behind the hero
 	if _opt("--shot-x=") != "":      # screenshots at an exact x
-		player.global_position.x = float(_opt("--shot-x="))
+		Part2.set_frame_b(float(_opt("--shot-x=")) >= Part2.JUNCTION_X)
+		cam.turn_finished = Part2.frame_b
+		player.global_position.x = Part2.world_x(float(_opt("--shot-x=")))
 		cam.snap()
-		while director._next < director._encs.size() and float(director._encs[director._next].x) < player.global_position.x:
+		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
 			director._next += 1
+
+	if _opt("--shot-turn=") != "":
+		Part2.set_frame_b(false)
+		cam.turn_finished = false
+		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.JUNCTION_X:
+			director._next += 1
+		cam.preview_turn(clampf(float(_opt("--shot-turn=")), 0.0, 1.0))
 
 # The running gags: a pair crosses the square, the alien can be hit by the hero's rays and a kill pays a bonus.
 func _gagtest() -> void:
@@ -1417,4 +1432,80 @@ func _introtest() -> void:
 	else:
 		for f in fails:
 			print("INTROTEST FAIL: ", f)
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+# Real input/physics approach, timed orbit and an uninterrupted walk to D4.
+func _turntest() -> void:
+	await get_tree().create_timer(0.3).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	spawner.active = false
+	player.locked = false
+	player.god = true
+	begin_part2()
+	var fails: Array[String] = []
+	while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.JUNCTION_X:
+		director._next += 1
+	player.global_position = Vector3(Part2.JUNCTION_X - 2, 0.05, 0)
+	player.bot = true
+	player.test_aim_enabled = true
+	player.test_aim = Vector2.RIGHT
+	cam.snap()
+	var began := false
+	var lock_frames := 0
+	for frame in 360:
+		player.inp.move = 1.0
+		await get_tree().physics_frame
+		if cam.turning:
+			began = true
+			lock_frames += 1
+			if not player.locked or absf(player.global_position.z) > 0.001:
+				fails.append("orbit lost lock or z=0")
+		if cam.turn_finished:
+			break
+	if not began or not cam.turn_finished or not Part2.frame_b:
+		fails.append("approach/orbit/swap did not finish")
+	if absf(player.global_position.x - (Part2.JUNCTION_X + Part2.FRAME_B_X)) > 0.3 or cam.view_yaw != 0.0 or player.locked:
+		fails.append("swap position/camera/unlock incorrect")
+	if lock_frames < 175 or lock_frames > 182:
+		fails.append("orbit duration is not 3 seconds: %d ticks" % lock_frames)
+	if Game.level_max_x != Part2.MAX_X + Part2.FRAME_B_X:
+		fails.append("spawner/player bounds did not follow B")
+	if cam.swap_screen_error > 0.1:
+		fails.append("hero jumped on screen at swap: %.3f px" % cam.swap_screen_error)
+	if cam.swap_scenery_error > 0.1:
+		fails.append("junction geometry jumped: %.3f px" % cam.swap_scenery_error)
+	var spawned_in_b := false
+	var forest_started := false
+	var clue_reached := false
+	for frame in 7200:
+		player.inp.move = 1.0
+		for enemy in get_tree().get_nodes_in_group("enemy"):
+			if enemy.global_position.x >= Part2.JUNCTION_X + Part2.FRAME_B_X - 30:
+				spawned_in_b = true
+			(enemy as Enemy).take_damage(9999)
+		await get_tree().physics_frame
+		if not director.active.is_empty() and director.active.zone == "forest":
+			forest_started = true
+		var rx := Part2.route_x(player.global_position.x)
+		if rx >= 1667.2 and not director.is_fighting():
+			player.inp.move = 0.0
+			player.velocity = Vector3.ZERO
+			var near := level.nearest_interactable()
+			if near.get("id", "") == "clue_d4":
+				evidence.interact(near)
+				clue_reached = "d4" in evidence.found
+			break
+		if rx > 1671:
+			break
+	if not spawned_in_b:
+		fails.append("no enemies spawned on B floor within B bounds")
+	if not forest_started or not clue_reached:
+		fails.append("forest encounter/D4 unreachable or not interactive")
+	var env_controller := get_node("Part2EnvController") as Part2EnvController
+	if absf(env_controller._last_x - Part2.route_x(player.global_position.x)) > 1.0:
+		fails.append("environment sampled world X instead of route X")
+	if evidence.cam.focus_active and absf(evidence.cam.focus_pos.x - Part2.world_x(1668)) > 0.01:
+		fails.append("clue focus used route coordinates")
+	print("TURNTEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails), " route_x=", Part2.route_x(player.global_position.x), " orbit_ticks=", lock_frames, " swap_error_px=", cam.swap_screen_error, " scenery_error_px=", cam.swap_scenery_error)
 	get_tree().quit(0 if fails.is_empty() else 1)
