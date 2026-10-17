@@ -1,14 +1,267 @@
 class_name ZoneIndustry
 extends RefCounted
-# Part 2, zone "PRŮMYSLOVÁ ZÓNA". Stub: a coloured floor only. See docs/PART2_BUILD_GUIDE.md.
+# Cutaway halls are ON the route: back wall z=-8, missing front wall, overhead
+# trusses and full-depth gantry bridges. Alternating open yards show the sky.
+const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const Welding = preload("res://scripts/part2/zones/industry_life.gd")
+const RUST := Color("925e45")
+const TEAL := Color("426b70")
+const STEEL := Color("394b54")
+const YELLOW := Color("c2a158")
+const WARM := Color("e5af68")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color(0.42,0.41,0.40))
+	k.ground(x0, x1, Color("686b67"), -40, 12)
+	var life := Life.new()
+	life.name = "IndustryLife"
+	life.remarks = [
+		{"x": 1174.0, "text": "Rozhlas: Prostoj: nula minut. Výroba plní plán."},
+		{"x": 1242.0, "text": "Elektrikář Kuba: Za jízdy ho přeskoč! Až zabrzdí, ber ho z boku."},
+		{"x": 1282.0, "text": "Novotný: Všimli jsme si světla. Ale nikdo neměl propustku, tak jsme neřešili."},
+		{"x": 1285.0, "text": "Kája: Světlo mělo mít propustku?"},
+		{"x": 1289.0, "text": "Novotný: Já je nepustil. Já jen nechal."},
+		{"x": 1293.0, "text": "Elektrikář Kuba: Ve tři dvanáct špička. Pak tma. Vedení jde přes pole k JZD."},
+	]
+	k.root.add_child(life)
+	var welding := Welding.new()
+	welding.name = "IndustryWelding"
+	k.root.add_child(welding)
+	# Three readable indoor silhouettes with distinct lengths and loading doors.
+	for hall in [[1172.0, 1204.0, "01 · OBRÁBĚNÍ"], [1230.0, 1266.0, "02 · MONTÁŽ"], [1302.0, 1324.0, "03 · EXPEDICE"]]:
+		_hall(k, float(hall[0]), float(hall[1]), String(hall[2]))
+	for yard in [[1204.0, 1230.0], [1266.0, 1302.0], [1324.0, 1348.0]]:
+		_yard(k, float(yard[0]), float(yard[1]))
+	# Foreground cover never intersects the side-scrolling navigation plane.
+	for section in 5:
+		var c := Life.chunk(k, "IndustryEquipment%d" % section)
+		var a := x0 + section * 36
+		for j in 3:
+			var x := a + 4 + j * 12
+			if x > x1 - 4:
+				continue
+			Life.cover(c, life, x, "panels" if j % 2 else "sandbags")
+			c.prop("crate", Vector3(x + 3.5, 0, -4.1), 0.75, 12 * j, false, false)
+			c.prop("barrel", Vector3(x + 5, 0, -5.1), 0.9, 0, false, false)
+			c.box(Vector3(x + 3.5, 0.04, -3.4), Vector3(3.2, 0.08, 2.2), Color("777263"))
+			c.prop("junk_wire", Vector3(x + 7, 0, -6), 0.7, 0, false, false)
+		Life.finish(c)
+	_gate(k)
+	_meter(k)
+	_kuba(k)
+	_checkpoint(k)
+	_skyline(k)
+	for x in [1215.0, 1297.0]:
+		var c := Life.chunk(k, "WeldingBay%d" % int(x))
+		c.box(Vector3(x, 1.8, -16), Vector3(4.8, 3.6, 2), STEEL)
+		c.box(Vector3(x, 1.6, -14.9), Vector3(2.4, 0.12, 0.05), Color("93b5bc"), Color("a3cad6"), 0.8)
+		# Solid screen behind the corridor: the welding bay cannot be shot through.
+		c.solid(Vector3(x, 1.8, -15), Vector3(4.8, 3.6, 1))
+		welding.welds.append(c.light(Vector3(x, 1.7, -13.8), Color("9dcbd5"), 0.5, 4.5))
+		Life.finish(c)
 
-# Fights of the zone: [{"x": trigger x, "waves": [[kind, count], ...], "label": "..."}]
+static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
+	var c := Life.chunk(k, "IndustryHall%d" % int(a))
+	var mid := (a + b) * 0.5
+	var length := b - a
+	c.box(Vector3(mid, 0.03, 0), Vector3(length, 0.06, 11), Color("828479"))
+	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("6a7470"))
+	c.solid(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38))
+	c.box(Vector3(mid, 0.7, -7.7), Vector3(length, 1.4, 0.15), TEAL)
+	# Only the rear roof strip remains, so camera and airborne enemies stay clear.
+	c.box(Vector3(mid, 8.0, -5.6), Vector3(length + 0.5, 0.18, 4.6), STEEL)
+	for n in int(length / 6) + 1:
+		var x := minf(a + n * 6, b)
+		for z in [-7.6, 3.5]:
+			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), TEAL)
+		# Open structural triangles crossing above the player's head (no collider).
+		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 8.4, -2), 0.17, RUST)
+		Life.beam(c, Vector3(x, 8.4, -2), Vector3(x, 7.2, 3.5), 0.17, RUST)
+		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 7.2, 3.5), 0.12, RUST)
+		for z in [-5.8, -2.0, 1.7]:
+			Life.beam(c, Vector3(x, 7.2, z - 1.7), Vector3(x, 8.0, z), 0.09, RUST)
+		c.box(Vector3(x + 2, 5.5, -7.76), Vector3(2.9, 1.0, 0.05), Color("a9a880"), WARM, 0.16)
+	for z in [-4.6, 2.9]:
+		c.box(Vector3(mid, 0.07, z), Vector3(length, 0.14, 0.12), STEEL)
+		c.box(Vector3(mid, 0.15, z), Vector3(length, 0.06, 0.2), Color("9b9d90"))
+		for n in int(length / 2):
+			c.box(Vector3(a + 1 + n * 2, 0.03, z), Vector3(0.25, 0.06, 0.8), Color("5e554b"))
+	_gantry(c, mid + 2)
+	_rack(c, a + 5, -6.7)
+	_rack(c, b - 4, -6.7)
+	c.label(title, Vector3(mid, 4.3, -7.65), 72, 0.006, WARM)
+	c.box(Vector3(mid, 3.35, -7.64), Vector3(8, 0.55, 0.05), STEEL)
+	c.label("PROSTOJ: 0 MINUT", Vector3(mid, 3.35, -7.57), 48, 0.004, YELLOW)
+	c.box(Vector3(mid - 4, 6.6, -1.5), Vector3(1.2, 0.12, 0.5), YELLOW, WARM, 0.7)
+	c.light(Vector3(mid - 4, 5.4, -1.5), WARM, 1.3, 9)
+	Life.finish(c, [], true)
+
+static func _gantry(k: Part2Kit, x: float) -> void:
+	# Two portal legs straddle the battle lane, linked by a crosswise Z bridge.
+	for z in [-4.6, 2.9]:
+		k.box(Vector3(x, 3.05, z), Vector3(0.42, 6.1, 0.5), YELLOW)
+		k.box(Vector3(x, 0.33, z), Vector3(2.6, 0.4, 0.7), RUST)
+		k.solid(Vector3(x, 2.7, z), Vector3(0.5, 5.4, 0.6))
+		for dx in [-0.9, 0.9]:
+			var wheel := k.cyl(Vector3(x + dx, 0.29, z), 0.22, 0.19, STEEL, false)
+			wheel.rotation_degrees.x = 90
+		Life.beam(k, Vector3(x - 1, 0.65, z), Vector3(x, 2.4, z), 0.12, RUST)
+		Life.beam(k, Vector3(x + 1, 0.65, z), Vector3(x, 2.4, z), 0.12, RUST)
+	# I-beam flanges and web, trolley over the corridor at 6–7m.
+	k.box(Vector3(x, 6.15, -0.85), Vector3(0.65, 0.75, 8.4), YELLOW)
+	for y in [5.78, 6.55]:
+		k.box(Vector3(x, y, -0.85), Vector3(0.95, 0.12, 8.6), RUST)
+	k.box(Vector3(x, 5.56, -1), Vector3(1.25, 0.36, 1.3), TEAL)
+	k.cyl(Vector3(x, 5.2, -1), 0.24, 0.6, STEEL, true)
+	# Hook hangs behind the fighting plane; nothing blocks a jumping player.
+	Life.beam(k, Vector3(x, 5.3, -1.8), Vector3(x, 4.2, -1.8), 0.045, STEEL)
+	k.box(Vector3(x, 4.1, -1.8), Vector3(0.4, 0.28, 0.24), YELLOW)
+	Life.beam(k, Vector3(x, 4.0, -1.8), Vector3(x + 0.2, 3.7, -1.8), 0.09, STEEL)
+	Life.beam(k, Vector3(x + 0.2, 3.7, -1.8), Vector3(x + 0.35, 3.9, -1.8), 0.09, STEEL)
+	k.label("2 t", Vector3(x, 6.2, 3.5), 48, 0.0038, STEEL)
+
+static func _rack(k: Part2Kit, x: float, z: float) -> void:
+	for dx in [-1.8, 1.8]:
+		k.box(Vector3(x + dx, 1.6, z), Vector3(0.12, 3.2, 0.8), RUST)
+	for y in [0.15, 1.5, 2.9]:
+		k.box(Vector3(x, y, z), Vector3(3.8, 0.12, 1.1), TEAL)
+		k.prop("crate_small", Vector3(x - 0.9, y + 0.07, z), 0.65, 0, false, false)
+		k.prop("crate_small", Vector3(x + 0.8, y + 0.07, z), 0.8, 0, false, false)
+
+static func _yard(k: Part2Kit, a: float, b: float) -> void:
+	var c := Life.chunk(k, "IndustryYard%d" % int(a))
+	var mid := (a + b) * 0.5
+	c.box(Vector3(mid, 0.025, -5.3), Vector3(b - a, 0.05, 8), Color("6e756f"))
+	# Loading ramp stays behind z=-4: no step for the ground enemy AI.
+	c.box(Vector3(mid - 3, 0.5, -6), Vector3(9, 1, 3.2), Color("939384"))
+	for j in 5:
+		c.box(Vector3(mid - 7 + j * 1.8, 0.65, -4.35), Vector3(0.8, 0.18, 0.035), YELLOW)
+	for z in [-8.5, -10]:
+		c.box(Vector3(mid, 0.05, z), Vector3(b - a, 0.1, 0.12), RUST)
+	for j in 8:
+		c.box(Vector3(a + j * 3.2, 0.02, -9.2), Vector3(0.3, 0.08, 2.1), STEEL)
+	# Cylindrical tanker and pipe rack form the deep industrial silhouette.
+	var tank := c.cyl(Vector3(mid, 2.0, -13), 1.45, 8, Color("878a78"), true)
+	tank.rotation_degrees.x = 0
+	for dx in [-2.5, 2.5]:
+		c.box(Vector3(mid + dx, 0.6, -13), Vector3(0.6, 1.2, 2), TEAL)
+		c.cyl(Vector3(mid + dx, 2.0, -13), 1.49, 0.12, RUST, true)
+	for y in [3.6, 4.3]:
+		c.cyl(Vector3(mid, y, -10.8), 0.16, b - a, RUST, true)
+	for dx in [-9, 8]:
+		c.box(Vector3(mid + dx, 2.2, -10.8), Vector3(0.18, 4.4, 0.25), TEAL)
+	_container(c, mid + 4, -18)
+	c.prop("junk_beam", Vector3(mid - 5, 1.02, -6), 1.1, 0, false, false)
+	c.prop("lamp", Vector3(mid + 6, 0, -3.6), 1, 0, false, false)
+	c.light(Vector3(mid + 6, 3.8, -3), WARM, 1, 7)
+	Life.finish(c)
+
+static func _container(k: Part2Kit, x: float, z: float) -> void:
+	k.box(Vector3(x, 1.3, z), Vector3(7, 2.6, 2.8), TEAL)
+	for j in 13:
+		k.box(Vector3(x - 3 + j * 0.5, 1.3, z + 1.44), Vector3(0.07, 2.5, 0.08), Color("577b7a"))
+	k.box(Vector3(x, 0.14, z + 1.45), Vector3(7, 0.16, 0.12), RUST)
+
+static func _gate(k: Part2Kit) -> void:
+	var c := Life.chunk(k, "IndustryGate")
+	c.box(Vector3(1170, 1.6, -6), Vector3(3.8, 3.2, 3.2), Color("858675"))
+	c.box(Vector3(1170, 1.9, -4.35), Vector3(2.8, 1.1, 0.06), Color("3b5559"))
+	c.label("OPRAVÁRENSKÝ ZÁVOD\nVSTUP JEN NA PROPUSTKU", Vector3(1175, 4.4, -4.1), 56, 0.0045, YELLOW)
+	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), RUST)
+	c.box(Vector3(1177.0, 1.7, -6), Vector3(6, 0.18, 0.2), Color("ddd4b6"))
+	for j in 6:
+		c.box(Vector3(1174.6 + j, 1.7, -5.88), Vector3(0.42, 0.2, 0.03), RUST)
+	var alien := c.prop("runner", Vector3(1178.5, 0, -5.3), 0.9, -90, false, false)
+	if alien:
+		Art.merge_static(alien, [])
+	# Pure scenery gag has no enemy group and cannot alter encounter completion.
+	var life := Life.new()
+	life.name = "NoPassGag"
+	life.gag_x = 1177
+	k.root.add_child(life)
+	if alien:
+		alien.reparent(life)
+		life.gag = func():
+			var tw := life.create_tween()
+			tw.tween_property(alien, "position:x", 1182.5, 2.8)
+			tw.tween_property(alien, "rotation:y", 0.4, 0.4)
+			tw.tween_property(alien, "position:y", 0.18, 0.35)
+			tw.tween_property(alien, "position:y", 0.0, 0.35)
+	c.prop("villager_cap", Vector3(1173.2, 0, -5.8), 1, 90, false, false)
+	c.label("BEZ RAZÍTKA ANI KROK!", Vector3(1175.5, 3.0, -4.9), 48, 0.0035, WARM)
+	Life.finish(c)
+
+static func _meter(k: Part2Kit) -> void:
+	var c := Life.chunk(k, "IndustryEvidenceD2")
+	c.prop("trafo", Vector3(1284, 0, -5.6), 0.8, 0, false, true)
+	# Reader and paper sit near the hero, in front of the transformer facade.
+	c.box(Vector3(1284, 1.25, -1.15), Vector3(1.65, 2.5, 0.7), TEAL)
+	c.solid(Vector3(1284, 1.25, -1.15), Vector3(1.65, 2.5, 0.7))
+	c.box(Vector3(1284, 1.78, -0.77), Vector3(1.22, 0.94, 0.07), Color("c9c6ad"))
+	c.box(Vector3(1284, 1.94, -0.72), Vector3(0.85, 0.24, 0.025), Color("283e45"))
+	c.label("03:12", Vector3(1284, 1.95, -0.69), 48, 0.0034, WARM)
+	c.cyl(Vector3(1284, 1.64, -0.7), 0.17, 0.03, YELLOW, false).rotation_degrees.x = 90
+	# Continuous chart: quiet baseline, sharp 400% peak, then zero.
+	c.box(Vector3(1284, 0.98, -0.72), Vector3(1.42, 0.47, 0.04), Color("e0d7b9"))
+	var points := [Vector3(1283.35, 0.91, -0.68), Vector3(1283.85, 0.91, -0.68), Vector3(1284.0, 1.17, -0.68), Vector3(1284.15, 0.8, -0.68), Vector3(1284.65, 0.8, -0.68)]
+	for i in points.size() - 1:
+		Life.beam(c, points[i], points[i + 1], 0.018, RUST)
+	c.label("03:12 — 400 %\n03:13 — 0 %\nPŘÍČINA: NAD", Vector3(1284, 3.18, -0.8), 56, 0.004, WARM)
+	c.box(Vector3(1291, 1.6, -5), Vector3(4, 3.2, 3), Color("8c8a77"))
+	c.box(Vector3(1290.7, 1.2, -3.4), Vector3(1.1, 2.4, 0.09), Color("283b41"))
+	var door := c.box(Vector3(1291.4, 1.2, -3.05), Vector3(0.9, 2.4, 0.12), TEAL)
+	door.rotation.y = -0.7
+	c.prop("villager_cap", Vector3(1288, 0, -3), 1, -35, false, false)
+	c.label("VRÁTNÝ NOVOTNÝ", Vector3(1288.8, 2.8, -3.0), 48, 0.0035, WARM)
+	Life.finish(c)
+
+static func _kuba(k: Part2Kit) -> void:
+	var c := Life.chunk(k, "IndustryElectrician")
+	c.prop("villager_m3", Vector3(1238, 0, -3.6), 1, 25, false, false)
+	c.prop("crate_small", Vector3(1239.5, 0, -3.6), 0.8, 0, false, false)
+	c.prop("junk_wire", Vector3(1240.4, 0, -4), 0.7, 0, false, false)
+	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.6, -3.5), 48, 0.0035, WARM)
+	# A 30m level, empty central lane under hall 02 teaches the rider jump.
+	c.label("NÍZKÝ PODVOZEK? PŘESKOČIT!", Vector3(1248, 3.1, -6.8), 48, 0.004, YELLOW)
+	Life.finish(c)
+
+static func _checkpoint(k: Part2Kit) -> void:
+	var c := Life.chunk(k, "IndustryInfirmary")
+	c.box(Vector3(1329, 1.6, -5), Vector3(7, 3.2, 3.8), Color("969381"))
+	c.box(Vector3(1329, 3.3, -5), Vector3(7.4, 0.22, 4.1), TEAL)
+	c.box(Vector3(1328, 1.25, -3.04), Vector3(1.4, 2.5, 0.1), TEAL)
+	c.box(Vector3(1331, 1.8, -3.03), Vector3(1.8, 1.05, 0.06), WARM, WARM, 0.6)
+	c.box(Vector3(1325.9, 2.4, -2.98), Vector3(0.24, 0.9, 0.06), Color("b7c5a4"))
+	c.box(Vector3(1325.9, 2.4, -2.94), Vector3(0.8, 0.24, 0.06), Color("b7c5a4"))
+	c.label("ZÁVODNÍ OŠETŘOVNA", Vector3(1329, 3.95, -3), 56, 0.004, WARM)
+	Life.bench(c, 1331, -2.5)
+	c.box(Vector3(1328, 0.03, -0.8), Vector3(8, 0.06, 2.5), Color("a29b82"))
+	c.light(Vector3(1328, 2.8, -2.3), WARM, 1, 6)
+	c.label("JZD RUDÝ ŘÍJEN →\n4 km · přes pole", Vector3(1340, 3.1, -2.8), 64, 0.0045, YELLOW)
+	c.box(Vector3(1340, 1.5, -3), Vector3(0.12, 3, 0.12), STEEL)
+	Life.finish(c)
+
+static func _skyline(k: Part2Kit) -> void:
+	for i in 5:
+		var c := Life.chunk(k, "IndustryDistant%d" % i)
+		var x := 1181.0 + i * 35
+		c.box(Vector3(x, 5, -31), Vector3(26, 10, 8), Color("536166"))
+		c.box(Vector3(x, 10.1, -31), Vector3(27, 0.35, 9), STEEL)
+		for dx in [-8, 0, 8]:
+			c.box(Vector3(x + dx, 6.3, -26.9), Vector3(4.8, 1.2, 0.08), Color("828a81"))
+		c.cyl(Vector3(x + 7, 10.5, -35), 0.8, 21, RUST, false)
+		for y in [12, 15, 18]:
+			c.cyl(Vector3(x + 7, y, -35), 0.84, 0.6, Color("b0a188"), false)
+		Life.finish(c)
+
 static func encounters() -> Array:
-	return []
+	return [
+		{"x": 1194.0, "waves": [[["drone", 2, "R"], ["runner", 1, "R"]]], "label": "Nad jeřábem! Kryt je před tebou."},
+		{"x": 1242.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
+		{"x": 1268.0, "waves": [[["drone", 2, "both"], ["heavy", 1, "R"], ["runner", 1, "R"]]], "label": "Vyčisti rampu. U trafa něco zůstalo."},
+	]
 
-# The one clue of the zone (collected with E after the fight): {"id", "x", "prop", "text", "line"}; {} = none yet.
 static func evidence() -> Dictionary:
-	return {}
+	return {"id": "d2", "x": 1284.0, "y": 0.0,
+		"text": "D2 – Elektroměr. V noci špička 400 %, pak nula. Zdroj: nad.",
+		"line": "Kája: Něco nad námi sebralo proud. A zhaslo. Co tohle dělá?",
+		"next": "Sleduj vedení přes pole k JZD Rudý Říjen. 4 km →"}
