@@ -1,0 +1,112 @@
+class_name Part2Checkpoints
+extends Node
+# Run-local saves: evidence and completed encounters live through respawns.
+signal activated(id: String)
+signal revived
+
+const CHECKPOINTS := [
+	{"id": "estate", "x": 1148.0, "name": "v kočárkárně"},
+	{"id": "industry", "x": 1328.0, "name": "v ošetřovně"},
+	{"id": "fields", "x": 1528.0, "name": "v polní boudě"},
+	{"id": "forest", "x": 1708.0, "name": "v lesnickém přístřešku"},
+	{"id": "jzd", "x": 1744.0, "name": "na vrátnici"},
+]
+var last_position := Part2.START
+var last_id := "start"
+var busy := false
+var respawns := 0
+var player: Player
+var hud: Hud
+var director: Part2Director
+var cam: Camera3D
+var level: Level
+
+func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
+	name = "Part2Checkpoints"
+	level = l
+	player = p
+	hud = h
+	director = d
+	cam = c
+	var kit := Part2Kit.new(Part2.root)
+	for cp in CHECKPOINTS:
+		level.add_interactable("rest_" + cp.id, cp.x, 0.0, 1.8, "Odpočinout – 5 s")
+		kit.label("ODPOČÍVADLO", Vector3(cp.x, 3.5, -1.8), 48, 0.004, Color("b5dfbe"))
+		# The fields had no shelter staging; add it here without editing the zone.
+		if cp.id == "fields":
+			kit.box(Vector3(cp.x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("655e47"))
+			kit.box(Vector3(cp.x, 2.9, -4.4), Vector3(5.0, 0.2, 3), Color("414e51"))
+			kit.box(Vector3(cp.x, 1.1, -3.12), Vector3(1.1, 2.2, 0.08), Color("293a3c"))
+			kit.label("POLNÍ BOUDA", Vector3(cp.x, 2.5, -3.08), 48, 0.0035)
+	Game.state_changed.connect(_on_state)
+
+func interact(it: Dictionary) -> bool:
+	var id := String(it.get("id", ""))
+	if not id.begins_with("rest_"):
+		return false
+	for cp in CHECKPOINTS:
+		if id == "rest_" + cp.id:
+			if busy or Game.state != Game.State.PLAY or player.dead or player.locked:
+				return true
+			if absf(player.global_position.x - cp.x) > 1.8 or absf(player.global_position.y) > 0.3:
+				return true
+			if director.is_fighting():
+				Game.say("Nejdřív vyčisti okolí odpočívadla.", 2.0)
+				return true
+			_rest(cp)
+	return true
+
+func _rest(cp: Dictionary) -> void:
+	busy = true
+	Game.resting = true
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.set_inside(true)
+	# Freeze the director as well: walking past a trigger must not spawn a wave inside rest.
+	director.set_physics_process(false)
+	await hud.show_rest(5, cp.name)
+	if player.dead or Game.state != Game.State.PLAY:
+		return
+	player.heal(Player.MAX_HEALTH)
+	player.equip_weapon(player.weapon_id)
+	last_position = Vector3(cp.x, 0.05, 0)
+	last_id = cp.id
+	player.set_inside(false)
+	player.locked = false
+	Game.resting = false
+	busy = false
+	director.set_physics_process(true)
+	Game.say("Odpočívadlo uloženo. Zdraví i zásobník doplněny.", 2.5)
+	activated.emit(last_id)
+
+func _on_state(state: int) -> void:
+	if state != Game.State.LOSE or not Game.part2 or busy:
+		return
+	_recover()
+
+func _recover() -> void:
+	busy = true
+	director.set_physics_process(false)
+	await get_tree().create_timer(1.8).timeout
+	# Adapter for the existing director API; keep stable IDs, discard only completed
+	# entries. Any unfinished fight behind the save starts again on arrival.
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		enemy.queue_free()
+	for bolt in get_tree().get_nodes_in_group("projectile"):
+		bolt.queue_free()
+	director.active = {}
+	director._queue.clear()
+	director._waves.clear()
+	director._cd = 0.0
+	director._encs = director._encs.filter(func(enc): return enc.id not in director.done_ids)
+	director._next = 0
+	await get_tree().physics_frame
+	Game.resting = false
+	player.respawn(last_position)
+	cam.focus_active = false
+	cam.snap()
+	respawns += 1
+	busy = false
+	Game.set_state(Game.State.PLAY)
+	director.set_physics_process(true)
+	revived.emit()

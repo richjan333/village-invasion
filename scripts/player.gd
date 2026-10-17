@@ -722,3 +722,33 @@ func _animate(delta: float) -> void:
 	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
 	if has_gun and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))
+
+# Checkpoint recovery after the death animation has finished.
+func respawn(at: Vector3) -> void:
+	dead = false
+	locked = false
+	set_inside(false)
+	set_lying(false)
+	_standing = false
+	in_cover = false
+	covered = false
+	exposed = false
+	dashing = false
+	crouching = false
+	cover_range = Vector2.ZERO
+	_cap.height = STAND_HEIGHT
+	_shape.position.y = STAND_HEIGHT / 2.0
+	_apply_ghost(_model, false)
+	_ghosted = false
+	Art.set_flash(_model, 0.0)
+	_flashing = false
+	_model.rotation = Vector3.ZERO
+	global_position = at
+	velocity = Vector3.ZERO
+	_jump_buffer = 0.0
+	_coyote = 0.0
+	_hurt_cd = 1.5
+	_peek = 0.0
+	inp = {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
+	heal(MAX_HEALTH)
+	equip_weapon(weapon_id)

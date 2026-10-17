@@ -222,7 +222,7 @@ func show_window_view(seconds := 8.0) -> void:
 	await wv.closed
 
 # Resting inside a house: dark screen and a countdown.
-func show_rest(seconds: int) -> void:
+func show_rest(seconds: int, place := "v domě") -> void:
 	var layer := ColorRect.new()
 	layer.color = Color(0.02, 0.01, 0.04, 0.0)
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -236,7 +236,7 @@ func show_rest(seconds: int) -> void:
 	layer.add_child(l)
 	create_tween().tween_property(layer, "color:a", 0.75, 0.4)
 	for i in range(seconds, 0, -1):
-		l.text = "Odpočíváš v domě…  %d" % i
+		l.text = "Odpočíváš %s…  %d" % [place, i]
 		await get_tree().create_timer(1.0).timeout
 	var tw := create_tween()
 	tw.tween_property(layer, "color:a", 0.0, 0.4)
@@ -294,6 +294,10 @@ func show_hint(text: String, seconds := 8.0) -> void:
 	tw.tween_property(_hint, "modulate:a", 0.0, 1.0)
 
 func _on_state(s: int) -> void:
+	if s == Game.State.PLAY and Game.part2:
+		_center.text = ""
+		_center.modulate.a = 0.0
+		_dim.color.a = 0.0
 	if s == Game.State.WIN:
 		var secs := int(Game.time)
 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
@@ -306,7 +310,7 @@ func _on_state(s: int) -> void:
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.LOSE:
 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
-		_center.text = "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
+		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
 		_center.add_theme_font_size_override("font_size", 44)
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
