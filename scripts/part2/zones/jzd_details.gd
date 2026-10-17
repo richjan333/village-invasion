@@ -34,8 +34,12 @@ static func entrance(k: Part2Kit) -> void:
 static func barn(k: Part2Kit) -> void:
 	k.prop("kravin", Vector3(1808, 0, -10), 1.3, 0, false, true)
 	k.prop("kravin", Vector3(1850, 0, -29), 1.5, 0, false, false)
-	# A remote silhouette only; no active saucer, beam, cows or finale event.
-	k.prop("mothership", Vector3(1866, 18, -66), 0.72, 0, false, false)
+	# Lit openings identify the long barn even where its roof is in shadow.
+	for x in [1800, 1805, 1810, 1815]:
+		k.box(Vector3(x, 2.6, -9.88), Vector3(2.8, 1.1, 0.09), Color("ab9470"), Color("f5c388"), 0.65)
+		for dx in [-0.95, 0, 0.95]:
+			k.box(Vector3(x + dx, 2.6, -9.8), Vector3(0.08, 1.15, 0.08), DARK)
+	k.light(Vector3(1802, 3.4, -5.8), Color("f5c388"), 2.0, 8)
 	k.box(Vector3(1816, 1.6, -4), Vector3(4.1, 3.2, 1.7), CONCRETE)
 	k.box(Vector3(1816, 1.9, -3.12), Vector3(2.9, 1.2, 0.08), DARK)
 	k.box(Vector3(1816, 1.2, -2.8), Vector3(3.5, 0.15, 0.8), EDGE)
@@ -73,6 +77,7 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 	for x in range(x0 + 5, x1, 13):
 		trough(k, x)
 		k.box(Vector3(x, 1, -10), Vector3(10, 2, 0.4), CONCRETE)
+		k.box(Vector3(x, 2.04, -9.9), Vector3(10.1, 0.12, 0.55), EDGE)
 		k.box(Vector3(x - 4.8, 0.85, -7), Vector3(0.4, 1.7, 6), CONCRETE)
 		k.box(Vector3(x, 0.25, -7), Vector3(8.7, 0.5, 5.5), Color("555944"))
 		k.prop("hay", Vector3(x + 2, 0, -12), 1.2, 0, false, false)
@@ -84,6 +89,11 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 		for y in range(1, 13, 2):
 			k.cyl(Vector3(1832, y, -16), 2.58, 0.1, DARK, false)
 		k.cyl(Vector3(1832, 12.2, -16), 2.7, 0.35, EDGE, false)
+		for y in range(1, 12):
+			k.box(Vector3(1832, y, -13.38), Vector3(0.85, 0.07, 0.1), EDGE)
+		for dx in [-0.48, 0.48]:
+			k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
+		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.005, EDGE)
 		k.prop("tractor", Vector3(1834, 0, -12), 1, 10, false, false)
 		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1840, 2.5, -6), 64, 0.0035, EDGE)
 	else:
@@ -104,3 +114,30 @@ static func drain(k: Part2Kit, x: float) -> void:
 	k.box(Vector3(x, 0.052, -0.9), Vector3(1.1, 0.025, 0.65), DARK)
 	for i in range(5):
 		k.box(Vector3(x - 0.4 + i * 0.2, 0.07, -0.9), Vector3(0.07, 0.02, 0.65), CONCRETE)
+
+# Distant meshes have their own bounds, so they do not keep the barn's windows,
+# witness and fence batch visible across the entire farm.
+static func skyline(k: Part2Kit) -> void:
+	for x in [1752, 1818, 1890, 1940]:
+		var root := Node3D.new()
+		root.name = "JzdHill%d" % x
+		k.root.add_child(root)
+		var d := Part2Kit.new(root)
+		var hill := d.prop("hill", Vector3(x, -1, -53), 1, 0, false, false)
+		if hill:
+			hill.scale = Vector3(4.5, 1.4, 2.0)
+			for mesh in hill.find_children("*", "MeshInstance3D", true, false):
+				for surface in mesh.mesh.get_surface_count():
+					mesh.set_surface_override_material(surface, Art.toon(Color("33424a")))
+		Art.merge_static(root, [])
+		for mesh in root.find_children("Merged", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ship_root := Node3D.new()
+	ship_root.name = "JzdDistantShip"
+	k.root.add_child(ship_root)
+	var sky := Part2Kit.new(ship_root)
+	# A remote silhouette only; no active saucer, beam, cows or finale event.
+	sky.prop("mothership", Vector3(1866, 20, -43), 0.9, 0, false, false)
+	Art.merge_static(ship_root, [])
+	for mesh in ship_root.find_children("Merged", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

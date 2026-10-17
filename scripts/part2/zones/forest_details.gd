@@ -24,11 +24,8 @@ static func build(k: Part2Kit) -> void:
 		cover.set_meta("cover_range", Vector2(x - 1.7, x + 1.7))
 	for i in range(13):
 		var x := 1556.0 + i * 13.0
-		d.cyl(Vector3(x, 2.6, -5.0), 0.24, 5.2, WOOD, false)
+		d.cyl(Vector3(x, 2.6, -5.0), 0.2 + (i % 3) * 0.09, 5.2, Color("807661"), false)
 		d.box(Vector3(x, 1.35, -4.74), Vector3(0.14, 0.25, 0.05), CYAN, CYAN, 0.7)
-	# Sparse foreground trunks: no crowns across the combat silhouette.
-	for x in [1550, 1602, 1647, 1718]:
-		d.cyl(Vector3(x, 3.9, 3.4), 0.21, 7.8, Color("101b20"), false)
 	van(d, 1600.0)
 	# Recognisable spruce, with the yellow cattle tag visibly snagged on a branch.
 	d.prop("pine2", Vector3(1672, 0, -4.6), 1.25, 25, false, false)
