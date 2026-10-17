@@ -300,6 +300,7 @@ func _win() -> void:
 # The first part is over: build the road to the JZD (once), put the hero at its start in the side view and give the new objective.
 func begin_part2() -> void:
 	var at := Part2.begin(level)
+	player.equip_weapon("e58")
 	if director == null:
 		director = Part2Director.new()
 		director.name = "Part2Director"
@@ -513,7 +514,7 @@ func _selftest() -> void:
 		for e2 in get_tree().get_nodes_in_group("enemy"):
 			e2.queue_free()
 		player.global_position = Vector3((cr.x + cr.y) / 2.0, 0.05, 0)
-		player.ammo = Player.MAX_AMMO
+		player.ammo = player.max_ammo
 		await get_tree().create_timer(0.4).timeout
 		player.inp.cover_pressed = true
 		await get_tree().create_timer(0.3).timeout
@@ -1030,8 +1031,8 @@ func _gagtest() -> void:
 			var kills := Game.kills
 			player.ammo = 0
 			for k in 8:
-				r.collider.take_damage(Player.PELLET_DAMAGE * 3)
-			if Game.kills != kills + 1 or player.ammo != Player.MAX_AMMO:
+				r.collider.take_damage(int(player._w.damage) * 3)
+			if Game.kills != kills + 1 or player.ammo != player.max_ammo:
 				fails.append("%s: no bonus after the kill (kills %d -> %d, ammo %d)" % [which, kills, Game.kills, player.ammo])
 		await get_tree().create_timer(5.0).timeout
 		print("GAGTEST ", which, " done")

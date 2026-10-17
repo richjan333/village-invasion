@@ -289,9 +289,9 @@ func _bonus() -> void:
 	if pl == null or pl.dead:
 		return
 	pl.heal(20)
-	pl.ammo = Player.MAX_AMMO
+	pl.ammo = pl.max_ammo
 	pl.reloading = false
-	pl.ammo_changed.emit(pl.ammo, Player.MAX_AMMO, false)
+	pl.ammo_changed.emit(pl.ammo, pl.max_ammo, false)
 	Sfx.play("pickup", -6.0)
 	Game.say("BONUS! +20 zdraví a plné náboje", 2.2)
 	var l := Label3D.new()

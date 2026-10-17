@@ -144,9 +144,9 @@ func _wave_cleared() -> void:
 	state = State.BREAK
 	_timer = BREAK_TIME
 	player.heal(25)
-	player.ammo = Player.MAX_AMMO
+	player.ammo = player.max_ammo
 	player.reloading = false
-	player.ammo_changed.emit(player.ammo, Player.MAX_AMMO, false)
+	player.ammo_changed.emit(player.ammo, player.max_ammo, false)
 	Game.say("Vlna %d odražena. Nabij a drž se!" % wave, 2.6)
 
 func _open_door() -> void:

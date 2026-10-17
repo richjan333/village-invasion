@@ -22,23 +22,24 @@ const GRAVITY := 22.0
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.12
 
-const MAX_AMMO := 2
-const FIRE_INTERVAL := 0.6
-const RELOAD_TIME := 1.1
-const PELLETS := 9          # break-action shotgun: a cone of pellets, strong up close, weak at range
-const PELLET_DAMAGE := 3
-const SPREAD := 0.09        # half-cone in radians (~5 degrees)
-const DAMAGE := PELLETS * PELLET_DAMAGE   # best case at point blank
-const RANGE := 40.0
-const MUZZLE_LEN := 1.05
 const MAX_HEALTH := 100
+# Weapons: the grandad's break-action flintlock (a cone of pellets, strong up close) and the Committee's carbine "Evidence 58" (precise semi-automatic).
+# ammo = magazine, pellets x damage per shot, interval / reload in seconds, spread = half-cone in radians, muzzle = barrel length (m), kick = recoil push (m/s), semi = one shot per press.
+const WEAPONS := {
+	"flintlock": {"ammo": 2, "pellets": 9, "damage": 3, "interval": 0.6, "reload": 1.1, "spread": 0.09, "range": 40.0, "muzzle": 1.05, "kick": 2.0, "semi": false, "pitch": 1.0, "db": -2.0},
+	"e58": {"ammo": 8, "pellets": 1, "damage": 14, "interval": 0.28, "reload": 1.65, "spread": 0.012, "range": 40.0, "muzzle": 0.98, "kick": 0.45, "semi": true, "pitch": 1.55, "db": -5.0},
+}
 const COVER_DASH_SPEED := 9.5
 const PEEK_TIME := 0.5       # how long the hero stays popped up after firing from cover
 const STAND_HEIGHT := 1.5
 const CROUCH_HEIGHT := 1.0
 
 var health := MAX_HEALTH
-var ammo := MAX_AMMO
+var weapon_id := "flintlock"
+var _w: Dictionary = WEAPONS.flintlock
+var max_ammo := 2
+var ammo := 2
+var _shoot_prev := false
 var reloading := false
 var aim_dir := Vector2.RIGHT
 var facing := 1
@@ -94,7 +95,7 @@ func _ready() -> void:
 	axis_lock_linear_z = true
 	Game.player = self
 	_build_body()
-	ammo_changed.emit(ammo, MAX_AMMO, reloading)
+	ammo_changed.emit(ammo, max_ammo, reloading)
 	health_changed.emit(health, MAX_HEALTH)
 
 func _build_body() -> void:
@@ -260,33 +261,41 @@ func _update_aim() -> void:
 
 func _weapon(delta: float) -> void:
 	_fire_cd -= delta
-	if inf_ammo and (ammo < MAX_AMMO or reloading):
-		ammo = MAX_AMMO
+	if inf_ammo and (ammo < max_ammo or reloading):
+		ammo = max_ammo
 		reloading = false
-		ammo_changed.emit(ammo, MAX_AMMO, false)
+		ammo_changed.emit(ammo, max_ammo, false)
 	if not has_gun:
 		return
 	if reloading:
 		_reload_left -= delta
 		if _reload_left <= 0.0:
 			reloading = false
-			ammo = MAX_AMMO
-			ammo_changed.emit(ammo, MAX_AMMO, reloading)
+			ammo = max_ammo
+			ammo_changed.emit(ammo, max_ammo, reloading)
 		return
-	if inp.reload and ammo < MAX_AMMO:
+	if inp.reload and ammo < max_ammo:
 		_start_reload()
 		return
-	if inp.shoot and _fire_cd <= 0.0:
+	var pressed: bool = bool(inp.shoot) and (not bool(_w.semi) or bot or not _shoot_prev)      # semi-automatic: one shot per press (a bot just holds the button)
+	_shoot_prev = bool(inp.shoot)
+	if pressed and _fire_cd <= 0.0:
 		shoot()
 
 func _start_reload() -> void:
 	reloading = true
-	_reload_left = RELOAD_TIME
-	Sfx.play("reload", -4.0)
-	ammo_changed.emit(ammo, MAX_AMMO, reloading)
+	_reload_left = float(_w.reload)
+	Sfx.play("reload", -4.0, 1.2 if weapon_id == "e58" else 1.0)
+	if weapon_id == "e58" and _carbine_mag:      # the magazine drops out and slides back in
+		var y0 := _carbine_mag.position.y
+		var t := create_tween()
+		t.tween_property(_carbine_mag, "position:y", y0 - 0.13, 0.3)
+		t.tween_interval(0.55)
+		t.tween_property(_carbine_mag, "position:y", y0, 0.25)
+	ammo_changed.emit(ammo, max_ammo, reloading)
 
 func muzzle_position() -> Vector3:
-	return _gun_pivot.global_position + Vector3(aim_dir.x, aim_dir.y, 0.0) * MUZZLE_LEN
+	return _gun_pivot.global_position + Vector3(aim_dir.x, aim_dir.y, 0.0) * float(_w.muzzle)
 
 const TRACER_SLOPE := 0.22
 
@@ -296,7 +305,7 @@ func shoot() -> Dictionary:
 	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
 	ammo -= 1
-	_fire_cd = FIRE_INTERVAL
+	_fire_cd = float(_w.interval)
 	if in_cover:
 		_peek = PEEK_TIME
 	var dir3 := Vector3(aim_dir.x, aim_dir.y, 0.0)
@@ -307,16 +316,16 @@ func shoot() -> Dictionary:
 	var hits := {}            # collider -> pellets that hit it (one take_damage call per target, so it flashes once)
 	var result := {}
 	var base_ang := atan2(dir3.y, dir3.x)
-	for i in PELLETS:
-		var ang := base_ang + (0.0 if i == 0 else randf_range(-SPREAD, SPREAD))
+	for i in int(_w.pellets):
+		var ang := base_ang + (0.0 if i == 0 else randf_range(-float(_w.spread), float(_w.spread)))
 		var d := Vector3(cos(ang), sin(ang), 0.0)
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * RANGE, 1 | 4)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * float(_w.range), 1 | 4)
 		query.exclude = [get_rid()]
 		query.hit_from_inside = true
 		var r := space.intersect_ray(query)
 		if i == 0:
 			result = r
-		var end := origin + d * RANGE
+		var end := origin + d * float(_w.range)
 		if r:
 			end = r.position
 			var target: Object = r.collider
@@ -332,15 +341,15 @@ func shoot() -> Dictionary:
 			Fx.tracer(muzzle, tr_end)
 	for t in hits:
 		if is_instance_valid(t):
-			(t as Object).take_damage(int(hits[t]) * PELLET_DAMAGE)
+			(t as Object).take_damage(int(hits[t]) * int(_w.damage))
 	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Fx.burst(muzzle + Vector3(aim_dir.x, aim_dir.y, 0) * 0.3, Color(0.75, 0.75, 0.78), 5, 0.7, 0.14, 1.2, -0.9)      # a wisp of powder smoke
-	Sfx.play("shot", -2.0)
+	Sfx.play("shot", float(_w.db), float(_w.pitch))
 	Game.add_shake(0.16)
 	_kick_gun()
-	velocity.x -= aim_dir.x * 2.0
-	ammo_changed.emit(ammo, MAX_AMMO, reloading)
+	velocity.x -= aim_dir.x * float(_w.kick)
+	ammo_changed.emit(ammo, max_ammo, reloading)
 	if ammo <= 0:
 		_start_reload()
 	return result
@@ -418,30 +427,30 @@ func _arena_shoot() -> Dictionary:
 	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
 	ammo -= 1
-	_fire_cd = FIRE_INTERVAL
+	_fire_cd = float(_w.interval)
 	var origin := global_position + Vector3(0, 1.05, 0)
 	var base := Vector3(arena_aim.x, 0.0, arena_aim.z).normalized()
-	var muzzle := origin + base * MUZZLE_LEN
+	var muzzle := origin + base * float(_w.muzzle)
 	var space := get_world_3d().direct_space_state
 	var hits := {}
 	var result := {}
 	var base_ang := atan2(base.z, base.x)
-	for i in PELLETS:
-		var ang := base_ang + (0.0 if i == 0 else randf_range(-SPREAD, SPREAD))
+	for i in int(_w.pellets):
+		var ang := base_ang + (0.0 if i == 0 else randf_range(-float(_w.spread), float(_w.spread)))
 		var d := Vector3(cos(ang), 0.0, sin(ang))
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * RANGE, 1 | 4)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + d * float(_w.range), 1 | 4)
 		query.exclude = [get_rid()]
 		query.hit_from_inside = true
 		var r := space.intersect_ray(query)
 		if i == 0:
 			result = r
-		var end := origin + d * RANGE
+		var end := origin + d * float(_w.range)
 		if r:
 			end = r.position
 			var target: Object = r.collider
 			if target and target.has_method("take_damage"):
 				hits[target] = int(hits.get(target, 0)) + 1
-			elif Destructible.hit(target, end, PELLET_DAMAGE):
+			elif Destructible.hit(target, end, int(_w.damage)):
 				pass      # breakable cover takes the pellet
 			elif i < 3:
 				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
@@ -451,13 +460,13 @@ func _arena_shoot() -> Dictionary:
 			Fx.tracer(muzzle, end)
 	for t in hits:
 		if is_instance_valid(t):
-			(t as Object).take_damage(int(hits[t]) * PELLET_DAMAGE)
+			(t as Object).take_damage(int(hits[t]) * int(_w.damage))
 	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
-	Sfx.play("shot", -2.0)
+	Sfx.play("shot", float(_w.db), float(_w.pitch))
 	Game.add_shake(0.16)
 	velocity -= base * 2.0
-	ammo_changed.emit(ammo, MAX_AMMO, reloading)
+	ammo_changed.emit(ammo, max_ammo, reloading)
 	if ammo <= 0:
 		_start_reload()
 	return result
@@ -612,6 +621,36 @@ func stand_up(duration := 0.7) -> void:
 	tw.finished.connect(func(): _standing = false)
 	tw.tween_property(_model, "rotation:z", 0.0, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+# Switches the weapon in the hero's hands: the carbine model hangs on the hero's WeaponSocket, the flintlock mesh is the socket's own child.
+func equip_weapon(id: String) -> void:
+	if not WEAPONS.has(id):
+		return
+	weapon_id = id
+	_w = WEAPONS[id]
+	max_ammo = int(_w.ammo)
+	ammo = max_ammo
+	reloading = false
+	_fire_cd = 0.0
+	var socket := _gun_pivot.get_node_or_null("WeaponSocket") as Node3D
+	if socket:
+		var flint := socket.get_node_or_null("Flintlock") as Node3D
+		if flint:
+			flint.visible = id == "flintlock"
+		var carbine := socket.get_node_or_null("Carbine") as Node3D
+		if carbine == null and id == "e58":
+			carbine = Art.model("carbine_e58", false)
+			if carbine:
+				carbine.name = "Carbine"
+				socket.add_child(carbine)
+				_carbine_mag = carbine.get_node_or_null("Magazine") as Node3D
+				_carbine_bolt = carbine.get_node_or_null("Bolt") as Node3D
+		if carbine:
+			carbine.visible = id == "e58"
+	ammo_changed.emit(ammo, max_ammo, false)
+
+var _carbine_mag: Node3D
+var _carbine_bolt: Node3D
+
 func set_gun(on: bool) -> void:
 	has_gun = on
 	_gun_pivot.visible = on
@@ -621,6 +660,11 @@ func set_gun(on: bool) -> void:
 var _gun_kick := 0.0         # the gun jumps up when fired, then settles (rad)
 
 func _kick_gun() -> void:
+	if weapon_id == "e58" and _carbine_bolt:      # the bolt cycles with each shot
+		var x0 := _carbine_bolt.position.x
+		var tb := create_tween()
+		tb.tween_property(_carbine_bolt, "position:x", x0 - 0.03, 0.04)
+		tb.tween_property(_carbine_bolt, "position:x", x0, 0.08)
 	_gun_kick = 0.55
 	if _loco:
 		_loco.recoil(1.0)
@@ -664,7 +708,7 @@ func _animate(delta: float) -> void:
 	_gun_kick = lerpf(_gun_kick, 0.0, minf(delta * 9.0, 1.0))
 	var reload_dip := 0.0
 	if reloading:
-		var prog := 1.0 - clampf(_reload_left / RELOAD_TIME, 0.0, 1.0)
+		var prog := 1.0 - clampf(_reload_left / float(_w.reload), 0.0, 1.0)
 		reload_dip = -0.9 * sin(prog * PI)          # the gun tips down while the shells go in, then comes back up
 	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x)) + _gun_kick + reload_dip
 	# speed and acceleration along the way he faces (he aims one way and may walk the other: then the feet step backwards)

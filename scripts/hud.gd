@@ -35,7 +35,7 @@ func bind(p: Player) -> void:
 	player = p
 	p.ammo_changed.connect(_on_ammo)
 	p.health_changed.connect(_on_health)
-	_on_ammo(p.ammo, Player.MAX_AMMO, false)
+	_on_ammo(p.ammo, p.max_ammo, false)
 	_on_health(p.health, Player.MAX_HEALTH)
 
 func _label(size: int, color: Color) -> Label:
@@ -192,6 +192,7 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	_ammo_reload = reloading
 	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
 	if _ammo_coins:
+		_ammo_coins.custom_minimum_size = Vector2(maxf(120.0, mx * 28.0), 26)
 		_ammo_coins.queue_redraw()
 
 func _on_zone(zone_name: String) -> void:

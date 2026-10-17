@@ -25,9 +25,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.say("CHEAT: útočníci %s" % ("zapnuti" if spawner.active else "vypnuti"), 1.6)
 		KEY_F5:
 			player.heal(Player.MAX_HEALTH)
-			player.ammo = Player.MAX_AMMO
+			player.ammo = player.max_ammo
 			player.reloading = false
-			player.ammo_changed.emit(player.ammo, Player.MAX_AMMO, false)
+			player.ammo_changed.emit(player.ammo, player.max_ammo, false)
 			Game.say("CHEAT: zdraví a náboje doplněny", 1.6)
 		KEY_F6:
 			teleport_zone(-1 if (event as InputEventKey).shift_pressed else 1)
