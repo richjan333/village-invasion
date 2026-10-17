@@ -200,7 +200,7 @@ func _death_check() -> void:
 	enemy.take_damage(100)
 	check(enemy.dead and not enemy.is_in_group("enemy"), "common death clears enemy group")
 	check(Game.kills == kills + 1, "death counted exactly once")
-	await wait_seconds(5)
+	await wait_seconds(14)      # the ragdoll death (style D) lies on the floor for a while before the corpse is recycled
 	check(not is_instance_valid(enemy), "common death FX and recycling finish")
 
 func finish(kind: String) -> void:

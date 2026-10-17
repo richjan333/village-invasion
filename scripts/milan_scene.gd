@@ -9,6 +9,8 @@ var _skip := false
 func play(player: Player, cam: Camera3D, level: Level) -> void:
 	_skip = false
 	var milan := level.milan
+	if not is_instance_valid(milan):      # e.g. a test that skipped the intro already removed him
+		return
 	player.global_position = Vector3(2.4, 0.05, 0.0)
 	player.facing = 1
 	player.set_yaw(0.0)
