@@ -1,14 +1,40 @@
 class_name ZoneJzd
 extends RefCounted
-# Part 2, zone "JZD". Stub: a coloured floor only. See docs/PART2_BUILD_GUIDE.md.
+# Empty farm at night. Finale is deliberately absent; only its staging markers exist.
+const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color(0.40,0.37,0.30))
+	k.ground(x0, x1, Color("414a4c"), -42, 12)
+	k.box(Vector3(1838, 0.015, -0.7), Vector3(220, 0.04, 5.5), Color("777b76"))
+	for i in range(28):
+		k.box(Vector3(1730 + i * 8, 0.045, -0.7), Vector3(0.045, 0.015, 5.5), Color("414b50"))
+	# World sections remain independently culled after batching.
+	for i in range(4):
+		var section := Node3D.new()
+		section.name = "JzdSection%d" % i
+		k.root.add_child(section)
+		var d := Part2Kit.new(section)
+		match i:
+			0: Details.entrance(d)
+			1: Details.barn(d)
+			2: Details.yard(d, 1832, 1880)
+			3: Details.yard(d, 1880, 1948)
+		Art.merge_static(section, [])
+	# No meshes, lights, collision, scripts or interactions on the future beam nodes.
+	for i in range(3):
+		var marker := Node3D.new()
+		marker.name = "BeamNode%d" % (i + 1)
+		marker.position = Vector3(1850 + i * 30, 3, 0)
+		k.root.add_child(marker)
 
-# Fights of the zone: [{"x": trigger x, "waves": [[kind, count], ...], "label": "..."}]
 static func encounters() -> Array:
-	return []
+	return [
+		{"x": 1770.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Vrátnice prázdná. Dvůr bohužel ne."},
+		{"x": 1792.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Od výdejního okna někdo volá!"},
+		{"x": 1840.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Silážní žlaby. Tady se dá udržet pozice."},
+	]
 
-# The one clue of the zone (collected with E after the fight): {"id", "x", "prop", "text", "line"}; {} = none yet.
 static func evidence() -> Dictionary:
-	return {}
+	return {"id": "d5", "x": 1816.0, "y": 0.0, "prop": "Poslední svoz",
+		"text": "D5 – Únos. Vidím ho na vlastní oči. Zachráněny tři kusy. Zbytek stáda mimo katastr.",
+		"line": "Oni je… odvážejí.", "next": "Prozkoumej nakládací místo za kravínem."}

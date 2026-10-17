@@ -1,14 +1,46 @@
 class_name ZoneForest
 extends RefCounted
-# Part 2, zone "LES". Stub: a coloured floor only. See docs/PART2_BUILD_GUIDE.md.
+# Night forest. All scenery stays outside the open z=0 travel lane.
+const Details = preload("res://scripts/part2/zones/forest_details.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color(0.16,0.22,0.15))
+	k.ground(x0, x1, Color("182924"), -36.0, 12.0)
+	# A pale dirt ribbon and two wheel ruts guide the eye through the darkness.
+	k.box(Vector3(1638, 0.015, -0.6), Vector3(180, 0.05, 5.4), Color("756c64"))
+	for z in [-1.85, 0.8]:
+		k.box(Vector3(1638, 0.048, z), Vector3(180, 0.018, 0.24), Color("4b4945"))
+	for chunk in range(6):
+		var trees := Node3D.new()
+		trees.name = "ForestLayer%d" % chunk
+		k.root.add_child(trees)
+		var t := Part2Kit.new(trees)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1989 + chunk
+		for row in range(3):
+			for i in range(7):
+				var x := x0 + chunk * 30.0 + i * 4.5 + rng.randf_range(-1.3, 1.3)
+				var z := -7.0 - row * 9.0 + rng.randf_range(-2.0, 2.0)
+				# Opening for Hajny and the shelter; distant treeline stays intact.
+				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
+					continue
+				var model: String = ["pine", "pine2", "oak", "oak2", "oak3"][(i + row * 2 + chunk) % 5]
+				t.prop(model, Vector3(x, 0, z), rng.randf_range(1.15, 1.85), rng.randf_range(0, 360), false, false)
+			for i in range(4):
+				t.prop("bush_round", Vector3(x0 + chunk * 30 + i * 8, 0, -4.4 - row * 7), 0.65, i * 71, false, false)
+		Art.merge_static(trees, [])
+		for mesh in trees.find_children("Merged", "MeshInstance3D", true, false):
+			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Details.build(k)
 
-# Fights of the zone: [{"x": trigger x, "waves": [[kind, count], ...], "label": "..."}]
 static func encounters() -> Array:
-	return []
+	return [
+		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
+		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
+	]
 
-# The one clue of the zone (collected with E after the fight): {"id", "x", "prop", "text", "line"}; {} = none yet.
 static func evidence() -> Dictionary:
-	return {}
+	return {"id": "d4", "x": 1668.0, "y": 0.0, "prop": "Fotka lesníka",
+		"text": "D4 – Fotka. Kruhový stroj, světelný kužel, krávy stoupají.",
+		"line": "Talíř. S kuželem. A krávy v něm.",
+		"next": "Za lesem je JZD Rudý Říjen. Odtud šla poslední zpráva."}
