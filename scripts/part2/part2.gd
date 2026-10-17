@@ -15,6 +15,11 @@ const ZONES := [
 	{"id": "jzd", "name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1948.0},
 ]
 
+# Public data/API always uses route coordinates; physics uses world coordinates.
+const FRAME_B_X := 1000.0
+const JUNCTION_X := ZoneFields.JUNCTION_X
+const JUNCTION_RADIUS := 35.0
+static var frame_b := false
 static var built := false
 static var root: Node3D
 
@@ -45,19 +50,26 @@ static func build(level: Level) -> void:
 	root = Node3D.new()
 	root.name = "Part2World"
 	level.add_child(root)
-	var kit := Part2Kit.new(root)
+	var b := Node3D.new()
+	b.name = "FrameB"
+	b.position.x = FRAME_B_X
+	root.add_child(b)
 	for z in ZONES:
 		var s := zone_script(z.id)
 		if s:
-			s.build(kit, z.x0, z.x1)
+			if z.id == "fields":
+				_build_fields(root, false)
+				_build_fields(b, true)
+			else:
+				s.build(Part2Kit.new(b if z.x0 > JUNCTION_X else root), z.x0, z.x1)
 	built = true
 
 # Called from the end of the Committee briefing (and by --part2): sets the part-2 rules and returns where the hero starts.
 static func begin(level: Level) -> Vector3:
 	build(level)
+	frame_b = false
 	Game.part2 = true
-	Game.level_min_x = MIN_X
-	Game.level_max_x = MAX_X
+	set_frame_b(false)
 	return START
 
 # Encounters of every zone in one list, sorted by x: [{x, zone, waves, ...}] (see the build guide).
@@ -84,3 +96,94 @@ static func evidence() -> Array:
 				d["zone"] = z.id
 				out.append(d)
 	return out
+
+# Mapping is determined by the route/world position, so clues on either side can
+# be registered before the swap. The 1000 m gap cannot contain gameplay.
+static func world_x(x: float) -> float:
+	return x + FRAME_B_X if x >= JUNCTION_X else x
+
+static func route_x(x: float) -> float:
+	return x - FRAME_B_X if x >= JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS else x
+
+static func set_frame_b(on: bool) -> void:
+	frame_b = on
+	Game.level_min_x = JUNCTION_X + FRAME_B_X - 30.0 if on else MIN_X
+	Game.level_max_x = MAX_X + FRAME_B_X if on else JUNCTION_X + 30.0
+
+# ZoneFields remains owned by the zone author. Adapt its generated branches at
+# the frame boundary here, without changing its route-coordinate builder API.
+static func _build_fields(parent: Node3D, second: bool) -> void:
+	var holder := Node3D.new()
+	parent.add_child(holder)
+	var covers_before := Game.covers.duplicate()
+	ZoneFields.build(Part2Kit.new(holder), 1348.0, 1548.0)
+	var motion: Node3D = holder.get_child(0)
+	Game.covers.assign(covers_before)
+	motion._covers.clear()
+	for mark in motion._marks:
+		mark.free()
+	motion._marks.clear()
+	_trim_fields(motion, second)
+	var kit := Part2Kit.new(holder)
+	kit.ground(1485.0 if second else 1348.0, 1548.0 if second else 1415.0, Color("597843"), -145.0, 12.0)
+	for x in ZoneFields.COVER_X:
+		if (second and x > JUNCTION_X + JUNCTION_RADIUS) or (not second and x < JUNCTION_X - JUNCTION_RADIUS):
+			var span := Vector2(world_x(x - 1.3), world_x(x + 1.3))
+			Game.covers.append(span)
+			motion._covers.append(span)
+			var mark := kit.label("[C]", Vector3(x, 1.65, 1.8), 48, 0.004, Color("a5ebc6"))
+			mark.visible = false
+			motion._marks.append(mark)
+	var junction := Node3D.new()
+	junction.name = "JunctionB" if second else "JunctionA"
+	junction.position.x = JUNCTION_X
+	junction.rotation.y = -PI / 2.0 if second else 0.0
+	holder.add_child(junction)
+	_build_junction(Part2Kit.new(junction))
+
+static func _trim_fields(n: Node3D, second: bool) -> void:
+	for child in n.get_children():
+		if not child is Node3D:
+			continue
+		var x: float = child.global_position.x
+		# Merged meshes have route coordinates baked into their vertices.
+		if child is MeshInstance3D and child.mesh != null:
+			x = (child.global_transform * child.mesh.get_aabb().get_center()).x
+		# FrameB's parent already carries its offset.
+		if second:
+			x -= FRAME_B_X
+		if child is GeometryInstance3D or child is Solid or child is Light3D:
+			if (second and x <= JUNCTION_X + JUNCTION_RADIUS) or (not second and x >= JUNCTION_X - JUNCTION_RADIUS):
+				child.free()
+		else:
+			_trim_fields(child, second)
+
+# Exactly the same local geometry in both frames. B rotates -90 degrees to
+# cancel the camera's +90 degree orbit. No collider or prop blocks z=0.
+static func _build_junction(k: Part2Kit) -> void:
+	k.box(Vector3(0, -0.05, 0), Vector3(100, 0.1, 100), Color("63873d"))
+	k.solid(Vector3(0, -0.5, 0), Vector3(100, 1, 100))
+	for axis in 2:
+		var road := k.box(Vector3(0, 0.025 + axis * 0.01, 0), Vector3(100, 0.04, 5.8), Color("9a8860"))
+		road.rotation.y = axis * PI / 2
+		for offset in [-1.5, 1.5]:
+			var rut := k.box(Vector3(0, 0.06, offset) if axis == 0 else Vector3(offset, 0.07, 0), Vector3(100, 0.018, 0.4), Color("72634a"))
+			rut.rotation.y = axis * PI / 2
+	for i in 4:
+		for side in [-1, 1]:
+			k.box(Vector3(side * (12 + i * 10), 0.02, -22), Vector3(9.5, 0.03, 30), Color("819d51") if i % 2 else Color("52763a"))
+			k.prop("oak" if i % 2 else "pine", Vector3(side * (17 + i * 9), 0, -12 - i * 5), 1.25, i * 47, false, false)
+			k.prop("fence", Vector3(side * (12 + i * 2.3), 0, -8), 1, 0, false, false)
+		k.prop("hill", Vector3(-50 + i * 32, -2, -65), 3, i * 19, false, false)
+	ZoneFields.Details._trailer_and_fanda(k, -40.0)
+	# The sign faces the outgoing road, readable at the end of the orbit.
+	var sign := Node3D.new()
+	k.root.add_child(sign)
+	sign.position = Vector3(-5, 0, -5)
+	sign.rotation.y = PI / 2
+	var sk := Part2Kit.new(sign)
+	sk.cyl(Vector3(0, 1.5, 0), 0.12, 3, Color("65563f"), false)
+	sk.box(Vector3(0, 2.6, 0), Vector3(5.4, 0.75, 0.14), Color("d1bd82"))
+	sk.label("JZD Rudý Říjen →", Vector3(0, 2.6, 0.08), 64, 0.004, Color("343e32"), Color("dbc999"))
+	# Batch this shared static patch just like the zone author's scenery chunks.
+	ZoneFields.Scenery._merge(k)

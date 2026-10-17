@@ -1,6 +1,20 @@
 extends Camera3D
 # Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
 
+# Orbit is in radians; the rest of the game retains side-view world X/Z=0.
+const TURN_SECONDS := 3.0
+const TURN_FADE := true # Conservative fallback until rendered A/B matching is reviewed.
+const TURN_FADE_SECONDS := 0.3
+var view_yaw := 0.0
+var turning := false
+var turn_elapsed := 0.0
+var turn_finished := false
+var _turn_from := Vector2.ZERO
+var swap_screen_error := 0.0
+var swap_scenery_error := 0.0
+var _turn_shot := false
+var _fade_rect: ColorRect
+var _fade_time := -1.0
 var target: Player
 var distance := 17.0
 var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
@@ -60,6 +74,9 @@ func _arena_goal() -> Vector3:
 	return Vector3(p.x, p.y + ARENA_DIST * sin(-pitch) + 0.8, p.z + ARENA_DIST * cos(pitch))
 
 func snap() -> void:
+	# Clear interpolation history as well as follow offsets at a frame swap.
+	_focus = 0.0
+	_shake = 0.0
 	if target:
 		_house = _house_blend()
 		_x = lerpf(target.global_position.x, HOUSE_X, _house)
@@ -69,10 +86,38 @@ func snap() -> void:
 		_ax = g.x
 		_az = g.z
 		_apply()
+		reset_physics_interpolation()
 
 func _physics_process(delta: float) -> void:
 	if target == null:
 		return
+	if Game.part2:
+		if _fade_time >= 0.0:
+			_fade_time += delta
+			_set_fade(1.0 - _fade_time / (TURN_FADE_SECONDS * 0.5))
+			if _fade_time >= TURN_FADE_SECONDS * 0.5:
+				_fade_time = -1.0
+		if not turning and not turn_finished and not Part2.frame_b and not target.locked and not target.dead and Game.state == Game.State.PLAY and target.global_position.x >= Part2.JUNCTION_X:
+			var director: Part2Director = get_parent().get("director")
+			if director != null and not director.is_fighting() and get_tree().get_nodes_in_group("enemy").is_empty():
+				start_turn()
+			else:
+				# Keep the turn quiet, while still allowing retreat to finish a fight.
+				target.global_position.x = Part2.JUNCTION_X
+				target.velocity.x = minf(target.velocity.x, 0.0)
+		if turning:
+			if not _turn_shot:
+				turn_elapsed = minf(turn_elapsed + delta, TURN_SECONDS)
+			var center_t := smoothstep(0.0, 0.35, turn_elapsed / TURN_SECONDS)
+			_x = lerpf(_turn_from.x, target.global_position.x, center_t)
+			_y = lerpf(_turn_from.y, target.global_position.y + height, center_t)
+			view_yaw = PI * 0.5 * smoothstep(0.0, 1.0, turn_elapsed / TURN_SECONDS)
+			if TURN_FADE and not _turn_shot:
+				_set_fade((turn_elapsed - TURN_SECONDS + TURN_FADE_SECONDS * 0.5) / (TURN_FADE_SECONDS * 0.5))
+			_apply()
+			if turn_elapsed >= TURN_SECONDS and not _turn_shot:
+				_finish_turn()
+			return
 	var ahead := target.aim_dir.x * look_ahead * 0.5 if not target.locked else 0.0
 	var goal_x := target.global_position.x + ahead + target.velocity.x * 0.25
 	var goal_y := target.global_position.y + height
@@ -101,4 +146,67 @@ func _apply() -> void:
 	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
 	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
 	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
-	rotation_degrees.x = lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena)
+	rotation_degrees = Vector3(lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena), 0, 0)
+	if view_yaw != 0.0 and target:
+		var pivot := target.global_position
+		global_position = pivot + (global_position - pivot).rotated(Vector3.UP, view_yaw)
+		quaternion = Quaternion(Vector3.UP, view_yaw) * quaternion
+
+func start_turn() -> void:
+	turning = true
+	turn_elapsed = 0.0
+	target.locked = true
+	target.velocity = Vector3.ZERO
+	target.global_position = Vector3(Part2.JUNCTION_X, target.global_position.y, 0)
+	focus_active = false
+	_focus = 0.0
+	_shake = 0.0
+	_turn_from = Vector2(_x, _y)
+
+func preview_turn(fraction: float) -> void:
+	start_turn()
+	_turn_shot = true
+	_turn_from = Vector2(target.global_position.x, target.global_position.y + height)
+	_x = _turn_from.x
+	_y = _turn_from.y
+	turn_elapsed = clampf(fraction, 0.0, 1.0) * TURN_SECONDS
+	view_yaw = PI * 0.5 * smoothstep(0.0, 1.0, fraction)
+	_apply()
+
+func _finish_turn() -> void:
+	var before := unproject_position(target.global_position + Vector3.UP)
+	var junction_a := Part2.root.find_child("JunctionA", true, false) as Node3D
+	var junction_b := Part2.root.find_child("JunctionB", true, false) as Node3D
+	var samples := [Vector3(-20, 0, -20), Vector3(20, 0, -20), Vector3(0, 3, -5), Vector3(10, 0, 10)]
+	var projected: Array[Vector2] = []
+	for sample in samples:
+		projected.append(unproject_position(junction_a.to_global(sample)))
+	# All mutations are synchronous: no frame can see a B player with an A camera.
+	target.global_position.x += Part2.FRAME_B_X
+	target.global_position.z = 0.0
+	target.velocity = Vector3.ZERO
+	Part2.set_frame_b(true)
+	view_yaw = 0.0
+	turning = false
+	turn_finished = true
+	snap()
+	swap_screen_error = before.distance_to(unproject_position(target.global_position + Vector3.UP))
+	for i in samples.size():
+		swap_scenery_error = maxf(swap_scenery_error, projected[i].distance_to(unproject_position(junction_b.to_global(samples[i]))))
+	target.reset_physics_interpolation()
+	target.locked = false
+	if TURN_FADE:
+		_fade_time = 0.0
+
+func _set_fade(amount: float) -> void:
+	if not TURN_FADE:
+		return
+	if _fade_rect == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 100
+		add_child(layer)
+		_fade_rect = ColorRect.new()
+		_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_fade_rect)
+	_fade_rect.color = Color(0, 0, 0, clampf(amount, 0.0, 1.0))

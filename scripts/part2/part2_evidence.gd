@@ -26,14 +26,14 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	_clues = Part2.evidence()
 	for c2 in _clues:
 		var cl: Dictionary = c2
-		level.add_interactable("clue_" + String(cl.id), float(cl.x), float(cl.get("y", 0.0)), 1.8, "Prohlédnout")
+		level.add_interactable("clue_" + String(cl.id), Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)), 1.8, "Prohlédnout")
 		var glow := OmniLight3D.new()
 		glow.name = "ClueGlow_" + String(cl.id)
 		glow.light_color = Color(1.0, 0.85, 0.5)
 		glow.light_energy = 1.2
 		glow.omni_range = 6.0
 		glow.shadow_enabled = false
-		glow.position = Vector3(float(cl.x), float(cl.get("y", 0.0)) + 1.0, 1.2)
+		glow.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 1.0, 1.2)
 		level.add_child(glow)
 		cl["glow"] = glow
 	_layer = CanvasLayer.new()
@@ -89,7 +89,7 @@ func _collect(cl: Dictionary) -> void:
 	Sfx.play("pickup", -6.0)
 	if cam and "focus_active" in cam:
 		cam.focus_active = true
-		cam.focus_pos = Vector2(float(cl.x), float(cl.get("y", 0.0)) + 1.6)
+		cam.focus_pos = Vector2(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 1.6)
 		cam.focus_dist = 9.0
 		get_tree().create_timer(1.1).timeout.connect(func(): cam.focus_active = false)
 	Game.say(String(cl.get("line", "")), 4.0)

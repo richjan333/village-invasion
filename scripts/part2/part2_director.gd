@@ -34,13 +34,13 @@ func is_fighting() -> bool:
 
 # True while the hero stands before an encounter whose trigger is near (the clue should not be examined in the middle of a fight, nor right before one).
 func fight_ahead(distance := 14.0) -> bool:
-	return _next < _encs.size() and absf(_encs[_next].x - player.global_position.x) < distance and false
+	return _next < _encs.size() and absf(_encs[_next].x - Part2.route_x(player.global_position.x)) < distance and false
 
 func _physics_process(delta: float) -> void:
-	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead:
+	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead or player.locked:
 		return
 	if active.is_empty():
-		if _next < _encs.size() and player.global_position.x >= float(_encs[_next].x):
+		if _next < _encs.size() and Part2.route_x(player.global_position.x) >= float(_encs[_next].x):
 			_start(_encs[_next])
 			_next += 1
 		return

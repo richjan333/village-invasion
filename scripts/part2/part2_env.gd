@@ -19,6 +19,7 @@ var _fill: DirectionalLight3D
 var _sky_material: ShaderMaterial
 var _fixed_zone := ""
 var _last_x := INF
+var _last_frame_b := false
 var _presets: Array[Dictionary] = []
 var _effects: Node3D
 var _fireflies: CPUParticles3D
@@ -157,9 +158,12 @@ func _process(_delta: float) -> void:
 			_effects.visible = false
 		return
 	_effects.visible = true
-	var x: float = Game.player.global_position.x
+	if _last_frame_b != Part2.frame_b:
+		_last_frame_b = Part2.frame_b
+		_last_x = INF
+	var x: float = Part2.route_x(Game.player.global_position.x)
 	if _fireflies != null:
-		_fireflies.position.x = clampf(x, 1568.0, 1708.0)
+		_fireflies.position.x = Part2.world_x(clampf(x, 1568.0, 1708.0))
 		_fireflies.visible = x > 1528.0 and x < 1748.0
 	if _fixed_zone != "":
 		if _last_x == INF:
@@ -193,12 +197,13 @@ func _apply(p: Dictionary) -> void:
 		_env.set(key, p[key])
 	for key in SKY_KEYS:
 		_sky_material.set_shader_parameter(key, p[key])
-	_sun.rotation_degrees = p.sun_rotation
+	_env.sky_rotation.y = -PI / 2.0 if Part2.frame_b else 0.0
+	_sun.rotation_degrees = p.sun_rotation + Vector3(0, -90 if Part2.frame_b else 0, 0)
 	_sun.light_color = p.sun_color
 	_sun.light_energy = p.sun_energy
 	_sun.shadow_opacity = p.shadow_opacity
 	_sun.shadow_blur = p.shadow_blur
-	_fill.rotation_degrees = p.fill_rotation
+	_fill.rotation_degrees = p.fill_rotation + Vector3(0, -90 if Part2.frame_b else 0, 0)
 	_fill.light_color = p.fill_color
 	_fill.light_energy = p.fill_energy
 
@@ -209,7 +214,7 @@ func _build_atmosphere() -> void:
 	# Sparse, shadowless sodium pools; zone builders own the actual fixtures.
 	for x in [1190.0, 1250.0, 1310.0, 1750.0, 1810.0, 1870.0, 1930.0]:
 		var lamp := OmniLight3D.new()
-		lamp.position = Vector3(x, 1.1, -3.8)
+		lamp.position = Vector3(Part2.world_x(x), 1.1, -3.8)
 		lamp.light_color = Color(1.0, 0.61, 0.22)
 		lamp.light_energy = 1.3
 		lamp.omni_range = 8.0
@@ -218,7 +223,7 @@ func _build_atmosphere() -> void:
 	# Cool openings illuminate the route, leaving the background trunks dark.
 	for x in range(1564, 1728, 32):
 		var pool := SpotLight3D.new()
-		pool.position = Vector3(x, 7, 0)
+		pool.position = Vector3(Part2.world_x(x), 7, 0)
 		pool.rotation_degrees.x = -90
 		pool.light_color = Color(0.47, 0.66, 0.86)
 		pool.light_energy = 0.85
@@ -247,7 +252,7 @@ func _build_atmosphere() -> void:
 		quad.size = Vector2(span.y - span.x, 1.8)
 		mist.mesh = quad
 		mist.material_override = mist_mat
-		mist.position = Vector3((span.x + span.y) * 0.5, 0.8, -5.5)
+		mist.position = Vector3(Part2.world_x((span.x + span.y) * 0.5), 0.8, -5.5)
 		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_effects.add_child(mist)
 	_fireflies = CPUParticles3D.new()
@@ -255,7 +260,7 @@ func _build_atmosphere() -> void:
 	_fireflies.amount = 12
 	_fireflies.lifetime = 7.0
 	_fireflies.preprocess = 7.0
-	_fireflies.position = Vector3(1638, 0.8, -2.7)
+	_fireflies.position = Vector3(Part2.world_x(1638), 0.8, -2.7)
 	_fireflies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	_fireflies.emission_box_extents = Vector3(15, 0.6, 1.6)
 	_fireflies.direction = Vector3.UP
