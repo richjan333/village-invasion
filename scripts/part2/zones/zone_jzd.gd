@@ -1,6 +1,6 @@
 class_name ZoneJzd
 extends RefCounted
-# Empty farm at night. Finale is deliberately absent; only its staging markers exist.
+# Farm staging. Part2Setpieces attaches the independent JzdFinale controller; the foreground comes from jzd_foreground.gd.
 const Foreground = preload("res://scripts/part2/zones/jzd_foreground.gd")
 const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 
@@ -35,7 +35,6 @@ static func encounters() -> Array:
 	return [
 		{"x": 1770.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Vrátnice prázdná. Dvůr bohužel ne."},
 		{"x": 1792.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Od výdejního okna někdo volá!"},
-		{"x": 1840.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Silážní žlaby. Tady se dá udržet pozice."},
 	]
 
 static func evidence() -> Dictionary:

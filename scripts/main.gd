@@ -129,6 +129,10 @@ func _ready() -> void:
 		_turntest.call_deferred()
 	if _opt("--shot-turn=") != "" and _opt("--part2=") == "" and not _flag("--part2"):
 		_dev_part2.call_deferred()
+	if _flag("--beamtest") or _flag("--finaletest"):
+		var tests = load("res://scripts/part2/abduction_tests.gd").new()
+		add_child(tests)
+		tests.run.call_deferred(self, _flag("--finaletest"))
 	if _flag("--part2test"):
 		_part2test.call_deferred()
 	if _flag("--gagtest"):
@@ -273,7 +277,10 @@ func _process(_delta: float) -> void:
 	if player == null:      # --bake / --viewbaked have no hero
 		return
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
-		if not (Game.part2 and Game.state == Game.State.LOSE) and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)):
+		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
+		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
+			return
+		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
 			get_tree().reload_current_scene()
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
@@ -331,6 +338,11 @@ func begin_part2() -> void:
 		checkpoints = Part2Checkpoints.new()
 		add_child(checkpoints)
 		checkpoints.setup(level, player, hud, director, cam)
+	if not has_node("Part2Setpieces"):
+		var setpieces := Part2Setpieces.new()
+		setpieces.name = "Part2Setpieces"
+		add_child(setpieces)
+		setpieces.setup(player, director, spawner, hud, cam, evidence)
 	spawner.active = false
 	player.set_arena(false)
 	player.arena_min = Vector2(-1e6, -1e6)

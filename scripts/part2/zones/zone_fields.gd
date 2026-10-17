@@ -47,3 +47,15 @@ static func evidence() -> Dictionary:
 		"text": "D3 – Kruh. Stopy dovnitř, ven žádné. Zvedá to něco z nebe.",
 		"line": "Stopy dovnitř, ven žádné. Je to… výtah.",
 		"next": "Pokračuj přes křižovatku do lesa. Tam prý bučelo ze vzduchu."}
+
+# Integration contract: transfer just the existing beam/tractor, leaving dressing owned here.
+static func beam_site() -> Dictionary:
+	var motion := Part2.root.get_node("Fields")
+	var tractor: Node3D = motion.tractor
+	if is_instance_valid(motion.beam):
+		motion.beam.visible = false
+	motion.beam = null
+	motion.tractor = null
+	if tractor:
+		tractor.position = Vector3(CLUE_X - 0.8, 0, -2.6)
+	return {"tractor": tractor}

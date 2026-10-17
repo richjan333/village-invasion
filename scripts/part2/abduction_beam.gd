@@ -1,0 +1,181 @@
+class_name AbductionBeam
+extends Node3D
+## Reusable, finite-damage hazard. Position is the centre of its ground footprint.
+signal disabled
+signal phase_changed(phase: int)
+
+enum Phase { OFF, WARNING, ACTIVE, REST }
+const WARNING_TIME := 1.2
+const ACTIVE_TIME := 2.5
+const REST_TIME := 3.5
+const DPS := 10.0
+const NODE_HP := 42
+const RADIUS := 3.5
+const HEIGHT := 11.0
+
+class Hurtbox extends StaticBody3D:
+	var beam: AbductionBeam
+	func take_damage(amount: int, _kind := "") -> void:
+		beam.take_damage(amount)
+
+var phase := Phase.OFF
+var hp := NODE_HP
+var vulnerable := true
+var remaining := 0.0
+var player: Player
+var hurtbox: Hurtbox
+var node_visual: Node3D
+var cone: MeshInstance3D
+var ring: MeshInstance3D
+var target_x := INF # sampled only on entry to WARNING, never tracks during damage
+var _pulse := 0.0
+var _exposure := 0.0
+var _tone := 0.0
+var _core: Block
+var _mat: StandardMaterial3D
+var _node_label: Label3D
+
+func setup(p: Player, node_position: Vector3) -> void:
+	player = p
+	var k := Part2Kit.new(self)
+	node_visual = Node3D.new()
+	add_child(node_visual)
+	node_visual.position = node_position - global_position
+	var nk := Part2Kit.new(node_visual)
+	nk.cyl(Vector3.ZERO, 0.55, 1.35, Color("264b58"), false)
+	_core = nk.cyl(Vector3.ZERO, 0.36, 1.5, Color("8effe2"), false, Color("36eddb"), 2.2)
+	_core.name = "PowerCore"
+	for y in [-0.72, 0.72]:
+		nk.cyl(Vector3(0, y, 0), 0.64, 0.14, Color("d4d6b5"), false)
+	_node_label = nk.label("UZEL / 42", Vector3(0, 1.1, 0), 48, 0.004, Color("a7ffdf"))
+	hurtbox = Hurtbox.new()
+	hurtbox.beam = self
+	hurtbox.collision_layer = 4
+	hurtbox.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 0.65
+	cylinder.height = 1.65
+	shape.shape = cylinder
+	hurtbox.add_child(shape)
+	node_visual.add_child(hurtbox)
+	cone = k.cyl(Vector3(0, HEIGHT / 2, 0), RADIUS, HEIGHT, Color.WHITE, false)
+	var mesh := cone.mesh as CylinderMesh
+	mesh.top_radius = 0.35
+	mesh.radial_segments = 24
+	_mat = StandardMaterial3D.new()
+	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mat.albedo_color = Color(0.12, 0.85, 0.72, 0.1)
+	cone.material_override = _mat
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = RADIUS - 0.1
+	torus.outer_radius = RADIUS
+	torus.rings = 24
+	torus.ring_segments = 6
+	ring.mesh = torus
+	ring.material_override = _mat
+	ring.position.y = 0.12
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
+	_refresh()
+
+func start() -> void:
+	if hp > 0 and phase == Phase.OFF:
+		_enter(Phase.WARNING)
+
+func _enter(next: int) -> void:
+	phase = next
+	remaining = WARNING_TIME if phase == Phase.WARNING else (ACTIVE_TIME if phase == Phase.ACTIVE else REST_TIME)
+	_exposure = 0.0
+	_tone = 0.0
+	if phase == Phase.WARNING and is_finite(target_x):
+		# Keep the elevated node fixed while the footprint changes between cycles.
+		var fixed := node_visual.global_position
+		global_position.x = target_x
+		node_visual.global_position = fixed
+	_refresh()
+	phase_changed.emit(phase)
+
+func set_vulnerable(value: bool) -> void:
+	vulnerable = value
+	_refresh()
+
+func _refresh() -> void:
+	if cone == null:
+		return
+	cone.visible = phase in [Phase.WARNING, Phase.ACTIVE]
+	ring.visible = cone.visible
+	node_visual.visible = true
+	_node_label.text = ("UZEL / %d" % hp) if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT")
+	_node_label.modulate = Color("a7ffdf") if vulnerable else Color("edbb79")
+	_core.color = Color("8effe2") if vulnerable and hp > 0 else Color("59616b")
+	_core.energy = 2.2 if vulnerable and hp > 0 else 0.0
+
+func contains(point: Vector3) -> bool:
+	var local := point - global_position
+	var radius := lerpf(RADIUS, 0.35, clampf(local.y / HEIGHT, 0.0, 1.0))
+	return local.y >= 0 and local.y <= HEIGHT and Vector2(local.x, local.z).length() <= radius
+
+func _physics_process(delta: float) -> void:
+	if not Game.part2 or Game.state != Game.State.PLAY or not is_instance_valid(player) or player.dead:
+		return
+	advance(delta)
+
+func advance(delta: float) -> void:
+	if phase == Phase.OFF:
+		return
+	# Slice large steps at phase boundaries, also used by deterministic tests.
+	var left := delta
+	while left > 0.00001 and phase != Phase.OFF:
+		var step := minf(minf(left, remaining), 1.0 / 60.0)
+		if phase == Phase.ACTIVE:
+			if contains(player.global_position + Vector3.UP * 0.8):
+				_exposure += step
+				# Player has 0.4 s hit immunity. Five damage every 0.5 s honours
+				# that API and delivers 10 HP/s, without bypassing god/cover/death.
+				if _exposure >= 0.5 - 0.00001:
+					player.take_damage(int(DPS * 0.5), "beam")
+					_exposure = fmod(_exposure, 0.5)
+			else:
+				_exposure = 0.0
+		elif phase == Phase.WARNING:
+			_tone -= step
+			if _tone <= 0:
+				Sfx.play_at("siren", global_position.x, -22, lerpf(0.8, 1.8, 1.0 - remaining / WARNING_TIME))
+				_tone = 0.22
+		_pulse += step
+		remaining -= step
+		left -= step
+		if remaining <= 0.00001:
+			_enter(Phase.ACTIVE if phase == Phase.WARNING else (Phase.REST if phase == Phase.ACTIVE else Phase.WARNING))
+	_mat.albedo_color.a = (0.23 if phase == Phase.ACTIVE else 0.07 + 0.06 * absf(sin(_pulse * 9)))
+
+func take_damage(amount: int, _kind := "") -> void:
+	if hp <= 0:
+		return
+	if not vulnerable:
+		deflect(node_visual.global_position)
+		return
+	hp = maxi(0, hp - maxi(0, amount))
+	Fx.burst(node_visual.global_position, Color("8affe6"), 5, 2.5, 0.06, 0.3)
+	Sfx.play_at("hit", node_visual.global_position.x, -8)
+	_refresh()
+	if hp == 0:
+		shutdown()
+
+func shutdown() -> void:
+	hp = 0
+	phase = Phase.OFF
+	_exposure = 0.0
+	hurtbox.set_deferred("collision_layer", 0)
+	_refresh()
+	disabled.emit()
+
+static func deflect(point: Vector3) -> void:
+	Fx.burst(point, Color("ffdf8f"), 6, 4, 0.04, 0.25)
+	Sfx.play_at("hit", point.x, -10, 1.7)
