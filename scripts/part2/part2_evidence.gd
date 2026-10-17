@@ -99,9 +99,7 @@ func _collect(cl: Dictionary) -> void:
 	collected.emit(String(cl.id), found.size())
 
 func _refresh_folder() -> void:
-	var dots := ""
-	for c in _clues:
-		dots += "● " if String(c.id) in found else "○ "
+	var dots := "%d/%d" % [found.size(), _clues.size()]      # the HUD font has no round bullets
 	var last := ""
 	for c in _clues:
 		if String(c.id) in found:

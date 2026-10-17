@@ -1007,6 +1007,13 @@ func _dev_part2() -> void:
 		if z.id == _opt("--part2="):
 			player.global_position.x = float(z.x0) + 4.0
 			cam.snap()
+			while director._next < director._encs.size() and float(director._encs[director._next].x) < player.global_position.x:
+				director._next += 1      # a jump into a zone skips the fights behind the hero
+	if _opt("--shot-x=") != "":      # screenshots at an exact x
+		player.global_position.x = float(_opt("--shot-x="))
+		cam.snap()
+		while director._next < director._encs.size() and float(director._encs[director._next].x) < player.global_position.x:
+			director._next += 1
 
 # The running gags: a pair crosses the square, the alien can be hit by the hero's rays and a kill pays a bonus.
 func _gagtest() -> void:
