@@ -93,17 +93,21 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		Game.say("ZAPISOVATELKA: A za máslo.", 2.0)
 		await _pause(2.0)
 	if is_instance_valid(hud):
-		await hud.card_in("1. část – KONEC", "2. část: Kam zmizely krávy?", "", 0.5, 1.6)
-		await hud.card_out(0.6)
+		await hud.card_in("1. část – KONEC", "2. část: Tajemství zmizelých krav", "", 0.5, 1.6)
 	_cam.current = false
 	_old_cam.current = true
 	player.set_gun(_had_gun)
 	player.set_arena(_old_arena)
 	player.locked = false
-	player.global_position = Vector3(Square.DOOR.x + 5.0, 0.05, Square.DOOR.z - 8.0)
-	cam.snap()
+	var main := get_parent()
+	if main and main.has_method("begin_part2"):      # under the black card: build the road, put the hero at its start
+		main.begin_part2()
+	else:
+		player.global_position = Vector3(Square.DOOR.x + 5.0, 0.05, Square.DOOR.z - 8.0)
+		cam.snap()
 	_room.queue_free()
 	if is_instance_valid(hud):
+		await hud.card_out(0.6)
 		hud.set_objective("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami")
 		Game.say("Kája: Flinta je zpátky. Tak tedy za mléko, směr JZD Rudý Říjen!", 4.0)
 	queue_free()
