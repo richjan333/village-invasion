@@ -20,8 +20,8 @@ const WARNING_SIGNS := [
 
 # Propaganda: slogans on banners and walls
 const SLOGANS := [
-	"Za socialismus a mír", "Brigáda 2000", "Aktivní člen SSM",
-	"Věrni učení Marxe-Lenina", "Svoboda-Rovnost-Bratství"
+	"Za socialismus a mír", "Pracujeme pro mír", "Plán splníme!",
+	"Věrni učení Marxe-Lenina", "Přátelství se SSSR"
 ]
 
 # Bus line numbers (2-digit Czech bus routes)
@@ -41,6 +41,8 @@ static func attach(level: Node3D) -> void:
 		var zone_idx: int = level.zone_at(hx)
 		var zone_name: String = level.ZONES[zone_idx]["name"]
 
+		if Level.FAMILY.has(model):
+			continue      # family houses stay clean
 		# Skip intro house and very far locations
 		if hx < 0.0 or hx > 440.0 + Level.EX + Level.ES:
 			continue
@@ -64,46 +66,12 @@ static func attach(level: Node3D) -> void:
 			var house_info: Array = level.HOUSE_INFO.get(model, [6.0, 2.1]) if level.HOUSE_INFO.has(model) else [6.0, 2.1]
 			var facade_x: float = hx + house_info[1] * sgn if len(house_info) > 1 else hx
 
-			# Choose sign type based on house model and zone
-			var sign_text: String = ""
-			var sign_y: float = 3.2
-			var sign_color: Color = Color(1, 1, 1)
-			var sign_bg: Color = Color(0.95, 0.94, 0.9)
-
-			if model == "shop_a":
-				sign_text = SHOP_SIGNS[int(hx * 3.7) % SHOP_SIGNS.size()]
-				sign_color = Color(0.16, 0.0, 0.14)
-				sign_bg = Color(1.0, 0.95, 0.85)
-				sign_y = 3.4
-			elif model in ["house_a", "house_b", "house_c"]:
-				# Residential building signs
-				sign_text = SLOGANS[int(hx * 2.3) % SLOGANS.size()]
-				sign_color = Color(0.85, 0.1, 0.1)
-				sign_bg = Color(0.95, 0.9, 0.85)
-				sign_y = 3.6
-			elif "panel" in model or "panelak" in model:
-				# Panel blocks - propaganda
-				sign_text = SLOGANS[int(hx * 1.7) % SLOGANS.size()] if rng.randf() < 0.6 else "PIONÝR"
-				sign_color = Color(0.95, 0.95, 0.95)
-				sign_bg = Color(0.2, 0.3, 0.65)
-				sign_y = 4.0
-			else:
-				# Generic building
-				sign_text = SHOP_SIGNS[int(hx * 2.9) % SHOP_SIGNS.size()] if rng.randf() < 0.5 else WARNING_SIGNS[int(hx * 3.1) % WARNING_SIGNS.size()]
-				sign_color = Color(0.1, 0.1, 0.1)
-				sign_bg = Color(0.9, 0.85, 0.75)
-				sign_y = 3.3
-
-			# Create label on facade
-			if sign_text != "":
-				_add_facade_sign(level, facade_x + 0.2 * sgn, sign_y, zf, sign_text, sign_color, sign_bg)
-
-		# Warning sign on house
-		if rng.randf() < 0.3:
-			var sgn: float = -1.0 if mir else 1.0
-			var zf: float = -1.5 - level._sb(hx) + 0.03
-			var warning: String = WARNING_SIGNS[int(hx * 5.3 + 3) % WARNING_SIGNS.size()]
-			_add_facade_sign(level, hx + sgn * 1.8, 2.5, zf, warning, Color(0.85, 0.1, 0.1), Color(1, 1, 0.9))
+			# Only what is logical on a facade: a shop's own name (once), a red slogan banner on a panel block. Family houses, the post office, the chapel,
+			# the fire station ... carry their own signs from the level generator (POŠTA, HASIČI, KINO ...), warnings do not belong on walls.
+			if model == "shop_a" and label == "":
+				_add_facade_sign(level, facade_x + 0.2 * sgn, 3.4, zf, SHOP_SIGNS[int(hx * 3.7) % SHOP_SIGNS.size()], Color(0.16, 0.0, 0.14), Color(1.0, 0.95, 0.85))
+			elif "panelak" in model and rng.randf() < 0.6:
+				_add_banner(level, facade_x + 0.2 * sgn, 4.0, zf + 0.05, SLOGANS[int(hx * 1.7) % SLOGANS.size()])
 
 	# Add bus stop signs (if they exist and need decoration)
 	# The main bus stop is at x=77.5, add route signs
@@ -117,11 +85,7 @@ static func attach(level: Node3D) -> void:
 	var pole_locations := [
 		{x = 120.0, name = "Zákaz parkování"},
 		{x = 240.0, name = "Zákaz stání"},
-		{x = 160.0 + Level.EX, name = "Orientace"},
 		{x = 230.0 + Level.EX + Level.ES, name = "STARÁ OBEC"},
-		{x = 250.0 + Level.EX + Level.ES, name = "Zákaz kouření"},
-		{x = 310.0 + Level.EX + Level.ES, name = "TUZEX"},
-		{x = 370.0 + Level.EX + Level.ES, name = "Brigáda 2000"},
 	]
 	for pole in pole_locations:
 		if rng2.randf() < 0.7:
@@ -140,6 +104,29 @@ static func _add_facade_sign(level: Node3D, x: float, y: float, z: float, text: 
 	label.shaded = false
 	label.double_sided = false
 	label.alpha_cut = Label3D.ALPHA_CUT_DISABLED
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	level.add_child(label)
+
+# A red cloth banner with a white slogan, hung on a panel block.
+static func _add_banner(level: Node3D, x: float, y: float, z: float, text: String) -> void:
+	var width := clampf(0.36 * text.length() * 0.6 + 0.6, 2.6, 7.0)
+	var cloth := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(width, 0.8)
+	cloth.mesh = q
+	cloth.material_override = Art.toon(Color(0.78, 0.1, 0.13), Color.BLACK, 0.0, false)
+	cloth.position = Vector3(x, y, z)
+	cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	level.add_child(cloth)
+	var label := Label3D.new()
+	label.text = text
+	label.position = Vector3(x, y, z + 0.02)
+	label.font_size = 64
+	label.pixel_size = 0.0042
+	label.modulate = Color(0.98, 0.96, 0.9)
+	label.outline_size = 0
+	label.shaded = false
+	label.double_sided = false
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(label)
 

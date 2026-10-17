@@ -91,7 +91,7 @@ func _ready() -> void:
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
-	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest"):
+	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest"):
 		_skip_intro()
 	else:
 		_run_intro()
@@ -106,6 +106,12 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--uvtest"):
+		_uvtest.call_deferred()
+	if _opt("--start-x=") != "" or _flag("--clip-exit") or _flag("--clip-win"):
+		_clip.call_deferred()
+	if _opt("--uvshot=") != "":
+		_uvshot.call_deferred()
 	if _flag("--hometest"):
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
@@ -145,6 +151,8 @@ func _ready() -> void:
 		_covertest.call_deferred()
 	if _flag("--navtest"):
 		_navtest.call_deferred()
+	if _flag("--deathtest"):
+		_deathtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
 	if _flag("--movementtest"):
@@ -370,6 +378,26 @@ func _play_uv_scene() -> void:
 	var cutscene := UvScene.new()
 	add_child(cutscene)
 	await cutscene.play(player, cam, hud)
+
+func _uvtest() -> void:
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	await cutscene.play(player, cam, hud)
+	var fails: Array[String] = []
+	if player.locked:
+		fails.append("hero remained locked")
+	if player.arena:
+		fails.append("hero remained in arena mode")
+	if absf(player.global_position.x - (Square.DOOR.x + 5.0)) > 0.1:
+		fails.append("hero did not return to the street")
+	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
+		fails.append("new objective was not set")
+	if fails.is_empty():
+		print("UVTEST OK")
+	else:
+		for reason in fails:
+			print("UVTEST FAIL: ", reason)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # ------------------------------------------------------------------ dev helpers
 
@@ -1326,6 +1354,33 @@ func _navtest() -> void:
 			print("NAVTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev: exercise all three death sequences and the bounded ground decal pool.
+func _deathtest() -> void:
+	spawner.active = false
+	var made: Array[Enemy] = []
+	for i in 3:
+		var enemy := Enemy.new()
+		enemy.setup(["runner", "heavy", "drone"][i])
+		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 0.0 if i < 2 else 1.4, 0.0)
+		add_child(enemy)
+		made.append(enemy)
+		call_deferred("_kill_test_enemy", enemy)
+	await get_tree().create_timer(8.0).timeout
+	var alive := 0
+	for enemy in made:
+		if is_instance_valid(enemy):
+			alive += 1
+	var stains := get_tree().get_nodes_in_group("death_decal").size()
+	if alive == 0 and stains <= 24:
+		print("DEATHTEST OK")
+	else:
+		print("DEATHTEST FAIL: %d enemies remain, %d decals" % [alive, stains])
+	get_tree().quit(0 if alive == 0 and stains <= 24 else 1)
+
+func _kill_test_enemy(enemy: Enemy) -> void:
+	if is_instance_valid(enemy):
+		enemy.take_damage(999)
+
 # Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
 # fight, the opening door and the win by reaching the Central Committee building.
 func _arenatest() -> void:
@@ -1447,7 +1502,8 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
-	await get_tree().create_timer(16.0).timeout
+	# The scripted exit now includes the camera move, door, walk and conversation.
+	await get_tree().create_timer(30.0).timeout
 	if Game.state != Game.State.PLAY:
 		fails.append("state is not PLAY (x=%.1f state=%d stage=%s)" % [player.global_position.x, Game.state, story.stage])
 	if player.global_position.x < 1.5 or player.locked:
@@ -1459,6 +1515,43 @@ func _introtest() -> void:
 			print("INTROTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev: plays the Committee scene in real time and saves screenshots at the given seconds: --uvshot=1,6,12 -> /tmp/uvs_<t>.png (needs a window).
+func _uvshot() -> void:
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	cutscene.play(player, cam, hud)
+	var t0 := Time.get_ticks_msec()
+	for tt in _opt("--uvshot=").split(","):
+		var target := float(tt)
+		while float(Time.get_ticks_msec() - t0) / 1000.0 < target:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("/tmp/uvs_%s.png" % tt)
+	get_tree().quit()
+
+# Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája
+# has the gun (stairs down, door, Milan); --clip-win ends the fight on the square at once, so the Committee scene starts. Combine with --autoplay --god.
+func _clip() -> void:
+	await get_tree().create_timer(0.2).timeout
+	if _opt("--start-x=") != "":
+		player.global_position.x = float(_opt("--start-x="))
+		cam.snap()
+	if _flag("--clip-exit"):
+		await get_tree().create_timer(5.3).timeout
+		story.stage = "gun"
+		player.has_gun = true
+		player.locked = false
+		player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
+		await get_tree().create_timer(0.3).timeout
+		story.interact(_it("stairs_down"))
+	if _flag("--clip-win"):
+		player.set_arena(true)
+		arena.debug_finish_fight()
+		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+		cam.snap()
 # Real input/physics approach, timed orbit and an uninterrupted walk to D4.
 func _turntest() -> void:
 	await get_tree().create_timer(0.3).timeout

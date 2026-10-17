@@ -17,20 +17,21 @@ static func build(parent: Node3D) -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 1.6
-	env.adjustment_enabled = true       # a little more contrast and saturation: the reference is crisper and more saturated
+	env.adjustment_enabled = true       # softer grading: reduced saturation and contrast for depth separation
 	env.adjustment_brightness = 0.7
-	env.adjustment_contrast = 1.25
-	env.adjustment_saturation = 1.4
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.05
 	env.glow_enabled = true
 	env.glow_intensity = 0.25
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = float(OS.get_environment("FOGBEGIN")) if OS.get_environment("FOGBEGIN") != "" else 38.0
-	env.fog_depth_end = 95.0
-	env.fog_depth_curve = 1.4
-	env.fog_density = 0.35
-	env.fog_light_color = Color(0.58, 0.66, 0.66)
+	env.fog_depth_begin = float(OS.get_environment("FOGBEGIN")) if OS.get_environment("FOGBEGIN") != "" else 25.0
+	env.fog_depth_end = 52.0
+	env.fog_depth_curve = 0.9
+	env.fog_density = 0.7
+	env.fog_aerial_perspective = 0.4
+	env.fog_light_color = Color(0.72, 0.68, 0.70)	# warm desaturated peach/lilac for dusk
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env

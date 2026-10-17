@@ -19,6 +19,7 @@ const PROMPTS := {
 	"kidsdesk": "Prohledat stůl", "coatrack": "Prohledat kabáty", "phone": "Prozkoumat telefon",
 	"skis": "Prohlédnout lyže", "mannequin": "Prohlédnout pannu", "bike": "Prohlédnout kolo", "carpet": "Prohlédnout koberec",
 	"trunk": "Otevřít truhlu", "hatch_up": "Vylézt na půdu", "hatch_down": "Slézt dolů",
+	"radio": "Zapnout rádio", "television": "Zapnout televizor", "calendar": "Prohlédnout kalendář",
 }
 
 const JOKES := {
@@ -109,6 +110,9 @@ func interact(it: Dictionary) -> void:
 		return
 	_busy = true
 	match it.id:
+		"radio": await _home_detail("KÁJA: Hlášení skončilo. Aspoň na chvíli je klid.", true)
+		"television": await _home_detail("KÁJA: Zkouška vysílání. Obraz nikde.")
+		"calendar": await _home_detail("KÁJA: Jedenáctého května. A já mám dneska jít na praxi…")
 		"window": await _look_out()
 		"stairs_up": await _climb(Vector3(-4.95, Level.F2 + 0.05, 0), -1)
 		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
@@ -118,6 +122,15 @@ func interact(it: Dictionary) -> void:
 		"home": await _enter_home(it)
 		_: await _search(it.id)
 	_busy = false
+
+func _home_detail(line: String, quiet_siren := false) -> void:
+	player.locked = true
+	if quiet_siren:
+		Sfx.stop_loop("siren")
+		level.siren_light.light_energy = 0.0
+	Game.say(line, 2.8)
+	await _wait(2.8)
+	player.locked = false
 
 func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 	player.locked = true
@@ -250,7 +263,7 @@ func _exit_house() -> void:
 	player.set_yaw(0.0)
 	cam.focus_active = false
 	cam.snap()
-	await hud.card_out(1.0)
+	Sfx.play_at("npc_shot", 12.0, 0.0)
 	await _wait(0.4)
 	player.locked = false
 	stage = "done"

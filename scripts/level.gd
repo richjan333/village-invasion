@@ -114,6 +114,8 @@ func build() -> void:
 	Signage.attach(self)
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
+		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay)
+		VillageGreen.strip_old(_scene_root)      # the well on the village green
 		_scenery.clear()
 	Destructible.setup(self)
 	Square.bake_nav(self)
@@ -520,6 +522,30 @@ func _ruler() -> void:
 	mi.mesh = am
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	_ruler_fives()
+
+# The numerals every 5 m (the 10 m ticks and the 50 m numerals are drawn by _ruler): small ticks for the odd fives and a number at every five, from the start of the street.
+func _ruler_fives() -> void:
+	const TOP := -0.3
+	const BAR := 0.84
+	const Z := FACE_Z + 0.02
+	var ticks := SurfaceTool.new()
+	ticks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(int(floor(MIN_X / 5.0)), int(ceil(MAX_X / 5.0)) + 1):
+		var m := i * 5
+		if m % 10 != 0:
+			_ruler_quad(ticks, m - 0.04, m + 0.04, TOP - BAR, TOP - BAR + 0.12, Z + 0.05)
+		if m >= 0 and m % 50 != 0:
+			var l := _label(str(m), Vector3(m, TOP - BAR + 0.55, Z + 0.08), 80, 0.0038, Color(0.2, 0.15, 0.13), Color(0.84, 0.8, 0.68))
+			l.visibility_range_end = 40.0      # ~90 numerals along the street: only the ones near the camera are drawn
+	var am := ArrayMesh.new()
+	ticks.set_material(Art.toon(Color(0.2, 0.15, 0.13), Color.BLACK, 0.0, false))
+	ticks.commit(am)
+	var mi := MeshInstance3D.new()
+	mi.name = "RulerFives"
+	mi.mesh = am
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 func _ruler_quad(st: SurfaceTool, x0: float, x1: float, y0: float, y1: float, z: float) -> void:
 	st.set_normal(Vector3.BACK)
@@ -727,38 +753,12 @@ func _barricade_realize(model: String, x: float, villagers: PackedStringArray) -
 func _platform(x0: float, x1: float, top: float, villagers: Array = []) -> void:
 	var len := x1 - x0
 	var cx := (x0 + x1) / 2.0
-	_box(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0), Color(0.55, 0.36, 0.22), Color.BLACK, 0.0, true)
-	_box(Vector3(cx, top - 0.03, 1.53), Vector3(len, 0.06, 0.08), Color(1.0, 0.25, 0.85), Color(1.0, 0.25, 0.85), 3.0)
-	_solid(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0))
-	for px in [x0 + 0.3, x1 - 0.3]:
-		_box(Vector3(px, (top - 0.35) / 2.0, -1.2), Vector3(0.22, top - 0.35, 0.22), Color(0.36, 0.23, 0.14))
-		_box(Vector3(px, (top - 0.35) / 2.0, 1.3), Vector3(0.22, top - 0.35, 0.22), Color(0.36, 0.23, 0.14), Color.BLACK, 0.0, true)
-	# plank seams, steel straps with bolts, and a diagonal brace between the front posts
-	var k := x0 + 0.9
-	while k < x1 - 0.5:
-		_box(Vector3(k, top - 0.175, 1.51), Vector3(0.03, 0.33, 0.02), Color(0.28, 0.17, 0.1))
-		k += 0.9
-	var sx := x0 + 0.3
-	while sx < x1:
-		var strap := _box(Vector3(sx, top - 0.175, 1.52), Vector3(0.16, 0.36, 0.03), Color(0.62, 0.66, 0.74))
-		strap.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
-		for bz in [-0.12, 0.12]:
-			var bolt := _box(Vector3(sx, top - 0.175 + bz, 1.54), Vector3(0.05, 0.05, 0.02), Color(0.3, 0.3, 0.36))
-			bolt.set_shiny(Color(0.3, 0.3, 0.36), 0.9, 0.35)
-		sx += 3.0
-	if len <= 9.0 and top > 0.8:
-		var rise := top - 0.35
-		var brace_len := sqrt(len * len + rise * rise)
-		var brace := _box(Vector3(cx, rise / 2.0, 1.3), Vector3(brace_len, 0.07, 0.07), Color(0.62, 0.66, 0.74))
-		brace.rotation.z = atan2(rise, len - 0.6)
-		brace.set_shiny(Color(0.62, 0.66, 0.74), 0.9, 0.3)
-	if villagers.size() > 0:
-		_prop("fence", Vector3(cx, top, -0.35), len / 2.1)
-		var i := 0
-		for v in villagers:
-			var off := (i - (villagers.size() - 1) / 2.0) * 3.0
-			_neighbour(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
-			i += 1
+	_solid(Vector3(cx, top - 0.175, 0), Vector3(len, 0.35, 3.0))      # the look is Scaffold's (scripts/scaffold.gd)
+	var i := 0
+	for v in villagers:
+		var off := (i - (villagers.size() - 1) / 2.0) * 3.0
+		_neighbour(v[0], v[1], "cover", Vector3(cx + off, top, -0.9), v[2] if v.size() > 2 else 1, true)
+		i += 1
 
 # A car parked at the kerb: its near wheels are on the pavement, the rest on the road. It stands in front of the hero's plane, so
 # nothing collides with it; it is cover instead (like a barricade), and the aliens' bolts from the road stop at it.
@@ -1026,6 +1026,7 @@ func _bedroom() -> void:
 	_furnish("amp", -15.3, -1.25)
 	_furnish("guitar", -14.75, -1.2, 0.0, 1.0, 0.0, -7.0)
 	_furnish("nightstand", -14.05, -1.15)
+	_furnish("boombox", -14.05, -1.15, 0.0, 0.34, 0.72)
 	_prop("bed", bed_pos)
 	_furnish("desk", -10.95, -1.15)
 	_furnish("chair", -10.95, -0.5, 90.0)
@@ -1044,6 +1045,22 @@ func _bedroom() -> void:
 	_furnish("fridge", -9.3, -1.15)
 	_furnish("boombox", -9.3, -1.15, 0.0, 0.85, 1.9)
 	_furnish("kitchen", -6.8, -1.22)
+	# Enamel pot and a crocheted cloth on the stove; simple blocks reuse the shared Block material.
+	_box(Vector3(-6.8, 1.04, -1.02), Vector3(0.46, 0.06, 0.38), Color(0.86, 0.82, 0.72))
+	_cyl(Vector3(-6.8, 1.2, -1.02), 0.22, 0.27, Color(0.79, 0.83, 0.76), false)
+	_cyl(Vector3(-6.8, 1.35, -1.02), 0.24, 0.035, Color(0.28, 0.34, 0.34), false)
+	_box(Vector3(-7.5, 1.035, -0.8), Vector3(0.52, 0.025, 0.44), Color(0.88, 0.82, 0.72))
+	# 1984 calendar on the kitchen wall.
+	_box(Vector3(-8.1, 2.55, -1.48), Vector3(0.62, 0.88, 0.045), Color(0.92, 0.88, 0.74))
+	var calendar := Label3D.new()
+	calendar.text = "1984\nKVĚTEN\nPo  Út  St  Čt  Pá"
+	calendar.font_size = 52
+	calendar.pixel_size = 0.004
+	calendar.modulate = Color(0.28, 0.18, 0.16)
+	calendar.outline_size = 0
+	calendar.shaded = false
+	calendar.position = Vector3(-8.1, 2.62, -1.44)
+	add_child(calendar)
 	_pendant(Vector3(-7.4, 3.9, -0.1), Color(0.85, 0.95, 1.0), 0.9, 8.0)
 	_cyl(Vector3(-5.4, 0.2, -1.0), 0.13, 0.4, Color(0.55, 0.35, 0.25), false)
 	for k in 5:
@@ -1079,6 +1096,15 @@ func _bedroom() -> void:
 	_furnish("floorlamp", -1.7, -0.4)
 	_furnish("tvstand", -1.0, -0.6, 0.0, 0.85)
 	_furnish("crt", -1.0, -0.6, 0.0, 1.0, 0.54)
+	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
+	# A pair of house slippers by the threshold.
+	_box(Vector3(0.35, 0.08, 0.15), Vector3(0.32, 0.1, 0.16), Color(0.42, 0.32, 0.25))
+	_box(Vector3(0.72, 0.08, 0.35), Vector3(0.32, 0.1, 0.16), Color(0.48, 0.36, 0.26))
+	# A small family photograph in a plain frame beside the television.
+	_box(Vector3(-4.25, 2.15, -1.48), Vector3(0.56, 0.48, 0.05), Color(0.38, 0.25, 0.16))
+	_box(Vector3(-4.25, 2.15, -1.44), Vector3(0.44, 0.36, 0.025), Color(0.76, 0.68, 0.52))
+	for i in 3:
+		_cyl(Vector3(-4.39 + i * 0.14, 2.08, -1.41), 0.055, 0.035, [Color(0.62, 0.35, 0.28), Color(0.3, 0.42, 0.56), Color(0.72, 0.62, 0.43)][i], false)
 	var ll := OmniLight3D.new()
 	ll.position = Vector3(-1.8, 1.8, -0.3)
 	ll.light_color = Color(1.0, 0.75, 0.45)
@@ -1092,6 +1118,8 @@ func _bedroom() -> void:
 		gun_node.visible = false
 	# ---- by the front door: mat and a potted plant
 	_pat(Vector3(0.9, 0.02, 0.2), Vector3(1.3, 0.04, 0.8), Color(0.45, 0.3, 0.2), Color(0.3, 0.2, 0.14), 0, 0.12, true)
+	# Warm street light revealed as the door swings open.
+	_box(Vector3(0.36, 1.45, -1.35), Vector3(0.08, 2.7, 2.8), Color(1.0, 0.72, 0.38), Color(1.0, 0.54, 0.22), 1.2)
 
 
 # ------------------------------------------------------------------ second floor: a 1980s Czechoslovak flat
@@ -1530,13 +1558,22 @@ func kaja_door_z() -> float:
 	return -1.5 - _sb(KAJA_HOUSE_X) + 0.5
 
 func swap_to_exterior(animate := true) -> void:
-	interior.visible = false
-	_disable_colliders(interior)
-	exterior.visible = true
 	if animate:
+		_disable_colliders(interior)
+		var interior_scale := interior.scale
+		var exterior_scale := exterior.scale
+		interior.visible = true
+		exterior.visible = true
 		exterior.scale = Vector3(1.0, 0.02, 1.0)
 		var tw := create_tween()
-		tw.tween_property(exterior, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.set_parallel(true)
+		tw.tween_property(exterior, "scale", exterior_scale, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(interior, "scale", Vector3(interior_scale.x, 0.02, interior_scale.z), 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(func(): interior.visible = false)
+	else:
+		interior.visible = false
+		_disable_colliders(interior)
+		exterior.visible = true
 
 # ---- the house in the dark: the intro plays in a black void, only Kája's house stands in it and light falls in through its windows
 
@@ -1699,20 +1736,39 @@ func _wire_run(xs: Array) -> void:
 		_box(Vector3(x, 7.45, -0.3), Vector3(0.12, 0.12, 1.7), Color(0.4, 0.34, 0.3))
 		for dz in [-0.7, 0.0, 0.7]:
 			_box(Vector3(x, 7.6, -0.3 + dz), Vector3(0.1, 0.16, 0.1), Color(0.85, 0.88, 0.9))
+	if xs.size() < 2:
+		return
 	var wire_mat := StandardMaterial3D.new()
 	wire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wire_mat.albedo_color = Color(0.08, 0.06, 0.1)
+	wire_mat.albedo_color = Color(0.16, 0.12, 0.16)
+	wire_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	# One ribbon surface per street, with the original twelve sag segments.
 	for i in xs.size() - 1:
 		for dz in [-0.7, 0.0, 0.7]:
-			var im := ImmediateMesh.new()
-			im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, wire_mat)
+			var start := vertices.size()
 			for k in 13:
 				var t := k / 12.0
-				im.surface_add_vertex(Vector3(lerpf(xs[i], xs[i + 1], t), 7.7 - 0.55 * sin(t * PI), -0.3 + dz))
-			im.surface_end()
-			var mi := MeshInstance3D.new()
-			mi.mesh = im
-			add_child(mi)
+				var center := Vector3(lerpf(xs[i], xs[i + 1], t), 7.7 - 0.55 * sin(t * PI), -0.3 + dz)
+				var tangent := Vector2(float(xs[i + 1]) - float(xs[i]), -0.55 * PI * cos(t * PI)).normalized()
+				var side := Vector3(-tangent.y, tangent.x, 0.0) * 0.015
+				vertices.append(center - side)
+				vertices.append(center + side)
+				if k < 12:
+					var v := start + k * 2
+					indices.append_array(PackedInt32Array([v, v + 2, v + 1, v + 1, v + 2, v + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, wire_mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 func _layout() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1733,10 +1789,10 @@ func _layout() -> void:
 	_side_street_end(rng)
 	# 2) three prefab estates with a lawn, playground and car park each, the supermarket and the cinema among them
 	_estates(rng)
-	# 3) the square: post office, well, benches, phone booth, a chapel
+	# 3) the village green: post office, war memorial, benches, phone booth, cottages, a chapel
 	_building_row([["posta", 693, ""]], rng)
-	_prop("well", Vector3(723, 0, 0))
-	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))
+	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
+	VillageGreen.build(self)
 	_house("kaple", 757)
 	_prop("phonebooth", Vector3(703, 0, -0.5))
 	_prop("antenna", Vector3(711, 0, -3.0))
@@ -1746,8 +1802,7 @@ func _layout() -> void:
 	_barricade("panels", 740, [["villager_old", false], ["villager_cap", true]])
 	_barricade("sandbags", 749, [["villager_scarf", true], ["villager_cap", true]])
 	_parked_car("car_pink", 701)
-	_prop("tractor", Vector3(745, 0, 0))
-	_solid(Vector3(745, 0.75, 0), Vector3(2.8, 1.5, 1.4))
+	_prop("tractor", Vector3(745, 0, VillageGreen.TRACTOR_Z))      # parked on the road, not on the pavement: scenery, no collider
 	_crate(713)
 	_crate(735, 0.6)
 	_crate(753.5)
@@ -1932,6 +1987,7 @@ func _scaffolds(o: float) -> void:
 	_platform(o + 12, o + 26, 3.3, [["villager_cap", true], ["villager_scarf", true]])
 	_platform(o + 28, o + 32, 2.2)
 	_platform(o + 34, o + 38, 1.1)
+	Scaffold.build(self, [[o, o + 4, 1.1], [o + 6, o + 10, 2.2], [o + 12, o + 26, 3.3], [o + 28, o + 32, 2.2], [o + 34, o + 38, 1.1]])
 
 # Free windows get a glowing CRT set on the sill: cassette-punk dressing.
 func _dress_windows() -> void:
@@ -2187,6 +2243,9 @@ func _attic() -> void:
 	add_interactable("desk", -10.9, 0.0, 0.6)
 	add_interactable("fridge", -9.3, 0.0, 0.6)
 	add_interactable("kitchen", -6.8, 0.0, 0.9)
+	add_interactable("calendar", -8.1, 0.0, 0.7, "Prohlédnout kalendář")
+	add_interactable("radio", -16.0, F2, 0.9, "Zapnout rádio")
+	add_interactable("television", -1.0, 0.0, 0.8, "Zapnout televizor")
 	add_interactable("sofa", -3.1, 0.0, 0.75)
 	add_interactable("wallunit", -15.0, F2, 1.2)
 	add_interactable("sofa_cs", -11.95, F2, 0.9)

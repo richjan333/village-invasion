@@ -92,7 +92,9 @@ func _wave() -> void:
 	var tune: Dictionary = TUNING[z]
 	var alive := get_tree().get_nodes_in_group("enemy").size()
 	var n := mini(3 + z + (1 if _next_wave > 6 else 0), 8)
-	n = maxi(2, mini(n, tune.max + 3 - alive))   # an ambush may overshoot the zone cap by three, not pile up on a crowd
+	n = mini(n, tune.max + 3 - alive)   # an ambush may overshoot the zone cap by three, not pile up on a crowd
+	if n <= 0:
+		return
 	Game.say("Rozhlas hlásí další vlnu!", 2.0)
 	var cx := camera.global_position.x if camera else player.global_position.x
 	for i in n:

@@ -89,3 +89,17 @@ func level_min_x_value() -> float:
 
 func level_max_x_value() -> float:
 	return level_max_x
+
+var _hitstops := 0      # running hitstops: time only resumes when the last one ends
+
+# Hitstop: a few frames of near-freeze on a kill, so the hit lands. Skipped in tests to keep them deterministic.
+func hitstop(dur := 0.05, scale := 0.05) -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg in ["--autoplay", "--selftest", "--perftest"] or arg.ends_with("test"):
+			return
+	_hitstops += 1
+	Engine.time_scale = minf(Engine.time_scale, scale)
+	await get_tree().create_timer(dur, true, false, true).timeout      # real time, not scaled time
+	_hitstops -= 1
+	if _hitstops == 0:
+		Engine.time_scale = 1.0

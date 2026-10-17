@@ -95,6 +95,7 @@ func _ready() -> void:
 	axis_lock_linear_z = true
 	Game.player = self
 	_build_body()
+	_apply_hero_highlight()
 	ammo_changed.emit(ammo, max_ammo, reloading)
 	health_changed.emit(health, MAX_HEALTH)
 
@@ -118,6 +119,11 @@ func _build_body() -> void:
 	_leg_l = _model.get_node_or_null("LegL") as Node3D
 	_leg_r = _model.get_node_or_null("LegR") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
+
+func _apply_hero_highlight() -> void:
+	if "--nohighlight" in OS.get_cmdline_user_args():      # A/B screenshots
+		return
+	HeroHighlight.apply(_model)
 
 var invulnerable := false
 
@@ -252,12 +258,34 @@ func _update_aim() -> void:
 				var origin := cam.project_ray_origin(mp)
 				var ray := cam.project_ray_normal(mp)
 				var hit: Variant = Plane(Vector3.BACK, global_position.z).intersects_ray(origin, ray)
+				var enemy := _mouse_enemy(cam, mp)
+				if enemy:
+					hit = enemy.aim_point()
 				if hit != null:
 					var d := Vector2(hit.x - pivot.x, hit.y - pivot.y)
 					if d.length() > 0.1:
 						aim_dir = d.normalized()
 	if absf(aim_dir.x) > 0.05:
 		facing = 1 if aim_dir.x > 0.0 else -1
+
+# Pick the drawn silhouette, then aim on the collision plane.
+func _mouse_enemy(cam: Camera3D, mp: Vector2) -> Enemy:
+	var best: Enemy = null
+	var best_score := 1.0
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.dead or cam.is_position_behind(e.visual_point()):
+			continue
+		var center := e.visual_point()
+		var screen := cam.unproject_position(center)
+		var half_width := screen.distance_to(cam.unproject_position(center + Vector3.RIGHT * float(e.cfg.radius)))
+		var half_height := screen.distance_to(cam.unproject_position(center + Vector3.UP * float(e.cfg.height) * 0.5))
+		var offset := (mp - screen) / Vector2(maxf(half_width, 1.0), maxf(half_height, 1.0))
+		var score := offset.length_squared()
+		if score < best_score:
+			best_score = score
+			best = e
+	return best
 
 func _weapon(delta: float) -> void:
 	_fire_cd -= delta
@@ -399,7 +427,7 @@ func _arena_step(delta: float) -> void:
 					if d.length() > 0.3:
 						arena_aim = d.normalized()
 	# movement: WASD / arrows / left stick, in the world's X and Z (up on the screen is -Z)
-	var mv := Vector2(float(inp.move), 0.0)
+	var mv := Vector2(float(inp.move), float(inp.get("move_z", 0.0)) if bot else 0.0)
 	if not bot:
 		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 			mv.y -= 1.0
@@ -545,8 +573,6 @@ func _cover_input(delta: float) -> void:
 				_dash_range = nxt
 				Sfx.play("jump", -12.0)
 			return
-		if inp.shoot and has_gun and ammo > 0 and not reloading:
-			_peek = PEEK_TIME
 		exposed = _peek > 0.0
 		return
 	exposed = false
