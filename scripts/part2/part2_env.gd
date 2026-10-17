@@ -49,8 +49,8 @@ static func preset(zone_id: String) -> Dictionary:
 				"sun_color": Color(1.0, 0.74, 0.46), "sun_energy": 0.97,
 				"fill_color": Color(0.35, 0.54, 0.85), "fill_energy": 0.34,
 				"ambient_light_color": Color(0.43, 0.56, 0.66), "ambient_light_energy": 0.74,
-				"fog_light_color": Color(0.43, 0.52, 0.46), "fog_depth_begin": 30.0, "fog_depth_end": 80.0,
-				"fog_density": 0.42, "mid_color": Color(0.55, 0.34, 0.39), "horizon_color": Color(0.81, 0.48, 0.24),
+				"fog_light_color": Color(0.30, 0.46, 0.47), "fog_depth_begin": 38.0, "fog_depth_end": 95.0,
+				"fog_density": 0.2, "mid_color": Color(0.55, 0.34, 0.39), "horizon_color": Color(0.81, 0.48, 0.24),
 				"cloud_amount": 0.72, "adjustment_saturation": 1.24,
 			}
 		"fields":

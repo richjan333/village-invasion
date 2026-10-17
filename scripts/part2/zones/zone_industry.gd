@@ -11,7 +11,7 @@ const YELLOW := Color("c2a158")
 const WARM := Color("e5af68")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color("686b67"), -40, 12)
+	k.ground(x0, x1, Color("4b4e4d"), -40, 12)
 	var life := Life.new()
 	life.name = "IndustryLife"
 	life.remarks = [
@@ -63,8 +63,8 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	var c := Life.chunk(k, "IndustryHall%d" % int(a))
 	var mid := (a + b) * 0.5
 	var length := b - a
-	c.box(Vector3(mid, 0.03, 0), Vector3(length, 0.06, 11), Color("828479"))
-	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("7c9290"))
+	c.box(Vector3(mid, 0.03, 0), Vector3(length, 0.06, 11), Color("5d5f58"))
+	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("3e6a72"))
 	c.solid(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38))
 	c.box(Vector3(mid, 0.7, -7.7), Vector3(length, 1.4, 0.15), RUST)
 	# Corrugated infill, rust repairs and pale joints break up the rear wall.
@@ -84,7 +84,7 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	for n in int(length / 6) + 1:
 		var x := minf(a + n * 6, b)
 		for z in [-7.6, 3.5]:
-			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), Color("bdc5b0"))
+			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), Color("b5703f"))
 		# Hazard bands remain on the rear columns, away from cover silhouettes.
 		c.box(Vector3(x, 0.95, -7.43), Vector3(0.42, 1.5, 0.04), STEEL)
 		for y in [0.5, 0.95, 1.4]:
@@ -154,9 +154,9 @@ static func _rack(k: Part2Kit, x: float, z: float) -> void:
 static func _yard(k: Part2Kit, a: float, b: float) -> void:
 	var c := Life.chunk(k, "IndustryYard%d" % int(a))
 	var mid := (a + b) * 0.5
-	c.box(Vector3(mid, 0.025, -5.3), Vector3(b - a, 0.05, 8), Color("6e756f"))
+	c.box(Vector3(mid, 0.025, -5.3), Vector3(b - a, 0.05, 8), Color("565a56"))
 	# Loading ramp stays behind z=-4: no step for the ground enemy AI.
-	c.box(Vector3(mid - 3, 0.5, -6), Vector3(9, 1, 3.2), Color("939384"))
+	c.box(Vector3(mid - 3, 0.5, -6), Vector3(9, 1, 3.2), Color("7b5f49"))
 	c.box(Vector3(mid - 3, 0.65, -4.39), Vector3(9, 0.75, 0.04), STEEL)
 	for j in 5:
 		c.box(Vector3(mid - 7 + j * 1.8, 0.65, -4.35), Vector3(0.7, 0.55, 0.035), YELLOW).rotation_degrees.z = -30
@@ -194,7 +194,7 @@ static func _container(k: Part2Kit, x: float, z: float) -> void:
 
 static func _gate(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryGate")
-	c.box(Vector3(1170, 1.6, -6), Vector3(3.8, 3.2, 3.2), Color("858675"))
+	c.box(Vector3(1170, 1.6, -6), Vector3(3.8, 3.2, 3.2), Color("8a5a40"))
 	c.box(Vector3(1170, 1.9, -4.35), Vector3(2.8, 1.1, 0.06), Color("3b5559"))
 	c.label("OPRAVÁRENSKÝ ZÁVOD\nVSTUP JEN NA PROPUSTKU", Vector3(1175, 4.4, -4.1), 56, 0.0045, YELLOW)
 	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), RUST)
@@ -237,7 +237,7 @@ static func _meter(k: Part2Kit) -> void:
 	for i in points.size() - 1:
 		Life.beam(c, points[i], points[i + 1], 0.018, RUST)
 	c.label("03:12 — 400 %\n03:13 — 0 %\nPŘÍČINA: NAD", Vector3(1284, 3.18, -0.8), 56, 0.004, WARM)
-	c.box(Vector3(1291, 1.6, -5), Vector3(4, 3.2, 3), Color("8c8a77"))
+	c.box(Vector3(1291, 1.6, -5), Vector3(4, 3.2, 3), Color("7d5a45"))
 	c.box(Vector3(1290.7, 1.2, -3.4), Vector3(1.1, 2.4, 0.09), Color("283b41"))
 	var door := c.box(Vector3(1291.4, 1.2, -3.05), Vector3(0.9, 2.4, 0.12), TEAL)
 	door.rotation.y = -0.7
@@ -257,7 +257,7 @@ static func _kuba(k: Part2Kit) -> void:
 
 static func _checkpoint(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryInfirmary")
-	c.box(Vector3(1329, 1.6, -5), Vector3(7, 3.2, 3.8), Color("969381"))
+	c.box(Vector3(1329, 1.6, -5), Vector3(7, 3.2, 3.8), Color("3f6a70"))
 	c.box(Vector3(1329, 3.3, -5), Vector3(7.4, 0.22, 4.1), TEAL)
 	c.box(Vector3(1328, 1.25, -3.04), Vector3(1.4, 2.5, 0.1), TEAL)
 	c.box(Vector3(1331, 1.8, -3.03), Vector3(1.8, 1.05, 0.06), WARM, WARM, 0.6)
@@ -265,7 +265,7 @@ static func _checkpoint(k: Part2Kit) -> void:
 	c.box(Vector3(1325.9, 2.4, -2.94), Vector3(0.8, 0.24, 0.06), Color("b7c5a4"))
 	c.label("ZÁVODNÍ OŠETŘOVNA", Vector3(1329, 3.95, -3), 56, 0.004, WARM)
 	Life.bench(c, 1331, -2.5)
-	c.box(Vector3(1328, 0.03, -0.8), Vector3(8, 0.06, 2.5), Color("a29b82"))
+	c.box(Vector3(1328, 0.03, -0.8), Vector3(8, 0.06, 2.5), Color("6a6350"))
 	c.light(Vector3(1328, 2.8, -2.3), WARM, 1, 6)
 	c.label("JZD RUDÝ ŘÍJEN →\n4 km · přes pole", Vector3(1340, 3.1, -2.8), 64, 0.0045, YELLOW)
 	c.box(Vector3(1340, 1.5, -3), Vector3(0.12, 3, 0.12), STEEL)
@@ -275,13 +275,13 @@ static func _skyline(k: Part2Kit) -> void:
 	for i in 5:
 		var c := Life.chunk(k, "IndustryDistant%d" % i)
 		var x := 1181.0 + i * 35
-		c.box(Vector3(x, 5, -31), Vector3(26, 10, 8), Color("536166"))
+		c.box(Vector3(x, 5, -31), Vector3(26, 10, 8), Color("3c6269"))
 		c.box(Vector3(x, 10.1, -31), Vector3(27, 0.35, 9), STEEL)
 		for dx in [-8, 0, 8]:
 			c.box(Vector3(x + dx, 6.3, -26.9), Vector3(4.8, 1.2, 0.08), Color("828a81"))
 		c.cyl(Vector3(x + 7, 10.5, -35), 0.8, 21, RUST, false)
 		for y in [12, 15, 18]:
-			c.cyl(Vector3(x + 7, y, -35), 0.84, 0.6, Color("b0a188"), false)
+			c.cyl(Vector3(x + 7, y, -35), 0.84, 0.6, Color("a07c4c"), false)
 		Life.finish(c)
 
 static func encounters() -> Array:
