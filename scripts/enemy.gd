@@ -1,7 +1,8 @@
 class_name Enemy
 extends CharacterBody3D
 # Alien machines: runner (melee rusher), heavy (slow, burst-firing walker) and
-# drone (flying sniper). They go for the nearest of the hero and the villagers.
+# drone (flying sniper). Part 2 adds rider and burrower (ground_enemy.gd).
+# The original trio goes for the nearest of the hero and the villagers.
 
 const GRAVITY := 22.0
 const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
@@ -15,7 +16,11 @@ const KINDS := {
 		"ranged": true, "cd": 3.4, "range": 15.0, "dmg": 8, "burst": 3, "jump": 0.0},
 	"drone": {"hp": 20, "speed": 3.4, "model": "drone", "radius": 0.55, "height": 0.8, "flying": true,
 		"ranged": true, "cd": 2.6, "range": 11.0, "dmg": 6, "burst": 1},
+	"rider": {"hp": 40, "speed": 7.5, "model": "rider", "radius": 0.35, "height": 0.9, "flying": false},
+	"burrower": {"hp": 36, "speed": 3.8, "model": "burrower", "radius": 0.45, "height": 1.25, "flying": false},
 }
+
+var _part2_ai: RefCounted
 
 var kind := "runner"
 var cfg: Dictionary
@@ -78,7 +83,11 @@ func _ready() -> void:
 		cs.shape = c
 		cs.position.y = cfg.height / 2.0
 	add_child(cs)
-	_model = Art.model(cfg.model)
+	if kind in ["rider", "burrower"]:
+		_vz = 0.0
+		_model = preload("res://scripts/part2/enemies/ground_models.gd").make(kind)
+	else:
+		_model = Art.model(cfg.model)
 	if _model == null:
 		_model = Node3D.new()
 	add_child(_model)
@@ -88,6 +97,8 @@ func _ready() -> void:
 	_arm_r = _model.get_node_or_null("ArmR") as Node3D
 	_cannon = _model.get_node_or_null("Cannon") as Node3D
 	_spin = _model.get_node_or_null("Spin") as Node3D
+	if kind in ["rider", "burrower"]:
+		_part2_ai = load("res://scripts/part2/enemies/ground_enemy.gd").new(self)
 	if arena:
 		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
 
@@ -143,6 +154,9 @@ func _break_fx() -> void:
 
 func _physics_process(delta: float) -> void:
 	if dead:
+		return
+	if _part2_ai:
+		_part2_ai.tick(delta)
 		return
 	_damage_fx(delta)
 	_t += delta
@@ -473,6 +487,9 @@ func _animate_walk(delta: float) -> void:
 func take_damage(amount: int, _kind := "") -> void:
 	if dead:
 		return
+	# Administrative purge damage must also clear hidden enemies (win / dev tests).
+	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind):
+		return
 	var before := _damage_frac()
 	hp -= amount
 	if before >= 0.5 and _damage_frac() < 0.5 and not _broke_50:
@@ -499,6 +516,8 @@ func take_damage(amount: int, _kind := "") -> void:
 
 func _die() -> void:
 	dead = true
+	if _part2_ai:
+		_part2_ai.on_death()
 	remove_from_group("enemy")
 	if Game.counting_kills:
 		Game.kills += 1

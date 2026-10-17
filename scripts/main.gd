@@ -120,6 +120,11 @@ func _ready() -> void:
 		_perftest.call_deferred()
 	if _opt("--part2=") != "" or _flag("--part2"):      # dev: jump straight into part 2, e.g. --part2=fields (estate | industry | fields | forest | jzd)
 		_dev_part2.call_deferred()
+	# Part-2 ground enemy tests live with their owned implementation.
+	if _flag("--ridertest") or _flag("--burrowertest"):
+		var tests = load("res://scripts/part2/enemies/enemy_tests.gd").new()
+		add_child(tests)
+		tests.run.call_deferred(self, "rider" if _flag("--ridertest") else "burrower")
 	if _flag("--part2test"):
 		_part2test.call_deferred()
 	if _flag("--gagtest"):
