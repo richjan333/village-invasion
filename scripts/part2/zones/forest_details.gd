@@ -1,0 +1,101 @@
+extends RefCounted
+# Hand-built landmarks, batched separately from the treeline.
+const WOOD := Color("51483d")
+const CUT := Color("a89570")
+const CYAN := Color("6be7d1")
+
+static func build(k: Part2Kit) -> void:
+	var root := Node3D.new()
+	root.name = "ForestLandmarks"
+	k.root.add_child(root)
+	var d := Part2Kit.new(root)
+	for x in [1558, 1594, 1622, 1640, 1698, 1720]:
+		stump(d, x, -3.4)
+		# Felled trunks flank the lane without trapping runners or the heavy.
+		d.cyl(Vector3(x + 2, 0.42, -3.6), 0.4, 3.4, WOOD)
+		d.cyl(Vector3(x + 3.72, 0.42, -3.6), 0.33, 0.035, CUT)
+	# Low log cover at roughly twelve-metre intervals, clear of the heavy lane.
+	# The range metadata is for the integrator; Part2Kit has no active-cover API.
+	for x in [1564, 1576, 1588, 1600, 1612, 1624, 1636, 1648, 1680, 1694]:
+		d.cyl(Vector3(x, 0.48, -2.3), 0.48, 3.4, WOOD)
+		d.cyl(Vector3(x + 1.72, 0.48, -2.3), 0.4, 0.025, CUT)
+		var cover := d.solid(Vector3(x, 0.48, -2.3), Vector3(3.4, 0.96, 0.96))
+		cover.name = "ForestLogCover%d" % x
+		cover.set_meta("cover_range", Vector2(x - 1.7, x + 1.7))
+	for i in range(13):
+		var x := 1556.0 + i * 13.0
+		d.cyl(Vector3(x, 2.6, -5.0), 0.24, 5.2, WOOD, false)
+		d.box(Vector3(x, 1.35, -4.74), Vector3(0.14, 0.25, 0.05), CYAN, CYAN, 0.7)
+	# Sparse foreground trunks: no crowns across the combat silhouette.
+	for x in [1550, 1602, 1647, 1718]:
+		d.cyl(Vector3(x, 3.9, 3.4), 0.21, 7.8, Color("101b20"), false)
+	van(d, 1600.0)
+	# Recognisable spruce, with the yellow cattle tag visibly snagged on a branch.
+	d.prop("pine2", Vector3(1672, 0, -4.6), 1.25, 25, false, false)
+	d.box(Vector3(1670.4, 4.25, -2.9), Vector3(0.36, 0.5, 0.08), Color("e4bb54"))
+	d.label("7", Vector3(1670.4, 4.25, -2.84), 48, 0.005, Color("302e29"))
+	stump(d, 1665.8, -2.8)
+	var hajny := d.prop("villager_old", Vector3(1665.8, -0.1, -2.8), 1.0, 0, false, false)
+	if hajny:
+		for limb in ["LegL", "LegR"]:
+			var leg := hajny.find_child(limb, true, false) as Node3D
+			if leg:
+				leg.rotation_degrees.z = 75
+	d.label("HAJNÝ: Nahlásil jsem to. Dostal jsem razítko.\nVzato na vědomí. A dál se nic neděje.", Vector3(1665.5, 2.9, -2.3), 48, 0.0035, Color("e3d7bb"))
+	# Camera on a stump, a loose film strip and the actual print.
+	stump(d, 1668, -1.5)
+	d.box(Vector3(1668, 0.93, -1.45), Vector3(0.55, 0.32, 0.24), Color("242b32"))
+	var lens := d.cyl(Vector3(1668, 0.94, -1.23), 0.13, 0.19, Color("98a6ad"), false)
+	lens.rotation_degrees.x = 90
+	d.box(Vector3(1668.5, 0.78, -1.3), Vector3(0.23, 0.025, 0.7), Color("473627"))
+	d.box(Vector3(1668, 1.34, -1.3), Vector3(1.15, 0.88, 0.045), Color("d6cfb5"))
+	d.box(Vector3(1668, 1.4, -1.265), Vector3(1.0, 0.64, 0.02), Color("34484e"))
+	d.box(Vector3(1668, 1.58, -1.24), Vector3(0.65, 0.09, 0.02), Color("141f2b"))
+	for i in range(4):
+		d.box(Vector3(1668, 1.18 + i * 0.08, -1.24), Vector3(0.6 - i * 0.12, 0.075, 0.02), Color("82b6ac"))
+	for x in [1667.85, 1668.12]:
+		d.box(Vector3(x, 1.3, -1.21), Vector3(0.17, 0.08, 0.02), Color("eee3cc"))
+		d.box(Vector3(x + 0.1, 1.33, -1.21), Vector3(0.06, 0.07, 0.02), Color("eee3cc"))
+		d.box(Vector3(x - 0.02, 1.31, -1.19), Vector3(0.05, 0.05, 0.02), Color("273036"))
+		for dx in [-0.055, 0.055]:
+			d.box(Vector3(x + dx, 1.24, -1.21), Vector3(0.025, 0.07, 0.02), Color("eee3cc"))
+	d.label("stádo č. 7 / nad pasekou / výška dva smrky", Vector3(1668, 0.38, -1.0), 40, 0.0028, CUT)
+	shelter(d, 1708)
+	d.label("JZD RUDÝ ŘÍJEN →", Vector3(1720, 2.3, -2), 64, 0.004, CUT)
+	Art.merge_static(root, [])
+
+static func stump(k: Part2Kit, x: float, z: float) -> void:
+	k.cyl(Vector3(x, 0.36, z), 0.65, 0.72, WOOD, false)
+	k.cyl(Vector3(x, 0.73, z), 0.59, 0.035, CUT, false)
+	k.cyl(Vector3(x, 0.75, z), 0.28, 0.015, WOOD, false)
+
+static func shelter(k: Part2Kit, x: float) -> void:
+	for dx in [-2.6, 2.6]:
+		for z in [-6.5, -3.3]:
+			k.box(Vector3(x + dx, 1.5, z), Vector3(0.23, 3, 0.23), WOOD)
+	for i in range(8):
+		k.box(Vector3(x, 0.32 + i * 0.31, -6.5), Vector3(5.6, 0.25, 0.17), WOOD)
+	var roof := k.box(Vector3(x, 3.15, -4.8), Vector3(6.3, 0.22, 4.5), Color("303b3b"))
+	roof.rotation_degrees.x = -8
+	k.box(Vector3(x, 0.55, -5.1), Vector3(4.2, 0.22, 0.65), CUT)
+	k.box(Vector3(x + 1.7, 1.5, -3.2), Vector3(0.75, 0.7, 0.18), Color("d0d7bd"))
+	k.label("+", Vector3(x + 1.7, 1.5, -3.08), 96, 0.005, Color("a95246"))
+	k.label("LESNICKÝ PŘÍSTŘEŠEK", Vector3(x, 2.7, -3.1), 56, 0.0035, CUT)
+	k.box(Vector3(x - 1.8, 2.2, -3.3), Vector3(0.23, 0.4, 0.23), Color("e4ba73"), Color("ffc57d"), 1.2)
+	k.light(Vector3(x - 1.8, 2.1, -2.9), Color("ffc57d"), 2.0, 7)
+	var marker := Node3D.new()
+	marker.name = "ForestCheckpoint"
+	marker.position = Vector3(x, 0, 0)
+	k.root.add_child(marker)
+
+static func van(k: Part2Kit, x: float) -> void:
+	k.box(Vector3(x, 0.67, -4.3), Vector3(5.2, 0.6, 2.1), Color("36434b"))
+	k.box(Vector3(x - 0.7, 1.65, -4.3), Vector3(3.7, 1.7, 2.2), Color("b6b39a"))
+	k.box(Vector3(x + 1.8, 1.45, -4.3), Vector3(1.4, 1.35, 2.05), Color("aeb9ae"))
+	k.box(Vector3(x + 1.8, 1.8, -3.25), Vector3(1.05, 0.65, 0.04), Color("9cbdba"), Color("e9c48a"), 0.3)
+	for dx in [-1.6, 1.6]:
+		for z in [-3.25, -5.35]:
+			var wheel := k.cyl(Vector3(x + dx, 0.5, z), 0.5, 0.24, Color("242a2c"), false)
+			wheel.rotation_degrees.x = 90
+	k.label("MLÉKO / JZD RUDÝ ŘÍJEN", Vector3(x - 0.7, 1.65, -3.16), 48, 0.0035, Color("334e59"))
+	k.light(Vector3(x + 1.8, 1.75, -2.8), Color("e9c48a"), 1.2, 5)

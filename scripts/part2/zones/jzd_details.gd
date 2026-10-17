@@ -1,0 +1,106 @@
+extends RefCounted
+const CONCRETE := Color("89928a")
+const EDGE := Color("b7b8a0")
+const RUST := Color("715048")
+const DARK := Color("2b3841")
+
+static func entrance(k: Part2Kit) -> void:
+	# Open gate: neither the arm nor either pier crosses the walking lane.
+	for x in [1733, 1754]:
+		k.box(Vector3(x, 1.8, -4), Vector3(0.7, 3.6, 0.7), CONCRETE)
+	k.box(Vector3(1743.5, 4.0, -4), Vector3(22, 0.85, 0.3), Color("793e3d"))
+	k.label("JZD RUDÝ ŘÍJEN", Vector3(1743.5, 4.0, -3.8), 96, 0.004, EDGE)
+	k.box(Vector3(1744, 1.25, -7), Vector3(5.8, 2.5, 4), CONCRETE)
+	k.box(Vector3(1744, 2.65, -7), Vector3(6.3, 0.3, 4.5), DARK)
+	k.box(Vector3(1743.2, 1.55, -4.97), Vector3(2.6, 1, 0.08), Color("bdac75"), Color("f8bd72"), 0.35)
+	k.box(Vector3(1746, 1, -4.95), Vector3(0.95, 2, 0.1), DARK)
+	k.label("VRÁTNICE / NOČNÍ SLUŽBA", Vector3(1744, 2.32, -4.8), 48, 0.003, DARK)
+	k.label("Kniha návštěv: bez závad.\nNávštěvy: nezjištěny.", Vector3(1743, 1.4, -4.8), 40, 0.0026, DARK)
+	k.box(Vector3(1746, 1.6, -4.8), Vector3(0.5, 0.5, 0.12), EDGE)
+	k.label("+", Vector3(1746, 1.6, -4.7), 64, 0.004, Color("a34841"))
+	k.light(Vector3(1744, 2.4, -3.8), Color("f8bd72"), 1.5, 7)
+	var marker := Node3D.new()
+	marker.name = "JzdCheckpoint"
+	marker.position = Vector3(1744, 0, 0)
+	k.root.add_child(marker)
+	k.prop("tractor", Vector3(1764, 0, -5.6), 1.0, -15, false, false)
+	for x in [1758, 1778, 1784]:
+		k.prop("hay", Vector3(x, 0, -4.8), 1.1, 20, false, false)
+	for x in [1759, 1773, 1786]:
+		trough(k, x)
+	for x in [1730, 1761, 1780]:
+		drain(k, x)
+
+static func barn(k: Part2Kit) -> void:
+	k.prop("kravin", Vector3(1808, 0, -10), 1.3, 0, false, true)
+	k.prop("kravin", Vector3(1850, 0, -29), 1.5, 0, false, false)
+	# A remote silhouette only; no active saucer, beam, cows or finale event.
+	k.prop("mothership", Vector3(1866, 18, -66), 0.72, 0, false, false)
+	k.box(Vector3(1816, 1.6, -4), Vector3(4.1, 3.2, 1.7), CONCRETE)
+	k.box(Vector3(1816, 1.9, -3.12), Vector3(2.9, 1.2, 0.08), DARK)
+	k.box(Vector3(1816, 1.2, -2.8), Vector3(3.5, 0.15, 0.8), EDGE)
+	k.box(Vector3(1816, 3.3, -3.5), Vector3(4.8, 0.18, 3), RUST)
+	k.label("VÝDEJ MLÉKA / POSLEDNÍ SVOZ", Vector3(1816, 2.85, -2.9), 56, 0.003, EDGE)
+	# Unarmed witness, deliberately not registered as a combat civilian.
+	var bozenka := k.prop("villager_scarf", Vector3(1814.6, 0, -2.1), 0.98, -20, false, false)
+	if bozenka:
+		for part in ["barrel", "Lock_plate_detail", "Shotgun_receiver_and_trigger", "stock"]:
+			var gun := bozenka.find_child(part, true, false) as Node3D
+			if gun:
+				gun.visible = false
+	k.box(Vector3(1814.6, 0.87, -1.77), Vector3(0.52, 0.8, 0.08), Color("e5dcc0"))
+	k.box(Vector3(1814.6, 1.28, -1.76), Vector3(0.34, 0.33, 0.08), Color("e5dcc0"))
+	k.label("BOŽENKA: Já to říkám od jara!", Vector3(1814.8, 2.3, -1.7), 52, 0.0035, Color("eed9a5"))
+	# Her spare apron hangs beside the milk collection book.
+	k.box(Vector3(1817, 1.75, -2.96), Vector3(0.62, 0.8, 0.06), Color("ded6b8"))
+	k.box(Vector3(1816, 1.31, -2.65), Vector3(0.65, 0.06, 0.45), Color("a3afa4"))
+	k.light(Vector3(1816, 2.7, -2.5), Color("f5c388"), 1.6, 6)
+	# Empty enclosure, with an open foreground so emptiness reads from the game camera.
+	for x in range(1790, 1808, 3):
+		k.prop("fence", Vector3(x, 0, -6.8), 1, 0, false, false)
+	for x in [1789, 1809]:
+		k.prop("fence", Vector3(x, 0, -4.7), 1, 90, false, false)
+	k.box(Vector3(1798, 1.9, -3.5), Vector3(6.8, 0.95, 0.12), Color("d3c5a2"))
+	k.label("Stav dobytka odpovídá evidenci", Vector3(1798, 1.9, -3.4), 56, 0.003, DARK)
+	k.box(Vector3(1798, 0.03, -5.3), Vector3(18, 0.04, 3), Color("504d42"))
+	for x in [1798, 1828]:
+		trough(k, x)
+	for x in [1804, 1823]:
+		drain(k, x)
+
+static func yard(k: Part2Kit, x0: int, x1: int) -> void:
+	# Three open silage bays: long rear walls and short dividers, all behind the lane.
+	for x in range(x0 + 5, x1, 13):
+		trough(k, x)
+		k.box(Vector3(x, 1, -10), Vector3(10, 2, 0.4), CONCRETE)
+		k.box(Vector3(x - 4.8, 0.85, -7), Vector3(0.4, 1.7, 6), CONCRETE)
+		k.box(Vector3(x, 0.25, -7), Vector3(8.7, 0.5, 5.5), Color("555944"))
+		k.prop("hay", Vector3(x + 2, 0, -12), 1.2, 0, false, false)
+		k.prop("fence_wire", Vector3(x, 0, -16), 1.4, 0, false, false)
+		drain(k, x + 3)
+	if x0 == 1832:
+		# Tall silo establishes the farm silhouette beside the future arena.
+		k.cyl(Vector3(1832, 6, -16), 2.5, 12, Color("647b7a"), false)
+		for y in range(1, 13, 2):
+			k.cyl(Vector3(1832, y, -16), 2.58, 0.1, DARK, false)
+		k.cyl(Vector3(1832, 12.2, -16), 2.7, 0.35, EDGE, false)
+		k.prop("tractor", Vector3(1834, 0, -12), 1, 10, false, false)
+		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1840, 2.5, -6), 64, 0.0035, EDGE)
+	else:
+		k.prop("tractor", Vector3(1933, 0, -6), 1.1, 160, false, false)
+		for i in range(5):
+			k.prop("hay", Vector3(1927 + i * 3, 0, -12), 1.25, 0, false, false)
+		k.label("RUDÝ ŘÍJEN / PLÁN SE PLNÍ", Vector3(1936, 3.2, -7), 72, 0.004, EDGE)
+
+static func trough(k: Part2Kit, x: float) -> void:
+	# Permanent concrete cover in the depth layer; the heavy's x route stays open.
+	k.box(Vector3(x, 0.6, -2.3), Vector3(3.8, 1.2, 1), CONCRETE)
+	k.box(Vector3(x, 1.23, -2.3), Vector3(4, 0.12, 1.12), EDGE)
+	var cover := k.solid(Vector3(x, 0.6, -2.3), Vector3(3.8, 1.2, 1))
+	cover.name = "JzdPermanentCover%d" % int(x)
+	cover.set_meta("cover_range", Vector2(x - 1.9, x + 1.9))
+
+static func drain(k: Part2Kit, x: float) -> void:
+	k.box(Vector3(x, 0.052, -0.9), Vector3(1.1, 0.025, 0.65), DARK)
+	for i in range(5):
+		k.box(Vector3(x - 0.4 + i * 0.2, 0.07, -0.9), Vector3(0.07, 0.02, 0.65), CONCRETE)
