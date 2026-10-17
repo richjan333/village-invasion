@@ -248,7 +248,10 @@ func _exit_house() -> void:
 	outside.tween_property(player, "global_position", Vector3(2.4, 0.05, 0.0), 1.7)
 	await outside.finished
 	player.script_speed = 0.0
-	await _wait(0.9)
+	# the cutaway folds into the ordinary facade of the row house while Kája stands on the pavement, so the street has no open house on it
+	Sfx.play_at("npc_shot", 16.0, -3.0)
+	level.swap_to_exterior(true)
+	await _wait(1.0)
 	# ... the talk with uncle Milan plays out on the street, close up ...
 	var talk := MilanScene.new()
 	add_child(talk)
@@ -264,6 +267,7 @@ func _exit_house() -> void:
 	cam.focus_active = false
 	cam.snap()
 	Sfx.play_at("npc_shot", 12.0, 0.0)
+	await hud.card_out(1.0)      # the title card must fade out again
 	await _wait(0.4)
 	player.locked = false
 	stage = "done"

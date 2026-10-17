@@ -1495,7 +1495,7 @@ func _exittest() -> void:
 	player.locked = false
 	player.global_position = Vector3(-1.5, 0.05, 0)
 	await get_tree().create_timer(32.0).timeout
-	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done"
+	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done" and hud._card == null      # the title card has faded out
 	print("EXITTEST ", "PASS" if ok else "FAIL", " x=%.1f stage=%s exterior=%s interior=%s locked=%s" % [player.global_position.x, story.stage, level.exterior.visible, level.interior.visible, player.locked])
 	get_tree().quit(0 if ok else 1)
 
