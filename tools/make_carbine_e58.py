@@ -1,105 +1,127 @@
-# Carbine "Evidence 58" built inside the running Blender session (via tools/bsend.py): coordinates are those of Kaja's GunPivot, +X is the muzzle,
-# so the parts drop into WeaponSocket with an identity transform. Needs the split hero (objects WeaponSocket.001 / Flintlock.001) in the scene.
+# Carbine "Evidence 58", v2: built inside the running Blender session (via tools/bsend.py) in the SAME language as Kaja's flintlock - chunky rounded organic shapes,
+# walnut wood, near-black blue steel and brass bands (the very same materials: gun_walnut, gun_blue_steel, gun_brass, gun_foreend_walnut ...). Coordinates are those
+# of Kaja's GunPivot, +X is the muzzle, so the parts drop into WeaponSocket with an identity transform (needs WeaponSocket.001 from the split hero in the scene).
 import bpy, bmesh, math
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
-PFX = "e58_"
-def mat(name, rgb, rough=0.55, metal=0.0):
-    m = bpy.data.materials.get(PFX + name) or bpy.data.materials.new(PFX + name)
+def mat(name, rgb, rough, metal=0.0):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*rgb, 1)
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Metallic"].default_value = metal
+    b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
     return m
-STEEL = mat("steel", (0.16, 0.20, 0.25), 0.45, 0.6)
-WOOD = mat("wood", (0.20, 0.10, 0.055), 0.6)
-TAPE = mat("tape", (0.86, 0.80, 0.62), 0.8)
-BLACK = mat("black", (0.05, 0.055, 0.06), 0.5, 0.3)
+WALNUT = mat("gun_walnut", (0.188, 0.056, 0.019), 0.56)
+FOREEND = mat("gun_foreend_walnut", (0.188, 0.056, 0.019), 0.56)
+DETAIL = mat("gun_wood_detail", (0.122, 0.038, 0.014), 0.56)
+STEEL = mat("gun_blue_steel", (0.023, 0.026, 0.042), 0.40, 0.18)
+BRASS = mat("gun_brass", (0.694, 0.356, 0.044), 0.38, 0.25)
+BORE = mat("muzzle_inside", (0.006, 0.007, 0.012), 0.70)
+TAPE = mat("jacket_rib", (0.896, 0.855, 0.723), 0.65)      # the cream inventory tape (same cream as Kaja's jacket rib)
 
-coll = bpy.data.objects["WeaponSocket.001"].users_collection[0]
+sock = bpy.data.objects["WeaponSocket.001"]
+coll = sock.users_collection[0]
 for o in [o for o in bpy.data.objects if o.name.startswith("E58_")]:
     bpy.data.objects.remove(o, do_unlink=True)
-sock = bpy.data.objects["WeaponSocket.001"]
 
 def link(o, parent):
-    coll.objects.link(o)
-    o.parent = parent
-    return o
-
+    coll.objects.link(o); o.parent = parent; return o
 root = link(bpy.data.objects.new("E58_Carbine", None), sock)
+Y = -0.07      # the bore axis sideways (the near side is -Y); Z = bore height
+Z = 0.105
 
-def bevel_apply(o, w=0.004):
+def finish(o, bevel=0.0, subsurf=1):
     bpy.context.view_layer.objects.active = o
-    md = o.modifiers.new("bv", "BEVEL"); md.width = w; md.segments = 2; md.limit_method = "ANGLE"
-    bpy.ops.object.modifier_apply(modifier=md.name)
+    if bevel:
+        md = o.modifiers.new("bv", "BEVEL"); md.width = bevel; md.segments = 3; md.limit_method = "ANGLE"
+        bpy.ops.object.modifier_apply(modifier=md.name)
+    if subsurf:
+        md = o.modifiers.new("ss", "SUBSURF"); md.levels = subsurf; md.render_levels = subsurf
+        bpy.ops.object.modifier_apply(modifier=md.name)
     for p in o.data.polygons: p.use_smooth = True
-
-def box(name, mn, mx, m, parent=None, bev=0.004, taper=None):
-    me = bpy.data.meshes.new(name); bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        v.co.x = mn[0] + (v.co.x + .5) * (mx[0] - mn[0])
-        v.co.y = mn[1] + (v.co.y + .5) * (mx[1] - mn[1])
-        v.co.z = mn[2] + (v.co.z + .5) * (mx[2] - mn[2])
-        if taper:   # taper = (x0, z_low_at_x0_lift): lift the lower edge at the front for a stock that narrows toward the receiver
-            lift = taper * (1.0 - (v.co.x - mn[0]) / (mx[0] - mn[0]))
-            if v.co.z < (mn[2] + mx[2]) / 2: v.co.z += (taper - lift) * 0.0
-    bm.to_mesh(me); bm.free()
-    me.materials.append(m)
-    o = bpy.data.objects.new(name, me)
-    link(o, parent or root)
-    if bev: bevel_apply(o, bev)
     return o
 
-def cyl(name, x0, x1, y, z, r, m, parent=None, verts=12):
+def loft(name, sections, m, parent=None, subsurf=1, sides=10):
+    """sections: [(u, v_bottom, v_top, half_width, w_centre)] along local +X; rounded cross-sections bridged into one organic piece."""
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); rings = []
+    for (u, vb, vt, hw, wc) in sections:
+        ring = []
+        for k in range(sides):
+            a = k * math.tau / sides
+            c, s = math.cos(a), math.sin(a)
+            sg = lambda t: math.copysign(abs(t) ** 0.7, t)      # a squarish rounded profile
+            ring.append(bm.verts.new((u, wc + hw * sg(c), (vb + vt) / 2 + (vt - vb) / 2 * sg(s))))
+        rings.append(ring)
+    for i in range(len(rings) - 1):
+        for k in range(sides):
+            bm.faces.new((rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); link(o, parent or root)
+    return finish(o, 0.0, subsurf)
+
+def cyl(name, x0, x1, y, z, r, m, parent=None, seg=18, r1=None):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r, depth=x1 - x0)
-    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, "Y"))
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r if r1 is None else r1, radius2=r, depth=x1 - x0)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, "Y"))
     for v in bm.verts: v.co += Vector(((x0 + x1) / 2, y, z))
     bm.to_mesh(me); bm.free(); me.materials.append(m)
     o = bpy.data.objects.new(name, me); link(o, parent or root)
     for p in me.polygons: p.use_smooth = True
     return o
 
-Y = -0.07      # bore axis in the gun's lateral direction (the near side is -Y)
-Z = 0.105      # bore height
-# stock: a wooden wedge from the shoulder (x 0.02) to the receiver, with a rubber butt plate and a cheek rise
-stock = box("E58_Stock", (0.02, Y - 0.025, -0.075), (0.40, Y + 0.025, 0.125), WOOD, bev=0.006)
-for v in stock.data.vertices:      # the butt is deeper than the wrist
-    t = (v.co.x - 0.02) / 0.38
-    if v.co.z < 0.0: v.co.z = -0.075 + 0.045 * t
-    if v.co.z > 0.0: v.co.z = 0.125 - 0.03 * t
-box("E58_ButtPlate", (0.012, Y - 0.027, -0.078), (0.024, Y + 0.027, 0.128), BLACK, bev=0.002)
-# pistol grip under the wrist, where the hand holds the weapon
-grip = box("E58_Grip", (0.285, Y - 0.022, -0.115), (0.345, Y + 0.022, 0.03), WOOD, bev=0.006)
-for v in grip.data.vertices:
-    if v.co.z < -0.05: v.co.x += 0.03
-box("E58_TriggerGuard", (0.35, Y - 0.006, -0.02), (0.43, Y + 0.006, -0.012), STEEL, bev=0.002)
-# receiver and top cover
-rec = box("E58_Receiver", (0.36, Y - 0.032, 0.035), (0.58, Y + 0.032, 0.14), STEEL, bev=0.005)
-box("E58_RearSight", (0.51, Y - 0.014, 0.14), (0.55, Y + 0.014, 0.162), STEEL, bev=0.002)
-# barrel, gas tube above it, handguard, muzzle brake and front sight
-cyl("E58_Barrel", 0.57, 0.955, Y, Z, 0.0135, STEEL)
-cyl("E58_GasTube", 0.58, 0.80, Y, Z + 0.032, 0.009, STEEL, verts=8)
-box("E58_Handguard", (0.50, Y - 0.024, 0.035), (0.80, Y + 0.024, 0.14), WOOD, bev=0.006)
-cyl("E58_MuzzleBrake", 0.93, 0.975, Y, Z, 0.02, BLACK, verts=12)
-box("E58_FrontSight", (0.9, Y - 0.004, Z + 0.012), (0.915, Y + 0.004, Z + 0.045), STEEL, bev=0.001)
-for i in range(5):      # cooling slots in the handguard, both sides
+def blob(name, loc, size, m, parent=None, bevel=0.012):
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts: v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2])) + Vector(loc)
+    bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); link(o, parent or root)
+    return finish(o, bevel, 1)
+
+# stock: the flintlock's swooping walnut wrist and fat butt, a rounded cheek rise
+loft("E58_Stock", [(0.02, -0.095, 0.135, 0.030, Y), (0.07, -0.085, 0.125, 0.032, Y), (0.15, -0.055, 0.108, 0.030, Y), (0.24, -0.035, 0.094, 0.026, Y),
+                   (0.32, -0.03, 0.10, 0.026, Y), (0.40, -0.005, 0.118, 0.030, Y)], WALNUT)
+blob("E58_ButtPlate", (0.016, Y, 0.02), (0.012, 0.066, 0.235), BRASS, bevel=0.003)              # brass butt plate (the flintlock's pale strip)
+loft("E58_Grip", [(0.0, -0.01, 0.04, 0.028, Y), (0.06, -0.01, 0.04, 0.026, Y), (0.11, -0.012, 0.04, 0.024, Y)], WALNUT)
+grip = bpy.data.objects["E58_Grip"]; grip.rotation_euler = (0, math.radians(75), 0); grip.location = (0.31, 0, 0.012)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.042, minor_radius=0.007, major_segments=20, minor_segments=8, location=(0.405, Y, 0.0), rotation=(math.pi / 2, 0, 0))
+tgo = bpy.context.active_object; tgo.name = "E58_TriggerGuard"
+for c in list(tgo.users_collection): c.objects.unlink(tgo)
+link(tgo, root); tgo.data.materials.append(STEEL)
+for p in tgo.data.polygons: p.use_smooth = True
+# receiver: a chunky blue-steel block with a brass side plate and a brass flip sight like the flintlock's cock
+loft("E58_Receiver", [(0.36, 0.035, 0.145, 0.036, Y), (0.40, 0.03, 0.15, 0.04, Y), (0.54, 0.03, 0.15, 0.04, Y), (0.60, 0.04, 0.14, 0.034, Y)], STEEL)
+blob("E58_ReceiverPlate", (0.48, Y - 0.0415, 0.092), (0.12, 0.006, 0.05), BRASS, bevel=0.004)
+blob("E58_RearSight", (0.55, Y, 0.158), (0.04, 0.024, 0.026), BRASS, bevel=0.005)
+# barrel: fat, glossy, with brass bands and a brass muzzle crown; the gas tube above it
+cyl("E58_Barrel", 0.58, 0.95, Y, Z, 0.034, STEEL, seg=20)
+cyl("E58_GasTube", 0.60, 0.80, Y, Z + 0.044, 0.016, STEEL, seg=10)
+for i, x in enumerate((0.66, 0.78, 0.89)):
+    cyl("E58_Band%d" % i, x - 0.014, x + 0.014, Y, Z, 0.040, BRASS, seg=20)
+cyl("E58_MuzzleCrown", 0.93, 0.975, Y, Z, 0.043, BRASS, seg=20)
+cyl("E58_Bore", 0.972, 0.976, Y, Z, 0.026, BORE, seg=16)
+blob("E58_FrontSight", (0.9, Y, Z + 0.056), (0.014, 0.01, 0.036), BRASS, bevel=0.002)
+# handguard: the flintlock's rounded walnut foreend, with a few dark grooves
+loft("E58_Handguard", [(0.50, 0.03, 0.10, 0.036, Y), (0.54, 0.025, 0.11, 0.04, Y), (0.74, 0.03, 0.105, 0.039, Y), (0.82, 0.04, 0.095, 0.033, Y)], FOREEND)
+for i in range(4):
     for sd in (-1, 1):
-        box("E58_Slot%d%s" % (i, "n" if sd < 0 else "f"), (0.60 + i * 0.035, Y + sd * 0.0235, 0.08), (0.618 + i * 0.035, Y + sd * 0.0255, 0.125), BLACK, bev=0.0)
-# the inventory tape on the near side of the stock: "58 / NEODEPISOVAT"
-box("E58_Tape", (0.12, Y - 0.0265, 0.0), (0.30, Y - 0.0245, 0.05), TAPE, bev=0.0)
-# moving parts: magazine (curved box under the receiver) and bolt handle, each with its pivot at the attachment
-mag = bpy.data.objects.new("E58_Magazine", None); link(mag, root); mag.location = (0.415, Y, 0.035)
-m1 = box("E58_MagazineBody", (-0.03, -0.022, -0.115), (0.03, 0.022, 0.0), BLACK, parent=mag, bev=0.004)
-for v in m1.data.vertices:         # a slight banana curve toward the muzzle
-    v.co.x += 0.035 * (abs(v.co.z) / 0.115) ** 2
-bolt = bpy.data.objects.new("E58_Bolt", None); link(bolt, root); bolt.location = (0.46, Y + 0.032, 0.095)
-cyl("E58_BoltHandle", 0.0, 0.0, 0.0, 0.0, 0.0, STEEL, parent=bolt, verts=3)
-bpy.data.objects.remove(bpy.data.objects["E58_BoltHandle"], do_unlink=True)
-bh = box("E58_BoltKnob", (-0.014, 0.0, -0.008), (0.014, 0.05, 0.008), STEEL, parent=bolt, bev=0.002)
-box("E58_BoltBall", (-0.014, 0.045, -0.014), (0.014, 0.065, 0.014), BLACK, parent=bolt, bev=0.004)
-mz = bpy.data.objects.new("E58_Muzzle", None); link(mz, root); mz.location = (0.98, Y, Z)
-mz.empty_display_type = "ARROWS"
-print("carbine parts:", len([o for o in bpy.data.objects if o.name.startswith("E58_")]))
+        blob("E58_Groove%d%s" % (i, "n" if sd < 0 else "f"), (0.60 + i * 0.045, Y + sd * 0.0395, 0.07), (0.022, 0.004, 0.034), DETAIL, bevel=0.003)
+# the inventory tape on the near side of the stock
+blob("E58_Tape", (0.15, Y - 0.0315, 0.04), (0.17, 0.004, 0.048), TAPE, bevel=0.002)
+# moving parts: banana magazine with a brass band, and the bolt handle with a brass knob (pivots at their attachments)
+mag = link(bpy.data.objects.new("E58_Magazine", None), root); mag.location = (0.415, Y, 0.035)
+body = loft("E58_MagazineBody", [(0.0, -0.04, 0.04, 0.03, 0.0), (0.08, -0.045, 0.036, 0.031, 0.0), (0.17, -0.05, 0.032, 0.031, 0.0)], STEEL, parent=mag, subsurf=1)
+body.rotation_euler = (0, math.radians(90), 0)
+for v in body.data.vertices:      # the banana curve toward the muzzle (local z = world x after the rotation)
+    t = v.co.x / 0.17
+    v.co.z += 0.06 * t * t
+cyl("E58_MagBand", -0.016, 0.016, 0, 0, 0.0345, BRASS, parent=mag, seg=12).rotation_euler = (0, math.radians(90), 0)
+bpy.data.objects["E58_MagBand"].location = (0.012, 0, -0.09)
+bolt = link(bpy.data.objects.new("E58_Bolt", None), root); bolt.location = (0.46, Y + 0.04, 0.095)
+blob("E58_BoltArm", (0, 0.03, 0), (0.026, 0.06, 0.016), STEEL, parent=bolt, bevel=0.004)
+me = bpy.data.meshes.new("E58_BoltBall"); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.022)
+for v in bm.verts: v.co += Vector((0, 0.07, 0))
+bm.to_mesh(me); bm.free(); me.materials.append(BRASS)
+o = bpy.data.objects.new("E58_BoltBall", me); link(o, bolt)
+for p in me.polygons: p.use_smooth = True
+mz = bpy.data.objects.new("E58_Muzzle", None); link(mz, root); mz.location = (0.98, Y, Z); mz.empty_display_type = "ARROWS"
+print("parts", len([o for o in bpy.data.objects if o.name.startswith("E58_")]))

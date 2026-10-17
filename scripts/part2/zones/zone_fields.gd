@@ -50,7 +50,13 @@ static func evidence() -> Dictionary:
 
 # Integration contract: transfer just the existing beam/tractor, leaving dressing owned here.
 static func beam_site() -> Dictionary:
-	var motion := Part2.root.get_node("Fields")
+	var motion: Node3D = null
+	for c in Part2.root.get_children():      # frame A: the Fields node sits in a holder next to FrameB (see Part2._build_fields)
+		if c.name != "FrameB" and c.get_node_or_null("Fields"):
+			motion = c.get_node("Fields")
+			break
+	if motion == null:
+		return {"tractor": null}
 	var tractor: Node3D = motion.tractor
 	if is_instance_valid(motion.beam):
 		motion.beam.visible = false
