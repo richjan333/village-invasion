@@ -89,7 +89,12 @@ func _finish() -> void:
 	Game.say("Čisto.", 1.6)
 	cleared.emit(enc)
 
+# Kinds that are not in Enemy.KINDS yet (rider, burrower before the enemy branch is merged) fall back to something that exists.
+const FALLBACK := {"rider": "runner", "burrower": "drone"}
+
 func _spawn(kind: String, side: String) -> void:
+	if not Enemy.KINDS.has(kind):
+		kind = FALLBACK.get(kind, "runner")
 	var cam := spawner.camera
 	var cx := cam.global_position.x if cam else player.global_position.x
 	var hw := spawner._half_w()
