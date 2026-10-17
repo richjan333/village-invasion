@@ -34,7 +34,7 @@ var _next_entry := -1
 var _door_hint: Label
 
 func _physics_process(delta: float) -> void:
-	if player == null or Game.state != Game.State.PLAY:
+	if player == null or Game.state != Game.State.PLAY or Game.part2:      # part 2 walks east of the square in the side view
 		return
 	var x := player.global_position.x
 	# entering and leaving the arena controls (the camera blends on its own)

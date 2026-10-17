@@ -19,6 +19,7 @@ var npcs_alive := 0
 var time := 0.0
 var covers: Array[Vector2] = []   # x ranges where a crouching hero is behind cover
 var player: Node3D = null
+var part2 := false             # part 2 (the fields and the JZD): side view after the Committee
 var level_min_x := -17.0
 var level_max_x := 232.0
 

@@ -50,6 +50,8 @@ func _house_blend() -> float:
 	return smoothstep(4.0, -1.0, target.global_position.x)
 
 func _arena_blend() -> float:
+	if Game.part2:
+		return 0.0
 	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
 
 func _arena_goal() -> Vector3:

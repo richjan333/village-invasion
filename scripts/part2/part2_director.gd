@@ -1,0 +1,98 @@
+class_name Part2Director
+extends Node
+# Runs the fights of part 2. Every zone lists its encounters (Zone*.encounters()): {"x", "waves": [[kind, count, side], ...], "label"}. When the hero
+# crosses x the fight starts: the waves are spawned one after another just off screen, and when the last alien is down the fight is cleared
+# (the clue of the zone can then be examined, see Part2Evidence). Kinds: runner, heavy, drone, rider, burrower. side: "R" (ahead), "L" (behind), "both".
+
+signal started(enc: Dictionary)
+signal cleared(enc: Dictionary)
+
+const SPAWN_GAP := 0.7
+const WAVE_GAP := 2.5
+
+var player: Player
+var spawner: Spawner          # only borrowed for its floor-aware spawn helper
+var _encs: Array = []
+var _next := 0
+var active := {}              # the running encounter, {} when calm
+var _queue: Array = []        # [kind, side] still to spawn in the running wave
+var _waves: Array = []        # waves of the running encounter not yet started
+var _cd := 0.0
+var done_ids: Array = []
+
+func setup(p: Player, s: Spawner) -> void:
+	player = p
+	spawner = s
+	_encs = Part2.encounters()
+	_next = 0
+	active = {}
+	for i in _encs.size():
+		(_encs[i] as Dictionary)["id"] = "enc%d" % i
+
+func is_fighting() -> bool:
+	return not active.is_empty()
+
+# True while the hero stands before an encounter whose trigger is near (the clue should not be examined in the middle of a fight, nor right before one).
+func fight_ahead(distance := 14.0) -> bool:
+	return _next < _encs.size() and absf(_encs[_next].x - player.global_position.x) < distance and false
+
+func _physics_process(delta: float) -> void:
+	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead:
+		return
+	if active.is_empty():
+		if _next < _encs.size() and player.global_position.x >= float(_encs[_next].x):
+			_start(_encs[_next])
+			_next += 1
+		return
+	_cd -= delta
+	if _cd > 0.0:
+		return
+	if not _queue.is_empty():
+		var e: Array = _queue.pop_back()
+		_spawn(e[0], e[1])
+		_cd = SPAWN_GAP
+	elif get_tree().get_nodes_in_group("enemy").is_empty():
+		if _waves.is_empty():
+			_finish()
+		else:
+			_load_wave(_waves.pop_front())
+			_cd = WAVE_GAP
+
+func _start(enc: Dictionary) -> void:
+	active = enc
+	_waves = (enc.get("waves", []) as Array).duplicate()
+	_queue.clear()
+	if enc.has("label") and enc.label != "":
+		Game.say(String(enc.label), 2.4)
+	Sfx.play("siren", -14.0, 1.4)
+	started.emit(enc)
+	if _waves.is_empty():
+		_finish()
+	else:
+		_load_wave(_waves.pop_front())
+		_cd = 0.6
+
+func _load_wave(wave: Array) -> void:
+	# a wave is a list of [kind, count, side]
+	_queue.clear()
+	for g in wave:
+		var n: int = g[1]
+		var side: String = g[2] if g.size() > 2 else "R"
+		for i in n:
+			_queue.append([g[0], side if side != "both" else ("R" if i % 2 == 0 else "L")])
+	_queue.shuffle()
+
+func _finish() -> void:
+	var enc := active
+	active = {}
+	done_ids.append(enc.get("id", ""))
+	Game.say("Čisto.", 1.6)
+	cleared.emit(enc)
+
+func _spawn(kind: String, side: String) -> void:
+	var cam := spawner.camera
+	var cx := cam.global_position.x if cam else player.global_position.x
+	var hw := spawner._half_w()
+	var dir := 1.0 if side == "R" else -1.0
+	var x := cx + dir * (hw + randf_range(2.0, 6.0))
+	spawner._spawn_at(kind, x)

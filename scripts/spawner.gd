@@ -20,6 +20,11 @@ const TUNING := [
 	{"max": 9, "interval": 1.7, "w": [44, 20, 36]},
 	{"max": 9, "interval": 1.6, "w": [42, 22, 36]},
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},      # the square: Arena spawns its own waves
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},      # part 2 zones (estate, industry, fields, forest, JZD): Part2Director spawns encounters
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
+	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
 ]
 # Scripted ambushes: crossing one of these x positions drops a pack on both sides.
 const WAVES := [34.0, 70.0, 105.0, 130.0, 160.0, 190.0, 220.0, 250.0, 280.0, 310.0,         # the suburb

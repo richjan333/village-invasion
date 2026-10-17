@@ -118,6 +118,10 @@ func _ready() -> void:
 		_democrowd.call_deferred()
 	if _flag("--perftest"):
 		_perftest.call_deferred()
+	if _opt("--part2=") != "" or _flag("--part2"):      # dev: jump straight into part 2, e.g. --part2=fields (estate | industry | fields | forest | jzd)
+		_dev_part2.call_deferred()
+	if _flag("--part2test"):
+		_part2test.call_deferred()
 	if _flag("--gagtest"):
 		_gagtest.call_deferred()
 	if _flag("--crowdtest"):
@@ -260,7 +264,9 @@ func _process(_delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
-		story.interact(level.nearest_interactable())
+		var near := level.nearest_interactable()
+		if not (Game.part2 and evidence != null and evidence.interact(near)):
+			story.interact(near)
 	if not _picked_up and not player.locked and player.global_position.x > -1.2 and player.global_position.y < 1.0 and _door_block and Game.state == Game.State.INTRO:
 		if not _nag:
 			_nag = true
@@ -276,6 +282,8 @@ func _process(_delta: float) -> void:
 var _nag := false
 var arena: Arena
 var cheats: Cheats
+var director: Part2Director
+var evidence: Part2Evidence
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -288,6 +296,26 @@ func _win() -> void:
 		if e:
 			e.take_damage(9999)
 	Game.counting_kills = true
+
+# The first part is over: build the road to the JZD (once), put the hero at its start in the side view and give the new objective.
+func begin_part2() -> void:
+	var at := Part2.begin(level)
+	if director == null:
+		director = Part2Director.new()
+		director.name = "Part2Director"
+		add_child(director)
+		director.setup(player, spawner)
+		evidence = Part2Evidence.new()
+		evidence.name = "Part2Evidence"
+		add_child(evidence)
+		evidence.setup(level, player, hud, director, cam)
+	player.set_arena(false)
+	player.arena_min = Vector2(-1e6, -1e6)
+	player.arena_max = Vector2(1e6, 1e6)
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	cam.focus_active = false
+	cam.snap()
 
 func _play_uv_scene() -> void:
 	if _uv_scene_started:
@@ -921,6 +949,54 @@ func _perf_sample(label: String) -> int:
 	return int(dc / n)
 
 # Dev: the panicking crowd on the square: it appears with the fight, keeps running, and leaves when the door opens.
+# Part 2 plumbing: the fight starts at its trigger, ends when the aliens are down, and only then the clue can be examined.
+func _part2test() -> void:
+	var fails: Array[String] = []
+	await get_tree().create_timer(0.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.god = true
+	spawner.active = false
+	begin_part2()
+	if director._encs.is_empty() or evidence.total() < 1:
+		fails.append("no encounter or clue in the zones")
+	player.global_position.x = 1099.0
+	await get_tree().create_timer(0.3).timeout
+	evidence.interact({"id": "clue_d1"})
+	if "d1" in evidence.found:
+		fails.append("the clue was examined with the fight still ahead")  # the fight at 1040 is behind: collecting is allowed
+	player.global_position.x = 1041.0
+	await get_tree().create_timer(1.5).timeout
+	if not director.is_fighting():
+		fails.append("the encounter did not start")
+	var guard := 0
+	while director.is_fighting() and guard < 120:
+		for n in get_tree().get_nodes_in_group("enemy"):
+			(n as Enemy).take_damage(9999)
+		await get_tree().create_timer(0.5).timeout
+		guard += 1
+	if director.is_fighting():
+		fails.append("the encounter did not end")
+	evidence.interact({"id": "clue_d1"})
+	if not ("d1" in evidence.found):
+		fails.append("the clue cannot be examined after the fight")
+	print("PART2TEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _dev_part2() -> void:
+	await get_tree().create_timer(0.3).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.set_gun(true)
+	spawner.active = false
+	begin_part2()
+	for z in Part2.ZONES:
+		if z.id == _opt("--part2="):
+			player.global_position.x = float(z.x0) + 4.0
+			cam.snap()
+
 # The running gags: a pair crosses the square, the alien can be hit by the hero's rays and a kill pays a bonus.
 func _gagtest() -> void:
 	var fails: Array[String] = []
