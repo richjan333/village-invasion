@@ -71,20 +71,22 @@ static func attach(level: Node3D) -> void:
 			if model == "shop_a" and label == "":
 				_add_facade_sign(level, facade_x + 0.2 * sgn, 3.4, zf, SHOP_SIGNS[int(hx * 3.7) % SHOP_SIGNS.size()], Color(0.16, 0.0, 0.14), Color(1.0, 0.95, 0.85))
 			elif "panelak" in model and rng.randf() < 0.6:
-				_add_banner(level, facade_x + 0.2 * sgn, 4.0, zf + 0.05, SLOGANS[int(hx * 1.7) % SLOGANS.size()])
+				# across the window bays, between the ground floor and the first floor (the balconies stick out at the other end)
+				_add_banner(level, hx - 2.0, 3.3, zf + 0.05, SLOGANS[int(hx * 1.7) % SLOGANS.size()])
 
 	# Add bus stop signs (if they exist and need decoration)
 	# The main bus stop is at x=77.5, add route signs
-	for route in [BUS_ROUTES[0], BUS_ROUTES[int(level.bus_stop_x * 0.3) % BUS_ROUTES.size()]]:
-		_add_sign_on_post(level, level.bus_stop_x - 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
-		_add_sign_on_post(level, level.bus_stop_x + 1.4, 1.2, -0.9, route, Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
+	# one route plate on each post of the shelter (the shelter stands on the pavement, Level.BUS_STOP_Z)
+	var routes := [BUS_ROUTES[0], BUS_ROUTES[int(level.bus_stop_x * 0.3) % BUS_ROUTES.size()]]
+	for i in 2:
+		_add_sign_on_post(level, level.bus_stop_x + (-1.3 if i == 0 else 1.3), 1.95, Level.BUS_STOP_Z + 0.07, routes[i], Color(0.2, 0.2, 0.2), Color(0.95, 0.9, 0.5))
 
 	# Pole-mounted signs in the square and near shops
 	var rng2 := RandomNumberGenerator.new()
 	rng2.seed = 42
+	rng2.randf()      # two draws for the old "Zákaz parkování" / "Zákaz stání" posts in the family-house street (removed, the street stays clean)
+	rng2.randf()
 	var pole_locations := [
-		{x = 120.0, name = "Zákaz parkování"},
-		{x = 240.0, name = "Zákaz stání"},
 		{x = 230.0 + Level.EX + Level.ES, name = "STARÁ OBEC"},
 	]
 	for pole in pole_locations:

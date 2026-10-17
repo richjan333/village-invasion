@@ -774,8 +774,9 @@ func _tour_points() -> Array:
 	var pts: Array = []
 	if _opt("--tour-step=") != "":      # dev: one stop every N metres along the street instead of the hand-picked stops (x = metres from the street start)
 		var step := float(_opt("--tour-step="))
-		var mx := 0.0
-		while mx < Level.SQ_X0 + 20.0:
+		var mx := float(_opt("--tour-from=")) if _opt("--tour-from=") != "" else 0.0      # dev: start the stops further along
+		var mx_end := float(_opt("--tour-to=")) if _opt("--tour-to=") != "" else Level.SQ_X0 + 20.0
+		while mx < mx_end:
 			pts.append(["m", mx, 0.0, 0.05])
 			mx += step
 		return pts

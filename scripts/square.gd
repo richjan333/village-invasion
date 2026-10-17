@@ -113,7 +113,10 @@ static func _floor(L: Level) -> void:
 	pav.set_pattern(Color(0.80, 0.78, 0.74), Color(0.66, 0.64, 0.62), 9, 2.0, true)
 	_paving_route(L)
 	# grass in front of the paving, so the camera never looks at the void when it is tilted
-	L._box(Vector3(cx, -0.04, (4.6 + 30.0) / 2.0), Vector3(X1 - X0 + 140.0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
+	# (it starts at the square: along the street the cut face with the sewer stays visible down to the square)
+	var gx0 := X0 - 2.0
+	var gx1 := X1 + 70.0
+	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + 30.0) / 2.0), Vector3(gx1 - gx0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
 	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + 60.0, 0.06, 30.0), Level.GROUND_GRASS)
 	# a ring of darker paving and the beds around the rocket
 	for r in [[11.0, Color(0.58, 0.56, 0.53)], [7.5, Color(0.66, 0.63, 0.6)]]:

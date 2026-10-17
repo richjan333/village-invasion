@@ -1524,6 +1524,14 @@ def win(root, x, z, w=1.4, h=1.7, frame=None, curtain=True):
         for sx in (-1, 1):
             prim("cube", "curtain", (x + sx * (w / 2 - 0.22), -0.105, z), (0.2, 0.03, h - 0.3), CURT, root, bevel=0.01)
 
+def win_back(root, x, z, back, w=1.4, h=1.7):
+    """A window in the back wall (the face at y = back, looking toward +Y): frame, glass, cross bars and a sill."""
+    prim("cube", "winframe", (x, back + 0.02, z), (w, 0.06, h), FRAME, root, bevel=0.025)
+    prim("cube", "winglass", (x, back + 0.07, z), (w - 0.25, 0.05, h - 0.25), GLASS, root)
+    prim("cube", "winbar", (x, back + 0.11, z), (0.05, 0.04, h - 0.25), FRAME, root)
+    prim("cube", "winbar2", (x, back + 0.11, z), (w - 0.25, 0.04, 0.05), FRAME, root)
+    prim("cube", "sill", (x, back + 0.2, z - h / 2 - 0.04), (w + 0.2, 0.4, 0.08), CONCRETE, root, bevel=0.015)
+
 def door(root, x, w=1.0, h=2.0, mat=None, step=True):
     mat = mat or DWOOD
     prim("cube", "door", (x, -0.04, h / 2), (w, 0.1, h), mat, root, bevel=0.03)
@@ -1593,6 +1601,22 @@ def make_house_bungalow(name, wall, roof):
     prim("cyl", "gutter", (0, -0.28, H - 0.15), (0.07, 0.07, W), STEEL, root, axis="x", seg=8)
     export_static(root, name)
 
+def balcony(root, x, zc, infill, laundry=None, prnd=None):
+    """A real balcony sticking 1.1 m out of the facade (not a flat coloured patch): a dark door/window behind it, a floor slab, two side walls,
+    a coloured front parapet with a steel handrail on top and some laundry on a line inside. zc = window centre of the floor."""
+    prim("cube", "loggia", (x, 0.05, zc), (1.8, 0.4, 2.0), DARK, root)
+    prim("cube", "balcslab", (x, -0.55, zc - 1.0), (2.3, 1.1, 0.16), CONCRETE, root, bevel=0.02)
+    prim("cube", "balcsoffit", (x, -0.55, zc - 1.1), (2.24, 1.04, 0.04), tone(CONCRETE, 0.7), root)
+    for sx in (-1.11, 1.11):
+        prim("cube", "balcside", (x + sx, -0.55, zc - 0.45), (0.08, 1.1, 0.95), tone(CONCRETE, 1.08), root, bevel=0.01)
+    prim("cube", "infill", (x, -1.07, zc - 0.45), (2.3, 0.07, 0.95), infill, root, bevel=0.015)
+    prim("cube", "handrail", (x, -1.07, zc + 0.06), (2.34, 0.1, 0.06), DSTEEL, root)
+    if laundry:
+        prim("cyl", "line", (x, -0.75, zc + 0.6), (0.01, 0.01, 2.0), DSTEEL, root, axis="x", seg=4)
+        for k, c in enumerate(laundry):
+            if prnd is None or prnd.random() < 0.6:
+                prim("cube", "laundry", (x - 0.55 + k * 0.36, -0.75, zc + 0.32 - (k % 2) * 0.12), (0.22, 0.03, 0.45), c, root)
+
 def make_panelak(name, wall, accent):
     """Small three-storey prefab block of flats: panel joints, loggias with laundry, stairwell window, roof antennas."""
     root = empty(name)
@@ -1618,13 +1642,7 @@ def make_panelak(name, wall, accent):
         if fl == 0:
             win(root, 2.1, zc)
         else:
-            # loggia: recessed dark box, coloured infill panel, rail and laundry
-            prim("cube", "loggia", (2.1, 0.05, zc), (1.8, 0.4, 2.0), DARK, root)
-            prim("cube", "loggiaslab", (2.1, -0.3, zc - 1.0), (2.0, 0.7, 0.14), CONCRETE, root)
-            prim("cube", "infill", (2.1, -0.62, zc - 0.55), (1.95, 0.05, 0.9), accent if fl == 1 else tone(accent, 0.8), root, bevel=0.015)
-            for k, c in enumerate((REDF, CREAM, tone(SWEATER, 1.0), YELLOWF)):
-                prim("cube", "laundry", (1.65 + k * 0.28, -0.35, zc + 0.2 - (k % 2) * 0.15), (0.2, 0.03, 0.45), c, root)
-            prim("cyl", "line", (2.1, -0.35, zc + 0.5), (0.01, 0.01, 1.7), DSTEEL, root, axis="x", seg=4)
+            balcony(root, 2.1, zc, accent if fl == 1 else tone(accent, 0.8), (REDF, CREAM, tone(SWEATER, 1.0), YELLOWF))
     # stairwell: tall window strip and the entrance with a concrete canopy
     for fl in range(3):
         prim("cube", "stairwin", (4.4, -0.03, 3.3 + fl * 3.0), (0.9, 0.06, 1.1), tone(FRAME, 0.95), root, bevel=0.02)
@@ -1679,14 +1697,17 @@ def make_panelak_tall(name, floors, wall, accent, accent2):
         if fl == 0:
             win(root, 3.0, zc)
         else:
-            prim("cube", "loggia", (3.0, 0.05, zc), (1.8, 0.4, 2.0), DARK, root)
-            prim("cube", "loggiaslab", (3.0, -0.3, zc - 1.0), (2.0, 0.7, 0.14), CONCRETE, root)
-            prim("cube", "infill", (3.0, -0.62, zc - 0.55), (1.95, 0.05, 0.9), accent if fl % 2 else accent2, root, bevel=0.015)
-            for k, c in enumerate((REDF, CREAM, tone(SWEATER, 1.0), YELLOWF)):
-                if prnd.random() < 0.55:
-                    prim("cube", "laundry", (2.45 + k * 0.32, -0.35, zc + 0.2 - (k % 2) * 0.15), (0.2, 0.03, 0.45), c, root)
+            balcony(root, 3.0, zc, accent if fl % 2 else accent2, (REDF, CREAM, tone(SWEATER, 1.0), YELLOWF), prnd)
         prim("cube", "stairwin", (5.0, -0.03, zc + 1.4 if fl else 3.3), (0.9, 0.06, 1.1), tone(FRAME, 0.95), root, bevel=0.02)
         prim("cube", "stairglass", (5.0, -0.07, zc + 1.4 if fl else 3.3), (0.7, 0.05, 0.9), GLASS, root)
+    # the back of the block has windows too (seen at the end of the street, where the blocks stand across it at the square)
+    for k in range(6):
+        for fl in range(floors):
+            prim("cube", "panelplate", (-5.0 + k * 2.0, D + 0.03, 1.5 + fl * FH), (1.94, 0.012, 2.94), tone(wall, prnd.choice((0.93, 0.97, 1.0, 1.03))), root)
+    for fl in range(floors):
+        for x in (-5.0, -3.0, -1.0, 1.0, 3.0, 5.0):
+            win_back(root, x, 1.8 + fl * FH, D)
+        prim("cube", "slabband", (0, D + 0.06, (fl + 1) * FH), (W + 0.06, 0.08, 0.22), tone(wall, 0.9), root)
     for fl in range(floors):       # rain streaks under the windows
         for x in (-5.0, -3.0, -1.0, 1.0):
             prim("cube", "stain", (x, -0.032, 0.65 + fl * FH), (0.5 + prnd.random() * 0.4, 0.01, 0.9 + prnd.random() * 0.7), tone(wall, 0.82), root)

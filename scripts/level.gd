@@ -284,8 +284,10 @@ func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, 
 	_label(text, Vector3(cx, y, z + 0.03), 120, 0.0042, fg, bg.darkened(0.5))
 	cloth.set_toon(bg, Color.BLACK, 0.0, false)
 
+const BUS_STOP_Z := 0.9      # on the pavement; the hero walks behind the shelter
+
 func _bus_stop(x: float) -> void:
-	var z := -0.9
+	var z := BUS_STOP_Z
 	for px in [x - 1.3, x + 1.3]:
 		_box(Vector3(px, 1.25, z), Vector3(0.1, 2.5, 0.1), Color(0.55, 0.58, 0.64)).set_shiny(Color(0.55, 0.58, 0.64), 0.9, 0.3)
 	var roof := _box(Vector3(x, 2.58, z), Vector3(3.0, 0.14, 1.5), Color(0.5, 0.52, 0.5))
@@ -302,6 +304,9 @@ func _bus_stop(x: float) -> void:
 	var tt := _box(Vector3(x + 0.95, 1.5, z - 0.57), Vector3(0.45, 0.65, 0.03), Color(0.95, 0.9, 0.5))
 	tt.set_toon(Color(0.95, 0.9, 0.5), Color.BLACK, 0.0, false)
 	_label("JÍZDNÍ\nŘÁD", Vector3(x + 0.95, 1.55, z - 0.54), 40, 0.0033, Color(0.1, 0.1, 0.1), Color(0.95, 0.9, 0.5))
+
+# Buildings added to scenes/scenery.tscn after the bake (tools/fix_part1.py old_village) have no entry in _houses: their signs are placed here.
+const OLD_VILLAGE_SIGNS := [["shop_a", 684.3, "HOSPODA"], ["shop_a", 786.4, "MASO UZENINY"], ["kiosk", 802.6, "TRAFIKA"]]
 
 func _signs() -> void:
 	# village entry sign, shop fascias, bus stop, banners and the end-of-village gate
@@ -320,13 +325,17 @@ func _signs() -> void:
 				_label(h[2] if h[2] != "" else "KULTURNÍ DŮM", Vector3(h[1], 4.7, -0.86 - _sb(h[1])), 108, 0.0038, Color(1.0, 0.95, 0.85), Color(0.4, 0.04, 0.06))
 			"hasicarna":
 				_label("HASIČI", Vector3(h[1] - 0.7, 3.7, -1.38 - _sb(h[1])), 80, 0.0036, Color(1.0, 1.0, 1.0), Color(0.45, 0.04, 0.05))
+	for e in OLD_VILLAGE_SIGNS:
+		if e[0] == "kiosk":
+			_label(e[2], Vector3(e[1], 2.78, -2.22), 80, 0.0036, Color(0.25, 0.1, 0.05), Color(0.95, 0.82, 0.25))
+		else:
+			_label(e[2], Vector3(e[1], 3.5, -1.27 - _sb(e[1])), 118, 0.0036, Color(0.16, 0.0, 0.14), Color(1.0, 0.45, 0.9))
 	_bus_stop(bus_stop_x)
-	_banner("VZORNÁ OBEC 1984", ES_START + 30.0, ES_START + 40.0, 4.6, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))
-	_banner("SPARTAKIÁDA 1985", ES_START + 158.0, ES_START + 168.0, 4.6, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
+	_banner("VZORNÁ OBEC 1984", ES_START + 32.5, ES_START + 42.5, 4.6, 1.8, Color(0.78, 0.14, 0.18), Color(1, 1, 1))      # centred between two street lamps
+	_banner("SPARTAKIÁDA 1985", ES_START + 168.5, ES_START + 178.5, 4.6, 1.8, Color(0.14, 0.28, 0.65), Color(1, 1, 1))
 	_plate("LHOTA", END_X - 7.0, 1.7)
 	var slash := _box(Vector3(END_X - 7.0, 2.0, 1.78), Vector3(0.08, 0.95, 0.03), Color(0.85, 0.12, 0.12))
 	slash.rotation_degrees.z = -50.0
-	_label("KONEC OBCE", Vector3(END_X, 3.6, 0.5), 110, 0.0035, Color(0.0, 0.14, 0.2), Color(0.55, 1.0, 1.0))
 
 # Distant layers behind everything: hills and a housing estate with a TV tower, each lighter and hazier than the one before.
 func _far_layers() -> void:
@@ -1434,7 +1443,8 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	var cr := _prop(CARS[rng.randi() % CARS.size()], Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0)
 	if cr:
 		cr.rotation_degrees.y = -90.0
-	# the invasion in the side street: aliens chasing neighbours, a heavy at the far end, a drone and a saucer with a beam
+	# the invasion in the side street: aliens dash across it (never toward the main street and the hero), neighbours flee, a heavy at the far end,
+	# a drone and a saucer with a beam
 	_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
 	_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
 	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx + 0.2, -30.0, 3.2, rng)
@@ -1465,7 +1475,8 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
 
-# One walker of a side street: runs along z, back and forth (aliens toward the camera side, neighbours away from it).
+# One walker of a side street. Neighbours run along it, back and forth; the aliens on foot run across it from pavement to pavement and back
+# (they stay deep in the street, never coming toward the hero), the drone patrols the far half.
 func _street_actor(model: String, x: float, z: float, speed: float, rng: RandomNumberGenerator) -> Dictionary:
 	var holder := Node3D.new()
 	var m := Art.model(model, true)
@@ -1475,24 +1486,36 @@ func _street_actor(model: String, x: float, z: float, speed: float, rng: RandomN
 	holder.position = Vector3(x, 0.0, z)
 	add_child(holder)
 	var alien := model in ["runner", "heavy", "drone"]
-	var dir := 1.0 if alien else -1.0          # +1: toward the camera (+Z)
-	holder.rotation_degrees.y = -90.0 * dir
+	var cross := model in ["runner", "heavy"]
+	var dir := 1.0 if alien else -1.0          # along z +1: toward the camera (+Z); across: +1 toward +X
+	holder.rotation_degrees.y = 0.0 if cross else -90.0 * dir
 	var a := {"node": holder, "model": m, "legs": [m.get_node_or_null("LegL"), m.get_node_or_null("LegR")],
-		"arms": [m.get_node_or_null("ArmL"), m.get_node_or_null("ArmR")], "z0": -4.0, "z1": -66.0, "speed": speed, "dir": dir,
-		"phase": rng.randf() * 6.0, "fly": model == "drone", "kind": model}
+		"arms": [m.get_node_or_null("ArmL"), m.get_node_or_null("ArmR")], "z0": -20.0 if alien else -4.0, "z1": -66.0, "speed": speed, "dir": dir,
+		"phase": rng.randf() * 6.0, "fly": model == "drone", "kind": model, "cross": cross, "x0": x - SIDE_OUT - 0.3, "x1": x + SIDE_OUT + 0.3}
+	if cross:
+		holder.position.z = minf(z, -12.0)
 	_street_actors.append(a)
 	return a
 
 func _update_street_actors(delta: float) -> void:
 	for a in _street_actors:
 		var n: Node3D = a.node
-		n.position.z += a.dir * a.speed * delta
-		if n.position.z > a.z0:
-			a.dir = -1.0
-			n.rotation_degrees.y = 90.0
-		elif n.position.z < a.z1:
-			a.dir = 1.0
-			n.rotation_degrees.y = -90.0
+		if a.cross:
+			n.position.x += a.dir * a.speed * delta
+			if n.position.x > a.x1:
+				a.dir = -1.0
+				n.rotation_degrees.y = 180.0
+			elif n.position.x < a.x0:
+				a.dir = 1.0
+				n.rotation_degrees.y = 0.0
+		else:
+			n.position.z += a.dir * a.speed * delta
+			if n.position.z > a.z0:
+				a.dir = -1.0
+				n.rotation_degrees.y = 90.0
+			elif n.position.z < a.z1:
+				a.dir = 1.0
+				n.rotation_degrees.y = -90.0
 		var ph: float = a.phase + _clock * a.speed * 2.6
 		if a.fly:
 			n.position.y = 7.0 + sin(_clock * 2.0 + a.phase) * 0.4
@@ -1546,7 +1569,7 @@ func _collect_exterior() -> void:
 	for k in get_children():
 		if k is Node3D and k != interior and k != exterior and not (k is StaticBody3D):
 			var p := (k as Node3D).position
-			if p.x > MIN_X - 0.6 and p.x < 0.6 and p.z < -0.5 and p.z > -3.7 - setback and p.y < 0.6:
+			if p.x > MIN_X - 1.4 and p.x < 0.6 and p.z < -0.5 and p.z > -3.7 - setback and p.y < 0.6:
 				k.reparent(exterior, false)
 	exterior.visible = false
 
@@ -1781,8 +1804,20 @@ func _layout() -> void:
 	while fx < KAJA_HOUSE_X - 3.2:
 		_fence_piece("hedge" if int(fx) % 6 == 0 else "fence_wire", fx)
 		fx += 2.0
+	var joint := _prop("fence_wire", Vector3(-18.2, 0, -0.7), 1.0)      # closes the hole to the west-edge fence (that one ends at -18.94)
+	joint.scale.x = 0.71
+	var pl := _box(Vector3(-18.2, 0.2, -0.6), Vector3(1.5, 0.4, 0.2), Color(0.62, 0.6, 0.57))
+	pl.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+	# the next-door house in the row (the street had a hole here); the garden gap is still generated and dropped, so the random sequence
+	# of the rest of the village (houses, labels, doors) stays the same as in scenes/scenery.tscn
+	var c0 := get_child_count()
 	_garden_gap(-14.0, rng)
-	_prop("oak", Vector3(-12.0, 0, -3.0), 0.8, false)
+	for c in get_children().slice(c0):
+		c.free()
+	_scenery = _scenery.filter(func(e): return is_instance_valid(e.node))
+	_prop("house_a", Vector3(-13.4, 0, -1.5 - setback), 1.0, true, false)
+	_prop("fruit_tree", Vector3(-8.3, 0, -3.6), 1.0, false)
+	_prop("flowerbed", Vector3(-8.3, 0, -2.2), 1.0, false, false)
 	_west_edge(rng)
 	# 1) a long row of family houses
 	_row_family(6.0, BLOCK * BLOCKS, rng)

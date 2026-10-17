@@ -57,6 +57,21 @@ class Scene:
         return n
 
 
+    def add_block(self, pos, size, color, name=None, rot_y=0.0):
+        """Append a Block node (block.gd, a toon box). color as an (r, g, b) tuple."""
+        import math
+        c, s = math.cos(rot_y), math.sin(rot_y)
+        t = ", ".join(f"{v:.6g}" for v in (c, 0, s, 0, 1, 0, -s, 0, c) + tuple(pos))
+        name = name or f"Block_fx{self._uid() % 100000}"
+        sz = ", ".join(f"{v:.6g}" for v in size)
+        col = ", ".join(f"{v:.6g}" for v in color)
+        raw = (f'[node name="{name}" type="MeshInstance3D" parent="." unique_id={self._uid()}]\ntransform = Transform3D({t})\n'
+               f'script = ExtResource("{self.ext["block"]}")\nsize = Vector3({sz})\ncolor = Color({col}, 1)\n\n')
+        n = Node(raw)
+        self.nodes.append(n)
+        return n
+
+
 class Node:
     def __init__(self, raw):
         self.raw = raw if raw.endswith("\n\n") else raw.rstrip("\n") + "\n\n"
