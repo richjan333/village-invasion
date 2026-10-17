@@ -31,7 +31,8 @@ func run(m: Node3D) -> void:
 	await death_check(Part2.START, false)
 	var stops: Array = []
 	for clue in Part2.evidence():
-		stops.append({"x": clue.x, "id": "clue_" + clue.id})
+		if clue.id != "d5":      # the eyewitness clue is collected by the finale rescue, not on the way
+			stops.append({"x": clue.x, "id": "clue_" + clue.id})
 	for cp in Part2Checkpoints.CHECKPOINTS:
 		stops.append({"x": cp.x, "id": "rest_" + cp.id})
 	stops.append({"x": 1300.0, "id": "death"})
@@ -69,8 +70,8 @@ func run(m: Node3D) -> void:
 			check(main.player.health == Player.MAX_HEALTH and main.player.ammo == main.player.max_ammo and not main.player.reloading, "rest did not replenish: " + stop.id)
 			check(main.checkpoints.last_id == String(stop.id).trim_prefix("rest_"), "checkpoint not saved")
 	await clear_fight()
-	check(main.player.global_position.x >= 1947.5, "did not reach JZD endpoint")
-	check(main.evidence.found.size() == 5, "not all five clues collected")
+	check(Part2.route_x(main.player.global_position.x) >= 1947.5, "did not reach JZD endpoint")
+	check(main.evidence.found.size() == 4, "not all four route clues collected")
 	check(activations.size() == 5, "not all five checkpoints activated")
 	check(main.director.done_ids.size() == original_encounters, "not all encounters cleared")
 	# Exercise an interrupted wave using an already cleared entry with a fresh ID.
@@ -85,7 +86,7 @@ func run(m: Node3D) -> void:
 	bolt.position = Vector3(1744, 4, 0)
 	bolt.life = 30.0
 	add_child(bolt)
-	await death_check(Vector3(1744, 0.05, 0), true)
+	await death_check(Vector3(Part2.world_x(1744.0), 0.05, 0), true)
 	check(main.director._encs.size() == 1 and main.director._encs[0].id == "walktest_retry", "retry lost unfinished fight or replays completed fights")
 	check(main.director._queue.is_empty() and main.director._waves.is_empty(), "stale wave queue after death")
 	if await walk_to(1841.0):
@@ -105,6 +106,7 @@ func kill_enemies() -> void:
 			kills += 1
 
 func walk_to(x: float) -> bool:
+	x = Part2.world_x(x)      # targets are route x; after the field crossroads the hero is in frame B
 	var elapsed := 0.0
 	var stuck := 0.0
 	var previous: float = main.player.global_position.x

@@ -33,7 +33,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	field_beam.disabled.connect(_land)
 	field_beam.phase_changed.connect(_field_phase)
 	finale = JzdFinale.new()
-	add_child(finale)
+	Part2.root.get_node("FrameB").add_child(finale)      # the farm lives in frame B: local coordinates stay route x
 	finale.setup(p, d, s, h, c, e)
 	finale.started.connect(_save_checkpoint)
 
@@ -87,7 +87,7 @@ func retry_finale() -> bool:
 	_player.in_cover = false
 	_player.dashing = false
 	_player.velocity = Vector3.ZERO
-	_player.global_position = Vector3(1744, 0.05, 0)
+	_player.global_position = Vector3(Part2.world_x(1744.0), 0.05, 0)
 	_player.heal(Player.MAX_HEALTH)
 	_player.equip_weapon("e58")
 	_player.stand_up(0.3)
@@ -97,7 +97,7 @@ func retry_finale() -> bool:
 	_hud.create_tween().tween_property(_hud._center, "modulate:a", 0.0, 0.2)
 	_hud.create_tween().tween_property(_hud._dim, "color:a", 0.0, 0.2)
 	finale = JzdFinale.new()
-	add_child(finale)
+	Part2.root.get_node("FrameB").add_child(finale)
 	finale.setup(_player, _director, _spawner, _hud, _camera, _evidence)
 	finale.started.connect(_save_checkpoint)
 	Game.set_state(Game.State.PLAY)

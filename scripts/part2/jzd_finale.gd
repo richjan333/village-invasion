@@ -42,7 +42,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	evidence = e
 	var k := Part2Kit.new(self)
 	for i in 3:
-		var marker := Part2.root.get_node("BeamNode%d" % (i + 1)) as Node3D
+		var marker := Part2.root.get_node("FrameB").get_node("BeamNode%d" % (i + 1)) as Node3D
 		var beam := AbductionBeam.new()
 		add_child(beam)
 		beam.global_position = Vector3(marker.global_position.x, 0, 0)
@@ -90,7 +90,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	for x in [1841, 1858, 1872, 1888, 1902, 1918]:
 		k.box(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8), Color("a3aaa0"))
 		k.solid(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8))
-		var span := Vector2(x - 1.5, x + 1.5)
+		var span := Vector2(Part2.world_x(x - 1.5), Part2.world_x(x + 1.5))      # Game.covers are in world x
 		if not Game.covers.has(span):
 			Game.covers.append(span)
 			_covers.append(span)
@@ -103,7 +103,7 @@ func _physics_process(delta: float) -> void:
 func advance(delta: float) -> void:
 	match state:
 		State.WAIT:
-			if player.global_position.x >= TRIGGER_X and not director.is_fighting() and _alive() == 0:
+			if Part2.route_x(player.global_position.x) >= TRIGGER_X and not director.is_fighting() and _alive() == 0:
 				start()
 		State.REVEAL:
 			_timer -= delta
@@ -154,7 +154,7 @@ func _begin_stage(index: int) -> void:
 	hud.set_objective("Poslední svoz: uzel %d/3 — tři zásahy. Vyčisti doprovod." % (stage + 1))
 	Game.say("Doprovod přilétá zprava i zleva!", 2.5)
 	_reveal_tween = create_tween()
-	_reveal_tween.tween_property(saucer, "position:x", nodes[stage].global_position.x, 1.2)
+	_reveal_tween.tween_property(saucer, "position:x", nodes[stage].position.x, 1.2)
 	# Within each stage the next ground target is sampled in REST only.
 	nodes[stage].phase_changed.connect(_beam_phase.bind(nodes[stage]))
 
@@ -163,7 +163,7 @@ func _beam_phase(phase: int, beam: AbductionBeam) -> void:
 		if _reveal_tween:
 			_reveal_tween.kill()
 		_reveal_tween = create_tween()
-		_reveal_tween.tween_property(saucer, "position:x", beam.global_position.x, AbductionBeam.WARNING_TIME)
+		_reveal_tween.tween_property(saucer, "position:x", beam.position.x, AbductionBeam.WARNING_TIME)
 	if phase == AbductionBeam.Phase.REST:
 		beam.target_x = clampf(player.global_position.x, beam.node_visual.global_position.x - 10, beam.node_visual.global_position.x + 10)
 
@@ -190,7 +190,7 @@ func rescue() -> void:
 	_hull.set_deferred("collision_layer", 0)
 	player.invulnerable = true
 	camera.focus_active = true
-	camera.focus_pos = Vector2(1850, 4.3)
+	camera.focus_pos = Vector2(Part2.world_x(1850.0), 4.3)
 	camera.focus_dist = 22
 	var tw := create_tween()
 	tw.tween_property(gate, "position:y", 4.5, 1.5)

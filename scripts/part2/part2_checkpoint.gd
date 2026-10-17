@@ -30,14 +30,14 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	cam = c
 	var kit := Part2Kit.new(Part2.root)
 	for cp in CHECKPOINTS:
-		level.add_interactable("rest_" + cp.id, cp.x, 0.0, 1.8, "Odpočinout – 5 s")
-		kit.label("ODPOČÍVADLO", Vector3(cp.x, 3.5, -1.8), 48, 0.004, Color("b5dfbe"))
+		level.add_interactable("rest_" + cp.id, Part2.world_x(cp.x), 0.0, 1.8, "Odpočinout – 5 s")
+		kit.label("ODPOČÍVADLO", Vector3(Part2.world_x(cp.x), 3.5, -1.8), 48, 0.004, Color("b5dfbe"))
 		# The fields had no shelter staging; add it here without editing the zone.
 		if cp.id == "fields":
-			kit.box(Vector3(cp.x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("655e47"))
-			kit.box(Vector3(cp.x, 2.9, -4.4), Vector3(5.0, 0.2, 3), Color("414e51"))
-			kit.box(Vector3(cp.x, 1.1, -3.12), Vector3(1.1, 2.2, 0.08), Color("293a3c"))
-			kit.label("POLNÍ BOUDA", Vector3(cp.x, 2.5, -3.08), 48, 0.0035)
+			kit.box(Vector3(Part2.world_x(cp.x), 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("655e47"))
+			kit.box(Vector3(Part2.world_x(cp.x), 2.9, -4.4), Vector3(5.0, 0.2, 3), Color("414e51"))
+			kit.box(Vector3(Part2.world_x(cp.x), 1.1, -3.12), Vector3(1.1, 2.2, 0.08), Color("293a3c"))
+			kit.label("POLNÍ BOUDA", Vector3(Part2.world_x(cp.x), 2.5, -3.08), 48, 0.0035)
 	Game.state_changed.connect(_on_state)
 
 func interact(it: Dictionary) -> bool:
@@ -48,7 +48,7 @@ func interact(it: Dictionary) -> bool:
 		if id == "rest_" + cp.id:
 			if busy or Game.state != Game.State.PLAY or player.dead or player.locked:
 				return true
-			if absf(player.global_position.x - cp.x) > 1.8 or absf(player.global_position.y) > 0.3:
+			if absf(player.global_position.x - Part2.world_x(cp.x)) > 1.8 or absf(player.global_position.y) > 0.3:
 				return true
 			if director.is_fighting():
 				Game.say("Nejdřív vyčisti okolí odpočívadla.", 2.0)
@@ -69,7 +69,7 @@ func _rest(cp: Dictionary) -> void:
 		return
 	player.heal(Player.MAX_HEALTH)
 	player.equip_weapon(player.weapon_id)
-	last_position = Vector3(cp.x, 0.05, 0)
+	last_position = Vector3(Part2.world_x(cp.x), 0.05, 0)
 	last_id = cp.id
 	player.set_inside(false)
 	player.locked = false

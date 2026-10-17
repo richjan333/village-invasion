@@ -93,7 +93,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	Game.set_state(Game.State.LOSE)
 	check(pieces.retry_finale(), "farm retry handles death locally")
 	check(not p.dead and p.health == Player.MAX_HEALTH and p.ammo == 8, "checkpoint restores hero")
-	check(p.global_position.x == 1744 and Game.kills == saved_kills, "checkpoint returns to gate without duplicate kills")
+	check(p.global_position.x == Part2.world_x(1744.0) and Game.kills == saved_kills, "checkpoint returns to gate without duplicate kills")
 	f = pieces.finale
 	f.set_physics_process(false)
 	p.global_position.x = 1835
