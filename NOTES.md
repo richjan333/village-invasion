@@ -109,3 +109,10 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
 **Kája – hotovo:** sjednocený svetr/krk, vymodelovaná hlava s malovaným obličejem, kudrnaté vlasy, brýle, sluchátka, walkman, pásek s přezkou, džíny sjednocené s teniskami, kratší dvouhlavňová flinta držená jako puška (podpůrná ruka = ArmB, viz `player.gd`).
 **Kája – TODO:** prsty a pěsti, výraz obličeje (úsměv/mračení při střelbě), animace přebíjení, hlava zblízka trochu špičatá, odstín kůže `SKIN` v `tools/kaja.py`.
 **Další na řadě:** Milan, tři sousedé, tři sousedky, vetřelci (stejný postup jako Kája); pak auta (zatím „hrozná" podle zadavatele).
+
+## Úvod: dům v černotě a rozhovor s Milanem (hotovo)
+- Při `story.begin()` se zavolá `level.set_void(true)`: skryje se všechno kromě Kájova domu, nebe je černé, slunce vypnuté. Světlo dopadá do domu
+  šikmo přes okna (`Level._window_shafts()`: kuchyně červeně, ložnice a půda studeně; všechny paprsky padají stejným směrem).
+- Při odchodu (`story._exit_house`) Kája vyjde do tmy, dům zhasne (`level.fade_house_dark`), v černotě se přehraje `scripts/milan_scene.gd`
+  (Milan přiběhne, panikaří, Kája zvedne flintu a vyrazí; Enter/mezerník přeskočí), pak titulní karta „Lhota“ a Kája stojí na ulici (`set_void(false)`).
+- `--skipintro` void nepoužívá (svět zůstává). Test: `godot --headless --path . -- --exittest`.

@@ -36,8 +36,8 @@ static func build(parent: Node3D) -> void:
 	we.environment = env
 	parent.add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-20, -55, 0)
-	sun.light_color = Color(1.0, 0.78, 0.55)
+	sun.rotation_degrees = Vector3(-9, -55, 0)      # dusk: the sun just above the roofs, long shadows
+	sun.light_color = Color(1.0, 0.66, 0.42)
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
