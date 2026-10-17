@@ -25,6 +25,9 @@ func _opt(prefix: String) -> String:
 	return ""
 
 func _ready() -> void:
+	var death_arg := _opt("--deathstyle=").to_upper()
+	if death_arg in ["A", "D"]:
+		Enemy.death_style = death_arg
 	if _opt("--viewbaked=") != "":
 		_view_baked(_opt("--viewbaked="))
 		return
@@ -508,10 +511,15 @@ func _shot() -> void:
 		story.stage = "gun"
 		player.locked = false
 		player.global_position = Vector3(-1.5, 0.05, 0)
-	if _flag("--shot-kill"):
+	if _flag("--shot-kill") or _flag("--shot-killair"):
 		await get_tree().create_timer(1.0).timeout
 		for n in get_tree().get_nodes_in_group("enemy"):
-			(n as Enemy).take_damage(9999)
+			var enemy := n as Enemy
+			if _flag("--shot-killair"):
+				enemy.position.y += 1.8
+				if enemy.kind != "drone":
+					enemy.velocity.y = 0.0
+			enemy.take_damage(9999)
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()
@@ -1361,21 +1369,52 @@ func _deathtest() -> void:
 	for i in 3:
 		var enemy := Enemy.new()
 		enemy.setup(["runner", "heavy", "drone"][i])
-		enemy.position = player.global_position + Vector3(3.0 + i * 2.0, 0.0 if i < 2 else 1.4, 0.0)
+		enemy.position = player.global_position + Vector3(16.0 + i * 3.0, 1.8, 0.0)      # clear street: no ladder shaft in the ground
 		add_child(enemy)
 		made.append(enemy)
 		call_deferred("_kill_test_enemy", enemy)
-	await get_tree().create_timer(8.0).timeout
-	var alive := 0
-	for enemy in made:
-		if is_instance_valid(enemy):
-			alive += 1
-	var stains := get_tree().get_nodes_in_group("death_decal").size()
-	if alive == 0 and stains <= 24:
+	var failures: Array[String] = []
+	var checked := {}      # the floor test runs the moment a ragdoll freezes: the saucer then carries the body down into the ground
+	var waited := 0.0
+	while waited < 4.0 and checked.size() < 2:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		for i in 2:
+			var enemy := made[i]
+			if checked.has(i) or not is_instance_valid(enemy) or enemy._ragdoll_bodies.is_empty():
+				continue
+			var all_frozen := true
+			for body in enemy._ragdoll_bodies:
+				if not body.freeze:
+					all_frozen = false
+					break
+			if not all_frozen:
+				continue
+			checked[i] = true
+			var kind: String = ["runner", "heavy", "drone"][i]
+			for body in enemy._ragdoll_bodies:
+				# the centre of every body must rest on or above the floor: a part that tunnelled through ends metres below it
+				if body.global_position.y < enemy._floor_y - 0.1:
+					failures.append("part below floor %.2f < %.2f (D, %s)" % [body.global_position.y, enemy._floor_y, kind])
+	for i in 2:
+		if not checked.has(i):
+			failures.append("not frozen within 4s (D, %s)" % ["runner", "heavy"][i])
+	await get_tree().create_timer(6.0).timeout
+	var bodies := get_tree().get_nodes_in_group("ragdoll_body").size()
+	var decals := get_tree().get_nodes_in_group("death_decal").size()
+	for i in made.size():
+		if is_instance_valid(made[i]):
+			failures.append("node survived 10s (D, %s)" % ["runner", "heavy", "drone"][i])
+	if bodies > 64:
+		failures.append("%d rigid bodies remain (D, all)" % bodies)
+	if decals > 24:
+		failures.append("%d stains remain (D, all)" % decals)
+	if failures.is_empty():
 		print("DEATHTEST OK")
 	else:
-		print("DEATHTEST FAIL: %d enemies remain, %d decals" % [alive, stains])
-	get_tree().quit(0 if alive == 0 and stains <= 24 else 1)
+		for reason in failures:
+			print("DEATHTEST FAIL: ", reason)
+	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _kill_test_enemy(enemy: Enemy) -> void:
 	if is_instance_valid(enemy):
