@@ -10308,84 +10308,11 @@ model = "trash_bin"
 outline = false
 shadow = false
 
-[node name="bush_round_1655" type="Node3D" parent="." unique_id=2029624557]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 76.75606, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="hedge_1656" type="Node3D" parent="." unique_id=957849854]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 103.210815, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
-[node name="hedge_1657" type="Node3D" parent="." unique_id=319066363]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 124.772705, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
-[node name="hedge_1658" type="Node3D" parent="." unique_id=1947113213]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 148.88358, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
-[node name="bush_round_1659" type="Node3D" parent="." unique_id=751529033]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 159.62341, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1660" type="Node3D" parent="." unique_id=251103215]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 190.50049, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1661" type="Node3D" parent="." unique_id=943475480]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 204.131, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1662" type="Node3D" parent="." unique_id=1322409681]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 224.59953, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1663" type="Node3D" parent="." unique_id=1055456847]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 241.29417, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
 [node name="trash_bin_1664" type="Node3D" parent="." unique_id=2124120964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264.32913, 0, 1.25)
 script = ExtResource("1_yph88")
 model = "trash_bin"
 outline = false
-shadow = false
-
-[node name="bush_round_1665" type="Node3D" parent="." unique_id=958236206]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 287.01532, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="hedge3_1666" type="Node3D" parent="." unique_id=1867058804]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 307.97775, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge3"
 shadow = false
 
 [node name="trash_bin_1667" type="Node3D" parent="." unique_id=428283911]
@@ -10395,104 +10322,11 @@ model = "trash_bin"
 outline = false
 shadow = false
 
-[node name="bush_round_1668" type="Node3D" parent="." unique_id=2121336542]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 343.50308, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1669" type="Node3D" parent="." unique_id=86477713]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 365.79996, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1670" type="Node3D" parent="." unique_id=196618001]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 384.7221, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="hedge_1671" type="Node3D" parent="." unique_id=1397787193]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 403.74847, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
-[node name="hedge_1672" type="Node3D" parent="." unique_id=1816002239]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 425.58295, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
-[node name="bush_round_1673" type="Node3D" parent="." unique_id=1568178865]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 440.87772, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1674" type="Node3D" parent="." unique_id=492181526]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 463.86414, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1675" type="Node3D" parent="." unique_id=2010863268]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 486.47525, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1676" type="Node3D" parent="." unique_id=1752377932]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 505.6181, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="bush_round_1677" type="Node3D" parent="." unique_id=1466600817]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 527.821, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="hedge3_1678" type="Node3D" parent="." unique_id=1737342497]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 549.45856, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge3"
-shadow = false
-
-[node name="bush_round_1679" type="Node3D" parent="." unique_id=2100631091]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 564.5488, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
-[node name="hedge_1680" type="Node3D" parent="." unique_id=1562254639]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 588.69037, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
 [node name="trash_bin_1681" type="Node3D" parent="." unique_id=940260106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 607.8272, 0, 1.25)
 script = ExtResource("1_yph88")
 model = "trash_bin"
 outline = false
-shadow = false
-
-[node name="hedge3_1682" type="Node3D" parent="." unique_id=1807660167]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 632.81116, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge3"
 shadow = false
 
 [node name="trash_bin_1683" type="Node3D" parent="." unique_id=420729760]
@@ -10502,12 +10336,6 @@ model = "trash_bin"
 outline = false
 shadow = false
 
-[node name="hedge_1684" type="Node3D" parent="." unique_id=221873729]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 665.43317, 0, 1.3)
-script = ExtResource("1_yph88")
-model = "hedge"
-shadow = false
-
 [node name="trash_bin_1685" type="Node3D" parent="." unique_id=74668982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 681.3009, 0, 1.25)
 script = ExtResource("1_yph88")
@@ -10515,24 +10343,10 @@ model = "trash_bin"
 outline = false
 shadow = false
 
-[node name="bush_round_1686" type="Node3D" parent="." unique_id=485735163]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 876.00507, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
-outline = false
-shadow = false
-
 [node name="trash_bin_1687" type="Node3D" parent="." unique_id=2005527978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 897.1067, 0, 1.25)
 script = ExtResource("1_yph88")
 model = "trash_bin"
-outline = false
-shadow = false
-
-[node name="bush_round_1688" type="Node3D" parent="." unique_id=1920625805]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 917.6861, 0, 1.2)
-script = ExtResource("1_yph88")
-model = "bush_round"
 outline = false
 shadow = false
 
@@ -26197,7 +26011,7 @@ emission = Color(1, 0.1, 0.1, 1)
 energy = 3.0
 
 [node name="Block_4035" type="MeshInstance3D" parent="." unique_id=694081453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.2, 1.25, -0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.2, 1.25, 0.9)
 script = ExtResource("5_1u6js")
 size = Vector3(0.1, 2.5, 0.1)
 look = 3
@@ -26206,7 +26020,7 @@ metallic = 0.9
 rough = 0.3
 
 [node name="Block_4036" type="MeshInstance3D" parent="." unique_id=800796761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8, 1.25, -0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8, 1.25, 0.9)
 script = ExtResource("5_1u6js")
 size = Vector3(0.1, 2.5, 0.1)
 look = 3
@@ -26215,14 +26029,14 @@ metallic = 0.9
 rough = 0.3
 
 [node name="Block_4037" type="MeshInstance3D" parent="." unique_id=866743348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.58, -0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.58, 0.9)
 script = ExtResource("5_1u6js")
 size = Vector3(3, 0.14, 1.5)
 look = 2
 color = Color(0.5, 0.52, 0.5, 1)
 
 [node name="Block_4038" type="MeshInstance3D" parent="." unique_id=1013456928]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 1.2, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 1.2, 0.3)
 script = ExtResource("5_1u6js")
 size = Vector3(2.5, 1.9, 0.04)
 look = 3
@@ -26230,37 +26044,37 @@ color = Color(0.4, 0.62, 0.66, 1)
 rough = 0.1
 
 [node name="Block_4039" type="MeshInstance3D" parent="." unique_id=1847815642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.52, -1.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.52, 0.5)
 script = ExtResource("5_1u6js")
 size = Vector3(2.1, 0.07, 0.4)
 color = Color(0.55, 0.36, 0.2, 1)
 
 [node name="Block_4040" type="MeshInstance3D" parent="." unique_id=1779021809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.8, -1.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.8, 0.33)
 script = ExtResource("5_1u6js")
 size = Vector3(2.1, 0.3, 0.05)
 color = Color(0.5, 0.32, 0.18, 1)
 
 [node name="Block_4041" type="MeshInstance3D" parent="." unique_id=182298693]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 0.25, -1.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 0.25, 0.5)
 script = ExtResource("5_1u6js")
 size = Vector3(0.06, 0.5, 0.35)
 color = Color(0.3, 0.3, 0.34, 1)
 
 [node name="Block_4042" type="MeshInstance3D" parent="." unique_id=275020341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.4, 0.25, -1.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.4, 0.25, 0.5)
 script = ExtResource("5_1u6js")
 size = Vector3(0.06, 0.5, 0.35)
 color = Color(0.3, 0.3, 0.34, 1)
 
 [node name="Block_4043" type="MeshInstance3D" parent="." unique_id=1948703415]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, -0.14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, 1.66)
 script = ExtResource("5_1u6js")
 size = Vector3(3, 0.3, 0.04)
 color = Color(0.1, 0.35, 0.65, 1)
 
 [node name="Block_4044" type="MeshInstance3D" parent="." unique_id=1523528035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.5, -1.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.5, 0.33)
 script = ExtResource("5_1u6js")
 size = Vector3(0.45, 0.65, 0.03)
 color = Color(0.95, 0.9, 0.5, 1)
@@ -27460,3 +27274,94 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 890, 7.6, 0.4)
 script = ExtResource("5_1u6js")
 size = Vector3(0.1, 0.16, 0.1)
 color = Color(0.85, 0.88, 0.9, 1)
+
+[node name="fence_wire_fx11240" type="Node3D" parent="." unique_id=1314274838]
+transform = Transform3D(0.273585, 0, 0, 0, 1, 0, -0, 0, 1, 2.2, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_fx96970" type="Node3D" parent="." unique_id=579108633]
+transform = Transform3D(0.306604, 0, 0, 0, 1, 0, -0, 0, 1, 15.835, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_fx64684" type="Node3D" parent="." unique_id=1466724051]
+transform = Transform3D(0.542453, 0, 0, 0, 1, 0, -0, 0, 1, 70.785, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_fx46288" type="Node3D" parent="." unique_id=357955741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 77.32, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="gate_pillar_fx80194" type="Node3D" parent="." unique_id=1618964633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 85.98, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="fence_wire_fx52100" type="Node3D" parent="." unique_id=431018007]
+transform = Transform3D(0.603774, 0, 0, 0, 1, 0, -0, 0, 1, 139.85, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_fx25149" type="Node3D" parent="." unique_id=868035679]
+transform = Transform3D(0.306604, 0, 0, 0, 1, 0, -0, 0, 1, 153.835, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_fx3016" type="Node3D" parent="." unique_id=1416394434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 160.12, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="gate_pillar_fx39839" type="Node3D" parent="." unique_id=1699979835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 168.78, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="gate_pillar_fx72479" type="Node3D" parent="." unique_id=1158914636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 243.42, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="gate_pillar_fx60971" type="Node3D" parent="." unique_id=1535573565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 341.18, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+
+[node name="fence_wire_fx29122" type="Node3D" parent="." unique_id=1174149237]
+transform = Transform3D(0.462264, 0, 0, 0, 1, 0, -0, 0, 1, 689.5, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_fx23692" type="Node3D" parent="." unique_id=548472250]
+transform = Transform3D(0.683962, 0, 0, 0, 1, 0, -0, 0, 1, 754.735, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="fence_wire_fx9359" type="Node3D" parent="." unique_id=1278593051]
+transform = Transform3D(0.165094, 0, 0, 0, 1, 0, -0, 0, 1, 859.185, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "fence_wire"
+shadow = false
+
+[node name="gate_pillar_fx72544" type="Node3D" parent="." unique_id=618005487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 893.42, 0, -0.7)
+script = ExtResource("1_yph88")
+model = "gate_pillar"
+shadow = false
+

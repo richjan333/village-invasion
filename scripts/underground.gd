@@ -126,7 +126,7 @@ func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
 	lining.shader = load("res://shaders/lining.gdshader")
 	lining.set_shader_parameter("radius", PIPE_RI)
 	var wins: Array = []
-	var n := 1 if len < 24.0 else 2
+	var n := maxi(1, int(round(len / 20.0)))      # a broken-open window with its own shaft about every 20 m
 	var slot := len / n
 	for i in n:
 		var w := rng.randf_range(4.5, 6.5)
@@ -159,10 +159,28 @@ func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
 		if not inside_window:
 			_tube(jx - 0.09, jx + 0.09, PIPE_RO + 0.045, PIPE_RO - 0.02, 0, 360, "shell", collar, Vector3(0, ty, pz))
 		jx += 2.4
-	# drain shaft down into the first window, with ladder and a faint shaft of light
-	var sx: float = (wins[0].x + wins[0].y) / 2.0
+	# a drain shaft down into every window, with ladder and a faint shaft of light
 	var top := -0.3
 	var bot := ty + PIPE_RO
+	var floor_y := ty - PIPE_RI
+	for wn in wins:
+		_shaft((wn.x + wn.y) / 2.0, top, bot, floor_y, wz)
+	# mice patrol the whole run but are only seen while passing a window
+	var wv: Array[Vector2] = []
+	for w in wins:
+		wv.append(w)
+	for i in rng.randi_range(2, 4) * n:
+		var m := Mouse.new()
+		m.x_min = tx + 0.6
+		m.x_max = tx + len - 0.6
+		m.speed = rng.randf_range(0.8, 1.6)
+		m.windows = wv
+		m.position = Vector3(rng.randf_range(m.x_min, m.x_max), floor_y + 0.06, wz)
+		add_child(m)
+
+# One drain shaft: dark well, rails and rungs of a ladder, a faint beam of light and the grate at the kerb.
+func _shaft(sx: float, top: float, bot: float, floor_y: float, wz: float) -> void:
+	var fz := face_z
 	_box(Vector3(sx, (top + bot) / 2.0, fz + 0.02), Vector3(1.0, top - bot, 0.3), Color(0.05, 0.04, 0.08))
 	for sgn in [-1.0, 1.0]:
 		_box(Vector3(sx + sgn * 0.28, (top + bot) / 2.0, fz + 0.2), Vector3(0.05, top - bot, 0.05), Color(0.32, 0.28, 0.35))
@@ -170,7 +188,6 @@ func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
 	while ry < top - 0.1:
 		_cyl(Vector3(sx, ry, fz + 0.2), 0.025, 0.56, Color(0.42, 0.38, 0.42), true, Color.BLACK, 0.0, true)
 		ry += 0.32
-	var floor_y := ty - PIPE_RI
 	var beam := MeshInstance3D.new()
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2.0, top - floor_y)
@@ -185,18 +202,6 @@ func _sewer(rng: RandomNumberGenerator, tx: float, len: float) -> void:
 	_box(Vector3(sx, 0.012, fz - 0.55), Vector3(1.2, 0.025, 0.9), Color(0.12, 0.1, 0.14))
 	for i in 6:
 		_box(Vector3(sx - 0.45 + i * 0.18, 0.026, fz - 0.55), Vector3(0.07, 0.01, 0.78), Color(0.0, 0.0, 0.0), Color(0.6, 0.8, 0.8), 0.9)
-	# mice patrol the whole run but are only seen while passing a window
-	var wv: Array[Vector2] = []
-	for w in wins:
-		wv.append(w)
-	for i in rng.randi_range(2, 4):
-		var m := Mouse.new()
-		m.x_min = tx + 0.6
-		m.x_max = tx + len - 0.6
-		m.speed = rng.randf_range(0.8, 1.6)
-		m.windows = wv
-		m.position = Vector3(rng.randf_range(m.x_min, m.x_max), floor_y + 0.06, wz)
-		add_child(m)
 
 # One MultiMeshInstance3D for many copies of a kit model: mesh and (toon-restyled) materials are taken from a regular instance.
 func _multi(model: String, xforms: Array, tint := Color.WHITE) -> void:
@@ -282,13 +287,7 @@ func _underground_tiles(x0: float, x1: float, rng: RandomNumberGenerator) -> voi
 
 func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 	var fz := face_z
-	var tx := x0
-	while tx < x1:
-		var len := rng.randf_range(18.0, 34.0)
-		var gap := rng.randf_range(10.0, 22.0)
-		if tx + len <= x1:
-			_sewer(rng, tx, len)
-		tx += len + gap
+	_sewer(rng, x0, x1 - x0)      # one unbroken sewer over the whole strip (the strips butt end to end)
 	# roots hanging from the surface
 	var x := x0
 	while x < x1:

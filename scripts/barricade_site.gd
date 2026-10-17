@@ -8,9 +8,11 @@ const TOP := ["bucket", "gnome", "chair", "planks", "beam", "ladder"]
 const FLAT := ["beam", "ladder", "door", "planks", "mattress"]
 const SCALE := {"bike": 0.85, "beam": 0.9, "planks": 0.9, "wire": 1.0, "tire": 1.0, "barrow": 0.9, "ladder": 0.95, "door": 0.9,
 	"mattress": 0.9, "bucket": 1.0, "gnome": 1.0, "chair": 1.0}
-# pile slots: x offset and layer height
-const SLOTS := [Vector2(-1.0, 0.0), Vector2(-0.35, 0.0), Vector2(0.35, 0.0), Vector2(1.0, 0.0), Vector2(-0.65, 0.55),
-	Vector2(0.0, 0.6), Vector2(0.65, 0.55), Vector2(-0.25, 1.05), Vector2(0.4, 1.05)]
+# pile slots: x offset, layer height, z offset (0 = on the pavement, 1.5 = out on the road: the pile blocks the street, review wish "wider")
+const SLOTS := [Vector3(-1.8, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(-0.3, 0.0, 0.0), Vector3(0.4, 0.0, 0.0), Vector3(1.1, 0.0, 0.0), Vector3(1.8, 0.0, 0.0),
+	Vector3(-1.4, 0.55, 0.0), Vector3(-0.5, 0.6, 0.0), Vector3(0.4, 0.6, 0.0), Vector3(1.3, 0.55, 0.0), Vector3(-0.9, 1.05, 0.0), Vector3(0.5, 1.05, 0.0),
+	Vector3(-1.6, 0.0, 1.5), Vector3(-0.55, 0.0, 1.5), Vector3(0.55, 0.0, 1.5), Vector3(1.6, 0.0, 1.5), Vector3(-0.5, 0.55, 1.5), Vector3(0.5, 0.55, 1.5)]
+const HALF_COVER := 2.4      # the hero is covered within this distance of the pile's middle
 const CARRIERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 const WALK_SPEED := 3.2
 
@@ -49,9 +51,9 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	var t := TOP.duplicate()
 	t.shuffle()
 	for i in SLOTS.size():
-		if i < 4:
-			_kinds.append(b[i])
-		elif i < 7:
+		if SLOTS[i].y < 0.3:
+			_kinds.append(b[i % b.size()])
+		elif SLOTS[i].y < 0.8:
 			_kinds.append(b[(i) % b.size()] if i % 2 == 0 else t[i % t.size()])
 		else:
 			_kinds.append(t[i % t.size()])
@@ -73,8 +75,8 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ pieces
 
 func _slot_pos(slot: int) -> Vector3:
-	var s: Vector2 = SLOTS[slot]
-	return Vector3(site_x + s.x, s.y, 0.95 + _rng.randf_range(-0.1, 0.1))
+	var s: Vector3 = SLOTS[slot]
+	return Vector3(site_x + s.x, s.y, 0.95 + s.z + _rng.randf_range(-0.1, 0.1))
 
 func _make_piece(kind: String) -> Node3D:
 	var m := Art.model("junk_" + kind)

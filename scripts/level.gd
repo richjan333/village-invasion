@@ -737,7 +737,7 @@ func _barricade_realize(model: String, x: float, villagers: PackedStringArray) -
 	add_child(site)
 	site.setup(self, x, int(x * 10.0))
 	sites.append(site)
-	var half := 1.45 if model == "sandbags" else (1.5 if model == "hay" else (1.45 if model == "panels" else 1.35))
+	var half := BarricadeSite.HALF_COVER
 	_pending_covers.append(Vector2(x - half, x + half))
 	site.cover = Vector2(x - half, x + half)
 	var mk := _label("[C]", Vector3(x, 1.85, 0.95), 64, 0.006, Color(0.45, 1.0, 0.9), Color(0.0, 0.15, 0.15))
@@ -2324,7 +2324,8 @@ func nearest_door(x: float) -> float:
 	var bd := 1e9
 	for h in _houses:
 		var info: Array = HOUSE_INFO.get(h[0], [6.0, 2.1])
-		var dx: float = h[1] + (info[1] if absf(info[1]) < 50.0 else 0.0)
+		var sgn := -1.0 if (h.size() > 3 and h[3]) else 1.0      # a mirrored house has its door (and gate) on the other side
+		var dx: float = h[1] + (info[1] * sgn if absf(info[1]) < 50.0 else 0.0)
 		if absf(dx - x) < bd:
 			bd = absf(dx - x)
 			best = dx
