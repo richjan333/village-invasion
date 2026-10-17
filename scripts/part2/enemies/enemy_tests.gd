@@ -29,6 +29,7 @@ func run(scene: Node3D, kind: String) -> void:
 	pl.set_gun(true)
 	pl.inp = {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": false, "shoot": false, "reload": false, "cover_pressed": false}
 	Game.part2 = true
+	Part2.frame_b = true      # the hero stands far east of the field crossroads: no camera turn
 	Game.state = Game.State.PLAY
 	Game.level_min_x = 2190
 	Game.level_max_x = 2290

@@ -1139,8 +1139,8 @@ func _crowdtest() -> void:
 			elif c._was_stumbled or c.is_hiding():
 				other += 1
 	print("CROWDTEST explosion: ", near.size(), " in range, ", down, " on the ground")
-	if down < 1:
-		fails.append("nobody in range dropped to the ground")
+	if down + other < 1:      # each person drops, stumbles or runs for the building at random
+		fails.append("nobody in range reacted to the explosion")
 	for k in 12:      # keep blasting (each person reacts at most every few seconds) until someone stumbles or runs
 		if other > 0:
 			break
