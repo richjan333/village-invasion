@@ -114,7 +114,7 @@ func interact(it: Dictionary) -> void:
 		"television": await _home_detail("KÁJA: Zkouška vysílání. Obraz nikde.")
 		"calendar": await _home_detail("KÁJA: Jedenáctého května. A já mám dneska jít na praxi…")
 		"window": await _look_out()
-		"stairs_up": await _climb(Vector3(-4.95, Level.F2 + 0.05, 0), -1)
+		"stairs_up": await _climb(Vector3(-0.9, Level.F2 + 0.05, 0), -1)
 		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
 		"hatch_up": await _climb(Vector3(-1.5, Level.F3 + 0.05, 0), 1, 2.0)
 		"hatch_down": await _climb(Vector3(-1.5, Level.F2 + 0.05, 0), -1, 2.0)
@@ -138,7 +138,15 @@ func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 	player.facing = face
 	player.script_speed = 3.0
 	var tw := create_tween()
-	tw.tween_property(player, "global_position", to, dur).set_trans(Tween.TRANS_SINE)
+	if maxf(player.position.y, to.y) < Level.F3 - 0.3 and maxf(player.position.y, to.y) > Level.F2 - 0.2:
+		var route := [Vector3(-0.9, 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, 0.3), Vector3(-0.9, Level.F2 + 0.05, 0.3)]
+		if face > 0:
+			route.reverse()
+		for point in route:
+			tw.tween_property(player, "global_position", point, dur * 0.45)
+		tw.tween_property(player, "global_position", to, 0.25)
+	else:
+		tw.tween_property(player, "global_position", to, dur).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 	player.script_speed = 0.0
 	player.velocity = Vector3.ZERO

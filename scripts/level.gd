@@ -1189,17 +1189,15 @@ func _bedroom() -> void:
 	_box(Vector3(MIN_X - 0.1, 2.3, 0.4), Vector3(0.3, 4.6, 4.4), Color(0.62, 0.45, 0.5))
 	_box(Vector3(MIN_X - 0.1, F2 + 2.2, 0.4), Vector3(0.3, 4.5, 4.4), Color(0.62, 0.45, 0.5))
 	_box(Vector3(-0.1, F2 + 2.2, 0.3), Vector3(0.5, 4.5, 4.4), Color(0.7, 0.58, 0.48))
-	_box(Vector3(-0.1, 3.7, 0.3), Vector3(0.5, 1.8, 4.4), Color(0.7, 0.58, 0.48))
-	for z in [-1.6, 1.8]:
-		_box(Vector3(-0.1, 1.4, z), Vector3(0.5, 2.8, 0.35), Color(0.55, 0.4, 0.3), Color.BLACK, 0.0, true)
-	# room dividers: wall stubs at the back and a beam at the ceiling
+	_house_portal(-0.1, 0.0, 4.6, Color(0.7, 0.58, 0.48))
+	# Matching painted timber jambs make the cutaway read as separate rooms.
 	for dx in [-10.2, -5.0]:
-		_box(Vector3(dx, 2.3, -1.15), Vector3(0.22, 4.6, 0.9), Color(0.82, 0.74, 0.6), Color.BLACK, 0.0, true)
-		_box(Vector3(dx, ceil_y - 0.35, 1.0), Vector3(0.24, 0.5, 5.2), Color(0.45, 0.3, 0.2), Color.BLACK, 0.0, true)
+		_house_portal(dx, 0.0, 4.6, Color(0.82, 0.74, 0.6))
 	# first-floor ceiling / second-floor slab with exposed cut face (open above the stairwell)
 	var slab_col := Color(0.9, 0.84, 0.72)
-	_box(Vector3(-11.35, ceil_y + 0.04, 1.0), Vector3(13.3, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
-	_box(Vector3(-1.15, ceil_y + 0.04, 1.0), Vector3(3.7, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
+	_box(Vector3(-11.45, ceil_y + 0.04, 1.0), Vector3(13.1, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
+	_box(Vector3(0.175, ceil_y + 0.04, 1.0), Vector3(1.05, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
+	_box(Vector3(-2.625, ceil_y + 0.04, 2.25), Vector3(4.55, 0.16, 2.7), slab_col)
 	_upstairs()
 	_stairs()
 	_roof(-18.0, 0.7, CEIL3)
@@ -1301,7 +1299,7 @@ func _bedroom() -> void:
 	# ---- by the front door: mat and a potted plant
 	_pat(Vector3(0.9, 0.02, 0.2), Vector3(1.3, 0.04, 0.8), Color(0.45, 0.3, 0.2), Color(0.3, 0.2, 0.14), 0, 0.12, true)
 	# Warm street light revealed as the door swings open.
-	_box(Vector3(0.36, 1.45, -1.35), Vector3(0.08, 2.7, 2.8), Color(1.0, 0.72, 0.38), Color(1.0, 0.54, 0.22), 1.2)
+	_box(Vector3(0.36, 1.3, 0.0), Vector3(0.08, 2.45, 1.1), Color(1.0, 0.72, 0.38), Color(1.0, 0.54, 0.22), 1.2)
 
 
 # ------------------------------------------------------------------ second floor: a 1980s Czechoslovak flat
@@ -1309,12 +1307,11 @@ func _upstairs() -> void:
 	var fy := F2 + 0.05           # furniture base on the new floor
 	var wall_y := F2 + 2.2
 	var wall_h := 4.4
-	var hole_x0 := -4.7
-	var hole_x1 := -3.0
-	# floors: parquet on the left, brown lino in the hall
-	_pat(Vector3(-11.2, F2 + 0.03, 1.0), Vector3(12.4, 0.06, 5.2), Color(0.62, 0.42, 0.26), Color(0.5, 0.33, 0.2), 2, 0.45, true)
-	_pat(Vector3(-4.85 - 0.0, F2 + 0.03, 1.0), Vector3(0.3, 0.06, 5.2), Color(0.62, 0.42, 0.26), Color(0.5, 0.33, 0.2), 2, 0.45, true)
-	_pat(Vector3(-1.65, F2 + 0.03, 1.0), Vector3(2.7, 0.06, 5.2), Color(0.62, 0.38, 0.2), Color(0.38, 0.24, 0.14), 1, 0.4, true)
+	var hole_x0 := -4.9
+	var hole_x1 := -0.35
+	# Parquet stops at the stairwell; a cutaway strip remains along the front.
+	_pat(Vector3(-11.15, F2 + 0.03, 1.0), Vector3(12.5, 0.06, 5.2), Color(0.62, 0.42, 0.26), Color(0.5, 0.33, 0.2), 2, 0.45, true)
+	_pat(Vector3(-2.625, F2 + 0.03, 2.25), Vector3(4.55, 0.06, 2.7), Color(0.62, 0.38, 0.2), Color(0.38, 0.24, 0.14), 1, 0.4, true)
 	_pat(Vector3(-8.0, F2 + 0.07, 0.4), Vector3(3.6, 0.03, 2.4), Color(0.2, 0.5, 0.52), Color(0.85, 0.7, 0.35), 5, 0.4, true)
 	# walls: floral paper, striped kids' room, ochre hall with wood panelling
 	_pat(Vector3(-14.0, wall_y, -1.65), Vector3(6.8, wall_h, 0.2), Color(0.88, 0.76, 0.5), Color(0.82, 0.45, 0.2), 7, 0.36)
@@ -1325,8 +1322,7 @@ func _upstairs() -> void:
 		_box(Vector3(seg[0], F2 + 0.1, -1.5), Vector3(seg[1], 0.2, 0.08), Color(0.36, 0.23, 0.15))
 		_box(Vector3(seg[0], CEIL2 - 0.1, -1.5), Vector3(seg[1], 0.2, 0.1), Color(0.86, 0.78, 0.66))
 	for dx in [-10.6, -5.0]:
-		_box(Vector3(dx, wall_y, -1.15), Vector3(0.22, wall_h, 0.9), Color(0.82, 0.74, 0.6), Color.BLACK, 0.0, true)
-		_box(Vector3(dx, CEIL2 - 0.35, 1.0), Vector3(0.24, 0.5, 5.2), Color(0.45, 0.3, 0.2), Color.BLACK, 0.0, true)
+		_house_portal(dx, F2, wall_h, Color(0.82, 0.74, 0.6))
 	_box(Vector3(-8.75, CEIL2 + 0.04, 1.0), Vector3(17.9, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	# the carpet on the wall: a staple of every flat
 	var carpet := _box(Vector3(-11.95, F2 + 2.05, -1.5), Vector3(2.8, 1.7, 0.05), Color(0.6, 0.15, 0.15))
@@ -1402,29 +1398,50 @@ func _stick(pos: Vector3) -> void:
 	var bl := _box(pos + Vector3(0.14, 0.12, 0), Vector3(0.45, 0.14, 0.05), Color(0.75, 0.55, 0.32))
 	bl.rotation_degrees.z = -4.0
 
-# Straight stairs against the back wall of the living room, climbing to the left up to the second floor.
+# Open doorways in an X-normal cutaway wall: 1.1 m clear width,
+# centred on the gameplay lane. The foreground wall is cut away above dado height.
+func _house_portal(x: float, base: float, height: float, plaster: Color) -> void:
+	var opening := 1.1
+	var head := 2.55
+	var trim := Color(0.68, 0.52, 0.34)
+	_box(Vector3(x, base + height / 2.0, -1.15), Vector3(0.22, height, 1.0), plaster)
+	_box(Vector3(x, base + (height + head) / 2.0, 0), Vector3(0.22, height - head, opening + 0.24), plaster)
+	# A low cut face suggests the removed front wall without hiding the hero.
+	_box(Vector3(x, base + 0.3, 2.15), Vector3(0.22, 0.6, 2.96), plaster)
+	for z in [-1.0, 1.0]:
+		_box(Vector3(x, base + head / 2.0, z * (opening / 2.0 + 0.06)), Vector3(0.32, head, 0.12), trim)
+	_box(Vector3(x, base + head + 0.06, 0), Vector3(0.34, 0.12, opening + 0.24), trim)
+	_box(Vector3(x, base + 0.045, 0), Vector3(0.34, 0.06, opening), Color(0.42, 0.28, 0.17))
+
+# Two flights, 26 equal risers and a full turning landing.
+# Decorative stairs use the same scripted E traversal as the original cutaway.
 func _stairs() -> void:
-	var n := 18
-	var x_bot := -0.9
-	var x_top := -4.7
-	var dx := (x_bot - x_top) / n
-	var dy := F2 / n
-	for i in n:
-		var top := (i + 1) * dy
-		var cx := x_bot - (i + 0.5) * dx
-		var tone := 0.9 if i % 2 == 0 else 1.0
-		_box(Vector3(cx, top / 2.0, -1.35), Vector3(dx + 0.005, top, 0.4), Color(0.5, 0.32, 0.2) * tone, Color.BLACK, 0.0, false)
-		_box(Vector3(cx, top - 0.02, -1.15), Vector3(dx + 0.01, 0.045, 0.1), Color(0.68, 0.46, 0.28))
-	# stringer, handrail and balusters on the front edge
-	var ang := atan2(F2, -(x_top - x_bot))
-	var length := sqrt(pow(x_bot - x_top, 2) + F2 * F2)
-	var mid := Vector3((x_bot + x_top) / 2.0, F2 / 2.0 + 0.95, -1.0)
-	var hr := _box(mid, Vector3(length, 0.07, 0.07), Color(0.45, 0.28, 0.16))
-	hr.rotation.z = PI - ang
-	hr.set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
-	for i in range(0, n, 2):
-		var top := (i + 1) * dy
-		_box(Vector3(x_bot - (i + 0.5) * dx, top + 0.5, -1.0), Vector3(0.04, 1.0, 0.04), Color(0.35, 0.22, 0.12))
+	var n := 13
+	var run := 3.0
+	var rise := F2 / (2.0 * n)
+	var tread := run / n
+	var wood := Color(0.52, 0.34, 0.21)
+	for flight in 2:
+		var z := -0.95 if flight == 0 else 0.3
+		var base := flight * F2 / 2.0
+		var start := -0.9 if flight == 0 else -3.9
+		var direction := -1.0 if flight == 0 else 1.0
+		for i in n:
+			var x := start + direction * (i + 0.5) * tread
+			var y := base + (i + 1) * rise
+			_box(Vector3(x, y - rise / 2.0, z), Vector3(tread, rise, 1.1), wood)
+			_box(Vector3(x, y + 0.018, z), Vector3(tread + 0.025, 0.036, 1.14), Color(0.68, 0.47, 0.29))
+			if i % 3 == 0 or i == n - 1:
+				_box(Vector3(x, y + 0.46, z + 0.58), Vector3(0.055, 0.92, 0.055), wood)
+		var angle := atan2(direction * F2 / 2.0, run)
+		for offset in [-0.16, 0.96]:
+			var beam := _box(Vector3(-2.4, base + F2 / 4.0 + offset, z + 0.58), Vector3(Vector2(run, F2 / 2.0).length(), 0.09, 0.09), wood)
+			beam.rotation.z = angle
+	_box(Vector3(-0.6, F2 - 0.06, 0.3), Vector3(0.6, 0.12, 1.1), wood)
+	_box(Vector3(-4.4, F2 / 2.0 - 0.08, -0.325), Vector3(1.1, 0.16, 2.35), wood)
+	_box(Vector3(-4.9, F2 / 2.0 + 0.96, -0.325), Vector3(0.08, 0.08, 2.35), wood)
+	for z in [-1.45, -0.325, 0.8]:
+		_box(Vector3(-4.9, F2 / 2.0 + 0.46, z), Vector3(0.07, 0.92, 0.07), wood)
 
 # Pitched roof over the hero's house: shingle rows climbing from the front eave to a ridge at the back.
 func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
@@ -2314,28 +2331,28 @@ func _house_colliders() -> void:
 func _door() -> void:
 	# front door: a leaf hinged on the back post; closed it is edge-on to the camera, open it swings out into the street
 	door_pivot = Node3D.new()
-	door_pivot.position = Vector3(-0.1, 0.0, -1.4)
+	door_pivot.position = Vector3(-0.1, 0.0, -0.55)
 	add_child(door_pivot)
 	var leaf := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.16, 2.8, 3.0)
+	bm.size = Vector3(0.12, 2.5, 1.1)
 	leaf.mesh = bm
 	leaf.material_override = Art.toon(Color(0.42, 0.26, 0.16), Color.BLACK, 0.0, true)
-	leaf.position = Vector3(0, 1.4, 1.5)
+	leaf.position = Vector3(0, 1.25, 0.55)
 	door_pivot.add_child(leaf)
 	var handle := MeshInstance3D.new()
 	var hm := BoxMesh.new()
 	hm.size = Vector3(0.5, 0.08, 0.08)
 	handle.mesh = hm
 	handle.material_override = Art.shiny(Color(0.8, 0.7, 0.3), 0.9, 0.3)
-	handle.position = Vector3(0, 1.3, 2.6)
+	handle.position = Vector3(0, 1.2, 0.94)
 	door_pivot.add_child(handle)
 	var panel := MeshInstance3D.new()
 	var pm := BoxMesh.new()
-	pm.size = Vector3(0.22, 1.0, 1.1)
+	pm.size = Vector3(0.16, 1.0, 0.7)
 	panel.mesh = pm
 	panel.material_override = Art.toon(Color(0.52, 0.34, 0.22), Color.BLACK, 0.0, false)
-	panel.position = Vector3(0, 1.7, 1.5)
+	panel.position = Vector3(0, 1.55, 0.55)
 	door_pivot.add_child(panel)
 
 func _milan() -> void:
@@ -2444,7 +2461,7 @@ func _attic() -> void:
 	# --- interactables
 	add_interactable("window", win_x, 0.0, 1.0)
 	add_interactable("stairs_up", -1.5, 0.0, 0.55)
-	add_interactable("stairs_down", -3.9, F2, 0.85)
+	add_interactable("stairs_down", -0.9, F2, 0.85)
 	add_interactable("bed", -12.5, 0.0, 1.0)
 	add_interactable("wardrobe", -16.3, 0.0, 0.8)
 	add_interactable("amp", -15.2, 0.0, 0.5)

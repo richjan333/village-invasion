@@ -1544,7 +1544,7 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("stairs_up"))
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(4.0).timeout
 	if absf(player.global_position.y - Level.F2) > 0.3 or not player.is_on_floor():
 		fails.append("not on the second floor (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
@@ -1567,7 +1567,7 @@ func _introtest() -> void:
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
 	# The scripted exit now includes the camera move, door, walk and conversation.
-	await get_tree().create_timer(30.0).timeout
+	await get_tree().create_timer(36.0).timeout
 	if Game.state != Game.State.PLAY:
 		fails.append("state is not PLAY (x=%.1f state=%d stage=%s)" % [player.global_position.x, Game.state, story.stage])
 	if player.global_position.x < 1.5 or player.locked:
