@@ -1515,20 +1515,35 @@ func _it(id: String) -> Dictionary:
 
 # Dev: jumps to the moment Kája has the gun and walks to the door; checks Milan's call, the exit and the house swap.
 func _exittest() -> void:
-	await get_tree().create_timer(5.5).timeout        # the wake-up of the intro unlocks the hero at ~4.4 s
+	await get_tree().create_timer(12.5).timeout       # title card + the ringing phone: the hero is unlocked at ~11.5 s
+	Sfx.stop_loop("phone")
 	story.stage = "gun"
 	player.locked = false
 	player.global_position = Vector3(-1.5, 0.05, 0)
-	await get_tree().create_timer(32.0).timeout
+	await get_tree().create_timer(30.0).timeout
 	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done" and hud._card == null      # the title card has faded out
 	print("EXITTEST ", "PASS" if ok else "FAIL", " x=%.1f stage=%s exterior=%s interior=%s locked=%s" % [player.global_position.x, story.stage, level.exterior.visible, level.interior.visible, player.locked])
 	get_tree().quit(0 if ok else 1)
 
 func _introtest() -> void:
 	var fails: Array[String] = []
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(12.5).timeout       # title card (~4.4 s), the phone rings, Kája gets up (~11.5 s)
 	if player.locked:
 		fails.append("player still locked after the wake-up")
+	if story.stage != "ring":
+		fails.append("the phone should be ringing (stage=%s)" % story.stage)
+	story.interact(_it("window"))                      # while the phone rings the window is not available
+	await get_tree().create_timer(0.5).timeout
+	if story.looked or story.stage != "ring":
+		fails.append("window worked before the phone call")
+	player.global_position = Vector3(-0.85, Level.F2 + 0.05, 0)
+	await get_tree().create_timer(0.3).timeout
+	story.interact(_it("phone"))
+	await get_tree().create_timer(25.0).timeout        # Milan's call
+	if story.stage != "wake" or player.locked:
+		fails.append("the phone call did not finish (stage=%s locked=%s)" % [story.stage, player.locked])
+	player.global_position = Vector3(-6.3, 0.05, 0)
+	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("window"))
 	await get_tree().create_timer(10.5).timeout
 	if not story.looked or story.stage != "search":
@@ -1566,7 +1581,7 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
-	# The scripted exit now includes the camera move, door, walk and conversation.
+	# The scripted exit now includes the camera move, door, walk, fade to the street and conversation.
 	await get_tree().create_timer(30.0).timeout
 	if Game.state != Game.State.PLAY:
 		fails.append("state is not PLAY (x=%.1f state=%d stage=%s)" % [player.global_position.x, Game.state, story.stage])

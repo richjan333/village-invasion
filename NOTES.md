@@ -110,9 +110,13 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
 **Kája – TODO:** prsty a pěsti, výraz obličeje (úsměv/mračení při střelbě), animace přebíjení, hlava zblízka trochu špičatá, odstín kůže `SKIN` v `tools/kaja.py`.
 **Další na řadě:** Milan, tři sousedé, tři sousedky, vetřelci (stejný postup jako Kája); pak auta (zatím „hrozná" podle zadavatele).
 
-## Úvod: dům v černotě a rozhovor s Milanem (hotovo)
-- Při `story.begin()` se zavolá `level.set_void(true)`: skryje se všechno kromě Kájova domu, nebe je černé, slunce vypnuté. Světlo dopadá do domu
-  šikmo přes okna (`Level._window_shafts()`: kuchyně červeně, ložnice a půda studeně; všechny paprsky padají stejným směrem).
-- Při odchodu (`story._exit_house`) Kája vyjde do tmy, dům zhasne (`level.fade_house_dark`), v černotě se přehraje `scripts/milan_scene.gd`
-  (Milan přiběhne, panikaří, Kája zvedne flintu a vyrazí; Enter/mezerník přeskočí), pak titulní karta „Lhota“ a Kája stojí na ulici (`set_void(false)`).
-- `--skipintro` void nepoužívá (svět zůstává). Test: `godot --headless --path . -- --exittest`.
+## Úvod: telefon od Milana, dům v černotě, plynulý odchod na ulici (hotovo)
+- Hra začíná titulní kartou „Lhota, 11. května 1984, 6:47“ (`story.begin()`), za ní `level.set_void(true)`: skryje se všechno kromě Kájova domu, nebe je černé,
+  slunce vypnuté, světlo padá do domu šikmo přes okna (`Level._window_shafts()`). Siréna zatím mlčí.
+- V domě zvoní telefon (`assets/audio/phone.wav`, `tools/make_audio.py phone`, pulzující světlo u telefonního stolku v chodbě nahoře). Kája se probudí, hráč dojde k telefonu
+  (E): do zvednutí je dostupný jen telefon a schody (`story.stage == "ring"`). Hovor (`story._answer_phone`): strýc Milan ho posílá k oknu v kuchyni, paní Nováková drží linku,
+  během hovoru nabíhá siréna. Pak teprve funguje okno (`stage "wake"` → `"search"`), hledání flinty beze změny.
+- Odchod (`story._exit_house`): dveře, Kája vykročí do tmy, v půlce kroku se obraz zešeří (`hud.fade_black`), `set_void(false)` + `swap_to_exterior(false)` pod černou a rozední se na ulici (vnitřek domu na ulici nikdy není vidět);
+  na ulici proběhne krátká scéna s Milanem (`scripts/milan_scene.gd`, už jen „zamknu se doma, ať ti flinta pálí“; Enter/mezerník přeskočí). Žádný střih ani teleport: Kája
+  jde rovnou dál po ulici (x ≈ 7 m).
+- `--skipintro` void nepoužívá (svět zůstává). Testy: `godot --headless --path . -- --introtest` (celý úvod včetně telefonu) a `-- --exittest`.

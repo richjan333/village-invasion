@@ -408,6 +408,20 @@ func show_rest(seconds: int, place := "v domě") -> void:
 # A black title card between two scenes, TV-series style (white capitals for place and time, a typed line of description under them).
 # card_in() fades to black and types the text, card_out() fades back to the game.
 var _card: ColorRect
+var _fade: ColorRect
+
+# Full-screen black fade (alpha 0 = clear, 1 = black) over the picture, e.g. a cut from the dark intro to the street. Returns when it is done.
+func fade_black(to_alpha: float, seconds: float) -> void:
+	if _fade == null:
+		_fade = ColorRect.new()
+		_fade.color = Color(0, 0, 0, 0)
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_fade)
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", to_alpha, seconds)
+	await tw.finished
+
 var _card_label: Label
 
 func card_in(place: String, time: String, description: String, fade := 0.9, hold := 3.2) -> void:
