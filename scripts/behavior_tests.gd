@@ -137,6 +137,7 @@ func begin_part2(at_x: float, with_director := false) -> void:
 	main.player.god = true
 	main.player.locked = false
 	main.spawner.active = false
+	main.level.activate_phase2(true)      # part 2 starts long after the first minute: the part-1 countdown must not own the objective line
 	main.begin_part2()
 	var frame_b := at_x >= Part2.JUNCTION_X
 	Part2.set_frame_b(frame_b)
@@ -463,4 +464,53 @@ func _t_uvskip() -> void:
 	check(not main.player.locked, "the hero stayed locked after skipping")
 	check(main.player.has_gun, "no carbine after skipping")
 	check(main.hud._objective.text.contains("Najdi JZD"), "no objective after skipping")
+	done = true
+
+# ---------------------------------------------------------------- #5 the first clue is introduced: the oddity is named, E examines it, the folder and the next lead follow
+
+func _t_clue() -> void:
+	await begin_part2(1080.0)
+	var ev: Part2Evidence = main.evidence
+	var said: Array[String] = []
+	var on_caption := func(text: String, _s: float): said.append(text)
+	Game.caption.connect(on_caption)
+	var hints: Array[String] = []
+	var hint_label: Label = main.hud._hint
+	# walking up to the can in the car: Kája names the oddity once
+	walk_hero_to(1090.0)
+	await wait(0.6)
+	var teased := said.filter(func(t): return t.begins_with("Kája: Auto promáčknuté"))
+	check(teased.size() == 1, "Kája did not point out the dented car (said: %s)" % [said])
+	check(hint_label.text.contains("E –") and hint_label.modulate.a > 0.5, "the key is not explained (hint '%s')" % hint_label.text)
+	var mark := main.level.find_child("ClueMark_d1", true, false) as Label3D
+	check(mark != null and mark.visible, "no '?' marker over the clue")
+	# the prompt names the thing
+	walk_hero_to(1099.0)
+	await wait(0.3)
+	var prompt := ""
+	for it in main.level.interactables:
+		if it.id == "clue_d1":
+			prompt = (it.label as Label3D).text
+	check(prompt == "[E] Prohlédnout konev", "prompt is '%s'" % prompt)
+	# walking away and back must not repeat the comment
+	walk_hero_to(1070.0)
+	await wait(0.3)
+	walk_hero_to(1095.0)
+	await wait(0.6)
+	check(said.filter(func(t): return t.begins_with("Kája: Auto promáčknuté")).size() == 1, "the comment repeated")
+	# E: found, objective moves on, the folder holds the entry
+	walk_hero_to(1100.0)
+	await wait(0.2)
+	var objective_before: String = main.hud._objective.text
+	ev.interact({"id": "clue_d1"})
+	await wait(0.3)
+	check("d1" in ev.found, "d1 was not collected")
+	check(main.hud._objective.text != objective_before and main.hud._objective.text.contains("továrny"), "the next lead is not the objective ('%s')" % main.hud._objective.text)
+	check(ev._folder.text.contains("D1 – Konev"), "the folder does not hold the entry ('%s')" % ev._folder.text)
+	check(hint_label.text.contains("Tab"), "the folder / Tab is not explained after the first find")
+	check(not mark.visible, "the '?' stays over a collected clue")
+	var journal := ev._journal_text()
+	print("JOURNAL\n", journal)
+	check(journal.contains("D1 – Konev") and journal.contains("D2 – ???") and journal.contains("průmyslová zóna"), "the folder view lacks the entry or the blanks")
+	Game.caption.disconnect(on_caption)
 	done = true
