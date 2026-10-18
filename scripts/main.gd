@@ -1583,6 +1583,7 @@ func _uvshot() -> void:
 	if Game.state != Game.State.PLAY:
 		story.skip()
 		await get_tree().create_timer(0.5).timeout
+	Engine.max_physics_steps_per_frame = 240      # slow dev machine: let the cutscene clock follow the wall clock
 	var cutscene := UvScene.new()
 	add_child(cutscene)
 	cutscene.play(player, cam, hud)
@@ -1590,8 +1591,10 @@ func _uvshot() -> void:
 	for tt in _opt("--uvshot=").split(","):
 		var target := float(tt)
 		while float(Time.get_ticks_msec() - t0) / 1000.0 < target:
+			Engine.time_scale = 1.0      # the fight behind the scene may leave a slow-motion hit-stop running
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("/tmp/uvs_%s.png" % tt)
+		print("UVSHOT %s speaker=%s" % [tt, cutscene._speaker])
 	get_tree().quit()
 
 # Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája
