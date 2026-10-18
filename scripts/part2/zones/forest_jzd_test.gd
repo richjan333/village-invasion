@@ -1,9 +1,9 @@
-extends SceneTree
+extends Node
 # Focused zone contract + real physics clearance test, independent of other zones.
-# godot --headless --path . --script scripts/part2/zones/forest_jzd_test.gd
+# godot --headless --path . res://scripts/part2/zones/forest_jzd_test.tscn
 var failures: Array[String] = []
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 func check(ok: bool, message: String) -> void:
@@ -12,7 +12,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	var world := Node3D.new()
-	root.add_child(world)
+	add_child(world)
 	var kit := Part2Kit.new(world)
 	ZoneForest.build(kit, 1548, 1728)
 	ZoneJzd.build(kit, 1728, 1948)
@@ -37,8 +37,8 @@ func _run() -> void:
 			check(node.position.is_equal_approx(Vector3(1850 + i * 30, 3, 0)), "beam marker coordinates")
 	check(world.find_children("ForestCheckpoint", "Node3D", true, false).size() == 1, "forest checkpoint staging")
 	check(world.find_children("JzdCheckpoint", "Node3D", true, false).size() == 1, "farm checkpoint staging")
-	await physics_frame
-	await physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	# Sweep a heavy-sized capsule along the actual travel plane, above the floor.
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.65
@@ -51,5 +51,5 @@ func _run() -> void:
 		check(world.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty(), "heavy blocked at %d" % x)
 	print("FOREST_JZD_TEST ", "OK" if failures.is_empty() else "FAIL: " + "; ".join(failures))
 	world.queue_free()
-	await process_frame
-	quit(0 if failures.is_empty() else 1)
+	await get_tree().process_frame
+	get_tree().quit(0 if failures.is_empty() else 1)

@@ -5,6 +5,7 @@ const Foreground = preload("res://scripts/part2/zones/jzd_foreground.gd")
 const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	preload("res://scripts/part2/zones/route_details.gd").jzd(k)
 	k.ground(x0, x1, Color("414a4c"), -42, 12)
 	k.box(Vector3(1838, 0.015, -0.7), Vector3(220, 0.04, 5.5), Color("777b76"))
 	for i in range(28):

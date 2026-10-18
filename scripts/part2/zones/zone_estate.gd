@@ -8,6 +8,7 @@ const CONCRETE := Color("8d8c84")
 const STEEL := Color("56616f")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	preload("res://scripts/part2/zones/route_details.gd").estate(k)
 	k.ground(x0, x1, Color("727477"), -40, 12)
 	var life := Life.new()
 	life.name = "EstateLife"

@@ -193,6 +193,11 @@ func rescue() -> void:
 	camera.focus_pos = Vector2(Part2.world_x(1850.0), 4.3)
 	camera.focus_dist = 22
 	var tw := create_tween()
+	var distant_ship := Part2.root.get_node_or_null("FrameB/JzdDistantShip") as Node3D
+	if distant_ship:
+		distant_ship.visible = true
+		distant_ship.position.y = -3.0
+		create_tween().tween_property(distant_ship, "position:y", 0.0, 7.0).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(gate, "position:y", 4.5, 1.5)
 	for cow in cows:
 		tw.parallel().tween_property(cow, "position:y", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
@@ -202,9 +207,30 @@ func rescue() -> void:
 	for i in cows.size():
 		tw.parallel().tween_property(cows[i], "position", Vector3(1824 - i * 2, 0, -1.8 - i * 0.7), 5.0).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(saucer, "position", Vector3(1880, 40, -48), 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 4.0))
+	tw.tween_callback(func():
+		_departure_signal()
+		Game.say("Boženka: Tři? Ráno jich bylo osmdesát.\nKája: Krávy unášejí mimozemšťané.", 4.0))
 	tw.tween_interval(4.2)
+	tw.tween_callback(func(): Game.say("Boženka: No jo, ale proč zrovna krávy?", 3.0))
+	tw.tween_interval(3.0)
 	tw.tween_callback(_finish)
+
+func _departure_signal() -> void:
+	Sfx.play("p2_signal", -13, 1.0, 0)
+	# Odpovědi ze tří míst nad dvorem. Hlasitost je pod střelbou i titulky.
+	for i in 3:
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = preload("res://assets/audio/p2_moo.wav")
+		voice.position = Vector3(1830 + i * 24, 12 + i * 3, -17)
+		voice.volume_db = -9.0
+		voice.unit_size = 35.0
+		voice.max_distance = 160.0
+		voice.pitch_scale = 0.86 + i * 0.12
+		add_child(voice)
+		voice.finished.connect(voice.queue_free)
+		var cue := create_tween()
+		cue.tween_interval(0.65 + i * 0.7)
+		cue.tween_callback(voice.play)
 
 func _finish() -> void:
 	state = State.DONE
@@ -217,7 +243,16 @@ func _finish() -> void:
 	Game.set_state(Game.State.WIN)
 	Sfx.play("win", -8)
 	# Covers the generic part-one win screen without changing shared Hud.
-	hud.card_in("2. část – KONEC", "Krávy nalezeny. Většina mimo katastr.", "Zachráněny 3 krávy.\nTAJNÉ – MLÉKO: %d/5\n\nEnter – hrát znovu" % evidence.found.size())
+	var count := evidence.found.size()
+	hud.card_in("2. část – KONEC", "Krávy nalezeny. Většina mimo katastr.",
+		"Zachráněny 3 krávy. TAJNÉ – MLÉKO: %d/5\nKája: Krávy unášejí mimozemšťané.\n\n%s\n\nProč zrovna krávy?\nPokračování příště.  ·  Enter – hrát znovu" % [count, report_for_count(count)], 0.9, 7.0)
+
+static func report_for_count(count: int) -> String:
+	if count <= 2:
+		return "Zpráva ÚV: Dobytek vyslán na zahraniční stáž. Plán splněn."
+	if count < 5:
+		return "Zpráva ÚV: Zaznamenán mimořádný pohyb dobytka směrem vzhůru.\nPříčina vyšetřována."
+	return "Zpráva ÚV: Dobytek odvezen mimozemskou technikou.\nPředseda: Tohle nemůžeme zapsat.  Tajemník: Pak ji upravíme.\nZapisovatelka: …Už jsem to napsala.\nKája: Příště jedu za stádem."
 
 func _exit_tree() -> void:
 	for span in _covers:
