@@ -6,6 +6,7 @@ extends Node
 
 var main: Node
 var fails: Array[String] = []
+var done := false      # set by the last line of a scenario: a script error in the middle of one must not read as a pass
 var _shot_dir := ""
 
 func run(m: Node, scenario: String) -> void:
@@ -25,6 +26,8 @@ func run(m: Node, scenario: String) -> void:
 
 func _finish(scenario: String) -> void:
 	var tag := "BEHAVIORTEST[%s]" % scenario
+	if not done and not fails.has("unknown scenario %s" % scenario):
+		fails.append("the scenario did not run to its end (script error?)")
 	if fails.is_empty():
 		print(tag, " OK")
 	else:
@@ -125,3 +128,242 @@ func _t_carry() -> void:
 	check(left == 0, "%d carriers still standing about after phase 2" % left)
 	for i in BarricadeSite.SLOTS.size():
 		check(site._pieces[i] != null, "slot %d has no piece after phase 2" % i)
+	done = true
+
+# ---------------------------------------------------------------- part-2 helpers
+
+func begin_part2(at_x: float, with_director := false) -> void:
+	await wait(0.5)
+	main.player.god = true
+	main.player.locked = false
+	main.spawner.active = false
+	main.begin_part2()
+	var frame_b := at_x >= Part2.JUNCTION_X
+	Part2.set_frame_b(frame_b)
+	main.cam.turn_finished = frame_b
+	main.player.global_position = Vector3(Part2.world_x(at_x), 0.05, 0.0)
+	main.cam.snap()
+	while main.director._next < main.director._encs.size() and float(main.director._encs[main.director._next].x) < at_x:
+		main.director._next += 1      # a jump into the zone skips the fights behind the hero
+	main.director.set_physics_process(with_director)      # the fights are the Director's own tests: here the actors are on their own
+	await wait(0.5)
+
+func walk_hero_to(x: float) -> void:
+	var frame_b := x >= Part2.JUNCTION_X
+	Part2.set_frame_b(frame_b)
+	main.cam.turn_finished = frame_b
+	main.player.global_position = Vector3(Part2.world_x(x), 0.05, 0.0)
+	main.cam.snap()
+
+# ---------------------------------------------------------------- #4 the granny and the carpet-beaten alien
+
+func _t_granny() -> void:
+	await begin_part2(1060.0)
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	var granny := cast.actors.get("granny") as StageActor
+	check(granny != null, "the granny is not a live actor")
+	if granny == null:
+		return
+	var start := granny.global_position
+	walk_hero_to(1086.0)
+	var t := 0.0
+	var beat_seen := false
+	var carried := false
+	var shot_beat := false
+	var shot_carry := false
+	var farthest := 0.0
+	var life: Node = null
+	for n in Part2.root.find_children("EstateLife", "Node3D", true, false):
+		life = n
+	while t < 60.0 and is_instance_valid(granny):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if not is_instance_valid(granny):
+			break
+		farthest = maxf(farthest, granny.global_position.distance_to(start))
+		var alien: Node = null
+		for c in life.get_children():
+			if String(c.name).begins_with("runner"):
+				alien = c
+		if alien == null:
+			for c in granny.model.get_children():
+				if String(c.name).begins_with("runner"):
+					alien = c
+		if alien and granny.model.is_ancestor_of(alien):
+			carried = true
+			if not shot_carry and granny.global_position.distance_to(start) > 3.0:
+				shot_carry = true
+				await shot("granny_carry")
+				if not is_instance_valid(granny):
+					break
+		if granny._near and abs(granny._angles[0]) > 2.0:
+			beat_seen = true
+			if not shot_beat:
+				shot_beat = true
+				await shot("granny_beat")
+	print("GRANNY t=%.1fs beat_seen=%s carried=%s farthest=%.1fm freed=%s" % [t, beat_seen, carried, farthest, not is_instance_valid(granny)])
+	check(beat_seen, "the granny never raised the beater")
+	check(carried, "the alien was never carried by the granny")
+	check(farthest > 6.0, "the granny did not walk away (%.1f m)" % farthest)
+	check(not is_instance_valid(granny), "the granny is still standing about after %.0fs" % t)
+	check(not cast.actors.has("granny"), "the cast still lists the granny")
+	var leftover := 0
+	for c in life.get_children():
+		if String(c.name).begins_with("runner"):
+			leftover += 1
+	check(leftover == 0, "the beaten alien is still hanging on the rack")
+	done = true
+
+# ---------------------------------------------------------------- #6 the staged actors of the estate and the industrial zone are alive
+
+func _t_industry() -> void:
+	await begin_part2(1150.0)
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	for role in ["hubacek", "guard", "kuba", "novotny", "gate_alien"]:
+		check(cast.actors.has(role), "no live actor for %s" % role)
+	var alien := cast.actors.get("gate_alien") as StageActor
+	var guard := cast.actors.get("guard") as StageActor
+	walk_hero_to(1168.0)
+	var start := alien.position
+	var min_x := start.x
+	var max_x := start.x
+	var guard_arm_up := false
+	var pockets := false
+	var t := 0.0
+	var shot_done := false
+	while t < 24.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		min_x = minf(min_x, alien.position.x)
+		max_x = maxf(max_x, alien.position.x)
+		if guard._angles[0] > 1.5:
+			guard_arm_up = true
+		if alien._angles[0] > 0.3 and alien._angles[1] > 0.3 and alien.busy == false:
+			pockets = true
+		if not shot_done and guard._angles[0] > 1.8:
+			shot_done = true
+			await shot("gate_guard")
+	print("GATE alien x range %.2f..%.2f guard_stop=%s pockets=%s" % [min_x, max_x, guard_arm_up, pockets])
+	check(start.x - min_x > 1.5, "the alien never walked up to the barrier")
+	check(max_x - start.x > 1.0, "the alien never backed away from the barrier")
+	check(guard_arm_up, "the guard never raised his hand")
+	# the watchman and the electrician: every captioned witness gestures and the idle ones keep breathing
+	var novotny := cast.actors.get("novotny") as StageActor
+	walk_hero_to(1280.0)
+	await wait(0.3)
+	Game.say("Novotný: Já je nepustil. Já jen nechal.", 3.0)
+	await wait(0.2)
+	check(novotny.speaking > 1.0, "the watchman does not speak when his line is shown")
+	await wait(3.5)
+	var lo := 1e9
+	var hi := -1e9
+	for i in 120:
+		await get_tree().process_frame
+		lo = minf(lo, novotny.model.position.y)
+		hi = maxf(hi, novotny.model.position.y)
+	check(hi - lo > 0.003, "the watchman does not even breathe (%.4f)" % (hi - lo))
+	done = true
+
+# every staged actor of the whole route moves when the hero is near (nobody is inert by accident)
+func _t_inert() -> void:
+	await begin_part2(1010.0)
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	var stills: Array[String] = []
+	for role in cast.actors:
+		var a := cast.actors[role] as StageActor
+		if not is_instance_valid(a):
+			continue
+		walk_hero_to(Part2.route_x(a.global_position.x) - 6.0)
+		await wait(0.3)
+		var lo := 1e9
+		var hi := -1e9
+		var head_lo := 1e9
+		var head_hi := -1e9
+		for i in 150:
+			await get_tree().process_frame
+			lo = minf(lo, a.model.position.y)
+			hi = maxf(hi, a.model.position.y)
+			var hd := a.model.get_node_or_null("Head") as Node3D
+			if hd:
+				head_lo = minf(head_lo, hd.rotation.y)
+				head_hi = maxf(head_hi, hd.rotation.y)
+		var moved := (hi - lo > 0.003) or (head_hi - head_lo > 0.01)
+		print("INERT ", role, " breathing=%.4f head=%.3f" % [hi - lo, head_hi - head_lo])
+		if not moved:
+			stills.append(role)
+	check(cast.actors.size() >= 7, "only %d live actors in the cast" % cast.actors.size())
+	check(stills.is_empty(), "inert actors: %s" % [stills])
+	done = true
+
+# ---------------------------------------------------------------- #8 hunter Hajný and #9 Boženka fire in support, with a telegraphed target
+
+func _spawn_enemies(kind: String, route_x: float, count: int) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for i in count:
+		var e := Enemy.new()
+		e.setup(kind)
+		e.position = Vector3(Part2.world_x(route_x + i * 2.0), 2.0 if kind == "drone" else 0.05, 0.0)
+		main.add_child(e)
+		out.append(e)
+	return out
+
+func _shooter_scenario(role: String, hero_x: float, enemy_x: float, shooter: StageShooter, shot_name: String) -> bool:
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	var actor := cast.actors.get(role) as StageActor
+	check(actor != null and shooter != null, "%s has no shooter" % role)
+	if actor == null or shooter == null:
+		return false
+	walk_hero_to(hero_x)
+	main.player.god = true
+	main.player.set_gun(false)      # the hero does not help: every kill below is the support fire's
+	var enemies := _spawn_enemies("runner", enemy_x, 3)
+	for e in enemies:
+		e._speed_mul = 0.05      # they stand about: the test is about the shooter's aim, not about the aliens' march
+	var telegraph_seen := false
+	var mark_seen := false
+	var aimed := false
+	var t := 0.0
+	var shot_done := false
+	while t < 40.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if shooter.state == "telegraph":
+			telegraph_seen = true
+			mark_seen = mark_seen or is_instance_valid(shooter._mark)
+			aimed = aimed or actor.gun_visible_now()
+			if not shot_done and t > 0.2:
+				shot_done = true
+				await shot(shot_name)
+		var alive := 0
+		for e in enemies:
+			if is_instance_valid(e) and not e.dead:
+				alive += 1
+		if alive == 0:
+			break
+	var alive_end := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead:
+			alive_end += 1
+			print("SURVIVOR hp=%d at %s actor at %s" % [e.hp, e.global_position, actor.global_position])
+	print("SHOOTER %s shots=%d hits=%d telegraph=%s mark=%s aimed=%s alive_end=%d t=%.1fs" % [role, shooter.shots, shooter.hits, telegraph_seen, mark_seen, aimed, alive_end, t])
+	check(shooter.shots >= 3, "%s fired only %d shots" % [role, shooter.shots])
+	check(shooter.hits >= 2, "%s scored only %d hits" % [role, shooter.hits])
+	check(telegraph_seen and mark_seen, "%s never showed a marked target before shooting" % role)
+	check(aimed, "%s never raised a gun" % role)
+	check(alive_end == 0, "%d of the aliens survived the support fire alone" % alive_end)
+	main.player.set_gun(true)
+	return true
+
+func _t_hunter() -> void:
+	await begin_part2(1630.0)
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	print("HUNTER erased baked triangles: ", cast.erased_hunter)
+	var ok = await _shooter_scenario("hunter", 1658.0, 1676.0, cast.hunter_fire, "hunter_fire")
+	done = ok == true
+
+func _t_bozenka() -> void:
+	await begin_part2(1790.0)
+	var cast: Part2Cast = main.get_node("Part2Cast")
+	print("BOZENKA erased baked triangles: ", cast.erased_bozenka)
+	var ok = await _shooter_scenario("bozenka", 1806.0, 1822.0, cast.bozenka_fire, "bozenka_fire")
+	done = ok == true

@@ -375,6 +375,11 @@ func begin_part2() -> void:
 		setpieces.name = "Part2Setpieces"
 		add_child(setpieces)
 		setpieces.setup(player, director, spawner, hud, cam, evidence)
+	if not has_node("Part2Cast"):
+		var cast := Part2Cast.new()
+		cast.name = "Part2Cast"
+		add_child(cast)
+		cast.setup(player, director, evidence)
 	spawner.active = false
 	player.set_arena(false)
 	player.arena_min = Vector2(-1e6, -1e6)

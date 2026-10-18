@@ -15,7 +15,47 @@ static func chunk(parent: Part2Kit, title: String) -> Part2Kit:
 	parent.root.add_child(group)
 	return Part2Kit.new(group)
 
+# Staged characters the zone builders place as props (a witness on a balcony, the guard at a gate ...) would be baked into the chunk and stand there for
+# good. finish() swaps each of them for a live StageActor (same model, place and turn) that stays out of the merge; Part2Cast gives it its routine.
+# The role is found by model and position (the builders never name their props).
+const ROLES := [
+	{"model": "villager_old", "x": 1074.0, "role": "granny"},
+	{"model": "villager_m3", "x": 1102.0, "role": "hubacek"},
+	{"model": "villager_cap", "x": 1173.2, "role": "guard"},
+	{"model": "villager_m3", "x": 1238.0, "role": "kuba"},
+	{"model": "villager_cap", "x": 1288.0, "role": "novotny"},
+]
+
+static func _model_of(n: Node) -> String:
+	var best := ""
+	for m in Art.CHAR_MODELS:
+		if String(n.name).begins_with(m) and m.length() > best.length():
+			best = m
+	return best
+
+static func _unbake(k: Part2Kit) -> Array:
+	var actors: Array = []
+	for n in k.root.get_children():
+		if n is StageActor or not (n is Node3D):
+			continue
+		var m := _model_of(n)
+		if m == "":
+			continue
+		var node := n as Node3D
+		var role := ""
+		for r in ROLES:
+			if r.model == m and absf(float(r.x) - node.position.x) < 1.5:
+				role = r.role
+		var a := StageActor.create(k.root, m, node.position, node.rotation_degrees.y, role)
+		a.scale = node.scale
+		k.root.remove_child(node)
+		node.queue_free()
+		actors.append(a)
+	return actors
+
 static func finish(k: Part2Kit, keep: Array = [], shadows := false) -> void:
+	keep = keep.duplicate()
+	keep.append_array(_unbake(k))
 	Art.merge_static(k.root, keep)
 	var merged := k.root.get_node_or_null("Merged") as MeshInstance3D
 	if merged and not shadows:
