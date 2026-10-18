@@ -47,6 +47,10 @@ static func build(L: Level) -> void:
 	_edge_details(L)
 	_entrance_markers(L)
 	_polish(L)
+	var strikes := Node3D.new()
+	strikes.set_script(preload("res://scripts/visual/square_strikes.gd"))
+	strikes.name = "ShipStrikeWarnings"
+	L.add_child(strikes)
 
 # Walkable area for the aliens: the paving plus the street mouths and alleys, with every solid box carved out (agent radius keeps a heavy off the corners).
 # Called by Level.build once the scenery (which holds the solids) is in the tree.
@@ -446,8 +450,7 @@ static func _polish(L: Level) -> void:
 	_vehicle(st, X0 + 9.0, 12.0, 15.0, true)
 	_vehicle(st, X1 - 7.0, 12.0, 11.0, false)
 	# Warning rings are decorative ground markers; Arena owns their timing and damage.
-	for center in DANGER_ZONES:
-		_ring(st, center, 3.1, 0.055, Color(0.86, 0.27, 0.12))
+	# Timed indicators live in ShipStrikeWarnings, not in the permanent pavement mesh.
 	var mesh := ArrayMesh.new()
 	st.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.004, true, true))
 	st.commit(mesh)

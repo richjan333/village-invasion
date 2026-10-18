@@ -90,6 +90,14 @@ func restyle(node: Node, asset: String) -> void:
 			elif "hair" in label:
 				kind = 6
 				rough = 0.52
+			if asset in ["rider", "burrower"]:
+				if "emission" in label:
+					col = Color("75c9b6")
+					em = col
+					power = .45
+				elif "purple" in label or "chitin" in label:
+					col = Color("704d58") if "purple" in label else Color("3d3942")
+					rough = .72
 			if asset in ["drone","mothership"] and ("signal" in label or "lens" in label):
 				em = Color("c94aff")
 				power = 2.5

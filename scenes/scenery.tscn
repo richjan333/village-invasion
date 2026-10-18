@@ -2953,7 +2953,7 @@ pat_mode = 1
 pat_cell = 0.5
 
 [node name="Block_4035" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=694081453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.2, 1.25, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.2, 1.25, 2)
 script = ExtResource("5_1u6js")
 size = Vector3(0.1, 2.5, 0.1)
 look = 3
@@ -2974,7 +2974,7 @@ size = Vector3(0.22, 0.28, 0.22)
 color = Color(0.3, 0.55, 0.28, 1)
 
 [node name="Block_4041" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=182298693]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 0.25, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 0.25, 1.6)
 script = ExtResource("5_1u6js")
 size = Vector3(0.06, 0.5, 0.35)
 color = Color(0.3, 0.3, 0.34, 1)
@@ -2992,14 +2992,14 @@ size = Vector3(0.22, 0.28, 0.22)
 color = Color(0.3, 0.55, 0.28, 1)
 
 [node name="Block_4037" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=866743348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.58, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.58, 2)
 script = ExtResource("5_1u6js")
 size = Vector3(3, 0.14, 1.5)
 look = 2
 color = Color(0.5, 0.52, 0.5, 1)
 
 [node name="Block_4038" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=1013456928]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 1.2, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 1.2, 1.4)
 script = ExtResource("5_1u6js")
 size = Vector3(2.5, 1.9, 0.04)
 look = 3
@@ -3007,19 +3007,19 @@ color = Color(0.4, 0.62, 0.66, 1)
 rough = 0.1
 
 [node name="Block_4039" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=1847815642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.52, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.52, 1.6)
 script = ExtResource("5_1u6js")
 size = Vector3(2.1, 0.07, 0.4)
 color = Color(0.55, 0.36, 0.2, 1)
 
 [node name="Block_4043" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=1948703415]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, 1.66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, 2.76)
 script = ExtResource("5_1u6js")
 size = Vector3(3, 0.3, 0.04)
 color = Color(0.1, 0.35, 0.65, 1)
 
 [node name="Block_4040" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=1779021809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.8, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0.8, 1.43)
 script = ExtResource("5_1u6js")
 size = Vector3(2.1, 0.3, 0.05)
 color = Color(0.5, 0.32, 0.18, 1)
@@ -3041,13 +3041,13 @@ pat_mode = 1
 pat_cell = 0.5
 
 [node name="Block_4042" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=275020341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.4, 0.25, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.4, 0.25, 1.6)
 script = ExtResource("5_1u6js")
 size = Vector3(0.06, 0.5, 0.35)
 color = Color(0.3, 0.3, 0.34, 1)
 
 [node name="Block_4044" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=1523528035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.5, 0.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.5, 1.43)
 script = ExtResource("5_1u6js")
 size = Vector3(0.45, 0.65, 0.03)
 color = Color(0.95, 0.9, 0.5, 1)
@@ -3059,7 +3059,7 @@ size = Vector3(0.22, 0.28, 0.22)
 color = Color(0.3, 0.55, 0.28, 1)
 
 [node name="Block_4036" type="MeshInstance3D" parent="03 RODINNÉ DOMKY (0–340 m)/Kvádry (silnice, chodník, zídky…)" unique_id=800796761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8, 1.25, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.8, 1.25, 2)
 script = ExtResource("5_1u6js")
 size = Vector3(0.1, 2.5, 0.1)
 look = 3
@@ -8527,7 +8527,7 @@ plate_color = Color(0.95, 0.9, 0.5, 1)
 plate_offset = Vector3(0, 0, -0.024999976)
 
 [node name="Sign_AUTOBUSOVÁ_ZASTÁVKA_11" type="Node3D" parent="03 RODINNÉ DOMKY (0–340 m)/Nápisy" unique_id=90654896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, 1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 2.35, 2.8)
 script = ExtResource("8_ixbeh")
 text = "AUTOBUSOVÁ ZASTÁVKA"
 font_px = 72
@@ -8536,7 +8536,7 @@ outline_color = Color(0.05, 0.15, 0.3, 1)
 outline_px = 10
 
 [node name="Sign_JÍZDNÍ_12" type="Node3D" parent="03 RODINNÉ DOMKY (0–340 m)/Nápisy" unique_id=666144475]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.55, 0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.45, 1.55, 1.46)
 script = ExtResource("8_ixbeh")
 text = "JÍZDNÍ
 ŘÁD"
@@ -18986,6 +18986,9 @@ pixel_size = 0.01
 outline_color = Color(0.1, 0.25, 0.7, 1)
 outline_px = 10
 
+plate_size = Vector2(1.3, 1.6)
+plate_color = Color(0.06, 0.2, 0.48, 1)
+
 [node name="Sign_Věrni_učení_Marxe-Lenina_18" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Nápisy" unique_id=1767585010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 459, 3.3, -5.9)
 script = ExtResource("8_ixbeh")
@@ -19026,6 +19029,9 @@ font_px = 160
 pixel_size = 0.01
 outline_color = Color(0.1, 0.25, 0.7, 1)
 outline_px = 10
+
+plate_size = Vector2(1.3, 1.6)
+plate_color = Color(0.06, 0.2, 0.48, 1)
 
 [node name="Sign_KINO_4" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Nápisy" unique_id=2039713651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 573, 4.7, -5.36)
@@ -19071,6 +19077,9 @@ font_px = 160
 pixel_size = 0.01
 outline_color = Color(0.1, 0.25, 0.7, 1)
 outline_px = 10
+
+plate_size = Vector2(1.3, 1.6)
+plate_color = Color(0.06, 0.2, 0.48, 1)
 
 [node name="Sign_Přátelství_se_SSSR_21" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Nápisy" unique_id=101264069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 671, 3.3, -5.9)
@@ -20250,7 +20259,7 @@ model = "kaple"
 [node name="Kolize (neviditelné)" type="Node3D" parent="05 STARÁ OBEC (680–765 m)" unique_id=128155012]
 
 [node name="Solid_2896" type="StaticBody3D" parent="05 STARÁ OBEC (680–765 m)/Kolize (neviditelné)" unique_id=47585652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 723, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 723, 0.45, -2.5)
 script = ExtResource("6_dpyb5")
 size = Vector3(1.6, 0.9, 1.6)
 
@@ -20638,7 +20647,7 @@ outline_color = Color(0.95, 0.8, 0.2, 1)
 outline_px = 10
 
 [node name="Sign_STARÁ_OBEC_24" type="Node3D" parent="05 STARÁ OBEC (680–765 m)/Nápisy" unique_id=301971493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 695, 1.5, -0.675)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 690, 2.3, -0.65)
 script = ExtResource("8_ixbeh")
 text = "STARÁ OBEC"
 font_px = 60

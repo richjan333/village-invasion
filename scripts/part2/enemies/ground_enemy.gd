@@ -21,6 +21,7 @@ var eye: StaticBody3D
 var wheel: Node3D
 var drill: Node3D
 var glow: Node3D
+var glow_base_scale := Vector3.ONE
 var mound: Node3D
 var ring: MeshInstance3D
 
@@ -29,6 +30,7 @@ func _init(enemy: Enemy) -> void:
 	wheel = e._model.find_child("Wheel", true, false) as Node3D
 	drill = e._model.find_child("Drill", true, false) as Node3D
 	glow = e._model.find_child("Eye", true, false) as Node3D
+	if glow: glow_base_scale = glow.scale
 	if e.kind == "rider":
 		eye = StaticBody3D.new()
 		eye.set_script(preload("res://scripts/part2/enemies/eye_hitbox.gd"))
@@ -164,7 +166,7 @@ func _rider(delta: float) -> void:
 				mesh.set_meta("pulse_material", true)
 			mat.set_shader_parameter("emission_energy", 3.5 + sin(clock * 24) * 1.5 if state == "tell" else 1.5)
 	if glow:
-		glow.scale = Vector3.ONE * (1.0 + 0.22 * sin(clock * 24) if state == "tell" else 1.0)
+		glow.scale = glow_base_scale * (1.0 + 0.22 * sin(clock * 24) if state == "tell" else 1.0)
 	if state in ["tell", "charge"]:
 		if dust_cd <= 0:
 			dust_cd = 0.1

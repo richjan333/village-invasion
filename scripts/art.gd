@@ -262,8 +262,12 @@ static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Di
 		var cx := xf * (c as Node3D).transform
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).skin == null:
 			var mi := c as MeshInstance3D
+			if mi is Block:
+				VisualWorld.freeze_block(mi)
 			for si in mi.mesh.get_surface_count():
-				var mat: Material = mi.get_surface_override_material(si)
+				var mat: Material = mi.material_override
+				if mat == null:
+					mat = mi.get_surface_override_material(si)
 				if mat == null:
 					mat = mi.mesh.surface_get_material(si)
 				if not buckets.has(mat):

@@ -87,11 +87,11 @@ static func attach(level: Node3D) -> void:
 	rng2.randf()      # two draws for the old "Zákaz parkování" / "Zákaz stání" posts in the family-house street (removed, the street stays clean)
 	rng2.randf()
 	var pole_locations := [
-		{x = 230.0 + Level.EX + Level.ES, name = "STARÁ OBEC"},
+		{x = 225.0 + Level.EX + Level.ES, name = "STARÁ OBEC"},
 	]
 	for pole in pole_locations:
 		if rng2.randf() < 0.7:
-			_add_sign_on_post(level, pole.x, 1.5, -0.7, pole.name, Color(0.1, 0.1, 0.1), Color(0.95, 0.94, 0.9))
+			_add_sign_on_post(level, pole.x, 2.3, -0.7, pole.name, Color(0.1, 0.1, 0.1), Color(0.95, 0.94, 0.9))
 
 # Add a painted sign/label on a building facade
 static func _add_facade_sign(level: Node3D, x: float, y: float, z: float, text: String, fg: Color, bg: Color) -> void:

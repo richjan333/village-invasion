@@ -83,6 +83,7 @@ var _flashing := false
 var _shape: CollisionShape3D
 var _cap: CapsuleShape3D
 var _model: Node3D
+var _civil_arm: Node3D
 var _gun_pivot: Node3D
 var _leg_l: Node3D
 var _leg_r: Node3D
@@ -678,6 +679,17 @@ var _carbine_mag: Node3D
 var _carbine_bolt: Node3D
 
 func set_gun(on: bool) -> void:
+	# The weapon pivot contains the near arm too. Give unarmed Kaja a complete
+	# civilian silhouette instead of removing his arm with the rifle.
+	if not on and _civil_arm == null and _arm_b != null:
+		_civil_arm = _arm_b.duplicate() as Node3D
+		_civil_arm.name = "CivilianNearArm"
+		_civil_arm.position.z = -_arm_b.position.z
+		_model.add_child(_civil_arm)
+	if _civil_arm != null:
+		_civil_arm.visible = not on
+	if not on and _arm_b:
+		_arm_b.rotation.z = 0
 	has_gun = on
 	_gun_pivot.visible = on
 	if _arm_b:
@@ -716,12 +728,20 @@ func _turn_facing(delta: float) -> float:
 	_face_s = move_toward(_face_s, float(facing), delta * FLIP_RATE)
 	return _face_s if absf(_face_s) > 0.12 else 0.12 * float(facing)
 
+func _civilian_pose() -> void:
+	if has_gun or _civil_arm == null or _arm_b == null: return
+	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
+	var swing := sin(_loco.phase * TAU) * speed * .09
+	_civil_arm.rotation.z = swing
+	_arm_b.rotation.z = -swing
+
 func _animate(delta: float) -> void:
 	if dead:
 		return
 	if _loco == null:
 		_loco = Locomotion.new(_model, "hero")
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
+	_civilian_pose()
 	var crouch_f := 1.0 if crouching else 0.0
 	var face := _turn_facing(delta)
 	if locked:

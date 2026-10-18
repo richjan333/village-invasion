@@ -192,6 +192,7 @@ func _build_room() -> void:
 	_build_dust()
 	_decorate_wall()
 	_details()
+	preload("res://scripts/visual/uv_finish.gd").apply(_room)
 
 # ---- windows: one in each side wall, light falls in slanted and lands on the floor and the table
 

@@ -1608,7 +1608,7 @@ func _uvshot() -> void:
 		var target := float(tt)
 		while float(Time.get_ticks_msec() - t0) / 1000.0 < target:
 			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png("/tmp/uvs_%s.png" % tt)
+		get_viewport().get_texture().get_image().save_png((_opt("--uvshot-outdir=") if _opt("--uvshot-outdir=") != "" else "/tmp").path_join("uvs_%s.png" % tt))
 	get_tree().quit()
 
 # Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája

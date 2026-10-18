@@ -35,7 +35,15 @@ static func build(level: Node3D) -> void:
 		_box(glass, Vector3(745.0, y, -11.38), Vector3(11.1, 0.18, 0.22), GLASS)
 		_box(concrete, Vector3(745.0, y + 0.12, -11.28), Vector3(11.2, 0.08, 0.35), CONCRETE_LIGHT)
 	# Long retail slab: a dark ground floor, upper concrete band, and deep canopy.
-	_box(glass, Vector3(737.0, 1.65, -9.0), Vector3(30.0, 3.3, 6.2), GLASS)
+	_box(concrete, Vector3(737.0, 1.65, -12.0), Vector3(30.0, 3.3, .18), Color("6d675c"))
+	_box(concrete, Vector3(737.0, .08, -9.0), Vector3(30.0, .16, 6.2), Color("8f8a7b"))
+	for i in 14:
+		var x := 723.45 + i * 2.07
+		_box(glass, Vector3(x, 1.65, -5.86), Vector3(1.9, 3.1, .035), Color("739797"))
+		for y in [.65, 1.35, 2.05]:
+			_box(trim, Vector3(x, y, -7.5), Vector3(1.65, .08, .65), Color("8a6b4b"))
+			for j in 3:
+				_box(trim, Vector3(x-.5+j*.5, y+.19, -7.5), Vector3(.28,.30,.30), [Color("aa8050"),Color("6d855c"),Color("c3bba1")][(i+j)%3])
 	_box(concrete, Vector3(737.0, 5.45, -9.0), Vector3(30.0, 4.3, 7.0), CONCRETE)
 	_box(trim, Vector3(737.0, 3.82, -5.35), Vector3(30.0, 0.38, 0.28), RED)
 	_box(concrete, Vector3(737.0, 3.48, -5.2), Vector3(31.0, 0.28, 7.7), CONCRETE_LIGHT)
@@ -55,11 +63,17 @@ static func build(level: Node3D) -> void:
 		var x := 724.0 + float(i) * 4.2
 		_box(light, Vector3(x, 2.45, -5.72), Vector3(2.35, 0.09, 0.035), Color(1.0, 0.68, 0.34))
 	var mesh := ArrayMesh.new()
-	concrete.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
+	concrete.set_material(Art.visual.material(Color.WHITE, .84, 0, 0, true, true))
 	concrete.commit(mesh)
-	glass.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true))
+	var glazing := StandardMaterial3D.new()
+	glazing.vertex_color_use_as_albedo = true
+	glazing.vertex_color_is_srgb = true
+	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glazing.albedo_color = Color(1, 1, 1, .23)
+	glazing.roughness = .22
+	glass.set_material(glazing)
 	glass.commit(mesh)
-	trim.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true))
+	trim.set_material(Art.visual.material(Color.WHITE, .78, 0, 1, true, true))
 	trim.commit(mesh)
 	light.set_material(Art.toon(Color(1.0, 0.78, 0.52), Color(1.0, 0.58, 0.27), 1.5, false))
 	light.commit(mesh)

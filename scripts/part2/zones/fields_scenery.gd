@@ -59,21 +59,21 @@ static func _merge(k: Part2Kit) -> void:
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func _horizon(k: Part2Kit, x0: float, x1: float) -> void:
-	var colors := [Color("77728e"), Color("66617d"), Color("514d68")]
+	var colors := [Color("65766b"), Color("53665f"), Color("435650")]
 	for row in 3:
 		var hk := _chunk(k, "Kopce_%d" % row)
 		for i in 7:
 			var x := x0 + 8 + i * 31.0 + (12 if row == 1 else 0)
 			var hill := hk.prop("hill", Vector3(x, -1.5, -136 + row * 35), 1, 0, false, false)
 			if hill:
-				hill.scale = Vector3(2.5 + (i % 3) * 0.35, 1.5 + (i % 2) * 0.4, 0.6)
+				hill.scale = Vector3(2.5 + (i % 3) * 0.35, 0.45 + (i % 2) * 0.15, 0.6)
 				_tint(hill, colors[row])
 		_merge(hk)
 
 static func _tint(n: Node, color: Color) -> void:
 	if n is MeshInstance3D:
 		for s in n.mesh.get_surface_count():
-			n.set_surface_override_material(s, Art.toon(color, color, 0.12))
+			n.set_surface_override_material(s, Art.visual.material(color, 0.96))
 	for child in n.get_children():
 		_tint(child, color)
 

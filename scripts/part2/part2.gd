@@ -62,6 +62,7 @@ static func build(level: Level) -> void:
 				_build_fields(b, true)
 			else:
 				s.build(Part2Kit.new(b if z.x0 > JUNCTION_X else root), z.x0, z.x1)
+	preload("res://scripts/visual/route_polish.gd").apply(level, root)
 	built = true
 
 # Called from the end of the Committee briefing (and by --part2): sets the part-2 rules and returns where the hero starts.
@@ -174,7 +175,8 @@ static func _build_junction(k: Part2Kit) -> void:
 			k.box(Vector3(side * (12 + i * 10), 0.02, -22), Vector3(9.5, 0.03, 30), Color("819d51") if i % 2 else Color("52763a"))
 			k.prop("oak" if i % 2 else "pine", Vector3(side * (17 + i * 9), 0, -12 - i * 5), 1.25, i * 47, false, false)
 			k.prop("fence", Vector3(side * (12 + i * 2.3), 0, -8), 1, 0, false, false)
-		k.prop("hill", Vector3(-50 + i * 32, -2, -65), 3, i * 19, false, false)
+		var ridge := k.prop("hill", Vector3(-50 + i * 32, -1.6, -100), 1, i * 19, false, false)
+		if ridge: ridge.scale = Vector3(6, .35, 1.5)
 	ZoneFields.Details._trailer_and_fanda(k, -40.0)
 	# The sign faces the outgoing road, readable at the end of the orbit.
 	var sign := Node3D.new()

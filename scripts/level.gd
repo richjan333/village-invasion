@@ -118,6 +118,11 @@ func build() -> void:
 		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay); after --organize-scenery nothing is left to strip
 		VillageGreen.strip_old(_scene_root)      # the well on the village green (likewise)
 		_scenery.clear()
+	if use_scenery and _scene_root != null:
+		var pavement := _box(Vector3(768.5, .055, .55), Vector3(177, .03, 2), Color("a6a297"))
+		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
+	# A separate post keeps the old-village sign out of the gate opening.
+	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
 	Destructible.setup(self)
 	Square.bake_nav(self)
 
@@ -426,7 +431,7 @@ func _banner(text: String, x0: float, x1: float, y: float, z: float, bg: Color, 
 	_street_label(text, Vector3(cx, y, z + 0.03), 120, 0.0042, fg, bg.darkened(0.5))
 	cloth.set_toon(bg, Color.BLACK, 0.0, false)
 
-const BUS_STOP_Z := 0.9      # on the pavement; the hero walks behind the shelter
+const BUS_STOP_Z := 2.0      # on the pavement; the hero walks behind the shelter
 
 func _bus_stop(x: float) -> void:
 	var z := BUS_STOP_Z
@@ -633,7 +638,9 @@ func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 				if c:
 					c.rotation_degrees.y = 90.0 if rng.randf() < 0.5 else -90.0
 	# the sign, a barrier at the entrance, a lamp, and a few cars at the kerb: those are cover for the hero
-	var sign_ := _street_label("P", Vector3(x0 + 2.0, 2.7, -3.0), 160, 0.01, Color(1, 1, 1), Color(0.1, 0.25, 0.7))
+	var plate := _box(Vector3(x0 + 2.0, 2.7, -3.035), Vector3(1.3, 1.6, .045), Color("123a7a"))
+	var sign_ := _street_label("P", Vector3(x0 + 2.0, 2.7, -3.0), 120, 0.008, Color(1, 1, 1), Color(0.1, 0.25, 0.7))
+	_street_signs[-1][1] = plate
 	sign_.no_depth_test = false
 	_box(Vector3(x0 + 2.0, 1.2, -3.05), Vector3(0.1, 2.4, 0.1), Color(0.35, 0.35, 0.4))
 	_prop("lamp", Vector3(cx, 0, -8.6), 1.0, true, false)
@@ -1919,7 +1926,7 @@ func _fence_piece(kind: String, x: float, z := -0.7) -> void:
 # Pavement, kerb, asphalt, telegraph poles with wires: the family-house streets look like a real Czech village street.
 func _street_dressing() -> void:
 	var poles: Array = []
-	for seg in [[MIN_X - 45.0, ES_START + ES_LEN], [392.0 + EX + ES, SQ_X0 + 4.0]]:
+	for seg in [[MIN_X - 45.0, ES_START + ES_LEN], [ES_START + ES_LEN, SQ_X0 + 4.0]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var len := x1 - x0
@@ -2018,7 +2025,7 @@ func _layout() -> void:
 	_estates(rng)
 	# 3) the village green: post office, war memorial, benches, phone booth, cottages, a chapel
 	_building_row([["posta", 693, ""]], rng)
-	_solid(Vector3(723, 0.45, 0), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
+	_solid(Vector3(723, 0.45, -2.5), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
 	VillageGreen.build(self)
 	_house("kaple", 757)
 	_prop("phonebooth", Vector3(703, 0, -0.5))

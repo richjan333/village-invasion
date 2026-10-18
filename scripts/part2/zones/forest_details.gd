@@ -31,14 +31,27 @@ static func build(k: Part2Kit) -> void:
 	d.prop("pine2", Vector3(1672, 0, -4.6), 1.25, 25, false, false)
 	d.box(Vector3(1670.4, 4.25, -2.9), Vector3(0.36, 0.5, 0.08), Color("e4bb54"))
 	d.label("7", Vector3(1670.4, 4.25, -2.84), 48, 0.005, Color("302e29"))
-	stump(d, 1665.8, -2.8)
-	var hajny := d.prop("villager_old", Vector3(1665.8, -0.1, -2.8), 1.0, 0, false, false)
+	# Four-legged hunting stand, open on the camera side, with a ladder.
+	for dx in [-1.1, 1.1]:
+		for z in [-5.7, -3.4]:
+			d.box(Vector3(1665.8 + dx, 1.4, z), Vector3(.15, 2.8, .15), WOOD)
+	d.box(Vector3(1665.8, 2.72, -4.5), Vector3(2.6, .16, 2.7), WOOD)
+	d.box(Vector3(1665.8, 5.1, -4.5), Vector3(3.0, .16, 3.0), WOOD)
+	for z in [-5.7, -3.4]:
+		d.box(Vector3(1665.8, 3.6, z), Vector3(2.6, .08, .08), CUT)
+	for i in 8:
+		d.box(Vector3(1664.5, .25+i*.32, -3.1), Vector3(.7,.06,.08), CUT)
+	for dx in [-.36, .36]:
+		d.box(Vector3(1664.5+dx, 1.4, -3.1), Vector3(.07,2.9,.09), WOOD)
+	var hajny := d.prop("villager_old", Vector3(1665.8, 2.8, -4.5), 1.0, 0, false, false)
 	if hajny:
+		hajny.name = "HajnyOnStand"
+		hajny.set_meta("support_actor", "hunter")
 		for limb in ["LegL", "LegR"]:
 			var leg := hajny.find_child(limb, true, false) as Node3D
 			if leg:
-				leg.rotation_degrees.z = 75
-	d.label("HAJNÝ: Nahlásil jsem to. Dostal jsem razítko.\nVzato na vědomí. A dál se nic neděje.", Vector3(1665.5, 2.9, -2.3), 48, 0.0035, Color("e3d7bb"))
+				leg.rotation_degrees.z = 0
+	d.label("HAJNÝ / LESNÍ HLÍDKA", Vector3(1665.5, 2.3, -3.2), 48, 0.0035, Color("e3d7bb"))
 	# Camera on a stump, a loose film strip and the actual print.
 	stump(d, 1668, -1.5)
 	d.box(Vector3(1668, 0.93, -1.45), Vector3(0.55, 0.32, 0.24), Color("242b32"))
@@ -59,7 +72,7 @@ static func build(k: Part2Kit) -> void:
 	d.label("stádo č. 7 / nad pasekou / výška dva smrky", Vector3(1668, 0.38, -1.0), 40, 0.0028, CUT)
 	shelter(d, 1708)
 	d.label("JZD RUDÝ ŘÍJEN →", Vector3(1720, 2.3, -2), 64, 0.004, CUT)
-	Art.merge_static(root, [])
+	Art.merge_static(root, [hajny] if hajny != null else [])
 
 static func stump(k: Part2Kit, x: float, z: float) -> void:
 	k.cyl(Vector3(x, 0.36, z), 0.65, 0.72, WOOD, false)

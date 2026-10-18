@@ -60,18 +60,27 @@ static func build(level: Node3D) -> void:
 	for st in [stone, star]:
 		(st as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
 	_memorial(stone, star, MEMORIAL_X)
-	_notice_board(stone, 731.2)
+
 	var am := ArrayMesh.new()
 	stone.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
 	stone.commit(am)
 	star.set_material(Art.toon(Color(0.88, 0.1, 0.12), Color(1.0, 0.12, 0.12), 2.2, false))
 	star.commit(am)
 	var mi := MeshInstance3D.new()
+	mi.position.z = -2.5
 	mi.name = "Memorial"
 	mi.mesh = am
 	mi.add_to_group("level_code")
 	level.add_child(mi)
-	_text(level, "PADLÝM\nHRDINŮM\n1939–1945", Vector3(MEMORIAL_X, 1.4, 0.44), 0.0029, Color(0.92, 0.8, 0.45))
+	var board := SurfaceTool.new()
+	board.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_notice_board(board, 731.2)
+	board.set_material(Art.visual.material(Color.WHITE, .85, 0.0, 1, true, true))
+	var board_node := MeshInstance3D.new()
+	board_node.mesh = board.commit()
+	board_node.add_to_group("level_code")
+	level.add_child(board_node)
+	_text(level, "PADLÝM\nHRDINŮM\n1939–1945", Vector3(MEMORIAL_X, 1.4, -2.06), 0.0029, Color(0.92, 0.8, 0.45))
 	_text(level, "ÚŘEDNÍ DESKA", Vector3(731.2, 2.08, -0.33), 0.0026, Color(0.95, 0.95, 0.9))
 	# flower beds beside the memorial and old cottages, lime trees and gardens behind the fence
 	for dx in [-2.4, 2.4]:

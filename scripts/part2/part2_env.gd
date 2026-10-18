@@ -3,7 +3,7 @@ extends Node
 ## Part-2 lighting only. Boundaries come from Part2.ZONES; a reversible 40 m
 ## smoothstep blends every numeric/color/vector value, including sky uniforms.
 
-const TRANSITION_METERS := 40.0
+const TRANSITION_METERS := 65.0
 const SKY_SHADER := preload("res://shaders/sky_p2.gdshader")
 const SKY_KEYS := ["top_color", "mid_color", "horizon_color", "ground_color", "glow_color",
 	"sun_direction", "cloud_amount", "sun_amount", "sun_disc_color", "night_amount",
@@ -75,7 +75,7 @@ static func preset(zone_id: String) -> Dictionary:
 				"fog_light_color": Color(0.20, 0.28, 0.34), "fog_depth_begin": 24.0, "fog_depth_end": 65.0,
 				"fog_density": 0.46, "fog_depth_curve": 1.65,
 				"top_color": Color(0.018, 0.026, 0.075), "mid_color": Color(0.09, 0.10, 0.19),
-				"horizon_color": Color(0.20, 0.23, 0.30), "ground_color": Color(0.035, 0.055, 0.055),
+				"horizon_color": Color(0.07, 0.10, 0.14), "ground_color": Color(0.035, 0.055, 0.055),
 				"glow_color": Color(0.3, 0.4, 0.6), "sun_amount": 0.0, "night_amount": 1.0,
 				"sun_direction": Vector3(-0.421, -0.12, -0.903),
 				"star_amount": 0.8, "cloud_amount": 0.40, "horizon_width": 0.16,
@@ -88,7 +88,7 @@ static func preset(zone_id: String) -> Dictionary:
 					"ambient_light_color": Color(0.40, 0.41, 0.62), "ambient_light_energy": 0.63,
 					"fog_light_color": Color(0.32, 0.33, 0.46), "fog_depth_begin": 35.0, "fog_depth_end": 85.0,
 					"top_color": Color(0.035, 0.038, 0.12), "mid_color": Color(0.20, 0.17, 0.33),
-					"horizon_color": Color(0.92, 0.37, 0.14), "horizon_width": 0.065,
+					"horizon_color": Color(0.22, 0.18, 0.17), "horizon_width": 0.065,
 					"star_amount": 0.35, "cloud_amount": 0.48,
 				}, true)
 	p.merge(overrides, true)
