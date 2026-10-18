@@ -29,6 +29,8 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	field_beam = AbductionBeam.new()
 	add_child(field_beam)
 	field_beam.global_position = Vector3(ZoneFields.CLUE_X - 0.8, 0, 0)
+	field_beam.show_source = true      # the cone needs a visible source, not light from nowhere
+	field_beam.height = 9.4             # ... low enough that the saucer sits inside the picture
 	field_beam.setup(p, Vector3(ZoneFields.CLUE_X - 5, 2.5, 0))
 	field_beam.disabled.connect(_land)
 	field_beam.phase_changed.connect(_field_phase)

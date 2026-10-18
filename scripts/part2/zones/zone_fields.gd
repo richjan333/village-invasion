@@ -61,6 +61,10 @@ static func beam_site() -> Dictionary:
 	var tractor: Node3D = motion.tractor
 	if is_instance_valid(motion.beam):
 		motion.beam.visible = false
+	# The gameplay beam brings its own saucer; the decorative one would hover over nothing.
+	var decor_source := motion.get_node_or_null("Zdroj_paprsku") as Node3D
+	if decor_source:
+		decor_source.visible = false
 	motion.beam = null
 	motion.tractor = null
 	if tractor:

@@ -39,6 +39,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Details.build(k)
 	Foreground.build(k, x0, x1)
+	preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
 
 static func encounters() -> Array:
 	return [

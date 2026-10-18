@@ -10,6 +10,7 @@ const STEEL := Color("56616f")
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").estate(k)
 	k.ground(x0, x1, Color("727477"), -40, 12)
+	preload("res://scripts/part2/zones/route_foreground.gd").estate(k, x0, x1)
 	var life := Life.new()
 	life.name = "EstateLife"
 	# Cover registration is deferred until the entire zone has been built.
