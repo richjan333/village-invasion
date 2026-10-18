@@ -371,3 +371,96 @@ func _t_bozenka() -> void:
 	print("BOZENKA erased baked triangles: ", cast.erased_bozenka)
 	var ok = await _shooter_scenario("bozenka", 1806.0, 1822.0, cast.bozenka_fire, "bozenka_fire")
 	done = ok == true
+
+# ---------------------------------------------------------------- #3 the Committee moves (real clock: UvScene waits on wall-clock timers)
+
+func _t_uv() -> void:
+	await wait(0.5)
+	main.spawner.active = false
+	main.player.god = true
+	var cutscene := UvScene.new()
+	main.add_child(cutscene)
+	cutscene.play(main.player, main.cam, main.hud)
+	await wait(0.3)
+	var com: UvCommittee = cutscene._committee
+	check(com != null and com.officials.size() == 3, "the committee has no three animated officials")
+	var yaw_lo := {}
+	var yaw_hi := {}
+	var arm_up := {}
+	var stood := {}
+	var flinch_max := 0.0
+	var chair_down_early := false
+	var chair_up_later := false
+	var wrote := false
+	var t0 := Time.get_ticks_msec()
+	var shot_times := [2.0, 20.0, 30.0, 52.0]
+	var shots_taken := 0
+	var started_standing := false
+	while is_instance_valid(cutscene) and (Time.get_ticks_msec() - t0) < 120000:
+		await get_tree().process_frame
+		if not is_instance_valid(cutscene):
+			break
+		var t := float(Time.get_ticks_msec() - t0) / 1000.0
+		for kind in com.officials:
+			var o: UvCommittee.Official = com.officials[kind]
+			if not is_instance_valid(o.head) or not is_instance_valid(o.arm_l) or not is_instance_valid(o.body):
+				continue      # the room is being freed under the black card
+			yaw_lo[kind] = minf(yaw_lo.get(kind, 9.0), o.head.rotation.y)
+			yaw_hi[kind] = maxf(yaw_hi.get(kind, -9.0), o.head.rotation.y)
+			if o.arm_l.rotation.x < -0.7 or o.arm_r.rotation.x < -0.7:
+				arm_up[kind] = true
+			if o.stand > 0.9:
+				stood[kind] = stood.get(kind, 0) + 1
+			if kind != "chair":
+				flinch_max = maxf(flinch_max, absf(o.body.rotation.z))
+			if o.typing > 0.5 and absf(o.arm_l.rotation.x) > 0.01:
+				wrote = true
+		var chair: UvCommittee.Official = com.officials.get("chair")
+		if chair and is_instance_valid(chair.head) and t > 8.0 and t < 14.0 and chair.head.rotation.x > 0.3:
+			chair_down_early = true
+		if chair and is_instance_valid(chair.head) and t > 30.0 and chair.head.rotation.x < 0.2:
+			chair_up_later = true
+		if t > 0.5 and not started_standing:
+			started_standing = true
+		if shots_taken < shot_times.size() and t >= shot_times[shots_taken]:
+			await shot("uv_%d" % int(shot_times[shots_taken]))
+			shots_taken += 1
+	var secs := float(Time.get_ticks_msec() - t0) / 1000.0
+	print("UV played %.1fs yaw ranges: %s arm_up=%s stood=%s flinch_max=%.3f wrote=%s chair_down_early=%s chair_up_later=%s" % [secs, [yaw_lo, yaw_hi], arm_up.keys(), stood.keys(), flinch_max, wrote, chair_down_early, chair_up_later])
+	for kind in ["chair", "secretary", "writer"]:
+		check(yaw_hi.get(kind, 0.0) - yaw_lo.get(kind, 0.0) > 0.3, "%s never turns his head" % kind)
+		check(stood.has(kind), "%s never stands up" % kind)
+	check(arm_up.has("secretary") and arm_up.has("chair") and arm_up.has("writer"), "gestures: arms up for %s" % [arm_up.keys()])
+	check(flinch_max > 0.03, "nobody flinches at the blast (%.3f)" % flinch_max)
+	check(wrote, "nobody types or writes")
+	check(chair_down_early and chair_up_later, "the chairman does not first read his papers and then look up")
+	check(not main.player.locked, "the hero stayed locked after the scene")
+	check(main.hud._objective.text.contains("Najdi JZD"), "no new objective after the scene")
+	check(secs > 40.0 and secs < 110.0, "scene length %.1fs" % secs)
+	done = true
+
+# the briefing can still be skipped (Enter / Space) and ends at the same place
+func _t_uvskip() -> void:
+	await wait(0.5)
+	main.spawner.active = false
+	main.player.god = true
+	var cutscene := UvScene.new()
+	main.add_child(cutscene)
+	cutscene.play(main.player, main.cam, main.hud)
+	await wait(6.0)
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ENTER
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	cutscene._input(ev)
+	var t0 := Time.get_ticks_msec()
+	while is_instance_valid(cutscene) and (Time.get_ticks_msec() - t0) < 15000:
+		await get_tree().process_frame
+	var secs := float(Time.get_ticks_msec() - t0) / 1000.0
+	print("UVSKIP ended %.1fs after Enter" % secs)
+	check(not is_instance_valid(cutscene), "the briefing did not end after Enter")
+	check(secs < 8.0, "skipping took %.1fs" % secs)
+	check(not main.player.locked, "the hero stayed locked after skipping")
+	check(main.player.has_gun, "no carbine after skipping")
+	check(main.hud._objective.text.contains("Najdi JZD"), "no objective after skipping")
+	done = true
