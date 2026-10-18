@@ -62,9 +62,9 @@ static func build(level: Node3D) -> void:
 	_memorial(stone, star, MEMORIAL_X)
 
 	var am := ArrayMesh.new()
-	stone.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.008, true, true))
+	stone.set_material(Art.visual.material(Color.WHITE, .9, 0, 0, true, true))
 	stone.commit(am)
-	star.set_material(Art.toon(Color(0.88, 0.1, 0.12), Color(1.0, 0.12, 0.12), 2.2, false))
+	star.set_material(Art.visual.material(Color("a84639"), .66, .08, 6))
 	star.commit(am)
 	var mi := MeshInstance3D.new()
 	mi.position.z = -2.5

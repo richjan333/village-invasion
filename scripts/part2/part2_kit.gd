@@ -15,15 +15,21 @@ func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, ene
 	if energy == 0.0:
 		var kind := 0
 		var rough := 0.88
+		var metal := 0.0
 		if color.g > color.r * 1.06 and color.g > color.b * 1.06:
 			kind = 4
 			rough = 0.97
-		elif color.r > color.b * 1.3 and color.r > color.g * 1.12:
+		elif color in [Color("925e45"),Color("426b70"),Color("394b54"),Color("56616f"),Color("715048"),Color("2b3841")]:
+			kind = 7 if size.x > 4 and size.y > 1 else 6
+			rough = .62
+			metal = .45
+		elif color in [Color("51483d"),Color("a89570"),Color("63584b"),Color("65563f"),Color("806044"),Color("976b52"),Color("675448")]:
 			kind = 1
 			rough = 0.82
 		elif size.y < .15 and size.x > 4:
-			kind = 3 if size.z > 2.5 else 0
-		b.material_override = Art.visual.material(color, rough, 0.0, kind)
+			kind = 3 if color.r < .42 and absf(color.r-color.g) < .08 and size.z > 2.5 else 4
+			rough = .94
+		b.material_override = Art.visual.material(color, rough, metal, kind)
 	return b
 
 func cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> Block:

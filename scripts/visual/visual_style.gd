@@ -50,6 +50,16 @@ func restyle(node: Node, asset: String) -> void:
 			elif "roof" in label:
 				col = Color("9c4d36").lightened(0.10 if "hi" in label else 0.0).darkened(0.12 if "dark" in label else 0.0)
 				kind = 2
+			elif "eternit" in label or "silob" in label:
+				kind = 7
+				rough = .89 if "eternit" in label else .62
+				metal = 0.0 if "eternit" in label else .35
+			elif "hay" in label:
+				kind = 8
+				rough = .97
+			elif "curt" in label:
+				kind = 5
+				rough = .9
 			elif "wood" in label or "walnut" in label or "bark" in label:
 				kind = 1
 				rough = 0.82

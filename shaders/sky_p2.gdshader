@@ -67,7 +67,7 @@ void sky() {
 		uv = uv * vec2(0.55, 1.35) + vec2(TIME * 0.006, 0.0);
 		float c = fbm(uv * 1.7);
 		float cover = smoothstep(1.0 - cloud_amount, 1.0 - cloud_amount + 0.28, c);
-		vec3 cloud_dark = mix(vec3(0.55, 0.22, 0.42), vec3(0.34, 0.2, 0.46), smoothstep(0.05, 0.45, h));
+		vec3 cloud_dark = mix(ground_color * 1.25, mid_color * .68, smoothstep(0.05, 0.45, h));
 		vec3 cloud_lit = mix(vec3(1.0, 0.62, 0.40), vec3(1.0, 0.86, 0.66), pow(s, 2.5));
 		float lit = smoothstep(0.45, 0.85, c) * (1.0 - smoothstep(0.1, 0.5, h) * 0.55);
 		vec3 ccol = mix(cloud_dark, cloud_lit, lit);

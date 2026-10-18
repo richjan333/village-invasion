@@ -143,15 +143,15 @@ func _hold_pose(model: Node3D, holding: bool) -> void:
 	var gp := model.get_node_or_null("GunPivot") as Node3D
 	var ab := model.get_node_or_null("ArmB") as Node3D
 	if gp:
-		gp.visible = holding
+		gp.visible = true      # keep the near arm when returning empty-handed
 		for part in GUN_PARTS:
 			var n := gp.find_child(part, true, false) as Node3D
 			if n:
 				n.visible = false
-		gp.rotation.z = 0.12
+		gp.rotation.z = 0.12 if holding else -PI / 2.0
 	if ab:
-		ab.visible = holding
-		ab.rotation.z = PI / 2.0 + 0.12
+		ab.visible = true
+		ab.rotation.z = PI / 2.0 + 0.12 if holding else 0.0
 	for arm in ["ArmL", "ArmR"]:
 		var a := model.get_node_or_null(arm) as Node3D
 		if a:

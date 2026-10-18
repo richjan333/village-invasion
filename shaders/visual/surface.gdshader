@@ -7,7 +7,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform bool use_texture = false;
 uniform float rough = 0.85;
 uniform float metal = 0.0;
-uniform int kind = 0; // 0 plaster, 1 wood, 2 roof, 3 road, 4 soil, 5 cloth, 6 smooth
+uniform int kind = 0; // 0 plaster, 1 wood, 2 roof, 3 road, 4 soil, 5 cloth, 6 smooth, 7 corrugated sheet, 8 straw
 uniform bool vertex_color = false;
 uniform bool vertex_linearize = false;
 uniform float variation = 0.06;
@@ -34,6 +34,8 @@ void fragment() {
     if(kind==4) detail=0.65*noise3(p*10.0)+0.35*grain;
     if(kind==5) detail=0.5+0.18*sin(p.y*430.0)*sin(p.x*420.0)+0.25*grain;
     if(kind==6) detail=0.5;
+    if(kind==7) detail=.5+.30*sin(p.x*22.0+p.z*2.0)+.14*noise3(p*4.0);
+    if(kind==8) detail=.5+.3*sin(p.y*145.0+noise3(p*3.0)*6.0)+.2*grain;
     vec3 vc=vertex_color ? COLOR.rgb : vec3(1.0);
     if(vertex_linearize) vc=pow(vc,vec3(2.2));
     vec3 col=base_color.rgb*vc*(use_texture ? texture(albedo_tex,UV).rgb : vec3(1.0))*(1.0+variation*(broad-0.5)*2.0+variation*(detail-0.5));

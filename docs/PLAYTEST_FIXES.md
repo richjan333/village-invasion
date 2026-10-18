@@ -4,11 +4,11 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 
 | ID | Připomínka | Odpovědnost | Stav |
 |---|---|---|---|
-| 01 | Smrti vetřelců působí divně. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 01 | Smrti vetřelců působí divně. | Claude | Převzato; DEATHTEST OK |
 | 02 | Tráva roste na kolmých silnicích. | Codex | Opraveno; test otočené silnice a asfaltu |
 | 03 | Chybí tráva před sídlištěm. | Codex | Opraveno; registrace silnějšího podkladu trávníku |
 | 04 | Divná okna paneláků; prověřit zbytky původních objektů. | Codex | Upraveno; odstraněno prosvítání protějších oken |
-| 05 | Sousedé nosí věci příliš rychle a předměty nedrží správně. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 05 | Sousedé nosí věci příliš rychle a předměty nedrží správně. | Claude | Převzato; držení 10 605/10 605 vzorků OK, náklad 1,35 m/s |
 | 06 | Kája prochází zastávkou; posunout ji ke kameře. | Codex | Opraveno; přístřešek i popisky +1,1 m v Z |
 | 07 | Ceduli parkoviště chybí deska. | Codex | Opraveno; 3 desky v uložené mapě i generátor |
 | 08 | Postupně přidávat trosky a poškození domů. | Codex | Implementováno; poškození po 60/180 s, bez nových kolizí |
@@ -30,7 +30,7 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 24 | Nečinný vetřelec v průmyslové části. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 | 25 | Nečinní civilisté v průmyslové části. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 | 26 | Nový vetřelec vypadá jako žlutá koule. | Codex | Opraveno; animace zachovává měřítko oka jezdce, RIDERTEST PASS |
-| 27 | V průmyslu a dále klesá plynulost a hra se zadrhává. | Codex | Opravena opakovaná prohledávání světa při tvorbě trávy; další měření v průmyslu zbývá |
+| 27 | V průmyslu a dále klesá plynulost a hra se zadrhává. | Codex | Opraveno prohledávání světa při tvorbě trávy; změřen profil pěti zón, aktivní boje dále ověřit |
 | 28 | Fialové boule v dálce a bubliny za zatáčkou. | Codex | Upraveno; nízké matné hřebeny místo svítících fialových kopulí |
 | 29 | Není jasné, co jsou uzly a co s nimi. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 | 30 | V lese příliš mnoho světla za stromy. | Codex | Upraveno; tlumený noční horizont, herní náhled |
@@ -52,3 +52,19 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 - Výkon náměstí: původní `db3cf23` nesplnil limit (+534 draw calls); po opravě usazených trosek PASS (+357 při limitu +400). Klid/boj/trosky: 2487/2783/3021 → 2451/2661/2808 draw calls. Stejný host a stejný vestavěný test, postupné běhy. Frame time kolísala přibližně 10–13 ms; není to garance FPS na jiném stroji.
 
 Úpravy jsou zatím v oddělených větvích. Chování předané Claudovi není označené za hotové. Headless engine při ukončení některých testů stále vypisuje resource/ObjectDB cleanup warnings.
+
+První Claudův balík: `3043f62`, převzatý do grafické větve jako `f58da34`. Integrované ověření: `DEATHTEST OK`, `BEHAVIORTEST[carry] OK`. Doplňková kontrola zajišťuje, že sousedům po odložení nákladu nezmizí ruce.
+
+## Profil druhé části před přidáním živých svědků
+
+Stejný host, Vulkan Forward+, 1280 × 720, vsync vypnutý. V každé zóně 4 s na ustálení a pak 120 snímků, hráč stojí a střety jsou pozastavené. Profil zachycuje i průběžné dosazování trávy. Není to slib FPS v boji; finální živé postavy mohou výsledky změnit.
+
+| Zóna | Původní průměr / p95 | Upravený průměr / p95 |
+|---|---:|---:|
+| Sídliště | 6,57 / 6,82 ms | 4,76 / 4,76 ms |
+| Průmysl | 6,01 / 6,10 ms | 5,01 / 6,06 ms |
+| Pole | 32,16 / 51,85 ms | 3,98 / 4,17 ms |
+| Les | 32,24 / 51,39 ms | 5,41 / 5,56 ms |
+| JZD | 6,30 / 6,67 ms | 5,04 / 5,56 ms |
+
+Opakovatelný profil: `godot --disable-vsync --path . scenes/tests/playtest_route_perf.tscn -- --skipintro`. Vizuální materiály rozlišují rezavou ocel, dřevo, vláknitou slámu a vlnitý eternit; lesní hlína nedostává mokrý asfaltový profil. Polím byly zklidněny původní neonové barvy oblohy a nízkým horizontům odstraněno fialové svícení.

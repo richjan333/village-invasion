@@ -45,16 +45,12 @@ static func barn(k: Part2Kit) -> void:
 	k.box(Vector3(1816, 1.2, -2.8), Vector3(3.5, 0.15, 0.8), EDGE)
 	k.box(Vector3(1816, 3.3, -3.5), Vector3(4.8, 0.18, 3), RUST)
 	k.label("VÝDEJ MLÉKA / POSLEDNÍ SVOZ", Vector3(1816, 2.85, -2.9), 56, 0.003, EDGE)
-	# Unarmed witness, deliberately not registered as a combat civilian.
-	var bozenka := k.prop("villager_scarf", Vector3(1814.6, 0, -2.1), 0.98, -20, false, false)
-	if bozenka:
-		for part in ["barrel", "Lock_plate_detail", "Shotgun_receiver_and_trigger", "stock"]:
-			var gun := bozenka.find_child(part, true, false) as Node3D
-			if gun:
-				gun.visible = false
-	k.box(Vector3(1814.6, 0.87, -1.77), Vector3(0.52, 0.8, 0.08), Color("e5dcc0"))
-	k.box(Vector3(1814.6, 1.28, -1.76), Vector3(0.34, 0.33, 0.08), Color("e5dcc0"))
-	k.label("BOŽENKA: Já to říkám od jara!", Vector3(1814.8, 2.3, -1.7), 52, 0.0035, Color("eed9a5"))
+	# Bozenka is supplied by Part2Cast as a live witness and support shooter.
+	# Leave a marker instead of baking a second body/apron into the building mesh.
+	var witness := Node3D.new()
+	witness.name = "BozenkaLiveMarker"
+	witness.position = Vector3(1814.6, 0, -2.1)
+	k.root.add_child(witness)
 	# Her spare apron hangs beside the milk collection book.
 	k.box(Vector3(1817, 1.75, -2.96), Vector3(0.62, 0.8, 0.06), Color("ded6b8"))
 	k.box(Vector3(1816, 1.31, -2.65), Vector3(0.65, 0.06, 0.45), Color("a3afa4"))
@@ -125,10 +121,10 @@ static func skyline(k: Part2Kit) -> void:
 		var d := Part2Kit.new(root)
 		var hill := d.prop("hill", Vector3(x, -1, -53), 1, 0, false, false)
 		if hill:
-			hill.scale = Vector3(4.5, 1.4, 2.0)
+			hill.scale = Vector3(5.8, .32, 1.5)
 			for mesh in hill.find_children("*", "MeshInstance3D", true, false):
 				for surface in mesh.mesh.get_surface_count():
-					mesh.set_surface_override_material(surface, Art.toon(Color("33424a")))
+					mesh.set_surface_override_material(surface, Art.visual.material(Color("334b45"), .96))
 		Art.merge_static(root, [])
 		for mesh in root.find_children("Merged", "MeshInstance3D", true, false):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

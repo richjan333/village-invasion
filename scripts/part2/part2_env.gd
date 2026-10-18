@@ -113,6 +113,16 @@ static func preset(zone_id: String) -> Dictionary:
 			p.mid_color=Color(.45,.42,.34)
 			p.horizon_color=Color(.66,.37,.19)
 		"fields":
+			p.hill_color=Color("56695e")
+			p.top_color=Color("33445b")
+			p.mid_color=Color("826e6a")
+			p.horizon_color=Color("caa077")
+			p.ground_color=Color("354238")
+			p.glow_color=Color("efc6a1")
+			p.sun_color=Color("e1b58d")
+			p.sun_energy=.78
+			p.ambient_light_color=Color("667486")
+			p.fog_light_color=Color("8c8e83")
 			p.ambient_light_energy=0.32
 			p.fill_energy=0.12
 			p.fog_density=0.002

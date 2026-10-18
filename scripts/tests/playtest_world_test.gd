@@ -12,6 +12,14 @@ func run() -> void:
 	main.story.skip()
 	main.spawner.active = false
 	var visual: VisualWorld = VisualWorld.current
+	var surfaces := Node3D.new()
+	main.level.add_child(surfaces)
+	var kit := Part2Kit.new(surfaces)
+	var path := kit.box(Vector3(3200,0,0),Vector3(10,.05,5),Color("8a8070"))
+	check(path.material_override.get_shader_parameter("kind") == 4, "Forest dirt gets wet asphalt material")
+	var beam := kit.box(Vector3(3200,3,-4),Vector3(.4,6,.4),Color("925e45"))
+	check(beam.material_override.get_shader_parameter("kind") == 6, "Rusty factory steel gets wood grain")
+	surfaces.queue_free()
 	var group := Node3D.new()
 	main.level.add_child(group)
 	var lawn := Block.box(Vector3(3100, -.03, -10), Vector3(12,.08,12), Color("596c42"))
@@ -53,6 +61,19 @@ func run() -> void:
 	for solid: Solid in main.level.find_children("*", "Solid", true, false):
 		if absf(solid.global_position.x - 723) < .1 and absf(solid.size.y - .9) < .1:
 			check(solid.global_position.z < -2, "Memorial collider blocks walking lane")
+	var site := BarricadeSite.new()
+	site.level = main.level
+	main.level.add_child(site)
+	site.set_process(false)
+	var carrier: Node3D = site._make_carrier("beam")
+	var model: Node3D = carrier.get_meta("model")
+	site._hold_pose(model, false)
+	check(model.get_node("GunPivot").visible and model.get_node("ArmB").visible, "Empty-handed carrier loses both arms")
+	for weapon in BarricadeSite.GUN_PARTS:
+		var part: Node3D = model.get_node("GunPivot").find_child(weapon, true, false)
+		if part: check(not part.visible, "Carrier returns with a visible weapon")
+	carrier.queue_free()
+	site.queue_free()
 	var time_before: float = Game.time
 	var solids_before: int = main.level.find_children("*", "Solid", true, false).size()
 	Game.time = 61.0
