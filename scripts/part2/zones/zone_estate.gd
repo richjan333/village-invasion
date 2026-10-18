@@ -71,13 +71,8 @@ static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 static func _panel(k: Part2Kit, x: float, z: float, model: String, index: int) -> void:
 	var c := Life.chunk(k, "EstateBlock%d" % index)
 	c.prop(model, Vector3(x, 0, z), 1, 0, false, true)
-	# Warm panes in the lower inhabited floors; distant upper floors stay subdued.
-	for floor_i in 3:
-		for bay in [-5, -3, -1, 1]:
-			if (bay + floor_i + index) % 3 != 0:
-				c.box(Vector3(x + bay, 1.8 + floor_i * 3, z + 0.09), Vector3(1.16, 1.45, 0.025), WARM, WARM, 0.55)
-	c.box(Vector3(x + 5, 1.5, z + 0.2), Vector3(0.9, 2.6, 0.12), STEEL)
-	c.label("%d" % (21 + index), Vector3(x + 4.1, 2.1, z + 0.28), 64, 0.003, WARM)
+	# The rebuilt model carries its own recessed glazing, curtains and entrance.
+	c.label("%d" % (21+index),Vector3(x+1.12,1.80,z+.20),64,0.0025,WARM)
 	Life.finish(c, [], true)
 
 static func _training(k: Part2Kit, parent: Part2Kit) -> void:

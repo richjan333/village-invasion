@@ -1,5 +1,7 @@
 # Invaze nad Lhotou (ČSSR 1984) – level 1 (vertical slice)
 
+Větev `testing-f3` integruje grafická vylepšení do hratelného základu `testing-f2`. Přehled změn, ověření a spuštění: [docs/GRAPHICS_F3.md](docs/GRAPHICS_F3.md).
+
 3D platformová střílečka z boku (2.5D). Československo, rok 1984: obtloustlý Kája (Karel) s walkmanem
 a brýlemi se probudí v rodinném domku, z rozhlasu houká siréna civilní obrany. Podívá se z okna,
 proběhne třípatrový dům (přízemí, patro, půda) a hledá dědovu brokovnici, potká strýce Milana

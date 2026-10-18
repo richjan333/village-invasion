@@ -1,55 +1,58 @@
 class_name Env
 extends RefCounted
-# Dusk lighting shared by the game and the gallery.
-
+# Graphics F3 daylight profile; part-2 controller blends the forest profile.
 static func build(parent: Node3D) -> void:
-	var env := Environment.new()
-	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = load("res://shaders/sky.gdshader")
+	Art.visual.set_night(0.0)
+	var night := false
+	var environment: Environment
+	environment = Environment.new()
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.55, 0.62, 0.80)
-	env.ambient_light_energy = 0.8
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
-	env.ssao_radius = 0.8
-	env.ssao_intensity = 1.6
-	env.adjustment_enabled = true       # softer grading: reduced saturation and contrast for depth separation
-	env.adjustment_brightness = 0.7
-	env.adjustment_contrast = 1.1
-	env.adjustment_saturation = 1.05
-	env.glow_enabled = true
-	env.glow_intensity = 0.25
-	env.glow_bloom = 0.05
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = float(OS.get_environment("FOGBEGIN")) if OS.get_environment("FOGBEGIN") != "" else 25.0
-	env.fog_depth_end = 52.0
-	env.fog_depth_curve = 0.9
-	env.fog_density = 0.7
-	env.fog_aerial_perspective = 0.4
-	env.fog_light_color = Color(0.72, 0.68, 0.70)	# warm desaturated peach/lilac for dusk
-	env.fog_sky_affect = 0.0
-	var we := WorldEnvironment.new()
-	we.environment = env
-	parent.add_child(we)
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://shaders/visual/sky.gdshader")
+	sm.set_shader_parameter("night",night)
+	sky.sky_material = sm
+	environment.sky = sky
+	environment.background_mode = Environment.BG_SKY
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("40516a") if night else Color("7c94ab")
+	environment.ambient_light_energy = 0.20 if night else 0.32
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.0
+	environment.ssao_enabled = true
+	environment.ssao_radius = 0.65
+	environment.ssao_intensity = 1.15
+	environment.ssil_enabled = true
+	environment.ssil_intensity = 0.65
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.28
+	environment.glow_hdr_threshold = 1.3
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("41627b") if night else Color("adbac0")
+	environment.fog_density = 0.004 if night else 0.0015
+	environment.fog_sky_affect = 0.2
+	environment.volumetric_fog_enabled = night
+	environment.volumetric_fog_density = 0.006
+	environment.volumetric_fog_albedo = Color("8aa5b6")
+	environment.volumetric_fog_length = 80.0
+	environment.ssr_enabled = night
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	parent.add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-9, -55, 0)      # dusk: the sun just above the roofs, long shadows
-	sun.light_color = Color(1.0, 0.66, 0.42)
-	sun.light_energy = 1.15
+	sun.name = "Moon" if night else "LateSun"
+	sun.rotation_degrees = Vector3(-40,-125,0) if night else Vector3(-21,-55,0)
+	sun.light_color = Color("8aafef") if night else Color("ffe9d0")
+	sun.light_energy = 0.42 if night else 1.6
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 45.0
-	sun.shadow_blur = 1.8          # soft edges: the hard black tree triangles on the facades are gone
-	sun.shadow_opacity = 0.82
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 4 splits redrew the whole street four times: ~35 % faster frames
+	sun.shadow_blur = 1.5
+	sun.light_angular_distance = 0.8
+	sun.directional_shadow_max_distance = 55
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	parent.add_child(sun)
-	# cool fill from the opposite side: shaded faces turn teal/blue instead of just darker (the reference has blue-green shadows)
 	var fill := DirectionalLight3D.new()
-	fill.rotation_degrees = Vector3(-35, 125, 0)
-	fill.light_color = Color(0.45, 0.62, 0.95)
-	fill.light_energy = 0.3
-	fill.shadow_enabled = false
+	fill.name = "CoolFill"
+	fill.rotation_degrees = Vector3(-40,130,0)
+	fill.light_color = Color("9cc4d8")
+	fill.light_energy = 0.06 if night else 0.12
 	parent.add_child(fill)

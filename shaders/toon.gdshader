@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec3 emission_color : source_color = vec3(0.0);
@@ -23,12 +23,6 @@ void fragment() {
 	}
 	ALBEDO = mix(base_col, vec3(1.0), flash);
 	float rim_f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6);
-	EMISSION = emission_color * emission_energy + vec3(flash) + rim_color * rim_f * rim;
-	ROUGHNESS = 1.0;
-}
-
-void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float band = smoothstep(-0.05, band_soft + 0.12, ndl) * 0.6 + smoothstep(0.42, 0.7, ndl) * 0.4;
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * band / PI * 1.6;
+	EMISSION = emission_color * emission_energy + vec3(flash) + rim_color * rim_f * rim * 0.25;
+	ROUGHNESS = 0.85;
 }

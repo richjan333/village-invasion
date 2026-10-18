@@ -51,6 +51,8 @@ func _ready() -> void:
 	add_child(level)
 	Level.use_scenery = not (_flag("--codeworld") or _flag("--bake-scenery"))
 	level.build()
+	VisualWorld.attach(level)
+	get_viewport().use_taa = true
 	if _flag("--bake-scenery"):
 		get_tree().quit(0 if level.bake_scenery(_flag("--force")) == OK else 1)
 		return
@@ -76,7 +78,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
-	_add_crt()
+	# The graphics profile renders directly without a full-screen CRT pass.
 	_add_door_block()
 	arena = Arena.new()
 	arena.player = player

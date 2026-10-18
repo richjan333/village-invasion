@@ -1,0 +1,14 @@
+f2-baseline exit=1
+PERFTEST calm drawcalls_avg=2935 drawcalls_max=2961 objects=3614 frame=51.40ms enemies=0 crowd=0
+PERFTEST fight drawcalls_avg=3388 drawcalls_max=3646 objects=4295 frame=72.20ms enemies=3 crowd=9
+PERFTEST fight without crowd and aliens drawcalls_avg=2982 drawcalls_max=3257 objects=3644 frame=65.07ms enemies=3 crowd=9
+PERFTEST rubble drawcalls_avg=3174 drawcalls_max=3261 objects=3662 frame=71.25ms enemies=3 crowd=9
+PERFTEST rubble without crowd and aliens drawcalls_avg=2946 drawcalls_max=3005 objects=3350 frame=58.36ms enemies=3 crowd=9
+PERFTEST FAIL largest increase over the calm square=453
+f3 exit=0
+PERFTEST calm drawcalls_avg=2489 drawcalls_max=2541 objects=2985 frame=51.23ms enemies=0 crowd=0
+PERFTEST fight drawcalls_avg=2808 drawcalls_max=2947 objects=3433 frame=65.43ms enemies=3 crowd=9
+PERFTEST fight without crowd and aliens drawcalls_avg=2524 drawcalls_max=2719 objects=3023 frame=63.18ms enemies=3 crowd=9
+PERFTEST rubble drawcalls_avg=2730 drawcalls_max=2868 objects=3153 frame=59.80ms enemies=3 crowd=8
+PERFTEST rubble without crowd and aliens drawcalls_avg=2563 drawcalls_max=2600 objects=2923 frame=58.44ms enemies=3 crowd=7
+PERFTEST OK largest increase over the calm square=319

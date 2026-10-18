@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx;
 // Procedural wallpaper / flooring in world space. mode: 0 stripes, 1 checker, 2 floorboards,
 // 3 diamond wallpaper, 4 glazed tiles, 5 patchwork rug. cell = size of one pattern cell in metres.
 
@@ -102,10 +102,4 @@ void fragment() {
 	ALBEDO = c;
 	EMISSION = emit;
 	ROUGHNESS = 1.0;
-}
-
-void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float band = smoothstep(0.0, 0.06, ndl) * 0.6 + smoothstep(0.5, 0.58, ndl) * 0.4;
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * band / PI * 1.6;
 }

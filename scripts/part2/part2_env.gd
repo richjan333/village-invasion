@@ -92,6 +92,39 @@ static func preset(zone_id: String) -> Dictionary:
 					"star_amount": 0.35, "cloud_amount": 0.48,
 				}, true)
 	p.merge(overrides, true)
+	# F3 physical response: preserve zone transitions/story timing without global oversaturation.
+	p.adjustment_brightness=1.0
+	p.adjustment_contrast=1.0
+	p.adjustment_saturation=1.0
+	p.glow_intensity=0.28
+	p.glow_bloom=0.0
+	match zone_id:
+		"estate", "industry":
+			p.sun_rotation=Vector3(-21,-55,0)
+			p.sun_color=Color("ffe9d0")
+			p.sun_energy=1.6 if zone_id=="estate" else 1.3
+			p.fill_energy=0.12
+			p.fill_color=Color("9cc4d8")
+			p.ambient_light_color=Color("7c94ab")
+			p.ambient_light_energy=0.32
+			p.fog_light_color=Color("adbac0")
+			p.fog_density=0.0015 if zone_id=="estate" else 0.002
+			p.top_color=Color(.10,.23,.40)
+			p.mid_color=Color(.45,.42,.34)
+			p.horizon_color=Color(.66,.37,.19)
+		"fields":
+			p.ambient_light_energy=0.32
+			p.fill_energy=0.12
+			p.fog_density=0.002
+		"forest", "jzd":
+			p.sun_rotation=Vector3(-40,-125,0)
+			p.sun_color=Color("8aafef")
+			p.sun_energy=0.42 if zone_id=="forest" else 0.48
+			p.fill_energy=0.06
+			p.ambient_light_color=Color("40516a")
+			p.ambient_light_energy=0.20 if zone_id=="forest" else 0.24
+			p.fog_light_color=Color("41627b")
+			p.fog_density=0.004
 	return p
 
 func setup(world_environment: Environment, sun: DirectionalLight3D, fill: DirectionalLight3D) -> void:
@@ -124,13 +157,13 @@ func setup(world_environment: Environment, sun: DirectionalLight3D, fill: Direct
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.fog_enabled = true
-	_env.fog_mode = Environment.FOG_MODE_DEPTH
+	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	_env.fog_sky_affect = 0.0
 	_env.volumetric_fog_enabled = false
 	_env.adjustment_enabled = true
 	_env.glow_enabled = true
 	_sun.shadow_enabled = true
-	_sun.directional_shadow_max_distance = 45.0
+	_sun.directional_shadow_max_distance = 55.0
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_fill.shadow_enabled = false
 	_build_atmosphere()
@@ -197,6 +230,13 @@ func _apply(p: Dictionary) -> void:
 		_env.set(key, p[key])
 	for key in SKY_KEYS:
 		_sky_material.set_shader_parameter(key, p[key])
+	var night_amount:float=p.night_amount
+	_env.volumetric_fog_enabled=night_amount>0.01
+	_env.volumetric_fog_density=night_amount*0.006
+	_env.volumetric_fog_length=80.0
+	_env.volumetric_fog_albedo=Color("8aa5b6")
+	_env.ssr_enabled=night_amount>0.5
+	Art.visual.set_night(night_amount)
 	_env.sky_rotation.y = -PI / 2.0 if Part2.frame_b else 0.0
 	_sun.rotation_degrees = p.sun_rotation + Vector3(0, -90 if Part2.frame_b else 0, 0)
 	_sun.light_color = p.sun_color

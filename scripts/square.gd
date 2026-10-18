@@ -228,15 +228,12 @@ static func _cover(L: Level) -> void:
 					heap.position = Vector3.ZERO
 					heap.rotation = Vector3.ZERO
 			"planter":
-				# Concrete reaches 1.6 m; foliage is small and sits inside its lip.
-				_detail_box(root, Vector3(0, 0.72, 0), Vector3(2.8, 1.44, 1.4), Color("8d8982"))
-				_detail_box(root, Vector3(0, 1.52, 0), Vector3(2.8, 0.16, 1.4), Color("c5bda8"))
-				_detail_box(root, Vector3(0, 1.61, 0), Vector3(2.35, 0.04, 1.0), Color("413c2e"))
-				for x in [-0.7, 0.7]:
-					var bush := L._prop("bush_round", at + Vector3(x, 1.55, 0), 0.65, false, false)
-					if bush:
-						bush.reparent(root, false)
-						bush.position = Vector3(x, 1.55, 0)
+				var planter := Art.model("visual_planter",false)
+				root.add_child(planter)
+				var leaves := VisualDressing.new()
+				root.add_child(leaves)
+				leaves.rng.seed = 1984+i
+				leaves.bush(Vector3(0,1.5,0))
 			"wreck":
 				var car := L._prop(Level.CARS[(i - 13) % Level.CARS.size()], at, 1.0, true, false)
 				if car:

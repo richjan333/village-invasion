@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled, cull_disabled;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 // Procedural fabrics for the characters, toon-lit like the rest of the game. Picked by material name in
 // scripts/art.gd ("pat|kind|#A|#B|#C|perimeter|p1,p2,p3,p4"). UV = (metres around the limb, metres along it);
 // angle around the limb is t = UV.x / perimeter (0 front, 0.25 far side, 0.5 back, 0.75 camera side).
@@ -183,16 +183,5 @@ void fragment() {
 	c = mix(c, vec3(1.0), flash);
 	ALBEDO = c;
 	EMISSION = emit + vec3(flash);
-	ROUGHNESS = 1.0;
-}
-
-void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float band = smoothstep(0.0, 0.06, ndl) * 0.6 + smoothstep(0.5, 0.58, ndl) * 0.4;
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * band / PI * 1.6;
-	if (sheen > 0.0) {
-		vec3 h = normalize(LIGHT + VIEW);
-		float s = pow(max(dot(NORMAL, h), 0.0), 40.0);
-		SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * smoothstep(0.35, 0.5, s) * sheen * step(0.0, ndl);
-	}
+	ROUGHNESS = kind == 15 || kind == 17 ? 0.65 : (kind == 14 ? 0.55 : 0.90);
 }

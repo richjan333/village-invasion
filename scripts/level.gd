@@ -749,9 +749,41 @@ func _neighbour(model: String, armed: bool, mode: String, pos: Vector3, face := 
 		_neighbour_realize(model, armed, mode, pos, face, p2, open_window)
 
 func _neighbour_realize(model: String, armed: bool, mode: String, pos: Vector3, face: int, p2: bool, open_window: bool) -> void:
+	var panel := _panel_neighbour(pos) if mode == "window" else {}
+	if not panel.is_empty():
+		pos = panel.position
+		mode = panel.mode
+		open_window = false # New model already has real reveals/glazing; old overlay is oversized.
 	if open_window:
 		_open_window(pos.x, pos.y + 0.76)
 	_npc(model, armed, mode, pos, face, p2)
+
+var _panel_npc_slots := {}
+func _panel_neighbour(pos: Vector3) -> Dictionary:
+	var origin := Vector3.INF
+	if is_instance_valid(_scene_root) and _scene_root.is_inside_tree():
+		for prop in _scene_root.find_children("*","Prop",true,false):
+			if not prop.model in TALL_BLOCKS or absf(prop.rotation.y)>0.01:continue
+			var p:Vector3=prop.global_position
+			if absf(p.z-pos.z)<1.2 and absf(p.x-pos.x)<6.3 and pos.y<float(TALL_BLOCKS[prop.model])*3:
+				origin=p
+				break
+	else:
+		for house in _houses:
+			if house[0] in TALL_BLOCKS and absf(float(house[1])-pos.x)<6.3:
+				origin=Vector3(house[1],0,-1.5-_sb(house[1]))
+				break
+	if origin==Vector3.INF:return {}
+	var floor_i:=maxi(0,int(floor((pos.y-origin.y)/3.)))
+	var old:=pos.x-origin.x
+	var target:= -4.65 if old< -4 else (-2.25 if old< -2 else (.15 if old<0 else 4.27))
+	for candidate in [target,-4.65,-2.25,.15,4.27]:
+		var key:=str([origin,floor_i,candidate])
+		if _panel_npc_slots.has(key):continue
+		_panel_npc_slots[key]=true
+		var balcony:=float(candidate)>3
+		return {"position":Vector3(origin.x+candidate,origin.y+floor_i*3+(.18 if balcony else .90),origin.z+(-.45 if balcony else .16)),"mode":"cover" if balcony else "window"}
+	return {}
 
 func _npc(model: String, armed: bool, mode: String, pos: Vector3, face := 1, p2 := false) -> Npc:
 	var n := Npc.new()
