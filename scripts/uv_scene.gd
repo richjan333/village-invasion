@@ -2,25 +2,35 @@ class_name UvScene
 extends Node
 """The Central Committee cutaway: a compact in-engine briefing with a projected slide show."""
 
+# [speaker, text, optional tag]: tags trigger the staging (phone, boom, slides, stamp)
 const LINES := [
 	["ROZHLAS", "Plán je splněn na sto deset procent. Opakuji: na sto deset procent."],
 	["KÁJA", "Soudruzi, venku jsou vetřelci!"],
 	["PŘEDSEDA", "Kájo, nemáme čas. Zítra je plenární schůze."],
 	["TAJEMNÍK", "Vetřelci jsou vedeni jako zvýšená návštěvnost."],
-	["ZAPISOVATELKA", "Do zápisu: kulturní výměna se zahraničím probíhá plánovaně."],
-	["PŘEDSEDA", "Soudruhu, krávy zmizely. Všechny. A my nevíme kam."],
-	["TAJEMNÍK", "Podle pětiletého plánu jsou krávy strategická surovina."],
-	["ZAPISOVATELKA", "A bez nich nesplníme plán na sto deset procent."],
+	["ZAPISOVATELKA", "Do zápisu: kulturní výměna se zahraničím probíhá plánovaně.", "boom"],
+	["PŘEDSEDA", "Ano. Ano. Plán se plní. Ano.", "phone"],
+	["PŘEDSEDA", "Soudruhu, krávy zmizely. Všechny. A my nevíme kam.", "slide0"],
+	["TAJEMNÍK", "Podle pětiletého plánu jsou krávy strategická surovina.", "slide1"],
+	["ZAPISOVATELKA", "A bez nich nesplníme plán na sto deset procent.", "slide2"],
 	["KÁJA", "A to mám jako… já?"],
-	["PŘEDSEDA", "Máte flintu a oči. My máme jen razítka."],
+	["PŘEDSEDA", "Máte flintu a oči. My máme jen razítka.", "slide3"],
 	["TAJEMNÍK", "Najdete JZD a zjistíte, co se s kravami stalo."],
+	["PŘEDSEDA", "Průkaz speciálního vyšetřovatele krav. Platí s razítkem.", "stamp"],
 	["PŘEDSEDA", "Jděte. Za mléko!"],
 ]
+# what the recording secretary makes of the hero's words
+const MINUTES := {
+	"Soudruzi, venku jsou vetřelci!": "ZÁPIS: soudruh Kája vyjádřil nadšení z návštěvy.",
+	"A to mám jako… já?": "ZÁPIS: soudruh Kája se dobrovolně hlásí.",
+	"A dědovu flintu?": "ZÁPIS: soudruh Kája daruje flintu evidenci.",
+	"Takže šest?": "ZÁPIS: soudruh Kája souhlasí s osmi.",
+}
 const SLIDES := [
-	["PLÁN VÝROBY MLÉKA", "110 % PLÁNU\n\n      ╲\n       ╲\n        ╲____ 0"],
-	["MAPA OKRESU", "JZD RUDÝ ŘÍJEN\n       ● LHOTA"],
-	["STAV HOSPODÁŘSTVÍ", "KRÁVY: 0 KS\nHLÁŠENÍ KRAV: 100 %"],
-	["STRATEGICKÁ SUROVINA", "Bez krav není mléko.\nBez mléka není máslo.\nBez másla není socialismus."],
+	["PLÁN VÝROBY MLÉKA", "dočasná stagnace"],
+	["MAPA OKRESU", "JZD RUDÝ ŘÍJEN – LHOTA"],
+	["STAV HOSPODÁŘSTVÍ", "KRÁVY: 0 KS     HLÁŠENÍ KRAV: 100 %"],
+	["STRATEGICKÁ SUROVINA", "Bez krav není mléko. Bez mléka není máslo. Bez másla není socialismus."],
 ]
 
 var player: Player
@@ -43,6 +53,38 @@ var _window_flash := 0.0
 var _swing := 0.0
 var _clock := 0.0
 var _dust: CPUParticles3D
+var _speaker := ""
+var _beats := 0
+var _hero_x := -3.4
+var _walk_in := false
+var _cam_pos := Vector3.ZERO
+var _cam_look := Vector3.ZERO
+var _cam_fov := 40.0
+var _off := {}                      # kind -> {root, model, head, al, ar, x, name, speak, look, phase}
+var _slide := -1
+var _slide_t := 0.0
+var _slide_wide := 0.0
+var _slide_img: Image
+var _slide_tex: ImageTexture
+var _slide_sprite: Sprite3D
+var _beam: MeshInstance3D
+var _beam_mat: StandardMaterial3D
+var _phone: Node3D
+var _handset: Node3D
+var _arm_handset: Node3D
+var _phone_t := -1.0                # >=0: ringing then answered (seconds since the first ring)
+var _stamp_t := -1.0
+var _stamp_tool: Node3D
+var _card: Node3D
+var _card_mark: MeshInstance3D
+var _press_t := -1.0
+var _minutes: Label3D
+var _minutes_t := 0.0
+var _clock_min: Node3D
+var _clock_sec: Node3D
+var _radio: Node3D
+var _tap_in := 0.0
+var _caption: Label3D
 const ROOM_ORIGIN := Vector3(0.0, -200.0, 0.0)      # the briefing room hangs far below the village: no facade can cover it
 
 func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
@@ -60,10 +102,13 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	add_child(_cam)
-	_cam.position = _room.position + Vector3(0, 2.8, 18.0)
-	_cam.look_at(_room.position + Vector3(0, 2.6, -0.6))
+	_cam_pos = _room.position + Vector3(0, 2.8, 18.0)
+	_cam_look = _room.position + Vector3(0, 2.6, -0.6)
+	_cam_fov = 40.0
+	_apply_camera()
 	_cam.current = true
-	player.global_position = _room.position + Vector3(-3.4, 0.15, 3.2)
+	_hero_x = -6.6
+	player.global_position = _room.position + Vector3(_hero_x, 0.15, 3.2)
 	player.aim_dir = Vector2.RIGHT
 	Sfx.play("door")
 	_had_gun = player.has_gun
@@ -71,24 +116,20 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	_gun_on_table = _model("flintlock", Vector3(-3.0, 1.1, 0.1), 0.2, 0.0, 1.2)
 	_box(_room, Vector3(0.42, 0.01, 0.28), Vector3(-3.0, 1.075, 0.1), Color("e7e0c8"))
 	_box(_room, Vector3(0.3, 0.012, 0.08), Vector3(-3.0, 1.09, 0.3), Color("a42626"))      # the ZAREGISTROVÁNO stamp
-	await get_tree().create_timer(0.8).timeout
+	_gun_on_table.visible = false
+	_walk_in = true
+	await get_tree().create_timer(2.6).timeout        # the hero walks in from the door while the officials look up
+	_walk_in = false
 	if not _skip:
+		_gun_on_table.visible = true
+		Sfx.play("pickup", -4.0, 0.7)
+		_speaker = "TAJEMNÍK"
 		Game.say("TAJEMNÍK: Zbraň prosím na stůl, soudruhu. Zaregistrujeme ji.", 3.0)
 		await _pause(3.0)
 	for i in LINES.size():
 		if _skip:
 			break
-		if i == 4:
-			get_tree().create_timer(1.8).timeout.connect(_boom)
-		if i == 5:
-			_set_projection(true)
-			_set_slide(0)
-		elif i == 6: _set_slide(1)
-		elif i == 7: _set_slide(2)
-		elif i == 10: _set_slide(3)
-		var line: Array = LINES[i]
-		Game.say("%s: %s" % [line[0], line[1]], 3.5)
-		await _pause(3.45)
+		await _say(LINES[i], 3.45)
 	# the hand-over: the flintlock stays registered on the table, the Committee issues its own carbine "Evidence 58" (8 rounds, statistically)
 	if not _skip:
 		var carbine := _model("carbine_e58", Vector3(3.0, 1.095, 0.1), -0.25)
@@ -96,15 +137,14 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 				["ZAPISOVATELKA", "Dvě jsou vyhrazené pro kontrolní orgán."], ["KÁJA", "Takže šest?"], ["PŘEDSEDA", "Osm. Statisticky."]]:
 			if _skip:
 				break
-			Game.say("%s: %s" % [line[0], line[1]], 3.0)
-			await _pause(2.9)
+			await _say(line, 2.9)
 		if carbine:
 			carbine.queue_free()
 	player.set_gun(true)
 	player.equip_weapon("e58")
 	if not _skip:
-		Game.say("ZAPISOVATELKA: A za máslo.", 2.0)
-		await _pause(2.0)
+		await _say(["ZAPISOVATELKA", "A za máslo."], 2.0)
+	_speaker = ""
 	if is_instance_valid(hud):
 		await hud.card_in("1. část – KONEC", "2. část: Tajemství zmizelých krav", "", 0.5, 1.6)
 	_cam.current = false
@@ -126,6 +166,26 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		Game.say("Kája: Osm ran, statisticky. Tak tedy za mléko, směr JZD Rudý Říjen!", 4.0)
 	queue_free()
 
+# one line of dialogue: the camera finds the speaker, the others look at them, the tag stages the gag
+func _say(line: Array, seconds: float) -> void:
+	_speaker = line[0]
+	var tag: String = line[2] if line.size() > 2 else ""
+	if tag == "boom":
+		get_tree().create_timer(1.8).timeout.connect(_boom)
+	elif tag.begins_with("slide"):
+		if tag == "slide0":
+			_set_projection(true)
+		_set_slide(int(tag.substr(5)))
+	elif tag == "phone":
+		_ring_phone()
+	elif tag == "stamp":
+		_stamp_card()
+	if line[0] == "KÁJA" and MINUTES.has(line[1]):
+		_set_minutes(MINUTES[line[1]])
+	_beats = 0
+	Game.say("%s: %s" % [line[0], line[1]], seconds + 0.05)
+	await _pause(seconds)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 		_skip = true
@@ -136,9 +196,101 @@ func _pause(seconds: float) -> void:
 		await get_tree().process_frame
 
 func _set_slide(index: int) -> void:
+	_slide = index
+	_slide_t = 0.0
+	_slide_wide = 1.8
 	var data: Array = SLIDES[index]
-	_screen.text = "%s\n\n%s" % [data[0], data[1]]
+	_screen.text = data[0]
+	_caption.text = data[1]
 	_screen.modulate = Color(0.83, 0.94, 0.72) if index < 3 else Color(1.0, 0.86, 0.48)
+	_slide_sprite.visible = true
+	_screen.visible = true
+	_caption.visible = true
+	_press_t = 0.0
+	Sfx.play("pickup", -9.0, 2.2)
+	_draw_slide()
+
+func _r(x: int, y: int, w: int, h: int, c: Color) -> void:
+	_slide_img.fill_rect(Rect2i(x, y, maxi(w, 1), maxi(h, 1)), c)
+
+func _line(x0: float, y0: float, x1: float, y1: float, c: Color, th := 3) -> void:
+	var n := int(maxf(absf(x1 - x0), absf(y1 - y0)))
+	for i in n + 1:
+		var f := float(i) / maxf(float(n), 1.0)
+		_r(int(lerpf(x0, x1, f)) - th / 2, int(lerpf(y0, y1, f)) - th / 2, th, th, c)
+
+func _disc(cx: int, cy: int, r: int, c: Color) -> void:
+	for dy in range(-r, r + 1):
+		var w := int(sqrt(maxf(float(r * r - dy * dy), 0.0)))
+		_r(cx - w, cy + dy, w * 2 + 1, 1, c)
+
+# the slide is painted into one small texture each frame while it animates (curve drawing itself, the dot pulsing)
+func _draw_slide() -> void:
+	if _slide_img == null or _slide < 0:
+		return
+	var bg := Color("0b1410")
+	var grid := Color("1c2f22")
+	var green := Color("8fd47a")
+	var red := Color("d8402f")
+	var amber := Color("e8b64a")
+	_slide_img.fill(bg)
+	for gx in range(0, 640, 40):
+		_r(gx, 0, 1, 286, grid)
+	for gy in range(0, 286, 40):
+		_r(0, gy, 640, 1, grid)
+	var p := clampf(_slide_t / 2.4, 0.0, 1.0)
+	match _slide:
+		0:
+			_r(60, 40, 3, 200, green)
+			_r(60, 238, 520, 3, green)
+			for dx in range(60, 580, 24):
+				_r(dx, 70, 12, 3, red)                                      # the dashed 110 % plan line
+			var prev := Vector2(64.0, 70.0)
+			for i in range(1, int(60.0 * p) + 1):
+				var u := float(i) / 60.0
+				var pt := Vector2(64.0 + u * 500.0, 74.0 + 160.0 * pow(u, 1.7) + sin(u * 18.0) * 5.0 * (1.0 - u))
+				_line(prev.x, prev.y, pt.x, pt.y, amber, 5)
+				prev = pt
+			if p > 0.98:
+				_disc(564, 236, 7 + int(2.0 * sin(_clock * 8.0)), red)
+		1:
+			var land := Color("17301f")
+			for c in [[200, 150, 90], [290, 130, 80], [360, 170, 85], [250, 200, 70], [430, 140, 60], [330, 100, 55]]:
+				_disc(c[0], c[1], c[2], land)
+			for c in [[200, 150, 90], [290, 130, 80], [360, 170, 85]]:
+				for a in 40:
+					var an := TAU * float(a) / 40.0
+					_r(int(c[0] + cos(an) * c[2]) - 1, int(c[1] + sin(an) * c[2]) - 1, 3, 3, green.darkened(0.3))
+			_line(100, 220, 260, 160, Color("55705a"), 3)
+			_line(260, 160, 400, 150, Color("55705a"), 3)
+			_line(400, 150, 560, 70, Color("55705a"), 3)
+			for tx in [[150, 200], [235, 175], [300, 185], [420, 120], [470, 105]]:
+				_r(tx[0] - 4, tx[1] - 4, 8, 8, Color("a9c79c"))
+			var pulse := 8 + int(5.0 * (0.5 + 0.5 * sin(_clock * 5.0)))
+			_disc(400, 150, pulse + 6, Color(red.r, red.g, red.b).darkened(0.5))
+			_disc(400, 150, 8, red)
+		2:
+			_r(40, 215, 560, 5, Color("6b5a3a"))
+			for fx in range(60, 600, 90):
+				_r(fx, 130, 8, 90, Color("7a6845"))
+				_r(fx - 40, 150, 90, 5, Color("7a6845"))
+				_r(fx - 40, 185, 90, 5, Color("7a6845"))
+			var blink := fmod(_clock, 1.2) < 0.8
+			if blink:
+				for dx in range(250, 390, 22):                               # a dashed cow-shaped gap in the pen
+					_r(dx, 110, 12, 3, Color("55705a"))
+					_r(dx, 190, 12, 3, Color("55705a"))
+				for dy in range(110, 200, 18):
+					_r(250, dy, 3, 9, Color("55705a"))
+					_r(390, dy, 3, 9, Color("55705a"))
+		3:
+			for lvl in 3:
+				var w := 440 - lvl * 130
+				var c: Color = [Color("e9e4d0"), Color("e8c24a"), red][lvl]
+				var h := int(52.0 * clampf(p * 3.0 - float(lvl), 0.0, 1.0))
+				_r(320 - w / 2, 214 - lvl * 56 - h, w, h, c)
+			_disc(320, 36, 12, amber)
+	_slide_tex.update(_slide_img)
 
 func _mat(color: Color, rough := 0.86) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -170,19 +322,49 @@ func _build_room() -> void:
 	_furnish()
 	# projected slide screen, framed like a ministry presentation board
 	_box(_room, Vector3(5.1, 2.3, 0.18), Vector3(0, 3.8, -4.25), Color("302d25"))
+	_slide_img = Image.create(640, 286, false, Image.FORMAT_RGBA8)
+	_slide_img.fill(Color("0b1410"))
+	_slide_tex = ImageTexture.create_from_image(_slide_img)
+	_slide_sprite = Sprite3D.new()
+	_slide_sprite.texture = _slide_tex
+	_slide_sprite.pixel_size = 0.0077
+	_slide_sprite.shaded = false
+	_slide_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	_slide_sprite.position = Vector3(0, 3.8, -4.15)
+	_room.add_child(_slide_sprite)
 	_screen = Label3D.new()
-	_screen.position = Vector3(0, 3.8, -4.13)
-	_screen.width = 430
-	_screen.pixel_size = 0.01
-	_screen.font_size = 32
+	_screen.position = Vector3(0, 4.55, -4.12)
+	_screen.width = 520
+	_screen.pixel_size = 0.0085
+	_screen.font_size = 30
 	_screen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_screen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_screen.modulate = Color("dce9c7")
 	_screen.outline_size = 8
 	_screen.outline_modulate = Color(0.04, 0.05, 0.03, 1)
+	_screen.no_depth_test = false
 	_room.add_child(_screen)
-	_set_slide(0)
+	_caption = Label3D.new()
+	_caption.position = Vector3(0, 3.05, -4.12)
+	_caption.width = 560
+	_caption.pixel_size = 0.0075
+	_caption.font_size = 28
+	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.modulate = Color("f2e6a8")
+	_caption.outline_size = 8
+	_caption.outline_modulate = Color(0.04, 0.05, 0.03, 1)
+	_room.add_child(_caption)
+	_slide_sprite.visible = false
+	_screen.visible = false
+	_caption.visible = false
+	_build_beam()
 	_box(_room, Vector3(0.3, 0.45, 0.35), Vector3(0, 1.6, 1.6), Color("35332e"))
+	_box(_room, Vector3(0.06, 1.2, 0.06), Vector3(0, 0.8, 1.6), Color("26241f"))                         # stand
+	_box(_room, Vector3(0.5, 0.05, 0.4), Vector3(0, 0.2, 1.6), Color("26241f"))
+	var lens := _box(_room, Vector3(0.14, 0.14, 0.08), Vector3(0, 1.72, 1.4), Color("cfe2f0"))
+	lens.material_override = _glow(Color("cfe2f0"))
+	_box(_room, Vector3(0.08, 0.08, 0.2), Vector3(0.12, 1.88, 1.6), Color("4a463d"))                       # film reel
 	_room_light = OmniLight3D.new()
 	_room_light.position = Vector3(0, 3.4, 1.4)
 	_room_light.light_color = Color("ffe8ae")
@@ -321,6 +503,297 @@ func _process(delta: float) -> void:
 		_room_light.light_energy = lerpf(0.15, 0.7, _window_gain) + 0.6 * _window_flash
 	if is_instance_valid(_chandelier):
 		_chandelier.rotation.z = sin(_clock * 3.0) * deg_to_rad(4.0) * _swing
+	# the hero walks in from the door, then stands and shifts his weight
+	if _walk_in:
+		_hero_x = minf(_hero_x + 1.25 * delta, -3.4)
+		player.velocity = Vector3(1.25 if _hero_x < -3.4 else 0.0, 0.0, 0.0)
+		player.global_position = _room.position + Vector3(_hero_x, 0.15, 3.2)
+	else:
+		player.velocity = Vector3.ZERO
+		if _window_flash > 0.5 and player._loco:
+			player._loco.flinch(0.8)
+	_animate_officials(delta)
+	# slides: animate the texture, the beam flickers
+	_slide_wide = maxf(_slide_wide - delta, 0.0)
+	if _slide >= 0:
+		_slide_t += delta
+		_draw_slide()
+		_beam.visible = true
+		_beam_mat.albedo_color = Color(1, 1, 1, 0.55 + 0.1 * sin(_clock * 31.0) + 0.05 * sin(_clock * 7.0))
+	if is_instance_valid(_radio):
+		var pulse := 1.0 + (0.04 * absf(sin(_clock * 9.0)) if _speaker == "ROZHLAS" else 0.0)
+		_radio.scale = Vector3(1.0, pulse, 1.0)
+	if _clock_sec:
+		_clock_sec.rotation.z = -_clock * TAU / 8.0
+		_clock_min.rotation.z = -_clock * TAU / 480.0 + 0.8
+	# the camera: a slow drift while it rests on a speaker, eased cuts between them
+	var tgt := _camera_target()
+	var k := 1.0 - exp(-delta * 2.4)
+	var drift := Vector3(sin(_clock * 0.35) * 0.25, sin(_clock * 0.27) * 0.06, 0.0)
+	_cam_pos = _cam_pos.lerp(tgt[0] + drift, k)
+	_cam_look = _cam_look.lerp(tgt[1], k)
+	_cam_fov = lerpf(_cam_fov, tgt[2], k)
+	_apply_camera()
+
+# ---- props that move: the telephone, the typewriter, the ID card and the projector beam
+
+func _build_phone() -> void:
+	_phone = Node3D.new()
+	_phone.position = Vector3(1.25, 1.07, -1.15)
+	_room.add_child(_phone)
+	_box(_phone, Vector3(0.34, 0.09, 0.26), Vector3(0, 0.045, 0), Color("2d4a3a"))
+	_box(_phone, Vector3(0.1, 0.03, 0.1), Vector3(0, 0.1, 0.02), Color("d8d2bd"))             # dial
+	_handset = Node3D.new()
+	_handset.position = Vector3(0, 0.14, -0.05)
+	_phone.add_child(_handset)
+	_box(_handset, Vector3(0.3, 0.05, 0.07), Vector3.ZERO, Color("23382c"))
+	_box(_handset, Vector3(0.09, 0.09, 0.09), Vector3(-0.14, -0.03, 0), Color("23382c"))
+	_box(_handset, Vector3(0.09, 0.09, 0.09), Vector3(0.14, -0.03, 0), Color("23382c"))
+
+func _build_typewriter() -> void:
+	var tw := Node3D.new()
+	tw.position = Vector3(2.6, 1.07, -0.75)
+	_room.add_child(tw)
+	_box(tw, Vector3(0.5, 0.16, 0.34), Vector3(0, 0.08, 0), Color("2a3a33"))
+	_box(tw, Vector3(0.44, 0.02, 0.2), Vector3(0, 0.17, 0.06), Color("14201b"))               # keys
+	_box(tw, Vector3(0.52, 0.04, 0.05), Vector3(0, 0.22, -0.14), Color("a9a590"))             # carriage
+	var paper := _box(tw, Vector3(0.34, 0.22, 0.01), Vector3(0, 0.3, -0.15), Color("efe9d2"))
+	paper.rotation.x = -0.15
+	_minutes = Label3D.new()
+	_minutes.position = Vector3(0, 0.34, -0.14)
+	_minutes.pixel_size = 0.0021
+	_minutes.font_size = 24
+	_minutes.width = 150
+	_minutes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_minutes.modulate = Color("30302a")
+	_minutes.outline_size = 0
+	_minutes.rotation.x = -0.15
+	tw.add_child(_minutes)
+	_minutes.text = ""
+
+func _build_card() -> void:
+	_card = Node3D.new()
+	_card.position = Vector3(0.45, 1.075, -0.55)
+	_card.visible = false
+	_room.add_child(_card)
+	_box(_card, Vector3(0.42, 0.012, 0.28), Vector3.ZERO, Color("a42626"))                      # the red ID booklet
+	_box(_card, Vector3(0.2, 0.014, 0.05), Vector3(0, 0.002, 0.0), Color("e0c24a"))
+	_card_mark = _box(_card, Vector3(0.14, 0.016, 0.14), Vector3(0.0, 0.003, 0.0), Color("f4eed8"))
+	_card_mark.visible = false
+
+func _build_beam() -> void:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	var apex := Vector3(0, 1.85, 1.6)
+	var cs := [Vector3(-2.45, 4.9, -4.15), Vector3(2.45, 4.9, -4.15), Vector3(2.45, 2.7, -4.15), Vector3(-2.45, 2.7, -4.15)]
+	var v := PackedVector3Array([apex])
+	var col := PackedColorArray([Color(1, 1, 1, 0.16)])
+	for c in cs:
+		v.append(c)
+		col.append(Color(1, 1, 1, 0.02))
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_beam_mat = StandardMaterial3D.new()
+	_beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_beam_mat.vertex_color_use_as_albedo = true
+	_beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_beam_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_beam = MeshInstance3D.new()
+	_beam.mesh = mesh
+	_beam.material_override = _beam_mat
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.visible = false
+	_room.add_child(_beam)
+
+func _ring_phone() -> void:
+	_phone_t = 0.0
+
+func _stamp_card() -> void:
+	_stamp_t = 0.0
+	_card.visible = true
+	_card_mark.visible = false
+
+func _set_minutes(text: String) -> void:
+	_minutes_t = 4.0
+	_minutes.text = text
+
+# ---- the camera finds the speaker; the others look at them; small gestures, breathing, phone, stamp, typing
+
+func _apply_camera() -> void:
+	_cam.global_position = _cam_pos
+	_cam.look_at(_cam_look)
+	_cam.fov = _cam_fov
+
+func _camera_target() -> Array:
+	var o := _room.position
+	var sp := _speaker
+	if _slide_wide > 0.0 or sp == "ROZHLAS" or sp == "":
+		return [o + Vector3(0, 3.0, 16.5), o + Vector3(0, 2.9, -0.8), 38.0]
+	if sp == "KÁJA":
+		return [o + Vector3(_hero_x * 0.5, 2.1, 10.5), o + Vector3(_hero_x * 0.6, 1.9, 0.5), 36.0]
+	for k in _off:
+		var d: Dictionary = _off[k]
+		if d["name"] == sp:
+			var x: float = d["x"]
+			return [o + Vector3(x * 0.55, 2.6, 12.0), o + Vector3(x * 0.85, 2.15, -1.5), 33.0]
+	return [o + Vector3(0, 2.8, 18.0), o + Vector3(0, 2.6, -0.6), 40.0]
+
+func _speaker_x(sp: String) -> float:
+	if sp == "KÁJA":
+		return _hero_x
+	for k in _off:
+		if _off[k]["name"] == sp:
+			return _off[k]["x"]
+	return 0.0
+
+func _animate_officials(delta: float) -> void:
+	var t := _clock
+	for k in _off:
+		var d: Dictionary = _off[k]
+		var speaking: bool = d["name"] == _speaker
+		d["speak"] = move_toward(d["speak"], 1.0 if speaking else 0.0, delta * 4.0)
+		var sp: float = d["speak"]
+		var ph: float = d["phase"]
+		var x: float = d["x"]
+		# gaze: the speaker looks at the hero, the others at the speaker; during a slide everyone at the screen
+		var tx := _hero_x
+		var up := 0.0
+		if _speaker == "ROZHLAS":
+			up = -0.25
+		elif not speaking and _speaker != "":
+			tx = _speaker_x(_speaker)
+		if _slide >= 0 and _slide_t < 1.5 and not speaking:
+			up = -0.3
+			tx = 0.0
+		var want := clampf(atan2(tx - x, 3.0), -0.75, 0.75)
+		d["look"] = lerpf(d["look"], want, minf(delta * 4.0, 1.0))
+		var head := d["head"] as Node3D
+		if head:
+			var nod := 0.06 * sin(t * 5.4 + ph) * sp + (0.05 * sin(t * 1.1 + ph) if k == "secretary" else 0.0)
+			head.rotation = Vector3(0.0, d["look"], nod + up)
+		var root := d["root"] as Node3D
+		var m := d["model"] as Node3D
+		m.rotation.y = -PI / 2.0 + float(d["look"]) * 0.3
+		var br := 1.0 + 0.012 * sin(t * 1.7 + ph)
+		m.scale = Vector3(1.0, br, 1.0) * float(d["scale"])
+		var al := d["al"] as Node3D
+		var ar := d["ar"] as Node3D
+		var la := ARM_TABLE
+		var ra := ARM_TABLE
+		# talking: the nearer hand lifts and chops the air
+		if sp > 0.01:
+			ra -= sp * (0.4 + 0.3 * sin(t * 4.2 + ph))
+			la -= sp * 0.2 * sin(t * 3.1 + ph + 1.0)
+		match k:
+			"writer":
+				var typing := _speaker != "" and _speaker != "ROZHLAS"
+				var ty := 0.07 * sin(t * 22.0) if typing else 0.0
+				la = ARM_TABLE - 0.2 + ty
+				ra = ARM_TABLE - 0.2 - ty
+				if typing:
+					_tap_in -= delta
+					if _tap_in <= 0.0:
+						_tap_in = randf_range(0.12, 0.3)
+						Sfx.play("hit", -26.0, randf_range(2.4, 3.2))
+				if _minutes_t > 0.0:
+					_minutes_t -= delta
+					if _minutes_t <= 0.0:
+						_minutes.text = ""
+			"secretary":
+				if _press_t >= 0.0:
+					_press_t += delta
+					var f := clampf(_press_t / 0.5, 0.0, 1.0)
+					ra = lerpf(ARM_TABLE, ARM_TABLE - 0.9 - 0.15 * sin(_press_t * 18.0), sin(f * PI) if f < 1.0 else 0.0)
+					if _press_t > 0.6:
+						_press_t = -1.0
+				elif _speaker != "" and _speaker != "TAJEMNÍK":
+					ra = ARM_TABLE - 0.08 * sin(t * 2.0)
+			"chair":
+				var phone_busy := false
+				if _phone_t >= 0.0:
+					_phone_t += delta
+					phone_busy = true
+					if _phone_t < 1.8:
+						var jitter := sin(_phone_t * 55.0) * 0.012 if fmod(_phone_t, 0.9) < 0.5 else 0.0
+						_phone.position.x = 1.25 + jitter
+						_handset.position.y = 0.14 + absf(jitter) * 3.0
+						if fmod(_phone_t, 0.9) < 0.04:
+							Sfx.play("pickup", -5.0, 3.0)
+						if _phone_t > 1.2:
+							ra = lerpf(ARM_TABLE, ARM_TABLE - 1.0, smoothstep(1.2, 1.8, _phone_t))
+					elif _phone_t < 5.0:
+						_handset.visible = false
+						_arm_handset_set(ar, true)
+						ra = ARM_TABLE - 1.9 - 0.05 * sin(t * 6.0)                                 # the handset at the ear
+					else:
+						_handset.visible = true
+						_arm_handset_set(ar, false)
+						_phone_t = -1.0
+						_phone.position.x = 1.25
+				if _stamp_t >= 0.0 and not phone_busy:
+					_stamp_t += delta
+					_arm_stamp_set(ar, true)
+					var u := _stamp_t
+					if u < 0.8:
+						ra = lerpf(ARM_TABLE, ARM_TABLE - 1.5, smoothstep(0.0, 0.8, u))
+					elif u < 1.0:
+						ra = lerpf(ARM_TABLE - 1.5, ARM_TABLE + 0.1, (u - 0.8) / 0.2)
+					else:
+						ra = ARM_TABLE + 0.1 - smoothstep(1.6, 2.2, u) * 0.1
+					if u >= 1.0 and not _card_mark.visible:
+						_card_mark.visible = true
+						Sfx.play("hit", -2.0, 0.6)
+						Fx.burst(_card.global_position + Vector3(0, 0.1, 0), Color(0.9, 0.9, 0.8), 6, 0.8, 0.04, 0.3, 1.5)
+					if u > 2.6:
+						_stamp_t = -1.0
+						_arm_stamp_set(ar, false)
+		if al:
+			al.rotation.z = lerpf(al.rotation.z, la, minf(delta * 12.0, 1.0))
+		if ar:
+			ar.rotation.z = lerpf(ar.rotation.z, ra, minf(delta * 12.0, 1.0))
+
+func _arm_handset_set(arm: Node3D, on: bool) -> void:
+	if arm == null:
+		return
+	if _arm_handset == null:
+		_arm_handset = Node3D.new()
+		_arm_handset.position = Vector3(0, -0.55, 0)
+		arm.add_child(_arm_handset)
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.07, 0.3, 0.07)
+		b.mesh = bm
+		b.material_override = _mat(Color("23382c"))
+		_arm_handset.add_child(b)
+	_arm_handset.visible = on
+
+func _arm_stamp_set(arm: Node3D, on: bool) -> void:
+	if arm == null:
+		return
+	if _stamp_tool == null:
+		_stamp_tool = Node3D.new()
+		_stamp_tool.position = Vector3(0, -0.6, 0)
+		arm.add_child(_stamp_tool)
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.1, 0.16, 0.1)
+		b.mesh = bm
+		b.material_override = _mat(Color("5a3a22"))
+		_stamp_tool.add_child(b)
+		var base := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(0.16, 0.04, 0.16)
+		base.mesh = sm
+		base.material_override = _mat(Color("a42626"))
+		base.position = Vector3(0, -0.1, 0)
+		_stamp_tool.add_child(base)
+	_stamp_tool.visible = on
+
 
 # ---- furniture and people: the project's own models, grounded on the floor by their bounding box
 
@@ -372,13 +845,15 @@ func _furnish() -> void:
 	for side in [-1.0, 1.0]:
 		_box(_room, Vector3(0.05, 0.3, 8.8), Vector3(side * 7.36, 0.3, 0), Color("4b3a2a"))
 	# officials behind the table, facing the hero
-	_official(0.0, "chair")
-	_official(-2.6, "secretary")
-	_official(2.6, "writer")
+	_official("chair")
+	_official("secretary")
+	_official("writer")
 	# on the table: a lamp, a CRT, a phone, a teapot with glasses, stamps and papers
 	_model("crt", Vector3(-1.4, 1.07, -0.9), 0.3, 0.5)
-	_model("phonetable", Vector3(3.3, 1.07, -0.5), 0.0, 0.5)
-	_model("radio", Vector3(-3.2, 1.07, -0.5), 0.2, 0.3)
+	_build_phone()
+	_radio = _model("radio", Vector3(-3.2, 1.07, -0.5), 0.2, 0.3)
+	_build_typewriter()
+	_build_card()
 	_box(_room, Vector3(1.6, 0.02, 0.5), Vector3(0.9, 1.08, -0.35), Color("e7e0c8"))
 	_box(_room, Vector3(0.18, 0.1, 0.18), Vector3(1.9, 1.12, -0.3), Color("2c2a28"))
 	_box(_room, Vector3(0.14, 0.16, 0.14), Vector3(-0.3, 1.14, -0.2), Color("c9c4b0"))
@@ -408,50 +883,33 @@ func _sphere(parent: Node3D, r: float, at: Vector3, color: Color, squash := 1.0)
 	parent.add_child(mi)
 	return mi
 
-# a seated official behind the table: suit torso, arms on the cloth, head with hair and glasses, a chair back behind
-func _official(x: float, kind: String) -> void:
-	var o := Node3D.new()
-	o.position = Vector3(x, FLOOR_Y, -1.75)
-	_room.add_child(o)
-	var suit := {"chair": Color("27333d"), "secretary": Color("5a5f5b"), "writer": Color("6b4a4a")}[kind] as Color
-	var skin := Color("d6ad88")
-	var hair := {"chair": Color("a7a39a"), "secretary": Color("3a2a22"), "writer": Color("6a3a22")}[kind] as Color
-	var bulk := 1.25 if kind == "chair" else 1.0
-	_box(o, Vector3(0.62, 1.2, 0.1), Vector3(0, 1.0, -0.45), Color("3a2c22"))                 # chair back
-	_box(o, Vector3(0.62 * bulk, 0.78, 0.38), Vector3(0, 1.1, 0), suit)                          # torso
-	_box(o, Vector3(0.78 * bulk, 0.18, 0.34), Vector3(0, 1.48, 0), suit)                         # shoulders
-	_box(o, Vector3(0.14, 0.22, 0.04), Vector3(0, 1.55, 0.18), Color("e9e4d4"))                 # shirt collar
-	if kind == "writer":
-		_box(o, Vector3(0.16, 0.3, 0.02), Vector3(0.0, 1.3, 0.2), Color("e9e4d4"))              # blouse
-	else:
-		_box(o, Vector3(0.1, 0.55, 0.03), Vector3(0, 1.28, 0.2), Color("9c3431"))               # tie
-	if kind == "chair":
-		_box(o, Vector3(0.08, 0.08, 0.03), Vector3(-0.22, 1.35, 0.2), Color("d9b53a"))          # badge
-	for side in [-1.0, 1.0]:
-		_box(o, Vector3(0.18, 0.2, 0.7), Vector3(side * 0.42 * bulk, 1.07, 0.38), suit)         # forearms on the table
-		_sphere(o, 0.09, Vector3(side * 0.42 * bulk, 1.07, 0.76), skin)                          # hands
-	_box(o, Vector3(0.16, 0.12, 0.16), Vector3(0, 1.65, 0), skin)                                # neck
-	_sphere(o, 0.27, Vector3(0, 1.92, 0), skin, 1.12)                                            # head
-	_sphere(o, 0.285, Vector3(0, 2.0, -0.04), hair, 0.8)                                         # hair
-	for gx in [-0.1, 0.1]:
-		var glass := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.045
-		torus.outer_radius = 0.075
-		glass.mesh = torus
-		glass.rotation.x = PI / 2.0
-		glass.position = Vector3(gx, 1.94, 0.25)
-		glass.material_override = _mat(Color("2b2a24"))
-		if kind != "writer":
-			o.add_child(glass)
-		_sphere(o, 0.03, Vector3(gx, 1.93, 0.26), Color("1d1b18"))                               # eyes
-	if kind == "secretary":
-		_box(o, Vector3(0.3, 0.14, 0.34), Vector3(0, 0.2, 0.55), Color("1a1a1a"))                # typewriter is on the table; this is a footrest
-	if kind == "writer":
-		_sphere(o, 0.13, Vector3(0, 2.2, -0.12), hair)                                           # bun
-	if kind == "secretary":
-		_box(o, Vector3(0.5, 0.2, 0.4), Vector3(0.0, 1.17, 0.7), Color("2a2a2c"))               # typewriter body
-		_box(o, Vector3(0.44, 0.04, 0.3), Vector3(0.0, 1.3, 0.62), Color("d8d2bd"))             # paper in it
+# the three officials are the project's own character models, standing behind the table (hips and legs are hidden by it), scaled to the oversized room
+const OFFICIALS := {
+	"chair": {"name": "PŘEDSEDA", "x": 0.0, "model": "villager_old", "scale": 1.38},
+	"secretary": {"name": "TAJEMNÍK", "x": -2.6, "model": "villager_m3", "scale": 1.3},
+	"writer": {"name": "ZAPISOVATELKA", "x": 2.6, "model": "villager_f2", "scale": 1.28},
+}
+const ARM_TABLE := -0.8          # arms forward and down onto the cloth (rotation.z of the shoulder pivot; more negative = further up)
+
+func _official(kind: String) -> void:
+	var d: Dictionary = OFFICIALS[kind]
+	var x: float = d["x"]
+	var root := Node3D.new()
+	root.position = Vector3(x, FLOOR_Y + 0.02, -1.75)
+	_room.add_child(root)
+	_box(root, Vector3(0.7, 1.25, 0.1), Vector3(0, 1.0, -0.5), Color("3a2c22"))                     # chair back behind
+	_box(root, Vector3(0.74, 0.1, 0.5), Vector3(0, 0.62, -0.2), Color("3a2c22"))                    # seat
+	var m := Art.model(d["model"], false)
+	m.rotation.y = -PI / 2.0                                                                         # models face +X: turn towards the camera
+	m.scale = Vector3.ONE * float(d["scale"])
+	root.add_child(m)
+	for hide_name in ["GunPivot", "ArmB", "RestArm"]:
+		var n := m.get_node_or_null(hide_name) as Node3D
+		if n:
+			n.visible = false
+	var info := {"root": root, "model": m, "head": m.get_node_or_null("Head"), "al": m.get_node_or_null("ArmL"), "ar": m.get_node_or_null("ArmR"),
+		"x": x, "name": d["name"], "speak": 0.0, "look": 0.0, "phase": randf() * TAU, "scale": d["scale"]}
+	_off[kind] = info
 
 func _decorate_wall() -> void:
 	# two flags on poles flanking the screen, tricolour pennants with the gold star
@@ -473,8 +931,14 @@ func _decorate_wall() -> void:
 	_box(_room, Vector3(0.18, 0.18, 0.04), Vector3(-5.5, 3.1, -4.15), Color("a42626"))
 	var clock := _sphere(_room, 0.38, Vector3(3.9, 4.2, -4.25), Color("e9e4d4"), 0.15)
 	clock.rotation.x = PI / 2.0
-	_box(_room, Vector3(0.04, 0.28, 0.02), Vector3(3.9, 4.28, -4.1), Color("201e1a"))
-	_box(_room, Vector3(0.2, 0.04, 0.02), Vector3(3.98, 4.2, -4.1), Color("201e1a"))
+	_clock_min = Node3D.new()
+	_clock_min.position = Vector3(3.9, 4.2, -4.1)
+	_room.add_child(_clock_min)
+	_box(_clock_min, Vector3(0.04, 0.26, 0.02), Vector3(0, 0.13, 0), Color("201e1a"))
+	_clock_sec = Node3D.new()
+	_clock_sec.position = Vector3(3.9, 4.2, -4.09)
+	_room.add_child(_clock_sec)
+	_box(_clock_sec, Vector3(0.015, 0.32, 0.01), Vector3(0, 0.14, 0), Color("a42626"))
 	# a notice board with papers
 	_box(_room, Vector3(1.6, 1.0, 0.06), Vector3(5.4, 3.5, -4.3), Color("6b4a2a"))
 	for i in 5:
