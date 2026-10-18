@@ -207,8 +207,7 @@ func _make_hunter() -> void:
 	actors["hunter"] = a
 	hunter_fire = StageShooter.attach(a, {"range_x": 26.0, "range_y": 9.0, "damage": 12, "accuracy": 0.75, "interval": 2.1, "telegraph": 0.55, "mag": 5, "reload_time": 2.8, "reload_line": "Přebíjím! Držte je!"})
 	hunter_fire.fired.connect(func(_e, hit): if not hit and randf() < 0.5: a.say("Zatraceně, vedle!", 1.4))
-	if not marker:
-		erased_hunter = BakedEraser.erase(fb, AABB(Vector3(fb.global_position.x + 1665.0, 0.8, -3.4), Vector3(1.7, 1.7, 1.2)))
+	# Codex source builder keeps the stand figure separate; no mesh surgery.
 
 func _make_bozenka() -> void:
 	var fb := _frame_b()
@@ -219,7 +218,7 @@ func _make_bozenka() -> void:
 	actors["bozenka"] = a
 	bozenka_fire = StageShooter.attach(a, {"range_x": 22.0, "range_y": 8.0, "damage": 9, "accuracy": 0.7, "interval": 1.7, "telegraph": 0.5, "mag": 2, "reload_time": 1.5, "reload_line": "Zase prázdná!"})
 	bozenka_fire.fired.connect(_bozenka_fired)
-	erased_bozenka = BakedEraser.erase(fb, AABB(Vector3(fb.global_position.x + 1814.0, 0.05, -2.5), Vector3(1.2, 1.9, 0.9)))
+	# Static Bozenka was excluded at source by jzd_details.gd.
 
 func _bozenka_fired(_e: Enemy, hit: bool) -> void:
 	var b := actors.get("bozenka") as StageActor

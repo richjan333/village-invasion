@@ -27,7 +27,8 @@ func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, ene
 			kind = 1
 			rough = 0.82
 		elif size.y < .15 and size.x > 4:
-			kind = 3 if color.r < .42 and absf(color.r-color.g) < .08 and size.z > 2.5 else 4
+			var neutral := maxf(color.r,maxf(color.g,color.b))-minf(color.r,minf(color.g,color.b)) < .055
+			kind = (3 if color.r < .42 else 0) if neutral else 4
 			rough = .94
 		b.material_override = Art.visual.material(color, rough, metal, kind)
 	return b

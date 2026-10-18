@@ -12,6 +12,8 @@ func run() -> void:
 	main.spawner.active = false
 	main.begin_part2()
 	main.director.set_process(false)
+	main.director.set_physics_process(false)
+	for enemy in get_tree().get_nodes_in_group("enemy"): enemy.queue_free()
 	main.player.set_arena(false)
 	main.player.god = true
 	main.player.locked = true
@@ -22,6 +24,10 @@ func run() -> void:
 		main.player.global_position = Vector3(Part2.world_x(point[1]),.05,0)
 		main.cam.snap()
 		await get_tree().create_timer(4.0).timeout
+		if not get_tree().get_nodes_in_group("enemy").is_empty():
+			push_error("Quiet-route profile unexpectedly contains an active encounter")
+			get_tree().quit(1)
+			return
 		var timings: Array[float] = []
 		var draws := 0
 		for i in 120:

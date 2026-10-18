@@ -23,21 +23,21 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 17 | Kája potřebuje civilní vzhled beze zbraně v ÚV. | Codex | Opraveno; civilní paže a skrytá zbraň, test přepnutí |
 | 18 | Po ÚV bliká zem. | Codex | Opraveno; odstraněn překryv podlah obou částí |
 | 19 | Po ÚV prázdno; doplnit ulici, trávu a prostředí. | Codex | Doplněno; chodníky, trávníky, lavičky a servisní průchody |
-| 20 | Děda po vyklepání vetřelce nečinně stojí; má klidně odejít. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 20 | Děda po vyklepání vetřelce nečinně stojí; má klidně odejít. | Claude | Převzato; po scénce klidně odejde, GRANNY test OK |
 | 21 | Není jasný cíl hledání podivností a stop. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 | 22 | Prázdné plochy mezi paneláky. | Codex | Doplněno; nové zelené a obytné pásy mezi bloky |
 | 23 | Průmyslové části chybí materiály, textury a barvy. | Codex | Opraveno; zachování materiálů při slučování, procedurální povrchy |
-| 24 | Nečinný vetřelec v průmyslové části. | Claude | Předáno Claude Sonnet 5.5; probíhá |
-| 25 | Nečinní civilisté v průmyslové části. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 24 | Nečinný vetřelec v průmyslové části. | Claude | Převzato; vetřelec přichází k závoře a hledá propustku, INDUSTRY test OK |
+| 25 | Nečinní civilisté v průmyslové části. | Claude | Převzato; svědci reagují a gestikulují, INERT test všech 8 rolí OK |
 | 26 | Nový vetřelec vypadá jako žlutá koule. | Codex | Opraveno; animace zachovává měřítko oka jezdce, RIDERTEST PASS |
 | 27 | V průmyslu a dále klesá plynulost a hra se zadrhává. | Codex | Opraveno prohledávání světa při tvorbě trávy; změřen profil pěti zón, aktivní boje dále ověřit |
 | 28 | Fialové boule v dálce a bubliny za zatáčkou. | Codex | Upraveno; nízké matné hřebeny místo svítících fialových kopulí |
 | 29 | Není jasné, co jsou uzly a co s nimi. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 | 30 | V lese příliš mnoho světla za stromy. | Codex | Upraveno; tlumený noční horizont, herní náhled |
 | 31 | V lese chybí textury na mnoha objektech. | Codex | Opraveno zachování materiálů; sjednocené procedurální povrchy |
-| 32 | Hajný nemá jasnou roli; patří na posed. | Claude: chování; Codex: posed | Posed hotový; chování a role u Clauda |
+| 32 | Hajný nemá jasnou roli; patří na posed. | Claude: chování; Codex: posed | Posed i role hotové; HUNTER test střelby OK |
 | 33 | Ostré přechody mezi biomy. | Codex | Doplněno; 65m světelné prolnutí a 36m přechodové pásy terénu |
-| 34 | Boženka by měla aktivně střílet. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 34 | Boženka by měla aktivně střílet. | Claude | Převzato; BOZENKA test střelby, míření a zásahů OK |
 | 35 | JZD nemá dost detailů a textur. | Codex | Doplněno; materiály, palety, nádoby a zarostlé pásy |
 | 36 | Rozuzlení působí divně; revidovat návaznost a vyznění. | Claude | Předáno Claude Sonnet 5.5; probíhá |
 
@@ -55,16 +55,10 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 
 První Claudův balík: `3043f62`, převzatý do grafické větve jako `f58da34`. Integrované ověření: `DEATHTEST OK`, `BEHAVIORTEST[carry] OK`. Doplňková kontrola zajišťuje, že sousedům po odložení nákladu nezmizí ruce.
 
-## Profil druhé části před přidáním živých svědků
+## Profil druhé části
 
-Stejný host, Vulkan Forward+, 1280 × 720, vsync vypnutý. V každé zóně 4 s na ustálení a pak 120 snímků, hráč stojí a střety jsou pozastavené. Profil zachycuje i průběžné dosazování trávy. Není to slib FPS v boji; finální živé postavy mohou výsledky změnit.
-
-| Zóna | Původní průměr / p95 | Upravený průměr / p95 |
-|---|---:|---:|
-| Sídliště | 6,57 / 6,82 ms | 4,76 / 4,76 ms |
-| Průmysl | 6,01 / 6,10 ms | 5,01 / 6,06 ms |
-| Pole | 32,16 / 51,85 ms | 3,98 / 4,17 ms |
-| Les | 32,24 / 51,39 ms | 5,41 / 5,56 ms |
-| JZD | 6,30 / 6,67 ms | 5,04 / 5,56 ms |
+Finální profil pěti zón se opakuje s vypnutým fyzikálním spouštěním střetů. První pomocný profil vypínal pouze `_process`; pro klidové srovnání proto není použitelný. Opravený profil navíc ověřuje nulový počet aktivních nepřátel. Původní verze v tomto opraveném testu: sídliště 5,81 ms, průmysl 4,17 ms, pole 26,51 ms, les 28,64 ms, JZD 5,10 ms (průměr; finální srovnání bude doplněno po integraci postav).
 
 Opakovatelný profil: `godot --disable-vsync --path . scenes/tests/playtest_route_perf.tscn -- --skipintro`. Vizuální materiály rozlišují rezavou ocel, dřevo, vláknitou slámu a vlnitý eternit; lesní hlína nedostává mokrý asfaltový profil. Polím byly zklidněny původní neonové barvy oblohy a nízkým horizontům odstraněno fialové svícení.
+
+Živé postavy: převzaté `84bccd8` a `ca04352`. V integrované verzi se původní Boženka vynechává již při stavbě scény, hajný je zachovaný jako samostatný uzel na posedu. Není potřeba dodatečně vyřezávat trojúhelníky okolního prostředí. Testy: INERT / INDUSTRY / GRANNY / HUNTER / BOZENKA OK.

@@ -37,6 +37,11 @@ static func apply(level: Level, route: Node3D) -> void:
 		for i in 6:
 			var x: float = boundary - 20 + i * 8
 			k.prop("bush_round", Vector3(x, 0, -4.5 - (i % 2)), .65, i * 41, false, false)
+		if boundary >= 1548:
+			# Mixed trees on both sides soften the hard forest/farm silhouette.
+			for i in 4:
+				var x: float = boundary - 22 + i * 12
+				k.prop("oak2" if i % 2 == 0 else "pine", Vector3(x,0,-7-(i%2)*3), .95+i*.08, i*47, false, false)
 		_finish(k)
 	for a in range(1168, 1348, 30):
 		var k := _chunk(route, "IndustryDetail_%d" % a)

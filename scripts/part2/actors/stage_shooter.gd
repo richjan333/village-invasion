@@ -120,7 +120,7 @@ func _physics_process(delta: float) -> void:
 				_timer = 0.4
 				Sfx.play_at("reload", actor.global_position.x, -9.0, 1.2)
 
-# A red ring that closes in on the target's body for the length of the telegraph.
+# An ally-green aiming ring that closes in on the target's body for the length of the telegraph.
 func _show_mark(e: Enemy) -> void:
 	_clear_mark()
 	_mark = MeshInstance3D.new()
@@ -133,7 +133,7 @@ func _show_mark(e: Enemy) -> void:
 	_mark.rotation.x = PI / 2.0
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.25, 0.2)
+	mat.albedo_color = Color(.35, .82, .65)
 	mat.no_depth_test = true
 	mat.render_priority = 9
 	_mark.material_override = mat
