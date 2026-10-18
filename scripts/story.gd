@@ -1,7 +1,7 @@
 class_name Story
 extends Node
-# The opening: Kája wakes to the siren, looks out of the window, searches the house (three floors)
-# for grandad's flintlock, leaves through the front door and meets uncle Milan.
+# The opening: a title card, then the phone rings in the dark house - uncle Milan wakes Kája and sends him to the window. He looks out, searches
+# the house (three floors) for grandad's flintlock, leaves through the front door onto the street and Milan runs past once more.
 
 signal gun_found
 signal door_opened
@@ -46,7 +46,8 @@ var level: Level
 var player: Player
 var cam: Camera3D
 var hud: Hud
-var stage := "wake"       # wake, search, gun, exit, done
+var stage := "ring"       # ring (the phone rings), wake (look out of the window), search, gun, exit, done
+var _ring_light: OmniLight3D
 var searched := {}
 var looked := false
 var _busy := false
@@ -60,8 +61,8 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 		for it in level.interactables:
 			if it.id == id:
 				(it.label as Label3D).text = "[E] " + PROMPTS[id]
-				(it.label as Label3D).font_size = 48
-				(it.label as Label3D).pixel_size = 0.0055
+				(it.label as Label3D).font_size = 42
+				(it.label as Label3D).pixel_size = 0.0048
 
 func skip() -> void:
 	stage = "done"
@@ -82,22 +83,74 @@ func begin() -> void:
 	player.set_gun(false)
 	player.set_lying(true)
 	level.set_void(true)
+	level.siren_light.light_energy = 0.0      # the siren is not wailing yet: the first sound of the game is the telephone
 	hud.show_hint("", 0.1)
-	Sfx.start_loop("siren", -9.0)
-	await _wait(0.9)
-	Game.say("KÁJA: BZZZZ… siréna! Civilní obrana?!", 2.4)
-	await _wait(2.8)
+	stage = "ring"
+	await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a strejda Milan to pochopil jako první.", 0.8, 3.6)
+	Sfx.start_loop("phone", -3.0)
+	_start_ring_light()
+	hud.card_out(1.2)
+	await _wait(3.2)
+	Game.say("KÁJA: Mmmh… kdo to u všech všudy zvoní v šest ráno…", 2.8)
+	await _wait(3.0)
 	player.stand_up(0.7)
 	var tw := create_tween()
 	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
 	await tw.finished
 	player.locked = false
 	hud.show_hint("A/D – chůze   MEZERNÍK – skok   E – použít", 7.0)
+	hud.set_objective("Zvedni telefon v chodbě nahoře (E)")
+	_set_phone_prompt("Zvednout telefon")
+
+# a warm light pulsing on the phone table in time with the bell, so the way to the ringing phone can be found in the dark
+func _start_ring_light() -> void:
+	_ring_light = OmniLight3D.new()
+	_ring_light.position = Vector3(-0.95, Level.F2 + 1.2, 0.7)
+	_ring_light.light_color = Color(1.0, 0.75, 0.4)
+	_ring_light.omni_range = 4.5
+	_ring_light.light_energy = 0.0
+	level.add_child(_ring_light)
+	var tw := _ring_light.create_tween().set_loops()
+	tw.tween_property(_ring_light, "light_energy", 2.2, 0.08)
+	tw.tween_interval(1.34)
+	tw.tween_property(_ring_light, "light_energy", 0.0, 0.08)
+	tw.tween_interval(2.1)
+
+func _set_phone_prompt(text: String) -> void:
+	for it in level.interactables:
+		if it.id == "phone":
+			(it.label as Label3D).text = "[E] " + text
+
+# Kája picks up: uncle Milan on the party line sends him to the kitchen window; the siren swells under the call.
+func _answer_phone() -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	Sfx.stop_loop("phone")
+	if is_instance_valid(_ring_light):
+		_ring_light.queue_free()
+	Sfx.play("pickup", -6.0, 1.5)
+	hud.set_objective("")
+	stage = "wake"
+	Game.say("KÁJA: Haló…? Kdo se opovažuje budit pracujícího člověka?", 3.0)
+	await _wait(3.2)
+	Game.say("STRÝC MILAN (telefon): Kájo! Konečně! Už deset minut ti to zvoním! Vstávej a podívej se z okna!", 4.2)
+	Sfx.start_loop("siren", -30.0)
+	create_tween().tween_method(func(v: float): Sfx.set_loop_volume("siren", v), -30.0, -12.0, 6.0)
+	await _wait(4.4)
+	Game.say("KÁJA: Z okna? Strejdo, vždyť je teprve čtvrt na sedm…", 3.0)
+	await _wait(3.2)
+	Game.say("PANÍ NOVÁKOVÁ (na lince): Pane Milane, neblázněte, v rádiu říkali cvičný poplach.", 3.6)
+	await _wait(3.8)
+	Game.say("STRÝC MILAN (telefon): Paní Nováková, odložte to! Kájo, běž do kuchyně a koukni z okna! Něco je nad vesnicí! Honem!", 4.6)
+	await _wait(4.8)
+	Sfx.play("pickup", -6.0, 0.8)
+	create_tween().tween_property(level.siren_light, "light_energy", 1.1, 2.0)
 	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
-	await _wait(3.6)
-	if stage == "wake":
-		Game.say("KÁJA: Co se to u všech všudy děje…", 2.6)
-		hud.set_objective("Podívej se z okna v kuchyni (E)")
+	await _wait(3.4)
+	Game.say("KÁJA: Tak to cvičení není… Musím se podívat z okna v kuchyni.", 3.2)
+	hud.set_objective("Podívej se z okna v kuchyni (E)")
+	_set_phone_prompt(PROMPTS["phone"])
+	player.locked = false
 
 # ------------------------------------------------------------------ [E]
 
@@ -108,12 +161,20 @@ func _process(_delta: float) -> void:
 func interact(it: Dictionary) -> void:
 	if it.is_empty() or _busy or player.locked:
 		return
+	if stage == "ring" and not (it.id in ["phone", "stairs_up", "stairs_down"]):
+		Game.say("KÁJA: Nejdřív zvednu ten telefon, jinak nepřestane…", 2.6)
+		return
 	_busy = true
 	match it.id:
 		"radio": await _home_detail("KÁJA: Hlášení skončilo. Aspoň na chvíli je klid.", true)
 		"television": await _home_detail("KÁJA: Zkouška vysílání. Obraz nikde.")
 		"calendar": await _home_detail("KÁJA: Jedenáctého května. A já mám dneska jít na praxi…")
 		"window": await _look_out()
+		"phone":
+			if stage == "ring":
+				await _answer_phone()
+			else:
+				await _search(it.id)
 		"stairs_up": await _climb(Vector3(-0.9, Level.F2 + 0.05, 0), -1)
 		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
 		"hatch_up": await _climb(Vector3(-1.5, Level.F3 + 0.05, 0), 1, 2.0)
@@ -207,8 +268,8 @@ func _set_prompt(id: String) -> void:
 	for it in level.interactables:
 		if it.id == id:
 			(it.label as Label3D).text = "[E] " + PROMPTS[id]
-			(it.label as Label3D).font_size = 48
-			(it.label as Label3D).pixel_size = 0.0055
+			(it.label as Label3D).font_size = 42
+			(it.label as Label3D).pixel_size = 0.0048
 
 func _open_trunk() -> void:
 	player.locked = true
@@ -247,35 +308,28 @@ func _exit_house() -> void:
 	var tw := create_tween()
 	tw.tween_property(level.door_pivot, "rotation_degrees:y", 80.0, 1.1).set_trans(Tween.TRANS_SINE)
 	await tw.finished
-	# Kája walks straight out of the open door (in the end wall of the house) onto the dusk street ...
-	level.set_void(false)
+	# Kája walks out of the open door into the dusk: as he steps over the threshold the picture goes black, the cutaway house turns into its plain facade and the street fades up ...
 	player.script_speed = 3.0
 	player.facing = 1
 	player.set_yaw(0.0)
 	var outside := create_tween()
 	outside.tween_property(player, "global_position", Vector3(2.4, 0.05, 0.0), 1.7)
-	await outside.finished
-	player.script_speed = 0.0
-	# the cutaway folds into the ordinary facade of the row house while Kája stands on the pavement, so the street has no open house on it
+	await _wait(0.9)
+	await hud.fade_black(1.0, 0.45)
+	level.set_void(false)
+	level.swap_to_exterior(false)      # under the black the cutaway becomes the ordinary facade, so the street never shows the inside of the house
 	Sfx.play_at("npc_shot", 16.0, -3.0)
-	level.swap_to_exterior(true)
-	await _wait(1.0)
-	# ... the talk with uncle Milan plays out on the street, close up ...
+	await hud.fade_black(0.0, 0.9)
+	if outside.is_running():
+		await outside.finished
+	player.script_speed = 0.0
+	await _wait(0.5)
+	# ... and uncle Milan, who has already phoned, runs by once more; the talk plays out on the street, close up. There is no cut afterwards: Kája walks on.
 	var talk := MilanScene.new()
 	add_child(talk)
 	await talk.play(player, cam, level)
 	_forget_milan()
-	# ... the picture fades to black, a title card and he is on the pavement in front of his house (the cutaway turns into an ordinary house in the row)
-	await hud.card_in("Lhota", "11. května 1984, 6:47", "Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a po ulici pobíhají vetřelci. Strejda Milan to jako první pochopil.", 1.6, 4.6)
-	Sfx.play("door", -4.0, 0.8)
-	level.set_void(false)
-	level.swap_to_exterior(false)
-	player.global_position = Vector3(5.4, 0.05, 0.0)
-	player.set_yaw(0.0)
 	cam.focus_active = false
-	cam.snap()
-	Sfx.play_at("npc_shot", 12.0, 0.0)
-	await hud.card_out(1.0)      # the title card must fade out again
 	await _wait(0.4)
 	player.locked = false
 	stage = "done"

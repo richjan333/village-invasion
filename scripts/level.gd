@@ -87,6 +87,7 @@ func build() -> void:
 	_house_colliders()
 	_door()
 	_window_shafts()
+	preload("res://scripts/house_polish.gd").apply(self, n0)
 	_group_interior(n0)
 	_layout()
 	_milan()
@@ -1175,7 +1176,7 @@ func _bedroom() -> void:
 	_pat(Vector3(-2.5, 0.02, 1.0), Vector3(5.0, 0.06, 5.2), Color(0.55, 0.36, 0.22), Color(0.42, 0.27, 0.17), 2, 0.5, true)
 	# rugs
 	_pat(Vector3(-12.5, 0.07, 0.5), Vector3(4.2, 0.03, 2.8), Color(0.72, 0.28, 0.3), Color(0.25, 0.45, 0.5), 5, 0.4, true)
-	_pat(Vector3(-2.9, 0.07, 0.3), Vector3(3.2, 0.03, 2.2), Color(0.22, 0.38, 0.45), Color(0.85, 0.65, 0.35), 3, 0.35, true)
+	_pat(Vector3(-2.9, 0.07, 2.0), Vector3(3.2, 0.03, 1.35), Color(0.22, 0.38, 0.45), Color(0.85, 0.65, 0.35), 3, 0.35, true)
 	# back wall: diamond paper, tiled kitchen, striped living room
 	_pat(Vector3(-13.85, 2.3, -1.65), Vector3(7.3, 4.6, 0.2), Color(0.72, 0.5, 0.56), Color(0.62, 0.4, 0.48), 3, 0.5)
 	_pat(Vector3(-7.6, 2.3, -1.65), Vector3(5.2, 4.6, 0.2), Color(0.95, 0.88, 0.62), Color(0.85, 0.78, 0.5), 0, 5.0)
@@ -1272,10 +1273,10 @@ func _bedroom() -> void:
 	siren_light.light_color = Color(1.0, 0.25, 0.2)
 	add_child(siren_light)
 	# ---- living room
-	_furnish("sofa", -3.0, -0.55)
-	_furnish("floorlamp", -1.7, -0.4)
-	_furnish("tvstand", -1.0, -0.6, 0.0, 0.85)
-	_furnish("crt", -1.0, -0.6, 0.0, 1.0, 0.54)
+	_furnish("sofa", -2.8, 2.35, 180.0, 0.85)
+	_furnish("floorlamp", -4.25, 2.45)
+	_furnish("tvstand", -1.15, 2.35, 180.0, 0.72)
+	_furnish("crt", -1.15, 2.35, 180.0, 0.8, 0.46)
 	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
 	# A pair of house slippers by the threshold.
 	_box(Vector3(0.35, 0.08, 0.15), Vector3(0.32, 0.1, 0.16), Color(0.42, 0.32, 0.25))
@@ -1370,9 +1371,9 @@ func _upstairs() -> void:
 	_pendant(Vector3(-1.8, CEIL2 - 0.9, -0.2), Color(1.0, 0.85, 0.55), 0.8, 6.0)
 	# guard rail around the stairwell opening
 	var rail_y := F2 + 0.95
-	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 3.35), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
+	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 0.95), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
 	for k in 5:
-		_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.24) / 4.0, F2 + 0.5, 3.35), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
+		_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.24) / 4.0, F2 + 0.5, 0.95), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
 	# balcony flag and wall lamp outside on the street side
 	_flagpole(Vector3(0.2, F2 + 3.2, 2.7))
 
@@ -1409,8 +1410,8 @@ func _house_portal(x: float, base: float, height: float, plaster: Color) -> void
 	# A low cut face suggests the removed front wall without hiding the hero.
 	_box(Vector3(x, base + 0.3, 2.15), Vector3(0.22, 0.6, 2.96), plaster)
 	for z in [-1.0, 1.0]:
-		_box(Vector3(x, base + head / 2.0, z * (opening / 2.0 + 0.06)), Vector3(0.32, head, 0.12), trim)
-	_box(Vector3(x, base + head + 0.06, 0), Vector3(0.34, 0.12, opening + 0.24), trim)
+		_box(Vector3(x, base + head / 2.0, z * (opening / 2.0 + 0.06)), Vector3(0.32, head, 0.12), trim).set_meta("house_wood", true)
+	_box(Vector3(x, base + head + 0.06, 0), Vector3(0.34, 0.12, opening + 0.24), trim).set_meta("house_wood", true)
 	_box(Vector3(x, base + 0.045, 0), Vector3(0.34, 0.06, opening), Color(0.42, 0.28, 0.17))
 
 # Two flights, 26 equal risers and a full turning landing.
@@ -1429,19 +1430,20 @@ func _stairs() -> void:
 		for i in n:
 			var x := start + direction * (i + 0.5) * tread
 			var y := base + (i + 1) * rise
-			_box(Vector3(x, y - rise / 2.0, z), Vector3(tread, rise, 1.1), wood)
-			_box(Vector3(x, y + 0.018, z), Vector3(tread + 0.025, 0.036, 1.14), Color(0.68, 0.47, 0.29))
+			_box(Vector3(x, y - rise / 2.0, z), Vector3(tread, rise, 1.1), wood).set_meta("house_wood", true)
+			_box(Vector3(x, y + 0.018, z), Vector3(tread + 0.025, 0.036, 1.14), Color(0.68, 0.47, 0.29)).set_meta("house_wood", true)
 			if i % 3 == 0 or i == n - 1:
-				_box(Vector3(x, y + 0.46, z + 0.58), Vector3(0.055, 0.92, 0.055), wood)
+				_box(Vector3(x, y + 0.46, z + 0.58), Vector3(0.055, 0.92, 0.055), wood).set_meta("house_wood", true)
 		var angle := atan2(direction * F2 / 2.0, run)
 		for offset in [-0.16, 0.96]:
 			var beam := _box(Vector3(-2.4, base + F2 / 4.0 + offset, z + 0.58), Vector3(Vector2(run, F2 / 2.0).length(), 0.09, 0.09), wood)
+			beam.set_meta("house_wood", true)
 			beam.rotation.z = angle
-	_box(Vector3(-0.6, F2 - 0.06, 0.3), Vector3(0.6, 0.12, 1.1), wood)
-	_box(Vector3(-4.4, F2 / 2.0 - 0.08, -0.325), Vector3(1.1, 0.16, 2.35), wood)
-	_box(Vector3(-4.9, F2 / 2.0 + 0.96, -0.325), Vector3(0.08, 0.08, 2.35), wood)
+	_box(Vector3(-0.6, F2 - 0.06, 0.3), Vector3(0.6, 0.12, 1.1), wood).set_meta("house_wood", true)
+	_box(Vector3(-4.4, F2 / 2.0 - 0.08, -0.325), Vector3(1.1, 0.16, 2.35), wood).set_meta("house_wood", true)
+	_box(Vector3(-4.9, F2 / 2.0 + 0.96, -0.325), Vector3(0.08, 0.08, 2.35), wood).set_meta("house_wood", true)
 	for z in [-1.45, -0.325, 0.8]:
-		_box(Vector3(-4.9, F2 / 2.0 + 0.46, z), Vector3(0.07, 0.92, 0.07), wood)
+		_box(Vector3(-4.9, F2 / 2.0 + 0.46, z), Vector3(0.07, 0.92, 0.07), wood).set_meta("house_wood", true)
 
 # Pitched roof over the hero's house: shingle rows climbing from the front eave to a ridge at the back.
 func _roof(x_left: float, x_right: float, ceil_y: float) -> void:
