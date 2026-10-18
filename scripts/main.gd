@@ -189,6 +189,10 @@ func _ready() -> void:
 		_introtest.call_deferred()
 	if _flag("--exittest"):
 		_exittest.call_deferred()
+	if _opt("--behaviortest=") != "":      # playtest-behaviour scenarios, see scripts/behavior_tests.gd
+		var bt := BehaviorTests.new()
+		add_child(bt)
+		bt.run.call_deferred(self, _opt("--behaviortest="))
 
 # Dev: `godot --headless --path . -- --bake` writes the generated world (environment + level) to res://scenes/world_baked.scn, a scene you can open
 # and edit in the Godot editor. The running game still builds its level from scripts/level.gd; the baked scene is a snapshot for looking at and
@@ -1418,9 +1422,14 @@ func _deathtest() -> void:
 			checked[i] = true
 			var kind: String = ["runner", "heavy", "drone"][i]
 			for body in enemy._ragdoll_bodies:
-				# the centre of every body must rest on or above the floor: a part that tunnelled through ends metres below it
-				if body.global_position.y < enemy._floor_y - 0.1:
-					failures.append("part below floor %.2f < %.2f (D, %s)" % [body.global_position.y, enemy._floor_y, kind])
+				# the picture of every part must rest on or above the floor: a part that tunnelled through ends metres below it
+				var low: float = enemy._visual_low_y(body.get_node("Visual"))
+				if low < enemy._floor_y - 0.15:
+					failures.append("part below floor %.2f < %.2f (D, %s)" % [low, enemy._floor_y, kind])
+				if low > enemy._floor_y + 0.9 and body == enemy._ragdoll_torso:
+					failures.append("torso hangs in the air %.2f (D, %s)" % [low, kind])
+				if absf(body.global_position.z) > 0.01:
+					failures.append("physics body left the floor plane z=%.2f (D, %s)" % [body.global_position.z, kind])
 	for i in 2:
 		if not checked.has(i):
 			failures.append("not frozen within 4s (D, %s)" % ["runner", "heavy"][i])

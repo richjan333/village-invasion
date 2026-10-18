@@ -12,6 +12,7 @@ const STYLES := {
 	"hero":    {"amp": 0.85, "knee": 1.35, "cpm": 0.46, "bob": 0.03, "lean": 0.11, "arm": 0.0, "squash": 0.3, "top": 4.6, "damp": 17.0, "stretch": 2.5,
 				"gait": true, "acc_lean": 0.13, "brake": 1.0, "push": 1.0},
 	"villager": {"amp": 0.8, "knee": 1.3, "cpm": 0.5, "bob": 0.04, "lean": 0.12, "arm": 0.6, "squash": 0.4, "top": 3.5, "damp": 15.0, "stretch": 3.0},
+	"carrier": {"amp": 0.5, "knee": 0.95, "cpm": 0.55, "bob": 0.02, "lean": -0.05, "arm": 0.0, "squash": 0.4, "top": 1.6, "damp": 15.0, "stretch": 3.0},
 	"runner":  {"amp": 1.15, "knee": 1.9, "cpm": 0.42, "bob": 0.09, "lean": 0.30, "arm": 0.9, "squash": 1.1, "top": 4.2},
 	"heavy":   {"amp": 0.6, "knee": 0.9, "cpm": 0.7, "bob": 0.12, "lean": 0.06, "arm": 0.35, "squash": 1.4, "top": 1.5},
 }

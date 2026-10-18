@@ -45,7 +45,7 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	add_to_group("barricade_site")
 	_rng.seed = seed_v
 	_pieces.resize(SLOTS.size())
-	start_t = _rng.randf_range(3.0, 22.0)
+	start_t = _rng.randf_range(2.0, 12.0)
 	var b := BOTTOM.duplicate()
 	b.shuffle()
 	var t := TOP.duplicate()
@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	var pl := Game.player as Node3D
 	if Game.time >= start_t and pl and absf(pl.global_position.x - site_x) < 90.0:
 		started = true
-		for i in _rng.randi_range(2, 3):
+		for i in BUILDERS:
 			_builder(i)
 
 # ------------------------------------------------------------------ pieces
@@ -106,51 +106,81 @@ func _place(piece: Node3D, slot: int, kind: String) -> void:
 
 # ------------------------------------------------------------------ builders
 
+# Walking speeds (m/s): a neighbour with a load in both arms plods, the way back is a stroll. Heavy / long things (beam, door, mattress, ladder) are slower still.
+const CARRY_SPEED := 1.35
+const HEAVY_SPEED := 1.1
+const EMPTY_SPEED := 2.2
+const HEAVY := ["beam", "door", "mattress", "ladder", "barrow"]
+const GUN_PARTS := ["barrel", "stock", "Lock_plate_detail", "Shotgun_receiver_and_trigger"]
+const HAND_POS := Vector3(0.62, 1.12, 0.0)      # where the two hands meet in front of the chest (the gun arm's reach, in the model's space)
+const BUILDERS := 3
+
 func _make_carrier(kind: String) -> Node3D:
 	var c := Node3D.new()
 	var model := Art.model(CARRIERS[_rng.randi() % CARRIERS.size()])
 	if model == null:
 		model = Node3D.new()
-	var gp := model.get_node_or_null("GunPivot") as Node3D
-	if gp:
-		gp.visible = false
 	c.add_child(model)
 	c.set_meta("model", model)
-	c.set_meta("loco", Locomotion.new(model, "villager"))      # proper steps, bent knees, a little lean
+	c.set_meta("loco", Locomotion.new(model, "carrier"))      # proper steps, bent knees, a lean back under the weight
+	c.set_meta("kind", kind)
+	# the load is a child of the model (it turns with him) held at the hands: both arms are raised to it, the gun parts are hidden
 	var junk := _make_piece(kind)
 	junk.scale *= 0.8
-	junk.position = Vector3(0.45, 1.05, 0)
-	c.add_child(junk)
+	junk.position = HAND_POS
+	if kind in FLAT:
+		junk.rotation_degrees.z = 40.0      # long things are carried slanted, one end up on the shoulder side
+		junk.position += Vector3(-0.15, 0.1, 0.0)
+	model.add_child(junk)
 	c.set_meta("junk", junk)
+	_hold_pose(model, true)
 	level.add_child(c)
 	_carriers.append(c)
 	return c
 
-func _walk(c: Node3D, to: Vector3) -> void:
+# Arms to the load (carrying) or back to rest. Models with the gun rig use GunPivot / ArmB (as the shooting neighbours do), the others raise ArmL / ArmR.
+func _hold_pose(model: Node3D, holding: bool) -> void:
+	var gp := model.get_node_or_null("GunPivot") as Node3D
+	var ab := model.get_node_or_null("ArmB") as Node3D
+	if gp:
+		gp.visible = holding
+		for part in GUN_PARTS:
+			var n := gp.find_child(part, true, false) as Node3D
+			if n:
+				n.visible = false
+		gp.rotation.z = 0.12
+	if ab:
+		ab.visible = holding
+		ab.rotation.z = PI / 2.0 + 0.12
+	for arm in ["ArmL", "ArmR"]:
+		var a := model.get_node_or_null(arm) as Node3D
+		if a:
+			a.rotation.z = 1.35 if holding else 0.0
+
+func _walk(c: Node3D, to: Vector3, speed: float) -> void:
 	if not is_instance_valid(c):
 		return
 	var from := c.position
 	var dist := from.distance_to(to)
 	if dist < 0.05:
 		return
-	var dur := dist / WALK_SPEED
-	var model := c.get_meta("model") as Node3D
-	var dir := signf(to.x - from.x)
+	var dur := dist / speed
 	if absf(to.x - from.x) > 0.1:
-		model.scale.x = dir
-		var junk: Node3D = c.get_meta("junk") as Node3D if c.has_meta("junk") else null
-		if is_instance_valid(junk):
-			junk.position.x = 0.45 * dir
+		c.set_meta("face", signf(to.x - from.x))
+	var face: float = c.get_meta("face", 1.0)
 	var loco := c.get_meta("loco") as Locomotion
-	var face := dir if absf(to.x - from.x) > 0.1 else signf(model.scale.x)
-	var tw := create_tween()
+	var tw := c.create_tween()      # bound to the carrier: it dies with him
+	c.set_meta("tw", tw)
 	tw.tween_method(func(t: float):
-		if not is_instance_valid(c):
-			return
 		c.position = from.lerp(to, t)
-		loco.update(get_physics_process_delta_time(), WALK_SPEED, true, 0.0)
-		loco.apply(signf(face)), 0.0, 1.0, dur)
+		loco.update(get_process_delta_time(), speed, true, 0.0)
+		loco.apply(face), 0.0, 1.0, dur)
 	await tw.finished
+	loco.update(0.0, 0.0, true, 0.0)
+	loco.apply(face)
+
+func _carry_speed(kind: String) -> float:
+	return HEAVY_SPEED if kind in HEAVY else CARRY_SPEED
 
 func _builder(idx: int) -> void:
 	await get_tree().create_timer(idx * 2.2).timeout
@@ -162,33 +192,69 @@ func _builder(idx: int) -> void:
 		var door_z := level.door_z(door_x)
 		var c := _make_carrier(kind)
 		c.position = Vector3(door_x, 0.0, door_z)       # out of the front door, down the garden path, through the gate
-		await _walk(c, Vector3(door_x, 0.0, 0.6))
-		if _stopped or not is_instance_valid(c):
+		c.set_meta("slot", slot)
+		var v := _carry_speed(kind)
+		var sx: float = SLOTS[slot].x
+		var stand := Vector3(site_x + sx - 0.45 * (1.0 if sx >= 0.0 else -1.0), 0.0, 0.6 + SLOTS[slot].z * 0.9)
+		for leg in [Vector3(door_x, 0.0, 0.6), Vector3(stand.x, 0.0, 0.6), stand]:
+			await _walk(c, leg, v)
+			if _stopped:
+				_dismiss(c)
+				return
+		await _put_down(c, slot, kind)
+		if _stopped:
+			_dismiss(c)
 			return
-		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
-		if _stopped or not is_instance_valid(c):
-			return
-		var junk := c.get_meta("junk") as Node3D
-		c.remove_meta("junk")
-		var from := junk.global_position
-		junk.reparent(self, true)
-		var to := _slot_pos(slot)
-		var rot := _pile_rotation(kind)
-		_remember(junk, slot, to, rot)
-		var tw := create_tween()
-		tw.tween_property(junk, "global_position", to, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(junk, "rotation_degrees", rot, 0.3)
-		Sfx.play_at("rummage", site_x, -6.0, 0.8)
-		await tw.finished
-		Fx.burst(to + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
-		_placed += 1
-		_check_complete()
-		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
-		await _walk(c, Vector3(door_x, 0.0, 0.6))
-		await _walk(c, Vector3(door_x, 0.0, door_z))
-		if is_instance_valid(c):
-			_carriers.erase(c)
-			c.queue_free()
+		for leg in [Vector3(stand.x, 0.0, 0.6), Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
+			await _walk(c, leg, EMPTY_SPEED)
+			if _stopped:
+				_dismiss(c)
+				return
+		_dismiss(c)
+
+# The carrier stoops, the load leaves his hands and is set on the pile; his arms drop and he straightens up.
+func _put_down(c: Node3D, slot: int, kind: String) -> void:
+	var model := c.get_meta("model") as Node3D
+	var junk := c.get_meta("junk") as Node3D
+	var tw := model.create_tween()
+	tw.tween_property(model, "rotation:z", -0.3 * signf(model.scale.x), 0.25).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	if not is_instance_valid(junk) or not is_instance_valid(model):
+		return
+	c.remove_meta("junk")
+	c.set_meta("slot", -1)
+	junk.reparent(self, true)
+	var to := _slot_pos(slot)
+	var rot := _pile_rotation(kind)
+	_remember(junk, slot, to, rot)
+	var drop := create_tween()
+	drop.tween_property(junk, "global_position", to, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	drop.parallel().tween_property(junk, "rotation_degrees", rot, 0.28)
+	_hold_pose(model, false)
+	Sfx.play_at("rummage", site_x, -6.0, 0.8)
+	await drop.finished
+	Fx.burst(to + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
+	_placed += 1
+	_check_complete()
+	if not is_instance_valid(model):
+		return
+	var up := model.create_tween()
+	up.tween_property(model, "rotation:z", 0.0, 0.2)
+	await up.finished
+
+func _dismiss(c) -> void:      # untyped: the carrier may already have been freed by finish()
+	if not is_instance_valid(c):
+		return
+	_carriers.erase(c)
+	c.queue_free()
+
+# Phase 2 starts while he is still on the street: he goes home at a jog and disappears indoors.
+func _go_home(c: Node3D) -> void:
+	var door_x := level.nearest_door(site_x)
+	var door_z := level.door_z(door_x)
+	for leg in [Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
+		await _walk(c, leg, 3.2)
+	_dismiss(c)
 
 # Cover only once the last piece is really lying on the pile, not when the last slot is handed out.
 func _check_complete() -> void:
@@ -201,12 +267,37 @@ func finish(instant := false) -> void:
 	_stopped = true
 	complete = true
 	level.activate_cover_at(site_x)
-	for c in _carriers:
-		if is_instance_valid(c):
-			c.queue_free()
-	_carriers.clear()
 	var pl := Game.player as Node3D
 	var near := pl != null and absf(pl.global_position.x - site_x) < 60.0 and not instant
+	for c in _carriers.duplicate():
+		if not is_instance_valid(c):
+			continue
+		var held: Node3D = c.get_meta("junk") if c.has_meta("junk") else null
+		var slot: int = c.get_meta("slot", -1)
+		if held and is_instance_valid(held) and slot >= 0 and _pieces[slot] == null:
+			# the load he is holding goes onto the pile where it was meant to go
+			c.remove_meta("junk")
+			held.reparent(self, true)
+			var to := _slot_pos(slot)
+			var rot := _pile_rotation(String(c.get_meta("kind", "bucket")))
+			_remember(held, slot, to, rot)
+			if near:
+				var t := create_tween()
+				t.tween_property(held, "global_position", to, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+				t.parallel().tween_property(held, "rotation_degrees", rot, 0.35)
+			else:
+				held.global_position = to
+				held.rotation_degrees = rot
+		if near:
+			var walk_tw = c.get_meta("tw", null)
+			if walk_tw is Tween:
+				walk_tw.kill()      # the builder's own walk stops here (its coroutine ends with the carrier)
+			_hold_pose(c.get_meta("model") as Node3D, false)
+			_go_home(c)
+		else:
+			c.queue_free()
+	if not near:
+		_carriers.clear()
 	for slot in SLOTS.size():
 		if _pieces[slot] != null:
 			continue      # already lying there, or flying to its place

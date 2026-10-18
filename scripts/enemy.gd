@@ -658,8 +658,6 @@ func _death_impact() -> void:
 			_break_drone()
 			Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
 		else:
-			if _ragdoll_torso:
-				global_position = _ragdoll_torso.global_position
 			_make_puddle()
 			_splat()
 			for body in _ragdoll_bodies:
@@ -753,6 +751,7 @@ func _start_ragdoll() -> void:
 		oldest._freeze_ragdoll()
 	_ragdoll_root = Node3D.new()
 	_ragdoll_root.name = "Ragdoll"
+	_ragdoll_root.top_level = true      # the bodies live in world space: nothing the alien node does afterwards may carry them along
 	add_child(_ragdoll_root)
 	_ragdoll_bodies.clear()
 	var names := ["Body", "ArmL", "ArmR", "LegL", "LegR", "Tail", "Cannon"]
@@ -780,12 +779,12 @@ func _start_ragdoll() -> void:
 		_ragdoll_root.add_child(body)
 		body.add_to_group("ragdoll_body")
 		body.global_transform = part.global_transform
+		if not arena:
+			body.global_position.z = 0.0      # the physics happens in the hero's plane (the only one with a floor under it); only the picture is drawn in the lane at _vz
 		var visual := Node3D.new()
 		visual.name = "Visual"
 		body.add_child(visual)
 		visual.global_transform = part.global_transform
-		if not arena:
-			visual.position.z += _vz
 		part.reparent(visual, true)
 		var box := _part_bounds(part)
 		var shape := CollisionShape3D.new()
@@ -804,7 +803,7 @@ func _start_ragdoll() -> void:
 		var joint: Joint3D = PinJoint3D.new() if arena else HingeJoint3D.new()
 		joint.exclude_nodes_from_collision = true
 		_ragdoll_root.add_child(joint)
-		joint.global_position = (body.global_position + _ragdoll_torso.global_position) * 0.5
+		joint.global_position = body.global_position      # the hinge sits in the limb's own pivot (shoulder / hip), so nothing pulls at rest
 		joint.node_a = _ragdoll_root.get_path_to(_ragdoll_torso)
 		joint.node_b = _ragdoll_root.get_path_to(body)
 		if joint is HingeJoint3D:
@@ -864,8 +863,12 @@ func _freeze_ragdoll() -> void:
 			var visual := body.get_node_or_null("Visual") as Node3D
 			if visual:
 				low = minf(low, _visual_low_y(visual))
+	var drop := 0.0
+	if low > _floor_y + 0.12 and low < INF:      # frozen in mid-air by the time limit: the whole body sinks to the ground instead of hanging there
+		drop = _floor_y - 0.04 - low
 	for body in _ragdoll_bodies:
 		if is_instance_valid(body):
+			body.global_position.y += drop
 			body.freeze = true
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 			body.collision_mask = 0
@@ -916,6 +919,9 @@ func _break_drone() -> void:
 		add_child(shard)
 		shard.add_to_group("ragdoll_body")
 		shard.global_transform = piece.global_transform
+		if not arena:
+			shard.global_position.z = 0.0      # same as the ragdoll: the floor only reaches z = 3, the drawn lane is farther
+			shard.axis_lock_linear_z = true
 		piece.reparent(shard, true)
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -937,6 +943,8 @@ func _break_drone() -> void:
 
 # Where the body actually is on the ground: the model is drawn deeper in z than the physics body in side mode (_vz), and it lies away from its pivot.
 func _body_ground() -> Vector3:
+	if death_style == "D" and _ragdoll_torso and is_instance_valid(_ragdoll_torso) and not arena:
+		return Vector3(_ragdoll_torso.global_position.x, _floor_y, _vz)      # the ragdoll's physics sit in z = 0, the picture in the lane
 	var c := _model.to_global(Vector3(0.0, float(cfg.height) * 0.3, 0.0))
 	return Vector3(c.x, _floor_y, c.z)
 
@@ -972,7 +980,7 @@ static var _saucer_parts: Array = []
 func _recycle() -> void:
 	var heavy := kind == "heavy"
 	var mid := _ragdoll_torso.global_position if death_style == "D" and _ragdoll_torso else _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # center of the fallen body
-	var g := Vector3(mid.x, _floor_y, mid.z)
+	var g := _body_ground() if death_style == "D" and _ragdoll_torso else Vector3(mid.x, _floor_y, mid.z)
 	var r := 1.5 if heavy else (0.7 if kind == "drone" else 0.9)       # beam radius on the ground
 	var h := 3.6 if heavy else 3.0                                      # saucer height above the body
 	var fx := Node3D.new()
@@ -1021,6 +1029,16 @@ func _recycle() -> void:
 	tw.tween_property(pool_mat, "albedo_color:a", 0.5, 0.2).set_delay(0.3)
 	# 0.35-0.8 the body lights up; 0.6-1.35 it lifts and shrinks into the beam; the puddle dries up
 	tw.tween_method(func(v: float): Art.set_flash(_model, v), 0.0, 1.0, 0.45).set_delay(0.35)
+	if death_style == "D" and not _ragdoll_bodies.is_empty():
+		# the ragdoll's parts are lit, lifted and shrunk into the beam like the old single body (they were left lying until the node vanished)
+		for body in _ragdoll_bodies:
+			var vis := body.get_node_or_null("Visual") as Node3D
+			if vis == null:
+				continue
+			var pivot := vis.position
+			tw.tween_method(func(v: float): Art.set_flash(vis, v), 0.0, 1.0, 0.45).set_delay(0.35)
+			tw.tween_property(vis, "position:y", pivot.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(vis, "scale", Vector3.ONE * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	if death_style != "D":
 		tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -1029,8 +1047,8 @@ func _recycle() -> void:
 			tw.tween_property(s, "scale", Vector3.ZERO, 0.45).set_delay(0.7 + randf() * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for i in 9:      # sparks drift up the beam
 		tw.tween_callback(func():
-			if is_instance_valid(_model) and _model.scale.length() > 0.1:
-				var c := _model.to_global(Vector3(0.0, float(cfg.height) * 0.3, 0.0))
+			if is_instance_valid(_model):
+				var c := g + Vector3(0.0, float(cfg.height) * 0.3, 0.0)
 				Fx.burst(c, BEAM_COL, 5, 1.0, 0.05, 0.7, -6.0)).set_delay(0.45 + i * 0.1)
 	tw.tween_callback(func(): Fx.flash(g + Vector3(0, h * 0.5, 0), BEAM_COL, 2.0, 0.12)).set_delay(1.35)
 	# 1.35-1.55 the beam closes, 1.5-1.8 the saucer leaves
