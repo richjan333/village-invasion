@@ -30,16 +30,16 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 24 | Nečinný vetřelec v průmyslové části. | Claude | Převzato; vetřelec přichází k závoře a hledá propustku, INDUSTRY test OK |
 | 25 | Nečinní civilisté v průmyslové části. | Claude | Převzato; svědci reagují a gestikulují, INERT test všech 8 rolí OK |
 | 26 | Nový vetřelec vypadá jako žlutá koule. | Codex | Opraveno; animace zachovává měřítko oka jezdce, RIDERTEST PASS |
-| 27 | V průmyslu a dále klesá plynulost a hra se zadrhává. | Codex | Opraveno prohledávání světa při tvorbě trávy; změřen profil pěti zón, aktivní boje dále ověřit |
+| 27 | V průmyslu a dále klesá plynulost a hra se zadrhává. | Codex | Opraveno prohledávání světa při tvorbě trávy; profil pěti zón a fyzický průchod 13 střety OK |
 | 28 | Fialové boule v dálce a bubliny za zatáčkou. | Codex | Upraveno; nízké matné hřebeny místo svítících fialových kopulí |
-| 29 | Není jasné, co jsou uzly a co s nimi. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 29 | Není jasné, co jsou uzly a co s nimi. | Claude + integrace Codex | Hotovo; vysvětlení, 3 buňky, šipka, štít a odezva zásahů; NODES test OK včetně zhasnutí |
 | 30 | V lese příliš mnoho světla za stromy. | Codex | Upraveno; tlumený noční horizont, herní náhled |
 | 31 | V lese chybí textury na mnoha objektech. | Codex | Opraveno zachování materiálů; sjednocené procedurální povrchy |
 | 32 | Hajný nemá jasnou roli; patří na posed. | Claude: chování; Codex: posed | Posed i role hotové; HUNTER test střelby OK |
 | 33 | Ostré přechody mezi biomy. | Codex | Doplněno; 65m světelné prolnutí a 36m přechodové pásy terénu |
 | 34 | Boženka by měla aktivně střílet. | Claude | Převzato; BOZENKA test střelby, míření a zásahů OK |
 | 35 | JZD nemá dost detailů a textur. | Codex | Doplněno; materiály, palety, nádoby a zarostlé pásy |
-| 36 | Rozuzlení působí divně; revidovat návaznost a vyznění. | Claude | Předáno Claude Sonnet 5.5; probíhá |
+| 36 | Rozuzlení působí divně; revidovat návaznost a vyznění. | Claude + integrace Codex | Revidováno; závěr podle stop, záchrana a zpráva ÚV; ENDING test s 5/5 důkazy i přeskočením OK |
 
 ## Předchozí zadání: Kájův dům
 
@@ -51,28 +51,45 @@ Tyto body byly vyřešené před novým průchodem a jsou již součástí zákl
 - Zachované Claudovy úpravy úvodního telefonátu a plynulého odchodu z domu.
 - Samostatná návrhová větev, následné sloučení a spuštěná testovací verze; ověřený průchod úvodem (`INTROTEST PASS`).
 
-## Ověření prvního grafického balíku
+## Ověření integrovaného balíku
 
-- `PLAYTEST_WORLD PASS`: materiály po sloučení, tráva na otočené silnici, civilní paže, měřítko oka, parkovací desky, pomník, poškození bez kolizí, odstranění překryvu podlah.
-- `GRAPHICS_F3 OK`: maska trávy, postavy, koruny a jehličí.
-- `SQUARE_LAYOUT OK`: uložená mapa i generovaná mapa.
-- `WALKTEST OK`: fyzický průchod 1010–1948 m, 13 střetů, 5/5 checkpointů, 4/5 stop po cestě, 59 zabití, tři ověřené respawny.
-- `TURNTEST OK`: otočení kamery, přepnutí souřadnic a cesta do lesa.
-- `RIDERTEST OK`: varování, útok, štít a zranitelnost jezdce.
-- Výkon náměstí: původní `db3cf23` nesplnil limit (+534 draw calls); po finální opravě usazených trosek PASS (+349 při limitu +400). Klid/boj/trosky: 2487/2783/3021 → 2448/2705/2797 draw calls. Stejný host a stejný vestavěný test, postupné běhy. Frame time kolísala přibližně 10–14 ms; není to garance FPS na jiném stroji.
+- `PLAYTEST_WORLD PASS`: materiály po sloučení, suchá lesní hlína, tráva mimo otočenou silnici, civilní paže, měřítko oka jezdce, cedule, pomník, poškození bez nových kolizí a odstranění překryvu podlah. Přidáno ověření skutečného směru spojenecké střelby a správné vzdálenosti po otočce.
+- `GRAPHICS_F3 OK`; `SQUARE_LAYOUT OK` pro uloženou i generovanou mapu; `TURNTEST OK`.
+- `WALKTEST OK`: fyzický průchod 1010–1948 m, 13 střetů, 5/5 checkpointů, 59 zabití a tři ověřené návraty po smrti. Čtyři stopy se sbírají po cestě; pátá až po skutečné záchraně krav ve finále.
+- `DEATHTEST`, `CARRY`, `GRANNY`, `INDUSTRY`, `INERT`, `HUNTER`, `BOZENKA`, `RIDERTEST`, `CLUE`, `NODES`: OK. Náklad drží všechny měřené vzorky, rychlost s nákladem nejvýše 1,35 m/s, zpět 2,2 m/s. Střelba spojenců je podpůrná; běžný střet zůstává úkolem hráče.
+- `UVTEST OK`, `BEHAVIORTEST[uv] OK`, `BEHAVIORTEST[uvskip] OK`: celá animace i přeskočení. Původní `UVTEST` byl aktualizovaný na platný návrat do druhé části místo starého místa na náměstí. `INTROTEST PASS` ověřuje také dřívější úpravy domu a odchod na ulici.
+- `FINALETEST OK`: tři uzly, konečný počet posil, tři zachráněné krávy a stav WIN. `ENDING OK` s plnou složkou bez přeskočení (47,4 s do závěrečné karty) i s přeskočením. Zpráva rozlišuje 0–2 / 3–4 / 5 důkazů. Souhrn používá skutečně nalezené stopy.
+- `COVERTEST OK`: pytle, květináč a vrak se rozpadají; usazené kusy se slučují a nepřidávají kolize.
+- `SELFTEST PASS` a `PART2TEST OK`.
 
-Úpravy se integrují do `fixes/playtest-world-polish`; samostatně se ověřují grafika, chování a návaznost příběhu. Stav jednotlivých bodů je v tabulce výše. Headless engine při ukončení některých testů stále vypisuje resource/ObjectDB cleanup warnings.
+Dlouhé titulky a úkoly se zalamují, souhrn důkazů má čas podle délky. Během epilogu složka nepřekrývá repliky. Po záchraně se úkol změní; hra už nevyzývá k ničení vypnutých uzlů. Vzdálenost po otočce neobsahuje technický kilometr navíc.
 
-První Claudův balík: `3043f62`, převzatý do grafické větve jako `f58da34`. Integrované ověření: `DEATHTEST OK`, `BEHAVIORTEST[carry] OK`. Doplňková kontrola zajišťuje, že sousedům po odložení nákladu nezmizí ruce.
+## Výkon náměstí
+
+Stejný vestavěný test a stejný host, stojící hráč bez `--autoplay`. Původní `db3cf23`: klid / boj / trosky **2487 / 2783 / 3021** kreslicích volání, nárůst **+534**, FAIL. Po úpravě trosek: **2448 / 2705 / 2797**, nárůst **+349**, PASS při nezměněném limitu +400. Čas snímku během těchto vzorků přibližně 10–14 ms.
+
+Ke sloučení patří také potrhané pytle, zemina, základ květináče a vyhořelý vrak, které dříve zůstávaly samostatné. Trosky zůstávají viditelné.
 
 ## Profil druhé části
 
-Finální profil pěti zón se opakuje s vypnutým fyzikálním spouštěním střetů. První pomocný profil vypínal pouze `_process`; pro klidové srovnání proto není použitelný. Opravený profil navíc ověřuje nulový počet aktivních nepřátel. Původní verze v tomto opraveném testu: sídliště 5,81 ms, průmysl 4,17 ms, pole 26,51 ms, les 28,64 ms, JZD 5,10 ms (průměr; finální srovnání bude doplněno po integraci postav).
+Krátký klidový profil používá skutečnou scénu, osvětlení, živé postavy a trávu. Spouštění střetů je vypnuté v `_process` i `_physics_process`; profil kontroluje nulový počet nepřátel, před každým vzorkem čeká na ustálení trávy a pak měří 120 snímků. První pokus vypínal jen `_process` a pro toto srovnání se nepoužívá.
 
-Opakovatelný profil: `godot --disable-vsync --path . scenes/tests/playtest_route_perf.tscn -- --skipintro`. Vizuální materiály rozlišují rezavou ocel, dřevo, vláknitou slámu a vlnitý eternit; lesní hlína nedostává mokrý asfaltový profil. Polím byly zklidněny původní neonové barvy oblohy a nízkým horizontům odstraněno fialové svícení.
+Godot 4.7.1, Vulkan Forward+, AMD RX 7700 XT, stejná pozorovací místa a opravený profil pro původní i spojenou verzi:
 
-Živé postavy: převzaté `84bccd8` a `ca04352`. V integrované verzi se původní Boženka vynechává již při stavbě scény, hajný je zachovaný jako samostatný uzel na posedu. Není potřeba dodatečně vyřezávat trojúhelníky okolního prostředí. Testy: INERT / INDUSTRY / GRANNY / HUNTER / BOZENKA OK.
+| Zóna | Původní průměr ms | Po úpravách ms | Po úpravách p95 ms | Kreslicí volání před → po |
+|---|---:|---:|---:|---:|
+| Sídliště | 5,81 | 4,54 | 4,76 | 541 → 534 |
+| Průmysl | 4,17 | 4,11 | 4,17 | 402 → 570 |
+| Pole | 26,51 | 5,25 | 5,56 | 949 → 688 |
+| Les | 28,64 | 5,72 | 6,06 | 919 → 827 |
+| JZD | 5,10 | 3,95 | 4,17 | 458 → 430 |
 
-Scéna ÚV a stopy: převzaté `7661eec` a `f74b651`. Integrované testy `BEHAVIORTEST[uv] OK`, `BEHAVIORTEST[uvskip] OK`, `BEHAVIORTEST[clue] OK`. Opakovaný průchod s živými postavami: `WALKTEST OK`, 13 střetů, 5/5 checkpointů, 59 zabití a tři respawny. Pátý důkaz se připisuje až po skutečné záchraně krav ve finále, které tento průchod nenahrazuje.
+Spuštění: `godot --disable-vsync --path . scenes/tests/playtest_route_perf.tscn -- --skipintro`.
 
-Finální kontrola náměstí po integraci: `PERFTEST OK`, nárůst +349 (limit +400). Do sdílených skupin trosek se ukládají také potrhané pytle, rozsypaná zemina, základ květináče a vyhořelý vrak. Při měření se nepoužívá `--autoplay`, aby automatický hráč nezměnil porovnávaný záběr. `PLAYTEST_WORLD PASS` v režimu s přeskočeným úvodem i explicitní výchozí suchý povrch v materiálech.
+Měření jsou orientační na tomto stroji, nikoli příslib FPS na jiném hardwaru. V průmyslu přibyly živé postavy; zlepšení se proto neposuzuje jen podle počtu kreslicích volání.
+
+## Rozsah a předání
+
+Grafiku, materiály, modely, prostředí a výkon upravil Codex; chování, stopování a příběh byly výslovně předané Claude Sonnet 5.5 a poté integrované a zkontrolované. Zachované jsou i dřívější Claudovy změny úvodu. Vývoj probíhal odděleně ve větvích `fixes/playtest-world-polish` a `fixes/playtest-behavior`, integrační cíl je `testing-f3`.
+
+Statická Boženka se vynechává při stavbě scény a hajný je samostatný uzel na posedu. `BakedEraser` a dodatečné vyřezávání okolní geometrie byly odstraněné. Grafické změny jsou připravené k dalšímu hráčskému posouzení; automatické testy nehodnotí výtvarný vkus ani ideální obtížnost podpůrné palby. Skutečný zvuk bučení zatím není doplněný, v epilogu jej zastupuje text. Engine při ukončení některých testů stále vypisuje resource/ObjectDB cleanup warnings.

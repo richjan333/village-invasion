@@ -54,7 +54,7 @@ func setup(p: Player, node_position: Vector3) -> void:
 	_core.name = "PowerCore"
 	for y in [-0.72, 0.72]:
 		nk.cyl(Vector3(0, y, 0), 0.64, 0.14, Color("d4d6b5"), false)
-	_node_label = nk.label("NAPÁJECÍ UZEL", Vector3(0, 1.45, 0), 44, 0.0042, Color("a7ffdf"))
+	_node_label = nk.label("NAPÁJECÍ UZEL", Vector3(0, 1.45, 0), 56, 0.009, Color("a7ffdf"))
 	for i in 3:
 		_cells.append(nk.box(Vector3((i - 1) * 0.34, 1.05, 0.0), Vector3(0.26, 0.17, 0.14), Color("8effe2"), Color("36eddb"), 2.0))
 	_marker = MeshInstance3D.new()
@@ -156,7 +156,7 @@ func _process(delta: float) -> void:
 		_marker.position.y = 2.3 + sin(_clock * 4.0) * 0.14
 	if _core and _flash > 0.0:
 		_flash = maxf(_flash - delta * 3.5, 0.0)
-		_core.energy = 2.2 + 9.0 * _flash
+		_core.energy = (2.2 if vulnerable and hp > 0 else 0.0) + 9.0 * _flash
 		node_visual.scale = Vector3.ONE * (1.0 + 0.22 * _flash)
 		node_visual.rotation.z = sin(_clock * 60.0) * 0.12 * _flash
 	elif node_visual and node_visual.scale != Vector3.ONE:

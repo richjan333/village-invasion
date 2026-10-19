@@ -1,5 +1,7 @@
 # Playtest – opravy chování (větev `fixes/playtest-behavior`, základ testing-f3 db3cf23)
 
+> Integrační doplnění Codex: posed a modely ÚV jsou již hotové, statické dvojníky nahrazuje úprava stavby scény bez `BakedEraser`. Podpůrné střely nyní předávají skutečného střelce pro štít a odhození; vypnuté uzly po záblesku zhasnou. Následující původní výsledky patří samostatné Claudově větvi; integrované výsledky jsou v `PLAYTEST_FIXES.md`.
+
 Commity: viz `git log` větve (poslední commit s tímto reportem je uveden v závěrečné zprávě; hash nelze zapsat do vlastního commitu).
 Nedotčeno: všechny soubory grafiky/materiálů/umístění ze zadání. Integrační požadavky pro Codexe: `docs/CLAUDE_VISUAL_HANDOFF.md`.
 Spuštění: `flatpak run org.godotengine.Godot --headless --path . -- --skipintro --behaviortest=<název>` (po přidání `class_name` nejdřív `--import`). Kinematické testy jedou v reálném čase (MilanScene/UvScene čekají na hodiny).
@@ -23,7 +25,7 @@ Spuštění: `flatpak run org.godotengine.Godot --headless --path . -- --skipint
 | `--part2test` | OK; `--selftest` PASS |
 | `--walktest` | OK: trasa 1010..1948, 4/5 stop (pátá je finále), 5/5 checkpointů, 13 střetů, 59 zabití, 3 záměrné smrti |
 
-Známé: `--uvtest` selhává „hero did not return to the street“ i na základu db3cf23 (test je zastaralý: po scéně začíná část 2 na x=1010) – neřešeno.
+Integrační aktualizace: původní `--uvtest` chybně očekával starý návrat na náměstí. Očekávání nyní odpovídá začátku druhé části na x=1010; celý test znovu prošel (`UVTEST OK`).
 
 ## Pozorování 1–10
 1. **Smrt vetřelců** (`enemy.gd`): ragdoll se fyzikálně počítal v pruhu z=3.7, kde podlaha nesahá (z≤3) → části propadaly; navíc `_death_impact` přesouval uzel s tělem. Fyzika je v rovině z=0 (obraz o `_vz` dál), `Ragdoll` je `top_level`, kloub v pivotu končetiny, zmrazení ve vzduchu tělo sníží na zem, saucer recyklace zvedá a zmenšuje všechny části, střepy dronu stejně v z=0.
@@ -38,10 +40,10 @@ Známé: `--uvtest` selhává „hero did not return to the street“ i na zákl
 10. **Rozuzlení** (`jzd_finale.gd`): poznání při odhalení podle nejnovější stopy; epilog: rozhlas „tři sta procent“, signál talíře, dvě siluety `mothership.glb`, „Búúú“, Boženka „Tři? Ráno jich bylo osmdesát.“, závěr Káji sestavený ze skutečně nalezených stop, „Krávy unášejí mimozemšťané.“ / „No jo, ale proč zrovna krávy?“; karta ÚV podle počtu stop (0–2 stáž, 3–4 „příčina vyšetřována“, 5 pravda + „Pak ji upravíme“ + „…Už jsem to napsala“); závěrečný přehled D1–D5 a odemčený komentář k 3. části. Enter/Space přeskakují.
 
 ## Omezení (upřímně)
-- Zvuky bučení nejsou: používá se hluboko transponovaná `siren` (tools/make_audio.py je mimo rozsah); text „Búúú“ je vizuální náhrada. Sluchem neověřeno.
-- Hajný stojí dočasně na pařezu (posed dodá Codex, viz handoff); dvojník v lese/JZD se maže přes `BakedEraser` (hack na zapečenou síť, dokud builder postavy nevynechá).
+- Zvuk bučení zatím není. Text „Búúú“ je vizuální náhrada; při integraci byla odstraněna nevhodná transponovaná siréna.
+- Vyřešeno integrací: Hajný stojí na posedu a statičtí dvojníci se vynechávají při stavbě scény; `BakedEraser` byl odstraněn.
 - Vizuálně kontrolováno jen screenshoty (babička, nošení, hunter/Boženka bez viditelných cílů v záběru, uzel, ÚV); epilogové karty a siluety lodí jsem nezkoumal v obraze.
-- Podpůrná palba je zjednodušená (nezohledňuje čelní štít jezdce vůči hráči – `accept_hit` počítá směr od hráče).
+- Vyřešeno integrací: štít jezdce a odhození respektují skutečného střelce, ověřeno zásahy spojence zepředu a zezadu.
 - Epilog trvá ~40 s (přeskočitelný); poměr obtížnosti se podpůrnou palbou nemě­řil ručním hraním.
 - Test `uv_committee`: gaze/gesta jsou měřena na pivotech, ne obrazově.
 - Nový headless běh vždy hlásí leak varování enginu při ukončení (existovalo i dříve).

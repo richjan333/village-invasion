@@ -301,8 +301,10 @@ func fire_at(enemy: Enemy, damage: int, accuracy := 0.8) -> bool:
 	Fx.flash(from, Color(1.0, 0.85, 0.5), 2.0, 0.05)
 	Sfx.play_at("npc_shot", global_position.x, -2.0, 0.8)
 	if hit:
-		enemy.take_damage(damage, "npc")
-	return hit
+		var hp_before := enemy.hp
+		enemy.take_damage(damage, "npc", self)
+		return enemy.hp < hp_before
+	return false
 
 func _kick_gun_pivot() -> void:
 	if _near_is_gun and _near:

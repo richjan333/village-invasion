@@ -252,12 +252,12 @@ func _burrower(delta: float) -> void:
 	if state == "exposed":
 		e._damage_fx(delta)
 
-func accept_hit(hit_kind: String) -> bool:
+func accept_hit(hit_kind: String, attacker: Node3D = null) -> bool:
 	if e.kind == "burrower":
 		return state == "exposed"
 	if hit_kind == "eye" or state in ["rest", "turn"]:
 		return true
-	var pl := Game.player as Node3D
+	var pl := attacker if is_instance_valid(attacker) else Game.player as Node3D
 	if pl:
 		var incoming := pl.global_position - e.global_position
 		incoming.y = 0

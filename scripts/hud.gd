@@ -162,7 +162,8 @@ func _build() -> void:
 	_caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.position = Vector2(-500, 120)  # Upper third, about 120 px from top at 720p
-	_caption.size = Vector2(1000, 50)
+	_caption.size = Vector2(1000, 180)
+	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.modulate.a = 0.0
 	add_child(_caption)
 	_cover_label = _label(20, Color(0.45, 1.0, 0.9))
@@ -174,8 +175,9 @@ func _build() -> void:
 	_objective = _label(20, Color(1.0, 0.85, 0.45))
 	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_objective.position = Vector2(-450, 16)
-	_objective.size = Vector2(900, 30)
+	_objective.position = Vector2(-200, 16)
+	_objective.size = Vector2(500, 90)
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate.a = 0.0
 	add_child(_objective)
 	_hint = _label(18, Color(0.7, 1.0, 0.95))

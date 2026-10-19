@@ -1,3 +1,5 @@
+> **Integrované:** následující poznámky zachycují původní předání z oddělené větve. Posed, civilní Kája, modely ÚV a vynechání statických dvojníků jsou již dodané. `BakedEraser` byl odstraněn a nesmí se vracet; v aktuální verzi se okolní síť dodatečně nevyřezává.
+
 # Předání pro Codex (vizuální větev) – co potřebuje chování z větve `fixes/playtest-behavior`
 
 Žádný z vizuálních souborů (`level.gd`, `square.gd`, `block.gd`, `art.gd`, `scripts/visual/*`, `shaders/*`, `scenery.tscn`, `part2_kit/env/part2.gd`, `tools/*`, `*_details/*_scenery/*_foreground`, `zone_*.gd`) nebyl upraven. Níže je vše, co je potřeba při integraci udělat ve vizuální větvi.
@@ -6,7 +8,7 @@
 Zónové skripty pečou postavy do statických chunků (`Art.merge_static`). Chování je proto řešeno živými `StageActor` (`scripts/part2/actors/`).
 
 * **Sídliště + průmysl** (`zone_estate.gd`, `zone_industry.gd`): `Life.finish()` (`estate_life.gd`) sám vymění postavy `villager_*` v chunku za živé herce (role podle modelu a x: babička 1074, Hubáček 1102, hlídač 1173.2, Kuba 1238, Novotný 1288). Nic dělat netřeba; případné nové postavy v těchto chunkách se převedou také. Postava `runner` u závory (`NoPassGag`) a vetřelec na stojanu (`EstateLife`) se berou jako děti těchto uzlů.
-* **Les / JZD** (`forest_details.gd`, `jzd_details.gd`): postavy jsou zapečené. Dokud je builder nevynechá, `Part2Cast` jejich trojúhelníky maže (`BakedEraser`: 16 526 trojúhelníků u Hajného, 18 580 u Boženky; po opravě builderu vrátí 0, je neškodný). **Doporučení:** v `forest_details.gd` vynechat prop `hajny` (+ rotaci nohou) a v `jzd_details.gd` prop `bozenka`; živí herci stojí na stejných místech.
+* **Les / JZD** (`forest_details.gd`, `jzd_details.gd`): postavy jsou zapečené. Dokud je builder nevynechá, `Part2Cast` jejich trojúhelníky maže (`BakedEraser`: 16 526 trojúhelníků u Hajného, 18 580 u Boženky; tento postup byl při integraci odstraněn, protože může zasáhnout okolní geometrii). **Doporučení:** v `forest_details.gd` vynechat prop `hajny` (+ rotaci nohou) a v `jzd_details.gd` prop `bozenka`; živí herci stojí na stejných místech.
 * Popisky `Label3D` nad postavami („HAJNÝ: …“, „BOŽENKA: …“) v builderech zůstávají; herci mají vlastní bubliny. Případně popisky odstranit.
 
 ## 2. Hajný na posedu

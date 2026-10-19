@@ -133,7 +133,10 @@ static func skyline(k: Part2Kit) -> void:
 	k.root.add_child(ship_root)
 	var sky := Part2Kit.new(ship_root)
 	# A remote silhouette only; no active saucer, beam, cows or finale event.
-	sky.prop("mothership", Vector3(1866, 20, -43), 0.9, 0, false, false)
+	var distant_ship := sky.prop("mothership", Vector3(1866, 20, -43), 0.9, 0, false, false)
+	if distant_ship:
+		for mesh: MeshInstance3D in distant_ship.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = Art.visual.material(Color("253f43"), .97, 0, 6)
 	Art.merge_static(ship_root, [])
 	for mesh in ship_root.find_children("Merged", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

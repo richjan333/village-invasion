@@ -417,8 +417,8 @@ func _uvtest() -> void:
 		fails.append("hero remained locked")
 	if player.arena:
 		fails.append("hero remained in arena mode")
-	if absf(player.global_position.x - (Square.DOOR.x + 5.0)) > 0.1:
-		fails.append("hero did not return to the street")
+	if not Game.part2 or absf(player.global_position.x - Part2.START.x) > 0.1:
+		fails.append("hero did not start the second part after the briefing")
 	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
 		fails.append("new objective was not set")
 	if fails.is_empty():

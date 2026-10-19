@@ -186,7 +186,7 @@ func _spawn_next() -> void:
 const RECOGNITION := {
 	"d4": "Kája: Tohle je ten stroj z Hajného fotky. Kužel a krávy v něm.",
 	"d3": "Kája: Spálený kruh, stopy jen dovnitř… tohle ho vypálilo.",
-	"d2": "Kája: Tohle ze mě vysálo proud ve tři dvanáct. Příčina: nad.",
+	"d2": "Kája: Tohle vysálo továrně proud ve tři dvanáct. Příčina: nad.",
 	"d1": "Kája: Tak takhle ta konev přistála. Pustili ji shora.",
 }
 # The finished chain, one fragment per clue found (the conclusion of the part is built from what the player really collected).
@@ -241,6 +241,8 @@ func report_edit(count: int) -> String:
 
 func rescue() -> void:
 	state = State.RESCUE
+	hud.set_objective("Tři krávy zachráněny. Talíř odlétá.")
+	evidence._layer.hide() # keep the folder clear of the longer cinematic captions and cards
 	_skip = false
 	if _cow_tween:
 		_cow_tween.kill()
@@ -270,6 +272,7 @@ func rescue() -> void:
 # The answer from above, the verdict of the Committee: Radio, milkmaid, Kája's conclusion built from the clues, the question that remains.
 func _epilogue() -> void:
 	_epilogue_running = true
+	hud.show_hint("Enter / mezerník – přeskočit závěrečný rozhovor", 35.0)
 	_signal_pulse(Vector3(1866, 24, -43))
 	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
 	await _pause(1.6)
@@ -277,8 +280,10 @@ func _epilogue() -> void:
 	await _pause(3.0)
 	Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 3.4)
 	await _pause(3.8)
-	Game.say(recap_text(), 6.0)
-	await _pause(6.4)
+	var recap := recap_text()
+	var reading_time := clampf(recap.length() / 22.0, 4.0, 14.0)
+	Game.say(recap, reading_time)
+	await _pause(reading_time + 0.4)
 	Game.say("Kája: Krávy unášejí mimozemšťané.", 3.0)
 	await _pause(3.3)
 	Game.say("Boženka: No jo, ale proč zrovna krávy?", 3.2)
@@ -349,7 +354,6 @@ func _answer_from_the_clouds() -> void:
 		add_child(label)
 		var lt := label.create_tween()
 		lt.tween_interval(i * 0.55)
-		lt.tween_callback(func(): Sfx.play("siren", -22.0, 0.32))      # the siren far down: a long low note
 		lt.tween_property(label, "modulate:a", 1.0, 0.4)
 		lt.tween_interval(1.6)
 		lt.tween_property(label, "modulate:a", 0.0, 0.8)
@@ -390,7 +394,7 @@ func end_summary() -> String:
 		marks.append("%s %s" % [id.to_upper(), "[x]" if id in evidence.found else "[ ]"])
 	var text := "Zachráněny 3 krávy. Zbytek stáda mimo katastr.\nTAJNÉ – MLÉKO: %d/5   %s" % [evidence.found.size(), "  ".join(marks)]
 	if evidence.found.size() >= 5:
-		text += "\nPlná zpráva odemkla Kájin komentář ke 3. části: „Zítra se zeptám, proč zrovna krávy.“"
+		text += "\nPlná zpráva odemkla Kájův komentář ke 3. části: „Zítra se zeptám, proč zrovna krávy.“"
 	return text + "\n\nEnter – hrát znovu"
 
 func _exit_tree() -> void:

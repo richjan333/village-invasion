@@ -99,6 +99,17 @@ func run() -> void:
 	rider._part2_ai.timer = 1.0
 	rider._part2_ai.tick(.016)
 	check(eye.scale.x <= scale_before.x * 1.23 and eye.scale.y <= scale_before.y * 1.23, "Eye animation inflates the rider into a ball")
+	var ally := Node3D.new()
+	main.level.add_child(ally)
+	rider._part2_ai.facing = 1.0
+	var hp_before: int = rider.hp
+	ally.global_position = rider.global_position + Vector3(10,0,0)
+	rider.take_damage(14, "npc", ally)
+	check(rider.hp == hp_before, "Ally shots ignore the rider's front shield")
+	ally.global_position = rider.global_position - Vector3(10,0,0)
+	rider.take_damage(14, "npc", ally)
+	check(rider.hp == hp_before - 14 and rider.velocity.x > 0, "Ally shots use the hero's side for shield or knockback")
+	ally.queue_free()
 	rider.queue_free()
 	main.begin_part2()
 	await get_tree().process_frame

@@ -553,12 +553,13 @@ func _animate_walk(delta: float) -> void:
 				Game.add_shake(0.07)
 			Sfx.play_at("hit", global_position.x, -12.0, 0.5)
 
-func take_damage(amount: int, _kind := "") -> void:
+func take_damage(amount: int, _kind := "", attacker: Node3D = null) -> void:
 	if dead:
 		return
 	# Administrative purge damage must also clear hidden enemies (win / dev tests).
-	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind):
+	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind, attacker):
 		return
+	var shot_from := attacker if is_instance_valid(attacker) else Game.player as Node3D
 	var before := _damage_frac()
 	hp -= amount
 	if before >= 0.5 and _damage_frac() < 0.5 and not _broke_50:
@@ -585,13 +586,12 @@ func take_damage(amount: int, _kind := "") -> void:
 			"drone":
 				kb_scale = 0.4  # drone gets a small nudge
 		if arena:
-			var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
+			var away := (global_position - shot_from.global_position) if shot_from else Vector3.ZERO
 			away.y = 0.0
 			velocity += away.normalized() * amount * 0.08 * kb_scale
 		else:
 			# push along x (away from the hero: negative if hero is to the left, positive if to the right)
-			var hero := Game.player as Node3D
-			var push_dir := 1.0 if (hero and hero.global_position.x < global_position.x) else -1.0
+			var push_dir := 1.0 if (shot_from and shot_from.global_position.x < global_position.x) else -1.0
 			velocity.x += push_dir * amount * 0.08 * kb_scale
 		# stagger: reduced acceleration during knockback recovery
 		_stagger_in = 0.08 if kind == "heavy" else 0.18

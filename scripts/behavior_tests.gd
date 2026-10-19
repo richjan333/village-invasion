@@ -570,6 +570,8 @@ func _t_nodes() -> void:
 		if c is Label3D and ((c as Label3D).text.contains("VYPNUTO") or (c as Label3D).text.contains("ZÁSAH")):
 			feedback = true
 	check(feedback, "no floating feedback text")
+	await wait(0.4)
+	check(n0._core.energy == 0.0 and n0.node_visual.scale.is_equal_approx(Vector3.ONE), "a disabled node keeps glowing after its final hit flash")
 	await shot("node_off")
 	done = true
 
@@ -608,13 +610,22 @@ func _t_ending() -> void:
 	said.clear()
 	f.state = JzdFinale.State.FIGHT
 	f.rescue()
+	check(main.hud._objective.text.contains("zachráněny"), "the rescue still asks the player to destroy the nodes")
 	var t0 := Time.get_ticks_msec()
 	var cards: Array[String] = []
 	var skipped := false
+	var scenic_shot := false
+	var cloud_shot := false
 	while f.state != JzdFinale.State.DONE and Time.get_ticks_msec() - t0 < 90000:
 		await get_tree().process_frame
 		var secs := float(Time.get_ticks_msec() - t0) / 1000.0
-		if not skipped and secs > 12.0:
+		if not scenic_shot and secs > 10.0:
+			scenic_shot = true
+			await shot("ending_scene")
+		if not cloud_shot and secs > 18.0:
+			cloud_shot = true
+			await shot("ending_clouds")
+		if not skipped and secs > 12.0 and not OS.get_cmdline_user_args().has("--ending-full"):
 			skipped = true
 			var key := InputEventKey.new()
 			key.keycode = KEY_ENTER
