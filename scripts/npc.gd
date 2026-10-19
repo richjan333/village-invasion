@@ -43,6 +43,8 @@ var _talker := true
 var _lean := 0.0
 var _pitch := 0.0
 var _window_hip := Vector3(0, .7, 0)
+var _window_wall_z := -.35 # facade relative to the window marker; panel blocks override this
+var _window_body_points := PackedVector3Array()
 var _window_exposure := .35
 var _window_exposure_v := 0.0
 var _window_yaw_v := 0.0
@@ -122,6 +124,21 @@ func _ready() -> void:
 				legs += 1
 				leg.hide()
 		if legs > 0: _window_hip.y = hips / legs
+		# Cache conservative torso mesh bounds, including belly/belt: hip anchoring alone
+		# says nothing about the flesh below the sill during a turn.
+		for part in _model.get_children():
+			if not part is MeshInstance3D: continue
+			var bounds: AABB = part.get_aabb()
+			var corners := PackedVector3Array()
+			var bottom := INF
+			var top := -INF
+			for corner in 8:
+				var point: Vector3 = part.transform * bounds.get_endpoint(corner)
+				corners.append(point)
+				bottom = minf(bottom, point.y)
+				top = maxf(top, point.y)
+			if bottom < _window_hip.y + .15 and top > _window_hip.y - .2:
+				_window_body_points.append_array(corners)
 		_base = .08 - _window_hip.y
 		_duck_depth = .24
 		_window_yaw = 0.0 if facing > 0 else -PI
@@ -298,14 +315,14 @@ func _window_pose(delta: float, breath: float) -> void:
 	var decay := exp(-rate * delta)
 	_window_exposure = exposure + (offset + step) * decay
 	_window_exposure_v = (_window_exposure_v - rate * step) * decay
-	_pitch = lerpf(.035, .28, _window_exposure)
+	_pitch = lerpf(.02, .10, _window_exposure)
 	var roll := clampf(-_kick, -.045, .045)
 	var basis_ := Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.UP, _window_yaw) * Basis(Vector3.BACK, roll)
 	basis_ = basis_.scaled_local(Vector3(1, breath, 1))
 	# Keep the weapon on the street side for both directions. The arm swap
 	# happens while withdrawn, instead of swinging the rifle through the wall.
-	if _gun_pivot: _gun_pivot.position.z = _window_gun_z * .65 * cos(_window_yaw)
-	if _arm_b: _arm_b.position.z = _window_arm_z * .35 * cos(_window_yaw)
+	if _gun_pivot: _gun_pivot.position.z = (_window_gun_z * .65 + .28) * cos(_window_yaw)
+	if _arm_b: _arm_b.position.z = (_window_arm_z * .35 + .22) * cos(_window_yaw)
 	if _gun_pivot:
 		# Bring the barrel through the opening lengthwise before stepping back.
 		# Otherwise a horizontal rifle clips the open sash during withdrawal.
@@ -318,8 +335,33 @@ func _window_pose(delta: float, breath: float) -> void:
 		var to_grip := grip - _arm_b.position
 		var hand_pose := Quaternion(_window_hand.normalized(), to_grip.normalized())
 		_arm_b.quaternion = _arm_b.quaternion.slerp(hand_pose, 1.0 - exp(-14.0 * delta))
-	var anchor := Vector3(0, .08 - _duck_depth * _duck, lerpf(-.43, .38, _window_exposure))
+	var anchor := Vector3(0, .08 - _duck_depth * _duck, lerpf(-.40, -.22, _window_exposure))
+	# Below the opening, every torso vertex must remain behind the inner
+	# facade. Check edge/sill intersections too, not just vertex endpoints.
+	var front := _window_body_front(basis_, anchor.y)
+	if front != -INF:
+		anchor.z = minf(anchor.z, _window_wall_z - .06 - front)
 	_model.transform = Transform3D(basis_, anchor - basis_ * _window_hip)
+
+func _window_body_front(body_basis: Basis, hip_y: float) -> float:
+	# Reserve 14 cm above the sill too, avoiding a depth jump as the waist
+	# clears the opening. Clip conservative mesh bounds; include crossings:
+	# an edge can cut the wall even when neither endpoint lies inside it.
+	var front := -INF
+	for start in range(0, _window_body_points.size(), 8):
+		var corners := PackedVector3Array()
+		for i in 8:
+			var point := body_basis * (_window_body_points[start+i] - _window_hip)
+			point.y += hip_y
+			corners.append(point)
+			if point.y <= .18: front = maxf(front, point.z)
+		for i in 8:
+			for j in range(i+1, 8):
+				var a := corners[i]
+				var b := corners[j]
+				if (a.y < .18 and b.y > .18) or (b.y < .18 and a.y > .18):
+					front = maxf(front, a.lerp(b, (.18-a.y)/(b.y-a.y)).z)
+	return front
 
 func _window_ready() -> bool:
 	var desired_yaw := 0.0 if facing > 0 else -PI

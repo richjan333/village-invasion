@@ -784,7 +784,32 @@ func _neighbour_realize(model: String, armed: bool, mode: String, pos: Vector3, 
 		open_window = false # New model already has real reveals/glazing; old overlay is oversized.
 	if open_window:
 		_open_window(pos.x, pos.y + 0.76)
-	_npc(model, armed, mode, pos, face, p2)
+	var neighbour := _npc(model, armed, mode, pos, face, p2)
+	if mode == "window" and not panel.is_empty():
+		neighbour._window_wall_z = -.16
+		neighbour._window_pose(0.0, 1.0)
+	if mode == "window": _open_neighbour_aperture(pos, not panel.is_empty())
+
+func _open_neighbour_aperture(pos: Vector3, panel: bool) -> void:
+	var candidates: Array[Node3D] = []
+	if is_instance_valid(_scene_root) and _scene_root.is_inside_tree():
+		for prop: Prop in _scene_root.find_children("*", "Prop", true, false):
+			if prop.model.begins_with("house_") or prop.model in TALL_BLOCKS: candidates.append(prop)
+	else:
+		for entry in _scenery:
+			if entry.model.begins_with("house_") or entry.model in TALL_BLOCKS: candidates.append(entry.node)
+	for building in candidates:
+		var bounds := AABB()
+		var first := true
+		for mesh: MeshInstance3D in building.find_children("*", "MeshInstance3D", true, false):
+			var mesh_bounds: AABB = mesh.global_transform * mesh.get_aabb()
+			bounds = mesh_bounds if first else bounds.merge(mesh_bounds)
+			first = false
+		if pos.x < bounds.position.x or pos.x > bounds.end.x or absf(building.global_position.z-pos.z) > 1.3: continue
+		var sill := pos + Vector3(0,0,-.16 if panel else -.35)
+		WindowAperture.open(building, sill, 1.27 if panel else 1.48)
+		if panel: _open_window(pos.x, pos.y+.675, sill.z, false)
+		break
 
 var _panel_npc_slots := {}
 func _panel_neighbour(pos: Vector3) -> Dictionary:
@@ -896,26 +921,28 @@ static var _room_shader: Shader = load("res://shaders/window_room.gdshader")
 
 # An open window: the pane is replaced by a view into a small lit room (interior mapping), with curtains and the two sashes
 # swung out into the street. Only windows with a neighbour in them get this.
-func _open_window(x: float, cy: float) -> void:
+func _open_window(x: float, cy: float, facade_z := NAN, frames := true) -> void:
 	var n0 := get_child_count()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 31.0) + int(cy * 7.0)
-	var z := -1.31 - _sb(x)
+	var z := -1.31 - _sb(x) if is_nan(facade_z) else facade_z
 	var room := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(1.3, 1.62)
+	qm.size = Vector2(3.2, 3.6)
 	room.mesh = qm
 	var m := ShaderMaterial.new()
 	m.shader = _room_shader
-	m.set_shader_parameter("half_size", Vector2(0.65, 0.81))
+	m.set_shader_parameter("half_size", Vector2(1.6, 1.8))
 	m.set_shader_parameter("seed", rng.randf() * 3.0)
 	var tones := [[Color(0.78, 0.62, 0.44), Color(0.66, 0.5, 0.36)], [Color(0.74, 0.7, 0.5), Color(0.62, 0.58, 0.4)], [Color(0.72, 0.5, 0.52), Color(0.6, 0.4, 0.44)], [Color(0.55, 0.68, 0.64), Color(0.45, 0.58, 0.55)]]
 	var tn: Array = tones[rng.randi() % tones.size()]
 	m.set_shader_parameter("wall_a", tn[0])
 	m.set_shader_parameter("wall_b", tn[1])
 	room.material_override = m
-	room.position = Vector3(x, cy, z)
+	# Put the interior backdrop behind the withdrawn body, not in the facade.
+	room.position = Vector3(x, cy, z - 1.6)
 	add_child(room)
+	if not frames: return
 	var white := Color(0.93, 0.92, 0.88)
 	_box(Vector3(x, cy + 0.84, z + 0.02), Vector3(1.5, 0.08, 0.1), white)
 	_box(Vector3(x, cy - 0.84, z + 0.02), Vector3(1.5, 0.08, 0.1), white)

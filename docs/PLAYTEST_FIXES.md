@@ -40,7 +40,7 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 34 | Boženka by měla aktivně střílet. | Claude | Převzato; BOZENKA test střelby, míření a zásahů OK |
 | 35 | JZD nemá dost detailů a textur. | Codex | Doplněno; materiály, palety, nádoby a zarostlé pásy |
 | 36 | Rozuzlení působí divně; revidovat návaznost a vyznění. | Claude + integrace Codex | Revidováno; závěr podle stop, záchrana a zpráva ÚV; ENDING test s 5/5 důkazy i přeskočením OK |
-| 37 | Kostrbaté a divné vyklánění sousedů z oken. | Codex | Přepracováno; plynulé stažení/otočení/vyklonění, ruka na předpažbí, skutečné ústí hlavně, odstraněné staré rámy paneláků; WINDOW_TEST PASS |
+| 37 | Kostrbaté a divné vyklánění sousedů z oken. | Codex | Přepracováno; plynulé stažení/otočení/vyklonění, ruka na předpažbí, skutečné ústí hlavně, odstraněné staré rámy paneláků; následně náklon 5,7°, menší posun a geometrické omezení trupu za fasádou/parapetem; WINDOW_TEST PASS pro šest modelů |
 
 ## Předchozí zadání: Kájův dům
 

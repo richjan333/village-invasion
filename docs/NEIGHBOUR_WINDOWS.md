@@ -29,3 +29,15 @@ godot --headless --path . scenes/tests/neighbour_window_test.tscn -- --skipintro
 ```
 
 Pro obrazové vzorky bez `--headless` přidej `--window-review=<adresář>`. `--window-film` přehraje přechody v reálných snímcích a je určený pro Godot Movie Maker.
+
+## Druhá úprava: tělo vůči fasádě (19. 10. 2026)
+
+Větev `fixes/neighbour-window-clearance`, základ `50da35e`.
+
+- Náklon je nyní nejvýše 0,10 rad (5,7°), požadovaný pohyb boků v hloubce jen 18 cm místo 81 cm.
+- Poloha se navíc omezuje podle konzervativních mezí skutečných importovaných meshů pánve, trupu, břicha a pásku. Části pod horní hranou parapetu zůstávají alespoň 6 cm za rovinou fasády. Výpočet zahrnuje průsečíky hran s parapetem, náklon, dech a celé otočení. Rodinný dům a panelák mají vlastní rovinu fasády vůči markeru.
+- Obsazená okna mají skutečně otevřenou vizuální výplň: `WindowAperture` lokálně odstraní neprůhledné sklo, vnitřní výplň i původní plnou fasádu v obdélníku nad parapetem. Jinak by trup a hlava při správném stažení dovnitř mizely za původním povrchem. Materiály se kopírují jen pro konkrétní dům; ostatní okna zůstávají beze změny. Vnější ostění a parapety se zachovávají, staré panelákové rámy se nevracejí.
+- Pozadí místnosti je posunuté dozadu a zvětšené; panelák dostává pozadí bez přídavných rámů. Omezení polohy drží rezervu také 14 cm nad parapetem, aby pas při vyhlédnutí nezpůsobil skok v hloubce. Zbraň i podpůrná ruka jsou předsazené vůči staženému trupu, aby hlaveň zůstala venku.
+- Pružné přechody, stažení před otočením, úchop předpažbí a podélné sklopení pušky zůstávají zachované.
+- `WINDOW_TEST PASS`: běžná mapa, panelák i `--codeworld`. Všech šest modelů prochází kontrolou mezí trupu a průsečíků s parapetem během vyhlédnutí, otáčení a schování. Kontrola ústí hlavně nyní měří vůči skutečné fasádě, nikoli vůči původnímu nadměrnému vysunutí postavy.
+- Fixture podporuje `--window-model=MODEL` pro obrazovou kontrolu všech proporcí ve stejném skutečném okně; `--window-visual-only` uloží vzorky bez opakování celé testové sady. Krátká videa obsahují idle / peek / duck / reload / left pro dům a panelák.
