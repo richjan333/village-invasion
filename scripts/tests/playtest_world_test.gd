@@ -106,5 +106,9 @@ func run() -> void:
 		if Part2.root.is_ancestor_of(block) or not block.visible: continue
 		if block.size.y > .5 or block.size.x < 25 or block.global_position.y > .15: continue
 		check(block.global_position.x + block.size.x * .5 <= 1008.01, "Part-1 terrain overlaps part-2 floor")
+	Part2.set_frame_b(true)
+	main.player.global_position.x = Part2.world_x(1665.8)
+	main.hud._process(0.0)
+	check(main.hud._stats_label.text.contains("VZDÁLENOST 1666 m"), "HUD distance jumps by the technical frame offset after the turn")
 	print("PLAYTEST_WORLD ", "PASS" if fails.is_empty() else "FAIL: " + "; ".join(fails), " grass=", tufts)
 	get_tree().quit(0 if fails.is_empty() else 1)

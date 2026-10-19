@@ -224,7 +224,8 @@ func _build() -> void:
 
 func _process(delta: float) -> void:
 	_cover_label.text = Game.cover_prompt
-	var metres := roundi(player.global_position.x) if player else 0
+	var route_position := Part2.route_x(player.global_position.x) if player and Game.part2 else (player.global_position.x if player else 0.0)
+	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
 	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
 

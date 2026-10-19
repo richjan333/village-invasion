@@ -1,7 +1,7 @@
 class_name StageShooter
 extends Node
 # Support fire of a staged character (the hunter on his stand, the milkmaid at her window). It has a rhythm the player can read:
-#   1. a target is chosen (an exposed alien in range, the one nearest to the hero first) and marked with a shrinking red ring above it,
+#   1. a target is chosen (an exposed alien in range, the one nearest to the hero first) and marked with a shrinking ally-green ring above it,
 #   2. the gun is raised on it for `telegraph` seconds,
 #   3. the shot: tracer, flash, bang, damage (misses now and then),
 #   4. a pause, and after `mag` shots a reload (the gun is lowered, the shooter says so).
