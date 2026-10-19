@@ -902,8 +902,7 @@ func _field_and_railway() -> void:
 			2, 3:
 				_hay_fire(Vector3(sx, 0, cz - 4.0 - _rng.randf() * 2.0))
 			_:
-				if used < 11:
-					_put("cow", Vector3(sx, 0, cz), 1.0, Vector3(0, PI if _rng.randf() < 0.5 else 0.0, 0), Vector4(8, _ph(), 1, 0))
+				pass      # no grazing cows on the meadow behind the village (review: they do not belong there); the abduction gag above stays
 		used += 1
 	# people running away across the meadow
 	for k in 4:

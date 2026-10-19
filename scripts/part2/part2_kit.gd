@@ -12,6 +12,25 @@ func _init(parent: Node3D) -> void:
 func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
 	var b := Block.box(pos, size, color, emission, energy, outline)
 	root.add_child(b)
+	if energy == 0.0:
+		var kind := 0
+		var rough := 0.88
+		var metal := 0.0
+		if color.g > color.r * 1.06 and color.g > color.b * 1.06:
+			kind = 4
+			rough = 0.97
+		elif color in [Color("925e45"),Color("426b70"),Color("394b54"),Color("56616f"),Color("715048"),Color("2b3841")]:
+			kind = 7 if size.x > 4 and size.y > 1 else 6
+			rough = .62
+			metal = .45
+		elif color in [Color("51483d"),Color("a89570"),Color("63584b"),Color("65563f"),Color("806044"),Color("976b52"),Color("675448")]:
+			kind = 1
+			rough = 0.82
+		elif size.y < .15 and size.x > 4:
+			var neutral := maxf(color.r,maxf(color.g,color.b))-minf(color.r,minf(color.g,color.b)) < .055
+			kind = (3 if color.r < .42 else 0) if neutral else 4
+			rough = .94
+		b.material_override = Art.visual.material(color, rough, metal, kind)
 	return b
 
 func cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> Block:

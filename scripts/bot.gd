@@ -8,6 +8,8 @@ var _log_t := 0.0
 var _crouch_until := 0.0
 var _elapsed := 0.0
 
+var _legacy_arena := "--navtest" in OS.get_cmdline_user_args()      # navtest drops the hero into the arena flag but expects the side-view bot
+
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
@@ -28,6 +30,9 @@ func _physics_process(delta: float) -> void:
 	if _elapsed > 900.0:
 		print("BOT RESULT: TIMEOUT at x=%.1f" % player.global_position.x)
 		get_tree().quit()
+		return
+	if player.arena and not _legacy_arena:
+		_arena_step()
 		return
 	var px := player.global_position.x
 	var pivot := player.global_position + Vector3(0, 1.1, 0)
@@ -109,6 +114,54 @@ var _final_logged := false
 var _healing := false
 var _best_x := -99.0
 var _stall := 0.0
+
+var _arena_logged := false
+
+func _arena_step() -> void:
+	if not _arena_logged:
+		_arena_logged = true
+		print("BOT ARENA: entered at t=%.1f x=%.1f z=%.1f" % [_elapsed, player.global_position.x, player.global_position.z])
+	var inp := player.inp
+	inp.shoot = false
+	inp.reload = player.ammo <= 0 and not player.reloading
+	inp.jump_pressed = false
+	inp.jump_held = false
+	inp.cover_pressed = false
+	inp.crouch = false
+	var best: Enemy = null
+	var best_d := INF
+	var pivot := player.global_position + Vector3(0, 1.05, 0)
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.dead:
+			continue
+		var d := Vector2(e.global_position.x - pivot.x, e.global_position.z - pivot.z).length()
+		if d < best_d:
+			best_d = d
+			best = e
+	var move := Vector2.RIGHT
+	if best:
+		var to := best.aim_point() - pivot
+		to.y = 0.0
+		if to.length_squared() > 0.0001:
+			player.arena_aim = to.normalized()
+		var toward := Vector2(player.arena_aim.x, player.arena_aim.z)
+		var distance_goal := 8.0 if player.reloading else 5.5
+		var radial := clampf((best_d - distance_goal) * 0.7, -1.0, 1.0)
+		# Circle the target and reverse the dodge periodically.
+		var dodge := 1.0 if fmod(_elapsed, 5.0) < 2.5 else -1.0
+		move = toward * radial + Vector2(-toward.y, toward.x) * dodge * 0.65
+		inp.shoot = best_d < 11.0 and player.ammo > 0 and _los(pivot, best)
+	# Turn back before reaching the arena bounds.
+	var pos := Vector2(player.global_position.x, player.global_position.z)
+	for axis in 2:
+		if pos[axis] < player.arena_min[axis] + 2.0:
+			move[axis] = maxf(move[axis], 0.8)
+		elif pos[axis] > player.arena_max[axis] - 2.0:
+			move[axis] = minf(move[axis], -0.8)
+	move = move.limit_length()
+	inp.move = move.x
+	inp.move_z = move.y
 
 func _los(from: Vector3, e: Enemy) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, e.aim_point(), 1)

@@ -5,6 +5,9 @@ extends CharacterBody3D
 # The original trio goes for the nearest of the hero and the villagers.
 
 const GRAVITY := 22.0
+static var death_style := "D"
+static var _ragdolls: Array[Enemy] = []
+const RAGDOLL_LIMIT := 8
 const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
 const LANE_FAR := 6.0      # farther than this from the target they stay on the road, closer they step up onto the pavement and meet the hero in z = 0
 const LANE_NEAR := 1.6
@@ -51,6 +54,12 @@ var _broke_25 := false
 var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
 var arena := false         # on the square: free movement in X and Z toward the hero, from every side
 var _orbit := 1.0 if randf() < 0.5 else -1.0
+var _heavy_telegraph := 0.0    # heavy cannon charge wind-up
+var _lunge_wind_up := 0.0      # runner melee wind-up before damage
+var _lunge_target: Node3D = null   # target during lunge wind-up
+var _lunge_pending := false        # the lunge has started and its hit lands when _lunge_wind_up runs out
+var _charging := false             # the heavy is charging its cannon: the burst starts when _heavy_telegraph runs out
+var _stagger_in := 0.0         # time remaining in knockback stagger state
 
 func setup(kind_name: String) -> void:
 	kind = kind_name
@@ -99,8 +108,17 @@ func _ready() -> void:
 	_spin = _model.get_node_or_null("Spin") as Node3D
 	if kind in ["rider", "burrower"]:
 		_part2_ai = load("res://scripts/part2/enemies/ground_enemy.gd").new(self)
-	if arena:
-		Art.merge_static(_model, [_leg_l, _leg_r, _arm_l, _arm_r, _cannon, _spin])      # draw-call budget on the busy square: one surface per material
+	if arena and kind == "drone" and death_style != "D":
+		Art.merge_static(_model, [_spin])
+	# E2: initialize cached shapes for path queries
+	_steer_shape = SphereShape3D.new()
+	_steer_shape.radius = 0.7
+	_steer_query = PhysicsShapeQueryParameters3D.new()
+	_steer_query.shape = _steer_shape
+	_steer_query.collision_mask = 1
+
+func _exit_tree() -> void:
+	_ragdolls.erase(self)
 
 # Where the enemy is drawn (aim_point() is its spot on the hero's plane, which hits and neighbours' aiming use).
 func visual_point() -> Vector3:
@@ -154,6 +172,19 @@ func _break_fx() -> void:
 
 func _physics_process(delta: float) -> void:
 	if dead:
+		if _ragdoll_root:
+			_update_ragdoll(delta)
+			return
+		if not _death_landed and _death_elapsed >= 0.0:
+			_death_elapsed += delta
+			_death_vertical_speed -= GRAVITY * delta
+			position.y += _death_vertical_speed * delta
+			position.x += _death_horizontal_speed * delta
+			if position.y <= _floor_y + 0.05:
+				position.y = _floor_y
+				_death_landed = true
+				_death_elapsed = -1.0
+				_death_impact()
 		return
 	if _part2_ai:
 		_part2_ai.tick(delta)
@@ -163,6 +194,18 @@ func _physics_process(delta: float) -> void:
 	_attack_cd -= delta
 	_burst_cd -= delta
 	_retarget_in -= delta
+	_heavy_telegraph -= delta
+	_lunge_wind_up -= delta
+	_stagger_in -= delta
+	if _lunge_pending and _lunge_wind_up <= 0.0:
+		_lunge_pending = false
+		_lunge_strike()
+	if _charging and _heavy_telegraph <= 0.0:
+		_charging = false
+		if target and _burst_left == 0:
+			_attack_cd = cfg.cd
+			_burst_left = cfg.burst
+			_burst_cd = 0.0
 	if _retarget_in <= 0.0:
 		_pick_target()
 		_retarget_in = 0.5
@@ -228,7 +271,9 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	var dir := 0.0
 	if target and absf(dx) > stop_at:
 		dir = signf(dx)
-	velocity.x = move_toward(velocity.x, dir * speed, 30.0 * delta)
+	# stagger: reduced acceleration during knockback recovery
+	var accel := 30.0 if _stagger_in <= 0.0 else 6.0
+	velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -241,19 +286,34 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
 	if target and cfg.get("melee", 0) > 0:
 		var dy: float = absf(target.global_position.y - global_position.y)
 		if absf(dx) < 1.15 and dy < 1.8 and _attack_cd <= 0.0:
-			_attack_cd = cfg.melee_cd
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
 			if _loco:
 				_loco.lunge(1.0)
-			if target.has_method("take_damage"):
-				target.take_damage(cfg.melee, "melee")
-			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 	elif target and cfg.get("ranged", false):
-		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _clear_shot(tpos):
-			_attack_cd = cfg.cd
-			_burst_left = cfg.burst
-			_burst_cd = 0.0
+		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _clear_shot(tpos):
+			_heavy_telegraph = 0.4      # 0.4 s of charging before the burst, so the player can react
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	_animate_walk(delta)
+
+# The hit of a runner's lunge: it only lands if the target is still within reach after the wind-up.
+func _lunge_strike() -> void:
+	if dead or _lunge_target == null or not is_instance_valid(_lunge_target) or not _lunge_target.has_method("take_damage"):
+		return
+	var gap := _lunge_target.global_position - global_position
+	if not arena:
+		gap.z = 0.0
+	if absf(gap.y) >= 1.8:      # the hero jumped out of reach during the wind-up
+		return
+	gap.y = 0.0
+	if gap.length() >= 1.3:
+		return
+	_lunge_target.take_damage(cfg.melee, "melee")
+	Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+	Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 
 func _fly(delta: float, tpos: Vector3, dx: float) -> void:
 	var want := Vector3.ZERO
@@ -349,8 +409,10 @@ func _arena_think(delta: float) -> void:
 				want = dirv * clampf((dist - hold) * 0.4, -1.0, 1.0) + side * 0.8 * _orbit * (0.0 if _routed else 1.0)      # no strafing while it goes around cover
 	if want.length() > 1.0:
 		want = want.normalized()
-	velocity.x = move_toward(velocity.x, want.x * speed, 30.0 * delta)
-	velocity.z = move_toward(velocity.z, want.z * speed, 30.0 * delta)
+	# stagger: reduced acceleration during knockback recovery
+	var accel := 30.0 if _stagger_in <= 0.0 else 6.0
+	velocity.x = move_toward(velocity.x, want.x * speed, accel * delta)
+	velocity.z = move_toward(velocity.z, want.z * speed, accel * delta)
 	if cfg.flying:
 		_fly_y = lerpf(_fly_y, (minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35) - 0.5 * _drone_sag(), minf(delta * 2.5, 1.0))
 		velocity.y = (_fly_y + sin(_t * 2.0) * 0.15 - global_position.y) * 4.0
@@ -366,12 +428,12 @@ func _arena_think(delta: float) -> void:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dirv.z, dirv.x), minf(delta * 10.0, 1.0))
 	if target and cfg.get("melee", 0) > 0:
 		if dist < 1.2 and _attack_cd <= 0.0:
-			_attack_cd = cfg.melee_cd
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
 			if _loco:
 				_loco.lunge(1.0)
-			target.take_damage(cfg.melee, "melee")
-			Fx.burst(target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
-			Sfx.play_at("hit", global_position.x, -4.0, 0.8)
 	elif target and cfg.get("ranged", false):
 		if cfg.flying:
 			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
@@ -383,10 +445,10 @@ func _arena_think(delta: float) -> void:
 					_attack_cd = cfg.cd
 					_burst_left = 1
 					_burst_cd = 0.0
-		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _arena_clear_shot():
-			_attack_cd = cfg.cd
-			_burst_left = cfg.burst
-			_burst_cd = 0.0
+		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _arena_clear_shot():
+			_heavy_telegraph = 0.4
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
 		_burst_left -= 1
@@ -400,6 +462,8 @@ var _path := PackedVector3Array()
 var _path_in := 0.0
 var _path_i := 0
 var _routed := false      # this frame the direction comes from the navigation path, not from the straight line
+var _steer_shape: SphereShape3D      # E2: cached shape for _steer path queries
+var _steer_query: PhysicsShapeQueryParameters3D      # E2: cached query params
 
 # Height of the tallest cover under the drone and 1.5 / 3.5 m ahead along its heading (0 = open ground).
 func _scan_ahead(dirv: Vector3) -> float:
@@ -430,7 +494,7 @@ func _steer(dirv: Vector3, delta: float) -> Vector3:
 	var ray := PhysicsRayQueryParameters3D.create(sq.transform.origin, target.global_position + Vector3(0, 0.9, 0), 1)      # cast_motion reports "free" when the body already touches the cover
 	# cast_motion ignores initial overlaps. The centre ray can miss a corner that
 	# the body already touches, so test the entire starting footprint as well.
-	var clear: bool = free[0] >= 1.0 and space.intersect_ray(ray).is_empty() and space.intersect_shape(sq, 1).is_empty()
+	var clear: bool = free.size() > 0 and free[0] >= 1.0 and space.intersect_ray(ray).is_empty() and space.intersect_shape(sq, 1).is_empty()
 	_routed = not (clear or global_position.distance_to(target.global_position) < 1.6)
 	if not _routed:
 		_path = PackedVector3Array()
@@ -441,6 +505,9 @@ func _steer(dirv: Vector3, delta: float) -> Vector3:
 		_path_in = 0.35
 		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, target.global_position, true)
 		_path_i = 1
+	# E1: no path: head straight for the target instead of re-querying every frame
+	if _path.is_empty():
+		return dirv
 	# A loose waypoint tolerance cuts the corner of rotated wrecks.
 	while _path_i < _path.size() - 1 and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < 0.2:
 		_path_i += 1
@@ -475,6 +542,8 @@ func _animate_walk(delta: float) -> void:
 	_loco.windup = lerpf(_loco.windup, wind, minf(delta * 14.0, 1.0))
 	_loco.update(delta, sp, is_on_floor(), velocity.y)
 	_loco.apply(1.0 if arena else _face)
+	if _charging and _heavy_telegraph > 0.0:
+		_model.scale.y *= 1.0 + 0.08 * sin(_t * 80.0)      # the body shakes while the cannon charges (after apply(), which rewrites the scale every frame)
 	if _loco.step_side >= 0 and sp > 1.0:
 		var heavy := kind == "heavy"
 		Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.7, 0.6, 0.5), 4 if heavy else 2, 1.8 if heavy else 1.0, 0.07 if heavy else 0.05, 0.35, 3.0)
@@ -484,12 +553,13 @@ func _animate_walk(delta: float) -> void:
 				Game.add_shake(0.07)
 			Sfx.play_at("hit", global_position.x, -12.0, 0.5)
 
-func take_damage(amount: int, _kind := "") -> void:
+func take_damage(amount: int, _kind := "", attacker: Node3D = null) -> void:
 	if dead:
 		return
 	# Administrative purge damage must also clear hidden enemies (win / dev tests).
-	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind):
+	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind, attacker):
 		return
+	var shot_from := attacker if is_instance_valid(attacker) else Game.player as Node3D
 	var before := _damage_frac()
 	hp -= amount
 	if before >= 0.5 and _damage_frac() < 0.5 and not _broke_50:
@@ -505,14 +575,50 @@ func take_damage(amount: int, _kind := "") -> void:
 	if hp > 0:
 		Sfx.play_at("hit", global_position.x, -2.0)
 	Fx.burst(visual_point(), Color(1.0, 0.8, 0.4), 6, 3.5, 0.05, 0.3)
-	if arena:
-		var away := (global_position - (Game.player as Node3D).global_position) if Game.player else Vector3.ZERO
-		away.y = 0.0
-		velocity += away.normalized() * 1.2 * (1.0 if kind != "heavy" else 0.2)
+	# knockback: push away from the shot, scaled by damage and enemy type
+	if hp > 0:  # don't knock back dying enemies
+		var kb_scale := 1.0
+		match kind:
+			"runner":
+				kb_scale = 1.5  # runner gets strong knockback
+			"heavy":
+				kb_scale = 0.3  # heavy gets little knockback
+			"drone":
+				kb_scale = 0.4  # drone gets a small nudge
+		if arena:
+			var away := (global_position - shot_from.global_position) if shot_from else Vector3.ZERO
+			away.y = 0.0
+			velocity += away.normalized() * amount * 0.08 * kb_scale
+		else:
+			# push along x (away from the hero: negative if hero is to the left, positive if to the right)
+			var push_dir := 1.0 if (shot_from and shot_from.global_position.x < global_position.x) else -1.0
+			velocity.x += push_dir * amount * 0.08 * kb_scale
+		# stagger: reduced acceleration during knockback recovery
+		_stagger_in = 0.08 if kind == "heavy" else 0.18
 	else:
-		velocity.x += (-1.0 if _model.scale.x > 0.0 else 1.0) * 0.8 * (1.0 if kind != "heavy" else 0.2)
-	if hp <= 0:
 		_die()
+
+# A dead alien fades to a dark, dull body: a translucent overlay on every surface, so the bodies do not read as live threats.
+func _darken_corpse() -> void:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.07, 0.05, 0.1, 0.0)
+	_overlay_all(_model, shade)
+	create_tween().tween_property(shade, "albedo_color:a", 0.62, 0.5)
+
+func _overlay_all(n: Node, mat: Material) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_overlay = mat
+	for c in n.get_children():
+		_overlay_all(c, mat)
+
+func _corpse_shade() -> StandardMaterial3D:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.07, 0.05, 0.1, 0.62)
+	return shade
 
 func _die() -> void:
 	dead = true
@@ -527,110 +633,63 @@ func _die() -> void:
 		if c is CollisionShape3D:
 			(c as CollisionShape3D).set_deferred("disabled", true)
 	Art.set_flash(_model, 0.0)
-	# Aliens do not vanish in a puff: they fall, lie there for a moment and sink away. Neighbours never die.
+	_flash = 0.0
+	Game.hitstop(0.08 if kind == "heavy" else 0.05)
+	_stains.clear()
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3, global_position + Vector3.UP * 0.3 + Vector3.DOWN * 40.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	_floor_y = float(hit.position.y) if not hit.is_empty() else 0.0
+	_death_vertical_speed = 1.2 if not cfg.flying else -1.0
+	_death_horizontal_speed = velocity.x
+	velocity = Vector3.ZERO
+	_death_landed = false
+	_death_elapsed = 0.0
+	if _spin:
+		_spin.rotation.z = 0.0
+	if death_style == "D" and kind != "drone":
+		_start_ragdoll()
+		return
+
+func _death_impact() -> void:
 	var big := 1.6 if kind == "heavy" else (0.9 if kind == "runner" else 0.8)
-	Fx.burst(visual_point(), Color(1.0, 0.25, 0.9) if kind != "heavy" else Color(0.3, 0.95, 1.0), 10, 5.0, 0.07, 0.6)
-	var tw := create_tween()
-	if cfg.flying:
-		# the drone drops, spinning, and bursts on impact
-		if _spin:
-			_spin.rotation.z = 0.0
-		var spin := 5.0 * (1.0 if randf() < 0.5 else -1.0)
-		var floor_y := 0.0
-		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3(0, -40, 0), 1)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		if not hit.is_empty():
-			floor_y = hit.position.y      # it crashes onto the roof or scaffold it was shot over, not through it
-		_floor_y = floor_y
-		tw.tween_property(self, "position:y", floor_y + 0.2, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(self, "rotation:z", spin, 0.7)
-		tw.tween_callback(func(): Fx.explosion(global_position + Vector3(0, 0.3, 0), Color(1.0, 0.45, 0.15), big))
-		tw.tween_interval(0.4)
-		tw.tween_callback(_recycle)
-		tw.tween_interval(RECYCLE_T)
+	Fx.burst(global_position + Vector3.UP * 0.1, Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(0.65, 0.08, 0.52), 10, 4.0, 0.07, 0.5)
+	if death_style == "D":
+		if kind == "drone":
+			_break_drone()
+			Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
+		else:
+			_make_puddle()
+			_splat()
+			for body in _ragdoll_bodies:
+				var visual := body.get_node_or_null("Visual")
+				if visual:
+					_overlay_all(visual, _corpse_shade())
+		var finish := create_tween()
+		finish.tween_interval(2.3)
+		finish.tween_callback(_recycle)
+		finish.tween_interval(RECYCLE_T)
+		finish.tween_callback(queue_free)
+		return
+	_darken_corpse()
+	_splat()
+	if kind == "drone":
+		Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
+		_make_puddle()
+		var drone_tw := create_tween()
+		drone_tw.tween_interval(0.5)
+		drone_tw.tween_callback(_recycle)
+		drone_tw.tween_interval(RECYCLE_T)
+		drone_tw.tween_callback(queue_free)
 	else:
-		# Runners die in one of three ways (back flip, face-plant, spinning roll); heavies stagger, drop to their knees and topple slowly.
-		# The body is not stiff: the knees give way first, the arms and legs trail behind the fall and whip past on impact, and the body
-		# bounces back a little before it settles. Everything lands in _splat(); the twitching after it in _twitch(), then _recycle().
-		var heavy := kind == "heavy"
-		var variant := 0 if heavy else randi() % 3
-		var sgn := 1.0 if _model.scale.x > 0.0 else -1.0
-		var dir := Vector3(-sgn, 0.0, 0.0)      # side mode: away from the way it used to face
-		if arena:
-			var pl := Game.player as Node3D
-			var away := global_position - pl.global_position if pl else Vector3(0.0, 0.0, 1.0)
-			away.y = 0.0
-			dir = away.normalized() if away.length() > 0.05 else Vector3(0.0, 0.0, 1.0)
-		var fall_t := 0.9 if heavy else (0.6 if variant == 0 else 0.42)
-		var hop := 0.15 if heavy else (0.95 if variant == 0 else 0.45)
-		var kick := 0.5 if heavy else (1.4 if variant == 0 else (2.6 if variant == 1 else 1.0))
-		var angle_end := -PI / 2.0 if (heavy or variant == 1) else (PI / 2.0 + TAU if variant == 0 else PI / 2.0)
-		var y0 := position.y
-		_floor_y = y0
-		var rest: float = float(cfg.radius) * 0.9
-		if heavy:
-			# a stagger: sways side to side with sparks from the cannon arm, then the knees give way
-			for sway in [0.14, -0.12, 0.08]:
-				tw.tween_property(_model, "rotation:z", sway, 0.11)
-				tw.tween_callback(func(): Fx.burst(_cannon.global_position if _cannon else visual_point(), Color(0.3, 0.95, 1.0), 4, 4.0, 0.05, 0.3, 4.0))
-			tw.tween_property(self, "position:y", y0 - 0.3, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_method(_knees, 0.3, 1.5, 0.2)
-			tw.tween_property(_model, "rotation:z", 0.0, 0.05)
-		else:
-			# the knees buckle and the body sags before it goes over
-			var kt := create_tween()
-			kt.tween_method(_knees, 0.3, 1.3, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			kt.tween_method(_knees, 1.3, 0.4, fall_t * 0.6)
-		var kb := create_tween()      # the push slides the body along
-		kb.tween_interval(0.5 if heavy else 0.0)
-		kb.tween_property(self, "position:x", position.x + dir.x * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		if arena:
-			kb.parallel().tween_property(self, "position:z", position.z + dir.z * kick, fall_t + 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		# the rotation of the whole body (starts when the up-and-down motion does)
-		var rot_delay := 0.58 if heavy else 0.0      # heavy: after the stagger, so that it lands with the up-and-down motion
-		var set_angle: Callable
-		if arena:
-			var axis := Vector3.UP.cross(dir).normalized()
-			if variant == 2:
-				axis = dir      # roll onto the side
-			var q0 := quaternion
-			set_angle = func(a: float): quaternion = Quaternion(axis, a) * q0
-		else:
-			var z0 := rotation.z
-			set_angle = func(a: float): rotation.z = z0 + sgn * a
-		var back := angle_end - signf(angle_end) * (0.12 if heavy else 0.2)      # the bounce back off the ground
-		var rt := create_tween()
-		rt.tween_interval(rot_delay)
-		rt.tween_method(set_angle, 0.0, angle_end, fall_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if not heavy else Tween.EASE_IN_OUT)
-		if variant == 2:
-			rt.parallel().tween_property(_model, "rotation:y", _model.rotation.y + TAU * 1.5, fall_t)
-		rt.tween_method(set_angle, angle_end, back, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		rt.tween_method(set_angle, back, angle_end, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		# the limbs trail behind the turn (arms most, the legs less), then whip past on impact in _splat()
-		var trail := -signf(angle_end)
-		for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
-			if limb:
-				var arm: bool = limb == _arm_l or limb == _arm_r
-				var ft := create_tween()
-				ft.tween_interval(rot_delay)
-				ft.tween_property(limb, "rotation:z", trail * randf_range(1.2, 2.0) if arm else trail * randf_range(0.3, 0.7), fall_t * 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				ft.parallel().tween_property(limb, "rotation:x", randf_range(-0.6, 0.6), fall_t * 0.7)
-		# a stretch through the fall (the squash comes on impact)
-		var st := create_tween()
-		st.tween_interval(rot_delay)
-		st.tween_property(_model, "scale", Vector3(_model.scale.x * 0.92, _model.scale.y * 1.12, _model.scale.z * 0.92), fall_t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		# up (a hop), down onto the pavement
-		tw.tween_property(self, "position:y", y0 + hop, fall_t * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(self, "position:y", y0 + rest, fall_t * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(_splat)      # dust, shake, squash, sprawled limbs and the puddle: all on impact
-		if not heavy:
-			tw.tween_property(self, "position:y", y0 + rest + 0.15, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tw.tween_property(self, "position:y", y0 + rest, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(_twitch)
-		tw.tween_interval(0.5)
-		tw.tween_callback(_recycle)
-		tw.tween_interval(RECYCLE_T)
-	tw.tween_callback(queue_free)
+		_splat()
+		var impact_tw := create_tween()
+		impact_tw.tween_property(self, "position:y", _floor_y + 0.12, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		impact_tw.tween_property(self, "position:y", _floor_y, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		impact_tw.tween_callback(_twitch)
+		impact_tw.tween_interval(0.5)
+		impact_tw.tween_callback(_recycle)
+		impact_tw.tween_interval(RECYCLE_T)
+		impact_tw.tween_callback(queue_free)
 
 func _knees(flex: float) -> void:
 	Rig.set_knee(_leg_l, flex)
@@ -646,7 +705,7 @@ func _splat() -> void:
 	if heavy:
 		Fx.explosion(ground + Vector3(0, 0.5, 0), Color(0.3, 0.95, 1.0), 0.6)      # the cannon goes off as it hits the ground
 	if pl and global_position.distance_to(pl.global_position) < (14.0 if heavy else 10.0):
-		Game.add_shake(0.2 if heavy else 0.1)
+			Game.add_shake(0.25 if heavy else 0.1)
 	# squash it flat, keeping the mirroring sign of _model.scale.x in side mode
 	var sx := signf(_model.scale.x)
 	var up_l := (_model.global_transform.basis.orthonormalized().inverse() * Vector3.UP).abs()      # which model axis points up now that it lies on its back
@@ -668,9 +727,226 @@ func _splat() -> void:
 	_make_puddle()
 
 var _floor_y := 0.0
+var _death_landed := false
+var _death_elapsed := -1.0
+var _death_vertical_speed := 0.0
+var _death_horizontal_speed := 0.0
+var _ragdoll_root: Node3D
+var _ragdoll_bodies: Array[RigidBody3D] = []
+var _ragdoll_torso: RigidBody3D
+var _ragdoll_elapsed := 0.0
+var _ragdoll_done := false
+var _drone_shards: Array[RigidBody3D] = []
+static var _shard_material: PhysicsMaterial
+
+func _start_ragdoll() -> void:
+	if _loco:
+		_loco = null
+	for i in range(_ragdolls.size() - 1, -1, -1):
+		var candidate: Variant = _ragdolls[i]
+		if not is_instance_valid(candidate):
+			_ragdolls.remove_at(i)
+	while _ragdolls.size() >= RAGDOLL_LIMIT:
+		var oldest: Enemy = _ragdolls.pop_front()
+		oldest._freeze_ragdoll()
+	_ragdoll_root = Node3D.new()
+	_ragdoll_root.name = "Ragdoll"
+	_ragdoll_root.top_level = true      # the bodies live in world space: nothing the alien node does afterwards may carry them along
+	add_child(_ragdoll_root)
+	_ragdoll_bodies.clear()
+	var names := ["Body", "ArmL", "ArmR", "LegL", "LegR", "Tail", "Cannon"]
+	var parts: Array[Node3D] = []
+	for part_name in names:
+		var part := _model.get_node_or_null(part_name) as Node3D
+		if part and part not in parts:
+			parts.append(part)
+	if parts.is_empty():
+		parts.append(_model)
+	for part in parts:
+		var body := RigidBody3D.new()
+		body.name = String(part.name) + "Body"
+		body.mass = 1.0 if part.name == "Body" or part == _model else (0.4 if part.name.begins_with("Leg") else 0.3)
+		body.collision_layer = 0
+		body.collision_mask = 1
+		body.linear_damp = 0.25
+		body.angular_damp = 1.5
+		body.continuous_cd = true
+		body.physics_material_override = _ragdoll_material()
+		if not arena:
+			body.axis_lock_linear_z = true
+			body.axis_lock_angular_x = true
+			body.axis_lock_angular_y = true
+		_ragdoll_root.add_child(body)
+		body.add_to_group("ragdoll_body")
+		body.global_transform = part.global_transform
+		if not arena:
+			body.global_position.z = 0.0      # the physics happens in the hero's plane (the only one with a floor under it); only the picture is drawn in the lane at _vz
+		var visual := Node3D.new()
+		visual.name = "Visual"
+		body.add_child(visual)
+		visual.global_transform = part.global_transform
+		part.reparent(visual, true)
+		var box := _part_bounds(part)
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = maxf(0.12, minf(box.size.x, box.size.z) * 0.5)
+		capsule.height = maxf(capsule.radius * 2.0, box.size.y)
+		shape.shape = capsule
+		shape.position = box.get_center()
+		body.add_child(shape)
+		_ragdoll_bodies.append(body)
+		if part.name == "Body" or part == _model:
+			_ragdoll_torso = body
+	if _ragdoll_torso == null and not _ragdoll_bodies.is_empty():
+		_ragdoll_torso = _ragdoll_bodies[0]      # a model without a "Body" node: its first part carries the fall
+	for body in _ragdoll_bodies:
+		if body == _ragdoll_torso:
+			continue
+		var joint: Joint3D = PinJoint3D.new() if arena else HingeJoint3D.new()
+		joint.exclude_nodes_from_collision = true
+		_ragdoll_root.add_child(joint)
+		joint.global_position = body.global_position      # the hinge sits in the limb's own pivot (shoulder / hip), so nothing pulls at rest
+		joint.node_a = _ragdoll_root.get_path_to(_ragdoll_torso)
+		joint.node_b = _ragdoll_root.get_path_to(body)
+		if joint is HingeJoint3D:
+			(joint as HingeJoint3D).set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
+			(joint as HingeJoint3D).set_param(HingeJoint3D.PARAM_LIMIT_UPPER, deg_to_rad(100.0))
+			(joint as HingeJoint3D).set_param(HingeJoint3D.PARAM_LIMIT_LOWER, deg_to_rad(-100.0))
+	if _ragdoll_torso:
+		_ragdoll_torso.linear_velocity = velocity + Vector3(0, 2.5, 0)
+		var away := Vector3(-1 if _face > 0 else 1, 0, 0)
+		if Game.player:
+			away = (global_position - (Game.player as Node3D).global_position)
+			away.y = 0.0
+		if away.length() > 0.01:
+			_ragdoll_torso.linear_velocity += away.normalized() * 2.5
+	for body in _ragdoll_bodies:
+		body.angular_velocity = Vector3(0, 0, randf_range(-5.0, 5.0) if not arena else 0.0) if not arena else Vector3(randf_range(-5.0, 5.0), randf_range(-5.0, 5.0), randf_range(-5.0, 5.0))
+		body.linear_velocity += _ragdoll_torso.linear_velocity * (0.2 if body != _ragdoll_torso else 0.0)
+	_ragdolls.append(self)
+
+func _part_bounds(part: Node3D) -> AABB:
+	var bounds := AABB()
+	var found := false
+	for node in [part] + part.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		var local := part.global_transform.affine_inverse() * mesh_instance.global_transform * mesh_instance.mesh.get_aabb()
+		bounds = local if not found else bounds.merge(local)
+		found = true
+	return bounds if found else AABB(Vector3(-0.2, -0.3, -0.15), Vector3(0.4, 0.6, 0.3))
+
+static func _ragdoll_material() -> PhysicsMaterial:
+	if _shard_material == null:
+		var material := PhysicsMaterial.new()
+		material.friction = 0.8
+		material.bounce = 0.15
+		_shard_material = material
+	return _shard_material
+
+func _update_ragdoll(delta: float) -> void:
+	if _ragdoll_done:
+		return
+	_ragdoll_elapsed += delta
+	var settled := _ragdoll_torso == null or (_ragdoll_torso.linear_velocity.length() < 0.15 and _ragdoll_torso.angular_velocity.length() < 0.3)
+	if _ragdoll_elapsed >= 1.6 or settled:
+		_freeze_ragdoll()
+		_death_landed = true
+		_death_impact()
+
+func _freeze_ragdoll() -> void:
+	if _ragdoll_done:
+		return
+	_ragdoll_done = true
+	var low := INF
+	for body in _ragdoll_bodies:
+		if is_instance_valid(body):
+			var visual := body.get_node_or_null("Visual") as Node3D
+			if visual:
+				low = minf(low, _visual_low_y(visual))
+	var drop := 0.0
+	if low > _floor_y + 0.12 and low < INF:      # frozen in mid-air by the time limit: the whole body sinks to the ground instead of hanging there
+		drop = _floor_y - 0.04 - low
+	for body in _ragdoll_bodies:
+		if is_instance_valid(body):
+			body.global_position.y += drop
+			body.freeze = true
+			body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+			body.collision_mask = 0
+			var visual := body.get_node_or_null("Visual") as Node3D
+			if visual:
+				var body_low := _visual_low_y(visual)
+				if body_low < _floor_y - 0.04:
+					body.global_position.y += _floor_y - 0.04 - body_low
+
+func _visual_low_y(root: Node) -> float:
+	var low := INF
+	if root is MeshInstance3D:
+		var mesh_instance := root as MeshInstance3D
+		if mesh_instance.mesh:
+			var bounds := mesh_instance.global_transform * mesh_instance.mesh.get_aabb()
+			low = bounds.position.y
+	for child in root.get_children():
+		low = minf(low, _visual_low_y(child))
+	return low
+
+func _break_drone() -> void:
+	if not _drone_shards.is_empty():
+		return
+	var pieces: Array[Node3D] = []
+	for part_name in ["Body", "Jaw", "Eye", "Rotor", "PlateL", "PlateR", "Plate"]:
+		var piece := _model.get_node_or_null(part_name) as Node3D
+		if piece and piece not in pieces:
+			pieces.append(piece)
+	if pieces.size() < 5:
+		for part_name in ["Spin", "ArmL", "ArmR", "Tail"]:
+			var piece := _model.get_node_or_null(part_name) as Node3D
+			if piece and piece not in pieces:
+				pieces.append(piece)
+	if pieces.is_empty():
+		pieces.append(_model)
+	for piece in pieces:
+		if _drone_shards.size() >= 7:
+			break
+		var shard := RigidBody3D.new()
+		shard.name = "DroneShard"
+		shard.collision_layer = 0
+		shard.collision_mask = 1
+		shard.mass = 0.25
+		shard.linear_damp = 0.15
+		shard.angular_damp = 0.8
+		shard.continuous_cd = true
+		shard.physics_material_override = _ragdoll_material()
+		add_child(shard)
+		shard.add_to_group("ragdoll_body")
+		shard.global_transform = piece.global_transform
+		if not arena:
+			shard.global_position.z = 0.0      # same as the ragdoll: the floor only reaches z = 3, the drawn lane is farther
+			shard.axis_lock_linear_z = true
+		piece.reparent(shard, true)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		var bounds := _part_bounds(piece)
+		box.size = Vector3(maxf(0.12, bounds.size.x), maxf(0.12, bounds.size.y), maxf(0.12, bounds.size.z))
+		shape.shape = box
+		shape.position = bounds.get_center()
+		shard.add_child(shape)
+		var away := (shard.global_position - global_position).normalized()
+		if away.length() < 0.1:
+			away = Vector3(randf_range(-1, 1), 0.4, randf_range(-1, 1)).normalized()
+		shard.linear_velocity = away * randf_range(3.0, 6.0) + Vector3.UP * 2.0
+		shard.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5))
+		_drone_shards.append(shard)
+		var fade := shard.create_tween()
+		fade.tween_interval(1.6)
+		fade.tween_property(shard, "scale", Vector3.ZERO, 0.4)
+		fade.tween_callback(shard.queue_free)
 
 # Where the body actually is on the ground: the model is drawn deeper in z than the physics body in side mode (_vz), and it lies away from its pivot.
 func _body_ground() -> Vector3:
+	if death_style == "D" and _ragdoll_torso and is_instance_valid(_ragdoll_torso) and not arena:
+		return Vector3(_ragdoll_torso.global_position.x, _floor_y, _vz)      # the ragdoll's physics sit in z = 0, the picture in the lane
 	var c := _model.to_global(Vector3(0.0, float(cfg.height) * 0.3, 0.0))
 	return Vector3(c.x, _floor_y, c.z)
 
@@ -691,46 +967,10 @@ func _make_puddle() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
-	var stain := MeshInstance3D.new()
-	stain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.1
-	disc.bottom_radius = 0.1
-	disc.height = 0.01
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.15, 0.5, 0.35, 0.7) if kind == "heavy" else Color(0.55, 0.08, 0.4, 0.7)
-	disc.material = mat
-	stain.mesh = disc
-	scene.add_child(stain)
 	var gp := _body_ground()
-	stain.global_position = Vector3(gp.x, gp.y + 0.02, gp.z)
+	var stain := DeathFx.stain(scene, Vector3(gp.x, gp.y + 0.025, gp.z), kind)
 	_stains.append(stain)
-	for k in 3:      # a few small droplets around the main stain, sharing its colour and fade
-		var drop := MeshInstance3D.new()
-		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var dm := CylinderMesh.new()
-		dm.top_radius = randf_range(0.06, 0.16)
-		dm.bottom_radius = dm.top_radius
-		dm.height = 0.01
-		dm.material = mat
-		drop.mesh = dm
-		scene.add_child(drop)
-		var ang := randf() * TAU
-		drop.global_position = Vector3(gp.x + cos(ang) * randf_range(0.5, 0.9), gp.y + 0.02, gp.z + sin(ang) * randf_range(0.5, 0.9))
-		drop.scale = Vector3.ZERO
-		_stains.append(drop)
-		var dt := drop.create_tween()
-		dt.tween_property(drop, "scale", Vector3.ONE, 0.4).set_delay(0.2)
-		dt.tween_interval(4.0)
-		dt.tween_callback(drop.queue_free)
-	var pt := stain.create_tween()
-	pt.tween_property(stain, "scale", Vector3(7.0, 1.0, 7.0), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	pt.tween_interval(4.0)
-	pt.tween_property(mat, "albedo_color:a", 0.0, 0.6)
-	pt.parallel().tween_property(stain, "scale", Vector3.ZERO, 0.6)
-	pt.tween_callback(stain.queue_free)
+	Fx.burst(Vector3(gp.x, gp.y + 0.08, gp.z), Color(0.68, 0.08, 0.55) if kind == "runner" else Color(0.15, 0.72, 0.82), 10, 2.3, 0.07, 0.55, 3.0)
 
 const RECYCLE_T := 1.8      # the saucer's whole visit, from arrival to departure (the task allows at most 2 s)
 const BEAM_COL := Color(0.55, 1.0, 0.8)
@@ -741,8 +981,8 @@ static var _saucer_parts: Array = []
 # goes up the beam in sparks, the puddle dries up, the beam closes and the saucer zips away. RECYCLE_T in all.
 func _recycle() -> void:
 	var heavy := kind == "heavy"
-	var mid := _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # the middle of the lying body, not its pivot at the feet
-	var g := Vector3(mid.x, _floor_y, mid.z)
+	var mid := _ragdoll_torso.global_position if death_style == "D" and _ragdoll_torso else _model.to_global(Vector3(0.0, float(cfg.height) * 0.5, 0.0))      # center of the fallen body
+	var g := _body_ground() if death_style == "D" and _ragdoll_torso else Vector3(mid.x, _floor_y, mid.z)
 	var r := 1.5 if heavy else (0.7 if kind == "drone" else 0.9)       # beam radius on the ground
 	var h := 3.6 if heavy else 3.0                                      # saucer height above the body
 	var fx := Node3D.new()
@@ -791,15 +1031,26 @@ func _recycle() -> void:
 	tw.tween_property(pool_mat, "albedo_color:a", 0.5, 0.2).set_delay(0.3)
 	# 0.35-0.8 the body lights up; 0.6-1.35 it lifts and shrinks into the beam; the puddle dries up
 	tw.tween_method(func(v: float): Art.set_flash(_model, v), 0.0, 1.0, 0.45).set_delay(0.35)
-	tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	if death_style == "D" and not _ragdoll_bodies.is_empty():
+		# the ragdoll's parts are lit, lifted and shrunk into the beam like the old single body (they were left lying until the node vanished)
+		for body in _ragdoll_bodies:
+			var vis := body.get_node_or_null("Visual") as Node3D
+			if vis == null:
+				continue
+			var pivot := vis.position
+			tw.tween_method(func(v: float): Art.set_flash(vis, v), 0.0, 1.0, 0.45).set_delay(0.35)
+			tw.tween_property(vis, "position:y", pivot.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(vis, "scale", Vector3.ONE * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	if death_style != "D":
+		tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	for s in _stains:
 		if is_instance_valid(s):
 			tw.tween_property(s, "scale", Vector3.ZERO, 0.45).set_delay(0.7 + randf() * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for i in 9:      # sparks drift up the beam
 		tw.tween_callback(func():
-			if is_instance_valid(_model) and _model.scale.length() > 0.1:
-				var c := _model.to_global(Vector3(0.0, float(cfg.height) * 0.3, 0.0))
+			if is_instance_valid(_model):
+				var c := g + Vector3(0.0, float(cfg.height) * 0.3, 0.0)
 				Fx.burst(c, BEAM_COL, 5, 1.0, 0.05, 0.7, -6.0)).set_delay(0.45 + i * 0.1)
 	tw.tween_callback(func(): Fx.flash(g + Vector3(0, h * 0.5, 0), BEAM_COL, 2.0, 0.12)).set_delay(1.35)
 	# 1.35-1.55 the beam closes, 1.5-1.8 the saucer leaves

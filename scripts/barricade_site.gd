@@ -8,9 +8,11 @@ const TOP := ["bucket", "gnome", "chair", "planks", "beam", "ladder"]
 const FLAT := ["beam", "ladder", "door", "planks", "mattress"]
 const SCALE := {"bike": 0.85, "beam": 0.9, "planks": 0.9, "wire": 1.0, "tire": 1.0, "barrow": 0.9, "ladder": 0.95, "door": 0.9,
 	"mattress": 0.9, "bucket": 1.0, "gnome": 1.0, "chair": 1.0}
-# pile slots: x offset and layer height
-const SLOTS := [Vector2(-1.0, 0.0), Vector2(-0.35, 0.0), Vector2(0.35, 0.0), Vector2(1.0, 0.0), Vector2(-0.65, 0.55),
-	Vector2(0.0, 0.6), Vector2(0.65, 0.55), Vector2(-0.25, 1.05), Vector2(0.4, 1.05)]
+# pile slots: x offset, layer height, z offset (0 = on the pavement, 1.5 = out on the road: the pile blocks the street, review wish "wider")
+const SLOTS := [Vector3(-1.8, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(-0.3, 0.0, 0.0), Vector3(0.4, 0.0, 0.0), Vector3(1.1, 0.0, 0.0), Vector3(1.8, 0.0, 0.0),
+	Vector3(-1.4, 0.55, 0.0), Vector3(-0.5, 0.6, 0.0), Vector3(0.4, 0.6, 0.0), Vector3(1.3, 0.55, 0.0), Vector3(-0.9, 1.05, 0.0), Vector3(0.5, 1.05, 0.0),
+	Vector3(-1.6, 0.0, 1.5), Vector3(-0.55, 0.0, 1.5), Vector3(0.55, 0.0, 1.5), Vector3(1.6, 0.0, 1.5), Vector3(-0.5, 0.55, 1.5), Vector3(0.5, 0.55, 1.5)]
+const HALF_COVER := 2.4      # the hero is covered within this distance of the pile's middle
 const CARRIERS := ["villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3"]
 const WALK_SPEED := 3.2
 
@@ -43,15 +45,15 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	add_to_group("barricade_site")
 	_rng.seed = seed_v
 	_pieces.resize(SLOTS.size())
-	start_t = _rng.randf_range(3.0, 22.0)
+	start_t = _rng.randf_range(2.0, 12.0)
 	var b := BOTTOM.duplicate()
 	b.shuffle()
 	var t := TOP.duplicate()
 	t.shuffle()
 	for i in SLOTS.size():
-		if i < 4:
-			_kinds.append(b[i])
-		elif i < 7:
+		if SLOTS[i].y < 0.3:
+			_kinds.append(b[i % b.size()])
+		elif SLOTS[i].y < 0.8:
 			_kinds.append(b[(i) % b.size()] if i % 2 == 0 else t[i % t.size()])
 		else:
 			_kinds.append(t[i % t.size()])
@@ -67,14 +69,14 @@ func _process(delta: float) -> void:
 	var pl := Game.player as Node3D
 	if Game.time >= start_t and pl and absf(pl.global_position.x - site_x) < 90.0:
 		started = true
-		for i in _rng.randi_range(2, 3):
+		for i in BUILDERS:
 			_builder(i)
 
 # ------------------------------------------------------------------ pieces
 
 func _slot_pos(slot: int) -> Vector3:
-	var s: Vector2 = SLOTS[slot]
-	return Vector3(site_x + s.x, s.y, 0.95 + _rng.randf_range(-0.1, 0.1))
+	var s: Vector3 = SLOTS[slot]
+	return Vector3(site_x + s.x, s.y, 0.95 + s.z + _rng.randf_range(-0.1, 0.1))
 
 func _make_piece(kind: String) -> Node3D:
 	var m := Art.model("junk_" + kind)
@@ -83,8 +85,9 @@ func _make_piece(kind: String) -> Node3D:
 	m.scale = Vector3.ONE * SCALE.get(kind, 1.0)
 	return m
 
-func _pile_rotation(kind: String) -> Vector3:
+func _pile_rotation(kind: String, layer := 0.0) -> Vector3:
 	var roll := _rng.randf_range(10.0, 35.0) * (1.0 if _rng.randf() < 0.5 else -1.0) if kind in FLAT else _rng.randf_range(-8.0, 8.0)
+	if layer >= .8 and kind in FLAT: roll *= .25
 	return Vector3(0, _rng.randf_range(-18.0, 18.0), roll)
 
 func _remember(piece: Node3D, slot: int, p: Vector3, rot: Vector3) -> void:
@@ -98,57 +101,88 @@ func _place(piece: Node3D, slot: int, kind: String) -> void:
 		piece.reparent(self, true)
 	else:
 		add_child(piece)
+	var rot := _pile_rotation(kind,SLOTS[slot].y)
+	p = _support_position(piece,p,rot)
 	piece.global_position = p
-	piece.rotation_degrees = _pile_rotation(kind)
+	piece.rotation_degrees = rot
 	Fx.burst(p + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
 
 # ------------------------------------------------------------------ builders
 
-func _make_carrier(kind: String) -> Node3D:
+# Walking speeds (m/s): a neighbour with a load in both arms plods, the way back is a stroll. Heavy / long things (beam, door, mattress, ladder) are slower still.
+const CARRY_SPEED := 1.35
+const HEAVY_SPEED := 1.1
+const EMPTY_SPEED := 2.2
+const HEAVY := ["beam", "door", "mattress", "ladder", "barrow"]
+const GUN_PARTS := ["barrel", "stock", "Lock_plate_detail", "Shotgun_receiver_and_trigger"]
+const BUILDERS := 3
+
+func _make_carrier(kind: String, model_name := "") -> Node3D:
 	var c := Node3D.new()
-	var model := Art.model(CARRIERS[_rng.randi() % CARRIERS.size()])
+	var model := Art.model(model_name if model_name != "" else CARRIERS[_rng.randi() % CARRIERS.size()])
 	if model == null:
 		model = Node3D.new()
-	var gp := model.get_node_or_null("GunPivot") as Node3D
-	if gp:
-		gp.visible = false
 	c.add_child(model)
 	c.set_meta("model", model)
-	c.set_meta("loco", Locomotion.new(model, "villager"))      # proper steps, bent knees, a little lean
+	c.set_meta("loco", Locomotion.new(model, "carrier"))      # proper steps, bent knees, a lean back under the weight
+	c.set_meta("kind", kind)
+	# the load is a child of the model (it turns with him) held at the hands: both arms are raised to it, the gun parts are hidden
 	var junk := _make_piece(kind)
 	junk.scale *= 0.8
-	junk.position = Vector3(0.45, 1.05, 0)
-	c.add_child(junk)
+	model.add_child(junk)
 	c.set_meta("junk", junk)
+	_hide_carrier_props(model)
 	level.add_child(c)
+	var pose := CarrierPose.new(model,junk,kind)
+	c.set_meta("pose",pose)
+	pose.apply(0.0,c.get_meta("loco"),0.0)
 	_carriers.append(c)
 	return c
 
-func _walk(c: Node3D, to: Vector3) -> void:
+# Hide props, not the hands/sleeves that are part of the same gun rig.
+func _hide_carrier_props(model: Node3D) -> void:
+	for name_ in GUN_PARTS + ["Walking_stick"]:
+		var part := model.find_child(name_,true,false) as Node3D
+		if part: part.hide()
+
+func _walk(c: Node3D, to: Vector3, speed: float) -> void:
 	if not is_instance_valid(c):
 		return
 	var from := c.position
 	var dist := from.distance_to(to)
-	if dist < 0.05:
-		return
-	var dur := dist / WALK_SPEED
-	var model := c.get_meta("model") as Node3D
-	var dir := signf(to.x - from.x)
-	if absf(to.x - from.x) > 0.1:
-		model.scale.x = dir
-		var junk: Node3D = c.get_meta("junk") as Node3D if c.has_meta("junk") else null
-		if is_instance_valid(junk):
-			junk.position.x = 0.45 * dir
+	if dist < 0.05: return
+	var direction := (to-from).normalized()
+	var yaw := atan2(-direction.z,direction.x)
 	var loco := c.get_meta("loco") as Locomotion
-	var face := dir if absf(to.x - from.x) > 0.1 else signf(model.scale.x)
-	var tw := create_tween()
-	tw.tween_method(func(t: float):
-		if not is_instance_valid(c):
-			return
-		c.position = from.lerp(to, t)
-		loco.update(get_physics_process_delta_time(), WALK_SPEED, true, 0.0)
-		loco.apply(signf(face)), 0.0, 1.0, dur)
+	var pose := c.get_meta("pose") as CarrierPose
+	var tw := c.create_tween()
+	c.set_meta("tw",tw)
+	if not c.has_meta("heading"):
+		c.rotation.y = yaw
+		c.set_meta("heading",true)
+	else:
+		var initial := c.rotation.y
+		var angle := absf(wrapf(yaw-initial,-PI,PI))
+		if angle > .04:
+			tw.tween_method(func(t: float):
+				c.rotation.y = lerp_angle(initial,yaw,smoothstep(0,1,t))
+				pose.apply(get_process_delta_time(),loco,0.0),0.0,1.0,.22+angle*.14)
+	var ramp := minf(.22,dist/speed*.35)
+	var duration := dist/speed+ramp
+	tw.tween_method(func(elapsed: float):
+		var traveled := speed*(elapsed-ramp*.5)
+		if elapsed < ramp: traveled = .5*speed*elapsed*elapsed/ramp
+		elif elapsed > duration-ramp:
+			var remaining := duration-elapsed
+			traveled = dist-.5*speed*remaining*remaining/ramp
+		c.position = from+direction*traveled
+		var current_speed := speed*minf(1.0,minf(elapsed/ramp,(duration-elapsed)/ramp))
+		pose.apply(get_process_delta_time(),loco,maxf(0,current_speed)),0.0,duration,duration)
 	await tw.finished
+	pose.apply(0.0,loco,0.0)
+
+func _carry_speed(kind: String) -> float:
+	return HEAVY_SPEED if kind in HEAVY else CARRY_SPEED
 
 func _builder(idx: int) -> void:
 	await get_tree().create_timer(idx * 2.2).timeout
@@ -160,33 +194,108 @@ func _builder(idx: int) -> void:
 		var door_z := level.door_z(door_x)
 		var c := _make_carrier(kind)
 		c.position = Vector3(door_x, 0.0, door_z)       # out of the front door, down the garden path, through the gate
-		await _walk(c, Vector3(door_x, 0.0, 0.6))
-		if _stopped or not is_instance_valid(c):
+		c.set_meta("slot", slot)
+		var v := _carry_speed(kind)
+		var sx: float = SLOTS[slot].x
+		var stand := Vector3(site_x + sx - 0.45 * (1.0 if sx >= 0.0 else -1.0), 0.0, 0.6 + SLOTS[slot].z * 0.9)
+		for leg in [Vector3(door_x, 0.0, 0.6), Vector3(stand.x, 0.0, 0.6), stand]:
+			await _walk(c, leg, v)
+			if _stopped:
+				_dismiss(c)
+				return
+		await _put_down(c, slot, kind)
+		if _stopped:
+			_dismiss(c)
 			return
-		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
-		if _stopped or not is_instance_valid(c):
-			return
-		var junk := c.get_meta("junk") as Node3D
-		c.remove_meta("junk")
-		var from := junk.global_position
-		junk.reparent(self, true)
-		var to := _slot_pos(slot)
-		var rot := _pile_rotation(kind)
-		_remember(junk, slot, to, rot)
-		var tw := create_tween()
-		tw.tween_property(junk, "global_position", to, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(junk, "rotation_degrees", rot, 0.3)
-		Sfx.play_at("rummage", site_x, -6.0, 0.8)
-		await tw.finished
-		Fx.burst(to + Vector3(0, 0.2, 0), Color(0.7, 0.62, 0.45), 5, 2.0, 0.08, 0.5, 6.0)
-		_placed += 1
-		_check_complete()
-		await _walk(c, Vector3(site_x + SLOTS[slot].x * 0.6, 0.0, 0.6))
-		await _walk(c, Vector3(door_x, 0.0, 0.6))
-		await _walk(c, Vector3(door_x, 0.0, door_z))
-		if is_instance_valid(c):
-			_carriers.erase(c)
-			c.queue_free()
+		for leg in [Vector3(stand.x, 0.0, 0.6), Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
+			await _walk(c, leg, EMPTY_SPEED)
+			if _stopped:
+				_dismiss(c)
+				return
+		_dismiss(c)
+
+# The carrier stoops, the load leaves his hands and is set on the pile; his arms drop and he straightens up.
+func _put_down(c: Node3D, slot: int, kind: String) -> void:
+	var junk := c.get_meta("junk") as Node3D
+	var pose := c.get_meta("pose") as CarrierPose
+	var loco := c.get_meta("loco") as Locomotion
+	var to := _slot_pos(slot)
+	var rot := _pile_rotation(kind,SLOTS[slot].y)
+	to = _support_position(junk,to,rot)
+	var end := Transform3D(Basis.from_euler(rot*PI/180.0).scaled(junk.scale),to)
+	var contact := end*((pose.grips[0]+pose.grips[1])*.5)
+	var towards := Vector3(contact.x-c.position.x,0,contact.z-c.position.z).normalized()
+	if towards.length_squared() < .1: towards = c.basis*Vector3.RIGHT
+	var reach_distance := .44
+	for arm in pose.arms: reach_distance = minf(reach_distance,(arm.hand as Vector3).length()*1.05)
+	var stand := Vector3(contact.x,0,contact.z)-towards*reach_distance
+	var initial_pos := c.position
+	var adjustment := stand.distance_to(initial_pos)
+	var approach_time := maxf(.32,adjustment/(_carry_speed(kind)*.6))
+	var facing_yaw := atan2(-towards.z,towards.x)
+	var initial_yaw := c.rotation.y
+	var bend_amount := clampf((1.0-contact.y)/.75,0,1)
+	var tw := c.create_tween()
+	c.set_meta("tw",tw)
+	tw.tween_method(func(t: float):
+		c.rotation.y = lerp_angle(initial_yaw,facing_yaw,smoothstep(0,1,t))
+		c.position = initial_pos.lerp(stand,smoothstep(0,1,t))
+		pose.apply(get_process_delta_time(),loco,adjustment*6*t*(1-t)/approach_time),0.0,1.0,approach_time)
+	await tw.finished
+	if _stopped or not is_instance_valid(junk): return
+	var start := junk.global_transform
+	var lower := c.create_tween()
+	c.set_meta("tw",lower)
+	lower.tween_method(func(t: float):
+		var eased := smoothstep(0,1,t)
+		pose.apply(get_process_delta_time(),loco,0.0,eased*bend_amount)
+		junk.global_transform = start.interpolate_with(end,eased)
+		pose.pose_arms(loco.phase,0.0),0.0,1.0,.95)
+	await lower.finished
+	if _stopped or not is_instance_valid(junk): return
+	# Keep the grip all the way to contact. Release only after the load rests.
+	pose.release()
+	c.remove_meta("junk")
+	c.set_meta("slot", -1)
+	junk.reparent(self,true)
+	junk.global_transform = end
+	_remember(junk,slot,to,rot)
+	Sfx.play_at("rummage",site_x,-6.0,.8)
+	Fx.burst(to+Vector3(0,.2,0),Color(.7,.62,.45),5,2.0,.08,.5,6.0)
+	_placed += 1
+	_check_complete()
+	loco.style = Locomotion.STYLES["villager"]
+	var up := c.create_tween()
+	c.set_meta("tw",up)
+	up.tween_method(func(t: float):
+		pose.apply(get_process_delta_time(),loco,0.0,bend_amount*(1.0-smoothstep(0,1,t))),0.0,1.0,.45)
+	await up.finished
+
+func _support_position(piece: Node3D, p: Vector3, rot: Vector3) -> Vector3:
+	var basis_ := Basis.from_euler(rot*PI/180.0).scaled(piece.scale)
+	var bottom := INF
+	for mesh: MeshInstance3D in piece.find_children("*","MeshInstance3D",true,false):
+		var local := piece.global_transform.affine_inverse()*mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			for vertex in mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				bottom = minf(bottom,(basis_*(local*vertex)).y)
+	if bottom != INF: p.y -= bottom
+	return p
+
+func _dismiss(c) -> void:      # untyped: the carrier may already have been freed by finish()
+	if not is_instance_valid(c):
+		return
+	_carriers.erase(c)
+	c.queue_free()
+
+# Phase 2 starts while he is still on the street: he goes home at a jog and disappears indoors.
+func _go_home(c: Node3D) -> void:
+	(c.get_meta("loco") as Locomotion).style = Locomotion.STYLES["villager"]
+	var door_x := level.nearest_door(site_x)
+	var door_z := level.door_z(door_x)
+	for leg in [Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
+		await _walk(c, leg, 3.2)
+	_dismiss(c)
 
 # Cover only once the last piece is really lying on the pile, not when the last slot is handed out.
 func _check_complete() -> void:
@@ -199,12 +308,39 @@ func finish(instant := false) -> void:
 	_stopped = true
 	complete = true
 	level.activate_cover_at(site_x)
-	for c in _carriers:
-		if is_instance_valid(c):
-			c.queue_free()
-	_carriers.clear()
 	var pl := Game.player as Node3D
 	var near := pl != null and absf(pl.global_position.x - site_x) < 60.0 and not instant
+	for c in _carriers.duplicate():
+		if not is_instance_valid(c):
+			continue
+		var held: Node3D = c.get_meta("junk") if c.has_meta("junk") else null
+		var slot: int = c.get_meta("slot", -1)
+		if held and is_instance_valid(held) and slot >= 0 and _pieces[slot] == null:
+			# the load he is holding goes onto the pile where it was meant to go
+			c.remove_meta("junk")
+			(c.get_meta("pose") as CarrierPose).release()
+			held.reparent(self, true)
+			var to := _slot_pos(slot)
+			var rot := _pile_rotation(String(c.get_meta("kind", "bucket")),SLOTS[slot].y)
+			to = _support_position(held,to,rot)
+			_remember(held, slot, to, rot)
+			if near:
+				var t := create_tween()
+				t.tween_property(held, "global_position", to, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+				t.parallel().tween_property(held, "rotation_degrees", rot, 0.35)
+			else:
+				held.global_position = to
+				held.rotation_degrees = rot
+		if near:
+			var walk_tw = c.get_meta("tw", null)
+			if walk_tw is Tween:
+				walk_tw.kill()      # the builder's own walk stops here (its coroutine ends with the carrier)
+			(c.get_meta("pose") as CarrierPose).release()
+			_go_home(c)
+		else:
+			c.queue_free()
+	if not near:
+		_carriers.clear()
 	for slot in SLOTS.size():
 		if _pieces[slot] != null:
 			continue      # already lying there, or flying to its place
@@ -212,8 +348,10 @@ func finish(instant := false) -> void:
 		var piece := _make_piece(kind)
 		add_child(piece)
 		var p := _slot_pos(slot)
+		var rot := _pile_rotation(kind,SLOTS[slot].y)
+		p = _support_position(piece,p,rot)
 		piece.global_position = p
-		piece.rotation_degrees = _pile_rotation(kind)
+		piece.rotation_degrees = rot
 		_remember(piece, slot, p, piece.rotation_degrees)
 		if near:
 			var base := piece.scale

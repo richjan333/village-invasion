@@ -1,0 +1,294 @@
+class_name Part2Cast
+extends Node
+# The living cast of part 2: the witnesses and gags the zone builders only place as baked props. Built once per run by Main.begin_part2().
+#   - estate: the granny beats the alien like a carpet, then carries it home; the balcony witness (Hubáček) gestures when he talks;
+#   - industry: the alien without a pass paces in front of the barrier, the guard stops him, searches his pockets ...; the watchman stamps papers;
+#   - forest: the hunter Hajný on his stand covers the hero with a rifle and sends him to the photograph;
+#   - farm: the milkmaid Boženka shoots at the aliens from her window.
+# Every witness who is quoted in a caption (the "Name: text" lines of the zones) talks and gestures at that moment.
+
+const HUNTER_STAND_NODE := "HajnyOnStand"      # the visual branch puts the hunting stand's node here (route position, FrameB local); see docs/CLAUDE_VISUAL_HANDOFF.md
+const HUNTER_FALLBACK := Vector3(1665.8, 0.75, -2.8)      # the old stump, where the static hunter sat
+const BOZENKA_AT := Vector3(1814.6, 0.0, -2.1)
+const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka"}
+
+var player: Player
+var director: Part2Director
+var evidence: Part2Evidence
+var actors := {}                  # role -> StageActor
+var hunter_fire: StageShooter
+var bozenka_fire: StageShooter
+var erased_hunter := 0            # triangles of the baked hunter removed (0 once the builder no longer bakes him)
+var erased_bozenka := 0
+var _hunter_greeted := false
+var _bozenka_greeted := false
+var _gate_running := false
+var _granny_started := false
+var _ambient_t := 4.0
+
+func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
+	player = p
+	director = d
+	evidence = e
+	for a in get_tree().get_nodes_in_group("stage_actor"):
+		var actor := a as StageActor
+		if actor and actor.role != "":
+			actors[actor.role] = actor
+	_bind_lives()
+	_make_hunter()
+	_make_bozenka()
+	if not Game.caption.is_connected(_on_caption):
+		Game.caption.connect(_on_caption)
+	if evidence and not evidence.collected.is_connected(_on_clue):
+		evidence.collected.connect(_on_clue)
+	if director and not director.cleared.is_connected(_on_cleared):
+		director.cleared.connect(_on_cleared)
+
+# ------------------------------------------------------------------ the lives of the estate and the gate (their one-shot gags are taken over here)
+
+func _lives() -> Dictionary:
+	var out := {}
+	if Part2.root == null:
+		return out
+	for n in Part2.root.find_children("*", "Node3D", true, false):
+		if n.name == "EstateLife" or n.name == "NoPassGag":
+			out[String(n.name)] = n
+	return out
+
+func _bind_lives() -> void:
+	var lives := _lives()
+	if lives.has("EstateLife"):
+		(lives["EstateLife"] as Node).set("gag", Callable(self, "_granny_gag"))
+	if lives.has("NoPassGag"):
+		_swap_gate_alien(lives["NoPassGag"])
+		(lives["NoPassGag"] as Node).set("gag", Callable(self, "_gate_gag"))
+
+# --- the granny: beats the alien hanging on the rack like a carpet (five blows), lets it drop, then drags it home and goes in after it
+
+func _granny_gag() -> void:
+	if _granny_started:
+		return
+	_granny_started = true
+	var granny := actors.get("granny") as StageActor
+	var life: Node = _lives().get("EstateLife")
+	if granny == null or life == null:
+		return
+	var alien: Node3D = null
+	var beater: Node3D = null
+	for c in life.get_children():
+		if String(c.name).begins_with("runner"):
+			alien = c
+		elif c is Block:
+			beater = c
+	granny.busy = true
+	granny.face(1.0)
+	granny.rotation.y = 0.0
+	if beater:
+		beater.reparent(granny.model, false)
+		beater.position = Vector3(0.62, 1.4, 0.0)
+		beater.rotation = Vector3(0.0, 0.0, 0.5)
+	granny.say("Já ti dám zvýšenou návštěvnost!", 2.6)
+	await get_tree().create_timer(1.2).timeout
+	for i in 5:
+		if not is_instance_valid(granny):
+			return
+		granny.set_arms(2.6, 2.6)
+		if beater:
+			create_tween().tween_property(beater, "rotation:z", 1.3, 0.28)
+		await get_tree().create_timer(0.3).timeout
+		granny.set_arms(1.4, 1.4)
+		if beater:
+			create_tween().tween_property(beater, "rotation:z", -0.3, 0.1)
+		await get_tree().create_timer(0.12).timeout
+		if is_instance_valid(alien):
+			Fx.burst(alien.global_position + Vector3(0, -0.8, 0.3), Color(0.75, 0.68, 0.55), 8, 2.0, 0.1, 0.7, 1.0)
+			Sfx.play_at("hit", alien.global_position.x, -7.0, 0.7)
+			var jolt := create_tween()
+			jolt.tween_property(alien, "rotation:z", PI + (0.22 if i % 2 == 0 else -0.22), 0.07)
+			jolt.tween_property(alien, "rotation:z", PI, 0.12)
+		await get_tree().create_timer(0.1).timeout
+	granny.rest_arms()
+	if beater:
+		create_tween().tween_property(beater, "rotation:z", 0.2, 0.3)
+	if is_instance_valid(alien):
+		var drop := create_tween()
+		drop.tween_property(alien, "position:y", 0.28, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		drop.parallel().tween_property(alien, "rotation:z", PI * 1.5, 0.45)
+		Fx.burst(alien.global_position + Vector3(0, 0.1, 0.3), Color(0.75, 0.68, 0.55), 10, 2.5, 0.12, 0.8, 2.0)
+	await get_tree().create_timer(0.8).timeout
+	granny.say("Vyklepáno.", 1.6)
+	await get_tree().create_timer(1.3).timeout
+	if not is_instance_valid(granny):
+		return
+	# she takes the carpet under her arm (the alien hangs from her hand) and carries it into the stairwell of the block behind
+	await granny.walk_to(Vector3(1075.4, 0.0, -4.8), 1.0)
+	if is_instance_valid(alien) and is_instance_valid(granny):
+		alien.reparent(granny.model, true)
+		var carry := create_tween().set_parallel(true)
+		carry.tween_property(alien, "position", Vector3(0.5, 0.35, 0.0), 0.5)
+		carry.tween_property(alien, "rotation", Vector3(0.0, 0.0, -1.3), 0.5)
+		if beater:
+			beater.visible = false
+	granny.set_arms(0.9, 0.0)
+	await get_tree().create_timer(0.6).timeout
+	await granny.walk_to(Vector3(1070.0, 0.0, -8.5), 1.1)
+	await granny.walk_to(Vector3(1067.5, 0.0, -12.2), 1.1)
+	if is_instance_valid(granny):
+		granny.queue_free()      # through the door; the alien goes with her (it is her child node)
+	actors.erase("granny")
+
+# --- the gate: the alien without a pass walks up to the barrier, the guard stops him, he searches his pockets and backs off, again and again
+
+func _swap_gate_alien(life: Node) -> void:
+	for c in life.get_children():
+		if String(c.name).begins_with("runner"):
+			var old := c as Node3D
+			var a := StageActor.create(life, "runner", old.position, 0.0, "gate_alien")
+			a.face(1.0)
+			a.scale = old.scale
+			life.remove_child(old)
+			old.queue_free()
+			actors["gate_alien"] = a
+			return
+
+func _gate_gag() -> void:
+	if _gate_running:
+		return
+	_gate_running = true
+	_gate_loop()
+
+func _gate_loop() -> void:
+	var alien := actors.get("gate_alien") as StageActor
+	var guard := actors.get("guard") as StageActor
+	if alien == null or guard == null:
+		return
+	var home := alien.position
+	while is_instance_valid(alien) and is_instance_valid(guard) and Game.part2:
+		var near: bool = absf(player.global_position.x - home.x) < 40.0
+		if not near:
+			await get_tree().create_timer(1.0).timeout
+			continue
+		# up to the barrier
+		await alien.walk_to(Vector3(home.x - 2.6, home.y, home.z), 1.3)
+		guard.face(1.0)
+		guard.set_arms(2.1, 0.0)      # stop, flat hand
+		guard.say("Propustku!", 1.8)
+		alien.glance_at_hero(1.0)
+		await get_tree().create_timer(0.9).timeout
+		await alien.shrug(0.9)
+		await alien.pat_pockets(1.8)
+		guard.say("Bez razítka ani krok!", 2.2)
+		guard.set_arms(2.1, 2.1)
+		await get_tree().create_timer(1.2).timeout
+		guard.rest_arms()
+		# and away from the barrier, backwards, still looking for the stamp
+		await alien.walk_to(Vector3(home.x + 1.6, home.y, home.z), 1.0, true)
+		await alien.pat_pockets(1.2)
+		await get_tree().create_timer(randf_range(2.5, 4.0)).timeout
+
+# ------------------------------------------------------------------ the hunter (forest) and the milkmaid (farm)
+
+func _frame_b() -> Node3D:
+	return Part2.root.get_node_or_null("FrameB") as Node3D if Part2.root else null
+
+func _make_hunter() -> void:
+	var fb := _frame_b()
+	if fb == null:
+		return
+	var at := HUNTER_FALLBACK
+	var marker := fb.find_child(HUNTER_STAND_NODE, true, false) as Node3D
+	if marker:
+		at = marker.position
+		for g in marker.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).visible = false      # the live hunter replaces whatever static figure the visual branch put on the stand
+	var a := StageActor.create(fb, "villager_old", at, 0.0, "hunter")
+	a.face(1.0)
+	a.give_rifle("carbine_e58", 1.15)
+	actors["hunter"] = a
+	hunter_fire = StageShooter.attach(a, {"range_x": 26.0, "range_y": 9.0, "damage": 12, "accuracy": 0.75, "interval": 2.1, "telegraph": 0.55, "mag": 5, "reload_time": 2.8, "reload_line": "Přebíjím! Držte je!"})
+	hunter_fire.fired.connect(func(_e, hit): if not hit and randf() < 0.5: a.say("Zatraceně, vedle!", 1.4))
+	# Codex source builder keeps the stand figure separate; no mesh surgery.
+
+func _make_bozenka() -> void:
+	var fb := _frame_b()
+	if fb == null:
+		return
+	var a := StageActor.create(fb, "villager_scarf", BOZENKA_AT, -20.0, "bozenka")
+	a.scale = Vector3.ONE * 0.98
+	actors["bozenka"] = a
+	bozenka_fire = StageShooter.attach(a, {"range_x": 22.0, "range_y": 8.0, "damage": 9, "accuracy": 0.7, "interval": 1.7, "telegraph": 0.5, "mag": 2, "reload_time": 1.5, "reload_line": "Zase prázdná!"})
+	bozenka_fire.fired.connect(_bozenka_fired)
+	# Static Bozenka was excluded at source by jzd_details.gd.
+
+func _bozenka_fired(_e: Enemy, hit: bool) -> void:
+	var b := actors.get("bozenka") as StageActor
+	if b and hit and bozenka_fire.hits == 1:
+		b.say("Mám ho! Já to říkám od jara!", 2.4)
+
+# ------------------------------------------------------------------ the witnesses talk (the captions of the zones name them)
+
+func _on_caption(text: String, _seconds: float) -> void:
+	var who := text.get_slice(":", 0)
+	if not SPEAKERS.has(who):
+		return
+	var actor := actors.get(SPEAKERS[who]) as StageActor
+	if actor == null or not is_instance_valid(actor):
+		return
+	actor.speaking = 3.2
+	actor.glance_at_hero(2.0)
+	if text.contains("doprava") or text.contains("→"):
+		actor.point(1.0, 0.1, 1.6)
+	elif text.contains("?") or text.contains("nechal"):
+		actor.shrug(1.4)
+
+func _on_clue(id: String, _count: int) -> void:
+	var h := actors.get("hunter") as StageActor
+	if id == "d4" and h:
+		h.say("Nahlásil jsem to. Razítko: Vzato na vědomí.", 3.4)
+		h.shrug(1.3)
+
+func _on_cleared(enc: Dictionary) -> void:
+	var h := actors.get("hunter") as StageActor
+	if h and absf(float(enc.get("x", 0.0)) - 1688.0) < 30.0 and not "d4" in evidence.found:
+		h.say("Fotku mám u pařezu! Vezmi ji, Kájo!", 3.2)
+		h.point(-1.0, 0.0, 1.8)
+
+# ------------------------------------------------------------------ per-frame: greetings, ambient gestures
+
+func _process(delta: float) -> void:
+	if player == null or not Game.part2 or Game.state != Game.State.PLAY:
+		return
+	var px := Part2.route_x(player.global_position.x)
+	var h := actors.get("hunter") as StageActor
+	if h and not _hunter_greeted and absf(px - 1665.8) < 30.0:
+		_hunter_greeted = true
+		Game.say("Hajný: Kájo! Kryju tě odsud.\nCo leze z lesa, dostane z kulovnice.", 4.5)
+	var b := actors.get("bozenka") as StageActor
+	if b and not _bozenka_greeted and absf(px - 1814.6) < 26.0:
+		_bozenka_greeted = true
+		b.say("Já to říkám od jara!", 3.0)
+		b.glance_at_hero(3.0)
+	_ambient_t -= delta
+	if _ambient_t <= 0.0:
+		_ambient_t = randf_range(5.0, 9.0)
+		_ambient(px)
+
+# A small gesture of one nearby actor (no talking over a fight, nothing farther than a screen away).
+func _ambient(px: float) -> void:
+	if director and director.is_fighting():
+		return
+	var pool: Array[StageActor] = []
+	for role in ["hubacek", "novotny", "kuba"]:
+		var a := actors.get(role) as StageActor
+		if a and is_instance_valid(a) and not a.busy and absf(Part2.route_x(a.global_position.x) - px) < 22.0:
+			pool.append(a)
+	if pool.is_empty():
+		return
+	var a: StageActor = pool[randi() % pool.size()]
+	match a.role:
+		"novotny":
+			a.stamp(3)
+		"hubacek":
+			a.wave(1.2)
+		"kuba":
+			a.point(1.0, 0.6, 1.4)

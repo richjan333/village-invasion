@@ -203,6 +203,7 @@ func _new_path() -> void:
 	_repath_in = randf_range(2.5, 6.0)
 	if _path.size() < 2 and (_leaving or _hiding):
 		_i = _path.size()      # no way there: let the arrival check remove the person instead of re-planning every frame
+		_repath_in = 100.0     # prevent re-planning every frame
 
 func _shout(text: String) -> void:
 	bubbles += 1

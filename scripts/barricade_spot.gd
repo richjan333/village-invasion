@@ -40,9 +40,10 @@ func _preview() -> void:
 		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(_label)
 	_label.text = "%s (%d)" % [kind, models.size()]
+	update_gizmos()
 
 func half_width() -> float:
-	return 1.5 if kind == "hay" else (1.35 if kind not in ["sandbags", "panels"] else 1.45)
+	return BarricadeSite.HALF_COVER
 
 func to_scene_node() -> BarricadeSpot:
 	var n := BarricadeSpot.new()

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx;
 // Toon soil: speckles, pebbles and faint horizontal bedding derived from world position.
 
 uniform vec4 albedo : source_color = vec4(0.4, 0.25, 0.2, 1.0);
@@ -32,10 +32,4 @@ void fragment() {
 	c = mix(c, c * 0.6, pebble * 0.6);
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
-}
-
-void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float band = smoothstep(0.0, 0.06, ndl) * 0.6 + smoothstep(0.5, 0.58, ndl) * 0.4;
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * band / PI * 1.6;
 }

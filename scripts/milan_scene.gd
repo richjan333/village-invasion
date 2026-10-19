@@ -1,6 +1,6 @@
 class_name MilanScene
 extends Node
-# Kája leaves the dark house and meets uncle Milan: a short animated talk on the dusk street, shot close up. Enter / Space skips it.
+# Kája leaves the house and meets uncle Milan (who already woke him by phone): a short animated talk on the dusk street, shot close up. Enter / Space skips it.
 
 const STAGE_X := 4.6
 
@@ -9,6 +9,8 @@ var _skip := false
 func play(player: Player, cam: Camera3D, level: Level) -> void:
 	_skip = false
 	var milan := level.milan
+	if not is_instance_valid(milan):      # e.g. a test that skipped the intro already removed him
+		return
 	player.global_position = Vector3(2.4, 0.05, 0.0)
 	player.facing = 1
 	player.set_yaw(0.0)
@@ -30,7 +32,7 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	await _pause(0.7)
 	player.script_speed = 0.0
 	# 1) Milan: panic, waves his arms, points at the sky
-	Game.say("STRÝC MILAN: Kájo! Kájo, to jsi ty?! Schovej se, jsou tu Američani!!!", 3.4)
+	Game.say("STRÝC MILAN: Kájo! Vidíš je?! Já ti to říkal! Zamknu se doma a zabedním okna!", 3.4)
 	milan.say("Američani!!!", 2.6)
 	_flail(milan, 3.2)
 	await _pause(3.5)
@@ -40,6 +42,7 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 		create_tween().tween_property(player._gun_pivot, "rotation:z", 1.1, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await _pause(2.2)
 	milan.facing = -1
+	milan.say("Ať ti flinta pálí!", 2.0)
 	_flail(milan, 1.6)
 	await _pause(2.0)
 	# 3) Kája marches off to the right, Milan gives way and runs away down the street

@@ -43,6 +43,8 @@ var _window_flash := 0.0
 var _swing := 0.0
 var _clock := 0.0
 var _dust: CPUParticles3D
+var _committee: UvCommittee
+var _stamp_mark: MeshInstance3D
 const ROOM_ORIGIN := Vector3(0.0, -200.0, 0.0)      # the briefing room hangs far below the village: no facade can cover it
 
 func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
@@ -70,11 +72,23 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	player.set_gun(false)          # the committee takes the flintlock at the door and lays it on the table, registered
 	_gun_on_table = _model("flintlock", Vector3(-3.0, 1.1, 0.1), 0.2, 0.0, 1.2)
 	_box(_room, Vector3(0.42, 0.01, 0.28), Vector3(-3.0, 1.075, 0.1), Color("e7e0c8"))
-	_box(_room, Vector3(0.3, 0.012, 0.08), Vector3(-3.0, 1.09, 0.3), Color("a42626"))      # the ZAREGISTROVÁNO stamp
+	_stamp_mark = _box(_room, Vector3(0.3, 0.012, 0.08), Vector3(-3.0, 1.09, 0.3), Color("a42626"))      # the ZAREGISTROVÁNO stamp
+	_stamp_mark.visible = false      # it appears when the secretary stamps it
+	_committee.hero = player
+	_committee.rise_all()      # the officials rise to receive the hero; the chairman does not look up
+	_committee.speak("kaja")
 	await get_tree().create_timer(0.8).timeout
 	if not _skip:
+		_committee.speak("secretary")
 		Game.say("TAJEMNÍK: Zbraň prosím na stůl, soudruhu. Zaregistrujeme ji.", 3.0)
-		await _pause(3.0)
+		await _pause(1.4)
+		_committee.slam("secretary")      # the stamp comes down
+		await _pause(0.45)
+		if is_instance_valid(_stamp_mark):
+			_stamp_mark.visible = true
+		await _pause(0.8)
+		_committee.sit_down()
+		await _pause(0.5)
 	for i in LINES.size():
 		if _skip:
 			break
@@ -87,15 +101,21 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		elif i == 7: _set_slide(2)
 		elif i == 10: _set_slide(3)
 		var line: Array = LINES[i]
+		_cue(i, String(line[0]))
 		Game.say("%s: %s" % [line[0], line[1]], 3.5)
 		await _pause(3.45)
 	# the hand-over: the flintlock stays registered on the table, the Committee issues its own carbine "Evidence 58" (8 rounds, statistically)
 	if not _skip:
+		_committee.speak("kaja")
+		_committee.chair_looks_down = false
 		var carbine := _model("carbine_e58", Vector3(3.0, 1.095, 0.1), -0.25)
+		if carbine:
+			_committee.push("writer", carbine, -2.2, 3.2)      # the carbine is pushed across the table to the hero
 		for line in [["KÁJA", "A dědovu flintu?"], ["TAJEMNÍK", "Ta už je v evidenci. Nemůžeme s ní teď hýbat."], ["PŘEDSEDA", "Dostanete služební. Osm ran."],
 				["ZAPISOVATELKA", "Dvě jsou vyhrazené pro kontrolní orgán."], ["KÁJA", "Takže šest?"], ["PŘEDSEDA", "Osm. Statisticky."]]:
 			if _skip:
 				break
+			_committee.speak(_kind_of(String(line[0])))
 			Game.say("%s: %s" % [line[0], line[1]], 3.0)
 			await _pause(2.9)
 		if carbine:
@@ -103,6 +123,8 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	player.set_gun(true)
 	player.equip_weapon("e58")
 	if not _skip:
+		_committee.speak("writer")
+		_committee.raise("writer", 1.2, true)      # a raised pen: "and for the butter"
 		Game.say("ZAPISOVATELKA: A za máslo.", 2.0)
 		await _pause(2.0)
 	if is_instance_valid(hud):
@@ -123,8 +145,35 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	if is_instance_valid(hud):
 		await hud.card_out(0.6)
 		hud.set_objective("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami")
-		Game.say("Kája: Osm ran, statisticky. Tak tedy za mléko, směr JZD Rudý Říjen!", 4.0)
+		Game.say("Kája: Osm ran, statisticky. Kam se poděly všechny krávy? Půjdu po stopách, směr JZD Rudý Říjen.", 4.5)
+		hud.show_hint("Jdi doprava k JZD · po cestě hledej podezřelé stopy – [E] je prohlédne a zapíše do složky", 9.0)
 	queue_free()
+
+# the officials' body language for line i (spoken by `who`): the slides pull their eyes over the shoulder, the loudspeaker over their heads
+func _cue(i: int, who: String) -> void:
+	var kind := _kind_of(who)
+	_committee.speak(kind, "screen" if i in [6, 7, 10] else "hero")
+	if i >= 5:
+		_committee.chair_looks_down = false      # "Soudruhu, krávy zmizely": the chairman looks up for the first time
+	if i == 3:
+		_committee.raise("secretary", 1.0)      # "zvýšená návštěvnost", explained with a hand
+	elif i == 5:
+		_committee.raise("chair", 1.4, true, -0.8)
+	elif i in [6, 7, 10]:
+		_committee.raise("secretary", 1.0, true, -1.0)      # he clicks the projector over / points at the slide
+	elif i == 9:
+		_committee.slam("chair")      # "razítka"
+	elif i == 11:
+		_committee.stand_up("chair")      # "Jděte. Za mléko!": the chairman rises and points to the door
+		_committee.raise("chair", 2.2, false, -0.5)
+
+func _kind_of(who: String) -> String:
+	match who:
+		"PŘEDSEDA": return "chair"
+		"TAJEMNÍK": return "secretary"
+		"ZAPISOVATELKA": return "writer"
+		"ROZHLAS": return "radio"
+	return "kaja"
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
@@ -167,6 +216,7 @@ func _build_room() -> void:
 	_box(_room, Vector3(80, 40, 0.2), Vector3(0, 2.5, -9.0), Color("0c0a09"))      # the room is a cutaway: dark void behind it, not the village sky
 	_box(_room, Vector3(80, 0.2, 40), Vector3(0, -3.0, 10.0), Color("0c0a09"))
 	_box(_room, Vector3(15, 0.22, 9), Vector3(0, 5, 0), Color("554c3d"))
+	_committee = UvCommittee.new(self, _room)
 	_furnish()
 	# projected slide screen, framed like a ministry presentation board
 	_box(_room, Vector3(5.1, 2.3, 0.18), Vector3(0, 3.8, -4.25), Color("302d25"))
@@ -192,6 +242,7 @@ func _build_room() -> void:
 	_build_dust()
 	_decorate_wall()
 	_details()
+	preload("res://scripts/visual/uv_finish.gd").apply(_room)
 
 # ---- windows: one in each side wall, light falls in slanted and lands on the floor and the table
 
@@ -301,11 +352,14 @@ func _boom() -> void:
 	_window_flash = 1.0
 	_swing = 1.0
 	Sfx.play("explode", -8.0, 0.8)
+	_committee.flinch_all()
 
 func _process(delta: float) -> void:
-	if _room == null:
+	if _room == null or not is_instance_valid(_room) or _room.is_queued_for_deletion():
 		return
 	_clock += delta
+	if _committee:
+		_committee.process(delta)
 	_window_flash = move_toward(_window_flash, 0.0, delta * 3.0)
 	_swing = move_toward(_swing, 0.0, delta * 0.35)
 	var blue := Color("9ecaff")
@@ -409,30 +463,48 @@ func _sphere(parent: Node3D, r: float, at: Vector3, color: Color, squash := 1.0)
 	return mi
 
 # a seated official behind the table: suit torso, arms on the cloth, head with hair and glasses, a chair back behind
+# a seated official behind the table: suit torso, arms on the cloth, head with hair and glasses, a chair back behind. The pivots are named for the
+# animation (UvCommittee): "Body" (hips), "Head" (on the body), "ArmL" / "ArmR" (shoulders, on the root).
 func _official(x: float, kind: String) -> void:
 	var o := Node3D.new()
+	o.name = "Official_" + kind
 	o.position = Vector3(x, FLOOR_Y, -1.75)
 	_room.add_child(o)
 	var suit := {"chair": Color("27333d"), "secretary": Color("5a5f5b"), "writer": Color("6b4a4a")}[kind] as Color
 	var skin := Color("d6ad88")
 	var hair := {"chair": Color("a7a39a"), "secretary": Color("3a2a22"), "writer": Color("6a3a22")}[kind] as Color
 	var bulk := 1.25 if kind == "chair" else 1.0
+	var body := Node3D.new()
+	body.name = "Body"
+	body.position = Vector3(0, 0.75, 0)
+	o.add_child(body)
+	var head := Node3D.new()
+	head.name = "Head"
+	head.position = Vector3(0, 0.9, 0)      # the neck: 1.65 above the root
+	body.add_child(head)
+	var bp := Vector3(0, 0.75, 0)
+	var hp := Vector3(0, 1.65, 0)
 	_box(o, Vector3(0.62, 1.2, 0.1), Vector3(0, 1.0, -0.45), Color("3a2c22"))                 # chair back
-	_box(o, Vector3(0.62 * bulk, 0.78, 0.38), Vector3(0, 1.1, 0), suit)                          # torso
-	_box(o, Vector3(0.78 * bulk, 0.18, 0.34), Vector3(0, 1.48, 0), suit)                         # shoulders
-	_box(o, Vector3(0.14, 0.22, 0.04), Vector3(0, 1.55, 0.18), Color("e9e4d4"))                 # shirt collar
+	_box(body, Vector3(0.62 * bulk, 0.78, 0.38), Vector3(0, 1.1, 0) - bp, suit)               # torso
+	_box(body, Vector3(0.78 * bulk, 0.18, 0.34), Vector3(0, 1.48, 0) - bp, suit)              # shoulders
+	_box(body, Vector3(0.14, 0.22, 0.04), Vector3(0, 1.55, 0.18) - bp, Color("e9e4d4"))       # shirt collar
 	if kind == "writer":
-		_box(o, Vector3(0.16, 0.3, 0.02), Vector3(0.0, 1.3, 0.2), Color("e9e4d4"))              # blouse
+		_box(body, Vector3(0.16, 0.3, 0.02), Vector3(0.0, 1.3, 0.2) - bp, Color("e9e4d4"))    # blouse
 	else:
-		_box(o, Vector3(0.1, 0.55, 0.03), Vector3(0, 1.28, 0.2), Color("9c3431"))               # tie
+		_box(body, Vector3(0.1, 0.55, 0.03), Vector3(0, 1.28, 0.2) - bp, Color("9c3431"))     # tie
 	if kind == "chair":
-		_box(o, Vector3(0.08, 0.08, 0.03), Vector3(-0.22, 1.35, 0.2), Color("d9b53a"))          # badge
+		_box(body, Vector3(0.08, 0.08, 0.03), Vector3(-0.22, 1.35, 0.2) - bp, Color("d9b53a"))      # badge
 	for side in [-1.0, 1.0]:
-		_box(o, Vector3(0.18, 0.2, 0.7), Vector3(side * 0.42 * bulk, 1.07, 0.38), suit)         # forearms on the table
-		_sphere(o, 0.09, Vector3(side * 0.42 * bulk, 1.07, 0.76), skin)                          # hands
-	_box(o, Vector3(0.16, 0.12, 0.16), Vector3(0, 1.65, 0), skin)                                # neck
-	_sphere(o, 0.27, Vector3(0, 1.92, 0), skin, 1.12)                                            # head
-	_sphere(o, 0.285, Vector3(0, 2.0, -0.04), hair, 0.8)                                         # hair
+		# the arm pivot sits where the forearm starts, hands on the table; rotation.x < 0 raises the hand
+		var arm := Node3D.new()
+		arm.name = "ArmL" if side < 0.0 else "ArmR"
+		arm.position = Vector3(side * 0.42 * bulk, 1.07, 0.03)
+		o.add_child(arm)
+		_box(arm, Vector3(0.18, 0.2, 0.7), Vector3(0, 0, 0.35), suit)                           # forearm
+		_sphere(arm, 0.09, Vector3(0, 0, 0.73), skin)                                          # hand
+	_box(body, Vector3(0.16, 0.12, 0.16), hp - bp, skin)                                       # neck
+	_sphere(head, 0.27, Vector3(0, 1.92, 0) - hp, skin, 1.12)                                  # head
+	_sphere(head, 0.285, Vector3(0, 2.0, -0.04) - hp, hair, 0.8)                               # hair
 	for gx in [-0.1, 0.1]:
 		var glass := MeshInstance3D.new()
 		var torus := TorusMesh.new()
@@ -440,18 +512,19 @@ func _official(x: float, kind: String) -> void:
 		torus.outer_radius = 0.075
 		glass.mesh = torus
 		glass.rotation.x = PI / 2.0
-		glass.position = Vector3(gx, 1.94, 0.25)
+		glass.position = Vector3(gx, 1.94, 0.25) - hp
 		glass.material_override = _mat(Color("2b2a24"))
 		if kind != "writer":
-			o.add_child(glass)
-		_sphere(o, 0.03, Vector3(gx, 1.93, 0.26), Color("1d1b18"))                               # eyes
+			head.add_child(glass)
+		_sphere(head, 0.03, Vector3(gx, 1.93, 0.26) - hp, Color("1d1b18"))                     # eyes
 	if kind == "secretary":
-		_box(o, Vector3(0.3, 0.14, 0.34), Vector3(0, 0.2, 0.55), Color("1a1a1a"))                # typewriter is on the table; this is a footrest
+		_box(o, Vector3(0.3, 0.14, 0.34), Vector3(0, 0.2, 0.55), Color("1a1a1a"))              # typewriter is on the table; this is a footrest
 	if kind == "writer":
-		_sphere(o, 0.13, Vector3(0, 2.2, -0.12), hair)                                           # bun
+		_sphere(head, 0.13, Vector3(0, 2.2, -0.12) - hp, hair)                                 # bun
 	if kind == "secretary":
-		_box(o, Vector3(0.5, 0.2, 0.4), Vector3(0.0, 1.17, 0.7), Color("2a2a2c"))               # typewriter body
-		_box(o, Vector3(0.44, 0.04, 0.3), Vector3(0.0, 1.3, 0.62), Color("d8d2bd"))             # paper in it
+		_box(o, Vector3(0.5, 0.2, 0.4), Vector3(0.0, 1.17, 0.7), Color("2a2a2c"))              # typewriter body
+		_box(o, Vector3(0.44, 0.04, 0.3), Vector3(0.0, 1.3, 0.62), Color("d8d2bd"))            # paper in it
+	_committee.register(kind, o)
 
 func _decorate_wall() -> void:
 	# two flags on poles flanking the screen, tricolour pennants with the gold star

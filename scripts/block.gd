@@ -89,7 +89,16 @@ func _rebuild() -> void:
 		Look.SHINY:
 			material_override = Art.shiny(color, metallic, rough, emission, energy, outline)
 		_:
-			material_override = Art.toon(color, emission, energy, outline)
+			var kind := 6 if energy>0 else 0
+			var roughness := 0.85
+			if size.y<0.15 and color.g>color.r*1.06 and color.g>color.b*1.06:
+				kind=4
+				roughness=0.97
+			elif size.y<0.15 and color.r<0.42 and size.x>4 and size.z>1:
+				kind=3
+				roughness=0.94
+			material_override = Art.visual.material(color.lerp(Color("596c42"),0.65) if kind==4 else color,roughness,0.0,kind,false,false,emission,energy)
+	VisualWorld.register_block(self)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 # ------------------------------------------------------------------ construction from code (properties are set while the node is outside the tree, one rebuild)

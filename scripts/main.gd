@@ -15,6 +15,17 @@ var _picked_up := false
 var _uv_scene_started := false
 var _args := OS.get_cmdline_user_args()
 
+# The editor's "Vesnice" dock (addons/village_editor) asks for a start at some metre: no intro, the hero stands there. One run only.
+func _editor_play_from() -> void:
+	const PATH := "user://editor_play_from.cfg"
+	if not OS.has_feature("editor") or not FileAccess.file_exists(PATH):
+		return
+	var cf := ConfigFile.new()
+	if cf.load(PATH) == OK:
+		_args.append("--skipintro")
+		_args.append("--start-x=%s" % cf.get_value("play", "x", 0.0))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
 func _flag(name: String) -> bool:
 	return name in _args
 
@@ -25,6 +36,10 @@ func _opt(prefix: String) -> String:
 	return ""
 
 func _ready() -> void:
+	_editor_play_from()
+	var death_arg := _opt("--deathstyle=").to_upper()
+	if death_arg in ["A", "D"]:
+		Enemy.death_style = death_arg
 	if _opt("--viewbaked=") != "":
 		_view_baked(_opt("--viewbaked="))
 		return
@@ -36,8 +51,13 @@ func _ready() -> void:
 	add_child(level)
 	Level.use_scenery = not (_flag("--codeworld") or _flag("--bake-scenery"))
 	level.build()
+	VisualWorld.attach(level)
+	get_viewport().use_taa = true
 	if _flag("--bake-scenery"):
 		get_tree().quit(0 if level.bake_scenery(_flag("--force")) == OK else 1)
+		return
+	if _flag("--organize-scenery"):
+		get_tree().quit(0 if await level.organize_scenery() == OK else 1)
 		return
 	if _flag("--bake"):
 		_bake()
@@ -58,7 +78,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
-	_add_crt()
+	# The graphics profile renders directly without a full-screen CRT pass.
 	_add_door_block()
 	arena = Arena.new()
 	arena.player = player
@@ -91,7 +111,7 @@ func _ready() -> void:
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
-	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest"):
+	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest"):
 		_skip_intro()
 	else:
 		_run_intro()
@@ -106,6 +126,12 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _flag("--selftest"):
 		_selftest.call_deferred()
+	if _flag("--uvtest"):
+		_uvtest.call_deferred()
+	if _opt("--start-x=") != "" or _flag("--clip-exit") or _flag("--clip-win"):
+		_clip.call_deferred()
+	if _opt("--uvshot=") != "":
+		_uvshot.call_deferred()
 	if _flag("--hometest"):
 		_hometest.call_deferred()
 	if _flag("--arenatest"):
@@ -145,6 +171,8 @@ func _ready() -> void:
 		_covertest.call_deferred()
 	if _flag("--navtest"):
 		_navtest.call_deferred()
+	if _flag("--deathtest"):
+		_deathtest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
 	if _flag("--movementtest"):
@@ -161,6 +189,10 @@ func _ready() -> void:
 		_introtest.call_deferred()
 	if _flag("--exittest"):
 		_exittest.call_deferred()
+	if _opt("--behaviortest=") != "":      # playtest-behaviour scenarios, see scripts/behavior_tests.gd
+		var bt := BehaviorTests.new()
+		add_child(bt)
+		bt.run.call_deferred(self, _opt("--behaviortest="))
 
 # Dev: `godot --headless --path . -- --bake` writes the generated world (environment + level) to res://scenes/world_baked.scn, a scene you can open
 # and edit in the Godot editor. The running game still builds its level from scripts/level.gd; the baked scene is a snapshot for looking at and
@@ -343,6 +375,11 @@ func begin_part2() -> void:
 		setpieces.name = "Part2Setpieces"
 		add_child(setpieces)
 		setpieces.setup(player, director, spawner, hud, cam, evidence)
+	if not has_node("Part2Cast"):
+		var cast := Part2Cast.new()
+		cast.name = "Part2Cast"
+		add_child(cast)
+		cast.setup(player, director, evidence)
 	spawner.active = false
 	player.set_arena(false)
 	player.arena_min = Vector2(-1e6, -1e6)
@@ -370,6 +407,26 @@ func _play_uv_scene() -> void:
 	var cutscene := UvScene.new()
 	add_child(cutscene)
 	await cutscene.play(player, cam, hud)
+
+func _uvtest() -> void:
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	await cutscene.play(player, cam, hud)
+	var fails: Array[String] = []
+	if player.locked:
+		fails.append("hero remained locked")
+	if player.arena:
+		fails.append("hero remained in arena mode")
+	if not Game.part2 or absf(player.global_position.x - Part2.START.x) > 0.1:
+		fails.append("hero did not start the second part after the briefing")
+	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
+		fails.append("new objective was not set")
+	if fails.is_empty():
+		print("UVTEST OK")
+	else:
+		for reason in fails:
+			print("UVTEST FAIL: ", reason)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 # ------------------------------------------------------------------ dev helpers
 
@@ -480,10 +537,15 @@ func _shot() -> void:
 		story.stage = "gun"
 		player.locked = false
 		player.global_position = Vector3(-1.5, 0.05, 0)
-	if _flag("--shot-kill"):
+	if _flag("--shot-kill") or _flag("--shot-killair"):
 		await get_tree().create_timer(1.0).timeout
 		for n in get_tree().get_nodes_in_group("enemy"):
-			(n as Enemy).take_damage(9999)
+			var enemy := n as Enemy
+			if _flag("--shot-killair"):
+				enemy.position.y += 1.8
+				if enemy.kind != "drone":
+					enemy.velocity.y = 0.0
+			enemy.take_damage(9999)
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()
@@ -738,8 +800,9 @@ func _tour_points() -> Array:
 	var pts: Array = []
 	if _opt("--tour-step=") != "":      # dev: one stop every N metres along the street instead of the hand-picked stops (x = metres from the street start)
 		var step := float(_opt("--tour-step="))
-		var mx := 0.0
-		while mx < Level.SQ_X0:
+		var mx := float(_opt("--tour-from=")) if _opt("--tour-from=") != "" else 0.0      # dev: start the stops further along
+		var mx_end := float(_opt("--tour-to=")) if _opt("--tour-to=") != "" else Level.SQ_X0 + 20.0
+		while mx < mx_end:
 			pts.append(["m", mx, 0.0, 0.05])
 			mx += step
 		return pts
@@ -926,7 +989,7 @@ func _democrowd() -> void:
 		get_viewport().get_texture().get_image().save_png("%s/react_%d.png" % [dir, k])
 	get_tree().quit()
 
-# Dev: `godot --disable-vsync --path . -- --skipintro --autoplay --perftest` (needs a window, not --headless) prints the draw calls /
+# Dev: `godot --disable-vsync --path . -- --skipintro --perftest` (needs a window, not --headless) prints the draw calls /
 # objects / frame time on the square: calm (before the fight), during the fight and after every cover has collapsed, the last two also
 # with the crowd and the aliens hidden. Ceiling (docs/PLAN_milestones_3_5.md): at most +400 draw calls over the calm square.
 func _perftest() -> void:
@@ -1333,6 +1396,69 @@ func _navtest() -> void:
 			print("NAVTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev: exercise all three death sequences and the bounded ground decal pool.
+func _deathtest() -> void:
+	spawner.active = false
+	var made: Array[Enemy] = []
+	for i in 3:
+		var enemy := Enemy.new()
+		enemy.setup(["runner", "heavy", "drone"][i])
+		enemy.position = player.global_position + Vector3(16.0 + i * 3.0, 1.8, 0.0)      # clear street: no ladder shaft in the ground
+		add_child(enemy)
+		made.append(enemy)
+		call_deferred("_kill_test_enemy", enemy)
+	var failures: Array[String] = []
+	var checked := {}      # the floor test runs the moment a ragdoll freezes: the saucer then carries the body down into the ground
+	var waited := 0.0
+	while waited < 4.0 and checked.size() < 2:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		for i in 2:
+			var enemy := made[i]
+			if checked.has(i) or not is_instance_valid(enemy) or enemy._ragdoll_bodies.is_empty():
+				continue
+			var all_frozen := true
+			for body in enemy._ragdoll_bodies:
+				if not body.freeze:
+					all_frozen = false
+					break
+			if not all_frozen:
+				continue
+			checked[i] = true
+			var kind: String = ["runner", "heavy", "drone"][i]
+			for body in enemy._ragdoll_bodies:
+				# the picture of every part must rest on or above the floor: a part that tunnelled through ends metres below it
+				var low: float = enemy._visual_low_y(body.get_node("Visual"))
+				if low < enemy._floor_y - 0.15:
+					failures.append("part below floor %.2f < %.2f (D, %s)" % [low, enemy._floor_y, kind])
+				if low > enemy._floor_y + 0.9 and body == enemy._ragdoll_torso:
+					failures.append("torso hangs in the air %.2f (D, %s)" % [low, kind])
+				if absf(body.global_position.z) > 0.01:
+					failures.append("physics body left the floor plane z=%.2f (D, %s)" % [body.global_position.z, kind])
+	for i in 2:
+		if not checked.has(i):
+			failures.append("not frozen within 4s (D, %s)" % ["runner", "heavy"][i])
+	await get_tree().create_timer(6.0).timeout
+	var bodies := get_tree().get_nodes_in_group("ragdoll_body").size()
+	var decals := get_tree().get_nodes_in_group("death_decal").size()
+	for i in made.size():
+		if is_instance_valid(made[i]):
+			failures.append("node survived 10s (D, %s)" % ["runner", "heavy", "drone"][i])
+	if bodies > 64:
+		failures.append("%d rigid bodies remain (D, all)" % bodies)
+	if decals > 24:
+		failures.append("%d stains remain (D, all)" % decals)
+	if failures.is_empty():
+		print("DEATHTEST OK")
+	else:
+		for reason in failures:
+			print("DEATHTEST FAIL: ", reason)
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _kill_test_enemy(enemy: Enemy) -> void:
+	if is_instance_valid(enemy):
+		enemy.take_damage(999)
+
 # Dev: the square. Walks onto it, checks the mode switch, the first wave (aliens on the floor in X and Z, one reaches the hero), the end of the
 # fight, the opening door and the win by reaching the Central Committee building.
 func _arenatest() -> void:
@@ -1403,20 +1529,35 @@ func _it(id: String) -> Dictionary:
 
 # Dev: jumps to the moment Kája has the gun and walks to the door; checks Milan's call, the exit and the house swap.
 func _exittest() -> void:
-	await get_tree().create_timer(5.5).timeout        # the wake-up of the intro unlocks the hero at ~4.4 s
+	await get_tree().create_timer(12.5).timeout       # title card + the ringing phone: the hero is unlocked at ~11.5 s
+	Sfx.stop_loop("phone")
 	story.stage = "gun"
 	player.locked = false
 	player.global_position = Vector3(-1.5, 0.05, 0)
-	await get_tree().create_timer(32.0).timeout
-	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done"
+	await get_tree().create_timer(30.0).timeout
+	var ok: bool = level.exterior.visible and not level.interior.visible and not player.locked and player.global_position.x > 1.5 and story.stage == "done" and hud._card == null      # the title card has faded out
 	print("EXITTEST ", "PASS" if ok else "FAIL", " x=%.1f stage=%s exterior=%s interior=%s locked=%s" % [player.global_position.x, story.stage, level.exterior.visible, level.interior.visible, player.locked])
 	get_tree().quit(0 if ok else 1)
 
 func _introtest() -> void:
 	var fails: Array[String] = []
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(12.5).timeout       # title card (~4.4 s), the phone rings, Kája gets up (~11.5 s)
 	if player.locked:
 		fails.append("player still locked after the wake-up")
+	if story.stage != "ring":
+		fails.append("the phone should be ringing (stage=%s)" % story.stage)
+	story.interact(_it("window"))                      # while the phone rings the window is not available
+	await get_tree().create_timer(0.5).timeout
+	if story.looked or story.stage != "ring":
+		fails.append("window worked before the phone call")
+	player.global_position = Vector3(-0.85, Level.F2 + 0.05, 0)
+	await get_tree().create_timer(0.3).timeout
+	story.interact(_it("phone"))
+	await get_tree().create_timer(25.0).timeout        # Milan's call
+	if story.stage != "wake" or player.locked:
+		fails.append("the phone call did not finish (stage=%s locked=%s)" % [story.stage, player.locked])
+	player.global_position = Vector3(-6.3, 0.05, 0)
+	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("window"))
 	await get_tree().create_timer(10.5).timeout
 	if not story.looked or story.stage != "search":
@@ -1432,7 +1573,7 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("stairs_up"))
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(4.0).timeout
 	if absf(player.global_position.y - Level.F2) > 0.3 or not player.is_on_floor():
 		fails.append("not on the second floor (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
@@ -1454,7 +1595,8 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
-	await get_tree().create_timer(16.0).timeout
+	# The scripted exit now includes the camera move, door, walk, fade to the street and conversation.
+	await get_tree().create_timer(36.0).timeout
 	if Game.state != Game.State.PLAY:
 		fails.append("state is not PLAY (x=%.1f state=%d stage=%s)" % [player.global_position.x, Game.state, story.stage])
 	if player.global_position.x < 1.5 or player.locked:
@@ -1466,6 +1608,43 @@ func _introtest() -> void:
 			print("INTROTEST FAIL: ", f)
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev: plays the Committee scene in real time and saves screenshots at the given seconds: --uvshot=1,6,12 -> /tmp/uvs_<t>.png (needs a window).
+func _uvshot() -> void:
+	await get_tree().create_timer(5.5).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+		await get_tree().create_timer(0.5).timeout
+	var cutscene := UvScene.new()
+	add_child(cutscene)
+	cutscene.play(player, cam, hud)
+	var t0 := Time.get_ticks_msec()
+	for tt in _opt("--uvshot=").split(","):
+		var target := float(tt)
+		while float(Time.get_ticks_msec() - t0) / 1000.0 < target:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png((_opt("--uvshot-outdir=") if _opt("--uvshot-outdir=") != "" else "/tmp").path_join("uvs_%s.png" % tt))
+	get_tree().quit()
+
+# Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája
+# has the gun (stairs down, door, Milan); --clip-win ends the fight on the square at once, so the Committee scene starts. Combine with --autoplay --god.
+func _clip() -> void:
+	await get_tree().create_timer(0.2).timeout
+	if _opt("--start-x=") != "":
+		player.global_position.x = float(_opt("--start-x="))
+		cam.snap()
+	if _flag("--clip-exit"):
+		await get_tree().create_timer(5.3).timeout
+		story.stage = "gun"
+		player.has_gun = true
+		player.locked = false
+		player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
+		await get_tree().create_timer(0.3).timeout
+		story.interact(_it("stairs_down"))
+	if _flag("--clip-win"):
+		player.set_arena(true)
+		arena.debug_finish_fight()
+		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+		cam.snap()
 # Real input/physics approach, timed orbit and an uninterrupted walk to D4.
 func _turntest() -> void:
 	await get_tree().create_timer(0.3).timeout

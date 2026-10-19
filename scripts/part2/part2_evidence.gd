@@ -15,7 +15,21 @@ var found: Array[String] = []
 var _clues: Array = []
 var _layer: CanvasLayer
 var _folder: Label
+var _journal: Label            # the whole folder, shown while Tab is held
 var _clock := 0.0
+var _teased := {}              # clue id -> true once Kája has commented on it from afar
+var _first_hint_done := false
+var _folder_tw: Tween
+
+# What the examine prompt says per clue, and what Kája notices when he first comes near it (one line, once): the oddity is pointed out
+# before the player has to guess that the glowing prop is something to examine with E.
+const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst elektroměr", "d3": "Prohlédnout spálený kruh", "d4": "Prohlédnout fotku", "d5": "Prozkoumat nakládací místo"}
+const TEASERS := {
+	"d1": "Kája: Auto promáčknuté shora… a v něm plná konev? Tohle nespadlo z korby.",
+	"d2": "Kája: Elektroměr se záznamovým páskem. Zapsalo si to, co nikdo nechtěl vidět.",
+	"d3": "Kája: Spálený kruh a stopy jen dovnitř. Tohle chce prohlédnout.",
+	"d4": "Kája: Hajný tu nechal fotoaparát. Ještě je v něm film.",
+}
 
 func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	level = l
@@ -26,7 +40,21 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	_clues = Part2.evidence()
 	for c2 in _clues:
 		var cl: Dictionary = c2
-		level.add_interactable("clue_" + String(cl.id), Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)), 1.8, "Prohlédnout")
+		level.add_interactable("clue_" + String(cl.id), Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)), 1.8, String(PROMPTS.get(String(cl.id), "Prohlédnout")))
+		# a bobbing gold "?" over the oddity: seen from far away, it says "look at this" before the [E] prompt appears
+		var mark := Label3D.new()
+		mark.name = "ClueMark_" + String(cl.id)
+		mark.text = "?"
+		mark.font_size = 96
+		mark.pixel_size = 0.008
+		mark.outline_size = 14
+		mark.modulate = Color(1.0, 0.86, 0.4)
+		mark.outline_modulate = Color(0.25, 0.12, 0.0)
+		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		mark.no_depth_test = true
+		mark.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 3.3, 1.2)
+		level.add_child(mark)
+		cl["mark"] = mark
 		var glow := OmniLight3D.new()
 		glow.name = "ClueGlow_" + String(cl.id)
 		glow.light_color = Color(1.0, 0.85, 0.5)
@@ -46,6 +74,14 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	_folder.add_theme_constant_override("outline_size", 5)
 	_folder.position = Vector2(24, 200)
 	_layer.add_child(_folder)
+	_journal = Label.new()
+	_journal.add_theme_font_size_override("font_size", 19)
+	_journal.add_theme_color_override("font_color", Color("ffe9a8"))
+	_journal.add_theme_color_override("font_outline_color", Color("252c33"))
+	_journal.add_theme_constant_override("outline_size", 5)
+	_journal.position = Vector2(24, 232)
+	_journal.visible = false
+	_layer.add_child(_journal)
 	_refresh_folder()
 
 func total() -> int:
@@ -61,13 +97,50 @@ func _process(delta: float) -> void:
 	for c in _clues:
 		var cl: Dictionary = c
 		var g := cl.get("glow") as OmniLight3D
+		var done: bool = String(cl.id) in found
 		if g and is_instance_valid(g):
-			var done: bool = String(cl.id) in found
 			g.light_energy = 0.0 if done else (0.25 if _locked() else 1.0 + sin(_clock * 2.2) * 0.35)
+		var mark := cl.get("mark") as Label3D
+		if mark and is_instance_valid(mark):
+			var dx := absf(player.global_position.x - Part2.world_x(float(cl.x)))
+			mark.visible = not done and not _locked() and dx < 30.0
+			mark.position.y = float(cl.get("y", 0.0)) + 3.3 + sin(_clock * 2.6) * 0.12
 		for it in level.interactables:
 			if it.id == "clue_" + String(cl.id):
-				(it.label as Label3D).text = "[E] Prohlédnout" if not _locked() else "(nejdřív boj)"
+				(it.label as Label3D).text = "[E] " + String(PROMPTS.get(String(cl.id), "Prohlédnout")) if not _locked() else "(nejdřív boj)"
+		_tease(cl, done)
 	_folder.visible = Game.state == Game.State.PLAY
+	_journal.visible = Game.state == Game.State.PLAY and Input.is_key_pressed(KEY_TAB)
+	if _journal.visible:
+		_journal.text = _journal_text()
+
+# Kája comments once on a clue he comes near (not during a fight): the oddity is named, the first one also explains the key.
+func _tease(cl: Dictionary, done: bool) -> void:
+	var id := String(cl.id)
+	if done or _teased.has(id) or not TEASERS.has(id) or _locked() or Game.state != Game.State.PLAY or player.dead:
+		return
+	if not get_tree().get_nodes_in_group("enemy").is_empty():
+		return
+	if absf(player.global_position.x - Part2.world_x(float(cl.x))) > 11.0:
+		return
+	_teased[id] = true
+	Game.say(String(TEASERS[id]), 4.0)
+	if not _first_hint_done and hud:
+		_first_hint_done = true
+		hud.show_hint("E – prohlédnout podezřelou věc (nad ní svítí ?)  ·  nález se zapíše do složky TAJNÉ – MLÉKO, Tab ji ukáže celou", 9.0)
+
+# The whole folder: found entries in full, the others as blanks that name where to look (the zone).
+func _journal_text() -> String:
+	var lines := ["TAJNÉ – MLÉKO  %d/%d" % [found.size(), _clues.size()]]
+	for c in _clues:
+		if String(c.id) in found:
+			lines.append(String(c.get("text", "")))
+		else:
+			lines.append("%s – ??? (%s)" % [String(c.id).to_upper(), _zone_name(String(c.get("zone", "")))])
+	return "\n".join(lines)
+
+func _zone_name(id: String) -> String:
+	return String({"estate": "sídliště", "industry": "průmyslová zóna", "fields": "pole", "forest": "les", "jzd": "JZD Rudý Říjen"}.get(id, "dál na trase"))
 
 # Called by Main when E is pressed next to an interactable "clue_*".
 func interact(it: Dictionary) -> bool:
@@ -96,6 +169,13 @@ func _collect(cl: Dictionary) -> void:
 	if hud and cl.has("next"):
 		hud.set_objective(String(cl.next))
 	_refresh_folder()
+	if _folder_tw:
+		_folder_tw.kill()
+	_folder.modulate = Color(1.6, 1.4, 0.8)      # the folder flashes: the find is written down
+	_folder_tw = _folder.create_tween()
+	_folder_tw.tween_property(_folder, "modulate", Color.WHITE, 1.2)
+	if found.size() == 1 and hud:
+		hud.show_hint("Zapsáno do složky TAJNÉ – MLÉKO (vlevo nahoře, Tab = celá složka). Další stopa je v úkolu nahoře.", 7.0)
 	collected.emit(String(cl.id), found.size())
 
 func _refresh_folder() -> void:

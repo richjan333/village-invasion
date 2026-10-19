@@ -45,9 +45,11 @@ func _run() -> void:
 				var vis: Array = so.get_meta("vis")
 				check(vis.size() == 1 and not roots.has(vis[0]), "Cover visual root must be unique")
 				roots[vis[0]] = true
-				var merged := vis[0].get_node("Merged") as MeshInstance3D
-				for surface in merged.mesh.get_surface_count():
-					check(merged.get_surface_override_material(surface) != null, "Merged cover lost its material")
+				var meshes:Array = vis[0].find_children("*","MeshInstance3D",true,false)
+				check(not meshes.is_empty(), "Cover has no visible mesh")
+				for mesh:MeshInstance3D in meshes:
+					for surface in mesh.mesh.get_surface_count():
+						check(mesh.get_active_material(surface)!=null,"Cover lost its material")
 		check(found, "Missing cover at %s,%s" % [spec[1], spec[2]])
 	await _check_routes(level, "intact")
 	# Every cover, including all merged wreck details, must disappear completely.

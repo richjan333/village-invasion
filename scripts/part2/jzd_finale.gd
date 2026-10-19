@@ -136,7 +136,9 @@ func start() -> void:
 	_timer = 11.0
 	camera.distance = 21.0
 	hud.set_objective("Poslední svoz: tři krávy stoupají! Znič napájecí uzly.")
-	Game.say("Boženka: Já to říkám od jara!", 4)
+	Game.say("Boženka: Já to říkám od jara! Ty uzly drží ten talíř – shoď je!", 4.5)
+	hud.show_hint("Zářící UZEL (šipka) = zdroj paprsku: 3 zásahy ho vypnou. Ostatní chrání štít.", 11.0)
+	get_tree().create_timer(5.2).timeout.connect(_recognition_line)
 	# Live abduction has no failure timer. The cows remain recoverable forever.
 	_cow_tween = create_tween().set_parallel(true)
 	for cow in cows:
@@ -180,8 +182,68 @@ func _spawn_next() -> void:
 		_queue.pop_front()
 	_timer = 0.9 # retry a blocked/off-floor spawn; never silently lose a reinforcement
 
+# What Kája recognises when the light comes on: the latest clue he has found says what it is that he sees (the clues are the causal chain of the part).
+const RECOGNITION := {
+	"d4": "Kája: Tohle je ten stroj z Hajného fotky. Kužel a krávy v něm.",
+	"d3": "Kája: Spálený kruh, stopy jen dovnitř… tohle ho vypálilo.",
+	"d2": "Kája: Tohle vysálo továrně proud ve tři dvanáct. Příčina: nad.",
+	"d1": "Kája: Tak takhle ta konev přistála. Pustili ji shora.",
+}
+# The finished chain, one fragment per clue found (the conclusion of the part is built from what the player really collected).
+const RECAP := {
+	"d1": "konev dopadla na střechu shora",
+	"d2": "elektroměr: špička ve tři dvanáct a pak nula, příčina nad",
+	"d3": "spálený kruh se stopami jen dovnitř",
+	"d4": "Hajného fotka s kuželem a krávami v něm",
+}
+# What the Committee makes of the report, by the number of clues in the folder (design doc § 4); 5/5 comes with the whole conversation.
+const REPORT_EDIT := {
+	"low": "Dobytek vyslán na zahraniční stáž. Plán splněn.",
+	"mid": "Zaznamenán mimořádný pohyb dobytka směrem vzhůru. Příčina vyšetřována.",
+	"full": "Dobytek odvezen mimozemskou technikou.",
+}
+var _skip := false
+var _epilogue_running := false
+
+func _input(event: InputEvent) -> void:
+	if _epilogue_running and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		_skip = true
+
+# Real-time wait that Enter / Space cuts short (the epilogue is a cutscene).
+func _pause(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until and not _skip:
+		await get_tree().process_frame
+
+func _recognition_line() -> void:
+	if state != State.REVEAL and state != State.FIGHT:
+		return
+	for id in ["d4", "d3", "d2", "d1"]:
+		if id in evidence.found:
+			Game.say(String(RECOGNITION[id]), 4.5)
+			return
+	Game.say("Kája: Tak tohle je ta zahraniční stáž?", 4.0)
+
+func recap_text() -> String:
+	var parts: Array[String] = []
+	for id in ["d1", "d2", "d3", "d4"]:
+		if id in evidence.found:
+			parts.append(String(RECAP[id]))
+	if parts.is_empty():
+		return "Kája: Důkazy jsem minul, ale tohle mi stačí. Vidím to na vlastní oči."
+	return "Kája: %s – a teď to vidím na vlastní oči. Všechno do sebe zapadá." % "; ".join(parts)
+
+# 0-2 clues in the folder: the absurd edit, 3-4: "under investigation", all five: the truth, which the Committee then refuses to write down.
+func report_edit(count: int) -> String:
+	if count >= 5:
+		return String(REPORT_EDIT["full"])
+	return String(REPORT_EDIT["mid"] if count >= 3 else REPORT_EDIT["low"])
+
 func rescue() -> void:
 	state = State.RESCUE
+	hud.set_objective("Tři krávy zachráněny. Talíř odlétá.")
+	evidence._layer.hide() # keep the folder clear of the longer cinematic captions and cards
+	_skip = false
 	if _cow_tween:
 		_cow_tween.kill()
 	for beam in nodes:
@@ -189,6 +251,7 @@ func rescue() -> void:
 			beam.shutdown()
 	_hull.set_deferred("collision_layer", 0)
 	player.invulnerable = true
+	player.locked = true      # the epilogue is a cutscene (Enter / Space skip it)
 	camera.focus_active = true
 	camera.focus_pos = Vector2(Part2.world_x(1850.0), 4.3)
 	camera.focus_dist = 22
@@ -201,23 +264,138 @@ func rescue() -> void:
 		Game.say("Kája: Oni je… odvážejí.", 3.4))
 	for i in cows.size():
 		tw.parallel().tween_property(cows[i], "position", Vector3(1824 - i * 2, 0, -1.8 - i * 0.7), 5.0).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(saucer, "position", Vector3(1880, 40, -48), 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 4.0))
-	tw.tween_interval(4.2)
-	tw.tween_callback(_finish)
+	# the damaged saucer climbs toward the silhouette that hangs over the farm: it reports in
+	tw.parallel().tween_property(saucer, "position", Vector3(1866, 24, -43), 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(saucer, "scale", Vector3.ONE * 0.25, 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_epilogue)
+
+# The answer from above, the verdict of the Committee: Radio, milkmaid, Kája's conclusion built from the clues, the question that remains.
+func _epilogue() -> void:
+	_epilogue_running = true
+	hud.show_hint("Enter / mezerník – přeskočit závěrečný rozhovor", 35.0)
+	_signal_pulse(Vector3(1866, 24, -43))
+	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
+	await _pause(1.6)
+	_answer_from_the_clouds()
+	await _pause(3.0)
+	Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 3.4)
+	await _pause(3.8)
+	var recap := recap_text()
+	var reading_time := clampf(recap.length() / 22.0, 4.0, 14.0)
+	Game.say(recap, reading_time)
+	await _pause(reading_time + 0.4)
+	Game.say("Kája: Krávy unášejí mimozemšťané.", 3.0)
+	await _pause(3.3)
+	Game.say("Boženka: No jo, ale proč zrovna krávy?", 3.2)
+	await _pause(3.6)
+	Game.say("Kája: …Tohle je dobrá otázka.", 2.8)
+	await _pause(3.0)
+	await _finish()
+
+# The damaged saucer sends its position: three rings spread over the farm.
+func _signal_pulse(at: Vector3) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.5, 1.0, 0.85, 0.8)
+	mat.no_depth_test = true
+	for i in 3:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.9
+		torus.outer_radius = 1.0
+		ring.mesh = torus
+		ring.material_override = mat.duplicate()
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.position = at
+		ring.rotation.x = PI / 2.0
+		ring.scale = Vector3.ONE * 0.2
+		add_child(ring)
+		var t := ring.create_tween()
+		t.tween_interval(i * 0.7)
+		t.tween_property(ring, "scale", Vector3.ONE * 9.0, 2.2).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_property(ring.material_override, "albedo_color:a", 0.0, 2.2)
+		t.tween_callback(ring.queue_free)
+	Sfx.play("zap", -6.0, 0.5)
+
+# Something answers over the clouds: two more dark silhouettes slide into the sky (the existing mothership model), and from several places it lows.
+func _answer_from_the_clouds() -> void:
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0.03, 0.04, 0.07, 0.0)
+	var n := 0
+	for e in [[Vector3(1818, 31, -86), 1.5], [Vector3(1915, 36, -102), 1.9]]:
+		var ship := Art.model("mothership", false)
+		if ship == null:
+			continue
+		n += 1
+		ship.name = "EpilogueShip%d" % n
+		ship.position = e[0] + Vector3(-18, 6, 0)
+		ship.scale = Vector3.ONE * float(e[1])
+		add_child(ship)
+		_shade_all(ship, shade)
+		var t := ship.create_tween().set_parallel(true)
+		t.tween_property(ship, "position", e[0], 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var fade := create_tween()
+	fade.tween_property(shade, "albedo_color:a", 0.92, 3.0)
+	# lowing from several places (the cows are gone; the sound comes from the empty yards)
+	for i in 4:
+		var x := 1790.0 + i * 38.0
+		var label := Label3D.new()
+		label.text = "Búúúú…"
+		label.font_size = 40
+		label.pixel_size = 0.007
+		label.modulate = Color(0.9, 0.85, 0.7, 0.0)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.shaded = false
+		label.position = Vector3(x, 3.2 + (i % 2) * 1.2, -3.0)
+		add_child(label)
+		var lt := label.create_tween()
+		lt.tween_interval(i * 0.55)
+		lt.tween_property(label, "modulate:a", 1.0, 0.4)
+		lt.tween_interval(1.6)
+		lt.tween_property(label, "modulate:a", 0.0, 0.8)
+		lt.tween_callback(label.queue_free)
+
+func _shade_all(n: Node, mat: Material) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_override = mat
+	for c in n.get_children():
+		_shade_all(c, mat)
 
 func _finish() -> void:
-	state = State.DONE
-	camera.focus_active = false
 	# Record the eyewitness evidence only after the actual rescue.
 	if not "d5" in evidence.found:
 		for clue in evidence._clues:
 			if clue.id == "d5":
 				evidence._collect(clue)
+	camera.focus_active = false
+	var count := evidence.found.size()
+	var edit := report_edit(count)
+	var detail := "ÚV po úpravě: „%s“" % edit
+	if count >= 5:
+		detail += "\nPředseda: „Tohle nemůžeme zapsat.“\nTajemník: „Pak ji upravíme.“\nZapisovatelka: „…Už jsem to napsala.“"
+	await hud.card_in("Zpráva pro ÚV", "Kája: „Krávy unášejí mimozemšťané.“", detail, 0.8, 4.0 if count >= 5 else 3.0)
+	await _pause(5.5 if count >= 5 else 3.8)
+	await hud.card_out(0.4)
+	state = State.DONE
+	_epilogue_running = false
+	player.locked = false
 	Game.set_state(Game.State.WIN)
 	Sfx.play("win", -8)
 	# Covers the generic part-one win screen without changing shared Hud.
-	hud.card_in("2. část – KONEC", "Krávy nalezeny. Většina mimo katastr.", "Zachráněny 3 krávy.\nTAJNÉ – MLÉKO: %d/5\n\nEnter – hrát znovu" % evidence.found.size())
+	hud.card_in("2. část – KONEC", "Krávy nalezeny. Většina mimo katastr.", end_summary(), 0.6, 3.2)
+
+func end_summary() -> String:
+	var marks := PackedStringArray()
+	for id in ["d1", "d2", "d3", "d4", "d5"]:
+		marks.append("%s %s" % [id.to_upper(), "[x]" if id in evidence.found else "[ ]"])
+	var text := "Zachráněny 3 krávy. Zbytek stáda mimo katastr.\nTAJNÉ – MLÉKO: %d/5   %s" % [evidence.found.size(), "  ".join(marks)]
+	if evidence.found.size() >= 5:
+		text += "\nPlná zpráva odemkla Kájův komentář ke 3. části: „Zítra se zeptám, proč zrovna krávy.“"
+	return text + "\n\nEnter – hrát znovu"
 
 func _exit_tree() -> void:
 	for span in _covers:

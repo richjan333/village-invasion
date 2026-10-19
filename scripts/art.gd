@@ -8,6 +8,15 @@ static var _outline_mat: ShaderMaterial = null
 static var _cache := {}
 
 static var _outline_thin := {}
+static var visual := VisualStyle.new()
+const VISUAL_MODELS := {
+	"house_a":"house_a_bevel", "house_c":"house_c_bevel", "house_bungalow":"house_bungalow_bevel",
+	"car_teal":"car_teal_bevel", "car_pink":"car_pink_bevel", "car_wartburg":"car_wartburg_bevel",
+	"fence":"fence_bevel", "lamp":"lamp_bevel", "visual_planter":"preview_planter",
+	"panelak_t5":"panelak_t5_refined", "panelak_t6":"panelak_t6_refined", "panelak_t7":"panelak_t7_refined",
+	"hriste":"hriste_refined", "pine":"pine_lab", "pine2":"pine2_lab",
+	"kulturni_dum":"kulturni_dum", "obchodni_dum":"obchodni_dum", "uv":"uv",
+}
 static var no_outline := false     # dev: gallery --nooutline to inspect geometry
 
 # F toggles the window flashing (photosensitivity): all lit panes share one material
@@ -129,6 +138,14 @@ static func monoscope(half: Vector2, centre: Vector2, seed_v := 0.0) -> ShaderMa
 	return m
 
 static func pattern(a: Color, b: Color, mode: int, cell: float, use_xz := false, origin := Vector2.ZERO, extent := Vector2.ONE, seed_v := 0.0) -> ShaderMaterial:
+	if mode == 9 and use_xz:
+		var tile_key := "PBR_PAVING"+str([a,b])
+		if not _cache.has(tile_key):
+			var paving := ShaderMaterial.new()
+			paving.shader = preload("res://shaders/visual/paving.gdshader")
+			paving.set_shader_parameter("base_color",a.lerp(b,0.5))
+			_cache[tile_key]=paving
+		return _cache[tile_key]
 	var key := "PAT%s|%s|%d|%s|%s|%s|%s|%s" % [a.to_html(), b.to_html(), mode, cell, use_xz, origin, extent, seed_v]
 	if _cache.has(key):
 		return _cache[key]
@@ -174,7 +191,7 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 
 # Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
 static func model(model_name: String, outline := true) -> Node3D:
-	var path := "res://assets/models/%s.glb" % model_name
+	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
 	if not ResourceLoader.exists(path):
 		push_warning("missing model " + path)
 		return null
@@ -187,12 +204,18 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.free()
 		inst = inner
 	set_civilian_pose(inst, false)
+	if model_name in CHAR_MODELS and model_name!="hero":outline=false
 	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
 	_building = false
 	for bp in BUILDING_PREFIXES:
 		if model_name.begins_with(bp):
 			_building = true
-	_restyle(inst, outline, model_name in CHAR_MODELS)
+	if model_name in CHAR_MODELS or model_name.begins_with("tv") or model_name == "crt":
+		_restyle(inst, outline, model_name in CHAR_MODELS)
+	else:
+		visual.restyle(inst,model_name)
+	if model_name.begins_with("oak") or model_name == "fruit_tree":
+		VisualTrees.apply(inst,model_name)
 	if model_name in CHAR_MODELS:
 		Rig.split_legs(inst)
 	return inst
@@ -214,6 +237,19 @@ static func set_civilian_pose(root: Node3D, civilian: bool) -> void:
 # Bakes every mesh below `root` that is not part of (or inside) one of the `keep` nodes into one mesh with one surface per
 # material: a villager has ~100 surfaces, but only ~16 distinct materials. `keep` are the animated pivots; hidden nodes are dropped.
 static func merge_static(root: Node3D, keep: Array) -> void:
+	# Keep instanced leaves when the source trunk meshes are merged/freed.
+	for leaf:MultiMeshInstance3D in root.find_children("*","MultiMeshInstance3D",true,false):
+		var parent:Node=leaf
+		var protected:=false
+		var xf:=Transform3D.IDENTITY
+		while parent!=root:
+			if parent in keep or (parent is Node3D and not parent.visible):protected=true;break
+			if parent is Node3D:xf=parent.transform*xf
+			parent=parent.get_parent()
+			if parent==null:protected=true;break
+		if not protected and leaf.get_parent()!=root:
+			leaf.reparent(root,false)
+			leaf.transform=xf
 	var buckets := {}      # material -> SurfaceTool
 	var gone: Array[Node] = []
 	_collect_static(root, Transform3D.IDENTITY, keep, buckets, gone)
@@ -241,8 +277,12 @@ static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Di
 		var cx := xf * (c as Node3D).transform
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).skin == null:
 			var mi := c as MeshInstance3D
+			if mi is Block:
+				VisualWorld.freeze_block(mi)
 			for si in mi.mesh.get_surface_count():
-				var mat: Material = mi.get_surface_override_material(si)
+				var mat: Material = mi.material_override
+				if mat == null:
+					mat = mi.get_surface_override_material(si)
 				if mat == null:
 					mat = mi.mesh.surface_get_material(si)
 				if not buckets.has(mat):

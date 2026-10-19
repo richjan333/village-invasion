@@ -111,6 +111,18 @@ def siren():
         out.append((saw(ph) * 0.45 + tri(ph * 2) * 0.25 + sine(ph) * 0.35) * trem)
     save("siren", lowpass(out, 0.4), 0.5)
 
+def phone():
+    # 1984 telephone bell: a metallic two-tone clapper trill (about 22 hits a second) for 1.5 s, then a pause; loops as one ring cycle
+    out = []
+    for i in range(n(1.5)):
+        t = i / SR
+        hit = (t * 22.0) % 1.0                                   # position inside one hammer strike
+        env = math.exp(-hit * 5.5) * min(1.0, t * 60) * min(1.0, (1.5 - t) * 40)
+        a = sine(1180 * t) + 0.7 * sine(1530 * t) + 0.35 * sine(2310 * t)
+        out.append(a * env * 0.45)
+    out += [0.0] * n(2.1)
+    save("phone", lowpass(out, 0.7), 0.6)
+
 def win():
     out = []; ph = 0.0
     for f, d in ((392, 0.14), (523, 0.14), (659, 0.14), (784, 0.5)):
@@ -300,7 +312,7 @@ def crowd_screams():
     for k in range(3): crowd_scream(k)
 
 import sys
-for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
+for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, phone, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
         continue
     f()

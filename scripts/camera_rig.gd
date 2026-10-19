@@ -16,8 +16,8 @@ var _turn_shot := false
 var _fade_rect: ColorRect
 var _fade_time := -1.0
 var target: Player
-var distance := 17.0
-var height := 4.6        # higher with a flatter pitch: more sky and roofs, the underground strip is ~20 % of the picture
+var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
+var height := 4.3        # lower than before so the distance ruler under the road is fully in frame
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
 var smooth := 5.0
 var _x := 0.0
@@ -66,6 +66,8 @@ func _house_blend() -> float:
 func _arena_blend() -> float:
 	if Game.part2:
 		return 0.0
+	if focus_active:
+		return 0.0      # a scripted close-up (the house, the Committee room) always uses the side view, even on the square
 	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
 
 func _arena_goal() -> Vector3:

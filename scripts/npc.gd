@@ -3,6 +3,8 @@ extends StaticBody3D
 # Villager. Never moves: armed ones pop out of a window / from behind a
 # barricade, fire at robots in range and duck again; unarmed ones just hide.
 
+const WINDOW_YAW_CENTER := -PI / 2.0 # model +X faces out through the window (+Z)
+const WINDOW_YAW_LIMIT := PI / 4.0
 const RANGE := 15.0
 const MAX_HEALTH := 30
 # weapon: [ammo, damage, seconds between shots, reload seconds, barrel scale, barrel x, stock scale, stock x]
@@ -42,6 +44,20 @@ var style := "reactive"         # up: always aims skyward, straight: always leve
 var _talker := true
 var _lean := 0.0
 var _pitch := 0.0
+var _window_hip := Vector3(0, .7, 0)
+var _window_wall_z := -.35 # facade relative to the window marker; panel blocks override this
+var _window_body_points := PackedVector3Array()
+var _window_exposure := .35
+var _window_exposure_v := 0.0
+var _window_yaw_v := 0.0
+var _window_yaw := 0.0
+var _window_turning := false
+var _window_right_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT
+var _window_left_yaw := WINDOW_YAW_CENTER - WINDOW_YAW_LIMIT
+var _window_weapon_points := PackedVector3Array()
+var _window_gun_z := 0.0
+var _window_arm_z := 0.0
+var _window_hand := Vector3(0, -.6, 0)
 var _head: Node3D
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
 var _look_t := randf() * 20.0
@@ -103,13 +119,41 @@ func _ready() -> void:
 	if mode == "stand":
 		_loco_idle = Locomotion.new(_model, "villager")
 	if mode == "window":
-		# leaning out of a window: hips on the sill, no legs; the body bends over the sill
-		_base = -0.7
-		_duck_depth = 0.2
-		for leg in ["LegL", "LegR"]:
-			var l := _model.get_node_or_null(leg) as Node3D
-			if l:
-				l.visible = false
+		var stick := _model.find_child("Walking_stick", true, false) as Node3D
+		if stick: stick.hide() # leave walking props inside, not hanging through the sill
+		# Use this character's hips; the villagers have different proportions.
+		var hips := 0.0
+		var legs := 0
+		for name_ in ["LegL", "LegR"]:
+			var leg := _model.get_node_or_null(name_) as Node3D
+			if leg:
+				hips += leg.position.y
+				legs += 1
+				leg.hide()
+		if legs > 0: _window_hip.y = hips / legs
+		# Cache conservative torso mesh bounds, including belly/belt: hip anchoring alone
+		# says nothing about the flesh below the sill during a turn.
+		for part in _model.get_children():
+			if not part is MeshInstance3D: continue
+			var bounds: AABB = part.get_aabb()
+			var corners := PackedVector3Array()
+			var bottom := INF
+			var top := -INF
+			for corner in 8:
+				var point: Vector3 = part.transform * bounds.get_endpoint(corner)
+				corners.append(point)
+				bottom = minf(bottom, point.y)
+				top = maxf(top, point.y)
+			if bottom < _window_hip.y + .15 and top > _window_hip.y - .2:
+				_window_body_points.append_array(corners)
+		_base = .08 - _window_hip.y
+		_duck_depth = .24
+		_window_yaw = WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
+		if _gun_pivot: _window_gun_z = _gun_pivot.position.z
+		if _arm_b:
+			_window_arm_z = _arm_b.position.z
+			var hand := _arm_b.find_child("Support_hand", true, false) as MeshInstance3D
+			if hand: _window_hand = hand.transform * hand.get_aabb().get_center()
 	var wr := randf()
 	weapon = "pistol" if wr < 0.3 else ("rifle" if wr < 0.55 else "shotgun")
 	var sr := randf()
@@ -140,10 +184,22 @@ func _ready() -> void:
 	cs.shape = b
 	cs.position.y = 0.75
 	add_child(cs)
+	if mode == "window" and _gun_pivot:
+		# Keep the same shoulder and hands throughout the sweep.
+		_gun_pivot.position.z = _window_gun_z * .65
+		if _arm_b: _arm_b.position.z = _window_arm_z * .35
+		for mesh: MeshInstance3D in _gun_pivot.find_children("*", "MeshInstance3D", true, false):
+			var local := _model.global_transform.affine_inverse() * mesh.global_transform
+			for corner in 8:
+				_window_weapon_points.append(local * mesh.get_aabb().get_endpoint(corner))
+		_window_right_yaw = _window_frame_yaw(1)
+		_window_left_yaw = _window_frame_yaw(-1)
+		_window_yaw = _window_right_yaw if facing > 0 else _window_left_yaw
 	_set_duck(0.0 if mode == "stand" else IDLE_DUCK)
+	if mode == "window": _window_pose(0.0, 1.0)
 
 func can_be_hit() -> bool:
-	return not dead and not dormant and not protected and _duck < HIT_DUCK
+	return not dead and not dormant and not protected and _duck < HIT_DUCK and (mode != "window" or _window_exposure > .6)
 
 # Waiting for phase 2: invisible, untargetable and idle.
 func make_protected() -> void:
@@ -236,7 +292,7 @@ func _physics_process(delta: float) -> void:
 			_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, _pose_angle(), clampf(delta * 12.0, 0.0, 1.0))
 			if _hinge:
 				_hinge.rotation.z = lerpf(_hinge.rotation.z, 0.0, delta * 18.0)
-		if _arm_b and _gun_pivot.visible:
+		if _arm_b and _gun_pivot.visible and mode != "window":
 			_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, clampf(delta * 16.0, 0.0, 1.0))
 	_kick_v += (-_kick * 220.0 - _kick_v * 14.0) * delta
 	_kick += _kick_v * delta
@@ -248,25 +304,96 @@ func _physics_process(delta: float) -> void:
 	var wob := 1.0 + 0.012 * sin(_breath * 2.2)
 	_model.scale = Vector3(float(facing), wob, 1.0)
 	if mode == "window":
-		var a := -_kick * facing      # only the recoil kick tilts him sideways; leaning out is the pitch below
-		_model.rotation.z = a
-		# the body points into the room (hips on the sill, legs behind the wall), head, shoulders and gun lean out of the window
-		var pitch := 0.55
-		if _state == "peek":
-			pitch = 0.8
-		elif _state == "duck":
-			pitch = 0.1
-		elif _state == "reload":
-			pitch = 0.25
-		_pitch = lerpf(_pitch, pitch, clampf(delta * 8.0, 0.0, 1.0))
-		_model.rotation.x = _pitch
-		_model.position.z = 0.12 - 0.82 * sin(_pitch)         # the hips stay on the sill whatever the lean
-		_model.position.x = 0.82 * sin(a)                      # bend at the hips
-		_model.position.y = _base - _duck_depth * _duck + 0.82 * (1.0 - cos(a)) + 0.82 * (1.0 - cos(_pitch))
+		_window_pose(delta, wob)
 	else:
 		_model.rotation.z = -_kick * facing
 	_life(delta)
 	_bubble_check()
+
+# Withdraw before changing sides; keep the hips anchored to the actual sill.
+# The turn is a real rotation, not a one-frame mirrored silhouette.
+func _window_pose(delta: float, breath: float) -> void:
+	var desired_yaw := _window_right_yaw if facing > 0 else _window_left_yaw
+	_window_turning = absf(_window_yaw - desired_yaw) > .025
+	var exposure := 1.0 if _state == "peek" else (.35 if _state == "idle" else .05)
+	if _window_turning:
+		exposure = .05
+		if _window_exposure < .24:
+			var turn_offset := _window_yaw - desired_yaw
+			var turn_step := (_window_yaw_v + 6.0 * turn_offset) * delta
+			var turn_decay := exp(-6.0 * delta)
+			_window_yaw = desired_yaw + (turn_offset + turn_step) * turn_decay
+			_window_yaw_v = (_window_yaw_v - 6.0 * turn_step) * turn_decay
+	else:
+		_window_yaw = desired_yaw
+		_window_yaw_v = 0.0
+	# Critically damped motion starts and stops softly, including interrupted peeks.
+	var rate := 11.0 if exposure > _window_exposure else 14.0
+	var offset := _window_exposure - exposure
+	var step := (_window_exposure_v + rate * offset) * delta
+	var decay := exp(-rate * delta)
+	_window_exposure = exposure + (offset + step) * decay
+	_window_exposure_v = (_window_exposure_v - rate * step) * decay
+	_pitch = lerpf(.02, .10, _window_exposure)
+	var roll := clampf(-_kick, -.045, .045)
+	var basis_ := Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.UP, _window_yaw) * Basis(Vector3.BACK, roll)
+	basis_ = basis_.scaled_local(Vector3(1, breath, 1))
+	# The rifle stays in its authored hands: no side swap, no independent yaw.
+	if _gun_pivot: _gun_pivot.rotation.y = 0.0
+	if _arm_b and _gun_pivot:
+		var reach := .5
+		var grip := _gun_pivot.transform * Vector3(reach, -.04, 0)
+		var to_grip := grip - _arm_b.position
+		var hand_pose := Quaternion(_window_hand.normalized(), to_grip.normalized())
+		_arm_b.quaternion = _arm_b.quaternion.slerp(hand_pose, 1.0 - exp(-14.0 * delta))
+	var anchor := Vector3(0, .08 - _duck_depth * _duck, lerpf(-.40, -.22, _window_exposure))
+	# Below the opening, every torso vertex must remain behind the inner
+	# facade. Check edge/sill intersections too, not just vertex endpoints.
+	var front := _window_body_front(basis_, anchor.y)
+	if front != -INF:
+		anchor.z = minf(anchor.z, _window_wall_z - .06 - front)
+	_model.transform = Transform3D(basis_, anchor - basis_ * _window_hip)
+
+func _window_frame_yaw(direction: int) -> float:
+	# Bound the whole held assembly, including barrel and stock, by the
+	# inner jambs. Leave room for recoil; rotation belongs to the body only.
+	var low := 0.0
+	var high := WINDOW_YAW_LIMIT
+	for iteration in 12:
+		var angle := (low + high) * .5
+		var yaw_basis := Basis(Vector3.UP, WINDOW_YAW_CENTER + angle * direction)
+		var fits := true
+		for point in _window_weapon_points:
+			if absf((yaw_basis * (point - _window_hip)).x) > .53:
+				fits = false
+				break
+		if fits: low = angle
+		else: high = angle
+	return WINDOW_YAW_CENTER + low * direction
+
+func _window_body_front(body_basis: Basis, hip_y: float) -> float:
+	# Reserve 14 cm above the sill too, avoiding a depth jump as the waist
+	# clears the opening. Clip conservative mesh bounds; include crossings:
+	# an edge can cut the wall even when neither endpoint lies inside it.
+	var front := -INF
+	for start in range(0, _window_body_points.size(), 8):
+		var corners := PackedVector3Array()
+		for i in 8:
+			var point := body_basis * (_window_body_points[start+i] - _window_hip)
+			point.y += hip_y
+			corners.append(point)
+			if point.y <= .18: front = maxf(front, point.z)
+		for i in 8:
+			for j in range(i+1, 8):
+				var a := corners[i]
+				var b := corners[j]
+				if (a.y < .18 and b.y > .18) or (b.y < .18 and a.y > .18):
+					front = maxf(front, a.lerp(b, (.18-a.y)/(b.y-a.y)).z)
+	return front
+
+func _window_ready() -> bool:
+	var desired_yaw := _window_right_yaw if facing > 0 else _window_left_yaw
+	return absf(_window_yaw - desired_yaw) < .025 and _window_exposure > .88 and (_gun_pivot == null or absf(_gun_pivot.rotation.y) < .05)
 
 # Small signs of life: the head glances around (and follows the hero when he is near), standing ones shift their weight from foot to foot.
 func _life(delta: float) -> void:
@@ -374,7 +501,7 @@ func _exit_tree() -> void:
 # --- break-action reload: tilt the gun down, snap the barrel open, eject the shells, load, snap shut
 func _animate_reload() -> void:
 	var t := _reload_t
-	var down := -1.15 if weapon != "pistol" else -0.45
+	var down := -.4 if mode == "window" else (-1.15 if weapon != "pistol" else -0.45)
 	var open := -0.6 if weapon != "pistol" else 0.0
 	if t < 0.3:
 		var k := t / 0.3
@@ -399,6 +526,8 @@ func _animate_reload() -> void:
 
 # Where the gun points: the style decides between always up, always level and "raise it when robots come".
 func _pose_angle() -> float:
+	if mode == "window" and (_state != "peek" or _window_turning):
+		return .05
 	var aimed := atan2(_aim_dir.y, absf(_aim_dir.x))
 	match style:
 		"up":
@@ -410,6 +539,11 @@ func _pose_angle() -> float:
 	return 0.12 if _threat else -0.6
 
 func _find_target() -> Enemy:
+	# Finish aiming at a valid target rather than swapping sides every scan.
+	if mode == "window" and is_instance_valid(_target) and not _target.dead:
+		var delta_ := _target.global_position - global_position
+		if Vector2(delta_.x, delta_.y).length() < RANGE and absf(delta_.y) < 7 and _ray_clear(_target):
+			return _target
 	var best: Enemy = null
 	var best_d := RANGE
 	for n in get_tree().get_nodes_in_group("enemy"):
@@ -429,6 +563,9 @@ func _find_target() -> Enemy:
 func _ray_clear(e: Enemy) -> bool:
 	var from := global_position + Vector3(0, 1.1, 0)
 	var to := Vector3(e.global_position.x, e.aim_point().y, global_position.z)
+	if mode == "window":
+		from = _window_muzzle() if _window_exposure > .8 else global_position + Vector3(0,.6,.8)
+		to = e.aim_point() # sight leaves the opening towards the street, not along the wall
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
@@ -451,6 +588,11 @@ func _armed_logic(delta: float, threatened: bool) -> void:
 					facing = 1 if d.x > 0.0 else -1
 			if _timer <= 0.0:
 				if _target and is_instance_valid(_target) and not _target.dead and _ammo > 0:
+					if mode == "window" and not _window_ready():
+						return
+					if mode == "window" and not _ray_clear(_target):
+						_target = null
+						return
 					_fire()
 					_ammo -= 1
 					_shots_left -= 1
@@ -493,10 +635,19 @@ func _civilian_logic(delta: float, threatened: bool) -> void:
 		if _timer < 2.6:
 			_state = "idle"
 
+func _window_muzzle() -> Vector3:
+	if _hinge:
+		var barrel := _hinge.find_child("barrel", true, false) as MeshInstance3D
+		if barrel:
+			var bounds := barrel.get_aabb()
+			return barrel.global_transform * Vector3(bounds.end.x, bounds.get_center().y, bounds.get_center().z)
+	return _gun_pivot.global_position if _gun_pivot else global_position + Vector3(0,.6,.6)
+
 func _fire() -> void:
 	var from := global_position + Vector3(0, 1.1, 0)
 	if _gun_pivot:
 		from = _gun_pivot.global_position
+	if mode == "window": from = _window_muzzle()
 	var aim := _target.aim_point()
 	aim.z = from.z
 	var dir: Vector3
@@ -518,8 +669,8 @@ func _fire() -> void:
 		var perp := (to_t - dir * along).length()
 		if along > 0.0 and perp < 0.65 and is_instance_valid(_target):
 			end = from + dir * along
-			_target.take_damage(_dmg)
-	muzzle = from + dir * (0.7 if weapon == "pistol" else 1.0)
+			_target.take_damage(_dmg, "npc", self)
+	muzzle = from if mode == "window" else from + dir * (0.7 if weapon == "pistol" else 1.0)
 	# the aliens are drawn on the road: tracers lean toward it, and reach the target's drawn depth
 	var zt: float = _target.visual_point().z if (_target and is_instance_valid(_target)) else from.z + 1.0
 	end.z = from.z + (zt - from.z) * minf(1.0, (end - from).length() / maxf((aim - from).length(), 0.1))
