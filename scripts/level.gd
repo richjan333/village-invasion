@@ -86,6 +86,7 @@ func build() -> void:
 	_attic()
 	_house_colliders()
 	_door()
+	_window_shafts()
 	_group_interior(n0)
 	_layout()
 	_milan()
@@ -1536,6 +1537,119 @@ func swap_to_exterior(animate := true) -> void:
 		exterior.scale = Vector3(1.0, 0.02, 1.0)
 		var tw := create_tween()
 		tw.tween_property(exterior, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# ---- the house in the dark: the intro plays in a black void, only Kája's house stands in it and light falls in through its windows
+
+var void_on := false
+var _void_hidden: Array = []      # level children that were visible before the void
+var _void_env := {}
+
+func set_void(on: bool) -> void:
+	if on == void_on:
+		return
+	void_on = on
+	var env: Environment = null
+	var lights: Array = []
+	for n in get_parent().get_children():
+		if n is WorldEnvironment:
+			env = (n as WorldEnvironment).environment
+		elif n is DirectionalLight3D:
+			lights.append(n)
+	if on:
+		_void_hidden.clear()
+		for c in get_children():
+			if c is Node3D and c != interior and c.visible:
+				_void_hidden.append(c)
+				(c as Node3D).visible = false
+		milan.visible = false
+		if env:
+			_void_env = {"bg": env.background_mode, "amb": env.ambient_light_energy, "fog": env.fog_enabled}
+			env.background_mode = Environment.BG_COLOR
+			env.background_color = Color.BLACK
+			env.ambient_light_energy = 0.12
+			env.fog_enabled = false
+	else:
+		for c in _void_hidden:
+			if is_instance_valid(c):
+				(c as Node3D).visible = true
+		_void_hidden.clear()
+		if env and not _void_env.is_empty():
+			env.background_mode = _void_env.bg
+			env.ambient_light_energy = _void_env.amb
+			env.fog_enabled = _void_env.fog
+	for l in lights:
+		(l as DirectionalLight3D).visible = not on
+
+# The house goes dark: its lamps, the window light and the ambient glow fade to black.
+func fade_house_dark(duration: float) -> void:
+	var env: Environment = null
+	for n in get_parent().get_children():
+		if n is WorldEnvironment:
+			env = (n as WorldEnvironment).environment
+	var tw := create_tween().set_parallel(true)
+	_collect_lights(interior, tw, duration)
+	if env:
+		tw.tween_property(env, "ambient_light_energy", 0.0, duration)
+	await tw.finished
+
+func _collect_lights(n: Node, tw: Tween, duration: float) -> void:
+	if n is Light3D:
+		tw.tween_property(n, "light_energy", 0.0, duration).set_trans(Tween.TRANS_SINE)
+	for c in n.get_children():
+		_collect_lights(c, tw, duration)
+
+# Windows on the back wall throw slanted light into the dark house: every shaft falls the same way (right and down).
+func _window_shafts() -> void:
+	_shaft(win_x, 2.75, 0.85, 0.75, Color(1.0, 0.3, 0.22), 0.6, false)
+	_shaft(-13.7, 2.8, 0.6, 0.6, Color(0.7, 0.8, 1.0), 0.55, true)
+	_shaft(-8.5, F3 + 2.2, 0.5, 0.5, Color(0.6, 0.75, 1.0), 0.5, false)
+
+func _shaft(cx: float, cy: float, hw: float, hh: float, col: Color, alpha: float, pane: bool) -> void:
+	var dir := Vector2(0.8, -1.0)
+	var floor_y := (F3 if cy > F3 else (F2 if cy > F2 else 0.0)) + 0.05
+	var t := (cy - hh - floor_y) / 1.0
+	var d := dir * t
+	if pane:
+		_box(Vector3(cx, cy, -1.5), Vector3(hw * 2.0 + 0.3, hh * 2.0 + 0.3, 0.05), Color(0.95, 0.92, 0.85))
+		_box(Vector3(cx, cy, -1.46), Vector3(hw * 2.0, hh * 2.0, 0.06), col, col, 1.4)
+	# beam: hull of the window rectangle and the rectangle pushed along `d`, fading with distance
+	var pts: Array = [Vector2(cx - hw, cy + hh), Vector2(cx + hw, cy + hh), Vector2(cx + hw, cy + hh) + d, Vector2(cx + hw, cy - hh) + d, Vector2(cx - hw, cy - hh) + d, Vector2(cx - hw, cy - hh)]
+	var near := [true, true, false, false, false, true]
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	for i in pts.size():
+		verts.append(Vector3(pts[i].x, pts[i].y, -1.3))
+		cols.append(Color(col.r, col.g, col.b, alpha if near[i] else 0.0))
+	var idx := PackedInt32Array()
+	for i in range(1, pts.size() - 1):
+		idx.append_array([0, i, i + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# and the real light, so the floor and furniture catch a patch of it
+	var sp := SpotLight3D.new()
+	sp.transform = Transform3D(Basis.looking_at(Vector3(dir.x, dir.y, 0.55).normalized(), Vector3.UP), Vector3(cx, cy, -1.3))
+	sp.light_color = col
+	sp.light_energy = 2.2
+	sp.spot_range = 8.0
+	sp.spot_angle = 38.0
+	add_child(sp)
 
 func _disable_colliders(n: Node) -> void:
 	if n is CollisionShape3D:

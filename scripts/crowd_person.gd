@@ -23,6 +23,7 @@ var _repath_in := 0.0
 var _leaving := false
 var _cur := 0.0
 var _arm: Node3D
+var _rest_arm: Node3D
 var _step_in := randf_range(0.0, 0.5)
 var _bubble_open := false
 var _down := 0.0            # >0: lying on the ground (seconds left)
@@ -87,8 +88,10 @@ func _ready() -> void:
 	var gp := _model.get_node_or_null("GunPivot") as Node3D
 	if gp:
 		gp.visible = false      # they dropped everything
+	Art.set_civilian_pose(_model, true)
+	_rest_arm = _model.get_node_or_null("RestArm") as Node3D
 	_arm = _model.get_node_or_null("ArmB") as Node3D
-	Art.merge_static(_model, [_arm, _model.get_node_or_null("LegL"), _model.get_node_or_null("LegR"), gp])      # ~100 surfaces -> ~16
+	Art.merge_static(_model, [_arm, _rest_arm, _model.get_node_or_null("LegL"), _model.get_node_or_null("LegR"), gp])      # ~100 surfaces -> ~16
 	for m in _model.find_children("*", "GeometryInstance3D", true, false):
 		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # draw-call budget: the crowd is small and fast, no shadow pass
 	add_child(_model)
@@ -137,8 +140,10 @@ func _physics_process(delta: float) -> void:
 	_loco.apply(1.0)
 	if moving:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
-	if _arm:      # the one arm these models have is thrown up in the air, flailing
+	if _arm:      # arms are thrown up in the air while fleeing
 		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5
+	if _rest_arm:
+		_rest_arm.rotation.z = -2.2 + sin(_t * 11.0 + 0.7) * 0.45
 	if moving:
 		_step_in -= delta
 		if _step_in <= 0.0:

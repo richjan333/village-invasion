@@ -34,7 +34,7 @@ static func outline_material(width := 0.0) -> ShaderMaterial:
 	return _outline_mat
 
 # Models made by tools/make_characters.py: finer outlines, and no outline at all on the small face parts.
-const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone"]
+const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone", "rider", "burrower"]
 const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
 const CHAR_OUTLINE := 0.013
 const NO_SHADOW_MODELS := ["hedge", "hedge2", "hedge3", "fence_wire", "fence", "plant", "oak", "oak2", "oak3", "pine", "pine2", "fruit_tree", "bush_round"]   # the crowns are thousands of triangles: no shadow-cascade pass for them
@@ -186,6 +186,7 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.remove_child(inner)
 		inst.free()
 		inst = inner
+	set_civilian_pose(inst, false)
 	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
 	_building = false
 	for bp in BUILDING_PREFIXES:
@@ -195,6 +196,20 @@ static func model(model_name: String, outline := true) -> Node3D:
 	if model_name in CHAR_MODELS:
 		Rig.split_legs(inst)
 	return inst
+
+# Villager models carry a relaxed replacement for the weapon-side arm.
+# Select the matching presentation without removing an arm from unarmed civilians.
+static func set_civilian_pose(root: Node3D, civilian: bool) -> void:
+	var rest := root.get_node_or_null("RestArm") as Node3D
+	if rest == null:
+		return
+	rest.visible = civilian
+	var gun := root.get_node_or_null("GunPivot") as Node3D
+	if gun:
+		gun.visible = not civilian
+	var back := root.get_node_or_null("ArmB") as Node3D
+	if back:
+		back.visible = true
 
 # Bakes every mesh below `root` that is not part of (or inside) one of the `keep` nodes into one mesh with one surface per
 # material: a villager has ~100 surfaces, but only ~16 distinct materials. `keep` are the animated pivots; hidden nodes are dropped.
@@ -280,7 +295,8 @@ static func _restyle(n: Node, outline: bool, thin := false) -> void:
 					var col := sm.albedo_color
 					if String(sm.resource_name) == "MAT_leaf" and not sm.vertex_color_use_as_albedo and col.r > 0.95 and col.g > 0.95 and col.b > 0.95:
 						col = Color(0.27, 0.5, 0.24)      # a few kit models (hedge, flowerbed) shipped a white leaf material without vertex colours
-					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12:
+					# Finished invaders carry their own palette, including skin / armor separation.
+					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12 and not String(sm.resource_name).begins_with("invader_"):
 						col = Color.from_hsv(_tint_hue, col.s, col.v)
 					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5 and not String(sm.resource_name).contains("leafcard"), CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo or String(sm.resource_name).contains("vertex"), sm.vertex_color_is_srgb))
 	for c in n.get_children():

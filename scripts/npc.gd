@@ -98,6 +98,8 @@ func _ready() -> void:
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
 	_head = _model.get_node_or_null("Head") as Node3D
+	if not armed:
+		Art.set_civilian_pose(_model, true)
 	if mode == "stand":
 		_loco_idle = Locomotion.new(_model, "villager")
 	if mode == "window":
@@ -164,6 +166,7 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 		_gun_pivot.visible = false
 	if _arm_b:
 		_arm_b.visible = false
+	Art.set_civilian_pose(_model, true)
 	say("Do baráku!", 1.6)
 	var dir := signf(door_x - global_position.x)
 	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0)
