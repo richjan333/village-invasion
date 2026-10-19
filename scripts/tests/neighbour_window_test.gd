@@ -1,0 +1,159 @@
+extends Node
+# Real authored window and character; deterministic presentation samples.
+var fails: Array[String] = []
+func _ready() -> void:
+	run.call_deferred()
+func check(ok: bool, message: String) -> void:
+	if not ok: fails.append(message); push_error(message)
+func run() -> void:
+	seed(1984)
+	var film := OS.get_cmdline_user_args().has("--window-film")
+	var review_x := 16.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--window-x="): review_x = float(arg.trim_prefix("--window-x="))
+	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	get_tree().current_scene = main
+	await get_tree().create_timer(.5).timeout
+	if Game.state != Game.State.PLAY: main.story.skip()
+	main.spawner.active = false
+	main.player.locked = true
+	main.player.god = true
+	main.arena.set_physics_process(false)
+	var subject: Npc
+	var best := INF
+	for npc: Npc in get_tree().get_nodes_in_group("npc"):
+		npc.set_physics_process(false)
+		if npc.mode == "window" and npc.armed and (npc.weapon == "rifle" or review_x > 340) and (npc.global_position.y < 6 or review_x > 340) and not npc.dormant:
+			if review_x > 340 and absf(fposmod(npc.global_position.y, 3) - .9) > .02: continue
+			var distance := absf(npc.global_position.x - review_x)
+			if distance < best: best = distance; subject = npc
+	check(subject != null, "No authored window neighbour found")
+	if subject == null: get_tree().quit(1); return
+	subject.style = "reactive"
+	print("WINDOW_REVIEW subject=",subject.model_name," weapon=",subject.weapon," at=",subject.global_position)
+	var camera := Camera3D.new()
+	main.add_child(camera)
+	camera.fov = 42
+	camera.position = subject.global_position + Vector3(2.1,1.4,6)
+	camera.look_at(subject.global_position + Vector3(0,.65,.1))
+	camera.current = true
+	if film: main.hud.hide()
+	var target := Enemy.new()
+	target.setup("drone" if review_x > 340 else "runner")
+	main.level.add_child(target)
+	target.set_physics_process(false)
+	target.hide()
+	target.global_position = Vector3(subject.global_position.x+9,maxf(.1, subject.global_position.y-4),0)
+	var directory := ""
+	var prefix := "window"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--window-review="): directory = arg.trim_prefix("--window-review=")
+		if arg.begins_with("--window-prefix="): prefix = arg.trim_prefix("--window-prefix=")
+	for state in ["idle","peek","duck","reload","left"]:
+		subject._state = "peek" if state == "left" else state
+		target.global_position.x = subject.global_position.x + (-9 if state == "left" else 9)
+		subject._target = target
+		subject._timer = 1000
+		subject._scan_in = 1000
+		subject._ammo = subject._max_ammo
+		subject._reload_t = 0
+		for i in (120 if state == "left" else 45):
+			subject._physics_process(1.0/60)
+			if film: await get_tree().process_frame
+		await get_tree().create_timer(.15).timeout
+		if directory != "" and DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(directory.path_join("%s_%s.png" % [prefix,state]))
+	if film:
+		print("WINDOW_FILM done")
+		get_tree().quit()
+		return
+	# Find and engage a street target through the actual authored window.
+	target.global_position = Vector3(subject.global_position.x+9,maxf(.1, subject.global_position.y-4),0)
+	target.hp = 1000
+	subject._state = "idle"
+	subject._target = null
+	subject._timer = 0
+	subject._scan_in = 0
+	var fired_from_window := false
+	for step in 600:
+		var ammo_before := subject._ammo
+		subject._physics_process(1.0/60)
+		if subject._ammo < ammo_before: fired_from_window = true
+	check(fired_from_window, "The neighbour cannot find/fire at a street target through the actual window")
+	print("WINDOW_STREET fired=",fired_from_window)
+	var wall := Solid.make(Vector3(subject.global_position.x+4,maxf(4,subject.global_position.y),0), Vector3(1,10,30))
+	main.level.add_child(wall)
+	await get_tree().physics_frame
+	subject._state = "idle"
+	subject._target = null
+	subject._scan_in = 0
+	subject._ammo = subject._max_ammo
+	var blocked_ammo := subject._ammo
+	for step in 180: subject._physics_process(1.0/60)
+	check(subject._ammo == blocked_ammo, "The window neighbour fires through an intervening wall")
+	wall.queue_free()
+	await get_tree().physics_frame
+	# Exercise every authored body proportion, both firing directions and withdrawal.
+	for model_name in ["villager_cap","villager_scarf","villager_m3","villager_f2","villager_f3","villager_old"]:
+		var armed: bool = model_name != "villager_old"
+		var npc := Npc.new()
+		npc.setup(model_name, armed, "window", 1)
+		npc.position = Vector3(3100,4,0)
+		main.level.add_child(npc)
+		npc.set_physics_process(false)
+		npc.style = "reactive"
+		npc._state = "peek"
+		npc._timer = 1000
+		npc._scan_in = 1000
+		npc._target = target
+		target.global_position = Vector3(3108,1,0)
+		target.hp = 1000
+		for step in 120: npc._physics_process(1.0/60)
+		check(npc._pitch < .30, "%s bends too far over the sill" % model_name)
+		var hip := npc._model.transform * npc._window_hip
+		check(absf(hip.y - (.08 - npc._duck_depth*npc._duck)) < .001 and absf(hip.x) < .001, "%s hips drift off the sill" % model_name)
+		check(npc._model.basis.determinant() > .9, "%s uses a mirrored or collapsed body" % model_name)
+		if armed:
+			check(npc._window_muzzle().z - npc.global_position.z > .45, "%s muzzle stays behind the open sash" % model_name)
+			var hand_world := npc._arm_b.global_transform * npc._window_hand
+			var grip_world := npc._gun_pivot.global_transform * Vector3(.5,-.04,0)
+			check(hand_world.distance_to(grip_world) < .14, "%s support hand floats away from the gun" % model_name)
+			check(npc._window_ready(), "%s never finishes leaning out" % model_name)
+			target.global_position.x = 3092
+			npc._timer = 0
+			npc._shots_left = 1
+			var shot := false
+			var max_step := 0.0
+			for step in 180:
+				var before := npc._model.quaternion
+				var ready_before := absf(npc._window_yaw + PI) < .025 and npc._window_exposure > .88
+				var ammo_before := npc._ammo
+				npc._physics_process(1.0/60)
+				max_step = maxf(max_step, before.angle_to(npc._model.quaternion))
+				if npc._ammo < ammo_before:
+					shot = true
+					check(ready_before, "%s shoots before turning and emerging" % model_name)
+			check(shot, "%s never fires after changing sides" % model_name)
+			check(max_step < .12, "%s turns abruptly (%.2f rad/frame)" % [model_name,max_step])
+			check(npc._gun_pivot.global_position.z > npc.global_position.z - .25, "%s leaves the gun inside the wall when facing left" % model_name)
+			print("WINDOW_MOTION ",model_name," max_turn_step=",max_step," fired=",shot)
+		npc._state = "duck"
+		npc._timer = 1000
+		npc._target = null
+		for step in 90: npc._physics_process(1.0/60)
+		check(not npc.can_be_hit(), "%s stays exposed after withdrawing" % model_name)
+		if armed:
+			for direction in [1,-1,1]:
+				npc._state = "peek"
+				npc._target = target
+				npc._timer = 1000
+				target.global_position.x = npc.global_position.x + 8*direction
+				for step in 12:
+					var at := npc._model.position
+					npc._physics_process(1.0/60)
+					check(npc._model.position.is_finite() and npc._model.position.distance_to(at) < .06, "%s snaps during an interrupted turn" % model_name)
+		npc.queue_free()
+	print("WINDOW_TEST ", "PASS" if fails.is_empty() else "FAIL " + str(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)

@@ -40,6 +40,7 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 34 | Boženka by měla aktivně střílet. | Claude | Převzato; BOZENKA test střelby, míření a zásahů OK |
 | 35 | JZD nemá dost detailů a textur. | Codex | Doplněno; materiály, palety, nádoby a zarostlé pásy |
 | 36 | Rozuzlení působí divně; revidovat návaznost a vyznění. | Claude + integrace Codex | Revidováno; závěr podle stop, záchrana a zpráva ÚV; ENDING test s 5/5 důkazy i přeskočením OK |
+| 37 | Kostrbaté a divné vyklánění sousedů z oken. | Codex | Přepracováno; plynulé stažení/otočení/vyklonění, ruka na předpažbí, skutečné ústí hlavně, odstraněné staré rámy paneláků; WINDOW_TEST PASS |
 
 ## Předchozí zadání: Kájův dům
 
@@ -93,3 +94,7 @@ Měření jsou orientační na tomto stroji, nikoli příslib FPS na jiném hard
 Grafiku, materiály, modely, prostředí a výkon upravil Codex; chování, stopování a příběh byly výslovně předané Claude Sonnet 5.5 a poté integrované a zkontrolované. Zachované jsou i dřívější Claudovy změny úvodu. Vývoj probíhal odděleně ve větvích `fixes/playtest-world-polish` a `fixes/playtest-behavior`, integrační cíl je `testing-f3`.
 
 Statická Boženka se vynechává při stavbě scény a hajný je samostatný uzel na posedu. `BakedEraser` a dodatečné vyřezávání okolní geometrie byly odstraněné. Grafické změny jsou připravené k dalšímu hráčskému posouzení; automatické testy nehodnotí výtvarný vkus ani ideální obtížnost podpůrné palby. Skutečný zvuk bučení zatím není doplněný, v epilogu jej zastupuje text. Engine při ukončení některých testů stále vypisuje resource/ObjectDB cleanup warnings.
+
+## Následná úprava: sousedé v oknech
+
+Podrobnosti: `docs/NEIGHBOUR_WINDOWS.md`. Zmenšený náklon, plynulý rozjezd a dojezd, otočení uvnitř a opětovné vyklonění, ukotvení podle proporcí modelu a podpůrná ruka u předpažbí. Ve skutečných panelácích byly nalezeny a odstraněny staré nadměrné rámy ze saved scény; jde o další konkrétní příčinu původního bodu 04. Nová kontrola náměstí po této úpravě: PERFTEST OK, +329 při limitu +400.

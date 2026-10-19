@@ -210,7 +210,27 @@ func _load_scenery() -> void:
 					k.free()
 		_street_signs.clear()
 	add_child(_scene_root)
+	_remove_old_panel_window_frames()
 	_realize_markers()
+
+# The saved map still contains the old oversized open-window Blocks. New
+# panel models have their own reveals; these old sashes overlap adjacent slots.
+func _remove_old_panel_window_frames() -> void:
+	var panels: Array[Prop] = []
+	for prop: Prop in _scene_root.find_children("*", "Prop", true, false):
+		if TALL_BLOCKS.has(prop.model): panels.append(prop)
+	var frame_sizes := [Vector3(1.5,.08,.1), Vector3(.08,1.76,.1), Vector3(.5,1.5,.045), Vector3(.2,1.5,.05)]
+	for block: Block in _scene_root.find_children("*", "Block", true, false):
+		if block.shape != Block.Shape.BOX: continue
+		var old_frame := false
+		for size_: Vector3 in frame_sizes:
+			if block.size.is_equal_approx(size_): old_frame = true; break
+		if not old_frame: continue
+		for panel in panels:
+			var offset := block.global_position - panel.global_position
+			if absf(offset.x) < 6.6 and offset.y > .2 and offset.y < float(TALL_BLOCKS[panel.model])*3+1 and offset.z > -.2 and offset.z < 1.0:
+				block.free()
+				break
 
 # Dev: writes the generated props to scenes/scenery.tscn (refuses to overwrite hand edits unless force).
 func bake_scenery(force: bool) -> int:
