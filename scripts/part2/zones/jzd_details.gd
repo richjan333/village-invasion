@@ -4,26 +4,38 @@ const EDGE := Color("b7b8a0")
 const RUST := Color("715048")
 const DARK := Color("2b3841")
 
+# Nodes that must stay animatable are kept out of the static batch (ZoneJzd merges each section with `live` as the keep list).
+static var live: Array = []
+static var tractors: Array[Node3D] = []
+static var bozenka: Node3D
+static var ship: Node3D
+
+static func tractor(k: Part2Kit, pos: Vector3, yaw: float, scale_f := 1.0) -> void:
+	var t := k.prop("tractor", pos, scale_f, yaw, false, false)
+	if t:
+		live.append(t)
+		tractors.append(t)
+
 static func entrance(k: Part2Kit) -> void:
 	# Open gate: neither the arm nor either pier crosses the walking lane.
 	for x in [1733, 1754]:
 		k.box(Vector3(x, 1.8, -4), Vector3(0.7, 3.6, 0.7), CONCRETE)
 	k.box(Vector3(1743.5, 4.0, -4), Vector3(22, 0.85, 0.3), Color("793e3d"))
-	k.label("JZD RUDÝ ŘÍJEN", Vector3(1743.5, 4.0, -3.8), 96, 0.004, EDGE)
+	k.label("JZD RUDÝ ŘÍJEN", Vector3(1743.5, 4.0, -3.8), 96, 0.006, EDGE)
 	k.box(Vector3(1744, 1.25, -7), Vector3(5.8, 2.5, 4), CONCRETE)
 	k.box(Vector3(1744, 2.65, -7), Vector3(6.3, 0.3, 4.5), DARK)
 	k.box(Vector3(1743.2, 1.55, -4.97), Vector3(2.6, 1, 0.08), Color("bdac75"), Color("f8bd72"), 0.35)
 	k.box(Vector3(1746, 1, -4.95), Vector3(0.95, 2, 0.1), DARK)
-	k.label("VRÁTNICE / NOČNÍ SLUŽBA", Vector3(1744, 2.32, -4.8), 48, 0.003, DARK)
-	k.label("Kniha návštěv: bez závad.\nNávštěvy: nezjištěny.", Vector3(1743, 1.4, -4.8), 40, 0.0026, DARK)
+	k.label("VRÁTNICE / NOČNÍ SLUŽBA", Vector3(1744, 2.32, -4.8), 48, 0.0045, DARK)
+	k.label("Kniha návštěv: bez závad.\nNávštěvy: nezjištěny.", Vector3(1743, 1.4, -4.8), 40, 0.0039, DARK)
 	k.box(Vector3(1746, 1.6, -4.8), Vector3(0.5, 0.5, 0.12), EDGE)
-	k.label("+", Vector3(1746, 1.6, -4.7), 64, 0.004, Color("a34841"))
+	k.label("+", Vector3(1746, 1.6, -4.7), 64, 0.006, Color("a34841"))
 	k.light(Vector3(1744, 2.4, -3.8), Color("f8bd72"), 1.5, 7)
 	var marker := Node3D.new()
 	marker.name = "JzdCheckpoint"
 	marker.position = Vector3(1744, 0, 0)
 	k.root.add_child(marker)
-	k.prop("tractor", Vector3(1764, 0, -5.6), 1.0, -15, false, false)
+	tractor(k, Vector3(1764, 0, -5.6), -15)
 	for x in [1758, 1778, 1784]:
 		k.prop("hay", Vector3(x, 0, -4.8), 1.1, 20, false, false)
 	for x in [1759, 1773, 1786]:
@@ -44,7 +56,7 @@ static func barn(k: Part2Kit) -> void:
 	k.box(Vector3(1816, 1.9, -3.12), Vector3(2.9, 1.2, 0.08), DARK)
 	k.box(Vector3(1816, 1.2, -2.8), Vector3(3.5, 0.15, 0.8), EDGE)
 	k.box(Vector3(1816, 3.3, -3.5), Vector3(4.8, 0.18, 3), RUST)
-	k.label("VÝDEJ MLÉKA / POSLEDNÍ SVOZ", Vector3(1816, 2.85, -2.9), 56, 0.003, EDGE)
+	k.label("VÝDEJ MLÉKA / POSLEDNÍ SVOZ", Vector3(1816, 2.85, -2.9), 56, 0.0045, EDGE)
 	# Bozenka is supplied by Part2Cast as a live witness and support shooter.
 	# Leave a marker instead of baking a second body/apron into the building mesh.
 	var witness := Node3D.new()
@@ -61,7 +73,7 @@ static func barn(k: Part2Kit) -> void:
 	for x in [1789, 1809]:
 		k.prop("fence", Vector3(x, 0, -4.7), 1, 90, false, false)
 	k.box(Vector3(1798, 1.9, -3.5), Vector3(6.8, 0.95, 0.12), Color("d3c5a2"))
-	k.label("Stav dobytka odpovídá evidenci", Vector3(1798, 1.9, -3.4), 56, 0.003, DARK)
+	k.label("Stav dobytka odpovídá evidenci", Vector3(1798, 1.9, -3.4), 56, 0.0045, DARK)
 	k.box(Vector3(1798, 0.03, -5.3), Vector3(18, 0.04, 3), Color("504d42"))
 	for x in [1798, 1828]:
 		trough(k, x)
@@ -89,19 +101,25 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 			k.box(Vector3(1832, y, -13.38), Vector3(0.85, 0.07, 0.1), EDGE)
 		for dx in [-0.48, 0.48]:
 			k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
-		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.005, EDGE)
-		k.prop("tractor", Vector3(1834, 0, -12), 1, 10, false, false)
-		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1840, 2.5, -6), 64, 0.0035, EDGE)
+		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.0075, EDGE)
+		tractor(k, Vector3(1834, 0, -12), 10)
+		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1840, 2.5, -6), 64, 0.0053, EDGE)
 	else:
-		k.prop("tractor", Vector3(1933, 0, -6), 1.1, 160, false, false)
+		tractor(k, Vector3(1933, 0, -6), 160, 1.1)
 		for i in range(5):
 			k.prop("hay", Vector3(1927 + i * 3, 0, -12), 1.25, 0, false, false)
-		k.label("RUDÝ ŘÍJEN / PLÁN SE PLNÍ", Vector3(1936, 3.2, -7), 72, 0.004, EDGE)
+		k.label("RUDÝ ŘÍJEN / PLÁN SE PLNÍ", Vector3(1936, 3.2, -7), 72, 0.006, EDGE)
 
 static func trough(k: Part2Kit, x: float) -> void:
 	# Permanent concrete cover in the depth layer; the heavy's x route stays open.
 	k.box(Vector3(x, 0.6, -2.3), Vector3(3.8, 1.2, 1), CONCRETE)
 	k.box(Vector3(x, 1.23, -2.3), Vector3(4, 0.12, 1.12), EDGE)
+	# Feed or rainwater in the trough, and a plank rim so it reads as a trough and not as a slab.
+	k.box(Vector3(x, 1.3, -2.3), Vector3(3.5, 0.05, 0.8), Color("3d4a3a") if int(x) % 2 else Color("2e4552"), Color("2e5568") if int(x) % 2 == 0 else Color.BLACK, 0.12)
+	for i in 3:
+		k.box(Vector3(x - 1.2 + i * 1.1, 1.36, -2.3 + (i - 1) * 0.12), Vector3(0.7, 0.1, 0.45), Color("a58f50"))
+	for dx in [-1.7, 1.7]:
+		k.box(Vector3(x + dx, 0.3, -1.76), Vector3(0.14, 0.6, 0.06), DARK)
 	var cover := k.solid(Vector3(x, 0.6, -2.3), Vector3(3.8, 1.2, 1))
 	cover.name = "JzdPermanentCover%d" % int(x)
 	cover.set_meta("cover_range", Vector2(x - 1.9, x + 1.9))
@@ -135,10 +153,12 @@ static func skyline(k: Part2Kit) -> void:
 	k.root.add_child(ship_root)
 	var sky := Part2Kit.new(ship_root)
 	# A remote silhouette only; no active saucer, beam, cows or finale event.
-	var distant_ship := sky.prop("mothership", Vector3(1866, 20, -43), 0.9, 0, false, false)
-	if distant_ship:
-		for mesh: MeshInstance3D in distant_ship.find_children("*", "MeshInstance3D", true, false):
+	ship = sky.prop("mothership", Vector3(1866, 20, -43), 0.9, 0, false, false)
+	if ship:
+		for mesh: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
 			mesh.material_override = Art.visual.material(Color("253f43"), .97, 0, 6)
-	Art.merge_static(ship_root, [])
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The silhouette stays a separate node so JzdLife can let it drift; the rest of the skyline is batched.
+	Art.merge_static(ship_root, [ship] if ship else [])
 	for mesh in ship_root.find_children("Merged", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

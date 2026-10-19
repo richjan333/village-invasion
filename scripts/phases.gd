@@ -38,7 +38,7 @@ func _on_zone(zone_name: String) -> void:
 		Sfx.play("siren", -18.0, 1.5)
 
 func _process(_delta: float) -> void:
-	if Game.state != Game.State.PLAY or Game.phase >= 2:
+	if Game.state != Game.State.PLAY or Game.phase >= 2 or Game.part2:
 		return
 	var t := Game.time
 	while _next < BROADCASTS.size() and t >= BROADCASTS[_next][0]:

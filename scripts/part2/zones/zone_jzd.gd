@@ -3,10 +3,18 @@ extends RefCounted
 # Farm staging. Part2Setpieces attaches the independent JzdFinale controller; the foreground comes from jzd_foreground.gd.
 const Foreground = preload("res://scripts/part2/zones/jzd_foreground.gd")
 const Details = preload("res://scripts/part2/zones/jzd_details.gd")
+const Props = preload("res://scripts/part2/zones/jzd_props.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").jzd(k)
-	k.ground(x0, x1, Color("414a4c"), -42, 12)
+	var floor_block := k.ground(x0, x1, Color("414a4c"), -42, 12)
+	var floor_mat := ShaderMaterial.new()
+	floor_mat.shader = load("res://shaders/farm_ground.gdshader")
+	floor_block.material_override = floor_mat
+	Details.live.clear()
+	Details.tractors.clear()
+	Details.bozenka = null
+	Details.ship = null
 	k.box(Vector3(1838, 0.015, -0.7), Vector3(220, 0.04, 5.5), Color("777b76"))
 	for i in range(28):
 		k.box(Vector3(1730 + i * 8, 0.045, -0.7), Vector3(0.045, 0.015, 5.5), Color("414b50"))
@@ -21,11 +29,15 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			1: Details.barn(d)
 			2: Details.yard(d, 1832, 1880)
 			3: Details.yard(d, 1880, 1948)
-		Art.merge_static(section, [])
+		Art.merge_static(section, Details.live)
 	Details.skyline(k)
+	Props.build(k)
 	Foreground.build(k, x0, x1)
 	Foreground.lamps(k)
 	preload("res://scripts/part2/zones/jzd_depth.gd").build(k, x0, x1)
+	var life := JzdLife.new()
+	k.root.add_child(life)
+	life.setup(k, Details.bozenka, Details.tractors, Details.ship)
 	# No meshes, lights, collision, scripts or interactions on the future beam nodes.
 	for i in range(3):
 		var marker := Node3D.new()
