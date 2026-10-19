@@ -103,7 +103,7 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 			k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
 		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.0075, EDGE)
 		tractor(k, Vector3(1834, 0, -12), 10)
-		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1840, 2.5, -6), 64, 0.0053, EDGE)
+		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1846, 1.25, -9.6), 64, 0.0053, EDGE)
 	else:
 		tractor(k, Vector3(1933, 0, -6), 160, 1.1)
 		for i in range(5):
