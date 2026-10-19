@@ -1,0 +1,105 @@
+aim0-final
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+16:16:07 | INFO: Data are loaded, start creating Blender stuff
+16:16:07 | INFO: Blender create Mesh node Far_cuff
+16:16:07 | INFO: Blender create Mesh node Cube.028
+16:16:07 | INFO: Blender create Mesh node Jeans_LegL
+16:16:07 | INFO: Blender create Mesh node Jeans_LegR
+16:16:07 | INFO: Blender create Mesh node Cube.004
+16:16:07 | INFO: glTF import finished in 0.26s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+01:12.711  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.0/three_quarter.png'
+02:30.762  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.0/left_side.png'
+04:20.454  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.0/front.png'
+06:29.858  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.0/hands_detail.png'
+KAJA_PREVIEWS_COMPLETE ['front', 'hands_detail', 'left_side', 'three_quarter']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit
+
+aimdown-final
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+16:17:52 | INFO: Data are loaded, start creating Blender stuff
+16:17:52 | INFO: Blender create Mesh node Far_cuff
+16:17:52 | INFO: Blender create Mesh node Cube.028
+16:17:53 | INFO: Blender create Mesh node Jeans_LegL
+16:17:53 | INFO: Blender create Mesh node Jeans_LegR
+16:17:53 | INFO: Blender create Mesh node Cube.004
+16:17:53 | INFO: glTF import finished in 0.81s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+02:34.051  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_-0.6/three_quarter.png'
+04:55.106  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_-0.6/left_side.png'
+07:14.390  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_-0.6/front.png'
+08:48.950  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_-0.6/hands_detail.png'
+KAJA_PREVIEWS_COMPLETE ['front', 'hands_detail', 'left_side', 'three_quarter']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit
+
+aimup-final
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+16:17:52 | INFO: Data are loaded, start creating Blender stuff
+16:17:52 | INFO: Blender create Mesh node Far_cuff
+16:17:52 | INFO: Blender create Mesh node Cube.028
+16:17:52 | INFO: Blender create Mesh node Jeans_LegL
+16:17:52 | INFO: Blender create Mesh node Jeans_LegR
+16:17:52 | INFO: Blender create Mesh node Cube.004
+16:17:53 | INFO: glTF import finished in 0.60s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+02:31.741  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.6/three_quarter.png'
+04:52.793  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.6/left_side.png'
+07:15.110  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.6/front.png'
+08:48.647  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/aim_+0.6/hands_detail.png'
+KAJA_PREVIEWS_COMPLETE ['front', 'hands_detail', 'left_side', 'three_quarter']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit
+
+rest-final
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+16:15:00 | INFO: Data are loaded, start creating Blender stuff
+16:15:00 | INFO: Blender create Mesh node Far_cuff
+16:15:00 | INFO: Blender create Mesh node Cube.028
+16:15:00 | INFO: Blender create Mesh node Jeans_LegL
+16:15:00 | INFO: Blender create Mesh node Jeans_LegR
+16:15:00 | INFO: Blender create Mesh node Cube.004
+16:15:00 | INFO: glTF import finished in 0.48s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+02:26.115  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/rest/three_quarter.png'
+05:41.226  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/rest/front.png'
+08:59.419  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/rest/back.png'
+KAJA_PREVIEWS_COMPLETE ['back', 'front', 'three_quarter']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit
+
+rest-left-complete
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+16:30:50 | INFO: Data are loaded, start creating Blender stuff
+16:30:50 | INFO: Blender create Mesh node Far_cuff
+16:30:50 | INFO: Blender create Mesh node Cube.028
+16:30:50 | INFO: Blender create Mesh node Jeans_LegL
+16:30:50 | INFO: Blender create Mesh node Jeans_LegR
+16:30:50 | INFO: Blender create Mesh node Cube.004
+16:30:50 | INFO: glTF import finished in 0.21s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+01:55.350  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round08/rest/left_side.png'
+KAJA_PREVIEWS_COMPLETE ['left_side']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

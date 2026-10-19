@@ -1,0 +1,107 @@
+{
+  "models": [
+    {
+      "model": "villager_cap",
+      "latest_tag": "villager_cap-codex-r02",
+      "rounds": [
+        "r01",
+        "r02"
+      ],
+      "asset": "assets/models_codex/villager_cap_codex.glb",
+      "sha256": "458ccac7bb24314eb7e0e7aa4b9abac9504297b6e0eafa297c1c4354588dc5d2",
+      "height_m": 1.7199960947036743,
+      "triangles": 36946,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_cap_target.png",
+      "review": "docs/codex_chars/villager_cap/round02/review.json"
+    },
+    {
+      "model": "villager_m3",
+      "latest_tag": "villager_m3-codex-r02",
+      "rounds": [
+        "r01",
+        "r02"
+      ],
+      "asset": "assets/models_codex/villager_m3_codex.glb",
+      "sha256": "8d2dfeb0376abde02aaf3bac5fbae6a00003b6d27a7f1ee5be4be0b61f08283e",
+      "height_m": 1.7502752542495728,
+      "triangles": 36932,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_m3_target.png",
+      "review": "docs/codex_chars/villager_m3/round02/review.json"
+    },
+    {
+      "model": "villager_old",
+      "latest_tag": "villager_old-codex-r02",
+      "rounds": [
+        "r01",
+        "r02"
+      ],
+      "asset": "assets/models_codex/villager_old_codex.glb",
+      "sha256": "e3e47a9d07d6ebe32cfdb8df9a9420de659306479ee0a630c1054d589741e51a",
+      "height_m": 1.590071678161621,
+      "triangles": 36950,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_old_target.png",
+      "review": "docs/codex_chars/villager_old/round02/review.json"
+    },
+    {
+      "model": "villager_scarf",
+      "latest_tag": "villager_scarf-codex-r03",
+      "rounds": [
+        "r01",
+        "r02",
+        "r03"
+      ],
+      "asset": "assets/models_codex/villager_scarf_codex.glb",
+      "sha256": "ddb8e87657985bd655f276687fd96cbb1ac63911ac0372ff690ba30d6da439a0",
+      "height_m": 1.5499051809310913,
+      "triangles": 36880,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_scarf_target.png",
+      "review": "docs/codex_chars/villager_scarf/round03/review.json"
+    },
+    {
+      "model": "villager_f2",
+      "latest_tag": "villager_f2-codex-r02",
+      "rounds": [
+        "r01",
+        "r02"
+      ],
+      "asset": "assets/models_codex/villager_f2_codex.glb",
+      "sha256": "9caac8fac7b8d2fa0808fb7b097a731118462d41656ed3da5df23ec3020d0939",
+      "height_m": 1.6297599077224731,
+      "triangles": 36950,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_f2_target.png",
+      "review": "docs/codex_chars/villager_f2/round02/review.json"
+    },
+    {
+      "model": "villager_f3",
+      "latest_tag": "villager_f3-codex-r02",
+      "rounds": [
+        "r01",
+        "r02"
+      ],
+      "asset": "assets/models_codex/villager_f3_codex.glb",
+      "sha256": "c86831d34c49f42cff5e28f16f76a8d0feaf4eca42409168ca12749fce23f435",
+      "height_m": 1.6697863340377808,
+      "triangles": 36974,
+      "contract": "PASS",
+      "godot": "PASS",
+      "reference": "docs/reference/villager_f3_target.png",
+      "review": "docs/codex_chars/villager_f3/round02/review.json"
+    }
+  ],
+  "round_bundles": 13,
+  "references": 6,
+  "frozen_kaja_and_milan": "binary and geometry regression PASS including isolated rebuilds",
+  "known_kaja_legacy_failure": "3448 accepted frozen rest support/body collision samples",
+  "integration": "npc.gd must synchronize ArmB rotation.z = GunPivot rotation.z + PI/2; no main-game modifications",
+  "source_audit": "art.gd independently changed at main commit de22ccf; original read-only hashes preserved"
+}

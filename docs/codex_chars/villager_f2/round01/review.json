@@ -1,0 +1,18 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: requires round 02",
+  "summary": "Pink housecoat, blue curlers and shotgun established; second round needs connected ankles, open slippers, crown volume and lips.",
+  "notes": [
+    "Round 01: ankle-to-shoe gap and closed shoes differ from target; repair in round 02."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "b1e13a8070f0eefde79e70face95e657e22909bfba157f2daa2b72224f92960a"
+}

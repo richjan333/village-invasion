@@ -1,0 +1,101 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+10:44:25 | INFO: Data are loaded, start creating Blender stuff
+10:44:25 | INFO: Blender create Mesh node Sphere.005
+10:44:25 | INFO: Blender create Mesh node Support_cuff
+10:44:25 | INFO: Blender create Mesh node Blue_curler
+10:44:25 | INFO: Blender create Mesh node Blue_curler.001
+10:44:25 | INFO: Blender create Mesh node Blue_curler.002
+10:44:25 | INFO: Blender create Mesh node Blue_curler.003
+10:44:25 | INFO: Blender create Mesh node Blue_curler.004
+10:44:25 | INFO: Blender create Mesh node Blue_curler.005
+10:44:25 | INFO: Blender create Mesh node Blue_curler.006
+10:44:25 | INFO: Blender create Mesh node Blue_curler.007
+10:44:25 | INFO: Blender create Mesh node Blue_curler.008
+10:44:25 | INFO: Blender create Mesh node Sphere.044
+10:44:25 | INFO: Blender create Mesh node Sphere.045
+10:44:25 | INFO: Blender create Mesh node Sphere.046
+10:44:25 | INFO: Blender create Mesh node Brow
+10:44:25 | INFO: Blender create Mesh node Brow.001
+10:44:25 | INFO: Blender create Mesh node Curler_pin
+10:44:25 | INFO: Blender create Mesh node Curler_pin.001
+10:44:25 | INFO: Blender create Mesh node Curler_pin.002
+10:44:25 | INFO: Blender create Mesh node Curler_pin.003
+10:44:25 | INFO: Blender create Mesh node Curler_pin.004
+10:44:25 | INFO: Blender create Mesh node Curler_pin.005
+10:44:25 | INFO: Blender create Mesh node Curler_pin.006
+10:44:25 | INFO: Blender create Mesh node Curler_pin.007
+10:44:25 | INFO: Blender create Mesh node Curler_pin.008
+10:44:25 | INFO: Blender create Mesh node Sphere.016
+10:44:25 | INFO: Blender create Mesh node Sphere.023
+10:44:25 | INFO: Blender create Mesh node Sphere.017
+10:44:25 | INFO: Blender create Mesh node Sphere.024
+10:44:25 | INFO: Blender create Mesh node Sphere.021
+10:44:25 | INFO: Blender create Mesh node Sphere.028
+10:44:25 | INFO: Blender create Mesh node Sphere.019
+10:44:25 | INFO: Blender create Mesh node Sphere.026
+10:44:25 | INFO: Blender create Mesh node Sphere.020
+10:44:25 | INFO: Blender create Mesh node Sphere.027
+10:44:25 | INFO: Blender create Mesh node Sphere.018
+10:44:25 | INFO: Blender create Mesh node Sphere.025
+10:44:25 | INFO: Blender create Mesh node Cube.003
+10:44:25 | INFO: Blender create Mesh node Sphere.004
+10:44:25 | INFO: Blender create Mesh node Firing_cuff
+10:44:25 | INFO: Blender create Mesh node Cube.006
+10:44:25 | INFO: Blender create Mesh node Sphere.006
+10:44:25 | INFO: Blender create Mesh node Cube.001
+10:44:25 | INFO: Blender create Mesh node Sphere.033
+10:44:25 | INFO: Blender create Mesh node Sphere.012
+10:44:25 | INFO: Blender create Mesh node Housecoat_earring
+10:44:25 | INFO: Blender create Mesh node Housecoat_earring.001
+10:44:25 | INFO: Blender create Mesh node Housecoat_front_seam
+10:44:25 | INFO: Blender create Mesh node Cube.008
+10:44:25 | INFO: Blender create Mesh node Housecoat_shawl_collar
+10:44:25 | INFO: Blender create Mesh node Housecoat_shawl_collar.001
+10:44:25 | INFO: Blender create Mesh node Sphere.001
+10:44:25 | INFO: Blender create Mesh node Lower_dress
+10:44:25 | INFO: Blender create Mesh node Lower_dress.001
+10:44:25 | INFO: Blender create Mesh node Sphere.003
+10:44:25 | INFO: Blender create Mesh node Sphere.032
+10:44:25 | INFO: Blender create Mesh node Mouth
+10:44:25 | INFO: Blender create Mesh node Sphere
+10:44:25 | INFO: Blender create Mesh node Sphere.030
+10:44:25 | INFO: Blender create Mesh node Sphere.034
+10:44:25 | INFO: Blender create Mesh node Sphere.035
+10:44:25 | INFO: Blender create Mesh node Sphere.036
+10:44:25 | INFO: Blender create Mesh node Sphere.037
+10:44:25 | INFO: Blender create Mesh node Sphere.038
+10:44:25 | INFO: Blender create Mesh node Sphere.039
+10:44:25 | INFO: Blender create Mesh node Sphere.040
+10:44:25 | INFO: Blender create Mesh node Sphere.041
+10:44:25 | INFO: Blender create Mesh node Sphere.042
+10:44:25 | INFO: Blender create Mesh node Sphere.043
+10:44:25 | INFO: Blender create Mesh node Sphere.022
+10:44:25 | INFO: Blender create Mesh node Sphere.029
+10:44:25 | INFO: Blender create Mesh node Side_lock
+10:44:25 | INFO: Blender create Mesh node Side_lock.001
+10:44:25 | INFO: Blender create Mesh node Side_lock.002
+10:44:25 | INFO: Blender create Mesh node Side_lock.003
+10:44:25 | INFO: Blender create Mesh node Side_lock.004
+10:44:25 | INFO: Blender create Mesh node Side_lock.005
+10:44:25 | INFO: Blender create Mesh node Swept_fringe
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.001
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.002
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.003
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.004
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.005
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.006
+10:44:25 | INFO: Blender create Mesh node Swept_fringe.007
+10:44:25 | INFO: Blender create Mesh node Torso
+10:44:25 | INFO: Blender create Mesh node Upper_eyelash
+10:44:25 | INFO: Blender create Mesh node Upper_eyelash.001
+10:44:25 | INFO: Blender create Mesh node Sphere.031
+10:44:25 | INFO: Blender create Mesh node Waist_sash
+10:44:26 | INFO: glTF import finished in 0.30s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:24.009  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round02/back.png'
+00:49.049  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round02/face_detail.png'
+01:13.653  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round02/hands_detail.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round02

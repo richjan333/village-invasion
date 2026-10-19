@@ -1,0 +1,12 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+21:24:03 | INFO: Data are loaded, start creating Blender stuff
+21:24:03 | INFO: Blender create Mesh node Sphere.001
+21:24:04 | INFO: Blender create Mesh node Sphere
+21:24:04 | INFO: Blender create Mesh node Jeans_LegL
+21:24:04 | INFO: Blender create Mesh node Jeans_LegL.001
+21:24:04 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+21:24:04 | INFO: glTF import finished in 0.15s
+KAJA_GEOMETRY_AUDIT [{"mesh": "Far_support_arm", "triangles": 4026, "boundary_edges_after_weld": 0, "edges_with_more_than_two_faces": 0, "zero_area_faces": 0, "nonfinite_vertices": 0}, {"mesh": "Near_arm_and_flintlock", "triangles": 7558, "boundary_edges_after_weld": 0, "edges_with_more_than_two_faces": 0, "zero_area_faces": 0, "nonfinite_vertices": 0}, {"mesh": "Left_jeans_and_sneaker", "triangles": 3788, "boundary_edges_after_weld": 0, "edges_with_more_than_two_faces": 0, "zero_area_faces": 0, "nonfinite_vertices": 0}, {"mesh": "Right_jeans_and_sneaker", "triangles": 3788, "boundary_edges_after_weld": 0, "edges_with_more_than_two_faces": 0, "zero_area_faces": 0, "nonfinite_vertices": 0}, {"mesh": "Static_body_head_details", "triangles": 20184, "boundary_edges_after_weld": 0, "edges_with_more_than_two_faces": 0, "zero_area_faces": 0, "nonfinite_vertices": 0}]
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

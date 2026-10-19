@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Filled sculpted crown, vest hem/buttons, front-facing patches and leather belt.",
+  "notes": [
+    "Six views confirm distinct mullet silhouette, readable bare arms and shotgun contacts.",
+    "Remaining: side/back hair locks are straighter and denim folds simpler than the concept."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "8d2dfeb0376abde02aaf3bac5fbae6a00003b6d27a7f1ee5be4be0b61f08283e"
+}

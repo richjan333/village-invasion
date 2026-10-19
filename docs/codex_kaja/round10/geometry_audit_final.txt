@@ -1,0 +1,29 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+19:24:16 | INFO: Data are loaded, start creating Blender stuff
+19:24:16 | INFO: Blender create Mesh node Far_cuff
+19:24:16 | INFO: Blender create Mesh node Armed_far_cuff
+19:24:17 | INFO: Blender create Mesh node Jeans_LegL
+19:24:17 | INFO: Blender create Mesh node Jeans_LegL.001
+19:24:17 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+19:24:17 | INFO: glTF import finished in 0.28s
+19:24:17 | INFO: Data are loaded, start creating Blender stuff
+19:24:17 | INFO: Blender create Mesh node Far_cuff
+19:24:17 | INFO: Blender create Mesh node Armed_far_cuff
+19:24:17 | INFO: Blender create Mesh node Jeans_LegL
+19:24:17 | INFO: Blender create Mesh node Jeans_LegL.001
+19:24:17 | INFO: Blender create Mesh node Cube.004
+19:24:17 | INFO: glTF import finished in 0.33s
+{
+  "leg_leg_triangle_intersections": 0,
+  "leg_body_accessory_intersections_outside_pelvis_joint": 0,
+  "right_leg_body_accessory_intersections_outside_pelvis_joint": 0,
+  "hip_seam_triangle_intersections": 172,
+  "minimum_gap_between_mirrored_denim_m": 0.08157147467136383,
+  "feet_z_m": [
+    -3.159046173095703e-06,
+    -3.159046173095703e-06
+  ]
+}
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

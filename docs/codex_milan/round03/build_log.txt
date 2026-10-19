@@ -1,0 +1,208 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+INFO Draco is available, use library at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+07:52:15 | INFO: Starting glTF 2.0 export
+07:52:15 | INFO: Extracting primitive: Left_coat_fold
+07:52:15 | INFO: Primitives created: 4
+07:52:15 | INFO: Extracting primitive: Left_coat_fold.002
+07:52:15 | INFO: Primitives created: 4
+07:52:15 | INFO: Extracting primitive: Belt
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Beret_band
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.037
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Cube.009
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Cube.010
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Cube.011
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Coat_back_seam
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Cube.002
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Cube.005
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.002
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.003
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.013
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.024
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.014
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.025
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.018
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.029
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.016
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.027
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.017
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.028
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.015
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.026
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Sphere.036
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Grey_brow
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Grey_brow.001
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Lapel
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Lapel.001
+07:52:15 | INFO: Primitives created: 1
+07:52:15 | INFO: Extracting primitive: Left_boot_lace
+07:52:16 | INFO: Primitives created: 5
+07:52:16 | INFO: Extracting primitive: Left_boot_lace.004
+07:52:16 | INFO: Primitives created: 5
+07:52:16 | INFO: Extracting primitive: Sphere.009
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Moustache_sculpt
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Moustache_sculpt.001
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Mouth
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.001
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.035
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.019
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.030
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Open_long_coat
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Pelvis
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.003
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.006
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Red_suspender
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Red_suspender.001
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Shirt_body
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.004
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.005
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.006
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.007
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.007
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.008
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.020
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.021
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.022
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.023
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.031
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.032
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.033
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere.034
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.001
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Cube.004
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Extracting primitive: Sphere
+07:52:16 | INFO: Primitives created: 1
+07:52:16 | INFO: Finished glTF 2.0 export in 0.3098461627960205 s
+
+MILAN_EXPORT 35404
+07:52:16 | INFO: Data are loaded, start creating Blender stuff
+07:52:16 | INFO: Blender create Mesh node Left_coat_fold
+07:52:16 | INFO: Blender create Mesh node Left_coat_fold.002
+07:52:16 | INFO: Blender create Mesh node Belt
+07:52:16 | INFO: Blender create Mesh node Beret_band
+07:52:16 | INFO: Blender create Mesh node Sphere.037
+07:52:16 | INFO: Blender create Mesh node Cube.009
+07:52:16 | INFO: Blender create Mesh node Cube.010
+07:52:16 | INFO: Blender create Mesh node Cube.011
+07:52:16 | INFO: Blender create Mesh node Coat_back_seam
+07:52:16 | INFO: Blender create Mesh node Cube.002
+07:52:16 | INFO: Blender create Mesh node Cube.005
+07:52:16 | INFO: Blender create Mesh node Sphere.002
+07:52:16 | INFO: Blender create Mesh node Sphere.003
+07:52:16 | INFO: Blender create Mesh node Sphere.013
+07:52:16 | INFO: Blender create Mesh node Sphere.024
+07:52:16 | INFO: Blender create Mesh node Sphere.014
+07:52:16 | INFO: Blender create Mesh node Sphere.025
+07:52:16 | INFO: Blender create Mesh node Sphere.018
+07:52:16 | INFO: Blender create Mesh node Sphere.029
+07:52:16 | INFO: Blender create Mesh node Sphere.016
+07:52:16 | INFO: Blender create Mesh node Sphere.027
+07:52:16 | INFO: Blender create Mesh node Sphere.017
+07:52:16 | INFO: Blender create Mesh node Sphere.028
+07:52:16 | INFO: Blender create Mesh node Sphere.015
+07:52:16 | INFO: Blender create Mesh node Sphere.026
+07:52:16 | INFO: Blender create Mesh node Sphere.036
+07:52:16 | INFO: Blender create Mesh node Grey_brow
+07:52:16 | INFO: Blender create Mesh node Grey_brow.001
+07:52:16 | INFO: Blender create Mesh node Lapel
+07:52:16 | INFO: Blender create Mesh node Lapel.001
+07:52:16 | INFO: Blender create Mesh node Left_boot_lace
+07:52:16 | INFO: Blender create Mesh node Left_boot_lace.004
+07:52:16 | INFO: Blender create Mesh node Sphere.009
+07:52:16 | INFO: Blender create Mesh node Moustache_sculpt
+07:52:16 | INFO: Blender create Mesh node Moustache_sculpt.001
+07:52:16 | INFO: Blender create Mesh node Mouth
+07:52:16 | INFO: Blender create Mesh node Sphere.001
+07:52:16 | INFO: Blender create Mesh node Sphere.035
+07:52:16 | INFO: Blender create Mesh node Sphere.019
+07:52:16 | INFO: Blender create Mesh node Sphere.030
+07:52:16 | INFO: Blender create Mesh node Open_long_coat
+07:52:16 | INFO: Blender create Mesh node Pelvis
+07:52:16 | INFO: Blender create Mesh node Cube.003
+07:52:16 | INFO: Blender create Mesh node Cube.006
+07:52:16 | INFO: Blender create Mesh node Red_suspender
+07:52:16 | INFO: Blender create Mesh node Red_suspender.001
+07:52:16 | INFO: Blender create Mesh node Shirt_body
+07:52:16 | INFO: Blender create Mesh node Sphere.004
+07:52:16 | INFO: Blender create Mesh node Sphere.005
+07:52:16 | INFO: Blender create Mesh node Sphere.006
+07:52:16 | INFO: Blender create Mesh node Sphere.007
+07:52:16 | INFO: Blender create Mesh node Cube.007
+07:52:16 | INFO: Blender create Mesh node Cube.008
+07:52:16 | INFO: Blender create Mesh node Sphere.020
+07:52:16 | INFO: Blender create Mesh node Sphere.021
+07:52:16 | INFO: Blender create Mesh node Sphere.022
+07:52:16 | INFO: Blender create Mesh node Sphere.023
+07:52:16 | INFO: Blender create Mesh node Sphere.031
+07:52:16 | INFO: Blender create Mesh node Sphere.032
+07:52:16 | INFO: Blender create Mesh node Sphere.033
+07:52:16 | INFO: Blender create Mesh node Sphere.034
+07:52:16 | INFO: Blender create Mesh node Cube.001
+07:52:16 | INFO: Blender create Mesh node Cube.004
+07:52:16 | INFO: Blender create Mesh node Sphere
+07:52:16 | INFO: glTF import finished in 0.23s
+00:37.537  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round03/three_quarter.png'
+01:06.498  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round03/left_side.png'
+01:36.467  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round03/front.png'
+MILAN_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_milan/round03
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

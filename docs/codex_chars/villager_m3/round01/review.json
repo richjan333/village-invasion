@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: requires round 02",
+  "summary": "Rocker outfit and shotgun grip established; crown hair and vest details need refinement.",
+  "notes": [
+    "Mullet, moustache, earring, black sleeves and pale jeans distinguish the rocker.",
+    "Round 02: fill crown hair, add flowing top locks, vest hem/buttons and leather belt."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "2955ed6085a9e96c017bc2ec621d0149444cdcb1c3022a575c4550de16615f2d"
+}

@@ -1,0 +1,156 @@
+{
+  "result": "PASS",
+  "triangles": 38744,
+  "height_m": 1.683,
+  "foot_height_m": -0.0,
+  "bounds_gltf_y_up": [
+    [
+      -0.2720125094678254,
+      -3.159046173095703e-06,
+      -0.3660002052783966
+    ],
+    [
+      1.0849999524652958,
+      1.6830034852027893,
+      0.5326482951641083
+    ]
+  ],
+  "pivots_direct_children": [
+    "LegL",
+    "LegR",
+    "ArmB",
+    "GunPivot"
+  ],
+  "opaque_materials": 28,
+  "muzzle_x_offset_m": 1.05,
+  "external_textures": false,
+  "toe_material_boundary_max_x_span_m": 0.0,
+  "jacket_hem_material_boundary_height_span_m": 0.0,
+  "buttplate_shoulder_contact_samples": 255,
+  "buttplate_center_gltf_y_up": [
+    0.08900000163732985,
+    1.1990000008355925,
+    0.23100002121812604
+  ],
+  "leg_symmetry": {
+    "tolerance": 0.02,
+    "mirrored_metrics": [
+      {
+        "min": [
+          -0.19056256860494614,
+          -3.159046173095703e-06,
+          0.05005178600549698
+        ],
+        "max": [
+          0.19365740567445755,
+          0.7199999764561653,
+          0.31354570388793945
+        ],
+        "dimensions": [
+          0.3842199742794037,
+          0.7200031355023384,
+          0.2634939178824425
+        ],
+        "volume_m3": 0.01118024129262952
+      },
+      {
+        "min": [
+          -0.19056256860494614,
+          -3.159046173095703e-06,
+          0.05005178600549698
+        ],
+        "max": [
+          0.19365740567445755,
+          0.7199999764561653,
+          0.31354570388793945
+        ],
+        "dimensions": [
+          0.3842199742794037,
+          0.7200031355023384,
+          0.2634939178824425
+        ],
+        "volume_m3": 0.01117966341259027
+      }
+    ],
+    "relative_dimension_errors": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "relative_volume_error": 5.168761783617661e-05
+  },
+  "palm_stock_contact_verified": true,
+  "support_palm_foreend_contact_verified": true,
+  "combined_aim_pose_checks": [
+    {
+      "gun_godot_z_rad": -0.6,
+      "arm_godot_z_rad": 0.9707963267948966,
+      "component_contact_gaps_m": {
+        "skin_peach": 0.0005075999906327035,
+        "support_index_peach": 0.000507191195275037,
+        "support_middle_peach": 0.0005091092716949318,
+        "support_ring_peach": 0.0005099882510908302,
+        "support_little_peach": 0.0005091353640389836
+      },
+      "min_foreend_separation_m": 0.0005070967699440259
+    },
+    {
+      "gun_godot_z_rad": 0.0,
+      "arm_godot_z_rad": 1.5707963267948966,
+      "component_contact_gaps_m": {
+        "skin_peach": 0.0005075999906332305,
+        "support_index_peach": 0.0005071911952751445,
+        "support_middle_peach": 0.0005091092716949098,
+        "support_ring_peach": 0.0005099882510908639,
+        "support_little_peach": 0.0005091353640390362
+      },
+      "min_foreend_separation_m": 0.0005070967699441174
+    },
+    {
+      "gun_godot_z_rad": 0.6,
+      "arm_godot_z_rad": 2.1707963267948966,
+      "component_contact_gaps_m": {
+        "skin_peach": 0.0005075999906358676,
+        "support_index_peach": 0.0005071911952752201,
+        "support_middle_peach": 0.0005091092716970694,
+        "support_ring_peach": 0.000509988251091082,
+        "support_little_peach": 0.0005091353640394346
+      },
+      "min_foreend_separation_m": 0.0005070967699442525
+    }
+  ],
+  "rest_hand_hangs_down": true,
+  "collision_pose_checks": [
+    {
+      "gun_godot_z_rad": null,
+      "arm_godot_z_rad": 0,
+      "arm_body_samples": 7655,
+      "skin_metal_samples": 5590,
+      "penetrations": 0
+    },
+    {
+      "gun_godot_z_rad": -0.6,
+      "arm_godot_z_rad": 0.9707963267948966,
+      "arm_body_samples": 7655,
+      "skin_metal_samples": 5590,
+      "penetrations": 0
+    },
+    {
+      "gun_godot_z_rad": 0.0,
+      "arm_godot_z_rad": 1.5707963267948966,
+      "arm_body_samples": 7655,
+      "skin_metal_samples": 5590,
+      "penetrations": 0
+    },
+    {
+      "gun_godot_z_rad": 0.6,
+      "arm_godot_z_rad": 2.1707963267948966,
+      "arm_body_samples": 7655,
+      "skin_metal_samples": 5590,
+      "penetrations": 0
+    }
+  ],
+  "shoulder_seam_exclusion_radius_m": 0.145,
+  "belt_raycast_samples": 5640,
+  "belt_min_surface_clearance_m": 0.002602344741773205
+}

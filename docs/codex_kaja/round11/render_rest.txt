@@ -1,0 +1,17 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+21:30:41 | INFO: Data are loaded, start creating Blender stuff
+21:30:41 | INFO: Blender create Mesh node Sphere.001
+21:30:41 | INFO: Blender create Mesh node Sphere
+21:30:41 | INFO: Blender create Mesh node Jeans_LegL
+21:30:41 | INFO: Blender create Mesh node Jeans_LegL.001
+21:30:41 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+21:30:42 | INFO: glTF import finished in 0.16s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round11/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  bpy.ops.import_scene.gltf(filepath=str(BASE/'docs/codex_kaja/round10/hero_codex_r10.glb'))
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round11/builder_snapshot.txt:28: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:11.356  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round11/rest/left_side.png'
+KAJA_PREVIEWS_COMPLETE ['left_side']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

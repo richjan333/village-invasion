@@ -1,0 +1,120 @@
+{
+  "result": "PASS",
+  "model": "villager_f2",
+  "armed": true,
+  "height_m": 1.6298683881759644,
+  "triangles": 36942,
+  "feet_y_up_m": 0.0,
+  "bounds": [
+    [
+      -0.28885000944137573,
+      0.0,
+      -0.4511815905570984
+    ],
+    [
+      1.3350000120699406,
+      1.6298683881759644,
+      0.4834463596343994
+    ]
+  ],
+  "symmetry_error_m": {
+    "legs": 0,
+    "Lower_dress": 0
+  },
+  "pivots": {
+    "LegL": [
+      0,
+      0.653895378112793,
+      0.16641999781131744
+    ],
+    "LegR": [
+      0,
+      0.653895378112793,
+      -0.16641999781131744
+    ],
+    "GunPivot": [
+      0.03500000014901161,
+      1.1220465898513794,
+      0.3158800005912781
+    ],
+    "ArmB": [
+      0.03500000014901161,
+      1.1220465898513794,
+      -0.3158800005912781
+    ]
+  },
+  "posed_contacts": {
+    "-1.15": {
+      "Firing_arm_and_hand": {
+        "surface_gap_m": 0.0009863130810038867,
+        "hand_samples": 186,
+        "weapon_triangles": 132
+      },
+      "Support_arm_and_hand": {
+        "surface_gap_m": 0.00010493618470083464,
+        "hand_samples": 188,
+        "weapon_triangles": 240
+      }
+    },
+    "-0.6": {
+      "Firing_arm_and_hand": {
+        "surface_gap_m": 1.1826746793459354e-05,
+        "hand_samples": 186,
+        "weapon_triangles": 132
+      },
+      "Support_arm_and_hand": {
+        "surface_gap_m": 0.00015554572788274007,
+        "hand_samples": 188,
+        "weapon_triangles": 240
+      }
+    },
+    "0": {
+      "Firing_arm_and_hand": {
+        "surface_gap_m": 1.1826746793632035e-05,
+        "hand_samples": 186,
+        "weapon_triangles": 132
+      },
+      "Support_arm_and_hand": {
+        "surface_gap_m": 0.00012919325455035437,
+        "hand_samples": 188,
+        "weapon_triangles": 240
+      }
+    },
+    "0.95": {
+      "Firing_arm_and_hand": {
+        "surface_gap_m": 0.00024597067968839127,
+        "hand_samples": 186,
+        "weapon_triangles": 132
+      },
+      "Support_arm_and_hand": {
+        "surface_gap_m": 0.00038871282562849053,
+        "hand_samples": 188,
+        "weapon_triangles": 240
+      }
+    },
+    "1.3": {
+      "Firing_arm_and_hand": {
+        "surface_gap_m": 0.0007634935754683174,
+        "hand_samples": 186,
+        "weapon_triangles": 132
+      },
+      "Support_arm_and_hand": {
+        "surface_gap_m": 0.0001291932545503246,
+        "hand_samples": 188,
+        "weapon_triangles": 240
+      }
+    }
+  },
+  "window_hidden_meshes": [
+    "Left_leg",
+    "Lower_dress_L",
+    "Lower_dress_R",
+    "Right_leg"
+  ],
+  "opaque_materials": 19,
+  "limitations": [
+    "NPC currently does not animate ArmB; integration must apply GP angle + pi/2.",
+    "Rest arm/body intersections accepted by user; reload hands do not track opening foreend."
+  ]
+}
+

@@ -1,0 +1,10 @@
+{
+  "result": "CHANGED SINCE BASELINE",
+  "differences": {
+    "/mnt/disk3/ai/projekty/richard/scripts/art.gd": {
+      "baseline_sha256": "442854f662ecd4a57fadc7915e408893725fa90bafd61195734a7835b6b8f750",
+      "current_sha256": "36205a796bd0d13d0527813b698e4cb0adb7eb6f89264c757aa770bcc5cfc2e0"
+    }
+  },
+  "note": "Read-only observations, separate from frozen asset regression. Baseline is never replaced."
+}

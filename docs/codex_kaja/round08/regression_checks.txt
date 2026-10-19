@@ -1,0 +1,15 @@
+PASS: belt_dark_brown exported positions exactly identical to r07 (834 positions).
+PASS: wrong ArmB offset 1.0 rad rejected: palm gap 0.176505 m at aim -0.6.
+PASS: rest ArmB moved inward by 0.4 m rejected: 5449 penetrating samples.
+
+Traceback (most recent call last):
+  File "/tmp/kaja-r08-negative-angle.py", line 237, in <module>
+    assert gap<=.001, ('Support palm/finger does not reach foreend',angle,name,gap)
+           ^^^^^^^^^
+AssertionError: ('Support palm/finger does not reach foreend', -0.6, 'skin_peach', 0.1765053696472618)
+
+Traceback (most recent call last):
+  File "/tmp/kaja-r08-negative-rest.py", line 260, in <module>
+    assert not penetrating, ('Support arm penetrates body/head/legs',angle,len(penetrating),penetrating[:3])
+           ^^^^^^^^^^^^^^^
+AssertionError: ('Support arm penetrates body/head/legs', None, 5449, [(-0.01401698475721587, 1.1838399584674748, -0.08295085132122038), (0.03938198800299213, 0.6480792396076156, 0.05274727344512942), (-0.021976542691097806, 0.9266367050552545, -0.17603177428245542)])

@@ -1,0 +1,80 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+11:03:09 | INFO: Data are loaded, start creating Blender stuff
+11:03:09 | INFO: Blender create Mesh node Sphere.002
+11:03:09 | INFO: Blender create Mesh node Support_cuff
+11:03:09 | INFO: Blender create Mesh node Support_striped_sleeve
+11:03:09 | INFO: Blender create Mesh node Cube.011
+11:03:09 | INFO: Blender create Mesh node Cube.012
+11:03:09 | INFO: Blender create Mesh node Big_hoop_earring
+11:03:09 | INFO: Blender create Mesh node Big_hoop_earring.001
+11:03:09 | INFO: Blender create Mesh node Brow
+11:03:09 | INFO: Blender create Mesh node Brow.001
+11:03:09 | INFO: Blender create Mesh node Sphere.013
+11:03:09 | INFO: Blender create Mesh node Sphere.020
+11:03:09 | INFO: Blender create Mesh node Sphere.014
+11:03:09 | INFO: Blender create Mesh node Sphere.021
+11:03:09 | INFO: Blender create Mesh node Sphere.018
+11:03:09 | INFO: Blender create Mesh node Sphere.025
+11:03:09 | INFO: Blender create Mesh node Sphere.016
+11:03:09 | INFO: Blender create Mesh node Sphere.023
+11:03:09 | INFO: Blender create Mesh node Sphere.017
+11:03:09 | INFO: Blender create Mesh node Sphere.024
+11:03:09 | INFO: Blender create Mesh node Sphere.015
+11:03:09 | INFO: Blender create Mesh node Sphere.022
+11:03:09 | INFO: Blender create Mesh node Cube.005
+11:03:09 | INFO: Blender create Mesh node Sphere.001
+11:03:09 | INFO: Blender create Mesh node Firing_cuff
+11:03:09 | INFO: Blender create Mesh node Firing_striped_sleeve
+11:03:09 | INFO: Blender create Mesh node Cube.008
+11:03:09 | INFO: Blender create Mesh node Sphere.003
+11:03:09 | INFO: Blender create Mesh node Cube.003
+11:03:09 | INFO: Blender create Mesh node Sphere.030
+11:03:09 | INFO: Blender create Mesh node Sphere.009
+11:03:09 | INFO: Blender create Mesh node Sphere.032
+11:03:09 | INFO: Blender create Mesh node High_side_ponytail
+11:03:09 | INFO: Blender create Mesh node Left_sneaker_lace
+11:03:09 | INFO: Blender create Mesh node Jeans_pocket_stitch
+11:03:09 | INFO: Blender create Mesh node Jeans_pocket_stitch.001
+11:03:09 | INFO: Blender create Mesh node Left_sneaker_lace.003
+11:03:09 | INFO: Blender create Mesh node Sphere.029
+11:03:09 | INFO: Blender create Mesh node Mouth
+11:03:09 | INFO: Blender create Mesh node Sphere
+11:03:09 | INFO: Blender create Mesh node Sphere.027
+11:03:09 | INFO: Blender create Mesh node Pink_headband
+11:03:09 | INFO: Blender create Mesh node Sphere.031
+11:03:09 | INFO: Blender create Mesh node Pony_flow
+11:03:09 | INFO: Blender create Mesh node Pony_flow.001
+11:03:09 | INFO: Blender create Mesh node Pony_flow.002
+11:03:09 | INFO: Blender create Mesh node Sphere.033
+11:03:09 | INFO: Blender create Mesh node Ponytail_tie
+11:03:09 | INFO: Blender create Mesh node Red_belt
+11:03:09 | INFO: Blender create Mesh node Sphere.019
+11:03:09 | INFO: Blender create Mesh node Sphere.026
+11:03:09 | INFO: Blender create Mesh node Side_lock
+11:03:09 | INFO: Blender create Mesh node Side_lock.001
+11:03:09 | INFO: Blender create Mesh node Side_lock.002
+11:03:09 | INFO: Blender create Mesh node Side_lock.003
+11:03:09 | INFO: Blender create Mesh node Side_lock.004
+11:03:09 | INFO: Blender create Mesh node Side_lock.005
+11:03:09 | INFO: Blender create Mesh node Cube.010
+11:03:09 | INFO: Blender create Mesh node Swept_fringe
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.001
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.002
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.003
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.004
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.005
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.006
+11:03:09 | INFO: Blender create Mesh node Swept_fringe.007
+11:03:09 | INFO: Blender create Mesh node Torso
+11:03:09 | INFO: Blender create Mesh node Upper_eyelash
+11:03:09 | INFO: Blender create Mesh node Upper_eyelash.001
+11:03:09 | INFO: Blender create Mesh node Sphere.028
+11:03:09 | INFO: glTF import finished in 0.24s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:24.719  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f3/round02/three_quarter.png'
+00:47.282  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f3/round02/left_side.png'
+01:10.653  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f3/round02/front.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f3/round02

@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "NO-SHIP: requires round 02",
+  "summary": "Grandma dress, scarf and split lower apron established with two-handed shotgun.",
+  "notes": [
+    "Lower dress and apron are mirrored leg children; GLB and Godot window checks pass.",
+    "Round 02: weld scarf, add gray fringe/polka dots/florals, curved apron and smoother cream cuffs."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "2f70cc247aff75deb60dcb0af660fde6a94d88e3833c6498672292eeee547a64"
+}

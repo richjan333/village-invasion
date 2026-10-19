@@ -1,0 +1,18 @@
+extends SceneTree
+func _initialize():
+    var packed = load("res://milan.glb") as PackedScene
+    assert(packed != null)
+    var model = packed.instantiate()
+    root.add_child(model)
+    var character = model if model.name == "MilanCodex" else model.find_child("MilanCodex", true, false)
+    assert(character != null)
+    for pivot_name in ["LegL", "LegR", "ArmL", "ArmR"]:
+        var pivot = character.get_node(pivot_name)
+        assert(pivot is Node3D)
+        assert(pivot.get_parent() == character)
+        pivot.rotation.z = 0.25
+        assert(abs(pivot.rotation.z - 0.25) < 0.000001)
+        pivot.rotation.z = 0.0
+    assert(character.get_node_or_null("GunPivot") == null)
+    print("MILAN_GODOT_CONTRACT_PASS")
+    quit()

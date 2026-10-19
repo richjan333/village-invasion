@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Welded dotted scarf, gray fringe, curved split apron/pocket and mirrored floral skirt details.",
+  "notes": [
+    "Six views plus explicit window render reviewed; all lower dress/apron details disappear with legs.",
+    "Remaining: scarf is more fitted, floral density lower, and cream cuff/bib transitions slightly uneven against the concept."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "5959fb2e8a8074e84091a6205823b284a31eef5cb0567d942836f220d77c34df"
+}

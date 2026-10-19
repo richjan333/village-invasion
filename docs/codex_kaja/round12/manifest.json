@@ -1,0 +1,28 @@
+{
+  "round": 12,
+  "qa": "NO-SHIP",
+  "milestone1": false,
+  "baseline_commit": "6bf1b42",
+  "tag": "kaja-codex-r12",
+  "sha256": {
+    "hero_codex_r12.glb": "e18bdb2580e74fcc5aed57f77e12ebf83297d0d8c0ee57ed76c42433c076221f",
+    "builder_snapshot.txt": "66372caa574384b6351866706523e24f9283b2764986a5481daacc20ecaf3a94",
+    "verifier_snapshot.txt": "eaddd30c8e96d794cf625b4119e8b3c72c47a6e3d58d379dce8a178c26b9be16",
+    "aim_+0.0/back.png": "9f6b8a487fb389392a08c3e9626cc82aec26a7d3690c6c31da84c20cc7d21dff",
+    "aim_+0.0/left_side.png": "322945a0e438c3770369f9e27b7fd6118af35ad1528e41b691d7dd6fe10ad5d8",
+    "aim_+0.0/three_quarter.png": "da08b3cea490050ff8546b84b228b383b6577da13125c086281190455e2030ec",
+    "aim_+0.0/top.png": "07a9a77fa22aea67332191bc2e299333cc0a3a455d8c7533f604b7f37f0a3aa9",
+    "aim_+0.6/back.png": "7050b7f6cfb3880453ad511cce779fba3d880ebfa543bc6c32023bf3c2dfe0bc",
+    "aim_+0.6/left_side.png": "2b9e86e20c10298331969d6d5cbe6d18d9ca01ce29645f12464a979e158b75a6",
+    "aim_+0.6/three_quarter.png": "02b5963410f5daaf76a85abd5dd17bedeee08a269839e0e9f6a40af97da5d657",
+    "aim_+0.6/top.png": "897c9f86f6b667d888414417a84f176922e03bb355e802ade2bea88166b60d7e",
+    "aim_-0.6/back.png": "8ea03c8c00ad30adc605447e89f9fabbfeccbdfdffca3badc5816c5df222b980",
+    "aim_-0.6/left_side.png": "05cc82925261eb0c0e5c1ecc6f27aa1f857f0ecab93d10a3ad3102d8593c5ebb",
+    "aim_-0.6/three_quarter.png": "90ab6ea305d00858025e139779423982193f7a6e952f074ec7e7709f0e265f56",
+    "aim_-0.6/top.png": "a8f59433fdd353b3452a2d588d1020a8b669b593a7acf09eb1635febd8c02cdb",
+    "rest/back.png": "a831af180144dbcb2978f16c82b46cb24415e7263f6d594aa1e474f1a30d9fe3",
+    "rest/left_side.png": "eb529e4659dd66c0e28958a858cd169b9374cc1e25c29710bc45b950ea3bd2e6",
+    "rest/three_quarter.png": "2cedc879f8d7a17a9524c58f8d75c8e54389f6012dcb178640133a35a53b7ad5",
+    "rest/top.png": "2227687c01984f8616be12a1065b5618671325804b98ee3159f4056bc04552e0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+	"authored_armb_pose_checked": true,
+	"godot_version": "4.7.2-stable (arch_linux)",
+	"meshes": 50,
+	"model": "/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_cap/round02/villager_cap_codex_r02.glb",
+	"note": "ArmB synchronization explicitly simulated; main npc.gd remains read-only.",
+	"result": "PASS",
+	"runtime_loader": "GLTFDocument",
+	"shotgun_reparent_preserves_transform": true,
+	"window_hidden_meshes": 2
+}

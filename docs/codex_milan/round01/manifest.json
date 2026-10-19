@@ -1,0 +1,26 @@
+{
+  "tag": "milan-codex-r01",
+  "sha256": {
+    "model_stats.json": "e870e09805d3d6d52c1db6bf4c27c16618b9c52f6963a74e5433a1c5156c6930",
+    "left_side.png": "12ef41bb1002409843999c6eb47010e92929b3897f86e3618cef374c8108ca9a",
+    "front.png": "f95f3f1fada95c796ab98d484e6db7c29003e171908154eeebf22713fd5d6360",
+    "validation.txt": "1b77288dd41249b1b63571283787dd9a8bf481e9c37de237b0709ef65b50f576",
+    "back.png": "b5f932b4d64748480e0ac4b92848ce1b3ed79b2597e7a40a5eb93e9a24f4327d",
+    "build_log.txt": "3d76c38833507b63ecbafb5d116139ba9a6607759de8120ddd7c5e0c838b22cc",
+    "compare_milan_snapshot.txt": "14c454c123bbade74eb3dd2693e254d2f139e7c0cac6ac9f5a6d7629b336935c",
+    "verify_milan_snapshot.txt": "40d0e6a9e065a1cbb3faa1845c011bc850a678d37e29e165d48c1bcccc9e74d4",
+    "three_quarter.png": "1b88d0a44352d9e9ac53da107cd055b5a9f0e6fdd888b75230828036502edbc5",
+    "hero_milan_codex_r01.glb": "c8b58b28b47cf0b642d510144fde5083f329dab8869ca5964b5164df3df80ac3",
+    "export_log.txt": "6d5e3f7e9fa1ef279c60924abf3c7b9d2783e846652f7e38ac296d1f24fe4c23",
+    "face_detail.png": "3c20f49ec7a742c4ad079230fdaf5e8ff38f546e8b072a4df3129186268a5c95",
+    "toylib_snapshot.txt": "d78667a0f2d7c7808b3f80350267e0e8aa1124a8698eb9fad5614d2e00b16997",
+    "make_milan_snapshot.txt": "f569e4825b198ed459b3edf4fb2b4363bef5699bab3c7798515861caac9f58d9",
+    "README.md": "0c2f1196ecd08f21e943cd67fe2a12645960b6e19b714410af2abfaaba3512b8",
+    "render_milan_snapshot.txt": "dad1849ee659a7a55d5c98a370eabad1dc069eb32a0ac00a15033c52823e4375",
+    "comparison.png": "6e20d8af2854d240ccde10b57e8c846b7552d1762256a32ac2eb243aba35be2a",
+    "audit_log.txt": "8453db3afcfb77d7723e9847ff944e29ef581793c0ccd97de06f11361078040d",
+    "render_log.txt": "cfb7b7ffaeed77780ea4a238373bbef93a7470793a97b05d386a2954ad93d8c4",
+    "hands_detail.png": "f019ddcc790fe92e916cee38ea6f1eb123fb03afdf1c56f4acd99a373312fe10",
+    "geometry_audit.json": "7915db2bdb2c62e123a59fbb8a4e6e50fed519ca80b27c37646b66c3d069ca82"
+  }
+}

@@ -1,0 +1,17 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+19:29:35 | INFO: Data are loaded, start creating Blender stuff
+19:29:35 | INFO: Blender create Mesh node Far_cuff
+19:29:35 | INFO: Blender create Mesh node Armed_far_cuff
+19:29:35 | INFO: Blender create Mesh node Jeans_LegL
+19:29:35 | INFO: Blender create Mesh node Jeans_LegL.001
+19:29:35 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+19:29:35 | INFO: glTF import finished in 0.17s
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round10/builder_snapshot.txt:11: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  import sys
+/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round10/builder_snapshot.txt:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:20.130  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_kaja/round10/aim_+0.0/firing_arm_top.png'
+KAJA_PREVIEWS_COMPLETE ['firing_arm_top']
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

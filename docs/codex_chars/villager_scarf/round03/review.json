@@ -1,0 +1,19 @@
+{
+  "reviewed": true,
+  "verdict": "SHIP WITH NOTES",
+  "summary": "Stocking calves now extend into low clogs; six views reviewed and stricter ankle continuity passes.",
+  "notes": [
+    "Scarf remains closer fitting, flower pattern sparser and apron/cuff edges less smooth than reference.",
+    "Historical r01/r02 ankle gap is corrected in r03; prior bundles remain immutable."
+  ],
+  "screenshots": [
+    "comparison.png",
+    "three_quarter.png",
+    "left_side.png",
+    "front.png",
+    "back.png",
+    "face_detail.png",
+    "hands_detail.png"
+  ],
+  "model_sha256": "ddb8e87657985bd655f276687fd96cbb1ac63911ac0372ff690ba30d6da439a0"
+}

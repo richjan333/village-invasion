@@ -1,0 +1,185 @@
+{
+  "Static_body_head_details/pupilblack_dark": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 130,
+    "new_vertices": 130
+  },
+  "Static_body_head_details/walkman_orange": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 56,
+    "new_vertices": 56
+  },
+  "Static_body_head_details/skin_peach": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 3550,
+    "new_vertices": 3550
+  },
+  "Static_body_head_details/shirt_cream": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 294,
+    "new_vertices": 294
+  },
+  "Static_body_head_details/eyewhite_cream": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 316,
+    "new_vertices": 316
+  },
+  "Static_body_head_details/glasses_black": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 690,
+    "new_vertices": 690
+  },
+  "Static_body_head_details/jacket_rib": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 314,
+    "new_vertices": 314
+  },
+  "Static_body_head_details/jacket_seam": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 76,
+    "new_vertices": 76
+  },
+  "Static_body_head_details/jeans_indigo": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 131,
+    "new_vertices": 131
+  },
+  "Static_body_head_details/jacket_teal": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 1284,
+    "new_vertices": 1284
+  },
+  "Static_body_head_details/belt_dark_brown": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 736,
+    "new_vertices": 736
+  },
+  "Static_body_head_details/gun_brass": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 356,
+    "new_vertices": 356
+  },
+  "Static_body_head_details/ear_warm": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 133,
+    "new_vertices": 133
+  },
+  "Static_body_head_details/hair_dark_cocoa": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 2224,
+    "new_vertices": 2224
+  },
+  "Left_jeans_and_sneaker/sneaker_blue": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 446,
+    "new_vertices": 446
+  },
+  "Left_jeans_and_sneaker/sole_ivory": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 220,
+    "new_vertices": 220
+  },
+  "Left_jeans_and_sneaker/denim_seam": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 27,
+    "new_vertices": 27
+  },
+  "Left_jeans_and_sneaker/shirt_cream": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 322,
+    "new_vertices": 322
+  },
+  "Left_jeans_and_sneaker/jeans_cuffs": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 124,
+    "new_vertices": 124
+  },
+  "Left_jeans_and_sneaker/jeans_indigo": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 814,
+    "new_vertices": 814
+  },
+  "Right_jeans_and_sneaker/sneaker_blue": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 446,
+    "new_vertices": 446
+  },
+  "Right_jeans_and_sneaker/sole_ivory": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 220,
+    "new_vertices": 220
+  },
+  "Right_jeans_and_sneaker/denim_seam": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 27,
+    "new_vertices": 27
+  },
+  "Right_jeans_and_sneaker/shirt_cream": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 322,
+    "new_vertices": 322
+  },
+  "Right_jeans_and_sneaker/jeans_cuffs": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 124,
+    "new_vertices": 124
+  },
+  "Right_jeans_and_sneaker/jeans_indigo": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 814,
+    "new_vertices": 814
+  },
+  "Near_arm_and_flintlock/gun_foreend_walnut": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 176,
+    "new_vertices": 176
+  },
+  "Near_arm_and_flintlock/gun_foreend_inset": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 6,
+    "new_vertices": 6
+  },
+  "Near_arm_and_flintlock/muzzle_inside": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 297,
+    "new_vertices": 297
+  },
+  "Near_arm_and_flintlock/gun_blue_steel": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 170,
+    "new_vertices": 170
+  },
+  "Near_arm_and_flintlock/jacket_rib": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 136,
+    "new_vertices": 136
+  },
+  "Near_arm_and_flintlock/gun_wood_detail": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 56,
+    "new_vertices": 56
+  },
+  "Near_arm_and_flintlock/gun_brass": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 753,
+    "new_vertices": 753
+  },
+  "Near_arm_and_flintlock/jacket_teal": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 662,
+    "new_vertices": 662
+  },
+  "Near_arm_and_flintlock/gun_walnut": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 268,
+    "new_vertices": 268
+  },
+  "Near_arm_and_flintlock/skin_peach": {
+    "max_vertex_deviation_m": 0.0,
+    "old_vertices": 1554,
+    "new_vertices": 1554
+  },
+  "support_glove_reflected_r11_shape_max_deviation_m": 1.0953492896885535e-07,
+  "other_pivot_transforms_unchanged": true,
+  "ArmB_blender_y_m": 0.30000001192092896
+}

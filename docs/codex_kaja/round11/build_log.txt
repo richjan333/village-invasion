@@ -1,0 +1,79 @@
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+21:23:57 | INFO: Data are loaded, start creating Blender stuff
+21:23:57 | INFO: Blender create Mesh node Far_cuff
+21:23:57 | INFO: Blender create Mesh node Armed_far_cuff
+21:23:57 | INFO: Blender create Mesh node Jeans_LegL
+21:23:57 | INFO: Blender create Mesh node Jeans_LegL.001
+21:23:57 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+21:23:57 | INFO: glTF import finished in 0.17s
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.001 2673
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.002 2675
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.003 2675
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.004 2675
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.005 2675
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.006 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.007 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.008 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.009 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.010 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.011 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.012 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.013 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.014 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.015 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.016 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.017 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.018 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.019 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.020 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.021 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.022 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.023 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.024 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.025 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.026 2701
+GLOVE_CUT Firing_glove_palm Near_arm_and_flintlock.027 2701
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.001 2968
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.002 2968
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.003 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.004 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.005 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.006 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.007 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.008 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.009 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.010 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.011 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.012 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.013 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.014 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.015 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.016 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.017 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.018 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.019 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.020 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.021 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.022 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.023 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.024 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.025 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.026 2963
+GLOVE_CUT Support_glove_palm Near_arm_and_flintlock.027 2963
+INFO Draco is available, use library at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+21:24:02 | INFO: Starting glTF 2.0 export
+21:24:02 | INFO: Extracting primitive: Sphere.001
+21:24:02 | INFO: Primitives created: 3
+21:24:02 | INFO: Extracting primitive: Sphere
+21:24:02 | INFO: Primitives created: 10
+21:24:02 | INFO: Extracting primitive: Jeans_LegL
+21:24:02 | INFO: Primitives created: 6
+21:24:02 | INFO: Extracting primitive: Jeans_LegL.001
+21:24:02 | INFO: Primitives created: 6
+21:24:02 | INFO: Extracting primitive: Accepted_r09_body_surfaces
+21:24:02 | INFO: Primitives created: 14
+21:24:02 | INFO: Finished glTF 2.0 export in 0.2059190273284912 s
+
+KAJA_EXPORT 39344
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)

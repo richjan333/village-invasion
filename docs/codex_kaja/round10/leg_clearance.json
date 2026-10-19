@@ -1,0 +1,11 @@
+{
+  "leg_leg_triangle_intersections": 0,
+  "leg_body_accessory_intersections_outside_pelvis_joint": 0,
+  "right_leg_body_accessory_intersections_outside_pelvis_joint": 0,
+  "hip_seam_triangle_intersections": 172,
+  "minimum_gap_between_mirrored_denim_m": 0.08157147467136383,
+  "feet_z_m": [
+    -3.159046173095703e-06,
+    -3.159046173095703e-06
+  ]
+}

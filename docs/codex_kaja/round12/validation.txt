@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/disk3/ai/projekty/richard-codex/tools/codex/verify_kaja.py", line 358, in <module>
+    assert not penetrating, ('Support arm penetrates body/head/legs',angle,len(penetrating),penetrating[:3])
+           ^^^^^^^^^^^^^^^
+AssertionError: ('Support arm penetrates body/head/legs', None, 3448, [(-0.19574485843380293, 0.814943810304006, -0.001661380132039388), (0.05085817351937294, 0.7079765796661377, 0.2435828447341919), (0.019104911635319393, 0.6741463939348856, 0.27269365390141803)])

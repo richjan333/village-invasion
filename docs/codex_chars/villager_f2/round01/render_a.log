@@ -1,0 +1,91 @@
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 1)
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/rich/.config/blender/5.2/extensions/.cache/compat.dat').
+10:32:54 | INFO: Data are loaded, start creating Blender stuff
+10:32:54 | INFO: Blender create Mesh node Sphere.002
+10:32:54 | INFO: Blender create Mesh node Blue_curler
+10:32:54 | INFO: Blender create Mesh node Blue_curler.001
+10:32:54 | INFO: Blender create Mesh node Blue_curler.002
+10:32:54 | INFO: Blender create Mesh node Blue_curler.003
+10:32:54 | INFO: Blender create Mesh node Blue_curler.004
+10:32:54 | INFO: Blender create Mesh node Blue_curler.005
+10:32:54 | INFO: Blender create Mesh node Blue_curler.006
+10:32:54 | INFO: Blender create Mesh node Blue_curler.007
+10:32:54 | INFO: Blender create Mesh node Blue_curler.008
+10:32:54 | INFO: Blender create Mesh node Sphere.023
+10:32:54 | INFO: Blender create Mesh node Sphere.024
+10:32:54 | INFO: Blender create Mesh node Sphere.025
+10:32:54 | INFO: Blender create Mesh node Brow
+10:32:54 | INFO: Blender create Mesh node Brow.001
+10:32:54 | INFO: Blender create Mesh node Curler_rim
+10:32:54 | INFO: Blender create Mesh node Curler_rim.001
+10:32:54 | INFO: Blender create Mesh node Curler_rim.002
+10:32:54 | INFO: Blender create Mesh node Curler_rim.003
+10:32:54 | INFO: Blender create Mesh node Curler_rim.004
+10:32:54 | INFO: Blender create Mesh node Curler_rim.005
+10:32:54 | INFO: Blender create Mesh node Curler_rim.006
+10:32:54 | INFO: Blender create Mesh node Curler_rim.007
+10:32:54 | INFO: Blender create Mesh node Curler_rim.008
+10:32:54 | INFO: Blender create Mesh node Curler_rim.009
+10:32:54 | INFO: Blender create Mesh node Curler_rim.010
+10:32:54 | INFO: Blender create Mesh node Curler_rim.011
+10:32:54 | INFO: Blender create Mesh node Curler_rim.012
+10:32:54 | INFO: Blender create Mesh node Curler_rim.013
+10:32:54 | INFO: Blender create Mesh node Curler_rim.014
+10:32:54 | INFO: Blender create Mesh node Curler_rim.015
+10:32:54 | INFO: Blender create Mesh node Curler_rim.016
+10:32:54 | INFO: Blender create Mesh node Curler_rim.017
+10:32:54 | INFO: Blender create Mesh node Sphere.009
+10:32:54 | INFO: Blender create Mesh node Sphere.015
+10:32:54 | INFO: Blender create Mesh node Sphere.010
+10:32:54 | INFO: Blender create Mesh node Sphere.016
+10:32:54 | INFO: Blender create Mesh node Sphere.014
+10:32:54 | INFO: Blender create Mesh node Sphere.020
+10:32:54 | INFO: Blender create Mesh node Sphere.012
+10:32:54 | INFO: Blender create Mesh node Sphere.018
+10:32:54 | INFO: Blender create Mesh node Sphere.013
+10:32:54 | INFO: Blender create Mesh node Sphere.019
+10:32:54 | INFO: Blender create Mesh node Sphere.011
+10:32:54 | INFO: Blender create Mesh node Sphere.017
+10:32:54 | INFO: Blender create Mesh node Cube.003
+10:32:54 | INFO: Blender create Mesh node Sphere.001
+10:32:54 | INFO: Blender create Mesh node Sphere.003
+10:32:54 | INFO: Blender create Mesh node Cube.001
+10:32:54 | INFO: Blender create Mesh node Sphere.022
+10:32:54 | INFO: Blender create Mesh node Sphere.005
+10:32:54 | INFO: Blender create Mesh node Housecoat_earring
+10:32:54 | INFO: Blender create Mesh node Housecoat_earring.001
+10:32:54 | INFO: Blender create Mesh node Housecoat_shawl_collar
+10:32:54 | INFO: Blender create Mesh node Housecoat_shawl_collar.001
+10:32:54 | INFO: Blender create Mesh node Left_clog
+10:32:54 | INFO: Blender create Mesh node Lower_dress
+10:32:54 | INFO: Blender create Mesh node Lower_dress.001
+10:32:54 | INFO: Blender create Mesh node Left_clog.001
+10:32:54 | INFO: Blender create Mesh node Mouth
+10:32:54 | INFO: Blender create Mesh node Sphere
+10:32:54 | INFO: Blender create Mesh node Sphere.021
+10:32:54 | INFO: Blender create Mesh node Side_lock
+10:32:54 | INFO: Blender create Mesh node Side_lock.001
+10:32:54 | INFO: Blender create Mesh node Side_lock.002
+10:32:54 | INFO: Blender create Mesh node Side_lock.003
+10:32:54 | INFO: Blender create Mesh node Side_lock.004
+10:32:54 | INFO: Blender create Mesh node Side_lock.005
+10:32:54 | INFO: Blender create Mesh node Swept_fringe
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.001
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.002
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.003
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.004
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.005
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.006
+10:32:54 | INFO: Blender create Mesh node Swept_fringe.007
+10:32:54 | INFO: Blender create Mesh node Torso
+10:32:54 | INFO: Blender create Mesh node Upper_eyelash
+10:32:54 | INFO: Blender create Mesh node Upper_eyelash.001
+10:32:54 | INFO: Blender create Mesh node Waist_sash
+10:32:54 | INFO: glTF import finished in 0.24s
+/mnt/disk3/ai/projekty/richard-codex/tools/codex/render_chars.py:29: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.32,.32,.32,1)
+00:23.894  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round01/three_quarter.png'
+00:46.069  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round01/left_side.png'
+01:08.725  render           | Saved: '/mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round01/front.png'
+CHAR_PREVIEWS_COMPLETE /mnt/disk3/ai/projekty/richard-codex/docs/codex_chars/villager_f2/round01

@@ -1,0 +1,89 @@
+{
+  "result": "PASS",
+  "triangles": 35404,
+  "height_m": 1.7228528423410627,
+  "feet_y_up_m": 2.0444393157958984e-05,
+  "bounds_gltf_y_up": [
+    [
+      -0.2850671410560608,
+      2.0444393157958984e-05,
+      -0.5289492011070251
+    ],
+    [
+      0.3596142902970314,
+      1.7228732867342207,
+      0.5289492160081863
+    ]
+  ],
+  "head_with_beret_height_fraction": 0.30565658509275906,
+  "pivots": {
+    "LegL": [
+      0,
+      0.6700000166893005,
+      0.1599999964237213
+    ],
+    "LegR": [
+      0,
+      0.6700000166893005,
+      -0.1599999964237213
+    ],
+    "ArmL": [
+      0.004999999888241291,
+      1.1749999523162842,
+      0.3199999928474426
+    ],
+    "ArmR": [
+      0.004999999888241291,
+      1.1749999523162842,
+      -0.3199999928474426
+    ]
+  },
+  "walk_rotation_axis_gltf": "Z (Blender lateral Y)",
+  "forward": "+X",
+  "gun_pivot": false,
+  "symmetry": {
+    "Left_leg_and_boot": {
+      "triangles_per_side": 2378,
+      "max_vertex_error_m": 2.9802322387695312e-08,
+      "mirrored_geometry_tolerance_m": 1e-06
+    },
+    "Left_arm_and_hand": {
+      "triangles_per_side": 3084,
+      "max_vertex_error_m": 5.774199962615967e-08,
+      "mirrored_geometry_tolerance_m": 1e-06
+    }
+  },
+  "rest_collision_checks": [
+    {
+      "limb": "Left_arm_and_hand",
+      "limb_surface_samples": 7871,
+      "body_surface_samples": 73560,
+      "penetrations": 0,
+      "joint_exclusion_radius_m": 0.14
+    },
+    {
+      "limb": "Right_arm_and_hand",
+      "limb_surface_samples": 7871,
+      "body_surface_samples": 73560,
+      "penetrations": 0,
+      "joint_exclusion_radius_m": 0.14
+    },
+    {
+      "limb": "Left_leg_and_boot",
+      "limb_surface_samples": 7145,
+      "body_surface_samples": 73560,
+      "penetrations": 0,
+      "joint_exclusion_radius_m": 0.11
+    },
+    {
+      "limb": "Right_leg_and_boot",
+      "limb_surface_samples": 7145,
+      "body_surface_samples": 73560,
+      "penetrations": 0,
+      "joint_exclusion_radius_m": 0.11
+    }
+  ],
+  "opaque_materials": 16,
+  "external_textures": false,
+  "collision_method": "bidirectional surface parity samples; attached joint exclusions only"
+}

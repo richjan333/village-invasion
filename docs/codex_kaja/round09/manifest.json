@@ -1,0 +1,176 @@
+{
+  "round": "09",
+  "base_commit": "83162b9",
+  "tag": "kaja-codex-r09",
+  "qa": "SHIP WITH NOTES",
+  "render": {
+    "resolution": [
+      600,
+      600
+    ],
+    "engine": "Cycles",
+    "samples": 12
+  },
+  "files": {
+    "README.md": {
+      "size_bytes": 5348,
+      "sha256": "dbb27a72762b41a09e5d3504db28e1168250ab9af8ecf064adb590e575022815"
+    },
+    "aim_+0.0/front.png": {
+      "size_bytes": 420412,
+      "sha256": "7b9f74833ed95c78923dbc007177cb5199368e158b600eb571c37586c0ec359c"
+    },
+    "aim_+0.0/hands_detail.png": {
+      "size_bytes": 446169,
+      "sha256": "7a6b98074a47758f67c234e2f6d901f8260de8a778e3add5c58f45dfe9b044c4"
+    },
+    "aim_+0.0/left_side.png": {
+      "size_bytes": 418620,
+      "sha256": "89ccd650266c7602c9d74a0a63f1620414d629a0501659d903581261fe048401"
+    },
+    "aim_+0.0/three_quarter.png": {
+      "size_bytes": 427894,
+      "sha256": "9e88079a482dbf2f7197e89f1d31b0720e081b405527fd4ef8c30dd773521eeb"
+    },
+    "aim_+0.6/front.png": {
+      "size_bytes": 423280,
+      "sha256": "82d4ef60b2293f05d4ecdc60139d0a688c0e3bcb968ce77719866f0a6552218a"
+    },
+    "aim_+0.6/hands_detail.png": {
+      "size_bytes": 464332,
+      "sha256": "f059e8e5c27e1041c306ba56d21ff02aac8d3d0acb1efce4b4bd647a4e341979"
+    },
+    "aim_+0.6/left_side.png": {
+      "size_bytes": 423535,
+      "sha256": "634bfff9cd23f1f4667db517f6cfcb5583af93d0245bbf89a9145754f6e6acb7"
+    },
+    "aim_+0.6/three_quarter.png": {
+      "size_bytes": 425240,
+      "sha256": "399399c640043bd40bc0402d62cafaa799ab70cebf96a419897816afb01789ef"
+    },
+    "aim_-0.6/front.png": {
+      "size_bytes": 424498,
+      "sha256": "6a57e5dfb3b6158bd21ff3bbd628a268dd187ed5557e7d374b7b7061262d06d6"
+    },
+    "aim_-0.6/hands_detail.png": {
+      "size_bytes": 455142,
+      "sha256": "c85b300674fc0944962a1c831539022f0f411952e47d7b2adec684826a8500c1"
+    },
+    "aim_-0.6/left_side.png": {
+      "size_bytes": 421450,
+      "sha256": "d1204057570683be71902ed09969294476ff3d060333724f269cd1e51ab3fa19"
+    },
+    "aim_-0.6/three_quarter.png": {
+      "size_bytes": 430269,
+      "sha256": "44b930be57d4b64583b8ef1774df7e153b8ac59691de84b3dcbd23f3f2d142c7"
+    },
+    "build_log.txt": {
+      "size_bytes": 1762,
+      "sha256": "514affc8b932d75d9f15fd50b711194da56e203cd1387a1583a09bd6996d3e1e"
+    },
+    "builder_snapshot.txt": {
+      "size_bytes": 43420,
+      "sha256": "ea0e276e1d8c3358239aece1691e1cbc1d156410330bc7ae8dc57ce5d100cd66"
+    },
+    "combined_aim_positions.png": {
+      "size_bytes": 1235895,
+      "sha256": "e4c54dc22d31bd3302e9c41030de78a0c1f8f012ca0948fe6437a6c923951129"
+    },
+    "comparison.png": {
+      "size_bytes": 603735,
+      "sha256": "d8a79815338feaa7a42bffa164421797c4eab0a74f241b64b4fa209441fa6ee3"
+    },
+    "contract_check.json": {
+      "size_bytes": 4154,
+      "sha256": "aa6e7a8a9ad366ba7c912cb6166c5edba2f219c91a247d717ebd9a7e08c81d89"
+    },
+    "front.png": {
+      "size_bytes": 420412,
+      "sha256": "7b9f74833ed95c78923dbc007177cb5199368e158b600eb571c37586c0ec359c"
+    },
+    "geometry_audit.json": {
+      "size_bytes": 1005,
+      "sha256": "07fddf9f28baeb7ae5d4d46b84e9d61b1b8a65f22f0a8d01de34c40c6c05eb25"
+    },
+    "geometry_audit_log.txt": {
+      "size_bytes": 1462,
+      "sha256": "269b6cd4a0fee381cbc4e041355a00248df858683f265961015d270d71b5b7bb"
+    },
+    "hands_comparison.png": {
+      "size_bytes": 600834,
+      "sha256": "c08681d4ab496a896f4496b3caf12f14ae39b97db88061de8936f5c49d1ed512"
+    },
+    "hands_detail.png": {
+      "size_bytes": 446169,
+      "sha256": "7a6b98074a47758f67c234e2f6d901f8260de8a778e3add5c58f45dfe9b044c4"
+    },
+    "hero_codex_r09.glb": {
+      "size_bytes": 962488,
+      "sha256": "5b75aab8f09fd361ce118c37fc577b6160adb5528af1b370c4beefb9ba8aaf4c"
+    },
+    "left_side.png": {
+      "size_bytes": 418620,
+      "sha256": "89ccd650266c7602c9d74a0a63f1620414d629a0501659d903581261fe048401"
+    },
+    "leg_symmetry.png": {
+      "size_bytes": 558406,
+      "sha256": "c9c5668da394f256f445e44456b3af4a31a175721e79d991ced168efa1ee90fc"
+    },
+    "model_stats.json": {
+      "size_bytes": 651,
+      "sha256": "c2744502fe87d778f0c519a03083336806c15ea3902441b68d2c886d339c184e"
+    },
+    "preserved_body.json": {
+      "size_bytes": 1729,
+      "sha256": "e183b002f9163464f20280114cdc56a2ad5d88d9c6fd0502d6f6e12c0be89656"
+    },
+    "regression_checks.txt": {
+      "size_bytes": 116,
+      "sha256": "cc78cf9025ee87c1b63c099a7e1b5a7c80b13bcd80fb87f4049f017c0a4608cc"
+    },
+    "regression_symmetry.py": {
+      "size_bytes": 1619,
+      "sha256": "b1f6aa36cc322de3c7538f764e165a03c9f6865ebb4deb16a6406252e0807a82"
+    },
+    "render_aim_minus.txt": {
+      "size_bytes": 1530,
+      "sha256": "c40656003d6bc62ebcd434bc0fad8d0dbf3b7bfe71da0018e7e86e75d64fb13d"
+    },
+    "render_aim_plus.txt": {
+      "size_bytes": 1530,
+      "sha256": "daa5c8c40b885a6dba022b61f9f91c550f7970de1c4f0ce06f926a6790224b57"
+    },
+    "render_aim_zero.txt": {
+      "size_bytes": 1530,
+      "sha256": "1820e433d341e8a76163bfce5cfbb667377c4b5feff03a517f8c0e954f855344"
+    },
+    "render_rest.txt": {
+      "size_bytes": 1498,
+      "sha256": "3cbfd492c42112c06f43165d747f1ad6981e5c52185f7d0a844f2dac7aeab33f"
+    },
+    "rest/back.png": {
+      "size_bytes": 401071,
+      "sha256": "bd916dacc671779433ddf2f56b9ca91a8a7258d5fae8dbff1e8f9eeb4b54b847"
+    },
+    "rest/front.png": {
+      "size_bytes": 414836,
+      "sha256": "618777dddbe91ae84019f13df389d72863ed5aa5287c154ff46babdf6dfb28d6"
+    },
+    "rest/left_side.png": {
+      "size_bytes": 407828,
+      "sha256": "ea3d8c1655c398a2236b0087ecfa8202df8e02f4d8fff876262a22d6b761a87d"
+    },
+    "rest/three_quarter.png": {
+      "size_bytes": 416237,
+      "sha256": "7acf3f16f18d4090e08888c28bdc6c53b0a220d3517242fd9996165f5becce63"
+    },
+    "three_quarter.png": {
+      "size_bytes": 427894,
+      "sha256": "9e88079a482dbf2f7197e89f1d31b0720e081b405527fd4ef8c30dd773521eeb"
+    },
+    "validation.txt": {
+      "size_bytes": 4154,
+      "sha256": "aa6e7a8a9ad366ba7c912cb6166c5edba2f219c91a247d717ebd9a7e08c81d89"
+    }
+  }
+}

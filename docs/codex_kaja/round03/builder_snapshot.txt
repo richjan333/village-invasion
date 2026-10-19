@@ -1,0 +1,678 @@
+"""Kája podle reference. Blender 5.2: blender -b --python tools/codex/make_kaja.py
+
+Bez závislosti na sdíleném Blenderu a na původních generátorech.
+GLB obsahuje zavěšenou ArmB; render ji staví do herní polohy míření.
+"""
+import bpy
+import bmesh
+import math
+import random
+import json
+import sys
+import hashlib
+from pathlib import Path
+from mathutils import Vector, Matrix
+
+BASE = Path(__file__).resolve().parents[2]
+OUT = BASE / "assets/models_codex/hero_codex.glb"
+PREVIEW = BASE / "docs/codex_kaja"
+ROUND = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--round=")), None)
+if ROUND:
+    PREVIEW = PREVIEW / ROUND
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+
+
+def material(name, hex_color, rough=.56, metal=0):
+    rgb = [int(hex_color[i:i+2], 16)/255 for i in (0, 2, 4)]
+    rgb = [v/12.92 if v < .04045 else ((v+.055)/1.055)**2.4 for v in rgb]
+    m = bpy.data.materials.new(name)
+    m.diffuse_color = (*rgb, 1)
+    m.use_nodes = True
+    bs = m.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value = (*rgb, 1)
+    bs.inputs['Roughness'].default_value = rough
+    bs.inputs['Metallic'].default_value = metal
+    bs.inputs['Specular IOR Level'].default_value = .24
+    return m
+
+
+TEAL = material('jacket_teal', '1e7078')
+RIB = material('jacket_rib', '246b70')
+SEAM = material('jacket_seam', '286e74')
+CREAM = material('shirt_cream', 'eadcc1')
+SKIN = material('skin_peach', 'efa16c')
+EAR = material('ear_warm', 'd8875a')
+HAIR = material('hair_dark_cocoa', '241616', .66)
+DENIM = material('jeans_indigo', '304977')
+HEM = material('jeans_cuffs', '3d5782')
+STITCH = material('denim_seam', '3b517c')
+LEATHER = material('belt_dark_brown', '49302a')
+BRASS = material('gun_brass', 'd9a13b', .38, .25)
+ORANGE = material('walkman_orange', 'df7d27')
+WHITE = material('sole_ivory', 'f1e4ce')
+BLUE = material('sneaker_blue', '304977')
+BLACK = material('glasses_black', '211d1c', .4)
+EYE = material('eyewhite_cream', 'fff0d5')
+PUPIL = material('pupilblack_dark', '241b16')
+WOOD = material('gun_walnut', '784326')
+WOOD_DARK = material('gun_wood_detail', '62371f')
+STEEL = material('gun_blue_steel', '2a2d3a', .4, .18)
+BORE = material('muzzle_inside', '11131c', .7)
+
+
+def empty(name, pos=(0, 0, 0), parent=None):
+    o = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(o)
+    o.location = pos
+    o.parent = parent
+    return o
+
+
+ROOT = empty('HeroCodex')
+
+
+def finish(o, name, mat, parent=ROOT):
+    o.name = name
+    o.parent = parent
+    o.data.materials.clear()
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def active(o):
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+
+
+def blob(name, pos, scale, mat, parent=ROOT, seg=24, rings=16):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, location=pos)
+    o = bpy.context.object
+    o.scale = scale
+    active(o)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return finish(o, name, mat, parent)
+
+
+def box(name, pos, dims, mat, bevel=.012, parent=ROOT):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=pos)
+    o = bpy.context.object
+    o.scale = dims
+    active(o)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    b = o.modifiers.new('soft_edges', 'BEVEL')
+    b.width = bevel
+    b.segments = 4
+    bpy.ops.object.modifier_apply(modifier=b.name)
+    finish(o, name, mat, parent)
+    # Flat panels, smoothly rounded edge loops. Weighted normals survive GLB.
+    n = o.modifiers.new('panel_normals', 'WEIGHTED_NORMAL')
+    n.keep_sharp = True
+    bpy.ops.object.modifier_apply(modifier=n.name)
+    return o
+
+
+def mesh(name, verts, faces, mat, parent=ROOT):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(verts, [], faces)
+    data.update()
+    o = bpy.data.objects.new(name, data)
+    bpy.context.collection.objects.link(o)
+    return finish(o, name, mat, parent)
+
+
+def catmull(a, b, c, d, t):
+    return [.5*((2*bb)+(-aa+cc)*t+(2*aa-5*bb+4*cc-dd)*t*t+(-aa+3*bb-3*cc+dd)*t*t*t)
+            for aa,bb,cc,dd in zip(a,b,c,d)]
+
+
+def loft(name, control, mat, parent=ROOT, seg=32, steps=5, ref=(0, 1, 0), power=2, vertical=False):
+    """Smooth tube, analytic rings: clean material boundaries, no voxel color cuts."""
+    ctrl = [list(c) for c in control]
+    samples = []
+    for i in range(len(ctrl)-1):
+        for k in range(steps):
+            samples.append(catmull(ctrl[max(i-1, 0)], ctrl[i], ctrl[i+1], ctrl[min(i+2, len(ctrl)-1)], k/steps))
+    samples.append(ctrl[-1])
+    verts = []
+    for i, c in enumerate(samples):
+        p = Vector(c[:3])
+        tangent = Vector(samples[min(i+1, len(samples)-1)][:3])-Vector(samples[max(0, i-1)][:3])
+        tangent.normalize()
+        if vertical:
+            tangent = Vector((0,0,1))
+        v = Vector(ref)
+        if abs(v.dot(tangent)) > .94:
+            v = Vector((0,0,1)) if abs(tangent.z) < .94 else Vector((1,0,0))
+        v = (v-tangent*v.dot(tangent)).normalized()
+        u = v.cross(tangent).normalized()
+        for j in range(seg):
+            a = 2*math.pi*j/seg
+            co, si = math.cos(a), math.sin(a)
+            co = math.copysign(abs(co)**(2/power), co)
+            si = math.copysign(abs(si)**(2/power), si)
+            verts.append(tuple(p+u*co*c[3]+v*si*c[4]))
+    faces = []
+    for i in range(len(samples)-1):
+        for j in range(seg):
+            faces.append((i*seg+j, i*seg+(j+1)%seg, (i+1)*seg+(j+1)%seg, (i+1)*seg+j))
+    faces += [tuple(reversed(range(seg))), tuple((len(samples)-1)*seg+j for j in range(seg))]
+    return mesh(name, verts, faces, mat, parent)
+
+
+def tube(name, pts, radius, mat, parent=ROOT, seg=8, steps=4):
+    return loft(name, [(*p, radius, radius) for p in pts], mat, parent, seg, steps)
+
+
+def ring(name, center, r1, r2, thickness, mat, parent=ROOT, plane='YZ', segments=40):
+    # Closed torus topology: no coincident end caps at the frame's seam.
+    axis_a, axis_b = {
+        'YZ': ((0,1,0),(0,0,1)), 'XY': ((1,0,0),(0,1,0)),
+        'XZ': ((1,0,0),(0,0,1))}[plane]
+    axis_a, axis_b = Vector(axis_a), Vector(axis_b)
+    normal = axis_a.cross(axis_b)
+    center = Vector(center)
+    verts, faces = [], []
+    cross_segments = 8
+    for i in range(segments):
+        t = i*2*math.pi/segments
+        p = center+axis_a*r1*math.cos(t)+axis_b*r2*math.sin(t)
+        radial = (axis_a*math.cos(t)/r1+axis_b*math.sin(t)/r2).normalized()
+        for j in range(cross_segments):
+            a = j*2*math.pi/cross_segments
+            verts.append(tuple(p+thickness*(normal*math.cos(a)+radial*math.sin(a))))
+    for i in range(segments):
+        for j in range(cross_segments):
+            ni, nj = (i+1)%segments, (j+1)%cross_segments
+            faces.append((i*cross_segments+j,i*cross_segments+nj,
+                          ni*cross_segments+nj,ni*cross_segments+j))
+    return mesh(name,verts,faces,mat,parent)
+
+
+def union(name, objects, mat, voxel=.005, ratio=.5, parent=ROOT):
+    """Fuse only same-material sculpt volumes; accessories have analytic borders."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    o = bpy.context.object
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    mod = o.modifiers.new('fused_sculpt', 'REMESH')
+    mod.mode = 'VOXEL'
+    mod.voxel_size = voxel
+    mod.use_smooth_shade = True
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    mod = o.modifiers.new('soft_sculpt', 'SMOOTH')
+    mod.factor = .65
+    mod.iterations = 8 if name == 'Head_peach_sculpt' else 4
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    mod = o.modifiers.new('triangle_budget', 'DECIMATE')
+    mod.ratio = ratio
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    finish(o, name, mat, parent)
+    return o
+
+
+# The pelvis disappears inside the jacket and both hip joints.
+blob('Pelvis', (-.025, 0, .665), (.217, .253, .15), DENIM)
+body_ctrl = [(-.035,0,.695,.233,.268),(-.027,0,.75,.242,.275),(-.025, 0, .79, .244, .278),
+             (-.008, 0, .94, .232, .28), (.013, 0, 1.10, .195, .263),
+             (.022, 0, 1.21, .153, .225), (.015, 0, 1.26, .106, .142)]
+body = loft('Jacket_body', body_ctrl, TEAL, steps=7, seg=48, power=2.5)
+body.data.materials.append(RIB)
+bm=bmesh.new()
+bm.from_mesh(body.data)
+bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+                      dist=.000001,plane_co=(0,0,.75),plane_no=(0,0,1))
+for f in bm.faces:
+    f.material_index=int(f.calc_center_median().z < .75)
+bm.to_mesh(body.data)
+bm.free()
+body.data.update()
+body['hem_plane_z']=.75
+# A cream inset occupies the opening, with two crisp zip tapes laid on its edges.
+shirt = loft('Cream_shirt', [(.20, 0, .723, .024, .050), (.229, 0, .82, .022, .048),
+                          (.208, 0, .97, .023, .048), (.171, 0, 1.12, .022, .052),
+                          (.137, 0, 1.205, .028, .043)], CREAM, seg=24, steps=5)
+for s in (-1, 1):
+    pts = [(x+.023, s*y, z) for x,y,z in [(.20,.049,.725),(.232,.049,.82),(.209,.052,.97),(.176,.057,1.10),(.143,.060,1.19)]]
+    tube('Zip_binding', pts, .010, RIB)
+    tube('Zip_teeth', [(x+.006,y-s*.008,z) for x,y,z in pts], .0028, BRASS, seg=6)
+box('Zip_pull', (.254, -.055, .87), (.013, .015, .035), BRASS, .004)
+# Hem/belt are nested rather than coplanar: no surface fighting.
+# The hem is a material region of the body itself, without overlapping shells.
+loft('Belt', [(-.035,0,.652,.222,.262),(-.035,0,.699,.233,.268)], LEATHER, seg=48, steps=2, power=2.5)
+box('Brass_buckle', (.211,0,.677), (.025,.091,.049), BRASS, .007)
+box('Buckle_inset', (.226,0,.677), (.005,.055,.028), LEATHER, .003)
+for y in (-.20,-.13,.13,.20):
+    x = -.035+.233*max(0,1-(abs(y)/.268)**2.5)**(1/2.5)
+    box('Belt_loop', (x+.004,y,.676), (.014,.019,.049), LEATHER, .003)
+for s in (-1,1):
+    tube('Jacket_side_seam', [(-.13,s*.244,.75),(-.125,s*.257,.91),(-.09,s*.259,1.07),(-.03,s*.245,1.19)], .0022, SEAM)
+    tube('Pocket_welt', [(.09,s*.249,.83),(.135,s*.232,.88),(.159,s*.214,.92)], .007, RIB)
+
+# Large raised collar, joined into one upholstered U-shaped volume.
+collar_parts = [loft('Collar_back', [(-.074,-.16,1.20,.043,.037),(-.102,-.09,1.235,.040,.041),
+                    (-.116,0,1.242,.038,.041),(-.102,.09,1.235,.040,.041),(-.074,.16,1.20,.043,.037)], TEAL, ref=(0,0,1), seg=24)]
+for s in (-1,1):
+    collar_parts.append(loft('Collar_lapel', [(-.07,s*.16,1.21,.049,.042),(.045,s*.16,1.23,.047,.043),
+                              (.135,s*.103,1.225,.043,.039),(.158,s*.079,1.195,.028,.028)], TEAL, seg=24))
+union('Padded_collar', collar_parts, TEAL, .006, .20)
+blob('Neck', (.07,0,1.239), (.084,.093,.091), SKIN)
+
+# Legs: stocky bent stance. Hip tops are completely hidden inside the pelvis.
+def leg(name, side):
+    hip = empty(name, (-.04, side*.145, .653), ROOT)
+    if side < 0:
+        knee, ankle = (.035,-.014,.36),(-.19,-.055,.14)
+    else:
+        knee, ankle = (.210,.028,.36),(.14,.058,.14)
+    cx, cy, _ = ankle
+    ctrl = [(0,0,.72,.138,.135),(.025,0,.60,.135,.130),
+            (knee[0]*.85,knee[1],.46,.120,.113),(knee[0],knee[1],.355,.114,.105),
+            ((knee[0]+cx)*.5,(knee[1]+cy)*.5,.245,.105,.097),
+            (cx,cy,.16,.090,.091),(cx,cy,.12,.084,.086)]
+    ctrl = [(x,y,z-.653,rx,ry) for x,y,z,rx,ry in ctrl]
+    loft('Jeans_'+name, ctrl, DENIM, hip, seg=40, steps=6, power=2.2, vertical=True)
+    loft('Rolled_denim_'+name, [(cx,cy,-.532,.094,.10),(cx,cy,-.501,.101,.105),(cx,cy,-.472,.095,.10)], HEM, hip, seg=32, steps=3, power=2.5)
+    tube('Trouser_seam', [(0,side*.126,.00),(knee[0],knee[1]+side*.107,-.275),(cx,cy+side*.092,-.474)], .0022, STITCH, hip)
+    # Low broad sneaker: exact shared rings at the sole/upper boundary.
+    loft('Sneaker_sole', [(cx+.065,cy,-.653,.164,.089),(cx+.065,cy,-.646,.183,.108),
+                         (cx+.065,cy,-.620,.186,.110),(cx+.065,cy,-.608,.174,.099)], WHITE, hip, seg=40, steps=3, power=3.3)
+    upper = loft('Sneaker_upper', [
+        (cx+.060,cy,-.613,.171,.096),
+        (cx+.060,cy,-.578,.178,.105),
+        (cx+.050,cy,-.548,.165,.101),
+        (cx+.015,cy,-.520,.125,.089),
+        (cx-.032,cy,-.488,.063,.064)], CREAM, hip,
+        seg=40, steps=5, power=3.0, vertical=True)
+    # Toe cap is a continuation of the upper loft, not a second intersecting ball.
+    # Split the topology at an exact plane, then color the resulting faces.
+    upper.data.materials.append(BLUE)
+    bm = bmesh.new()
+    bm.from_mesh(upper.data)
+    bmesh.ops.bisect_plane(bm, geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+                          dist=.000001, plane_co=(cx+.142,0,0), plane_no=(1,0,0))
+    for f in bm.faces:
+        f.material_index = int(f.calc_center_median().x > cx+.142)
+    bm.to_mesh(upper.data)
+    bm.free()
+    upper.data.update()
+    upper['toe_plane_x'] = cx+.142
+    for side in (-1,1):
+        verts, faces = [], []
+        for row in range(4):
+            for col in range(9):
+                x = cx-.035+col*.018
+                z = -.590+row*.009
+                hit, co, normal, _ = upper.ray_cast(
+                    Vector((x,cy+side*.3,z)), Vector((0,-side,0)))
+                assert hit
+                verts.append(tuple(co+normal*.003))
+        for row in range(3):
+            for col in range(8):
+                k=row*9+col
+                faces.append((k,k+1,k+10,k+9) if side<0 else (k+9,k+10,k+1,k))
+        stripe=mesh('Shoe_blue_stripe',verts,faces,BLUE,hip)
+        active(stripe)
+        mod=stripe.modifiers.new('inset_panel_thickness','SOLIDIFY')
+        mod.thickness=.002
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    box('Shoe_heel_tab', (cx-.105,cy,-.550), (.016,.047,.038), BLUE, .005, hip)
+    for i in range(3):
+        x = cx+.025+i*.037
+        pts = []
+        for yy in (-.053,-.027,0,.027,.053):
+            hit, co, normal, _ = upper.ray_cast(Vector((x,cy+yy,-.30)),Vector((0,0,-1)))
+            assert hit
+            pts.append(tuple(co+normal*.004))
+        tube('Sneaker_lace', pts, .0075, BLUE, hip, seg=7)
+    return hip
+
+
+leg('LegL', -1)
+leg('LegR', 1)
+
+# Walkman on the camera-facing hip, visibly clipped to the belt.
+box('Walkman_clip', (.010,-.267,.679), (.053,.027,.043), LEATHER, .006)
+box('Orange_walkman', (.010,-.292,.617), (.103,.053,.146), ORANGE, .012)
+box('Walkman_window', (.010,-.323,.645), (.043,.009,.037), CREAM, .006)
+box('Walkman_button', (.010,-.323,.586), (.048,.008,.016), CREAM, .005)
+for i in range(3):
+    box('Walkman_top_key', (-.016+i*.023,-.291,.686), (.016,.019,.005), BRASS, .002)
+
+# Arm geometry in the aiming pose; ArmB is subsequently baked back to hanging.
+GP = empty('GunPivot', (.035,-.261,1.184), ROOT)
+AB = empty('ArmB', (.018,.252,1.188), ROOT)
+
+
+def cuff(name, pos, direction, parent):
+    d = Vector(direction).normalized()
+    p = Vector(pos)
+    loft(name, [(*(p-d*.035),.074,.075),(*p,.077,.079),(*(p+d*.027),.070,.071)], RIB, parent, seg=28, steps=3)
+    tangent = d
+    v = Vector((0,1,0))
+    v = (v-d*v.dot(d)).normalized()
+    u = v.cross(d)
+
+
+near_sleeve = loft('Near_padded_sleeve', [(0,0,0,.10,.106),(.035,-.015,-.10,.115,.111),(.115,-.024,-.205,.118,.110),
+           (.204,.002,-.190,.10,.099),(.261,.045,-.140,.078,.080)], TEAL, GP, seg=32, steps=6)
+near_sleeve = union('Near_padded_sleeve', [near_sleeve,blob('Near_round_shoulder',(0,0,-.02),(.106,.103,.11),TEAL,GP)], TEAL, .005, .10, GP)
+cuff('Near_cuff', (.265,.052,-.132), (.8,.35,.55), GP)
+near_hand = [blob('Near_palm', (.325,.091,-.082), (.065,.053,.068), SKIN, GP)]
+# The palm wraps back around the pistol grip; the camera-facing knuckles alone
+# would leave a small hidden depth gap between the hand and walnut stock.
+near_hand.append(blob('Palm_grip_contact', (.325,.135,-.085), (.053,.050,.057), SKIN, GP))
+for i in range(4):
+    near_hand.append(blob('Grip_finger', (.379-i*.003,.070,-.037-i*.024), (.044,.032,.023), SKIN, GP, seg=16, rings=10))
+near_hand.append(blob('Grip_thumb', (.316,.051,-.008), (.046,.024,.029), SKIN, GP))
+union('Near_soft_hand', near_hand, SKIN, .003, .28, GP)
+far_sleeve = loft('Far_padded_sleeve', [(0,0,0,.097,.102),(.061,-.017,-.13,.109,.107),(.181,-.075,-.238,.106,.099),
+              (.30,-.157,-.193,.095,.09),(.392,-.217,-.121,.076,.074)], TEAL, AB, seg=32, steps=6)
+far_sleeve = union('Far_padded_sleeve', [far_sleeve,blob('Far_round_shoulder',(0,0,-.02),(.103,.10,.11),TEAL,AB)], TEAL, .005, .10, AB)
+cuff('Far_cuff', (.402,-.226,-.110), (.77,-.47,.5), AB)
+far_hand = [blob('Support_palm', (.494,-.322,-.078), (.082,.053,.047), SKIN, AB)]
+for i in range(4):
+    x = .457+i*.040
+    # Separate finger shells keep their creases; roots overlap the palm.
+    # Fingers rise around the camera-facing side of the foreend and curl
+    # over its upper edge; their roots disappear into the supporting palm.
+    loft('Support_finger', [
+        (x,-.331,-.098,.026,.027), (x,-.379,-.063,.028,.021),
+        (x-.004,-.393,-.017,.026,.021),
+        (x-.012,-.371,[.002,.016,.010,-.005][i],.021,.021),
+        (x-.015,-.350,.004-i*.003,.013,.016)],
+        SKIN, AB, seg=20, steps=4, ref=(1,0,0))
+far_hand.append(blob('Support_thumb', (.447,-.272,-.041), (.048,.028,.034), SKIN, AB))
+union('Far_soft_hand', far_hand, SKIN, .003, .20, AB)
+# Shoulder patch is on the outer sleeve, well seated and beveled.
+def shoulder_patch(sleeve, side, parent):
+    # A curved quad grid ray-projected onto the fused sleeve, then given thickness.
+    verts, faces = [], []
+    for row in range(5):
+        for col in range(7):
+            x = -.018+col*.015
+            z = -.026-row*.012-x*.24
+            origin = Vector((x,side*.3,z))-sleeve.location
+            hit, co, normal, _ = sleeve.ray_cast(origin,Vector((0,-side,0)))
+            assert hit
+            verts.append(tuple(co+sleeve.location+normal*.0025))
+    for row in range(4):
+        for col in range(6):
+            a=row*7+col
+            faces.append((a,a+1,a+8,a+7) if side<0 else (a+7,a+8,a+1,a))
+    o=mesh('Orange_shoulder_patch',verts,faces,ORANGE,parent)
+    active(o)
+    mod=o.modifiers.new('patch_thickness','SOLIDIFY');mod.thickness=.003;mod.offset=0
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    mod=o.modifiers.new('soft_patch_border','BEVEL');mod.width=.0015;mod.segments=2
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+shoulder_patch(near_sleeve,-1,GP)
+shoulder_patch(far_sleeve,1,AB)
+
+# Flintlock, side-by-side hollow barrels. Both bores remain real opaque holes.
+gy = .185
+loft('Walnut_stock', [(-.085,gy,-.045,.073,.032),(.01,gy,-.039,.061,.031),
+                  (.17,gy,-.008,.035,.024),(.31,gy,-.012,.031,.031),(.46,gy,-.001,.03,.035)], WOOD, GP, seg=28, steps=5, ref=(0,1,0), power=2.7)
+box('Stock_buttplate', (-.086,gy,-.045), (.014,.068,.139), WOOD_DARK, .007, GP)
+box('Wood_pistol_grip', (.301,gy,-.095), (.057,.051,.134), WOOD, .014, GP)
+box('Walnut_foreend', (.557,gy,-.019), (.291,.116,.086), WOOD, .016, GP)
+box('Foreend_inset', (.56,gy-.054,-.010), (.235,.006,.031), WOOD_DARK, .010, GP)
+
+
+def barrel(name, x0, x1, y, z, radius, mat):
+    seg = 28
+    verts, faces = [], []
+    # Outside, front annulus, recessed inner wall, dark closing face.
+    for x,r in [(x0,radius),(x1,radius),(x1,radius*.70),(x1-.067,radius*.70)]:
+        for j in range(seg):
+            a = 2*math.pi*j/seg
+            verts.append((x,y+r*math.cos(a),z+r*math.sin(a)))
+    for k in range(3):
+        for j in range(seg):
+            faces.append((k*seg+j,k*seg+(j+1)%seg,(k+1)*seg+(j+1)%seg,(k+1)*seg+j))
+    faces.append(tuple(reversed(range(seg))))
+    faces.append(tuple(3*seg+j for j in range(seg)))
+    o = mesh(name, verts, faces, mat, GP)
+    o.data.materials.append(BORE)
+    for p in o.data.polygons:
+        if p.index >= seg*2:
+            p.material_index = 1
+    return o
+
+
+for s in (-1,1):
+    yy = gy+s*.035
+    barrel('Blue_steel_barrel', .355,1.041,yy,.038,.034,STEEL)
+    barrel('Brass_muzzle', 1.009,1.055,yy,.038,.038,BRASS)
+    for x in (.418,.646,.806):
+        barrel('Brass_barrel_band', x-.009,x+.009,yy,.038,.0365,BRASS)
+    box('Flint_lockplate', (.322,gy+s*.043,.032), (.131,.019,.059), BRASS, .010, GP)
+    hammer = box('Flint_hammer', (.279,gy+s*.048,.093), (.027,.025,.065), BRASS, .005, GP)
+    hammer.rotation_euler.y = -.5
+    box('Flint_pan', (.374,gy+s*.050,.068), (.047,.030,.016), BRASS, .004, GP)
+    for x in (.275,.367):
+        blob('Lock_rivet', (x,gy+s*.055,.027), (.006,.004,.006), BRASS, GP, seg=10, rings=6)
+box('Barrel_top_rib', (.711,gy,.063), (.659,.013,.012), STEEL, .004, GP)
+box('Front_sight', (1.013,gy,.084), (.019,.014,.038), BRASS, .004, GP)
+tube('Trigger_guard', [(.23,gy,-.037),(.238,gy,-.103),(.278,gy,-.125),(.347,gy,-.102),(.365,gy,-.036)], .008, STEEL, GP)
+tube('Trigger', [(.31,gy,-.034),(.31,gy,-.068),(.291,gy,-.085)], .006, BRASS, GP)
+
+# The reference carries the barrel close to the cheek, above the chest.
+# Raise the prop and grip, blending the lift down to zero at each shoulder.
+AIM_LIFT = .060
+for joint in (GP, AB):
+    for o in joint.children:
+        if o.type != 'MESH':
+            continue
+        sleeve = 'sleeve' in o.name.lower() or 'shoulder_patch' in o.name.lower()
+        for v in o.data.vertices:
+            if sleeve:
+                x = (o.matrix_local @ v.co).x
+                weight = max(0.0, min(1.0, x / (.265 if joint == GP else .402)))
+                v.co.z += AIM_LIFT * weight
+            else:
+                o.location.z += AIM_LIFT
+                break
+# Transform vertices, not the pivot: base ArmB must have identity rotation.
+# Godot Z rotation +pi/2 is Blender Y rotation -pi/2 after glTF Y-up conversion.
+UNPOSE = Matrix.Rotation(math.pi/2, 4, 'Y')
+for o in list(AB.children):
+    o.matrix_local = UNPOSE @ o.matrix_local
+
+# Head: one fused warm sculpt. Face looks forward with a slight camera-side turn.
+HEAD_CENTER = Vector((.097,0,1.391))
+YAW = Matrix.Rotation(math.radians(-12),4,'Z')
+def hp(p):
+    return HEAD_CENTER + YAW.to_3x3() @ Vector(p)
+
+
+def hb(name, pos, scale, mat=SKIN, seg=24, rings=16):
+    o = blob(name, hp(pos), scale, mat, seg=seg, rings=rings)
+    o.rotation_euler.z = math.radians(-12)
+    return o
+
+
+head_parts = [hb('Skull', (0,0,0), (.165,.190,.183)),
+              hb('Round_jaw', (.045,0,-.059), (.135,.168,.101)),
+              hb('Cheek_L', (.070,-.103,-.026), (.052,.074,.064)),
+              hb('Cheek_R', (.070,.103,-.026), (.052,.074,.064)),
+              hb('Nose', (.181,0,.012), (.037,.030,.032)),
+              hb('Ear_L', (-.004,-.192,.004), (.045,.033,.056)),
+              hb('Ear_R', (-.004,.192,.004), (.045,.033,.056))]
+union('Head_peach_sculpt', head_parts, SKIN, .0035, .18)
+for s in (-1,1):
+    hb('Ear_inner', (.007,s*.220,.007), (.023,.005,.032), EAR, seg=16, rings=10)
+    # Opaque inset cartoon eyes; glasses have no glass or transparency.
+    hb('Eye_white', (.151,s*.079,.075), (.016,.030,.041), EYE)
+    hb('Eye_pupil', (.170,s*.078,.075), (.006,.013,.026), PUPIL, seg=16, rings=12)
+    hb('Eye_catchlight', (.176,s*.078-.005,.087), (.002,.004,.006), EYE, seg=10, rings=8)
+    pts = [hp((.163,s*.079+v,.117+zz)) for v,zz in [(-.027,0),(-.013,.013),(0,.017),(.018,.01)]]
+    tube('Eyebrow', pts, .007, HAIR)
+    o = ring('Round_black_glasses', (.184,s*.081,.075), .048,.057,.0062, BLACK, parent=None)
+    o.data.transform(YAW)
+    o.location = HEAD_CENTER
+    o.parent = ROOT
+    # Ring helper vertices contain positions, so transform them into head space.
+    temple = [hp((.184,s*.124,.090)),hp((.104,s*.153,.096)),hp((.014,s*.182,.063)),hp((-.02,s*.186,.028))]
+    tube('Glasses_temple', temple, .0055, BLACK)
+tube('Glasses_bridge', [hp((.184,-.035,.083)),hp((.198,0,.096)),hp((.184,.035,.083))], .0055, BLACK)
+tube('Quiet_smile', [hp((.186,-.028,-.061)),hp((.191,0,-.064)),hp((.184,.025,-.060))], .0022, EAR)
+
+# Discrete broad locks sit on a concealed scalp. Keep the creases between
+# locks instead of voxel-fusing their silhouettes into a foamy mass.
+rng = random.Random(1984)
+hb('Hair_cap', (-.039,0,.089), (.155,.177,.144), HAIR)
+for latitude, count, rad in [(1.14,6,.062),(.71,9,.066),(.26,10,.064),(-.12,9,.053),(-.60,9,.054),(-.98,7,.050)]:
+    for i in range(count):
+        a = 2*math.pi*i/count + latitude*.47
+        v = Vector((math.cos(latitude)*math.cos(a),math.cos(latitude)*math.sin(a),math.sin(latitude)))
+        if (v.x > .35 and latitude < .5) or (latitude < -.2 and v.x > -.20):
+            continue
+        p = (-.030+v.x*.154,v.y*.176,.073+v.z*.147)
+        r = rad*rng.uniform(.92,1.07)
+        o = hb('Broad_curl', p, (r*1.08,r*.96,r*1.04), HAIR, seg=16, rings=12)
+        o.rotation_euler.x = rng.uniform(-.5,.5)
+for p, sc in [((.108,-.105,.171),(.071,.067,.064)),((.129,.005,.167),(.069,.067,.068)),
+              ((.086,.112,.180),(.063,.064,.060)),((-.02,0,.247),(.064,.066,.045)),
+              ((.041,-.178,.030),(.044,.037,.064))]:
+    hb('Forehead_curl',p,sc,HAIR,seg=16,rings=12)
+
+# Uniform final simplification also removes needless bevel/curve tessellation.
+# Material delimiters protect the analytic blue toe-cap and hollow muzzle edges.
+for o in ROOT.children_recursive:
+    if o.type != 'MESH' or len(o.data.polygons) < 50:
+        continue
+    active(o)
+    mod = o.modifiers.new('final_budget', 'DECIMATE')
+    if o.name.startswith(('Round_black_glasses', 'Glasses_')):
+        mod.ratio = .75
+    elif o.name.startswith(('Sneaker', 'Jeans', 'Rolled_denim')):
+        mod.ratio = .55
+    else:
+        mod.ratio = .30 if o.active_material == HAIR else .36
+    mod.delimit = {'MATERIAL'}
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    if 'toe_plane_x' in o or 'hem_plane_z' in o:
+        # Collapse decimation may move material-boundary vertices even when
+        # MATERIAL is set (that delimiter primarily affects dissolve mode).
+        # Restore the analytic plane after simplification, before joining.
+        bm=bmesh.new()
+        bm.from_mesh(o.data)
+        boundary={v for e in bm.edges if len(e.link_faces)==2
+                  and e.link_faces[0].material_index != e.link_faces[1].material_index
+                  for v in e.verts}
+        for v in boundary:
+            if 'toe_plane_x' in o:
+                v.co.x=o['toe_plane_x']
+            else:
+                v.co.z=o['hem_plane_z']
+        bm.normal_update()
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+
+# Keep five mesh objects (one static body plus one per animated joint).
+# Material surfaces retain face/cloth boundaries, while tiny details no longer
+# cause hundreds of independent Godot MeshInstance3D nodes and outline passes.
+for parent, name in [(ROOT,'Static_body_head_details'),(GP,'Near_arm_and_flintlock'),
+                     (AB,'Far_support_arm'),(bpy.data.objects['LegL'],'Left_jeans_and_sneaker'),
+                     (bpy.data.objects['LegR'],'Right_jeans_and_sneaker')]:
+    objects = [o for o in parent.children if o.type == 'MESH']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    bpy.context.object.name = name
+
+# Export only the character, before moving ArmB into the demonstration pose.
+OUT.parent.mkdir(parents=True, exist_ok=True)
+PREVIEW.mkdir(parents=True, exist_ok=True)
+bpy.ops.object.select_all(action='DESELECT')
+ROOT.select_set(True)
+for o in ROOT.children_recursive:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = ROOT
+triangles = sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in ROOT.children_recursive if o.type == 'MESH')
+print('KAJA_MESH_BUDGET', sorted([(o.name, sum(len(p.vertices)-2 for p in o.data.polygons)) for o in ROOT.children_recursive if o.type == 'MESH'], key=lambda p:-p[1])[:20], flush=True)
+assert triangles <= 40000, f'Too many triangles: {triangles}'
+bpy.ops.export_scene.gltf(filepath=str(OUT), export_format='GLB', use_selection=True,
+                          export_yup=True, export_apply=True, export_materials='EXPORT')
+print(f'KAJA_EXPORT triangles={triangles} path={OUT}')
+stats = {'triangles':triangles, 'meshes':sum(o.type=='MESH' for o in ROOT.children_recursive),
+         'materials':len({m for o in ROOT.children_recursive if o.type=='MESH' for m in o.data.materials}), 'generator':'tools/codex/make_kaja.py',
+         'builder_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'round':ROUND,
+         'pivot_positions_blender':{o.name:list(o.location) for o in (GP,AB,bpy.data.objects['LegL'],bpy.data.objects['LegR'])}}
+(PREVIEW/'model_stats.json').write_text(json.dumps(stats,indent=2)+'\n')
+if '--export-only' in sys.argv:
+    sys.exit(0)
+
+# Studio preview, soft plastic rather than glossy metal. Export has simple BSDF.
+AB.rotation_euler.y = -math.pi/2
+scene = bpy.context.scene
+scene.render.engine = 'CYCLES'
+scene.cycles.samples = 24
+scene.cycles.use_denoising = True
+scene.render.resolution_x = 800
+scene.render.resolution_y = 800
+scene.render.resolution_percentage = 100
+scene.world.use_nodes = True
+scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.32,.32,.32,1)
+scene.world.node_tree.nodes['Background'].inputs[1].default_value = .4
+scene.view_settings.view_transform = 'AgX'
+floor_mat = material('studio_floor', 'aeb0b4', .75)
+box('Studio_floor', (0,0,-.045), (200,200,.08), floor_mat, .005, parent=None)
+
+
+def aim(o, target):
+    o.rotation_euler = (Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+
+
+def light(name, pos, energy, size, color):
+    data = bpy.data.lights.new(name,'AREA')
+    data.energy = energy
+    data.shape = 'DISK'
+    data.size = size
+    data.color = color
+    o = bpy.data.objects.new(name,data)
+    bpy.context.collection.objects.link(o)
+    o.location = pos
+    aim(o,(0,0,.85))
+
+
+light('Key', (1.2,-3.2,4.5), 450, 4, (1,.94,.86))
+light('Fill', (3,2,2.8), 230, 3, (.76,.86,1))
+light('Rim', (-2,1,3), 350, 2.5, (1,.70,.4))
+camera_data = bpy.data.cameras.new('Preview_camera')
+camera = bpy.data.objects.new('Preview_camera',camera_data)
+bpy.context.collection.objects.link(camera)
+scene.camera = camera
+camera_data.type = 'ORTHO'
+camera_data.ortho_scale = 2.22
+for name, position, target in [
+        ('three_quarter', (3,-6,2.7),(.31,0,.83)),
+        ('left_side', (0,-6,1.65),(.35,0,.85)),
+        ('front', (6,0,2.0),(.20,0,.83)),
+        ('back', (-5,1,2.3),(.10,0,.83))]:
+    camera.location = position
+    aim(camera,target)
+    scene.render.filepath = str(PREVIEW/f'{name}.png')
+    bpy.ops.render.render(write_still=True)
+# Detail of the face helps inspect glasses, hair and contact of accessories.
+camera_data.ortho_scale = .83
+camera.location = (3,-6,2.4)
+aim(camera,(.17,-.015,1.40))
+scene.render.filepath = str(PREVIEW/'face_detail.png')
+bpy.ops.render.render(write_still=True)
+camera_data.ortho_scale = .68
+camera.location = (2,-6,2.2)
+aim(camera,(.48,-.085,1.11))
+scene.render.filepath = str(PREVIEW/'hands_detail.png')
+bpy.ops.render.render(write_still=True)
+print('KAJA_PREVIEWS_COMPLETE')

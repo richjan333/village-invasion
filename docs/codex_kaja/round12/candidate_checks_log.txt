@@ -1,0 +1,89 @@
+{"gun_angle_rad": null, "ArmB_angle_rad": 0, "body_surface_penetrations": {"Static_body_head_details": 3448, "Left_jeans_and_sneaker": 620, "Right_jeans_and_sneaker": 0}, "body_sample_count": 10758}
+{"gun_angle_rad": -0.6, "ArmB_angle_rad": 0.9707963267948966, "body_surface_penetrations": {"Static_body_head_details": 687, "Left_jeans_and_sneaker": 0, "Right_jeans_and_sneaker": 0}, "body_sample_count": 10758, "firing_arm_surface_penetrations": 0, "skin_foreend_min_separation_m": 0.00030103448402640787, "skin_foreend_contact_pass": true, "sleeve_or_hand_foreend_penetrations": 27, "metal_surface_penetrations": {"gun_blue_steel": 0, "gun_brass": 0}}
+{"gun_angle_rad": 0.0, "ArmB_angle_rad": 1.5707963267948966, "body_surface_penetrations": {"Static_body_head_details": 41, "Left_jeans_and_sneaker": 0, "Right_jeans_and_sneaker": 0}, "body_sample_count": 10758, "firing_arm_surface_penetrations": 0, "skin_foreend_min_separation_m": 0.0003010344840266299, "skin_foreend_contact_pass": true, "sleeve_or_hand_foreend_penetrations": 27, "metal_surface_penetrations": {"gun_blue_steel": 0, "gun_brass": 0}}
+{"gun_angle_rad": 0.6, "ArmB_angle_rad": 2.1707963267948966, "body_surface_penetrations": {"Static_body_head_details": 0, "Left_jeans_and_sneaker": 0, "Right_jeans_and_sneaker": 0}, "body_sample_count": 10758, "firing_arm_surface_penetrations": 0, "skin_foreend_min_separation_m": 0.00030103448402629684, "skin_foreend_contact_pass": true, "sleeve_or_hand_foreend_penetrations": 27, "metal_surface_penetrations": {"gun_blue_steel": 0, "gun_brass": 0}}
+{
+  "result": "NO-SHIP",
+  "milestone1": false,
+  "pivot_blender_y_m": {
+    "ArmB": 0.30000001192092896,
+    "GunPivot": -0.26100000739097595
+  },
+  "opposite_shoulders": true,
+  "poses": [
+    {
+      "gun_angle_rad": null,
+      "ArmB_angle_rad": 0,
+      "body_surface_penetrations": {
+        "Static_body_head_details": 3448,
+        "Left_jeans_and_sneaker": 620,
+        "Right_jeans_and_sneaker": 0
+      },
+      "body_sample_count": 10758
+    },
+    {
+      "gun_angle_rad": -0.6,
+      "ArmB_angle_rad": 0.9707963267948966,
+      "body_surface_penetrations": {
+        "Static_body_head_details": 687,
+        "Left_jeans_and_sneaker": 0,
+        "Right_jeans_and_sneaker": 0
+      },
+      "body_sample_count": 10758,
+      "firing_arm_surface_penetrations": 0,
+      "skin_foreend_min_separation_m": 0.00030103448402640787,
+      "skin_foreend_contact_pass": true,
+      "sleeve_or_hand_foreend_penetrations": 27,
+      "metal_surface_penetrations": {
+        "gun_blue_steel": 0,
+        "gun_brass": 0
+      }
+    },
+    {
+      "gun_angle_rad": 0.0,
+      "ArmB_angle_rad": 1.5707963267948966,
+      "body_surface_penetrations": {
+        "Static_body_head_details": 41,
+        "Left_jeans_and_sneaker": 0,
+        "Right_jeans_and_sneaker": 0
+      },
+      "body_sample_count": 10758,
+      "firing_arm_surface_penetrations": 0,
+      "skin_foreend_min_separation_m": 0.0003010344840266299,
+      "skin_foreend_contact_pass": true,
+      "sleeve_or_hand_foreend_penetrations": 27,
+      "metal_surface_penetrations": {
+        "gun_blue_steel": 0,
+        "gun_brass": 0
+      }
+    },
+    {
+      "gun_angle_rad": 0.6,
+      "ArmB_angle_rad": 2.1707963267948966,
+      "body_surface_penetrations": {
+        "Static_body_head_details": 0,
+        "Left_jeans_and_sneaker": 0,
+        "Right_jeans_and_sneaker": 0
+      },
+      "body_sample_count": 10758,
+      "firing_arm_surface_penetrations": 0,
+      "skin_foreend_min_separation_m": 0.00030103448402629684,
+      "skin_foreend_contact_pass": true,
+      "sleeve_or_hand_foreend_penetrations": 27,
+      "metal_surface_penetrations": {
+        "gun_blue_steel": 0,
+        "gun_brass": 0
+      }
+    }
+  ],
+  "rest_arm_surface_fraction_on_left": 0.6443359012928745,
+  "rest_arm_mostly_on_left": true,
+  "rest_hand_blender_y_range_m": [
+    -0.33670109510421753,
+    -0.23618584871292114
+  ],
+  "r11_glove_diameter_upper_bound_m": 0.2368855703469679,
+  "foreend_max_blender_y_m": -0.27898233756422997,
+  "maximum_possible_glove_blender_y_when_contacting_foreend_m": -0.041096767217262076,
+  "rig_limitation": "Rotation about Blender Y / glTF Z preserves lateral depth of every vertex, including the support hand."
+}

@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "triangles": 39446,
+  "height_m": 1.6825,
+  "foot_height_m": -0.0,
+  "bounds_gltf_y_up": [
+    [
+      -0.3517036810517311,
+      -2.6226043701171875e-06,
+      -0.3562921956181526
+    ],
+    [
+      1.0900000669062138,
+      1.682481288909912,
+      0.3962286412715912
+    ]
+  ],
+  "pivots_direct_children": [
+    "LegL",
+    "LegR",
+    "ArmB",
+    "GunPivot"
+  ],
+  "opaque_materials": 22,
+  "muzzle_x_offset_m": 1.055,
+  "external_textures": false,
+  "toe_material_boundary_max_x_span_m": 0.0,
+  "jacket_hem_material_boundary_height_span_m": 0.0,
+  "palm_stock_contact_verified": true
+}

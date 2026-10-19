@@ -1,0 +1,8 @@
+{
+  "result": "FAIL",
+  "milestone1": false,
+  "verifier_exit_code": 1,
+  "failure": "Support arm penetrates body/head/legs in ArmB=0",
+  "log": "validation.txt",
+  "full_diagnostics": "candidate_checks.json"
+}
