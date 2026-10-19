@@ -52,6 +52,9 @@ var _window_exposure_v := 0.0
 var _window_yaw_v := 0.0
 var _window_yaw := 0.0
 var _window_turning := false
+var _window_right_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT
+var _window_left_yaw := WINDOW_YAW_CENTER - WINDOW_YAW_LIMIT
+var _window_weapon_points := PackedVector3Array()
 var _window_gun_z := 0.0
 var _window_arm_z := 0.0
 var _window_hand := Vector3(0, -.6, 0)
@@ -179,6 +182,17 @@ func _ready() -> void:
 	cs.shape = b
 	cs.position.y = 0.75
 	add_child(cs)
+	if mode == "window" and _gun_pivot:
+		# Keep the same shoulder and hands throughout the sweep.
+		_gun_pivot.position.z = _window_gun_z * .65
+		if _arm_b: _arm_b.position.z = _window_arm_z * .35
+		for mesh: MeshInstance3D in _gun_pivot.find_children("*", "MeshInstance3D", true, false):
+			var local := _model.global_transform.affine_inverse() * mesh.global_transform
+			for corner in 8:
+				_window_weapon_points.append(local * mesh.get_aabb().get_endpoint(corner))
+		_window_right_yaw = _window_frame_yaw(1)
+		_window_left_yaw = _window_frame_yaw(-1)
+		_window_yaw = _window_right_yaw if facing > 0 else _window_left_yaw
 	_set_duck(0.0 if mode == "stand" else IDLE_DUCK)
 	if mode == "window": _window_pose(0.0, 1.0)
 
@@ -296,7 +310,7 @@ func _physics_process(delta: float) -> void:
 # Withdraw before changing sides; keep the hips anchored to the actual sill.
 # The turn is a real rotation, not a one-frame mirrored silhouette.
 func _window_pose(delta: float, breath: float) -> void:
-	var desired_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
+	var desired_yaw := _window_right_yaw if facing > 0 else _window_left_yaw
 	_window_turning = absf(_window_yaw - desired_yaw) > .025
 	var exposure := 1.0 if _state == "peek" else (.35 if _state == "idle" else .05)
 	if _window_turning:
@@ -321,18 +335,10 @@ func _window_pose(delta: float, breath: float) -> void:
 	var roll := clampf(-_kick, -.045, .045)
 	var basis_ := Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.UP, _window_yaw) * Basis(Vector3.BACK, roll)
 	basis_ = basis_.scaled_local(Vector3(1, breath, 1))
-	# Keep the weapon on the street side for both directions. The arm swap
-	# happens while withdrawn, instead of swinging the rifle through the wall.
-	if _gun_pivot: _gun_pivot.position.z = (_window_gun_z * .65 + .28) * cos(_window_yaw)
-	if _arm_b: _arm_b.position.z = (_window_arm_z * .35 + .22) * cos(_window_yaw)
-	if _gun_pivot:
-		# Bring the barrel through the opening lengthwise before stepping back.
-		# Otherwise a horizontal rifle clips the open sash during withdrawal.
-		var stow := _state != "peek" or _window_turning
-		var gun_yaw := WINDOW_YAW_CENTER - _window_yaw if stow else 0.0
-		_gun_pivot.rotation.y = lerpf(_gun_pivot.rotation.y, gun_yaw, 1.0-exp(-14.0*delta))
+	# The rifle stays in its authored hands: no side swap, no independent yaw.
+	if _gun_pivot: _gun_pivot.rotation.y = 0.0
 	if _arm_b and _gun_pivot:
-		var reach := lerpf(.5, .25, clampf(absf(_gun_pivot.rotation.y)/(PI/2), 0, 1))
+		var reach := .5
 		var grip := _gun_pivot.transform * Vector3(reach, -.04, 0)
 		var to_grip := grip - _arm_b.position
 		var hand_pose := Quaternion(_window_hand.normalized(), to_grip.normalized())
@@ -344,6 +350,23 @@ func _window_pose(delta: float, breath: float) -> void:
 	if front != -INF:
 		anchor.z = minf(anchor.z, _window_wall_z - .06 - front)
 	_model.transform = Transform3D(basis_, anchor - basis_ * _window_hip)
+
+func _window_frame_yaw(direction: int) -> float:
+	# Bound the whole held assembly, including barrel and stock, by the
+	# inner jambs. Leave room for recoil; rotation belongs to the body only.
+	var low := 0.0
+	var high := WINDOW_YAW_LIMIT
+	for iteration in 12:
+		var angle := (low + high) * .5
+		var yaw_basis := Basis(Vector3.UP, WINDOW_YAW_CENTER + angle * direction)
+		var fits := true
+		for point in _window_weapon_points:
+			if absf((yaw_basis * (point - _window_hip)).x) > .53:
+				fits = false
+				break
+		if fits: low = angle
+		else: high = angle
+	return WINDOW_YAW_CENTER + low * direction
 
 func _window_body_front(body_basis: Basis, hip_y: float) -> float:
 	# Reserve 14 cm above the sill too, avoiding a depth jump as the waist
@@ -366,7 +389,7 @@ func _window_body_front(body_basis: Basis, hip_y: float) -> float:
 	return front
 
 func _window_ready() -> bool:
-	var desired_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
+	var desired_yaw := _window_right_yaw if facing > 0 else _window_left_yaw
 	return absf(_window_yaw - desired_yaw) < .025 and _window_exposure > .88 and (_gun_pivot == null or absf(_gun_pivot.rotation.y) < .05)
 
 # Small signs of life: the head glances around (and follows the hero when he is near), standing ones shift their weight from foot to foot.

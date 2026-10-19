@@ -45,3 +45,7 @@ Větev `fixes/neighbour-window-clearance`, základ `50da35e`.
 ## Omezené otáčení (19. 10. 2026)
 
 Sousedé nyní míří trupem nejvýše 45° vlevo nebo vpravo od kolmice ven z okna, místo původních krajních poloh podél fasády a otočení o 180°. Při změně strany tedy projdou předním půlkruhem v rozsahu celkem 90°. Podélné uklizení pušky vychází ze skutečného úhlu vůči kolmici. Test během pohybu hlídá hranici ±45°, geometrii pod parapetem, plynulost a vyústění hlavně před fasádou v obou směrech.
+
+## Pevný úchop a rozsah zbraně mezi rámy
+
+Zbraň ani podpůrná paže už při změně směru nemění stranu těla a zbraň nemá vlastní otáčení v horizontální rovině. Celá sestava se otáčí společně s trupem. Krajní úhly se vypočítají z mezí skutečných meshů zbraně, včetně hlavně a pažby, s rezervou u ostění. Podle délky konkrétní zbraně tak mohou být menší než horní limit ±45°. Test hlídá stejnou polohu úchopu a meze obou rámů i během idle, vyhlédnutí, schování, přebíjení a otočení.

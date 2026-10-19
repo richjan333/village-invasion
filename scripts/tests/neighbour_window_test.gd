@@ -7,6 +7,14 @@ func check(ok: bool, message: String) -> void:
 	if not ok: fails.append(message); push_error(message)
 func check_wall(npc: Npc) -> void:
 	check(absf(npc._window_yaw - Npc.WINDOW_YAW_CENTER) <= PI/4 + .001, "%s turns more than 45 degrees from the window normal" % npc.model_name)
+	if npc._arm_b:
+		check(absf(npc._arm_b.position.z - npc._window_arm_z*.35) < .001, "%s swaps its support arm across the body" % npc.model_name)
+	if npc._gun_pivot:
+		check(absf(npc._gun_pivot.position.z - npc._window_gun_z*.65) < .001 and absf(npc._gun_pivot.rotation.y) < .001, "%s swaps its gun between hands" % npc.model_name)
+		for mesh: MeshInstance3D in npc._gun_pivot.find_children("*", "MeshInstance3D", true, false):
+			for corner in 8:
+				var point: Vector3 = mesh.global_transform * mesh.get_aabb().get_endpoint(corner)
+				check(absf(point.x - npc.global_position.x) < .60, "%s gun crosses a window jamb" % npc.model_name)
 	# Independently sample the imported mesh bounds and all sill crossings.
 	for part in npc._model.get_children():
 		if not part is MeshInstance3D: continue
@@ -98,6 +106,7 @@ func run() -> void:
 		subject._reload_t = 0
 		for i in (120 if state == "left" else 45):
 			subject._physics_process(1.0/60)
+			check_wall(subject)
 			if film: await get_tree().process_frame
 		await get_tree().create_timer(.15).timeout
 		if directory != "" and DisplayServer.get_name() != "headless":
@@ -171,7 +180,7 @@ func run() -> void:
 			var max_step := 0.0
 			for step in 180:
 				var before := npc._model.quaternion
-				var ready_before := absf(npc._window_yaw - (Npc.WINDOW_YAW_CENTER - Npc.WINDOW_YAW_LIMIT)) < .025 and npc._window_exposure > .88
+				var ready_before := absf(npc._window_yaw - npc._window_left_yaw) < .025 and npc._window_exposure > .88
 				var ammo_before := npc._ammo
 				npc._physics_process(1.0/60)
 				check_wall(npc)
