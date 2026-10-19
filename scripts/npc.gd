@@ -3,6 +3,8 @@ extends StaticBody3D
 # Villager. Never moves: armed ones pop out of a window / from behind a
 # barricade, fire at robots in range and duck again; unarmed ones just hide.
 
+const WINDOW_YAW_CENTER := -PI / 2.0 # model +X faces out through the window (+Z)
+const WINDOW_YAW_LIMIT := PI / 4.0
 const RANGE := 15.0
 const MAX_HEALTH := 30
 # weapon: [ammo, damage, seconds between shots, reload seconds, barrel scale, barrel x, stock scale, stock x]
@@ -141,7 +143,7 @@ func _ready() -> void:
 				_window_body_points.append_array(corners)
 		_base = .08 - _window_hip.y
 		_duck_depth = .24
-		_window_yaw = 0.0 if facing > 0 else -PI
+		_window_yaw = WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
 		if _gun_pivot: _window_gun_z = _gun_pivot.position.z
 		if _arm_b:
 			_window_arm_z = _arm_b.position.z
@@ -294,7 +296,7 @@ func _physics_process(delta: float) -> void:
 # Withdraw before changing sides; keep the hips anchored to the actual sill.
 # The turn is a real rotation, not a one-frame mirrored silhouette.
 func _window_pose(delta: float, breath: float) -> void:
-	var desired_yaw := 0.0 if facing > 0 else -PI
+	var desired_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
 	_window_turning = absf(_window_yaw - desired_yaw) > .025
 	var exposure := 1.0 if _state == "peek" else (.35 if _state == "idle" else .05)
 	if _window_turning:
@@ -327,7 +329,7 @@ func _window_pose(delta: float, breath: float) -> void:
 		# Bring the barrel through the opening lengthwise before stepping back.
 		# Otherwise a horizontal rifle clips the open sash during withdrawal.
 		var stow := _state != "peek" or _window_turning
-		var gun_yaw := -cos(_window_yaw) * PI/2 if stow else 0.0
+		var gun_yaw := WINDOW_YAW_CENTER - _window_yaw if stow else 0.0
 		_gun_pivot.rotation.y = lerpf(_gun_pivot.rotation.y, gun_yaw, 1.0-exp(-14.0*delta))
 	if _arm_b and _gun_pivot:
 		var reach := lerpf(.5, .25, clampf(absf(_gun_pivot.rotation.y)/(PI/2), 0, 1))
@@ -364,7 +366,7 @@ func _window_body_front(body_basis: Basis, hip_y: float) -> float:
 	return front
 
 func _window_ready() -> bool:
-	var desired_yaw := 0.0 if facing > 0 else -PI
+	var desired_yaw := WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
 	return absf(_window_yaw - desired_yaw) < .025 and _window_exposure > .88 and (_gun_pivot == null or absf(_gun_pivot.rotation.y) < .05)
 
 # Small signs of life: the head glances around (and follows the hero when he is near), standing ones shift their weight from foot to foot.

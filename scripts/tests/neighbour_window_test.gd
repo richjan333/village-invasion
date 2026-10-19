@@ -6,6 +6,7 @@ func _ready() -> void:
 func check(ok: bool, message: String) -> void:
 	if not ok: fails.append(message); push_error(message)
 func check_wall(npc: Npc) -> void:
+	check(absf(npc._window_yaw - Npc.WINDOW_YAW_CENTER) <= PI/4 + .001, "%s turns more than 45 degrees from the window normal" % npc.model_name)
 	# Independently sample the imported mesh bounds and all sill crossings.
 	for part in npc._model.get_children():
 		if not part is MeshInstance3D: continue
@@ -170,7 +171,7 @@ func run() -> void:
 			var max_step := 0.0
 			for step in 180:
 				var before := npc._model.quaternion
-				var ready_before := absf(npc._window_yaw + PI) < .025 and npc._window_exposure > .88
+				var ready_before := absf(npc._window_yaw - (Npc.WINDOW_YAW_CENTER - Npc.WINDOW_YAW_LIMIT)) < .025 and npc._window_exposure > .88
 				var ammo_before := npc._ammo
 				npc._physics_process(1.0/60)
 				check_wall(npc)
@@ -180,7 +181,7 @@ func run() -> void:
 					check(ready_before, "%s shoots before turning and emerging" % model_name)
 			check(shot, "%s never fires after changing sides" % model_name)
 			check(max_step < .12, "%s turns abruptly (%.2f rad/frame)" % [model_name,max_step])
-			check(npc._gun_pivot.global_position.z > npc.global_position.z + npc._window_wall_z, "%s leaves the gun inside the wall when facing left" % model_name)
+			check(npc._window_muzzle().z > npc.global_position.z + npc._window_wall_z + .10, "%s leaves the muzzle inside the wall when facing left" % model_name)
 			print("WINDOW_MOTION ",model_name," max_turn_step=",max_step," fired=",shot)
 		npc._state = "duck"
 		npc._timer = 1000

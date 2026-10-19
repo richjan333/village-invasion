@@ -41,3 +41,7 @@ Větev `fixes/neighbour-window-clearance`, základ `50da35e`.
 - Pružné přechody, stažení před otočením, úchop předpažbí a podélné sklopení pušky zůstávají zachované.
 - `WINDOW_TEST PASS`: běžná mapa, panelák i `--codeworld`. Všech šest modelů prochází kontrolou mezí trupu a průsečíků s parapetem během vyhlédnutí, otáčení a schování. Kontrola ústí hlavně nyní měří vůči skutečné fasádě, nikoli vůči původnímu nadměrnému vysunutí postavy.
 - Fixture podporuje `--window-model=MODEL` pro obrazovou kontrolu všech proporcí ve stejném skutečném okně; `--window-visual-only` uloží vzorky bez opakování celé testové sady. Krátká videa obsahují idle / peek / duck / reload / left pro dům a panelák.
+
+## Omezené otáčení (19. 10. 2026)
+
+Sousedé nyní míří trupem nejvýše 45° vlevo nebo vpravo od kolmice ven z okna, místo původních krajních poloh podél fasády a otočení o 180°. Při změně strany tedy projdou předním půlkruhem v rozsahu celkem 90°. Podélné uklizení pušky vychází ze skutečného úhlu vůči kolmici. Test během pohybu hlídá hranici ±45°, geometrii pod parapetem, plynulost a vyústění hlavně před fasádou v obou směrech.
