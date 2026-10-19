@@ -475,7 +475,13 @@ func _on_state(s: int) -> void:
 		_center.text = ""
 		_center.modulate.a = 0.0
 		_dim.color.a = 0.0
-	if s == Game.State.WIN:
+	if s == Game.State.WIN and Game.part2:
+		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
+		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter – hrát znovu"      # under the ending card
+		_center.add_theme_font_size_override("font_size", 34)
+		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
+	elif s == Game.State.WIN:
 		var secs := int(Game.time)
 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
 		# the radio always rounds up to 110 %; the real figure counts citizens saved, aliens shot and (a little) the time

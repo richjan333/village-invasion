@@ -10,6 +10,7 @@ const ACTIVE_TIME := 2.5
 const REST_TIME := 3.5
 const DPS := 10.0
 const NODE_HP := 42
+const HIT := 14            # one carbine hit: the node has three "cells"
 const RADIUS := 3.5
 const HEIGHT := 11.0
 
@@ -34,6 +35,12 @@ var _tone := 0.0
 var _core: Block
 var _mat: StandardMaterial3D
 var _node_label: Label3D
+var _cells: Array[Block] = []      # three lit cells over the node: one goes dark per hit
+var _marker: MeshInstance3D        # a bobbing amber arrow over the node that is the target now
+var _flash := 0.0
+var _last_shield_msg := -9.0
+var _dead_fx := false
+var _clock := 0.0
 
 func setup(p: Player, node_position: Vector3) -> void:
 	player = p
@@ -47,7 +54,23 @@ func setup(p: Player, node_position: Vector3) -> void:
 	_core.name = "PowerCore"
 	for y in [-0.72, 0.72]:
 		nk.cyl(Vector3(0, y, 0), 0.64, 0.14, Color("d4d6b5"), false)
-	_node_label = nk.label("UZEL / 42", Vector3(0, 1.1, 0), 48, 0.004, Color("a7ffdf"))
+	_node_label = nk.label("NAPÁJECÍ UZEL", Vector3(0, 1.45, 0), 44, 0.0042, Color("a7ffdf"))
+	for i in 3:
+		_cells.append(nk.box(Vector3((i - 1) * 0.34, 1.05, 0.0), Vector3(0.26, 0.17, 0.14), Color("8effe2"), Color("36eddb"), 2.0))
+	_marker = MeshInstance3D.new()
+	var arrow := CylinderMesh.new()
+	arrow.top_radius = 0.3
+	arrow.bottom_radius = 0.0
+	arrow.height = 0.55
+	_marker.mesh = arrow
+	var arrow_mat := StandardMaterial3D.new()
+	arrow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	arrow_mat.albedo_color = Color(1.0, 0.78, 0.25)
+	arrow_mat.no_depth_test = true
+	_marker.material_override = arrow_mat
+	_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marker.position = Vector3(0, 2.3, 0)
+	node_visual.add_child(_marker)
 	hurtbox = Hurtbox.new()
 	hurtbox.beam = self
 	hurtbox.collision_layer = 4
@@ -111,15 +134,34 @@ func _refresh() -> void:
 	cone.visible = phase in [Phase.WARNING, Phase.ACTIVE]
 	ring.visible = cone.visible
 	node_visual.visible = true
-	_node_label.text = ("UZEL / %d" % hp) if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT")
-	_node_label.modulate = Color("a7ffdf") if vulnerable else Color("edbb79")
+	_node_label.text = "NAPÁJECÍ UZEL" if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT – nejdřív svítící uzel")
+	_node_label.modulate = Color("a7ffdf") if vulnerable and hp > 0 else (Color("a0a8a0") if hp <= 0 else Color("edbb79"))
 	_core.color = Color("8effe2") if vulnerable and hp > 0 else Color("59616b")
 	_core.energy = 2.2 if vulnerable and hp > 0 else 0.0
+	var lit := ceili(float(hp) / HIT) if vulnerable else 0      # cells left: three hits to go, two, one
+	for i in _cells.size():
+		var on := i < lit
+		_cells[i].color = Color("8effe2") if on else Color("3a4448")
+		_cells[i].energy = 2.0 if on else 0.0
+	_marker.visible = vulnerable and hp > 0
 
 func contains(point: Vector3) -> bool:
 	var local := point - global_position
 	var radius := lerpf(RADIUS, 0.35, clampf(local.y / HEIGHT, 0.0, 1.0))
 	return local.y >= 0 and local.y <= HEIGHT and Vector2(local.x, local.z).length() <= radius
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _marker and _marker.visible:
+		_marker.position.y = 2.3 + sin(_clock * 4.0) * 0.14
+	if _core and _flash > 0.0:
+		_flash = maxf(_flash - delta * 3.5, 0.0)
+		_core.energy = 2.2 + 9.0 * _flash
+		node_visual.scale = Vector3.ONE * (1.0 + 0.22 * _flash)
+		node_visual.rotation.z = sin(_clock * 60.0) * 0.12 * _flash
+	elif node_visual and node_visual.scale != Vector3.ONE:
+		node_visual.scale = Vector3.ONE
+		node_visual.rotation.z = 0.0
 
 func _physics_process(delta: float) -> void:
 	if not Game.part2 or Game.state != Game.State.PLAY or not is_instance_valid(player) or player.dead:
@@ -153,27 +195,63 @@ func advance(delta: float) -> void:
 		left -= step
 		if remaining <= 0.00001:
 			_enter(Phase.ACTIVE if phase == Phase.WARNING else (Phase.REST if phase == Phase.ACTIVE else Phase.WARNING))
-	_mat.albedo_color.a = (0.23 if phase == Phase.ACTIVE else 0.07 + 0.06 * absf(sin(_pulse * 9)))
+	# the weaker the node, the weaker the light: the hits are seen in the beam as well
+	var power := 0.45 + 0.55 * float(hp) / NODE_HP
+	_mat.albedo_color.a = (0.23 if phase == Phase.ACTIVE else 0.07 + 0.06 * absf(sin(_pulse * 9))) * power
 
 func take_damage(amount: int, _kind := "") -> void:
 	if hp <= 0:
 		return
 	if not vulnerable:
 		deflect(node_visual.global_position)
+		if _clock - _last_shield_msg > 3.0:
+			_last_shield_msg = _clock
+			_float_text("ŠTÍT – nejdřív svítící uzel", Color("edbb79"))
 		return
 	hp = maxi(0, hp - maxi(0, amount))
-	Fx.burst(node_visual.global_position, Color("8affe6"), 5, 2.5, 0.06, 0.3)
+	Fx.burst(node_visual.global_position, Color("8affe6"), 8, 3.5, 0.07, 0.4)
+	Fx.flash(node_visual.global_position, Color("8affe6"), 3.0, 0.08)
 	Sfx.play_at("hit", node_visual.global_position.x, -8)
+	_flash = 1.0
 	_refresh()
 	if hp == 0:
 		shutdown()
+	else:
+		_float_text("ZÁSAH – zbývá %d z 3" % ceili(float(hp) / HIT), Color("a7ffdf"))
+
+# A line of text that rises over the node and fades: the feedback of a hit, a shield or the shutdown.
+func _float_text(text: String, color: Color) -> void:
+	if node_visual == null:
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 44
+	l.pixel_size = 0.006
+	l.outline_size = 10
+	l.modulate = color
+	l.outline_modulate = Color(0.02, 0.1, 0.12)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.shaded = false
+	l.no_depth_test = true
+	l.position = node_visual.global_position + Vector3(0, 2.0, 0.6)
+	get_tree().current_scene.add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y + 1.1, 1.1)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.6)
+	tw.chain().tween_callback(l.queue_free)
 
 func shutdown() -> void:
+	var was_alive := not _dead_fx
+	_dead_fx = true
 	hp = 0
 	phase = Phase.OFF
 	_exposure = 0.0
 	hurtbox.set_deferred("collision_layer", 0)
 	_refresh()
+	if was_alive:
+		Fx.explosion(node_visual.global_position, Color("62f0dc"), 0.7)
+		Fx.burst(node_visual.global_position, Color(0.5, 0.5, 0.55), 6, 1.2, 0.2, 1.4, -1.0)      # a wisp of smoke from the dead node
+		_float_text("VYPNUTO – paprsek zhasl", Color("c8ffe8"))
 	disabled.emit()
 
 static func deflect(point: Vector3) -> void:

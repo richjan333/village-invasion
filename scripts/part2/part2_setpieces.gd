@@ -14,6 +14,7 @@ var _hud: Hud
 var _camera: Camera3D
 var _evidence: Part2Evidence
 var _checkpoint := {}
+var _saved_objective := ""
 
 func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part2Evidence) -> void:
 	_spawner = s
@@ -43,7 +44,10 @@ func _physics_process(_delta: float) -> void:
 	if not _introduced and _player.global_position.x >= ZoneFields.CLUE_X - 14 and _player.global_position.x < 1450 and not _director.is_fighting() and get_tree().get_nodes_in_group("enemy").is_empty():
 		_introduced = true
 		_director.set_physics_process(false)
-		Game.say("Fanda: To není dobytek! To je základní prostředek!\nTři zásahy do zářícího válce vypnou paprsek.", 6)
+		Game.say("Fanda: To není dobytek! To je základní prostředek!\nKája: Ten zářící válec je napájecí uzel. Tři zásahy a paprsek zhasne.", 6.5)
+		_hud.show_hint("Paprsek ublíží jen v kruhu na zemi. Střílej do zářícího UZLU (3 zásahy).", 10.0)
+		_saved_objective = _hud._objective.text.trim_prefix("◆ ")
+		_hud.set_objective("Znič napájecí uzel – zářící válec u přívěsu (3 zásahy)")
 		field_beam.start()
 	if _introduced and not _landed and absf(_player.global_position.x - ZoneFields.CLUE_X) > 45:
 		# Tutorial is optional; walking away safely releases the tractor.
@@ -66,6 +70,8 @@ func _land() -> void:
 		_lift.tween_property(_tractor, "position:y", 0.0, 1.4).set_trans(Tween.TRANS_SINE)
 	_director.set_physics_process(true)
 	Game.say("Fanda: Základní prostředek zachráněn. Krávy se dořeší.", 4)
+	if _saved_objective != "":
+		_hud.set_objective(_saved_objective)      # back to where the road leads
 
 func _save_checkpoint() -> void:
 	_checkpoint = {"kills": Game.kills, "time": Game.time}

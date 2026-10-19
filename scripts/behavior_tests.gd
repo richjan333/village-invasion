@@ -514,3 +514,133 @@ func _t_clue() -> void:
 	check(journal.contains("D1 – Konev") and journal.contains("D2 – ???") and journal.contains("průmyslová zóna"), "the folder view lacks the entry or the blanks")
 	Game.caption.disconnect(on_caption)
 	done = true
+
+# ---------------------------------------------------------------- #7 the power nodes say what they are and answer every hit
+
+func _lit(b: AbductionBeam) -> int:
+	var n := 0
+	for c in b._cells:
+		if c.energy > 0.5:
+			n += 1
+	return n
+
+func _t_nodes() -> void:
+	await begin_part2(1835.0)
+	var pieces := main.get_node("Part2Setpieces") as Part2Setpieces
+	var f := pieces.finale
+	f.set_physics_process(false)
+	pieces.set_physics_process(false)
+	var hint_label: Label = main.hud._hint
+	walk_hero_to(1845.0)
+	var n0 := f.nodes[0]
+	var n1 := f.nodes[1]
+	check(n0._node_label.text.contains("ŠTÍT") and n1._node_label.text.contains("ŠTÍT"), "before the stage the nodes are not marked as shielded ('%s')" % n0._node_label.text)
+	check(not n0._marker.visible and _lit(n0) == 0, "an inactive node shows a marker or lit cells")
+	f.start()
+	check(hint_label.text.contains("UZEL") and hint_label.text.contains("3 zásahy"), "the finale does not explain the nodes ('%s')" % hint_label.text)
+	f._begin_stage(0)
+	await wait(0.2)
+	check(n0._node_label.text == "NAPÁJECÍ UZEL", "the target node is not named ('%s')" % n0._node_label.text)
+	check(n0._marker.visible and not n1._marker.visible, "only the target node carries the arrow")
+	check(_lit(n0) == 3, "target node shows %d cells" % _lit(n0))
+	await shot("node_target")
+	# a shot at a shielded node is deflected with a message, and costs nothing
+	var texts_before := main.get_children().filter(func(c): return c is Label3D).size()
+	n1.take_damage(14)
+	check(n1.hp == AbductionBeam.NODE_HP, "the shielded node took damage")
+	var shield_text := false
+	for c in main.get_children():
+		if c is Label3D and (c as Label3D).text.contains("ŠTÍT"):
+			shield_text = true
+	check(shield_text, "no message when the shield deflects a shot")
+	# three hits: cells 3 -> 2 -> 1 -> 0, flash, floating text, the beam gets weaker, then the shutdown
+	var seen_lit: Array[int] = []
+	var flash_seen := false
+	for i in 3:
+		n0.take_damage(14)
+		flash_seen = flash_seen or n0._flash > 0.5
+		seen_lit.append(_lit(n0))
+		await wait(0.15)
+	print("NODES cells after each hit: ", seen_lit)
+	check(seen_lit == [2, 1, 0], "cells after the hits: %s" % [seen_lit])
+	check(flash_seen, "the node does not flash when hit")
+	check(n0.hp == 0 and n0._node_label.text == "VYPNUTO", "the node does not read as switched off")
+	var feedback := false
+	for c in main.get_children():
+		if c is Label3D and ((c as Label3D).text.contains("VYPNUTO") or (c as Label3D).text.contains("ZÁSAH")):
+			feedback = true
+	check(feedback, "no floating feedback text")
+	await shot("node_off")
+	done = true
+
+# ---------------------------------------------------------------- #10 the resolution follows from the clues the player really holds
+
+func _t_ending() -> void:
+	await begin_part2(1835.0)
+	var pieces := main.get_node("Part2Setpieces") as Part2Setpieces
+	var f := pieces.finale
+	f.set_physics_process(false)
+	pieces.set_physics_process(false)
+	var ev: Part2Evidence = main.evidence
+	# the Committee's edit by the number of clues, exactly the design table
+	check(f.report_edit(0) == "Dobytek vyslán na zahraniční stáž. Plán splněn." and f.report_edit(2) == f.report_edit(0), "0-2 clues: wrong edit")
+	check(f.report_edit(3).begins_with("Zaznamenán mimořádný pohyb dobytka směrem vzhůru") and f.report_edit(4) == f.report_edit(3), "3-4 clues: wrong edit")
+	check(f.report_edit(5) == "Dobytek odvezen mimozemskou technikou.", "5 clues: wrong edit")
+	# the conclusion lists only what the folder holds
+	ev.found.assign([])
+	check(f.recap_text().contains("Důkazy jsem minul"), "no clue: no honest admission ('%s')" % f.recap_text())
+	ev.found.assign(["d2", "d4"])
+	var r := f.recap_text()
+	check(r.contains("elektroměr") and r.contains("fotka") and not r.contains("konev") and not r.contains("spálený"), "recap does not match the folder: %s" % r)
+	# recognition at the reveal: the latest clue speaks
+	var said: Array[String] = []
+	var on_caption := func(text: String, _s: float): said.append(text)
+	Game.caption.connect(on_caption)
+	f.state = JzdFinale.State.REVEAL
+	f._recognition_line()
+	check(said.size() == 1 and said[0].contains("fotky"), "reveal recognition ignores the photo: %s" % [said])
+	said.clear()
+	ev.found.assign([])
+	f._recognition_line()
+	check(said.size() == 1 and said[0].contains("zahraniční stáž"), "no clue: wrong reveal line: %s" % [said])
+	# a full run with four clues in the folder, skipped with Enter after the first lines
+	ev.found.assign(["d1", "d2", "d3", "d4"])
+	said.clear()
+	f.state = JzdFinale.State.FIGHT
+	f.rescue()
+	var t0 := Time.get_ticks_msec()
+	var cards: Array[String] = []
+	var skipped := false
+	while f.state != JzdFinale.State.DONE and Time.get_ticks_msec() - t0 < 90000:
+		await get_tree().process_frame
+		var secs := float(Time.get_ticks_msec() - t0) / 1000.0
+		if not skipped and secs > 12.0:
+			skipped = true
+			var key := InputEventKey.new()
+			key.keycode = KEY_ENTER
+			key.pressed = true
+			f._input(key)
+		if main.hud._card_label != null and is_instance_valid(main.hud._card_label):
+			var text: String = main.hud._card_label.text
+			if text != "" and (cards.is_empty() or cards[-1] != text) and text.length() > 40:
+				cards.append(text)
+		if secs > 20.0 and cards.size() > 0 and cards[-1].contains("ZPRÁVA") and not (shot_taken):
+			shot_taken = true
+			await shot("ending_report")
+	var secs_total := float(Time.get_ticks_msec() - t0) / 1000.0
+	await wait(5.0)      # the last card is typed out after the state has changed
+	if main.hud._card_label != null and is_instance_valid(main.hud._card_label):
+		cards.append(main.hud._card_label.text)
+	Game.caption.disconnect(on_caption)
+	print("ENDING finished after %.1fs, %d captions, last card:\n%s" % [secs_total, said.size(), cards[-1] if not cards.is_empty() else ""])
+	check(f.state == JzdFinale.State.DONE and Game.state == Game.State.WIN, "the ending did not complete (state %d)" % f.state)
+	check(secs_total < 60.0, "the skipped ending still took %.0fs" % secs_total)
+	check("d5" in ev.found and ev.found.size() == 5, "D5 was not written down at the end (%s)" % [ev.found])
+	var all := "\n".join(cards)
+	check(all.contains("ZPRÁVA PRO ÚV") and all.contains("Dobytek odvezen mimozemskou technikou") and all.contains("Pak ji upravíme"), "the report card lacks the 5/5 edit: %s" % all)
+	check(all.contains("KONEC") and all.contains("D5 [x]") and all.contains("odemkla"), "the ending card lacks the folder summary / unlock")
+	check(said.any(func(t): return t.contains("elektroměr") and t.contains("konev")), "the conclusion does not cite the clues")
+	check(not main.player.locked, "the hero is still locked after the ending")
+	done = true
+
+var shot_taken := false

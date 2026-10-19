@@ -148,10 +148,28 @@ func _finale(main: Node, f: JzdFinale) -> void:
 			f.advance(0.02)
 	check(f.spawned_kinds == ["runner", "runner", "drone", "runner", "runner", "heavy", "runner", "runner", "drone", "drone"], "exactly ten finite escorts in correct waves")
 	check(f.state == JzdFinale.State.RESCUE, "rescue after third stage")
-	await get_tree().create_timer(17.5).timeout
+	# the epilogue runs on the real clock: radio, milkmaid, Kája's conclusion, the report cards (Enter / Space skip the waits)
+	var said: Array[String] = []
+	var on_caption := func(text: String, _s: float): said.append(text)
+	Game.caption.connect(on_caption)
+	var waited := 0.0
+	while f.state != JzdFinale.State.DONE and waited < 90.0:
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	Game.caption.disconnect(on_caption)
+	print("FINALETEST epilogue took %.1fs, %d captions" % [waited, said.size()])
 	check(f.rescued == 3, "three cows rescued")
 	check(f.gate.position.y > 4, "cage opens")
-	check(f.saucer.position.y > 35, "saucer departs")
+	check(f.saucer.position.y > 20 and f.saucer.scale.x < 0.5, "saucer departs toward the mothership")
+	check(said.any(func(t): return t.contains("Krávy unášejí mimozemšťané")), "Kája never states the conclusion")
+	check(said.any(func(t): return t.contains("proč zrovna krávy")), "the question that remains is not asked")
+	check(said.any(func(t): return t.contains("tři sta procent")), "no radio statistic")
+	check(said.any(func(t): return t.begins_with("Kája: Důkazy jsem minul") or t.contains("zapadá")), "no conclusion built from the clues")
+	var ships := 0
+	for c in f.get_children():
+		if String(c.name).begins_with("EpilogueShip"):
+			ships += 1
+	check(ships >= 2, "nothing answers from the clouds (%d silhouettes)" % ships)
 	check(f.state == JzdFinale.State.DONE and Game.state == Game.State.WIN, "part ends in WIN")
 	check("d5" in main.evidence.found, "eyewitness evidence recorded")
 	check(main.hud._card != null, "chapter ending card")
