@@ -1,0 +1,325 @@
+@tool
+class_name Art
+extends RefCounted
+# Loads Blender-made .glb models and restyles them with the toon + outline shaders.
+
+static var _toon: Shader = load("res://shaders/toon.gdshader")
+static var _outline_mat: ShaderMaterial = null
+static var _cache := {}
+
+static var _outline_thin := {}
+static var no_outline := false     # dev: gallery --nooutline to inspect geometry
+
+# F toggles the window flashing (photosensitivity): all lit panes share one material
+static func set_window_calm(on: bool) -> void:
+	if _tvwin_mat == null:
+		_tvwin_mat = ShaderMaterial.new()
+		_tvwin_mat.shader = _tvwin
+	_tvwin_mat.set_shader_parameter("calm", 1.0 if on else 0.0)
+
+static func outline_material(width := 0.0) -> ShaderMaterial:
+	if no_outline:
+		width = 0.0001
+	if width > 0.0:
+		var k := snappedf(width, 0.001)
+		if not _outline_thin.has(k):
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/outline.gdshader")
+			m.set_shader_parameter("width", k)
+			_outline_thin[k] = m
+		return _outline_thin[k]
+	if _outline_mat == null:
+		_outline_mat = ShaderMaterial.new()
+		_outline_mat.shader = load("res://shaders/outline.gdshader")
+	return _outline_mat
+
+# Models made by tools/make_characters.py: finer outlines, and no outline at all on the small face parts.
+const CHAR_MODELS := ["hero", "milan", "villager_cap", "villager_scarf", "villager_old", "villager_m3", "villager_f2", "villager_f3", "runner", "heavy", "drone", "rider", "burrower"]
+const NO_OUTLINE := ["eyewhite", "pupilblack", "glint", "mouthdark", "nostril", "teeth", "lipm_", "iris_", "blush"]
+const CHAR_OUTLINE := 0.013
+const NO_SHADOW_MODELS := ["hedge", "hedge2", "hedge3", "fence_wire", "fence", "plant", "oak", "oak2", "oak3", "pine", "pine2", "fruit_tree", "bush_round"]   # the crowns are thousands of triangles: no shadow-cascade pass for them
+
+static func toon(color: Color, emission := Color.BLACK, energy := 0.0, outline := true, ow := 0.0, vcol := false, vsrgb := false) -> ShaderMaterial:
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [color.to_html(), emission.to_html(), energy, outline, ow, vcol, vsrgb]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _toon
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("emission_color", Vector3(emission.r, emission.g, emission.b))
+	m.set_shader_parameter("emission_energy", energy)
+	m.set_shader_parameter("use_vertex_color", vcol)
+	m.set_shader_parameter("vertex_srgb", vsrgb)
+	if ow > 0.0:
+		m.set_shader_parameter("rim", 0.32)
+		m.set_shader_parameter("band_soft", 0.22)
+	if outline:
+		m.next_pass = outline_material(ow)
+	_cache[key] = m
+	return m
+
+static var _fabric: Shader = load("res://shaders/fabric.gdshader")
+static var _mono: Shader = load("res://shaders/monoscope.gdshader")
+static var _tvwin: Shader = load("res://shaders/tvwindow.gdshader")
+static var _tvwin_mat: ShaderMaterial = null
+static var _tint_hue := -1.0      # alien kinds get their own hue (emissive parts keep theirs)
+const ALIEN_HUES := {"runner": 0.96, "heavy": 0.30, "drone": 0.07}
+static var _building := false
+const BUILDING_PREFIXES := ["house_", "panelak", "shop_a", "samoska", "posta", "kulturak", "hasicarna", "kaple"]
+const WINDOW_PANES := ["winglass", "winlit", "atticglass", "doorglass", "stairglass", "stairwin"]
+static var _pattern: Shader = load("res://shaders/pattern.gdshader")
+static var _soil: Shader = load("res://shaders/soil.gdshader")
+static var _shiny: Shader = load("res://shaders/shiny.gdshader")
+
+const FABRIC_KINDS := {"plain": 0, "knit": 1, "denim": 2, "shell": 3, "chevron": 4, "plaid": 5, "floral": 6, "dots": 7,
+	"tweed": 8, "alien": 9, "cord": 10, "leather": 11, "stripes": 12, "apron": 13, "hair": 14, "skin": 15, "plate": 16, "tex": 17}
+
+# Procedural fabric: material name "pat|kind|#A|#B|#C|perimeter|p1,p2,p3,p4" (see tools/charlib.py).
+static func fabric(spec: String, outline := true) -> ShaderMaterial:
+	var key := "FAB%s|%s" % [spec, outline]
+	if _cache.has(key):
+		return _cache[key]
+	var f := spec.split("|")
+	var m := ShaderMaterial.new()
+	m.shader = _fabric
+	var kind_name := f[1]
+	m.set_shader_parameter("kind", FABRIC_KINDS.get(kind_name, 0))
+	m.set_shader_parameter("col_a", Color(f[2]))
+	m.set_shader_parameter("col_b", Color(f[3]))
+	m.set_shader_parameter("col_c", Color(f[4]))
+	m.set_shader_parameter("perimeter", float(f[5]))
+	var pr := f[6].split(",")
+	var pv := Vector4(0, 0, 0, 0)
+	for i in mini(pr.size(), 4):
+		pv[i] = float(pr[i])
+	m.set_shader_parameter("prm", pv)
+	if kind_name in ["shell", "chevron", "leather"]:
+		m.set_shader_parameter("sheen", 0.5)
+	if outline:
+		var w := 0.007 if kind_name == "skin" else (0.009 if kind_name == "hair" else CHAR_OUTLINE)
+		m.next_pass = outline_material(w)
+	_cache[key] = m
+	return m
+
+# Painted-texture material (character faces): the glb carries an albedo texture on a plain material.
+static func painted(tex: Texture2D, outline := true) -> ShaderMaterial:
+	var key := "PNT%s|%s" % [tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id()), outline]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _fabric
+	m.set_shader_parameter("kind", 17)
+	m.set_shader_parameter("tex", tex)
+	if outline:
+		m.next_pass = outline_material(0.007)
+	_cache[key] = m
+	return m
+
+# TV test card sized to a screen mesh (uses the mesh's own bounds so any CRT model works).
+static func monoscope(half: Vector2, centre: Vector2, seed_v := 0.0) -> ShaderMaterial:
+	var key := "MONO%s|%s|%s" % [half, centre, seed_v]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _mono
+	m.set_shader_parameter("half_size", half)
+	m.set_shader_parameter("centre", centre)
+	m.set_shader_parameter("seed", seed_v)
+	_cache[key] = m
+	return m
+
+static func pattern(a: Color, b: Color, mode: int, cell: float, use_xz := false, origin := Vector2.ZERO, extent := Vector2.ONE, seed_v := 0.0) -> ShaderMaterial:
+	var key := "PAT%s|%s|%d|%s|%s|%s|%s|%s" % [a.to_html(), b.to_html(), mode, cell, use_xz, origin, extent, seed_v]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _pattern
+	m.set_shader_parameter("color_a", a)
+	m.set_shader_parameter("color_b", b)
+	m.set_shader_parameter("mode", mode)
+	m.set_shader_parameter("cell", cell)
+	m.set_shader_parameter("use_xz", use_xz)
+	m.set_shader_parameter("origin", origin)
+	m.set_shader_parameter("extent", extent)
+	m.set_shader_parameter("seed", seed_v)
+	_cache[key] = m
+	return m
+
+static func soil(color: Color) -> ShaderMaterial:
+	var key := "SOIL" + color.to_html()
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _soil
+	m.set_shader_parameter("albedo", color)
+	_cache[key] = m
+	return m
+
+# Reflective variant of toon(): metal/clearcoat surfaces such as car paint, chrome and pipes.
+static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Color.BLACK, energy := 0.0, outline := false) -> ShaderMaterial:
+	var key := "S%s|%s|%s|%s|%s|%s" % [color.to_html(), metallic, rough, emission.to_html(), energy, outline]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _shiny
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("metallic_amt", metallic)
+	m.set_shader_parameter("rough_amt", rough)
+	m.set_shader_parameter("emission_color", Vector3(emission.r, emission.g, emission.b))
+	m.set_shader_parameter("emission_energy", energy)
+	if outline:
+		m.next_pass = outline_material()
+	_cache[key] = m
+	return m
+
+# Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
+static func model(model_name: String, outline := true) -> Node3D:
+	var path := "res://assets/models/%s.glb" % model_name
+	if not ResourceLoader.exists(path):
+		push_warning("missing model " + path)
+		return null
+	var inst := (load(path) as PackedScene).instantiate() as Node3D
+	# The importer wraps the scene's single root object in an extra node; unwrap it
+	# so callers can address LegL, GunPivot, ... directly.
+	if inst.get_child_count() == 1 and inst.get_child(0) is Node3D:
+		var inner := inst.get_child(0) as Node3D
+		inst.remove_child(inner)
+		inst.free()
+		inst = inner
+	set_civilian_pose(inst, false)
+	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
+	_building = false
+	for bp in BUILDING_PREFIXES:
+		if model_name.begins_with(bp):
+			_building = true
+	_restyle(inst, outline, model_name in CHAR_MODELS)
+	if model_name in CHAR_MODELS:
+		Rig.split_legs(inst)
+	return inst
+
+# Villager models carry a relaxed replacement for the weapon-side arm.
+# Select the matching presentation without removing an arm from unarmed civilians.
+static func set_civilian_pose(root: Node3D, civilian: bool) -> void:
+	var rest := root.get_node_or_null("RestArm") as Node3D
+	if rest == null:
+		return
+	rest.visible = civilian
+	var gun := root.get_node_or_null("GunPivot") as Node3D
+	if gun:
+		gun.visible = not civilian
+	var back := root.get_node_or_null("ArmB") as Node3D
+	if back:
+		back.visible = true
+
+# Bakes every mesh below `root` that is not part of (or inside) one of the `keep` nodes into one mesh with one surface per
+# material: a villager has ~100 surfaces, but only ~16 distinct materials. `keep` are the animated pivots; hidden nodes are dropped.
+static func merge_static(root: Node3D, keep: Array) -> void:
+	var buckets := {}      # material -> SurfaceTool
+	var gone: Array[Node] = []
+	_collect_static(root, Transform3D.IDENTITY, keep, buckets, gone)
+	if buckets.is_empty():
+		return
+	var am := ArrayMesh.new()
+	var mats: Array = []
+	for mat in buckets:
+		(buckets[mat] as SurfaceTool).commit(am)
+		mats.append(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "Merged"
+	mi.mesh = am
+	for i in mats.size():
+		mi.set_surface_override_material(i, mats[i])      # set_flash() works on the override materials
+	root.add_child(mi)
+	for g in gone:
+		g.get_parent().remove_child(g)
+		g.queue_free()
+
+static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Dictionary, gone: Array[Node]) -> void:
+	for c in n.get_children():
+		if not (c is Node3D) or c in keep or not (c as Node3D).visible or (c is Skeleton3D):
+			continue
+		var cx := xf * (c as Node3D).transform
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).skin == null:
+			var mi := c as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var mat: Material = mi.get_surface_override_material(si)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(si)
+				if not buckets.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					st.set_material(mat)
+					buckets[mat] = st
+				(buckets[mat] as SurfaceTool).append_from(mi.mesh, si, cx)
+			c.visible = false
+			gone.append(c)
+		_collect_static(c, cx, keep, buckets, gone)
+
+static func _restyle(n: Node, outline: bool, thin := false) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if String(mi.name).begins_with("screen") or String(mi.name) == "tvscreen":
+			var bb := mi.mesh.get_aabb()
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, monoscope(Vector2(bb.size.x, bb.size.y) * 0.5, Vector2(bb.get_center().x, bb.get_center().y), float(abs(hash(String(n.name))) % 100) / 10.0))
+			return
+		for wp in WINDOW_PANES:
+			if String(mi.name).begins_with(wp):
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				for s in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, _tvwin_mat)
+				return
+		for s in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(s)
+			if _building and src is StandardMaterial3D and String(src.resource_name) == "glass":
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				mi.set_surface_override_material(s, _tvwin_mat)
+			elif src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
+				mi.set_surface_override_material(s, fabric(String(src.resource_name), outline))
+			elif src is StandardMaterial3D and (src as StandardMaterial3D).albedo_texture != null and not String(mi.name).begins_with("screen"):
+				mi.set_surface_override_material(s, painted((src as StandardMaterial3D).albedo_texture, outline))
+			elif src is StandardMaterial3D and thin and _is_face_part(String(src.resource_name)):
+				var fm := src as StandardMaterial3D
+				mi.set_surface_override_material(s, toon(fm.albedo_color, fm.emission if fm.emission_enabled else Color.BLACK, fm.emission_energy_multiplier if fm.emission_enabled else 0.0, false))
+			elif src is StandardMaterial3D:
+				var sm := src as StandardMaterial3D
+				var em := sm.emission if sm.emission_enabled else Color.BLACK
+				var energy := sm.emission_energy_multiplier if sm.emission_enabled else 0.0
+				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35) and not sm.vertex_color_use_as_albedo and not String(sm.resource_name).contains("vertex"):
+					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
+				else:
+					var col := sm.albedo_color
+					if String(sm.resource_name) == "MAT_leaf" and not sm.vertex_color_use_as_albedo and col.r > 0.95 and col.g > 0.95 and col.b > 0.95:
+						col = Color(0.27, 0.5, 0.24)      # a few kit models (hedge, flowerbed) shipped a white leaf material without vertex colours
+					# Finished invaders carry their own palette, including skin / armor separation.
+					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12 and not String(sm.resource_name).begins_with("invader_"):
+						col = Color.from_hsv(_tint_hue, col.s, col.v)
+					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5 and not String(sm.resource_name).contains("leafcard"), CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo or String(sm.resource_name).contains("vertex"), sm.vertex_color_is_srgb))
+	for c in n.get_children():
+		_restyle(c, outline, thin)
+
+static func _is_face_part(n: String) -> bool:
+	for p in NO_OUTLINE:
+		if n.begins_with(p):
+			return true
+	return false
+
+static func set_flash(root: Node, amount: float) -> void:
+	# Tints every toon surface under root white; used for hit feedback.
+	for c in root.get_children():
+		set_flash(c, amount)
+	if root is MeshInstance3D:
+		var mi := root as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if m is ShaderMaterial:
+				var dup: ShaderMaterial = mi.get_meta("flash_mat_%d" % s) if mi.has_meta("flash_mat_%d" % s) else null
+				if dup == null:
+					dup = (m as ShaderMaterial).duplicate()
+					mi.set_meta("flash_mat_%d" % s, dup)
+					mi.set_surface_override_material(s, dup)
+				dup.set_shader_parameter("flash", amount)

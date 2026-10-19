@@ -1,0 +1,90 @@
+{
+  "runner": {
+    "triangles": 36562,
+    "pivots": [
+      "ArmL",
+      "ArmR",
+      "LegL",
+      "LegR",
+      "runnerCodex"
+    ],
+    "materials": [
+      "invader_edge",
+      "invader_hide",
+      "invader_ivory",
+      "invader_recess",
+      "invader_ridge",
+      "invader_runner_signal",
+      "invader_shell"
+    ]
+  },
+  "heavy": {
+    "triangles": 43132,
+    "pivots": [
+      "ArmL",
+      "ArmR",
+      "Cannon",
+      "LegL",
+      "LegR",
+      "heavyCodex"
+    ],
+    "materials": [
+      "invader_edge",
+      "invader_heavy_signal",
+      "invader_hide",
+      "invader_ivory",
+      "invader_recess",
+      "invader_ridge",
+      "invader_shell"
+    ]
+  },
+  "drone": {
+    "triangles": 23998,
+    "pivots": [
+      "Spin",
+      "droneCodex"
+    ],
+    "materials": [
+      "invader_drone_lens",
+      "invader_drone_signal",
+      "invader_edge",
+      "invader_hide",
+      "invader_recess",
+      "invader_ridge",
+      "invader_shell"
+    ]
+  },
+  "rider": {
+    "triangles": 24372,
+    "pivots": [
+      "Rider",
+      "Wheel"
+    ],
+    "materials": [
+      "invader_edge",
+      "invader_hide",
+      "invader_ivory",
+      "invader_recess",
+      "invader_rider_signal",
+      "invader_ridge",
+      "invader_rubber",
+      "invader_shell"
+    ]
+  },
+  "burrower": {
+    "triangles": 21972,
+    "pivots": [
+      "Burrower",
+      "Drill"
+    ],
+    "materials": [
+      "invader_burrower_signal",
+      "invader_drill_cutting_edge",
+      "invader_edge",
+      "invader_hide",
+      "invader_recess",
+      "invader_ridge",
+      "invader_shell"
+    ]
+  }
+}

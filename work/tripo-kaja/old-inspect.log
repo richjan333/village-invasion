@@ -1,0 +1,30 @@
+17:02:11 | INFO: Data are loaded, start creating Blender stuff
+17:02:11 | INFO: Blender create Mesh node Left_support_arm
+17:02:11 | INFO: Blender create Mesh node glass_bridge
+17:02:11 | INFO: Blender create Mesh node Torus
+17:02:11 | INFO: Blender create Mesh node Torus.001
+17:02:11 | INFO: Blender create Mesh node glass_temple
+17:02:11 | INFO: Blender create Mesh node glass_temple.001
+17:02:11 | INFO: Blender create Mesh node NearArm
+17:02:11 | INFO: Blender create Mesh node patch
+17:02:11 | INFO: Blender create Mesh node patch_in
+17:02:11 | INFO: Blender create Mesh node CarbineHandNear
+17:02:11 | INFO: Blender create Mesh node CarbineHandSupport
+17:02:11 | INFO: Blender create Mesh node Flintlock.001
+17:02:11 | INFO: Blender create Mesh node HandNear
+17:02:11 | INFO: Blender create Mesh node HandSupport
+17:02:11 | INFO: Blender create Mesh node sculpted_curl
+17:02:11 | INFO: Blender create Mesh node Jeans_LegL
+17:02:11 | INFO: Blender create Mesh node Jeans_LegL.001
+17:02:11 | INFO: Blender create Mesh node Accepted_r09_body_surfaces
+17:02:11 | INFO: glTF import finished in 0.34s
+OLD GunPivot world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds []
+OLD ArmB world [0.03500000014901161, 0.30000001192092896, 1.184000015258789] bounds []
+OLD HandNear world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds [[0.12049786746501923, 0.27952060103416443], [-0.398764431476593, -0.18232280015945435], [1.1055150032043457, 1.3635835647583008]]
+OLD HandSupport world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds [[0.45516887307167053, 0.614622950553894], [-0.41902846097946167, -0.25033169984817505], [1.1234066486358643, 1.335304617881775]]
+OLD Flintlock world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds [[0.01903373748064041, 1.0449999570846558], [-0.40958371758461, -0.17887264490127563], [1.1123547554016113, 1.400159239768982]]
+OLD CarbineHandNear world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds [[0.20288974046707153, 0.41882047057151794], [-0.432117760181427, -0.2658202052116394], [1.063706636428833, 1.2242341041564941]]
+OLD CarbineHandSupport world [0.03500000014901161, -0.26100000739097595, 1.184000015258789] bounds [[0.5051895380020142, 0.6645352244377136], [-0.40444767475128174, -0.2551678419113159], [1.1263514757156372, 1.3234100341796875]]
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-08-08 06:13:46)
+
+Blender quit

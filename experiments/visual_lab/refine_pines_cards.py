@@ -1,7 +1,7 @@
 """Retain source pine trunk; replace primitive crown with shadow-casting needle fronds."""
 import bpy, math, random, pathlib
 from mathutils import Vector
-root=pathlib.Path(__file__).resolve().parent
+root=pathlib.Path('/mnt/disk3/ai/projekty/richard/experiments/visual_lab')
 source=root.parents[1]/'assets/models'
 N=512
 random.seed(1984)
@@ -72,7 +72,6 @@ for variant in ['pine','pine2']:
     for p,coords in zip(mesh.polygons,uvs):
         for idx,c in zip(p.loop_indices,coords):uv.data[idx].uv=c
     ob=bpy.data.objects.new('Refined_needle_crown',mesh);bpy.context.collection.objects.link(ob)
-    (root/'blender').mkdir(exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender'/(variant+'_refined.blend')))
+    bpy.ops.wm.save_as_mainfile(filepath=str(root/(variant+'_refined.blend')))
     bpy.ops.export_scene.gltf(filepath=str(root/'assets'/(variant+'.glb')),export_format='GLB',export_apply=True)
     print('PINE_CARD_REFINED',variant,len(faces),'triangles')

@@ -5,3 +5,4 @@
 [node name="ForestStudy" type="Node3D"]
 script = ExtResource("1")
 night = true
+

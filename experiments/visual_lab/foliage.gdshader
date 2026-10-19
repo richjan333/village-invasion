@@ -55,3 +55,4 @@ void fragment() {
     vec3 gradient=(dFdx(height)*r1+dFdy(height)*r2)*sign(determinant)/max(abs(determinant),0.00001);
     NORMAL=normalize(NORMAL-gradient*bump_strength*(1.0-puddle));
 }
+

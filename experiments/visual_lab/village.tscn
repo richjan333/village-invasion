@@ -4,3 +4,4 @@
 
 [node name="VillageStudy" type="Node3D"]
 script = ExtResource("1")
+

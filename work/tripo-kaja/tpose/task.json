@@ -1,0 +1,20 @@
+{
+  "task_id": "3eba64e2-5bc7-411b-b1d0-21e7c82960c1",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Completely show the full body of the character in T-pose. Standing upright, facing forward. Arms raise horizontally at shoulder height. Palms facing down, remove handheld objects but keep hand-worn equipment and accessories. Legs straight, feet shoulder-width apart. Keep natural body proportions and anatomy. Front view, neutral background.\nExtract ONLY the main curly-haired chubby adult male character from the reference sheet. One single full body character, straight FRONT VIEW, symmetrical neutral T POSE, both arms straight out horizontally, palms down, feet flat shoulder width apart. Remove rifle and every weapon completely, empty hands, all five fingers visible. Preserve EXACT character identity: dark brown large curls, round black glasses, peach skin, teal padded jacket over ivory shirt, brown belt with orange cassette pouch on right hip, blue jeans, chunky blue and ivory sneakers, cute polished rounded 3D animated movie style. Plain light gray background, no shadows on body, even studio lighting, no floor clutter, no extra views, no insets, no text. Entire figure centered with generous margins, suitable for 3D reconstruction and humanoid rigging.",
+    "template": "t_pose",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-10-19T15:00:19.901139Z",
+  "completed_at": "2026-10-19T15:00:39.069822Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}
