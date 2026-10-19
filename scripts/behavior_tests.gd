@@ -96,13 +96,17 @@ func _t_carry() -> void:
 			if c.has_meta("junk"):
 				var junk: Node3D = c.get_meta("junk")
 				var model: Node3D = c.get_meta("model")
-				# attached: the load is a descendant of the carrier's model, and within arm's reach (<1 m) of his chest
+				# Check imported hand geometry against the item's actual grips.
+				var pose: CarrierPose = c.get_meta("pose")
 				if is_instance_valid(junk) and model.is_ancestor_of(junk):
-					var d := junk.global_position.distance_to(model.global_position + Vector3(0, 1.1, 0))
-					if d < 1.0:
-						held_ok += 1
-					else:
-						held_bad += 1
+					var contact := pose.arms.size() == 2
+					for arm in pose.arms:
+						if pose.kind == "bucket" and arm.side < 0: continue
+						var expected := junk.transform * pose.grips[arm.grip]
+						var hand: Vector3 = model.to_local(arm.node.to_global(arm.hand))
+						if hand.distance_to(expected) > .06: contact = false
+					if contact: held_ok += 1
+					else: held_bad += 1
 					samples += 1
 					if not shot_done and t > 2.0 and absf(c.position.x - site.site_x) < 6.0 and absf(c.position.z - 0.6) < 0.2:
 						shot_done = true

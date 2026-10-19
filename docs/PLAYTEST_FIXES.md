@@ -8,7 +8,7 @@ Základ: `testing-f3` / `db3cf23`. Grafiku a výkon řeší Codex ve větvi `fix
 | 02 | Tráva roste na kolmých silnicích. | Codex | Opraveno; test otočené silnice a asfaltu |
 | 03 | Chybí tráva před sídlištěm. | Codex | Opraveno; registrace silnějšího podkladu trávníku |
 | 04 | Divná okna paneláků; prověřit zbytky původních objektů. | Codex | Upraveno; odstraněno prosvítání protějších oken |
-| 05 | Sousedé nosí věci příliš rychle a předměty nedrží správně. | Claude | Převzato; držení 10 605/10 605 vzorků OK, náklad 1,35 m/s |
+| 05 | Sousedé nosí věci příliš rychle a předměty nedrží správně. | Claude + Codex | Doplněné plynulé zatáčení, úchopy podle předmětu a modelu, tlačení kolečka a vedené položení; CARRY_REVIEW (6 × 12), BEHAVIORTEST[carry] a BARRICADETEST OK; viz BARRICADE_CARRY.md |
 | 06 | Kája prochází zastávkou; posunout ji ke kameře. | Codex | Opraveno; přístřešek i popisky +1,1 m v Z |
 | 07 | Ceduli parkoviště chybí deska. | Codex | Opraveno; 3 desky v uložené mapě i generátor |
 | 08 | Postupně přidávat trosky a poškození domů. | Codex | Implementováno; poškození po 60/180 s, bez nových kolizí |
