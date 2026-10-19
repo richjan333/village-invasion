@@ -16,6 +16,12 @@ a chladicí věž na obzoru, syntezátorový pop a siréna civilní obrany.
 
 Engine: Godot 4.7 · modely z Blenderu (skript) · zvuky a hudba syntetizované Pythonem.
 
+**Kája:** výchozí herní postava nyní používá texturovaný model a kostru z Tripo,
+včetně opraveného úchopu obou zbraní. Používá ji hlavní hra, úvod i druhá část.
+Zapojení, testy a původ assetů: [docs/TRIPO_KAJA.md](docs/TRIPO_KAJA.md).
+Předání pro další práci: [docs/CLAUDE_KAJA_TRIPO_HANDOFF.md](docs/CLAUDE_KAJA_TRIPO_HANDOFF.md).
+Vývojové porovnání s původním tělem: `godot --path . -- --legacy-hero`.
+
 ## Spuštění
     godot --path .            # hra
     godot --path . -- --skipintro     # bez úvodní scény

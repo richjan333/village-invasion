@@ -1,7 +1,8 @@
 @tool
 class_name Art
 extends RefCounted
-# Loads Blender-made .glb models and restyles them with the toon + outline shaders.
+# Loads game models and their presentation; Kaja uses the generated skinned hero.
+const TRIPO_HERO := preload("res://scripts/visual/kaja_tripo.gd")
 
 static var _toon: Shader = load("res://shaders/toon.gdshader")
 static var _outline_mat: ShaderMaterial = null
@@ -203,6 +204,8 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst.remove_child(inner)
 		inst.free()
 		inst = inner
+	if model_name == "hero" and not "--legacy-hero" in OS.get_cmdline_user_args():
+		TRIPO_HERO.attach(inst)
 	set_civilian_pose(inst, false)
 	if model_name in CHAR_MODELS and model_name!="hero":outline=false
 	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
@@ -296,6 +299,8 @@ static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Di
 		_collect_static(c, cx, keep, buckets, gone)
 
 static func _restyle(n: Node, outline: bool, thin := false) -> void:
+	if n.has_meta("tripo_body"):
+		return # Tripo keeps its baked PBR maps and hit-flash material.
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
 		if String(mi.name).begins_with("screen") or String(mi.name) == "tvscreen":

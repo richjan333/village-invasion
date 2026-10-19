@@ -1,0 +1,20 @@
+{
+  "source_reference": "docs/reference/kaja_target_rifle.webp",
+  "credits_consumed": 90,
+  "remaining_balance": 910,
+  "tasks": {
+    "tpose": {
+      "task_id": "3eba64e2-5bc7-411b-b1d0-21e7c82960c1",
+      "credits_consumed": 5
+    },
+    "model": {
+      "task_id": "77fa61e6-32a9-4a13-90be-2a3cd6adb315",
+      "credits_consumed": 60
+    },
+    "rig": {
+      "task_id": "4eaeeabf-74ce-46e6-be2e-d13c176cb8df",
+      "credits_consumed": 25
+    }
+  },
+  "model_sha256": "2ca93918fb894fe0934c80bcec151bfe0fe638eb9559fdbc4e36b7ba968a9704"
+}
