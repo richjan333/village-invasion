@@ -989,7 +989,7 @@ func _democrowd() -> void:
 		get_viewport().get_texture().get_image().save_png("%s/react_%d.png" % [dir, k])
 	get_tree().quit()
 
-# Dev: `godot --disable-vsync --path . -- --skipintro --autoplay --perftest` (needs a window, not --headless) prints the draw calls /
+# Dev: `godot --disable-vsync --path . -- --skipintro --perftest` (needs a window, not --headless) prints the draw calls /
 # objects / frame time on the square: calm (before the fight), during the fight and after every cover has collapsed, the last two also
 # with the crowd and the aliens hidden. Ceiling (docs/PLAN_milestones_3_5.md): at most +400 draw calls over the calm square.
 func _perftest() -> void:

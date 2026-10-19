@@ -165,10 +165,12 @@ static func _burst_bags(at: Vector3, size: Vector3, yaw: float) -> void:
 		var torn := Block.box(at + basis * Vector3(randf_range(-1.4, 1.4), 0.04, randf_range(-0.7, 0.7)), Vector3(0.7, 0.07, 0.45), Color(0.66, 0.55, 0.34))
 		torn.rotation.y = randf() * TAU
 		_level.add_child(torn)
+		_settle_piece(torn)
 	var spill := Block.cyl(at + Vector3(0, 0.02, 0), 1.3, 0.04, Color(0.74, 0.64, 0.42), false)
 	spill.scale = Vector3(1.0, 1.0, 0.55)
 	spill.rotation.y = yaw
 	_level.add_child(spill)
+	_settle_piece(spill)
 
 # Concrete planter: slabs and lumps of concrete fly out, soil and a green tuft stay on the ground.
 static func _burst_planter(at: Vector3, size: Vector3) -> void:
@@ -187,13 +189,16 @@ static func _burst_planter(at: Vector3, size: Vector3) -> void:
 	var soil := Block.cyl(at + Vector3(0, 0.02, 0), 1.2, 0.05, Color(0.3, 0.22, 0.14), false)
 	soil.scale = Vector3(1.0, 1.0, 0.6)
 	_level.add_child(soil)
+	_settle_piece(soil)
 	for k in 3:
 		var tuft := Block.box(at + Vector3(randf_range(-0.9, 0.9), 0.1, randf_range(-0.5, 0.5)), Vector3(0.35, 0.2, 0.3), Color(0.3, 0.5, 0.26))
 		tuft.rotation.y = randf() * TAU
 		_level.add_child(tuft)
+		_settle_piece(tuft)
 	var base := Block.box(at + Vector3(0, 0.12, 0), Vector3(size.x * 0.8, 0.24, size.z * 0.8), Color(0.55, 0.53, 0.5))      # the broken plinth
 	base.rotation = Vector3(randf_range(-0.05, 0.05), randf() * 0.2, randf_range(-0.05, 0.05))
 	_level.add_child(base)
+	_settle_piece(base)
 
 # Car wreck: explodes and stays as a black burnt-out shell on its rims that smokes for a while.
 static func _burn_out(at: Vector3, size: Vector3, yaw: float) -> void:
@@ -214,6 +219,7 @@ static func _burn_out(at: Vector3, size: Vector3, yaw: float) -> void:
 	var rust := Block.box(Vector3(0.7, 0.7, 0.2), Vector3(0.8, 0.06, 0.6), Color(0.35, 0.18, 0.1))      # the bonnet blown open
 	rust.rotation.z = -0.6
 	hull.add_child(rust)
+	_settle_piece(hull)
 	var tw := hull.create_tween()
 	tw.set_loops(5)
 	tw.tween_callback(func(): Fx.burst(at + Vector3(0, 0.9, 0), Color(0.3, 0.3, 0.33), 4, 1.2, 0.22, 1.5, -1.4))

@@ -9,7 +9,7 @@ func run() -> void:
 	get_tree().root.add_child(main)
 	get_tree().current_scene = main
 	await get_tree().create_timer(.5).timeout
-	main.story.skip()
+	if Game.state != Game.State.PLAY: main.story.skip()
 	main.spawner.active = false
 	var visual: VisualWorld = VisualWorld.current
 	var surfaces := Node3D.new()

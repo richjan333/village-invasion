@@ -22,7 +22,7 @@ func material(col: Color, r := 0.85, m := 0.0, kind := 0, vcol := false, lineari
 	mat.set_shader_parameter("emission_power", power)
 	mat.set_shader_parameter("variation", 0.13 if kind in [1,3,4] else 0.055)
 	mat.set_shader_parameter("bump_strength", 0.045 if kind in [0,2,3,4] else 0.025)
-	if kind==3:mat.set_shader_parameter("wetness",night_amount*0.65)
+	mat.set_shader_parameter("wetness", night_amount * 0.65 if kind == 3 else 0.0)
 	material_cache[key] = mat
 	return mat
 
