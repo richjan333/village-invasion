@@ -1,0 +1,14 @@
+{
+	"draw_calls": 1490.0,
+	"engine": "4.7.2-stable (arch_linux)",
+	"frames": 240,
+	"gpu": "AMD Radeon RX 9060 XT (RADV GFX1200)",
+	"height": 1080,
+	"mean_process_delta_ms": 3.90526944444445,
+	"note": "Static render study, vsync disabled. Process delta is not a GPU timestamp or gameplay benchmark.",
+	"primitives": 1343603.0,
+	"sample_frames": 120,
+	"scene": "village",
+	"wide": false,
+	"width": 1920
+}

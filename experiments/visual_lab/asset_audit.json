@@ -1,0 +1,387 @@
+{
+  "hero": {
+    "min": [
+      -0.3356330692768097,
+      -0.432117760181427,
+      -3.159046173095703e-06
+    ],
+    "max": [
+      1.0449999570846558,
+      0.3990747928619385,
+      1.9562792778015137
+    ],
+    "meshes": 18,
+    "materials": [
+      "belt_dark_brown",
+      "denim_seam",
+      "ear_warm",
+      "eyewhite_cream",
+      "glasses_rim",
+      "gun_blue_steel",
+      "gun_brass",
+      "gun_foreend_inset",
+      "gun_foreend_walnut",
+      "gun_walnut",
+      "gun_wood_detail",
+      "hair_reference_chestnut",
+      "jacket_rib",
+      "jacket_seam",
+      "jacket_teal",
+      "jeans_cuffs",
+      "jeans_indigo",
+      "muzzle_inside",
+      "patch_orange",
+      "patch_orange_dark",
+      "pupilblack_dark",
+      "shirt_cream",
+      "skin_peach",
+      "sneaker_blue",
+      "sole_ivory",
+      "walkman_orange"
+    ],
+    "beveled": 0
+  },
+  "house_a": {
+    "min": [
+      -3.7950000762939453,
+      -0.923836886882782,
+      0.0
+    ],
+    "max": [
+      3.375499963760376,
+      3.380000114440918,
+      8.979999542236328
+    ],
+    "meshes": 51,
+    "materials": [
+      "MAT_world2_blue",
+      "MAT_world2_brass",
+      "MAT_world2_brick",
+      "MAT_world2_brick_mortar",
+      "MAT_world2_curtain",
+      "MAT_world2_flower",
+      "MAT_world2_glass",
+      "MAT_world2_leaf",
+      "MAT_world2_leaf_hi",
+      "MAT_world2_light",
+      "MAT_world2_red",
+      "MAT_world2_roof",
+      "MAT_world2_roof_dark",
+      "MAT_world2_roof_hi",
+      "MAT_world2_shadow",
+      "MAT_world2_steel",
+      "MAT_world2_stone",
+      "MAT_world2_stone_hi",
+      "MAT_world2_trim",
+      "MAT_world2_wall",
+      "MAT_world2_wood",
+      "MAT_world2_wood_hi"
+    ],
+    "beveled": 40
+  },
+  "house_c": {
+    "min": [
+      -3.7950000762939453,
+      -0.923836886882782,
+      0.0
+    ],
+    "max": [
+      3.375499963760376,
+      3.380000114440918,
+      8.979999542236328
+    ],
+    "meshes": 51,
+    "materials": [
+      "MAT_world2_blue",
+      "MAT_world2_brass",
+      "MAT_world2_brick",
+      "MAT_world2_brick_mortar",
+      "MAT_world2_curtain",
+      "MAT_world2_flower",
+      "MAT_world2_glass",
+      "MAT_world2_leaf",
+      "MAT_world2_leaf_hi",
+      "MAT_world2_light",
+      "MAT_world2_red",
+      "MAT_world2_roof",
+      "MAT_world2_roof_dark",
+      "MAT_world2_roof_hi",
+      "MAT_world2_shadow",
+      "MAT_world2_steel",
+      "MAT_world2_stone",
+      "MAT_world2_stone_hi",
+      "MAT_world2_trim",
+      "MAT_world2_wall",
+      "MAT_world2_wood",
+      "MAT_world2_wood_hi"
+    ],
+    "beveled": 40
+  },
+  "house_bungalow": {
+    "min": [
+      -4.760000228881836,
+      -0.923836886882782,
+      0.0
+    ],
+    "max": [
+      4.875500202178955,
+      3.7799999713897705,
+      5.670000076293945
+    ],
+    "meshes": 50,
+    "materials": [
+      "MAT_world2_blue",
+      "MAT_world2_brass",
+      "MAT_world2_brick",
+      "MAT_world2_brick_mortar",
+      "MAT_world2_curtain",
+      "MAT_world2_flower",
+      "MAT_world2_glass",
+      "MAT_world2_leaf",
+      "MAT_world2_leaf_hi",
+      "MAT_world2_light",
+      "MAT_world2_roof",
+      "MAT_world2_roof_dark",
+      "MAT_world2_roof_hi",
+      "MAT_world2_shadow",
+      "MAT_world2_steel",
+      "MAT_world2_stone",
+      "MAT_world2_stone_hi",
+      "MAT_world2_trim",
+      "MAT_world2_wall",
+      "MAT_world2_wood",
+      "MAT_world2_wood_hi"
+    ],
+    "beveled": 39
+  },
+  "fence": {
+    "min": [
+      -1.1600000858306885,
+      -0.09200000017881393,
+      0.0
+    ],
+    "max": [
+      1.1600000858306885,
+      0.11999999731779099,
+      1.1399999856948853
+    ],
+    "meshes": 6,
+    "materials": [
+      "MAT_world2_steel",
+      "MAT_world2_wood",
+      "MAT_world2_wood_hi"
+    ],
+    "beveled": 6
+  },
+  "car_teal": {
+    "min": [
+      -1.9819999933242798,
+      -0.8374999761581421,
+      -4.424590116514082e-08
+    ],
+    "max": [
+      1.9830000400543213,
+      0.8375000357627869,
+      1.440000057220459
+    ],
+    "meshes": 105,
+    "materials": [
+      "MAT_Body_car_skoda120",
+      "MAT_BrakeLight",
+      "MAT_Chrome_Silver",
+      "MAT_Glass_Opaque",
+      "MAT_Headlight",
+      "MAT_Indicator",
+      "MAT_Plastic",
+      "MAT_Rubber"
+    ],
+    "beveled": 90
+  },
+  "oak": {
+    "min": [
+      -1.8849527835845947,
+      -1.1615878343582153,
+      0.0
+    ],
+    "max": [
+      1.9362115859985352,
+      1.0352392196655273,
+      4.02566385269165
+    ],
+    "meshes": 1,
+    "materials": [
+      "MAT_bark",
+      "MAT_vertex_leafcard"
+    ],
+    "beveled": 0
+  },
+  "oak2": {
+    "min": [
+      -1.6563258171081543,
+      -1.0920064449310303,
+      0.0
+    ],
+    "max": [
+      1.6535754203796387,
+      1.2336827516555786,
+      3.9576220512390137
+    ],
+    "meshes": 1,
+    "materials": [
+      "MAT_bark",
+      "MAT_vertex_leafcard"
+    ],
+    "beveled": 0
+  },
+  "pine": {
+    "min": [
+      -1.1201568841934204,
+      -1.0431615114212036,
+      0.0
+    ],
+    "max": [
+      1.1201568841934204,
+      1.0431615114212036,
+      5.099999904632568
+    ],
+    "meshes": 2,
+    "materials": [
+      "world4_dark_bark",
+      "world4_foliage_vertex"
+    ],
+    "beveled": 0
+  },
+  "pine2": {
+    "min": [
+      -1.1201568841934204,
+      -1.0431615114212036,
+      0.0
+    ],
+    "max": [
+      1.1201568841934204,
+      1.0431615114212036,
+      5.099999904632568
+    ],
+    "meshes": 2,
+    "materials": [
+      "world4_dark_bark.001",
+      "world4_foliage_vertex.001"
+    ],
+    "beveled": 0
+  },
+  "bush_round": {
+    "min": [
+      -0.5999999642372131,
+      -0.5999999642372131,
+      0.0
+    ],
+    "max": [
+      0.5999999642372131,
+      0.5999999642372131,
+      0.9000000953674316
+    ],
+    "meshes": 1,
+    "materials": [
+      "MAT_leaf"
+    ],
+    "beveled": 0
+  },
+  "lamp": {
+    "min": [
+      -0.46000000834465027,
+      -0.20000000298023224,
+      0.0
+    ],
+    "max": [
+      1.7999999523162842,
+      0.20000000298023224,
+      6.044999599456787
+    ],
+    "meshes": 15,
+    "materials": [
+      "MAT_world2_blue",
+      "MAT_world2_light",
+      "MAT_world2_steel",
+      "MAT_world2_stone",
+      "MAT_world2_stone_hi",
+      "MAT_world2_trim",
+      "MAT_world2_wood"
+    ],
+    "beveled": 14
+  },
+  "panelak3": {
+    "min": [
+      -6.150000095367432,
+      -1.4500000476837158,
+      0.0
+    ],
+    "max": [
+      7.1700005531311035,
+      4.650000095367432,
+      12.110000610351562
+    ],
+    "meshes": 15,
+    "materials": [
+      "MAT_world2_brass",
+      "MAT_world2_curtain",
+      "MAT_world2_glass",
+      "MAT_world2_leaf",
+      "MAT_world2_light",
+      "MAT_world2_red",
+      "MAT_world2_roof",
+      "MAT_world2_shadow",
+      "MAT_world2_steel",
+      "MAT_world2_stone",
+      "MAT_world2_trim",
+      "MAT_world2_wall",
+      "MAT_world2_wood"
+    ],
+    "beveled": 0
+  },
+  "drone": {
+    "min": [
+      -0.5079635977745056,
+      -0.5189999938011169,
+      -0.40674808621406555
+    ],
+    "max": [
+      0.6079999804496765,
+      0.5189999938011169,
+      0.4180000126361847
+    ],
+    "meshes": 2,
+    "materials": [
+      "invader_drone_lens",
+      "invader_drone_signal",
+      "invader_edge",
+      "invader_hide",
+      "invader_recess",
+      "invader_ridge",
+      "invader_shell"
+    ],
+    "beveled": 0
+  },
+  "runner": {
+    "min": [
+      -1.073883295059204,
+      -0.5887802839279175,
+      0.0007689595222473145
+    ],
+    "max": [
+      0.7596990466117859,
+      0.5887802839279175,
+      1.7176697254180908
+    ],
+    "meshes": 16,
+    "materials": [
+      "invader_edge",
+      "invader_hide",
+      "invader_ivory",
+      "invader_recess",
+      "invader_ridge",
+      "invader_runner_signal",
+      "invader_shell"
+    ],
+    "beveled": 0
+  }
+}

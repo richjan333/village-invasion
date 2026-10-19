@@ -1,6 +1,6 @@
 # Grafická verze 2 — předání stylu pro náměstí
 
-Stav k 18. 10. 2026. Cílová větev tohoto dokumentu: `testing-f2`.
+Stav k 18. 10. 2026. Větev kompletního prototypu: `testing-grafika-v2` (vychází z `testing-f2`). Samotné původní předání bylo publikováno v `testing-f2` jako `ad9b25b`.
 
 ## Účel a schválený směr
 
@@ -23,13 +23,15 @@ Zachovat kulaté stylizované postavy, českou obec a ČSSR 1984. Rozlišit omí
 - Blender zdroje: `blender/pine_refined.blend`, `pine2_refined.blend`, `house_bungalow_beveled.blend`, `car_teal_beveled.blend`.
 - `experiments/.gdignore` izoluje laboratorní projekt od importu hlavní hry; **není to Git ignore**.
 
-**Dostupnost:** tento commit přidává pouze `graficka_verze_2.md`. Laboratorní scény, GLB a Blender soubory jsou v pracovní kopii na uvedeném serveru, nikoli automaticky součástí tohoto commitu. V čistém klonu je nelze předpokládat. Klíčové referenční shadery a funkce jsou proto vloženy níže. Pokud experiment na serveru chybí, implementovat tyto principy na assetech dostupných v cílové větvi; nevydávat chybějící render za hotový.
+**Dostupnost:** ve větvi `testing-grafika-v2` je verzovaný celý samostatný projekt `experiments/visual_lab`, jeho odvozené GLB, textury, editovatelné Blender soubory, uložené scény a skutečné rendery v `renders/`. Po klonování spusť import uvedeného samostatného projektu. Složka `.godot`, automatické `.import` a zálohy `.blend1` nejsou verzované; Godot si importní cache vytvoří. Původní commit `ad9b25b` ve větvi `testing-f2` obsahoval pouze dokument. Při přenosu stylu použij tuto novější větev.
 
 Nejnovější renderovací výstupy nové trávy na serveru:
 
 - `/tmp/lab-grass-village-v2.png` a odpovídající `.json`.
 - `/tmp/lab-grass-forest-v2.png` a odpovídající `.json`.
 - `/tmp/lab-grass-detail-v2.png` a odpovídající `.json`.
+
+Trvalé kopie jsou v `experiments/visual_lab/renders/`: `Obec-trava-v2.png`, `Les-trava-v2.png`, `Trava-detail-v2.png`, společně s JSON měření a logy.
 
 Tyto PNG pocházejí přímo z viewportu Godotu, 1920 × 1080. `/tmp` není trvalé úložiště; při navazování případně znovu vyrenderovat. Číslování `v2` zde označuje druhou iteraci trávy, nikoli revizi Git.
 
@@ -91,7 +93,7 @@ Ambient `#40516a`, energie 0,20. Měsíc rotace `(-40, -125, 0)`, barva `#8aafef
 
 ## Jak přenést styl na náměstí
 
-1. Pracovat z aktuální `testing-f2`, ne ze staré verze `testing-testing`. Při psaní tohoto předání byla ověřena `origin/testing-f2` na `1968d92` s opravou klikání na objekty v editoru. Před navazující prací znovu zkontrolovat aktuální HEAD a rozpracované změny.
+1. Pro grafický prototyp pracovat z `testing-grafika-v2`; při integraci do hry zohlednit také novější změny v `testing-f2`, ne starou verzi `testing-testing`. Při psaní tohoto předání byla ověřena `origin/testing-f2` na `1968d92` s opravou klikání na objekty v editoru. Před navazující prací znovu zkontrolovat aktuální HEAD a rozpracované změny.
 2. Zachovat skutečnou dispozici z `scripts/square.gd` a konstanty z `scripts/level.gd`. Náměstí mění pohyb na X/Z arénu; samotný boční krásný render neověří čitelnost při hře.
 3. Použít existující `kulturni_dum.glb`, `uv.glb`, `obchodni_dum.glb`, paneláky, pytle a další již používané assety. Přesné názvy zkontrolovat proti `Square._buildings`, `_cover` a `_rocket`; nevymýšlet náhrady pro hlavní dominanty.
 4. Zaoblit jen viditelné statické hrany a sjednotit materiály. Materiály dlažby a betonu mají být tlumenější než postavy. Jemné barevné variace dlaždic; ne pravidelná křiklavá šachovnice. Oděr a špína hlavně ve spárách, u obrub a pod sokly, ne šum přes vše.
