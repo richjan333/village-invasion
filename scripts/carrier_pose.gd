@@ -35,6 +35,8 @@ func _configure_load() -> void:
 	for arm in arms: shoulder += arm.node.position.y
 	shoulder /= maxf(1, arms.size())
 	var center := Vector3(.48, shoulder-.20, 0)
+	if model.has_meta("carry_anchor"):      # pre-posed Tripo body: hands (and so the load) are where the mesh puts them
+		center = model.get_meta("carry_anchor")
 	var a := Vector3(-.30, .02, 0)
 	var b := Vector3(.30, .02, 0)
 	junk.rotation = Vector3(0, PI/2, 0)

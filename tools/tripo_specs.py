@@ -32,3 +32,26 @@ SPECS.update({
 
 # Designed from text (tripo text-to-image), only the model stage runs through tripo_character.py
 SPECS.update({"rider": {"length": 1.3}, "burrower": {"length": 1.0}})
+
+# Carrying pose for the barricade builders: hands out in front, the load is added in the game (never drawn).
+CARRY_POSE = ("He stands in a carrying pose: both arms stretched out in front of his body at belly height, elbows slightly bent, "
+              "both hands open and facing each other with a wide gap of about 70 centimetres between them, as if he were carrying a big flat box which is NOT in the picture. "
+              "Do not draw any box, plank or object, the hands are empty. The body is seen from the side front three-quarter angle, facing right, face visible.")
+SPECS.update({
+    "cap_carry": {**SPECS["old"], "reference": f"{REF}/villager_cap_target.png", "crop": (0, 100, 780, 920), "height": 1.72,
+                  "who": "the chubby adult man (blue baseball cap with a small orange patch, brown moustache, brown curls at the sides, royal blue shellsuit jacket with teal shoulder panels and cream chevron stripes, blue tracksuit trousers, white sneakers with blue toe caps)",
+                  "pose": CARRY_POSE},
+})
+
+_WHO = {
+ "m3": "the tall sturdy village rocker (open blue sleeveless denim vest with red, ivory and gold band patches over a black T-shirt, light blue rolled jeans, heavy black boots, brown mullet and fringe, brown moustache, gold hoop earring)",
+ "scarf": "the short stout elderly grandma (navy cream-dotted headscarf tied under the chin, gray hair wisps, rosy cheeks, warm smile, pearl earrings, dusty pink floral dress, cream apron with pocket, tan stockings, brown clogs with cream soles)",
+ "f2": "the middle-aged stout woman (brown fringe with nine sky-blue hair rollers, red lipstick, gold hoop earrings, pink housecoat with pale pink shawl collar, rose belt and bow, patch pocket, bare calves, rose slippers)",
+ "f3": "the young woman (copper brown swept fringe and high side ponytail, vivid pink headband, large gold hoops, ivory and navy striped long sleeve top, pale jeans, red belt with brass buckle, thick pink knitted legwarmers, ivory and pink sneakers)",
+ "old": "the short stocky slightly stooped elderly grandpa (bald with white side hair, thick white brows and drooping moustache, thin gold round glasses, brown shawl-collar cardigan with dark buttons, pale sage shirt, taupe cord trousers, leather belt, dark brown work boots, small dark pipe in his mouth)",
+}
+_CROP = {"m3": (0, 40, 840, 960), "scarf": (0, 120, 880, 940), "f2": (0, 60, 800, 940), "f3": (0, 40, 860, 990), "old": (0, 60, 580, 1060)}
+_H = {"m3": 1.75, "scarf": 1.55, "f2": 1.63, "f3": 1.67, "old": 1.59}
+for _n in _WHO:
+    SPECS[_n + "_carry"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n],
+                            "pose": CARRY_POSE.replace("a big flat box which is NOT in the picture", "a big flat box which is NOT in the picture (no cane either)" if _n == "old" else "a big flat box which is NOT in the picture")}

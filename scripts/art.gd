@@ -10,6 +10,8 @@ const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
 	"rider": "res://assets/tripo/props/rider.glb", "burrower": "res://assets/tripo/props/burrower.glb",
 	"runner": "res://assets/tripo/props/alien_runner.glb", "heavy": "res://assets/tripo/props/alien_heavy.glb", "drone": "res://assets/tripo/props/alien_drone.glb"}
+# Carrying poses of the barricade builders: pre-posed Tripo bodies with the hands out in front (the load is added by CarrierPose).
+const TRIPO_CARRIERS := {"villager_cap_carry": "res://assets/tripo/neighbours/villager_cap_carry.glb", "villager_m3_carry": "res://assets/tripo/neighbours/villager_m3_carry.glb", "villager_scarf_carry": "res://assets/tripo/neighbours/villager_scarf_carry.glb", "villager_f2_carry": "res://assets/tripo/neighbours/villager_f2_carry.glb", "villager_f3_carry": "res://assets/tripo/neighbours/villager_f3_carry.glb", "villager_old_carry": "res://assets/tripo/neighbours/villager_old_carry.glb"}
 const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb", "villager_old": "res://assets/tripo/neighbours/villager_old_aim.glb"}
 
 static var _toon: Shader = load("res://shaders/toon.gdshader")
@@ -201,9 +203,10 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 # Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
 static func model(model_name: String, outline := true, tripo := false) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
-	var is_prop := TRIPO_PROPS.has(model_name) and not "--legacy-props" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_PROPS[model_name])
+	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
+	var is_prop := is_carrier or TRIPO_PROPS.has(model_name) and not "--legacy-props" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_PROPS[model_name])
 	if is_prop:
-		path = TRIPO_PROPS[model_name]
+		path = TRIPO_CARRIERS[model_name] if is_carrier else TRIPO_PROPS[model_name]
 	var is_tripo := tripo and TRIPO_VILLAGERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_VILLAGERS[model_name])
 	if is_tripo:
 		path = TRIPO_VILLAGERS[model_name]
@@ -222,7 +225,9 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		TRIPO_HERO.attach(inst)
 	if is_prop:
 		TRIPO_VILLAGER.apply_skin(inst)
-		if model_name in CHAR_MODELS and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
+		if is_carrier:
+			TRIPO_VILLAGER.measure_carry(inst)
+		if (model_name in CHAR_MODELS or is_carrier) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
 			Rig.split_legs(inst)
 		return inst
 	if is_tripo:
@@ -243,6 +248,10 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 	if model_name in CHAR_MODELS:
 		Rig.split_legs(inst)
 	return inst
+
+# True when a Tripo model exists for this name (e.g. the carrying pose of a neighbour).
+static func has_tripo_carrier(model_name: String) -> bool:
+	return TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
 
 # Villager models carry a relaxed replacement for the weapon-side arm.
 # Select the matching presentation without removing an arm from unarmed civilians.

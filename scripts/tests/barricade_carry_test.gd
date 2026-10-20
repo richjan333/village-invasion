@@ -68,6 +68,7 @@ func _process(_delta: float) -> void:
 	for c in site._carriers:
 		if not is_instance_valid(c): continue
 		var pose: CarrierPose = c.get_meta("pose")
+		if pose.model.has_meta("carry_anchor"): continue      # pre-posed Tripo body: its hands are part of the mesh
 		if pose.arms.size() != 2:
 			if not fails.has("Missing imported hands"): fails.append("Missing imported hands")
 		if not pose.holding or not is_instance_valid(pose.junk): continue

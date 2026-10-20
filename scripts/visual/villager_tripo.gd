@@ -2,6 +2,7 @@ extends Node
 # Tripo neighbour that already holds its weapon: the torso, head, arms and gun are one rigid part ("Upper") and only the legs move.
 # The NPC pivots keep working: LegL / LegR walk and flex their knees (Rig), and the gun pitch the NPC computes tilts the torso a little.
 const SKIN_SHADER: Shader = preload("res://shaders/visual/tripo_character.gdshader")
+const CARRY_BACK := 0.30   # load centre behind the fingertips (hands are staggered along the load)
 const TILT := 0.35      # how much of the NPC gun angle the whole torso follows (the gun cannot move separately)
 var model: Node3D
 var upper: Node3D
@@ -71,6 +72,22 @@ static func _measure_window_points(root: Node3D) -> void:
 	for i in 8:
 		corners.append(Vector3(centre.x + (half.x if i & 1 else -half.x) * 0.8, hi.y if i & 2 else lo.y, centre.z + (half.z if i & 4 else -half.z) * 0.8))
 	root.set_meta("waist_box", corners)
+
+# Carrying pose: the load goes between the open hands. The hands are the most forward part of the mesh; the load centre sits a hand-length behind
+# the fingertips, at their height (model space, stored as meta "carry_anchor").
+static func measure_carry(root: Node3D) -> void:
+	var upper := root.get_node_or_null("Upper") as Node3D
+	var torso := upper.get_node_or_null("Torso") as MeshInstance3D if upper else null
+	if torso == null:
+		return
+	var to_model := upper.transform * torso.transform
+	var tip := Vector3(-INF, 0, 0)
+	for surface in torso.mesh.get_surface_count():
+		for v in (torso.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			var p := to_model * v
+			if p.x > tip.x:
+				tip = p
+	root.set_meta("carry_anchor", Vector3(tip.x - CARRY_BACK, tip.y - 0.02, 0.0))
 
 func _ready() -> void:
 	model = get_parent() as Node3D

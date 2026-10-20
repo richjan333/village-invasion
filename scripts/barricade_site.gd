@@ -119,7 +119,8 @@ const BUILDERS := 3
 
 func _make_carrier(kind: String, model_name := "") -> Node3D:
 	var c := Node3D.new()
-	var model := Art.model(model_name if model_name != "" else CARRIERS[_rng.randi() % CARRIERS.size()])
+	var base_name: String = model_name if model_name != "" else CARRIERS[_rng.randi() % CARRIERS.size()]
+	var model := Art.model(base_name + "_carry") if Art.has_tripo_carrier(base_name + "_carry") else Art.model(base_name)
 	if model == null:
 		model = Node3D.new()
 	c.add_child(model)
