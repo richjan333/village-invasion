@@ -16,13 +16,15 @@ ob.parent = None
 vs0 = [v.co for v in me.vertices]
 ex = max(v.x for v in vs0) - min(v.x for v in vs0); ey = max(v.y for v in vs0) - min(v.y for v in vs0)
 long_axis = 'X' if ex >= ey else 'Y'
+if os.environ.get('FORWARD_AXIS'):      # explicit model axis the front points to, e.g. +Y
+    long_axis, fwd = os.environ['FORWARD_AXIS'][1], os.environ['FORWARD_AXIS'][0]
 angle = {('X', '+'): 0.0, ('X', '-'): math.pi, ('Y', '+'): -math.pi / 2, ('Y', '-'): math.pi / 2}[(long_axis, fwd)]
 rot = Matrix.Rotation(angle, 4, 'Z')
 me.transform(rot)
 vs = [v.co for v in me.vertices]
 lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
 hi = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
-s = length / (hi.x - lo.x)
+s = length / ((hi.z - lo.z) if os.environ.get('BY_HEIGHT') else (hi.x - lo.x))
 me.transform(Matrix.Scale(s, 4) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
 for p in me.polygons: p.use_smooth = True
 root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root); ob.parent = root

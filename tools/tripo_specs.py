@@ -55,3 +55,9 @@ _H = {"m3": 1.75, "scarf": 1.55, "f2": 1.63, "f3": 1.67, "old": 1.59}
 for _n in _WHO:
     SPECS[_n + "_carry"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n],
                             "pose": CARRY_POSE.replace("a big flat box which is NOT in the picture", "a big flat box which is NOT in the picture (no cane either)" if _n == "old" else "a big flat box which is NOT in the picture")}
+
+PANIC_POSE = ("He is panicking and running away in terror: mid-stride sprint with one knee raised, torso leaning forward, BOTH arms thrown high up in the air with open spread fingers, "
+              "mouth wide open screaming, wide scared eyes. No weapon, no cane, no other object, empty hands. The body is seen from the side front three-quarter angle, running to the right, face visible.")
+for _n in _WHO:
+    SPECS[_n + "_panic"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n], "pose": PANIC_POSE, "faces": 8000}
+SPECS["cap_panic"] = {**SPECS["cap_carry"], "pose": PANIC_POSE, "faces": 8000}

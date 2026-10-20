@@ -11,7 +11,9 @@ const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car
 	"rider": "res://assets/tripo/props/rider.glb", "burrower": "res://assets/tripo/props/burrower.glb",
 	"runner": "res://assets/tripo/props/alien_runner.glb", "heavy": "res://assets/tripo/props/alien_heavy.glb", "drone": "res://assets/tripo/props/alien_drone.glb"}
 # Carrying poses of the barricade builders: pre-posed Tripo bodies with the hands out in front (the load is added by CarrierPose).
-const TRIPO_CARRIERS := {"villager_cap_carry": "res://assets/tripo/neighbours/villager_cap_carry.glb", "villager_m3_carry": "res://assets/tripo/neighbours/villager_m3_carry.glb", "villager_scarf_carry": "res://assets/tripo/neighbours/villager_scarf_carry.glb", "villager_f2_carry": "res://assets/tripo/neighbours/villager_f2_carry.glb", "villager_f3_carry": "res://assets/tripo/neighbours/villager_f3_carry.glb", "villager_old_carry": "res://assets/tripo/neighbours/villager_old_carry.glb"}
+# Panicking townspeople for the crowd: one rigid mid-sprint mesh each (the crowd only bobs and leans them).
+const TRIPO_PANIC := ["villager_cap_panic", "villager_m3_panic", "villager_scarf_panic", "villager_f2_panic", "villager_f3_panic", "villager_old_panic"]
+const TRIPO_CARRIERS := {"villager_cap_panic": "res://assets/tripo/neighbours/villager_cap_panic.glb", "villager_m3_panic": "res://assets/tripo/neighbours/villager_m3_panic.glb", "villager_scarf_panic": "res://assets/tripo/neighbours/villager_scarf_panic.glb", "villager_f2_panic": "res://assets/tripo/neighbours/villager_f2_panic.glb", "villager_f3_panic": "res://assets/tripo/neighbours/villager_f3_panic.glb", "villager_old_panic": "res://assets/tripo/neighbours/villager_old_panic.glb", "villager_cap_carry": "res://assets/tripo/neighbours/villager_cap_carry.glb", "villager_m3_carry": "res://assets/tripo/neighbours/villager_m3_carry.glb", "villager_scarf_carry": "res://assets/tripo/neighbours/villager_scarf_carry.glb", "villager_f2_carry": "res://assets/tripo/neighbours/villager_f2_carry.glb", "villager_f3_carry": "res://assets/tripo/neighbours/villager_f3_carry.glb", "villager_old_carry": "res://assets/tripo/neighbours/villager_old_carry.glb"}
 const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb", "villager_old": "res://assets/tripo/neighbours/villager_old_aim.glb"}
 
 static var _toon: Shader = load("res://shaders/toon.gdshader")
@@ -225,9 +227,9 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		TRIPO_HERO.attach(inst)
 	if is_prop:
 		TRIPO_VILLAGER.apply_skin(inst)
-		if is_carrier:
+		if is_carrier and not model_name.ends_with("_panic"):
 			TRIPO_VILLAGER.measure_carry(inst)
-		if (model_name in CHAR_MODELS or is_carrier) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
+		if (model_name in CHAR_MODELS or (is_carrier and not model_name.ends_with("_panic"))) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
 			Rig.split_legs(inst)
 		return inst
 	if is_tripo:

@@ -24,6 +24,7 @@ var _leaving := false
 var _cur := 0.0
 var _arm: Node3D
 var _rest_arm: Node3D
+var _panic_mesh := false      # Tripo sprint pose: a single rigid mesh, only bobbing and leaning
 var _step_in := randf_range(0.0, 0.5)
 var _bubble_open := false
 var _down := 0.0            # >0: lying on the ground (seconds left)
@@ -82,7 +83,9 @@ static func spawn_group(parent: Node, count: int) -> void:
 
 func _ready() -> void:
 	add_to_group("crowd")
-	_model = Art.model(MODELS[randi() % MODELS.size()], false)      # no outline pass: halves the draw calls of a crowd
+	var pick: String = MODELS[randi() % MODELS.size()]
+	_panic_mesh = Art.has_tripo_carrier(pick + "_panic")
+	_model = Art.model(pick + "_panic" if _panic_mesh else pick, false)      # no outline pass: halves the draw calls of a crowd
 	if _model == null:
 		_model = Node3D.new()
 	var gp := _model.get_node_or_null("GunPivot") as Node3D
@@ -91,6 +94,12 @@ func _ready() -> void:
 	Art.set_civilian_pose(_model, true)
 	_rest_arm = _model.get_node_or_null("RestArm") as Node3D
 	_arm = _model.get_node_or_null("ArmB") as Node3D
+	if _panic_mesh:
+		for m in _model.find_children("*", "GeometryInstance3D", true, false):
+			(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_model)
+		_loco = Locomotion.new(_model, "villager")
+		return
 	Art.merge_static(_model, [_arm, _rest_arm, _model.get_node_or_null("LegL"), _model.get_node_or_null("LegR"), gp])      # ~100 surfaces -> ~16
 	for m in _model.find_children("*", "GeometryInstance3D", true, false):
 		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # draw-call budget: the crowd is small and fast, no shadow pass
@@ -136,8 +145,13 @@ func _physics_process(delta: float) -> void:
 	global_position += want * delta
 	global_position.y = 0.0
 	_cur = lerpf(_cur, _speed if moving else 0.0, minf(delta * 6.0, 1.0))
-	_loco.update(delta, _cur, true, 0.0)
-	_loco.apply(1.0)
+	if _panic_mesh:      # rigid sprint pose: hop with the stride, lean into the run, a little shake of the shoulders
+		var hop := absf(sin(_t * 9.0)) * 0.07 * clampf(_cur / _speed, 0.0, 1.0)
+		_model.position.y = lerpf(_model.position.y, hop, minf(delta * 20.0, 1.0))
+		_model.rotation.z = lerpf(_model.rotation.z, -0.10 * clampf(_cur / _speed, 0.0, 1.0) + sin(_t * 9.0) * 0.04, minf(delta * 10.0, 1.0))
+	else:
+		_loco.update(delta, _cur, true, 0.0)
+		_loco.apply(1.0)
 	if moving:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
 	if _arm:      # arms are thrown up in the air while fleeing
