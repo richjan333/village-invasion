@@ -1,0 +1,59 @@
+{
+ "m3": {
+  "tpose_task": "492b0874-916a-4709-887f-c43785e3643f",
+  "model_task": "f329cea5-00de-48a4-b984-010e411e6b81",
+  "credits": 65
+ },
+ "old": {
+  "tpose_task": "5a7afa65-439c-4b1f-a900-de5fb901a500",
+  "model_task": "c30de3b0-5291-4530-b794-2d0437e686b2",
+  "credits": 65
+ },
+ "scarf": {
+  "tpose_task": "700a3fd6-e150-4379-bd5f-45fe678a37ac",
+  "model_task": "03287e6f-d5f8-4f93-91b8-c909e5880a90",
+  "credits": 65
+ },
+ "f2": {
+  "tpose_task": "8ec4a865-1d5b-4bb7-bde5-7e0532437492",
+  "model_task": "ba870eb2-ca82-41f4-b81b-69a2d5f4e87a",
+  "credits": 65
+ },
+ "f3": {
+  "tpose_task": "172e01b3-6b56-4899-a118-15d226763d69",
+  "model_task": "7465e5c3-e427-4606-92ed-514c289bca9b",
+  "credits": 65
+ },
+ "cap": {
+  "tpose_task": "8ecc352a-9d99-4fc2-830d-b7c41b392f65",
+  "model_task": "212ec3a8-084f-450e-a7ed-258bd8cffbd9",
+  "credits": 65
+ },
+ "cap_aim": {
+  "image_task": "157c5ca1-f550-4d1f-af4a-8e7c1d2f74d4",
+  "model_task": "4f315760-091a-4e57-a8e9-ad52a24c0dfc",
+  "rig_task_unused": "237e4e10-c89e-4290-ba3a-f264af00ec7c",
+  "credits": 90,
+  "note": "Model made already holding the shotgun; Tripo rig-check said riggable=false and the rig was unusable, so the mesh is split in Blender (tools/split_neighbour_aim.py) into Upper + LegL + LegR"
+ },
+ "m3_aim": {
+  "image_task": null,
+  "model_task": "2afaac32-f5ec-45b3-94dd-792923233f52",
+  "credits": 65
+ },
+ "scarf_aim": {
+  "image_task": "scarf-aim-d643c428",
+  "model_task": "fa52d3ed-081d-4d8b-aafa-f26c65da601a",
+  "credits": 65
+ },
+ "f2_aim": {
+  "image_task": "f2-aim-43c1ac08",
+  "model_task": "c396c406-7107-4cad-aa87-b0a991763abc",
+  "credits": 65
+ },
+ "f3_aim": {
+  "image_task": "f3-aim-1770f964",
+  "model_task": "7e124aad-87f3-4a0f-aa4d-76968d1deb05",
+  "credits": 65
+ }
+}

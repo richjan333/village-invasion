@@ -1,0 +1,79 @@
+extends Node
+# Tripo neighbour that already holds its weapon: the torso, head, arms and gun are one rigid part ("Upper") and only the legs move.
+# The NPC pivots keep working: LegL / LegR walk and flex their knees (Rig), and the gun pitch the NPC computes tilts the torso a little.
+const SKIN_SHADER: Shader = preload("res://shaders/visual/tripo_character.gdshader")
+const TILT := 0.35      # how much of the NPC gun angle the whole torso follows (the gun cannot move separately)
+var model: Node3D
+var upper: Node3D
+var gun: Node3D
+
+# Prepare a freshly instantiated pre-posed Tripo neighbour: PBR skin shader, driver node.
+static func prepare(root: Node3D) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		mesh.set_meta("tripo_body", true)
+		for surface in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+			if source:
+				var material := ShaderMaterial.new()
+				material.shader = SKIN_SHADER
+				material.set_shader_parameter("albedo_tex", source.albedo_texture)
+				material.set_shader_parameter("base_color", source.albedo_color)
+				material.set_shader_parameter("normal_tex", source.normal_texture)
+				material.set_shader_parameter("use_normal", source.normal_enabled and source.normal_texture != null)
+				material.set_shader_parameter("roughness_tex", source.roughness_texture)
+				material.set_shader_parameter("use_roughness", source.roughness_texture != null)
+				material.set_shader_parameter("roughness_value", source.roughness)
+				material.set_shader_parameter("metallic_value", source.metallic)
+				material.set_shader_parameter("metallic_tex", source.metallic_texture)
+				material.set_shader_parameter("use_metallic", source.metallic_texture != null)
+				mesh.set_surface_override_material(surface, material)
+	_measure_window_points(root)
+	var driver := load("res://scripts/visual/villager_tripo.gd").new() as Node
+	driver.name = "TripoPose"
+	root.add_child(driver)
+	root.set_meta("tripo_character", true)
+
+# The gun is part of the torso mesh, so npc.gd cannot find a barrel to measure for the window frame: measure it here (model space).
+# muzzle = the most forward vertex; weapon_points = small box around it; waist_box = corners of the belly slab just above the hips.
+static func _measure_window_points(root: Node3D) -> void:
+	var upper := root.get_node_or_null("Upper") as Node3D
+	var torso := upper.get_node_or_null("Torso") as MeshInstance3D if upper else null
+	if torso == null:
+		return
+	var to_model := upper.transform * torso.transform
+	var hip_y := upper.position.y
+	var muzzle := Vector3(-INF, 0, 0)
+	var lo := Vector3(INF, INF, INF)
+	var hi := Vector3(-INF, -INF, -INF)
+	for surface in torso.mesh.get_surface_count():
+		var verts: PackedVector3Array = torso.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for v in verts:
+			var p := to_model * v
+			if p.x > muzzle.x:
+				muzzle = p
+			if p.y >= hip_y and p.y <= hip_y + 0.3:
+				lo = lo.min(p)
+				hi = hi.max(p)
+	root.set_meta("muzzle", muzzle)
+	var points := PackedVector3Array()
+	for d in [Vector3(0, 0.05, 0), Vector3(0, -0.05, 0), Vector3(0, 0, 0.05), Vector3(0, 0, -0.05)]:
+		points.append(muzzle + d)
+	root.set_meta("weapon_points", points)
+	# A rounded belly fills an ellipse, not its bounding box: pull the box corners in (0.707 is exact for an ellipse at 45 degrees).
+	var centre := (lo + hi) * 0.5
+	var half := (hi - lo) * 0.5
+	var corners := PackedVector3Array()
+	for i in 8:
+		corners.append(Vector3(centre.x + (half.x if i & 1 else -half.x) * 0.8, hi.y if i & 2 else lo.y, centre.z + (half.z if i & 4 else -half.z) * 0.8))
+	root.set_meta("waist_box", corners)
+
+func _ready() -> void:
+	model = get_parent() as Node3D
+	upper = model.get_node_or_null("Upper") as Node3D
+	gun = model.get_node_or_null("GunPivot") as Node3D
+	process_priority = 50
+
+func _process(_delta: float) -> void:
+	if upper and gun:
+		upper.rotation.z = gun.rotation.z * TILT

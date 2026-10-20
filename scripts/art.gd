@@ -3,6 +3,9 @@ class_name Art
 extends RefCounted
 # Loads game models and their presentation; Kaja uses the generated skinned hero.
 const TRIPO_HERO := preload("res://scripts/visual/kaja_tripo.gd")
+const TRIPO_VILLAGER := preload("res://scripts/visual/villager_tripo.gd")
+# Villagers with a generated skinned body (NPC only; the crowd merges meshes and keeps the vinyl models).
+const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb"}
 
 static var _toon: Shader = load("res://shaders/toon.gdshader")
 static var _outline_mat: ShaderMaterial = null
@@ -191,8 +194,11 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 	return m
 
 # Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
-static func model(model_name: String, outline := true) -> Node3D:
+static func model(model_name: String, outline := true, tripo := false) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
+	var is_tripo := tripo and TRIPO_VILLAGERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_VILLAGERS[model_name])
+	if is_tripo:
+		path = TRIPO_VILLAGERS[model_name]
 	if not ResourceLoader.exists(path):
 		push_warning("missing model " + path)
 		return null
@@ -206,6 +212,8 @@ static func model(model_name: String, outline := true) -> Node3D:
 		inst = inner
 	if model_name == "hero" and not "--legacy-hero" in OS.get_cmdline_user_args():
 		TRIPO_HERO.attach(inst)
+	if is_tripo:
+		TRIPO_VILLAGER.prepare(inst)
 	set_civilian_pose(inst, false)
 	if model_name in CHAR_MODELS and model_name!="hero":outline=false
 	_tint_hue = ALIEN_HUES.get(model_name, -1.0)

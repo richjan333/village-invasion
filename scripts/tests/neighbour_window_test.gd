@@ -15,6 +15,17 @@ func check_wall(npc: Npc) -> void:
 			for corner in 8:
 				var point: Vector3 = mesh.global_transform * mesh.get_aabb().get_endpoint(corner)
 				check(absf(point.x - npc.global_position.x) < .60, "%s gun crosses a window jamb" % npc.model_name)
+	# Pre-posed Tripo bodies carry the gun in the torso mesh: check the measured weapon points and belly slab the same way.
+	if npc._model.has_meta("weapon_points"):
+		for point in npc._window_weapon_points:
+			var placed: Vector3 = npc._model.global_transform * point
+			check(absf(placed.x - npc.global_position.x) < .60, "%s muzzle crosses a window jamb" % npc.model_name)
+	if npc._model.has_meta("waist_box"):
+		var slab: PackedVector3Array = npc._model.get_meta("waist_box")
+		for a_local in slab:
+			var a: Vector3 = npc._model.transform * a_local
+			if a.y <= .04:
+				check(a.z <= npc._window_wall_z - .05, "%s belly crosses facade below sill" % npc.model_name)
 	# Independently sample the imported mesh bounds and all sill crossings.
 	for part in npc._model.get_children():
 		if not part is MeshInstance3D: continue
@@ -150,7 +161,7 @@ func run() -> void:
 		npc.position = Vector3(3100,4,0)
 		main.level.add_child(npc)
 		npc.set_physics_process(false)
-		check(npc._window_body_points.size() >= 16, "%s has no torso geometry bounds" % model_name)
+		check(npc._window_body_points.size() >= 8, "%s has no torso geometry bounds" % model_name)
 		npc._window_wall_z = subject._window_wall_z
 		npc.style = "reactive"
 		npc._state = "peek"

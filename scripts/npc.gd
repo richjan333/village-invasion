@@ -106,7 +106,7 @@ func _ready() -> void:
 	collision_mask = 0
 	Game.npcs_total += 1
 	Game.npcs_alive += 1
-	_model = Art.model(model_name)
+	_model = Art.model(model_name, true, true)
 	if _model == null:
 		_model = Node3D.new()
 	add_child(_model)
@@ -146,6 +146,8 @@ func _ready() -> void:
 				top = maxf(top, point.y)
 			if bottom < _window_hip.y + .15 and top > _window_hip.y - .2:
 				_window_body_points.append_array(corners)
+		if _model.has_meta("waist_box"):      # pre-posed Tripo body: the belly slab measured from its torso mesh
+			_window_body_points.append_array(_model.get_meta("waist_box"))
 		_base = .08 - _window_hip.y
 		_duck_depth = .24
 		_window_yaw = WINDOW_YAW_CENTER + WINDOW_YAW_LIMIT * float(facing)
@@ -192,6 +194,8 @@ func _ready() -> void:
 			var local := _model.global_transform.affine_inverse() * mesh.global_transform
 			for corner in 8:
 				_window_weapon_points.append(local * mesh.get_aabb().get_endpoint(corner))
+		if _model.has_meta("weapon_points"):      # the gun is part of the Tripo torso mesh
+			_window_weapon_points.append_array(_model.get_meta("weapon_points"))
 		_window_right_yaw = _window_frame_yaw(1)
 		_window_left_yaw = _window_frame_yaw(-1)
 		_window_yaw = _window_right_yaw if facing > 0 else _window_left_yaw
@@ -636,6 +640,8 @@ func _civilian_logic(delta: float, threatened: bool) -> void:
 			_state = "idle"
 
 func _window_muzzle() -> Vector3:
+	if _model.has_meta("muzzle"):
+		return _model.global_transform * _model.get_meta("muzzle")
 	if _hinge:
 		var barrel := _hinge.find_child("barrel", true, false) as MeshInstance3D
 		if barrel:
@@ -670,7 +676,7 @@ func _fire() -> void:
 		if along > 0.0 and perp < 0.65 and is_instance_valid(_target):
 			end = from + dir * along
 			_target.take_damage(_dmg, "npc", self)
-	muzzle = from if mode == "window" else from + dir * (0.7 if weapon == "pistol" else 1.0)
+	muzzle = from if mode == "window" else from + dir * (0.7 if weapon == "pistol" else 1.0) * (_gun_pivot.scale.x if _gun_pivot else 1.0)
 	# the aliens are drawn on the road: tracers lean toward it, and reach the target's drawn depth
 	var zt: float = _target.visual_point().z if (_target and is_instance_valid(_target)) else from.z + 1.0
 	end.z = from.z + (zt - from.z) * minf(1.0, (end - from).length() / maxf((aim - from).length(), 0.1))
