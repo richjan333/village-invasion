@@ -7,7 +7,7 @@ import bpy, bmesh
 from mathutils import Vector, Matrix
 src, dst, height, root_name = os.path.abspath(sys.argv[sys.argv.index('--') + 1]), os.path.abspath(sys.argv[sys.argv.index('--') + 2]), float(sys.argv[sys.argv.index('--') + 3]), sys.argv[sys.argv.index('--') + 4]
 HIP_FRACTION = float(os.environ.get('HIP_FRACTION', '0.50'))   # crotch height / body height
-OVERLAP = 0.06
+OVERLAP = float(os.environ.get('OVERLAP', '0.06'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 ob = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
@@ -21,6 +21,10 @@ body = [v for v in vs if lo.z + (hi.z - lo.z) * 0.45 < v.z < lo.z + (hi.z - lo.z
 cy = sum(v.y for v in body) / len(body)
 fwd_sign = 1.0 if (hi.y - cy) > (cy - lo.y) else -1.0
 rot = Matrix.Rotation(-math.pi / 2 if fwd_sign > 0 else math.pi / 2, 4, 'Z')   # +-Y forward -> +X
+# Tripo orients each model differently (armed ones came out facing +-Y, others +X): FORWARD_AXIS overrides the guess, e.g. FORWARD_AXIS=+X
+FORWARD_AXIS = os.environ.get('FORWARD_AXIS')
+if FORWARD_AXIS:
+    rot = Matrix.Rotation({'+X': 0.0, '+Y': -math.pi / 2, '-X': math.pi, '-Y': math.pi / 2}[FORWARD_AXIS], 4, 'Z')
 bm.transform(rot)
 vs = [v.co.copy() for v in bm.verts]
 lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))

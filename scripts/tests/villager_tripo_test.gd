@@ -3,7 +3,7 @@ extends Node3D
 var failures: Array[String] = []
 var shot_dir := ""
 var model_name := "villager_cap"
-const HEIGHTS := {"villager_cap": 1.72, "villager_m3": 1.75, "villager_scarf": 1.55, "villager_f2": 1.63, "villager_f3": 1.67}
+const HEIGHTS := {"villager_cap": 1.72, "villager_m3": 1.75, "villager_scarf": 1.55, "villager_f2": 1.63, "villager_f3": 1.67, "villager_old": 1.59}
 
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -30,7 +30,7 @@ func _ready() -> void:
 	camera.fov = 34
 	camera.current = true
 	var npc := Npc.new()
-	npc.setup(model_name, true, "stand", 1)
+	npc.setup(model_name, model_name != "villager_old", "stand", 1)
 	add_child(npc)
 	npc.set_physics_process(false)
 	var model: Node3D = npc.get_child(0)

@@ -7,8 +7,8 @@ var model: Node3D
 var upper: Node3D
 var gun: Node3D
 
-# Prepare a freshly instantiated pre-posed Tripo neighbour: PBR skin shader, driver node.
-static func prepare(root: Node3D) -> void:
+# PBR skin shader on every mesh (also used for Tripo props such as cars).
+static func apply_skin(root: Node3D) -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		mesh.set_meta("tripo_body", true)
@@ -28,6 +28,10 @@ static func prepare(root: Node3D) -> void:
 				material.set_shader_parameter("metallic_tex", source.metallic_texture)
 				material.set_shader_parameter("use_metallic", source.metallic_texture != null)
 				mesh.set_surface_override_material(surface, material)
+
+# Prepare a freshly instantiated pre-posed Tripo neighbour: PBR skin shader, measured window points, driver node.
+static func prepare(root: Node3D) -> void:
+	apply_skin(root)
 	_measure_window_points(root)
 	var driver := load("res://scripts/visual/villager_tripo.gd").new() as Node
 	driver.name = "TripoPose"

@@ -5,7 +5,11 @@ extends RefCounted
 const TRIPO_HERO := preload("res://scripts/visual/kaja_tripo.gd")
 const TRIPO_VILLAGER := preload("res://scripts/visual/villager_tripo.gd")
 # Villagers with a generated skinned body (NPC only; the crowd merges meshes and keeps the vinyl models).
-const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb"}
+# Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
+const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
+	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
+	"runner": "res://assets/tripo/props/alien_runner.glb", "heavy": "res://assets/tripo/props/alien_heavy.glb", "drone": "res://assets/tripo/props/alien_drone.glb"}
+const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb", "villager_old": "res://assets/tripo/neighbours/villager_old_aim.glb"}
 
 static var _toon: Shader = load("res://shaders/toon.gdshader")
 static var _outline_mat: ShaderMaterial = null
@@ -196,6 +200,9 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 # Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
 static func model(model_name: String, outline := true, tripo := false) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
+	var is_prop := TRIPO_PROPS.has(model_name) and not "--legacy-props" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_PROPS[model_name])
+	if is_prop:
+		path = TRIPO_PROPS[model_name]
 	var is_tripo := tripo and TRIPO_VILLAGERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_VILLAGERS[model_name])
 	if is_tripo:
 		path = TRIPO_VILLAGERS[model_name]
@@ -212,6 +219,11 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		inst = inner
 	if model_name == "hero" and not "--legacy-hero" in OS.get_cmdline_user_args():
 		TRIPO_HERO.attach(inst)
+	if is_prop:
+		TRIPO_VILLAGER.apply_skin(inst)
+		if model_name in CHAR_MODELS and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
+			Rig.split_legs(inst)
+		return inst
 	if is_tripo:
 		TRIPO_VILLAGER.prepare(inst)
 	set_civilian_pose(inst, false)
