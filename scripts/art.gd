@@ -8,6 +8,7 @@ const TRIPO_VILLAGER := preload("res://scripts/visual/villager_tripo.gd")
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
+	"rider": "res://assets/tripo/props/rider.glb", "burrower": "res://assets/tripo/props/burrower.glb",
 	"runner": "res://assets/tripo/props/alien_runner.glb", "heavy": "res://assets/tripo/props/alien_heavy.glb", "drone": "res://assets/tripo/props/alien_drone.glb"}
 const TRIPO_VILLAGERS := {"villager_cap": "res://assets/tripo/neighbours/villager_cap_aim.glb", "villager_m3": "res://assets/tripo/neighbours/villager_m3_aim.glb", "villager_scarf": "res://assets/tripo/neighbours/villager_scarf_aim.glb", "villager_f2": "res://assets/tripo/neighbours/villager_f2_aim.glb", "villager_f3": "res://assets/tripo/neighbours/villager_f3_aim.glb", "villager_old": "res://assets/tripo/neighbours/villager_old_aim.glb"}
 

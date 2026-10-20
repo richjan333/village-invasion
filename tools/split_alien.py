@@ -1,5 +1,5 @@
 """Split a Tripo alien into the enemy.gd pivots.
-blender -b --factory-startup --python tools/split_alien.py -- IN.glb OUT.glb HEIGHT_M ROOT_NAME KIND   (KIND: walker | drone)
+blender -b --factory-startup --python tools/split_alien.py -- IN.glb OUT.glb HEIGHT_M ROOT_NAME KIND   (KIND: walker | drone | rider)
 walker: Body (torso, head, arms, tail) + LegL / LegR (near side = -Y) cut at HIP_FRACTION of the height, legs overlap the body by OVERLAP.
 drone: Body + Spin (rotor above SPIN_FRACTION of the height, pivot at the hub).
 Env: LEG_SPLIT=kmeans for wide stances (default: plane Y=0), FORWARD_AXIS (+Y default: Tripo's raw alien models face +Y), MIRROR_Y=1 to mirror, HIP_FRACTION, OVERLAP, SPIN_FRACTION."""
@@ -24,6 +24,9 @@ s = height / (hi.z - lo.z)
 if kind == 'walker':
     hips = [v for v in vs if lo.z + (hi.z - lo.z) * 0.35 < v.z < lo.z + (hi.z - lo.z) * 0.6]
     cx, cy = sum(v.x for v in hips) / len(hips), sum(v.y for v in hips) / len(hips)
+elif kind == 'rider':
+    low = [v for v in vs if v.z < lo.z + (hi.z - lo.z) * 0.03]      # the contact patch of the tyre: hub x/y
+    cx, cy = sum(v.x for v in low) / len(low), sum(v.y for v in low) / len(low)
 else:
     cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
 bm.transform(Matrix.Translation((-cx * s, -cy * s, -lo.z * s)) @ Matrix.Scale(s, 4))
@@ -79,6 +82,18 @@ if kind == 'walker':
     tris += attach(empty('LegL', pl), 'LegL_surfaces', l, pl)
     tris += attach(empty('LegR', pr), 'LegR_surfaces', r, pr)
     info = f'hip_z={zc:.3f} legL={tuple(round(x, 3) for x in pl)} legR={tuple(round(x, 3) for x in pr)}'
+elif kind == 'rider':
+    # one big wheel: hub on the tyre contact point's x/y, radius WHEEL_R (fraction of the height), half width WHEEL_W (fraction of the height)
+    R = height * float(os.environ.get('WHEEL_R', '0.5')); W = height * float(os.environ.get('WHEEL_W', '0.2'))
+    hub = Vector((0, 0, R))
+    def in_wheel(f):
+        c = f.calc_center_median()
+        return (c.x - hub.x) ** 2 + (c.z - hub.z) ** 2 <= (R * 1.01) ** 2 and abs(c.y - hub.y) <= W
+    wheel = [f for f in bm.faces if in_wheel(f)]
+    rest = [f for f in bm.faces if not in_wheel(f)]
+    tris += attach(empty('Body', Vector((0, 0, 0))), 'Body_surfaces', rest, Vector((0, 0, 0)))
+    tris += attach(empty('Wheel', hub), 'Wheel_surfaces', wheel, hub)
+    info = f'wheel_hub={tuple(round(x, 3) for x in hub)} R={R:.3f} W={W:.3f} wheel_tris={len(wheel)}'
 else:
     zs = height * SPIN
     top = [f for f in bm.faces if f.calc_center_median().z >= zs]
@@ -86,8 +101,9 @@ else:
     pts = [v.co for f in top for v in f.verts]
     hub = Vector((sum(p.x for p in pts) / len(pts), sum(p.y for p in pts) / len(pts), zs))
     tris += attach(empty('Body', Vector((0, 0, 0))), 'Body_surfaces', rest, Vector((0, 0, 0)))
-    tris += attach(empty('Spin', hub), 'Spin_surfaces', top, hub)
-    info = f'spin_hub={tuple(round(x, 3) for x in hub)}'
+    spin_name = os.environ.get('SPIN_NAME', 'Spin')
+    tris += attach(empty(spin_name, hub), spin_name + '_surfaces', top, hub)
+    info = f'{spin_name}_hub={tuple(round(x, 3) for x in hub)}'
 bpy.ops.object.select_all(action='DESELECT')
 for o in bpy.context.scene.objects:
     if o.name != ob.name: o.select_set(True)

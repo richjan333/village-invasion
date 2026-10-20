@@ -29,3 +29,6 @@ SPECS.update({
              "who": "the brown and white spotted dairy cow standing, with small horns and a pink muzzle",
              "pose": PROP_POSE.replace("all feet or wheels", "all four hooves")},
 })
+
+# Designed from text (tripo text-to-image), only the model stage runs through tripo_character.py
+SPECS.update({"rider": {"length": 1.3}, "burrower": {"length": 1.0}})
