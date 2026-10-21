@@ -55,5 +55,11 @@
   "image_task": "f3-aim-1770f964",
   "model_task": "7e124aad-87f3-4a0f-aa4d-76968d1deb05",
   "credits": 65
+ },
+ "milan": {
+  "image_task": "e82d3f09-ceca-4e11-ba5a-d6ec5d481e44",
+  "model_task": "53bfc6ac-d01b-4143-8498-33e2441b977c",
+  "credits": 65,
+  "note": "Pre-posed panicking uncle pointing at the sky (tools/tripo_specs.py 'milan'); split with FORWARD_AXIS=+Y OVERLAP_INSET=0.03 so the long coat shows no seam at the hip"
  }
 }
