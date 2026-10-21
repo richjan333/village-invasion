@@ -46,6 +46,7 @@ var facing := 1
 var dead := false
 var locked := false        # intro / cutscenes
 var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
+var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
 var has_gun := true
 var crouching := false
 var covered := false
@@ -778,8 +779,8 @@ func _civilian_pose() -> void:
 	if has_gun or _civil_arm == null or _arm_b == null: return
 	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
 	var swing := sin(_loco.phase * TAU) * speed * .09
-	_civil_arm.rotation.z = swing
-	_arm_b.rotation.z = -swing
+	_civil_arm.rotation.z = swing + cutscene_arms.x
+	_arm_b.rotation.z = -swing + cutscene_arms.y
 
 func _animate(delta: float) -> void:
 	if dead:
