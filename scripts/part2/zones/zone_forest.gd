@@ -5,6 +5,7 @@ const Foreground = preload("res://scripts/part2/zones/forest_foreground.gd")
 const Details = preload("res://scripts/part2/zones/forest_details.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	preload("res://scripts/part2/zones/route_details.gd").forest(k)
 	k.ground(x0, x1, Color("182924"), -36.0, 12.0)
 	# A pale dirt ribbon and two wheel ruts guide the eye through the darkness.
 	k.box(Vector3(1638, 0.015, -0.6), Vector3(180, 0.05, 5.4), Color("8a8070"))

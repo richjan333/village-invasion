@@ -24,8 +24,9 @@ static func apply(model: Node) -> void:
 		var ol := dup.next_pass as ShaderMaterial
 		if ol and ol.shader and _has_uniform(ol.shader, "width"):
 			ol = ol.duplicate() as ShaderMaterial
+			# Headless renderer nemusí vrátit nenastavenou výchozí hodnotu shaderu.
 			var width: Variant = ol.get_shader_parameter("width")
-			ol.set_shader_parameter("width", maxf((float(width) if width != null else 0.0) * OUTLINE_SCALE, OUTLINE_MIN))
+			ol.set_shader_parameter("width", maxf((float(width) if width != null else 0.017) * OUTLINE_SCALE, OUTLINE_MIN))
 			dup.next_pass = ol
 		mi.set_surface_override_material(s, dup)
 

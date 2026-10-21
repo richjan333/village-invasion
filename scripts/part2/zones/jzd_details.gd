@@ -130,6 +130,8 @@ static func skyline(k: Part2Kit) -> void:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ship_root := Node3D.new()
 	ship_root.name = "JzdDistantShip"
+	# Mateřská loď se odhalí až při odletu posledního svozu.
+	ship_root.visible = false
 	k.root.add_child(ship_root)
 	var sky := Part2Kit.new(ship_root)
 	# A remote silhouette only; no active saucer, beam, cows or finale event.

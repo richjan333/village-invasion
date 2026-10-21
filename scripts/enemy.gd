@@ -760,6 +760,16 @@ func _start_ragdoll() -> void:
 		var part := _model.get_node_or_null(part_name) as Node3D
 		if part and part not in parts:
 			parts.append(part)
+	# Hotové modely Codex mají trup přímo pod kořenem, bez uzlu Body.
+	# Zbytek modelu vytvoří skutečný trup; samotné končetiny nemají kam připojit klouby.
+	if not parts.is_empty() and _model.get_node_or_null("Body") == null:
+		var torso := Node3D.new()
+		torso.name = "Body"
+		_model.add_child(torso)
+		for child in _model.get_children():
+			if child != torso and child is Node3D and child not in parts:
+				child.reparent(torso, true)
+		parts.push_front(torso)
 	if parts.is_empty():
 		parts.append(_model)
 	for part in parts:

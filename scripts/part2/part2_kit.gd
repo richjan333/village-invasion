@@ -31,11 +31,15 @@ func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, ene
 			kind = (3 if color.r < .42 else 0) if neutral else 4
 			rough = .94
 		b.material_override = Art.visual.material(color, rough, metal, kind)
+	# Slučování čte materiály povrchů, Block používá override.
+	# Po sestavení meshe v _ready zpřístupníme materiál i slučování Part 2.
+	b.set_surface_override_material(0, b.material_override)
 	return b
 
 func cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> Block:
 	var b := Block.cyl(pos, radius, length, color, along_x, emission, energy, shiny)
 	root.add_child(b)
+	b.set_surface_override_material(0, b.material_override)
 	return b
 
 # An invisible collider that stops the hero, aliens and bolts (a wall, a stack, a machine).
