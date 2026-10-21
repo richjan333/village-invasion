@@ -626,6 +626,46 @@ func _die() -> void:
 	var tw := create_tween()
 	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
+# Pyjamas for the opening: the jacket becomes a striped top, the jeans and belt plain bottoms, the sneakers bare feet, the backpack stays off.
+# The original materials are kept per surface, so set_pajamas(false) puts the day clothes back exactly.
+const PJ_TOP := "pat|stripes|#8fb0e8|#f2efe4|#f2efe4|0|0.06,0,0,0"
+const PJ_BOTTOM := Color(0.58, 0.7, 0.88)
+const PJ_SKIN := Color(0.9373, 0.6314, 0.4235)
+const PJ_BOTTOM_MATS := ["jeans_indigo", "jeans_cuffs", "denim_seam", "belt_dark_brown", "walkman_orange"]
+const PJ_FEET_MATS := ["sole_ivory", "shirt_cream", "sneaker_blue"]      # the leg meshes' foot surfaces (the sneakers carry these names)
+var _pj_saved := {}
+
+func set_pajamas(on: bool) -> void:
+	var backpack := _model.find_child("Backpack", true, false) as Node3D
+	if backpack:
+		backpack.visible = not on
+	for mi in _model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or m.name == "Backpack" or m.name == "Flintlock":
+			continue
+		var is_leg := String(m.name).contains("sneaker")
+		for s in m.mesh.get_surface_count():
+			var key := "%s:%d" % [m.get_path(), s]
+			if not on:
+				if _pj_saved.has(key):
+					m.set_surface_override_material(s, _pj_saved[key])
+				continue
+			var base := m.mesh.surface_get_material(s)
+			var rn := String(base.resource_name) if base else ""
+			var repl: Material = null
+			if rn in ["jacket_teal", "jacket_seam"]:
+				repl = Art.fabric(PJ_TOP)
+			elif rn == "jacket_rib":
+				repl = Art.toon(Color(0.95, 0.93, 0.87))
+			elif rn in PJ_BOTTOM_MATS or (rn == "gun_brass" and m.name == "Static_body_head_details"):
+				repl = Art.toon(PJ_BOTTOM)
+			elif is_leg and rn in PJ_FEET_MATS:
+				repl = Art.toon(PJ_SKIN)
+			if repl != null:
+				if not _pj_saved.has(key):
+					_pj_saved[key] = m.get_surface_override_material(s)
+				m.set_surface_override_material(s, repl)
+
 func set_lying(on: bool) -> void:
 	_lying = on
 	_model.rotation.z = PI / 2.0 if on else 0.0

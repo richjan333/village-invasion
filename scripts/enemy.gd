@@ -668,7 +668,7 @@ func _death_impact() -> void:
 		finish.tween_interval(2.3)
 		finish.tween_callback(_recycle)
 		finish.tween_interval(RECYCLE_T)
-		finish.tween_callback(queue_free)
+		finish.tween_callback(_finish_ragdoll_recycle)
 		return
 	_darken_corpse()
 	_splat()
@@ -690,6 +690,11 @@ func _death_impact() -> void:
 		impact_tw.tween_callback(_recycle)
 		impact_tw.tween_interval(RECYCLE_T)
 		impact_tw.tween_callback(queue_free)
+
+func _finish_ragdoll_recycle() -> void:
+	if is_instance_valid(_ragdoll_root):
+		_ragdoll_root.queue_free()
+	queue_free()
 
 func _knees(flex: float) -> void:
 	Rig.set_knee(_leg_l, flex)
@@ -889,6 +894,8 @@ func _freeze_ragdoll() -> void:
 				var body_low := _visual_low_y(visual)
 				if body_low < _floor_y - 0.04:
 					body.global_position.y += _floor_y - 0.04 - body_low
+			if body.global_position.y < _floor_y:
+				body.global_position.y = _floor_y
 
 func _visual_low_y(root: Node) -> float:
 	var low := INF

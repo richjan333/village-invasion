@@ -66,6 +66,7 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 
 func skip() -> void:
 	stage = "done"
+	player.set_pajamas(false)
 	level.clear_interactables(["home"])
 	level.door_pivot.rotation_degrees.y = 80.0
 	level.milan.visible = false
@@ -81,26 +82,229 @@ func _wait(sec: float) -> void:
 func begin() -> void:
 	player.locked = true
 	player.set_gun(false)
+	player.set_pajamas(true)
 	player.set_lying(true)
+	_bed_pose(PI / 2.0)
 	level.set_void(true)
 	level.siren_light.light_energy = 0.0      # the siren is not wailing yet: the first sound of the game is the telephone
 	hud.show_hint("", 0.1)
 	stage = "ring"
-	await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a strejda Milan to pochopil jako první.", 0.8, 3.6)
+	_cine = true
+	_skip_cine = false
+	_cine_camera(true)
+	_make_duvet()
+	_make_zzz()
+	if not "--skipcard" in OS.get_cmdline_user_args():
+		await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a strejda Milan to pochopil jako první.", 0.8, 3.6)
 	Sfx.start_loop("phone", -3.0)
 	_start_ring_light()
 	hud.card_out(1.2)
-	await _wait(3.2)
-	Game.say("KÁJA: Mmmh… kdo to u všech všudy zvoní v šest ráno…", 2.8)
-	await _wait(3.0)
-	player.stand_up(0.7)
-	var tw := create_tween()
-	tw.tween_property(player, "position", Vector3(-10.6, 0.05, 0), 0.7)
-	await tw.finished
-	player.locked = false
+	await _wake_up()
+	await _walk_to_phone()
+	_cine = false
+	var ear := create_tween()
+	ear.tween_property(player._arm_b, "rotation:z", 2.3, 0.4)      # the hand goes up to the receiver
+	await _answer_phone()
+	create_tween().tween_property(player._arm_b, "rotation:z", 0.0, 0.4)
+	_cine_camera(false)
 	hud.show_hint("A/D – chůze   MEZERNÍK – skok   E – použít", 7.0)
-	hud.set_objective("Zvedni telefon v chodbě nahoře (E)")
-	_set_phone_prompt("Zvednout telefon")
+
+# ------------------------------------------------------------------ the wake-up film: close on the bed, phone rings, Kája throws the duvet off and walks to it
+# Kája's hip joint rests at BED_HIP on the mattress; the body is turned about it from lying on his back to sitting up (the legs keep pointing along the bed).
+const BED_HIP := Vector2(-12.25, 0.93)
+const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
+const PHONE_STAND := Vector3(-2.0, Level.F2 + 0.05, 0.0)
+var _cine := false
+var _skip_cine := false
+var _follow := false          # the camera keeps Kája in frame while he walks
+var _duvet: MeshInstance3D
+var _zzz: Label3D
+var _breath: Tween
+var _cine_tweens: Array[Tween] = []
+
+func _mk() -> Tween:
+	var tw := create_tween()
+	_cine_tweens.append(tw)
+	return tw
+
+# Enter / Space (or a test) skips the rest of the film: Kája is at the phone at once.
+func skip_cine() -> void:
+	if _cine:
+		_skip_cine = true
+
+func _cwait(sec: float) -> void:
+	var t := 0.0
+	while t < sec and not _skip_cine:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
+func _ctween(tw: Tween) -> void:
+	while tw.is_running() and not _skip_cine:
+		await get_tree().process_frame
+	if _skip_cine:
+		tw.kill()
+
+func _cine_camera(on: bool) -> void:
+	hud._panel.visible = not on
+	hud._stats_panel.visible = not on
+	var at := cam.attributes as CameraAttributesPractical
+	if at:
+		at.dof_blur_near_enabled = not on      # the close-up is nearer than the usual near-blur limit
+	cam.focus_active = on
+	if on:
+		cam.focus_pos = Vector2(-12.3, 1.25)
+		cam.focus_dist = 3.3
+		_follow = false
+	else:
+		_follow = false
+
+# body angle a: PI/2 = lying on the back (head to the left), 0 = sitting up with the legs stretched out along the bed
+func _bed_pose(a: float) -> void:
+	var off := HIP_LOCAL.rotated(a)
+	player.global_position = Vector3(BED_HIP.x - off.x, BED_HIP.y - off.y, 0.0)
+	player._model.rotation.z = a
+	player._leg_l.rotation.z = PI / 2.0 - a
+	player._leg_r.rotation.z = PI / 2.0 - a
+
+func _make_duvet() -> void:
+	_duvet = MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 1.0
+	sph.height = 2.0
+	sph.radial_segments = 28
+	sph.rings = 14
+	_duvet.mesh = sph
+	_duvet.material_override = Art.toon(Color(0.86, 0.5, 0.55))
+	_duvet.scale = Vector3(0.88, 0.36, 0.72)
+	_duvet.position = Vector3(-12.05, 0.98, 0.0)
+	level.interior.add_child(_duvet)
+	_breath = create_tween().set_loops()
+	_breath.tween_property(_duvet, "scale:y", 0.375, 1.3).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(_duvet, "scale:y", 0.36, 1.5).set_trans(Tween.TRANS_SINE)
+
+func _make_zzz() -> void:
+	_zzz = Label3D.new()
+	_zzz.text = "Z z z"
+	_zzz.font_size = 64
+	_zzz.pixel_size = 0.006
+	_zzz.modulate = Color(0.85, 0.9, 1.0)
+	_zzz.outline_modulate = Color(0.1, 0.15, 0.3)
+	_zzz.outline_size = 12
+	_zzz.shaded = false
+	_zzz.position = Vector3(-13.2, 1.9, 0.4)
+	level.interior.add_child(_zzz)
+	var tw := _zzz.create_tween().set_loops()
+	tw.tween_property(_zzz, "position:y", 2.05, 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_zzz, "position:y", 1.9, 1.2).set_trans(Tween.TRANS_SINE)
+
+func _tween_method(from: float, to: float, dur: float, f: Callable, trans := Tween.TRANS_SINE, ease := Tween.EASE_IN_OUT) -> Tween:
+	var tw := _mk()
+	tw.tween_method(f, from, to, dur).set_trans(trans).set_ease(ease)
+	return tw
+
+func _wake_up() -> void:
+	# the phone rings over the sleeping boy; he grumbles and turns
+	await _cwait(2.3)
+	var stir := _tween_method(0.0, 1.0, 0.9, func(k: float): _bed_pose(PI / 2.0 + sin(k * TAU) * 0.05))
+	Game.say("KÁJA: Mmmh… kdo to u všech všudy zvoní v šest ráno…", 2.8)
+	await _ctween(stir)
+	await _cwait(1.4)
+	# he fights the duvet off and sits up: the duvet bunches at his feet, the arm swings
+	Sfx.play("rummage", -9.0, 0.8)
+	if is_instance_valid(_zzz):
+		_zzz.queue_free()
+	if _breath:
+		_breath.kill()
+	var throw := _mk().set_parallel(true)
+	throw.tween_property(_duvet, "position", Vector3(-11.5, 0.88, 0.15), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	throw.tween_property(_duvet, "scale", Vector3(0.45, 0.3, 0.7), 0.9).set_trans(Tween.TRANS_SINE)
+	throw.tween_property(player._arm_b, "rotation:z", 2.4, 0.35).set_trans(Tween.TRANS_SINE)
+	var sit := _tween_method(PI / 2.0, 0.12, 1.1, func(a: float): _bed_pose(a), Tween.TRANS_BACK)
+	await _ctween(sit)
+	var arm_down := _mk()
+	arm_down.tween_property(player._arm_b, "rotation:z", 0.4, 0.5)
+	Game.say("KÁJA: Už jdu, už jdu… furt to cinká!", 2.4)
+	await _cwait(1.5)
+	# the duvet slides off the foot of the bed; he swings the legs down and drops to the floor, facing us, then turns toward the stairs
+	var slide := _mk().set_parallel(true)
+	slide.tween_property(_duvet, "position", Vector3(-10.95, 0.2, 0.55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	slide.tween_property(_duvet, "scale", Vector3(0.5, 0.2, 0.55), 0.55)
+	slide.tween_property(_duvet, "rotation:z", -0.6, 0.55)
+	var legs := _tween_method(0.0, 1.0, 0.5, func(u: float):
+		_bed_pose(0.12 * (1.0 - u))
+		player._leg_l.rotation.z = (PI / 2.0 - 0.12 * (1.0 - u)) * (1.0 - u)      # the legs swing down from the knees-out sitting pose
+		player._leg_r.rotation.z = player._leg_l.rotation.z)
+	var turn := _mk()
+	turn.tween_property(player._model, "rotation:y", -PI / 2.0, 0.5)
+	await _ctween(legs)
+	player.set_lying(false)
+	player.facing = 1
+	var drop := _mk().set_parallel(true)
+	drop.tween_property(player, "global_position:y", 0.05, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	drop.tween_property(player, "global_position:z", 0.9, 0.5)
+	await _ctween(drop)
+	Sfx.play("jump", -14.0)
+	await _cwait(0.5)
+
+func _walk_to_phone() -> void:
+	if _skip_cine:
+		_arrive_at_phone()
+		return
+	_follow = true
+	cam.focus_dist = 4.2
+	player.facing = 1
+	var yaw := _mk()
+	yaw.tween_property(player._model, "rotation:y", 0.0, 0.3)
+	player.script_speed = 3.0
+	# along the bedroom and the kitchen to the foot of the stairs, then up them (facing left), then along the landing to the phone
+	var floor_walk := _mk().set_parallel(true)
+	floor_walk.tween_property(player, "global_position:x", -1.2, 3.6)
+	floor_walk.tween_property(player, "global_position:z", 0.0, 1.2)
+	await _ctween(floor_walk)
+	if _skip_cine:
+		_arrive_at_phone()
+		return
+	player.facing = -1
+	var up := _mk()
+	up.tween_property(player, "global_position", Vector3(-4.95, Level.F2 + 0.05, 0.0), 2.0).set_trans(Tween.TRANS_SINE)
+	await _ctween(up)
+	if _skip_cine:
+		_arrive_at_phone()
+		return
+	player.facing = 1
+	var landing := _mk()
+	landing.tween_property(player, "global_position:x", PHONE_STAND.x, 1.3)
+	await _ctween(landing)
+	if _skip_cine:
+		_arrive_at_phone()
+		return
+	player.script_speed = 0.0
+	await _cwait(0.3)
+	_arrive_at_phone()
+
+# Final state of the film (also the skip target): Kája stands at the phone in his pyjamas with the duvet on the floor.
+func _arrive_at_phone() -> void:
+	_skip_cine = false
+	for t in _cine_tweens:
+		if t.is_valid():
+			t.kill()
+	_cine_tweens.clear()
+	if is_instance_valid(_zzz):
+		_zzz.queue_free()
+	if _breath:
+		_breath.kill()
+	if is_instance_valid(_duvet):
+		_duvet.position = Vector3(-10.95, 0.2, 0.55)
+		_duvet.scale = Vector3(0.5, 0.2, 0.55)
+		_duvet.rotation.z = -0.6
+	player.set_lying(false)
+	player._model.rotation = Vector3.ZERO
+	player._arm_b.rotation.z = 0.0
+	player.script_speed = 0.0
+	player.facing = 1
+	player.global_position = PHONE_STAND
+	_follow = true
+	cam.focus_dist = 4.2
 
 # a warm light pulsing on the phone table in time with the bell, so the way to the ringing phone can be found in the dark
 func _start_ring_light() -> void:
@@ -155,6 +359,10 @@ func _answer_phone() -> void:
 # ------------------------------------------------------------------ [E]
 
 func _process(_delta: float) -> void:
+	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
+		_skip_cine = true
+	if _follow:
+		cam.focus_pos = Vector2(minf(player.global_position.x, -1.5), player.global_position.y + 1.0)      # at the phone the frame stops short of the house's end wall
 	if stage == "gun" and not player.locked and not player.dead and player.global_position.y < 1.0 and player.global_position.x > -1.9:
 		_exit_house()
 
@@ -316,6 +524,7 @@ func _exit_house() -> void:
 	outside.tween_property(player, "global_position", Vector3(2.4, 0.05, 0.0), 1.7)
 	await _wait(0.9)
 	await hud.fade_black(1.0, 0.45)
+	player.set_pajamas(false)      # the day clothes are back on the street (under the black, like the house swap)
 	level.set_void(false)
 	level.swap_to_exterior(false)      # under the black the cutaway becomes the ordinary facade, so the street never shows the inside of the house
 	Sfx.play_at("npc_shot", 16.0, -3.0)

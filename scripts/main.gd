@@ -1549,7 +1549,9 @@ func _it(id: String) -> Dictionary:
 
 # Dev: jumps to the moment Kája has the gun and walks to the door; checks Milan's call, the exit and the house swap.
 func _exittest() -> void:
-	await get_tree().create_timer(12.5).timeout       # title card + the ringing phone: the hero is unlocked at ~11.5 s
+	await get_tree().create_timer(7.0).timeout        # title card + the wake-up film
+	story.skip_cine()                                 # Kája is at the phone; the call runs (~22 s) and gives the hero back
+	await get_tree().create_timer(27.0).timeout
 	Sfx.stop_loop("phone")
 	story.stage = "gun"
 	player.locked = false
@@ -1561,18 +1563,17 @@ func _exittest() -> void:
 
 func _introtest() -> void:
 	var fails: Array[String] = []
-	await get_tree().create_timer(12.5).timeout       # title card (~4.4 s), the phone rings, Kája gets up (~11.5 s)
-	if player.locked:
-		fails.append("player still locked after the wake-up")
-	if story.stage != "ring":
-		fails.append("the phone should be ringing (stage=%s)" % story.stage)
+	await get_tree().create_timer(7.0).timeout        # title card (~4.4 s), the phone rings, Kája wakes up and walks to the phone by himself
+	if not player.locked or story.stage != "ring":
+		fails.append("the wake-up film should be running (locked=%s stage=%s)" % [player.locked, story.stage])
 	story.interact(_it("window"))                      # while the phone rings the window is not available
 	await get_tree().create_timer(0.5).timeout
 	if story.looked or story.stage != "ring":
 		fails.append("window worked before the phone call")
-	player.global_position = Vector3(-0.85, Level.F2 + 0.05, 0)
-	await get_tree().create_timer(0.3).timeout
-	story.interact(_it("phone"))
+	story.skip_cine()                                  # Enter skips the rest of the film: Kája is at the phone and picks up
+	await get_tree().create_timer(2.0).timeout
+	if absf(player.global_position.y - (Level.F2 + 0.05)) > 0.3 or player.global_position.x < -3.0:
+		fails.append("Kája is not at the phone after the film (x=%.1f y=%.1f)" % [player.global_position.x, player.global_position.y])
 	await get_tree().create_timer(25.0).timeout        # Milan's call
 	if story.stage != "wake" or player.locked:
 		fails.append("the phone call did not finish (stage=%s locked=%s)" % [story.stage, player.locked])

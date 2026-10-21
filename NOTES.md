@@ -113,8 +113,9 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
 ## Úvod: telefon od Milana, dům v černotě, plynulý odchod na ulici (hotovo)
 - Hra začíná titulní kartou „Lhota, 11. května 1984, 6:47“ (`story.begin()`), za ní `level.set_void(true)`: skryje se všechno kromě Kájova domu, nebe je černé,
   slunce vypnuté, světlo padá do domu šikmo přes okna (`Level._window_shafts()`). Siréna zatím mlčí.
-- V domě zvoní telefon (`assets/audio/phone.wav`, `tools/make_audio.py phone`, pulzující světlo u telefonního stolku v chodbě nahoře). Kája se probudí, hráč dojde k telefonu
-  (E): do zvednutí je dostupný jen telefon a schody (`story.stage == "ring"`). Hovor (`story._answer_phone`): strýc Milan ho posílá k oknu v kuchyni, paní Nováková drží linku,
+- Probuzení je krátký film (`story._wake_up`, `_walk_to_phone`, vše bez hráče): kamera zblízka na postel, Kája spí v pyžamu (`Player.set_pajamas`, denní oblečení se vrací pod černou při odchodu), nad ním „Z z z“ a dýchající peřina. Zvoní telefon, Kája zabručí, odhodí peřinu, posadí se (tělo se otáčí kolem kyčle, `_bed_pose`), sklouzne z postele, jde přes kuchyň, po schodech nahoru a k telefonu a zvedne ho sám (`_answer_phone`). Enter/mezerník film přeskočí (`skip_cine`); `--skipcard` přeskočí titulní kartu při ladění. Video: `tools/record.sh out.mp4 50`.
+- V domě zvoní telefon (`assets/audio/phone.wav`, `tools/make_audio.py phone`, pulzující světlo u telefonního stolku v chodbě nahoře). Kája se probudí a k telefonu dojde sám
+  (`story.stage == "ring"` trvá celý film). Hovor (`story._answer_phone`): strýc Milan ho posílá k oknu v kuchyni, paní Nováková drží linku,
   během hovoru nabíhá siréna. Pak teprve funguje okno (`stage "wake"` → `"search"`), hledání flinty beze změny.
 - Odchod (`story._exit_house`): dveře, Kája vykročí do tmy, v půlce kroku se obraz zešeří (`hud.fade_black`), `set_void(false)` + `swap_to_exterior(false)` pod černou a rozední se na ulici (vnitřek domu na ulici nikdy není vidět);
   na ulici proběhne krátká scéna s Milanem (`scripts/milan_scene.gd`, už jen „zamknu se doma, ať ti flinta pálí“; Enter/mezerník přeskočí). Žádný střih ani teleport: Kája
