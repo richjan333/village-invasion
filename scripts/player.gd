@@ -120,6 +120,7 @@ func _build_body() -> void:
 	_leg_l = _model.get_node_or_null("LegL") as Node3D
 	_leg_r = _model.get_node_or_null("LegR") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
+	_model.set_meta("upper_body", _upper)            # the Tripo pose driver bends the spine, neck and head from it
 	var ch := _gun_pivot.get_node_or_null("WeaponSocket/CarbineHands") as Node3D
 	if ch:
 		ch.visible = false                            # shown by equip_weapon("e58")
@@ -520,6 +521,8 @@ func _animate_arena(delta: float) -> void:
 		sp = -sp
 	_loco.update(delta, sp, is_on_floor(), velocity.y, 0.0, _drive_acc_v.dot(look))
 	_loco.apply(1.0)
+	_upper.update(delta, _loco, sp, 0.0, has_gun and _gun_pivot.visible, is_on_floor())
+	_gun_pivot.rotation.z = _upper.gun_angle
 	if _loco.step_side >= 0 and absf(sp) > 1.0:
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	_skid_dust(delta)
@@ -741,7 +744,7 @@ func set_gun(on: bool) -> void:
 	if _arm_b:
 		_arm_b.visible = true
 
-var _gun_kick := 0.0         # the gun jumps up when fired, then settles (rad)
+var _upper := HeroUpperBody.new()     # spine / head / gun sway and recoil on top of Locomotion
 
 func _kick_gun() -> void:
 	if weapon_id == "e58" and _carbine_bolt:      # the bolt cycles with each shot
@@ -749,7 +752,7 @@ func _kick_gun() -> void:
 		var tb := create_tween()
 		tb.tween_property(_carbine_bolt, "position:x", x0 - 0.03, 0.04)
 		tb.tween_property(_carbine_bolt, "position:x", x0, 0.08)
-	_gun_kick = 0.55
+	_upper.fire(weapon_id)
 	if _loco:
 		_loco.recoil(1.0)
 
@@ -777,7 +780,7 @@ func _turn_facing(delta: float) -> float:
 func _civilian_pose() -> void:
 	if has_gun or _civil_arm == null or _arm_b == null: return
 	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
-	var swing := sin(_loco.phase * TAU) * speed * .09
+	var swing := sin(_loco.phase * TAU) * speed * .26 * _upper.arm_swing
 	_civil_arm.rotation.z = swing
 	_arm_b.rotation.z = -swing
 
@@ -794,20 +797,23 @@ func _animate(delta: float) -> void:
 		if script_speed > 0.3 or not _lying:
 			_loco.update(delta, script_speed, true, 0.0, 0.0)
 			_loco.apply(face, 1.0, not _lying and not _standing)
+			if not _lying and not _standing:
+				_upper.update(delta, _loco, script_speed, 0.0, has_gun and _gun_pivot.visible, true)
 			if _loco.step_side >= 0 and script_speed > 0.3:
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
-	_gun_kick = lerpf(_gun_kick, 0.0, minf(delta * 9.0, 1.0))
 	var reload_dip := 0.0
 	if reloading:
 		var prog := 1.0 - clampf(_reload_left / float(_w.reload), 0.0, 1.0)
 		reload_dip = -0.9 * sin(prog * PI)          # the gun tips down while the shells go in, then comes back up
-	_gun_pivot.rotation.z = atan2(aim_dir.y, absf(aim_dir.x)) + _gun_kick + reload_dip
+	var aim_pitch := atan2(aim_dir.y, absf(aim_dir.x))
 	# speed and acceleration along the way he faces (he aims one way and may walk the other: then the feet step backwards)
 	var along := velocity.x * float(facing)
 	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
 	_loco.update(delta, along, is_on_floor(), velocity.y, _crouch_blend, _drive_acc * float(facing))
 	_loco.apply(face, 1.0 - 0.1 * _crouch_blend)
+	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())
+	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle + reload_dip
 	if _loco.step_side >= 0 and absf(along) > 1.0:
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	_skid_dust(delta)
