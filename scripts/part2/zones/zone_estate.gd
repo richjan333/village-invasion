@@ -56,6 +56,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		c.prop("lamp", Vector3(a + 12, 0, -3.4), 1, 0, false, false)
 		c.light(Vector3(a + 12, 3.7, -2), WARM, 0.8, 7)
 		Life.finish(c)
+	preload("res://scripts/part2/zones/estate_fill.gd").build(k)
 
 static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 	var mid := (a + b) * 0.5

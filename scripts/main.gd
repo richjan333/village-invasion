@@ -570,6 +570,9 @@ func _shot() -> void:
 	if _flag("--shot-fire"):
 		player.shoot()
 		await get_tree().create_timer(0.07).timeout
+	if _flag("--shot-info"):      # dev: frame cost at the screenshot (draw calls, objects, primitives)
+		print("SHOTINFO draws=%d objects=%d primitives=%d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png(_opt("--shot="))
 	get_tree().quit()
 

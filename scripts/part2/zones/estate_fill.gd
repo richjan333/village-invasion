@@ -1,0 +1,172 @@
+extends RefCounted
+# The 18 m gaps between the estate's blocks were bare asphalt up to the horizon. Each gets a small story: the dairy kiosk with a queue
+# that will not get any milk, a row of garages with a Wartburg under repair, and a little park with a sandbox and two pensioners.
+# Lawns, paths and trees cover the yards behind the blocks. Static parts merge per chunk (Life.finish), the people are live StageActors
+# (they talk once when the hero passes, Kája answers in the caption; see estate_residents.gd), the pigeons are one MultiMesh per flock. No colliders, no lights.
+const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const Residents = preload("res://scripts/part2/zones/estate_residents.gd")
+const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
+const WARM := Color("e5af68")
+const CONCRETE := Color("8d8c84")
+const LAWN := Color("687564")
+const PATH := Color("a1a097")
+const WOOD := Color("976b52")
+const PAPER := Color("dfcfaa")
+
+static func build(k: Part2Kit) -> void:
+	var people := Residents.new()
+	people.name = "EstateResidents"
+	k.root.add_child(people)
+	_yards(k)
+	_kiosk(k, people, 1047.0)
+	_garages(k, people, 1087.0)
+	_park(k, people, 1127.0)
+	_flock(k, people, 1060.0, 7)
+	_flock(k, people, 1139.0, 6)
+
+# Lawn behind the blocks and in the gaps, a footpath across each gap, trees and hedges; one merged chunk per gap.
+static func _yards(k: Part2Kit) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1984
+	for i in 4:
+		var a := 1008.0 + i * 40.0
+		var c := Life.chunk(k, "EstateYard%d" % i)
+		var d := Batch.new(6948)      # plain boxes share one vertex-coloured surface
+		d.box(Vector3(a + 20, 0.012, -27), Vector3(40, 0.024, 12), LAWN)
+		if i < 3:
+			var gx := a + 39.0
+			d.box(Vector3(gx, 0.014, -15.5), Vector3(17, 0.028, 11), LAWN)
+			d.box(Vector3(gx + 6.5, 0.03, -16), Vector3(1.4, 0.03, 12), PATH)
+		for j in 5:
+			var tx := a + 4 + j * 8 + rng.randf_range(-1.5, 1.5)
+			var model: String = ["oak", "oak2", "oak3", "pine", "oak2"][(i + j) % 5]
+			c.prop(model, Vector3(tx, 0, rng.randf_range(-29, -23)), rng.randf_range(1.15, 1.5), rng.randf_range(0, 360), false, false)
+		d.commit(c.root, "Boxes")
+		Life.finish(c)
+
+# Gap 1: the dairy shop. A queue stands at the side window, the window says there is no milk today.
+static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
+	var c := Life.chunk(k, "EstateKiosk")
+	var d := Batch.new(8709)      # plain boxes share one vertex-coloured surface
+	var dz := 3.5      # authored around z = -15, pulled towards the camera as one piece
+	c.root.position.z = dz
+	c.prop("shop_a", Vector3(gx - 4, 0, -16), 1.15, 0, false, false)
+	d.box(Vector3(gx - 4, 4.25, -14.85), Vector3(5.6, 0.75, 0.12), Color("3d6265"))
+	c.label("MLÉKO · PEČIVO · ZELENINA", Vector3(gx - 4, 4.25, -14.75), 64, 0.0042, WARM)
+	d.box(Vector3(gx - 0.4, 1.6, -14.4), Vector3(1.3, 0.85, 0.04), PAPER)
+	c.label("MLÉKO DNES\nNEBUDE", Vector3(gx - 0.4, 1.6, -14.35), 56, 0.0036, Color("8a443c"), Color(0.95, 0.9, 0.8))
+	for j in 4:
+		c.prop("crate_small", Vector3(gx - 7.2 + (j % 2) * 0.62, 0.48 * int(j >= 2), -14.2), 0.55, j * 7, false, false)
+	c.prop("junk_bike", Vector3(gx + 4.2, 0, -12.2), 0.9, 15, false, false)
+	c.prop("trash_bin", Vector3(gx - 7.6, 0, -12.6), 0.9, 0, false, false)
+	d.commit(c.root, "Boxes")
+	Life.finish(c)
+	var q: Array = []
+	var cast := ["villager_scarf", "villager_cap", "villager_f3", "villager_f2"]
+	for j in cast.size():
+		q.append(people.add_actor(StageActor.create(k.root, cast[j], Vector3(gx + 0.6 + j * 1.05, 0, -12.9 + dz + (j % 2) * 0.25), 0, "queue%d" % j)))
+		q[j].face(-1.0)
+	people.add_scene(gx, [
+		[q[0], "Stojíte na mléko?"],
+		[q[1], "Stojím, protože se stojí. Co bude, to si vezmu."],
+		[q[2], "Kájo! Řekli ti na výboru, kdy přivezou mléko?"],
+		[null, "Kája: Nepřivezou. Krávy jsou prý na služební cestě."],
+	], 9.0)
+
+# Gap 2: a row of garages, the middle one open, a Wartburg with its bonnet up and a neighbour with his head in the engine.
+static func _garages(k: Part2Kit, people: Node3D, gx: float) -> void:
+	var c := Life.chunk(k, "EstateGarages")
+	var d := Batch.new(4812)      # plain boxes share one vertex-coloured surface
+	var dz := 3.0
+	c.root.position.z = dz
+	var doors := [Color("5f7a5a"), Color("8a6a4e"), Color("394b54"), Color("94674e"), Color("6d7f86")]
+	for j in 5:
+		var x := gx - 6.6 + j * 3.3
+		d.box(Vector3(x, 1.25, -21.5), Vector3(3.2, 2.5, 5.5), CONCRETE)
+		d.box(Vector3(x, 2.56, -21.3), Vector3(3.35, 0.14, 6.0), Color("6a6d6c"))
+		if j == 2:
+			d.box(Vector3(x, 1.05, -18.72), Vector3(2.5, 2.1, 0.05), Color("2b2e30"))
+			d.box(Vector3(x, 2.15, -19.2), Vector3(2.5, 0.06, 1.0), doors[j])
+			c.prop("crate", Vector3(x + 0.7, 0.35, -19.6), 0.7, 10, false, false)
+		else:
+			d.box(Vector3(x, 1.05, -18.72), Vector3(2.5, 2.1, 0.06), doors[j])
+			d.box(Vector3(x + 0.9, 1.05, -18.67), Vector3(0.08, 0.16, 0.04), Color("c9c0a8"))
+		c.label("%d" % (11 + j), Vector3(x, 2.3, -18.65), 40, 0.004, PAPER)
+	d.box(Vector3(gx, 0.02, -16.2), Vector3(17, 0.04, 5.0), Color("7b7d7d"))
+	var car := c.prop("car_wartburg", Vector3(gx + 0.1, 0, -15.6), 1.0, 90, false, false)
+	if car:
+		# Bonnet up: a lid tilted over the front of the car (the car faces the camera).
+		d.box(Vector3(gx + 0.1, 1.45, -13.9), Vector3(1.4, 0.05, 0.95), Color("d9d2b8"), 0.0, Basis(Vector3.RIGHT, deg_to_rad(-55)))
+	c.prop("junk_tire", Vector3(gx - 2.1, 0, -14.6), 0.8, 0, false, false)
+	c.prop("junk_bucket", Vector3(gx + 2.0, 0, -14.3), 0.8, 0, false, false)
+	d.box(Vector3(gx + 2.6, 0.3, -15.2), Vector3(0.38, 0.6, 0.2), Color("8a443c"))
+	c.prop("boombox", Vector3(gx - 2.2, 0.62, -14.6), 0.8, 20, false, false)
+	d.commit(c.root, "Boxes")
+	Life.finish(c)
+	var mechanic: StageActor = people.add_actor(StageActor.create(k.root, "villager_m3", Vector3(gx + 1.2, 0, -13.3 + dz), 0, "mechanic"))
+	mechanic.face(-1.0)
+	mechanic.set_arms(1.2, 1.0)
+	people.add_scene(gx, [
+		[mechanic, "Wartburg mi nevzali. Ani vetřelec nechce dvoutakt."],
+		[null, "Kája: Krávy taky nikdo nechtěl, pane Jiří. A jsou pryč."],
+		[mechanic, "Krávy nemají karburátor, Kájo."],
+	], 7.0)
+
+# Gap 3: a small park with a sandbox, a phone box and the transformer; two pensioners argue who it was.
+static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
+	var c := Life.chunk(k, "EstatePark")
+	var d := Batch.new(5132)      # plain boxes share one vertex-coloured surface
+	var dz := 2.5
+	c.root.position.z = dz
+	d.box(Vector3(gx - 3.5, 0.06, -14.5), Vector3(3.2, 0.12, 3.2), Color("d4bf8e"))
+	for s in [Vector3(0, 0, 1.6), Vector3(0, 0, -1.6)]:
+		d.box(Vector3(gx - 3.5, 0.18, -14.5) + s, Vector3(3.4, 0.3, 0.16), WOOD)
+	for s in [Vector3(1.6, 0, 0), Vector3(-1.6, 0, 0)]:
+		d.box(Vector3(gx - 3.5, 0.18, -14.5) + s, Vector3(0.16, 0.3, 3.2), WOOD)
+	c.prop("junk_bucket", Vector3(gx - 3.0, 0.1, -14.0), 0.5, 0, false, false)
+	d.box(Vector3(gx - 4.1, 0.2, -15.0), Vector3(0.5, 0.18, 0.5), Color("c9a347"))
+	Life.bench(c, gx + 1.5, -12.6)
+	c.prop("phonebooth", Vector3(gx + 6.0, 0, -13.5), 1.0, 0, false, false)
+	c.prop("trafo", Vector3(gx + 3.5, 0, -20.0), 0.9, 0, false, false)
+	c.prop("mailbox_post", Vector3(gx - 6.8, 0, -11.6), 1.0, 0, false, false)
+	for j in 3:
+		c.prop("bush_round", Vector3(gx - 7 + j * 2.4, 0, -17.5), 0.9, j * 40, false, false)
+	d.commit(c.root, "Boxes")
+	Life.finish(c)
+	var old: StageActor = people.add_actor(StageActor.create(k.root, "villager_old", Vector3(gx + 0.6, 0, -11.9 + dz), 0, "pensioner"))
+	old.face(1.0)
+	var lady: StageActor = people.add_actor(StageActor.create(k.root, "villager_scarf", Vector3(gx + 2.5, 0, -11.9 + dz), 0, "pensioner_lady"))
+	lady.face(-1.0)
+	people.add_scene(gx, [
+		[old, "Prej to byli Američani."],
+		[lady, "Kdepak. Američan by si vzal džíny, ne krávu."],
+		[old, "Tak Maďaři. Ti mají guláš."],
+		[lady, "Pane Vondráček, jděte domů a zamkněte se."],
+	], 9.0)
+
+# A few pigeons pecking on the pavement behind the cover line; they fly off when the hero walks up.
+static func _flock(k: Part2Kit, people: Node3D, x: float, count: int) -> void:
+	var b := Batch.new(int(x))
+	b.blob(Vector3(0, 0.1, 0), Vector3(0.18, 0.11, 0.11), Color("7d8189"), 6, 0.1)
+	b.blob(Vector3(0.17, 0.25, 0), Vector3(0.07, 0.07, 0.07), Color("5d6a73"), 5, 0.05)
+	b.box(Vector3(-0.21, 0.13, 0), Vector3(0.14, 0.03, 0.1), Color("4f545b"))
+	var tmp := Node3D.new()
+	var mi := b.commit(tmp, "Pigeon")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mi.mesh
+	mm.instance_count = count
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x) * 7
+	for i in count:
+		var p := Vector3(rng.randf_range(-2.2, 2.2), 0.05, rng.randf_range(-3.9, -2.7))
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)), p))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Pigeons%d" % int(x)
+	mmi.multimesh = mm
+	mmi.material_override = mi.material_override
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.position = Vector3(x, 0, 0)
+	tmp.free()
+	k.root.add_child(mmi)
+	people.add_flock(mmi, x)
