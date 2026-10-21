@@ -41,6 +41,13 @@ var _flash := 0.0
 var _last_shield_msg := -9.0
 var _dead_fx := false
 var _clock := 0.0
+## A small saucer hovering on top of the cone (set before setup()). The field tutorial uses it so
+## the beam has a visible source; the farm finale has its own transport saucer.
+var show_source := false
+## Cone height (set before setup()); the field beam is a little shorter so its saucer is in the picture.
+var height := HEIGHT
+var source: Node3D
+var _source_tween: Tween
 
 func setup(p: Player, node_position: Vector3) -> void:
 	player = p
@@ -82,7 +89,7 @@ func setup(p: Player, node_position: Vector3) -> void:
 	shape.shape = cylinder
 	hurtbox.add_child(shape)
 	node_visual.add_child(hurtbox)
-	cone = k.cyl(Vector3(0, HEIGHT / 2, 0), RADIUS, HEIGHT, Color.WHITE, false)
+	cone = k.cyl(Vector3(0, height / 2, 0), RADIUS, height, Color.WHITE, false)
 	var mesh := cone.mesh as CylinderMesh
 	mesh.top_radius = 0.35
 	mesh.radial_segments = 24
@@ -105,7 +112,27 @@ func setup(p: Player, node_position: Vector3) -> void:
 	ring.position.y = 0.12
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
+	if show_source:
+		_build_source()
 	_refresh()
+
+func _build_source() -> void:
+	source = Node3D.new()
+	source.name = "BeamSource"
+	source.position.y = height - 0.5
+	add_child(source)
+	var sk := Part2Kit.new(source)
+	sk.cyl(Vector3.ZERO, 3.1, 0.5, Color("526979"), false)
+	var dome := sk.cyl(Vector3(0, 0.6, 0), 1.6, 0.8, Color("88aaa9"), false)
+	(dome.mesh as CylinderMesh).top_radius = 0.7
+	sk.cyl(Vector3(0, -0.32, 0), 1.2, 0.16, Color("81ffe0"), false, Color("50e8d5"), 1.5)
+	for i in 8:
+		var a := TAU * i / 8
+		sk.box(Vector3(cos(a) * 2.75, -0.1, sin(a) * 2.75), Vector3(0.3, 0.14, 0.3), Color("ffe08a"), Color("ffd070"), 1.6)
+	Art.merge_static(source, [])
+	for mesh in source.find_children("*", "GeometryInstance3D", true, false):
+		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	source.visible = false
 
 func start() -> void:
 	if hp > 0 and phase == Phase.OFF:
@@ -119,8 +146,16 @@ func _enter(next: int) -> void:
 	if phase == Phase.WARNING and is_finite(target_x):
 		# Keep the elevated node fixed while the footprint changes between cycles.
 		var fixed := node_visual.global_position
+		var from := source.global_position if source else Vector3.ZERO
 		global_position.x = target_x
 		node_visual.global_position = fixed
+		if source and source.visible:
+			# The saucer glides over to the new footprint instead of jumping with it.
+			source.global_position = from
+			if _source_tween:
+				_source_tween.kill()
+			_source_tween = create_tween()
+			_source_tween.tween_property(source, "position:x", 0.0, WARNING_TIME * 0.8).set_trans(Tween.TRANS_SINE)
 	_refresh()
 	phase_changed.emit(phase)
 
@@ -134,6 +169,8 @@ func _refresh() -> void:
 	cone.visible = phase in [Phase.WARNING, Phase.ACTIVE]
 	ring.visible = cone.visible
 	node_visual.visible = true
+	if source and hp > 0 and phase != Phase.OFF:
+		source.visible = true
 	_node_label.text = "NAPÁJECÍ UZEL" if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT – nejdřív svítící uzel")
 	_node_label.modulate = Color("a7ffdf") if vulnerable and hp > 0 else (Color("a0a8a0") if hp <= 0 else Color("edbb79"))
 	_core.color = Color("8effe2") if vulnerable and hp > 0 else Color("59616b")
@@ -147,8 +184,8 @@ func _refresh() -> void:
 
 func contains(point: Vector3) -> bool:
 	var local := point - global_position
-	var radius := lerpf(RADIUS, 0.35, clampf(local.y / HEIGHT, 0.0, 1.0))
-	return local.y >= 0 and local.y <= HEIGHT and Vector2(local.x, local.z).length() <= radius
+	var radius := lerpf(RADIUS, 0.35, clampf(local.y / height, 0.0, 1.0))
+	return local.y >= 0 and local.y <= height and Vector2(local.x, local.z).length() <= radius
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -252,6 +289,13 @@ func shutdown() -> void:
 		Fx.explosion(node_visual.global_position, Color("62f0dc"), 0.7)
 		Fx.burst(node_visual.global_position, Color(0.5, 0.5, 0.55), 6, 1.2, 0.2, 1.4, -1.0)      # a wisp of smoke from the dead node
 		_float_text("VYPNUTO – paprsek zhasl", Color("c8ffe8"))
+	if source and source.visible and is_inside_tree():
+		# Beaten (or left behind): the saucer climbs away out of the picture.
+		if _source_tween:
+			_source_tween.kill()
+		_source_tween = create_tween()
+		_source_tween.tween_property(source, "position", source.position + Vector3(14, 22, -30), 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_source_tween.tween_callback(source.hide)
 	disabled.emit()
 
 static func deflect(point: Vector3) -> void:

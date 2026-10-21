@@ -140,7 +140,10 @@ static func _build_fields(parent: Node3D, second: bool) -> void:
 	junction.position.x = JUNCTION_X
 	junction.rotation.y = -PI / 2.0 if second else 0.0
 	holder.add_child(junction)
-	_build_junction(Part2Kit.new(junction))
+	_build_junction(Part2Kit.new(junction), second)
+	# The deep farmland is built per frame after the trim (the trim cut every wide,
+	# merged background strip - the hills and the power line - out of both frames).
+	preload("res://scripts/part2/zones/fields_depth.gd").build(holder, 1410.0 if second else 1320.0, 1560.0 if second else 1530.0, second)
 
 static func _trim_fields(n: Node3D, second: bool) -> void:
 	for child in n.get_children():
@@ -161,7 +164,7 @@ static func _trim_fields(n: Node3D, second: bool) -> void:
 
 # Exactly the same local geometry in both frames. B rotates -90 degrees to
 # cancel the camera's +90 degree orbit. No collider or prop blocks z=0.
-static func _build_junction(k: Part2Kit) -> void:
+static func _build_junction(k: Part2Kit, _second := false) -> void:
 	k.box(Vector3(0, -0.05, 0), Vector3(100, 0.1, 100), Color("63873d"))
 	k.solid(Vector3(0, -0.5, 0), Vector3(100, 1, 100))
 	for axis in 2:
@@ -175,8 +178,9 @@ static func _build_junction(k: Part2Kit) -> void:
 			k.box(Vector3(side * (12 + i * 10), 0.02, -22), Vector3(9.5, 0.03, 30), Color("819d51") if i % 2 else Color("52763a"))
 			k.prop("oak" if i % 2 else "pine", Vector3(side * (17 + i * 9), 0, -12 - i * 5), 1.25, i * 47, false, false)
 			k.prop("fence", Vector3(side * (12 + i * 2.3), 0, -8), 1, 0, false, false)
-		var ridge := k.prop("hill", Vector3(-50 + i * 32, -1.6, -100), 1, i * 19, false, false)
-		if ridge: ridge.scale = Vector3(6, .35, 1.5)
+		# No hills here any more: in frame B this patch is turned by -90 degrees, so a hill
+		# 65 m down the side road became a 90 m wide dark wall across the route at x≈1515,
+		# reaching up to the camera. FieldsDepth puts proper ridges at the horizon per frame.
 	ZoneFields.Details._trailer_and_fanda(k, -40.0)
 	# The sign faces the outgoing road, readable at the end of the orbit.
 	var sign := Node3D.new()

@@ -546,6 +546,26 @@ func _shot() -> void:
 				if enemy.kind != "drone":
 					enemy.velocity.y = 0.0
 			enemy.take_damage(9999)
+	# Dev: several part-2 shots in one run: --shot-xs=1360,1420 --shot=/tmp/a_%x.png
+	if _opt("--shot-xs=") != "":
+		await get_tree().create_timer(delay).timeout
+		for sx in _opt("--shot-xs=").split(","):
+			Part2.set_frame_b(float(sx) >= Part2.JUNCTION_X)
+			cam.turn_finished = Part2.frame_b
+			player.global_position.x = Part2.world_x(float(sx))
+			player.velocity = Vector3.ZERO
+			cam.snap()
+			while director._next < director._encs.size() and float(director._encs[director._next].x) < float(sx) + 40.0:
+				director._next += 1      # keep fights out of the review shots
+			await get_tree().create_timer(delay).timeout
+			get_viewport().get_texture().get_image().save_png(_opt("--shot=").replace("%x", sx))
+			print("SHOT %s draw_calls=%d objects=%d primitives=%d fps=%d" % [sx,
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+				Performance.get_monitor(Performance.TIME_FPS)])
+		get_tree().quit()
+		return
 	await get_tree().create_timer(delay).timeout
 	if _flag("--shot-fire"):
 		player.shoot()

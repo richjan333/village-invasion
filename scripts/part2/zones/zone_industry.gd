@@ -13,6 +13,7 @@ const WARM := Color("e5af68")
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").industry(k)
 	k.ground(x0, x1, Color("4b4e4d"), -40, 12)
+	preload("res://scripts/part2/zones/route_foreground.gd").industry(k, x0, x1)
 	var life := Life.new()
 	life.name = "IndustryLife"
 	life.remarks = [

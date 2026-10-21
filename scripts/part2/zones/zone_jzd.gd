@@ -25,6 +25,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	Details.skyline(k)
 	Foreground.build(k, x0, x1)
 	Foreground.lamps(k)
+	preload("res://scripts/part2/zones/jzd_depth.gd").build(k, x0, x1)
 	# No meshes, lights, collision, scripts or interactions on the future beam nodes.
 	for i in range(3):
 		var marker := Node3D.new()
