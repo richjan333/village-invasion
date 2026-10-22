@@ -16,7 +16,10 @@ var _model: Node3D
 var _loco: Locomotion
 var _path := PackedVector3Array()
 var _i := 0
-var _speed := randf_range(4.2, 5.6)
+const PANIC_MESH := false      # the rigid Tripo sprint pose cannot walk: the crowd uses the animated villager models
+var _speed := randf_range(2.0, 2.8)      # a brisk walk
+var _dir := 1.0 if randf() < 0.5 else -1.0      # the crowd streams along the square: east or west
+var _lane := randf_range(Square.ZB + 7.0, Square.ZF - 2.0)
 var _t := randf() * 10.0
 var _say_in := randf_range(1.0, 5.0)
 var _repath_in := 0.0
@@ -84,7 +87,7 @@ static func spawn_group(parent: Node, count: int) -> void:
 func _ready() -> void:
 	add_to_group("crowd")
 	var pick: String = MODELS[randi() % MODELS.size()]
-	_panic_mesh = Art.has_tripo_carrier(pick + "_panic")
+	_panic_mesh = PANIC_MESH and Art.has_tripo_carrier(pick + "_panic")
 	_model = Art.model(pick + "_panic" if _panic_mesh else pick, false)      # no outline pass: halves the draw calls of a crowd
 	if _model == null:
 		_model = Node3D.new()
@@ -138,13 +141,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			dir = to.normalized()
 			moving = true
-	var want := dir * _speed * (1.0 + 0.15 * sin(_t * 3.0)) * (0.35 if _stumble > 0.0 else 1.0)
+	var want := dir * _speed * (2.0 if (_leaving or _hiding) else 1.0) * (1.0 + 0.1 * sin(_t * 3.0)) * (0.35 if _stumble > 0.0 else 1.0)
 	if _stumble > 0.0:
 		_model.rotation.x = sin(_t * 18.0) * 0.35
 		want += Vector3(-dir.z, 0.0, dir.x) * sin(_t * 14.0) * 1.5
 	global_position += want * delta
 	global_position.y = 0.0
-	_cur = lerpf(_cur, _speed if moving else 0.0, minf(delta * 6.0, 1.0))
+	_cur = lerpf(_cur, want.length() if moving else 0.0, minf(delta * 6.0, 1.0))
 	if _panic_mesh:      # rigid sprint pose: hop with the stride, lean into the run, a little shake of the shoulders
 		var hop := absf(sin(_t * 9.0)) * 0.07 * clampf(_cur / _speed, 0.0, 1.0)
 		_model.position.y = lerpf(_model.position.y, hop, minf(delta * 20.0, 1.0))
@@ -154,9 +157,10 @@ func _physics_process(delta: float) -> void:
 		_loco.apply(1.0)
 	if moving:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
-	if _arm:      # arms are thrown up in the air while fleeing
+	var run := _leaving or _hiding
+	if _arm and (run or _panic_mesh):      # arms are thrown up only when running for cover
 		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5
-	if _rest_arm:
+	if _rest_arm and (run or _panic_mesh):
 		_rest_arm.rotation.z = -2.2 + sin(_t * 11.0 + 0.7) * 0.45
 	if moving:
 		_step_in -= delta
@@ -197,6 +201,12 @@ func _new_path() -> void:
 			if d < best:
 				best = d
 				target = sp
+	elif not _hiding:
+		# stream across the square: toward the far side in my lane, turn around there (back and forth, no random zig-zag)
+		if absf(global_position.x - (Square.X1 - 3.0 if _dir > 0.0 else Square.X0 + 3.0)) < 3.0:
+			_dir = -_dir
+		target = Vector3(Square.X1 - 3.0 if _dir > 0.0 else Square.X0 + 3.0, 0.0, _lane + randf_range(-1.5, 1.5))
+		target = NavigationServer3D.map_get_closest_point(map, target)
 	else:
 		var enemies := get_tree().get_nodes_in_group("enemy")
 		var best_score := -1e9
@@ -214,7 +224,7 @@ func _new_path() -> void:
 				target = pt
 	_path = NavigationServer3D.map_get_path(map, global_position, target, true)
 	_i = 1
-	_repath_in = randf_range(2.5, 6.0)
+	_repath_in = randf_range(6.0, 10.0)
 	if _path.size() < 2 and (_leaving or _hiding):
 		_i = _path.size()      # no way there: let the arrival check remove the person instead of re-planning every frame
 		_repath_in = 100.0     # prevent re-planning every frame

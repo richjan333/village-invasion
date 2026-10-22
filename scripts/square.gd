@@ -123,8 +123,8 @@ static func _floor(L: Level) -> void:
 	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + 30.0) / 2.0), Vector3(gx1 - gx0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
 	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + 60.0, 0.06, 30.0), Level.GROUND_GRASS)
 	# a ring of darker paving and the beds around the rocket
-	for r in [[11.0, Color(0.58, 0.56, 0.53)], [7.5, Color(0.66, 0.63, 0.6)]]:
-		var ring := L._cyl(Vector3(ROCKET.x, 0.02, ROCKET.z), r[0], 0.03, r[1], false)
+	for r in [[11.0, Color(0.58, 0.56, 0.53), 0.035], [7.5, Color(0.66, 0.63, 0.6), 0.05]]:      # distinct heights: coplanar tops z-fought (flicker around the rocket)
+		var ring := L._cyl(Vector3(ROCKET.x, r[2], ROCKET.z), r[0], 0.03, r[1], false)
 		ring.rotation_degrees.z = 0.0
 	for a in 4:
 		var ang := PI / 4.0 + a * PI / 2.0
