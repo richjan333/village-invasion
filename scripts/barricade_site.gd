@@ -109,10 +109,11 @@ func _place(piece: Node3D, slot: int, kind: String) -> void:
 
 # ------------------------------------------------------------------ builders
 
-# Walking speeds (m/s): a neighbour with a load in both arms plods, the way back is a stroll. Heavy / long things (beam, door, mattress, ladder) are slower still.
-const CARRY_SPEED := 1.35
-const HEAVY_SPEED := 1.1
-const EMPTY_SPEED := 2.2
+# Walking speeds (m/s), 20 % up on the first version: a neighbour with a load in both arms hurries, the way back is a jog. Heavy / long things (beam, door, mattress, ladder) are slower still.
+const CARRY_SPEED := 1.62
+const HEAVY_SPEED := 1.32
+const EMPTY_SPEED := 2.64
+const HOME_SPEED := 3.84
 const HEAVY := ["beam", "door", "mattress", "ladder", "barrow"]
 const GUN_PARTS := ["barrel", "stock", "Lock_plate_detail", "Shotgun_receiver_and_trigger"]
 const BUILDERS := 3
@@ -120,12 +121,19 @@ const BUILDERS := 3
 func _make_carrier(kind: String, model_name := "") -> Node3D:
 	var c := Node3D.new()
 	var base_name: String = model_name if model_name != "" else CARRIERS[_rng.randi() % CARRIERS.size()]
-	var model := Art.model(base_name + "_carry") if Art.has_tripo_carrier(base_name + "_carry") else Art.model(base_name)
+	# the "tuck" body walks with elbows bent and the load against the belly; the older "carry" body (arms straight out) is only a fallback
+	var model: Node3D = null
+	for suffix in ["_tuck", "_carry"]:
+		if model == null and Art.has_tripo_carrier(base_name + suffix):
+			model = Art.model(base_name + suffix)
+			model.set_meta("tucked", suffix == "_tuck")
+	if model == null:
+		model = Art.model(base_name)
 	if model == null:
 		model = Node3D.new()
 	c.add_child(model)
 	c.set_meta("model", model)
-	c.set_meta("loco", Locomotion.new(model, "carrier"))      # proper steps, bent knees, a lean back under the weight
+	c.set_meta("loco", Locomotion.new(model, "hauler" if model.has_meta("tucked") else "carrier"))      # proper steps, bent knees, a lean back under the weight
 	c.set_meta("kind", kind)
 	# the load is a child of the model (it turns with him) held at the hands: both arms are raised to it, the gun parts are hidden
 	var junk := _make_piece(kind)
@@ -199,6 +207,7 @@ func _builder(idx: int) -> void:
 		var v := _carry_speed(kind)
 		var sx: float = SLOTS[slot].x
 		var stand := Vector3(site_x + sx - 0.45 * (1.0 if sx >= 0.0 else -1.0), 0.0, 0.6 + SLOTS[slot].z * 0.9)
+		await _heave(c)
 		for leg in [Vector3(door_x, 0.0, 0.6), Vector3(stand.x, 0.0, 0.6), stand]:
 			await _walk(c, leg, v)
 			if _stopped:
@@ -214,6 +223,17 @@ func _builder(idx: int) -> void:
 				_dismiss(c)
 				return
 		_dismiss(c)
+
+# At the door he hoists the load: a quick crouch, then he straightens with it before setting off.
+func _heave(c: Node3D) -> void:
+	var pose := c.get_meta("pose") as CarrierPose
+	var loco := c.get_meta("loco") as Locomotion
+	var tw := c.create_tween()
+	c.set_meta("tw",tw)
+	tw.tween_method(func(t: float):
+		pose.apply(get_process_delta_time(),loco,0.0,.45*sin(PI*t)*(1.0-.4*t)),0.0,1.0,.55)
+	await tw.finished
+	pose.apply(0.0,loco,0.0)
 
 # The carrier stoops, the load leaves his hands and is set on the pile; his arms drop and he straightens up.
 func _put_down(c: Node3D, slot: int, kind: String) -> void:
@@ -295,7 +315,7 @@ func _go_home(c: Node3D) -> void:
 	var door_x := level.nearest_door(site_x)
 	var door_z := level.door_z(door_x)
 	for leg in [Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
-		await _walk(c, leg, 3.2)
+		await _walk(c, leg, HOME_SPEED)
 	_dismiss(c)
 
 # Cover only once the last piece is really lying on the pile, not when the last slot is handed out.

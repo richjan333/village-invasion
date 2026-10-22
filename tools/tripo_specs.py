@@ -70,3 +70,14 @@ SPECS["milan"] = {
              "the other arm raised to the side with the open hand spread, eyebrows up, eyes wide, mouth open shouting. No object in his hands. "
              "Body seen from the side front three-quarter angle, facing right, face visible."),
 }
+
+# Natural carrying / jogging pose for the barricade builders: elbows tucked in, forearms forward at waist height, so the same body reads both with a load
+# held against the belly and as a brisk jog with empty hands (the old "carry" pose had the arms straight out like a zombie).
+TUCK_POSE = ("He is walking briskly in a natural carrying and jogging pose: mid-stride, one knee lifted, torso leaning slightly forward, "
+             "both elbows bent about 90 degrees and tucked close to his body, forearms pointing forward at waist height, hands held close together in front of his belly, "
+             "fingers loosely curled as if holding a heavy box which is NOT in the picture. Do not draw any box, plank or object, the hands are empty. "
+             "The body is seen from the side front three-quarter angle, moving to the right, face visible, relaxed determined expression.")
+for _n in _WHO:
+    SPECS[_n + "_tuck"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n],
+                           "pose": TUCK_POSE.replace("NOT in the picture.", "NOT in the picture (no cane either).") if _n == "old" else TUCK_POSE, "faces": 12000}
+SPECS["cap_tuck"] = {**SPECS["cap_carry"], "pose": TUCK_POSE, "faces": 12000}

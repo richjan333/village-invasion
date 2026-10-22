@@ -15,6 +15,7 @@ const STYLES := {
 	"stroll":  {"amp": 0.62, "knee": 0.95, "cpm": 0.5, "bob": 0.03, "lean": 0.08, "arm": 0.7, "squash": 0.3, "top": 2.2, "damp": 15.0, "stretch": 3.0, "gait": true, "acc_lean": 0.1},
 	"panic":   {"amp": 1.0, "knee": 1.7, "cpm": 0.44, "bob": 0.07, "lean": 0.24, "arm": 1.15, "squash": 0.8, "top": 4.4, "damp": 15.0, "stretch": 3.0, "gait": true, "acc_lean": 0.12, "push": 1.0},
 	"carrier": {"amp": 0.5, "knee": 0.95, "cpm": 0.55, "bob": 0.02, "lean": -0.05, "arm": 0.0, "squash": 0.4, "top": 1.6, "damp": 15.0, "stretch": 3.0},
+	"hauler":  {"amp": 0.36, "knee": 0.85, "cpm": 0.62, "bob": 0.035, "lean": 0.0, "arm": 0.0, "squash": 0.4, "top": 2.0, "damp": 15.0, "stretch": 3.0},
 	"runner":  {"amp": 1.15, "knee": 1.9, "cpm": 0.42, "bob": 0.09, "lean": 0.30, "arm": 0.9, "squash": 1.1, "top": 4.2},
 	"heavy":   {"amp": 0.6, "knee": 0.9, "cpm": 0.7, "bob": 0.12, "lean": 0.06, "arm": 0.35, "squash": 1.4, "top": 1.5},
 }

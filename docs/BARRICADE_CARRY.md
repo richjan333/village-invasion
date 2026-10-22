@@ -31,3 +31,12 @@ flatpak run org.godotengine.Godot --headless --fixed-fps 60 --path . -- --skipin
 ```
 
 `--carry-film` přehraje tři ukázkové cesty, určené pro `--write-movie`. `--carry-gallery --carry-review=/ABS/DIR` uloží obrazové vzorky šesti modelů se třemi typy nákladu. Bez `--carry-film` se zároveň kontrolují všechny kontakty a přerušení pokládání.
+
+## Přirozená chůze nosičů (22. 10. 2026)
+
+- Nosiči mají nové těla `villager_*_tuck.glb` (Tripo, 6 postav): lokty pokrčené, předloktí vpřed v pase, pěsti drží náklad u břicha. Stejné tělo funguje při nošení i při svižném běhu s prázdnýma rukama zpět; starší `_carry` (ruce natažené jako zombie) zůstává jen jako záloha.
+- Rychlosti o 20 % výš: 1,62 m/s s nákladem, 1,32 m/s těžké věci, 2,64 m/s zpět, 3,84 m/s domů při fázi 2. Locomotion styl `hauler` má menší krok pro ohnuté držení.
+- `CarrierPose._body_motion` točí trupem (`Upper`) proti kroku, naklání ho na stranu nosné nohy, s nákladem se mírně zakloní a prázdný se předkloní; náklad lehce poskakuje. Před odchodem ode dveří nosič náklad „vyzdvihne" (`_heave`).
+- Postup výroby těl: `tools/tripo_character.py NAME_tuck`, `rebake_neighbour_texture.py`, pak `split_neighbour_aim.py` s `FORWARD_AXIS=+Y` a `HIP_FRACTION=0.44` (sukně a plášť `0.36`, m3 `0.47` s `SLIVER_CLEAN=25`). Pózy a prompt jsou v `tools/tripo_specs.py` (`TUCK_POSE`).
+- Náhled: `godot --path . scenes/tests/carrier_view.tscn -- --model=villager_cap --kind=beam --shotdir=DIR`.
+- Známá vada: vestě m3 vlají tenké pásky látky u kolen (artefakt Tripo sítě po rozdělení na nohy).
