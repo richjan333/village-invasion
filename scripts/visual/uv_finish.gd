@@ -62,11 +62,11 @@ static func apply(room: Node3D) -> void:
 			_detail(parent, Vector3(x,1.93,0)-offset, Vector3(.065,.09,.05), Color("c79d7d"))
 		_detail(parent, Vector3(0,1.90,.28)-offset, Vector3(.06,.08,.075), Color("d0a888"))
 		for x in [-.1,.1]:
-			_detail(parent, Vector3(x,1.93,.271)-offset, Vector3(.052,.035,.022), Color("e5ddd0"))
-			_detail(parent, Vector3(x,1.93,.29)-offset, Vector3(.023,.027,.012), Color("302b28"))
-		_detail(parent, Vector3(0,1.79,.235)-offset, Vector3(.08,.018,.024), Color("765047"))
+			_detail(parent, Vector3(x,1.93,.271)-offset, Vector3(.052,.035,.022), Color("e5ddd0")).set_meta("uv_part", "eye")
+			_detail(parent, Vector3(x,1.93,.29)-offset, Vector3(.023,.027,.012), Color("302b28")).set_meta("uv_part", "eye")
+		_detail(parent, Vector3(0,1.79,.235)-offset, Vector3(.08,.018,.024), Color("765047")).set_meta("uv_part", "mouth")      # UvCommittee blinks the eyes and opens the mouth
 
-static func _detail(parent: Node3D, pos: Vector3, radii: Vector3, color: Color) -> void:
+static func _detail(parent: Node3D, pos: Vector3, radii: Vector3, color: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
@@ -78,3 +78,4 @@ static func _detail(parent: Node3D, pos: Vector3, radii: Vector3, color: Color) 
 	mi.scale = radii
 	mi.material_override = Art.visual.material(color,.65,0,6)
 	parent.add_child(mi)
+	return mi
