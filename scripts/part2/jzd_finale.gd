@@ -32,6 +32,7 @@ var _reveal_tween: Tween
 var _cow_tween: Tween
 var _hull: Hull
 var _covers: Array[Vector2] = []
+var fx: JzdFinaleFx
 
 func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part2Evidence) -> void:
 	player = p
@@ -70,6 +71,11 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	cs.shape = shape
 	_hull.add_child(cs)
 	saucer.add_child(_hull)
+	fx = JzdFinaleFx.new()
+	add_child(fx)
+	fx.setup(self)
+	for i in 3:
+		nodes[i].disabled.connect(fx.on_node_down.bind(i))
 	# Cage is scenery, with no layer-4 target on cows or bars.
 	gate = Node3D.new()
 	gate.position = Vector3(1850, 0, -3.0)
@@ -144,6 +150,7 @@ func start() -> void:
 	for cow in cows:
 		_cow_tween.tween_property(cow, "position:y", 2.8, 7).set_trans(Tween.TRANS_SINE)
 	nodes[0].start()
+	fx.on_start()
 
 func _begin_stage(index: int) -> void:
 	stage = index
@@ -250,6 +257,7 @@ func rescue() -> void:
 		if beam.hp > 0:
 			beam.shutdown()
 	_hull.set_deferred("collision_layer", 0)
+	fx.on_rescue()
 	player.invulnerable = true
 	player.locked = true      # the epilogue is a cutscene (Enter / Space skip it)
 	camera.focus_active = true
@@ -261,6 +269,8 @@ func rescue() -> void:
 		tw.parallel().tween_property(cow, "position:y", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func():
 		rescued = cows.size()
+		fx.on_cows_landed()
+		fx.on_depart()
 		Game.say("Kája: Oni je… odvážejí.", 3.4))
 	for i in cows.size():
 		tw.parallel().tween_property(cows[i], "position", Vector3(1824 - i * 2, 0, -1.8 - i * 0.7), 5.0).set_trans(Tween.TRANS_SINE)

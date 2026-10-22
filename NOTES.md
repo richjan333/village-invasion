@@ -121,3 +121,9 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
   na ulici proběhne krátká scéna s Milanem (`scripts/milan_scene.gd`, už jen „zamknu se doma, ať ti flinta pálí“; Enter/mezerník přeskočí). Žádný střih ani teleport: Kája
   jde rovnou dál po ulici (x ≈ 7 m).
 - `--skipintro` void nepoužívá (svět zůstává). Testy: `godot --headless --path . -- --introtest` (celý úvod včetně telefonu) a `-- --exittest`.
+
+## JZD – detaily a animace 
+- Země: `shaders/farm_ground.gdshader` (bláto, sláma, koleje, kaluže). Oživení: `scripts/part2/zones/jzd_life.gd` (můry u lamp, blikající lampa, vlající vlajka `shaders/flag.gdshader`, kouř z komínu, maják na siláži, vrány co uletí, traktory na volnoběh, majáky mimozemšťanů se rozsvěcí v řetězci, sláma ve větru, mlha, pátrací světla na obzoru).
+- Zařízení dvora: `jzd_props.gd` (dřevo, palety, konve na mléko, nástěnka, vodárna, sloupy elektrického vedení, sudy, hadice, kaluže/skvrny, plevel).
+- Finále: `scripts/part2/jzd_finale_fx.gd` (příletová animace talíře, kolo světel, zvedací paprsek s jiskrami a kruhem na zemi, krávy se otáčejí, dopad s prachem, odlet s třesením kamery); štít a pulzování uzlů v `abduction_beam.gd`.
+- Dev: `godot --path . -- --skipintro --part2=jzd --shot-x=1816 --shot-delay=3 --shot=out.png`.

@@ -48,6 +48,8 @@ var show_source := false
 var height := HEIGHT
 var source: Node3D
 var _source_tween: Tween
+var _shield: MeshInstance3D
+var _shield_mat: StandardMaterial3D
 
 func setup(p: Player, node_position: Vector3) -> void:
 	player = p
@@ -78,6 +80,22 @@ func setup(p: Player, node_position: Vector3) -> void:
 	_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marker.position = Vector3(0, 2.3, 0)
 	node_visual.add_child(_marker)
+	_shield = MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 1.05
+	sph.height = 2.1
+	sph.radial_segments = 20
+	sph.rings = 10
+	_shield.mesh = sph
+	_shield_mat = StandardMaterial3D.new()
+	_shield_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shield_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_shield_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shield_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shield_mat.albedo_color = Color(1.0, 0.72, 0.3, 0.2)
+	_shield.material_override = _shield_mat
+	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node_visual.add_child(_shield)
 	hurtbox = Hurtbox.new()
 	hurtbox.beam = self
 	hurtbox.collision_layer = 4
@@ -173,6 +191,8 @@ func _refresh() -> void:
 		source.visible = true
 	_node_label.text = "NAPÁJECÍ UZEL" if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT – nejdřív svítící uzel")
 	_node_label.modulate = Color("a7ffdf") if vulnerable and hp > 0 else (Color("a0a8a0") if hp <= 0 else Color("edbb79"))
+	if _shield:
+		_shield.visible = not vulnerable and hp > 0
 	_core.color = Color("8effe2") if vulnerable and hp > 0 else Color("59616b")
 	_core.energy = 2.2 if vulnerable and hp > 0 else 0.0
 	var lit := ceili(float(hp) / HIT) if vulnerable else 0      # cells left: three hits to go, two, one
@@ -187,18 +207,23 @@ func contains(point: Vector3) -> bool:
 	var radius := lerpf(RADIUS, 0.35, clampf(local.y / height, 0.0, 1.0))
 	return local.y >= 0 and local.y <= height and Vector2(local.x, local.z).length() <= radius
 
+# Presentation only: the live node turns and pulses, hotter while its beam charges, and jolts on a hit; a sleeping node's shield flickers amber.
 func _process(delta: float) -> void:
 	_clock += delta
+	if node_visual == null:
+		return
 	if _marker and _marker.visible:
 		_marker.position.y = 2.3 + sin(_clock * 4.0) * 0.14
-	if _core and _flash > 0.0:
-		_flash = maxf(_flash - delta * 3.5, 0.0)
-		_core.energy = (2.2 if vulnerable and hp > 0 else 0.0) + 9.0 * _flash
-		node_visual.scale = Vector3.ONE * (1.0 + 0.22 * _flash)
-		node_visual.rotation.z = sin(_clock * 60.0) * 0.12 * _flash
-	elif node_visual and node_visual.scale != Vector3.ONE:
-		node_visual.scale = Vector3.ONE
-		node_visual.rotation.z = 0.0
+	_flash = maxf(_flash - delta * 3.5, 0.0)
+	var rate := 2.0 if phase == Phase.ACTIVE else (6.0 if phase == Phase.WARNING else 1.0)
+	if hp > 0:
+		node_visual.rotation.y += delta * (1.2 + rate * 0.5)
+	if _core:
+		_core.energy = (2.2 + sin(_clock * rate * 2.0) if vulnerable and hp > 0 else 0.0) + 9.0 * _flash
+	node_visual.scale = Vector3.ONE * ((1.0 if hp > 0 else 0.8) + 0.22 * _flash)
+	node_visual.rotation.z = sin(_clock * 60.0) * 0.12 * _flash
+	if _shield and _shield.visible:
+		_shield_mat.albedo_color.a = 0.13 + 0.08 * sin(_clock * 5.0) + 0.05 * sin(_clock * 23.0)
 
 func _physics_process(delta: float) -> void:
 	if not Game.part2 or Game.state != Game.State.PLAY or not is_instance_valid(player) or player.dead:
