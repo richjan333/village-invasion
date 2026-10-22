@@ -4,6 +4,7 @@ extends RefCounted
 # trusses and full-depth gantry bridges. Alternating open yards show the sky.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const Welding = preload("res://scripts/part2/zones/industry_life.gd")
+const Civil = preload("res://scripts/part2/zones/civil_defense.gd")
 const RUST := Color("925e45")
 const TEAL := Color("426b70")
 const STEEL := Color("394b54")
@@ -47,6 +48,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			c.box(Vector3(x + 3.5, 0.04, -3.4), Vector3(3.2, 0.08, 2.2), Color("777263"))
 			c.prop("junk_wire", Vector3(x + 7, 0, -6), 0.7, 0, false, false)
 		Life.finish(c)
+	_civil_defense(k)
 	_gate(k)
 	_meter(k)
 	_kuba(k)
@@ -298,3 +300,27 @@ static func evidence() -> Dictionary:
 		"text": "D2 – Elektroměr. V noci špička 400 %, pak nula. Zdroj: nad.",
 		"line": "Kája: Něco nad námi sebralo proud. A zhaslo. Co tohle dělá?",
 		"next": "Sleduj vedení přes pole k JZD Rudý Říjen. 4 km →"}
+
+# Transition from the estate: a last tape-marked barricade held by neighbours with armbands, and a distant fight in the factory backdrop
+# (flashes, tracers, smoke at z <= -24, well behind the halls) that has nothing to do with the hero.
+static func _civil_defense(k: Part2Kit) -> void:
+	var c := Life.chunk(k, "IndustryCivilDefense")
+	Civil.barricade(c, 1163.0, -6.5, 12.0)
+	c.label("ZÓNA CIVILNÍ OBRANY\nPRŮCHOD PO PÁSCE", Vector3(1163, 3.6, -6.2), 52, 0.004, YELLOW)
+	Life.finish(c)
+	var defenders := [["villager_f3", 1159.6, 1.0], ["villager_m3", 1161.2, 1.0], ["villager_old", 1166.4, 1.0]]
+	for i in defenders.size():
+		var d: Array = defenders[i]
+		var a := StageActor.create(k.root, String(d[0]), Vector3(float(d[1]), 0, -8.2), 0, "civil%d" % i)
+		a.face(float(d[2]))
+		Civil.armband(a)
+		if i == 1:
+			a.point(1.0, 0.3, 3.0)
+	var fight := Civil.new()
+	fight.name = "IndustryFight"
+	k.root.add_child(fight)
+	for x in [1186.0, 1213.0, 1241.0, 1258.0, 1290.0]:
+		fight.add_spot(x, 1.2, -26.0)
+		fight.add_spot(x + 9.0, 5.5, -36.0)
+	for x in [1198.0, 1250.0, 1301.0]:
+		fight.smoke(x, -34.0, 16.0)
