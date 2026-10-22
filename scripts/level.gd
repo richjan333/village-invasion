@@ -2299,6 +2299,14 @@ func _backdrop() -> void:
 			_prop(m, Vector3(x + rng.randf_range(-1.5, 1.5), 0, rng.randf_range(-6.5, -4.6) - setback), rng.randf_range(0.8, 1.45))
 		x += rng.randf_range(8.0, 15.0)      # fewer background trees: each Codex crown is thousands of triangles
 	# (the big mother ships were removed from the skyline: the small saucers and beams of Ambient stay)
+	_estate_grove()
+
+# The panelák grove of part 2 pushed far behind the family houses: real slabs and a lawn instead of flat cut-out layers. It lives in its own node, so the scenery swap keeps it.
+func _estate_grove() -> void:
+	var holder := Node3D.new()
+	holder.name = "EstateGrove"
+	add_child(holder)
+	EstateBackdrop.build(Part2Kit.new(holder), MIN_X, END_X, -36.0, 20.0, 20.0)
 
 func _process(delta: float) -> void:
 	_clock += delta
