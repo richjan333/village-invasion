@@ -1579,7 +1579,7 @@ func _introtest() -> void:
 		fails.append("window worked before the phone call")
 	story.skip_cine()                                  # Enter skips the rest of the film: Kája is at the phone and picks up
 	await get_tree().create_timer(2.0).timeout
-	if absf(player.global_position.y - (Level.F2 + 0.05)) > 0.3 or player.global_position.x < -3.0:
+	if absf(player.global_position.y - 0.05) > 0.3 or player.global_position.x > -4.0:
 		fails.append("Kája is not at the phone after the film (x=%.1f y=%.1f)" % [player.global_position.x, player.global_position.y])
 	await get_tree().create_timer(25.0).timeout        # Milan's call
 	if story.stage != "wake" or player.locked:
