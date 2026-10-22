@@ -24,7 +24,6 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	milan.visible = true
 	var run := create_tween()
 	run.tween_property(milan, "position:x", STAGE_X + 0.4, 1.3).set_trans(Tween.TRANS_SINE)
-	_hop(milan, 5, 0.26)
 	await _pause(1.4)
 	player.script_speed = 3.0
 	var step := create_tween()
@@ -51,7 +50,6 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	create_tween().tween_property(player, "global_position:x", STAGE_X + 2.6, 1.5)
 	var away := create_tween()
 	away.tween_property(milan, "position:x", STAGE_X + 8.0, 1.6).set_delay(0.6).set_trans(Tween.TRANS_SINE)
-	_hop(milan, 6, 0.22)
 	await _pause(1.7)
 	player.script_speed = 0.0
 	cam.focus_active = false
