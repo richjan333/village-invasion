@@ -59,6 +59,8 @@ var _window_gun_z := 0.0
 var _window_arm_z := 0.0
 var _window_hand := Vector3(0, -.6, 0)
 var _head: Node3D
+var gesture_l := 0.0            # scripted arm angles (rad, ArmL / ArmR rotation.z) used while standing still, e.g. Milan waving
+var gesture_r := 0.0
 var _last_x := 0.0
 var _have_x := false
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
@@ -436,9 +438,9 @@ func _life(delta: float) -> void:
 		var ar := _model.get_node_or_null("ArmR") as Node3D
 		var k: float = float(_loco_idle.style.arm)
 		if al:
-			al.rotation.z = lerpf(al.rotation.z, -_loco_idle.thigh[0] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(al.rotation.z, 0.0, minf(delta * 8.0, 1.0))
+			al.rotation.z = lerpf(al.rotation.z, -_loco_idle.thigh[0] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(al.rotation.z, gesture_l, minf(delta * 8.0, 1.0))
 		if ar:
-			ar.rotation.z = lerpf(ar.rotation.z, -_loco_idle.thigh[1] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(ar.rotation.z, 0.0, minf(delta * 8.0, 1.0))
+			ar.rotation.z = lerpf(ar.rotation.z, -_loco_idle.thigh[1] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(ar.rotation.z, gesture_r, minf(delta * 8.0, 1.0))
 		_model.position.y = _loco_idle.body_y
 		_model.rotation.z += -_loco_idle.lean * float(facing) * running
 

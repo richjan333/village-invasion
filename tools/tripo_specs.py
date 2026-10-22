@@ -81,3 +81,8 @@ for _n in _WHO:
     SPECS[_n + "_tuck"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n],
                            "pose": TUCK_POSE.replace("NOT in the picture.", "NOT in the picture (no cane either).") if _n == "old" else TUCK_POSE, "faces": 12000}
 SPECS["cap_tuck"] = {**SPECS["cap_carry"], "pose": TUCK_POSE, "faces": 12000}
+
+# Uncle Milan for the walk / run cycle: arms hang down and slightly away from the body (A-pose) so they can be split off as ArmL / ArmR pivots.
+SPECS["milan_walk"] = {**SPECS["milan"], "pose": ("He stands relaxed upright in a neutral A-pose seen from the side front three-quarter angle, facing right, face visible: "
+    "BOTH arms hang straight down and slightly away from the body (about 30 degrees gap between arm and coat), open relaxed hands with fingers visible, "
+    "feet slightly apart, calm face. No object in his hands, nothing pointing at the sky.")}
