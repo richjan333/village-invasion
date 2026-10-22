@@ -59,6 +59,8 @@ var _window_gun_z := 0.0
 var _window_arm_z := 0.0
 var _window_hand := Vector3(0, -.6, 0)
 var _head: Node3D
+var _last_x := 0.0
+var _have_x := false
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
 var _look_t := randf() * 20.0
 var _look_goal := 0.0
@@ -117,7 +119,7 @@ func _ready() -> void:
 	if not armed:
 		Art.set_civilian_pose(_model, true)
 	if mode == "stand":
-		_loco_idle = Locomotion.new(_model, "villager")
+		_loco_idle = Locomotion.new(_model, "panic" if model_name == "milan" else "villager")
 	if mode == "window":
 		var stick := _model.find_child("Walking_stick", true, false) as Node3D
 		if stick: stick.hide() # leave walking props inside, not hanging through the sill
@@ -413,7 +415,14 @@ func _life(delta: float) -> void:
 		_head.rotation.y = _look
 		_head.rotation.z = sin(_breath * 0.9) * 0.03
 	if _loco_idle:
-		_loco_idle.update(delta, 0.0, true, 0.0)
+		# a scripted stroll or run (tweened position) is turned into real steps: speed along the facing drives the walk cycle
+		var spd := 0.0
+		if _have_x and delta > 0.0:
+			spd = (global_position.x - _last_x) / delta * float(facing)
+		_last_x = global_position.x
+		_have_x = true
+		var accel := (spd - _loco_idle._speed_s) / maxf(delta, 0.001)
+		_loco_idle.update(delta, spd, true, 0.0, 0.0, clampf(accel, -20.0, 20.0))
 		var ll := _model.get_node_or_null("LegL") as Node3D
 		var lr := _model.get_node_or_null("LegR") as Node3D
 		if ll:
@@ -422,6 +431,16 @@ func _life(delta: float) -> void:
 		if lr:
 			lr.rotation.z = _loco_idle.thigh[1]
 			Rig.set_knee(lr, _loco_idle.flex[1])
+		var running := clampf(absf(spd) / 3.0, 0.0, 1.0)
+		var al := _model.get_node_or_null("ArmL") as Node3D
+		var ar := _model.get_node_or_null("ArmR") as Node3D
+		var k: float = float(_loco_idle.style.arm)
+		if al:
+			al.rotation.z = lerpf(al.rotation.z, -_loco_idle.thigh[0] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(al.rotation.z, 0.0, minf(delta * 8.0, 1.0))
+		if ar:
+			ar.rotation.z = lerpf(ar.rotation.z, -_loco_idle.thigh[1] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(ar.rotation.z, 0.0, minf(delta * 8.0, 1.0))
+		_model.position.y = _loco_idle.body_y
+		_model.rotation.z += -_loco_idle.lean * float(facing) * running
 
 # --- speech bubble: shouted once when the hero comes near
 func _bubble_check() -> void:
