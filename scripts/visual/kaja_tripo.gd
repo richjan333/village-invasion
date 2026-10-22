@@ -9,6 +9,11 @@ var to_model := Transform3D.IDENTITY
 var legs: Array = []
 var arms: Array = []
 var driven: Array[int] = []
+var spine: Array[int] = []      # Spine_0, Spine_1, chest (Tripo calls it Head_0: the clavicles hang on it)
+var neck: Array[int] = []       # Head_1 (neck), Head_2 (head)
+var clavicles: Array[int] = []
+var gun_base := Vector3.ZERO
+var _near_rest := Vector3.ZERO
 
 static func attach(root: Node3D) -> void:
 	var body := BODY_SCENE.instantiate() as Node3D
@@ -101,6 +106,24 @@ func _ready() -> void:
 		driven.append_array([thigh, shin, upper, lower, hand])
 	legs.sort_custom(func(a, b): return a.z > b.z)
 	arms.sort_custom(func(a, b): return a.z > b.z)
+	# The upper body (HeroUpperBody) bends these; a rig without them keeps a rigid torso.
+	for label in ["spine_0", "spine_1", "head_0"]:
+		var b := _named(label)
+		if b >= 0:
+			spine.append(b)
+	for label in ["head_1", "head_2"]:
+		var b := _named(label)
+		if b >= 0:
+			neck.append(b)
+	for arm in arms:
+		var c := skeleton.get_bone_parent(arm.upper)
+		if c >= 0 and not c in spine:
+			clavicles.append(c)
+	driven.append_array(spine)
+	driven.append_array(neck)
+	driven.append_array(clavicles)
+	gun_base = (model.get_node("GunPivot") as Node3D).position
+	_near_rest = to_model * skeleton.get_bone_global_rest(arms[0].upper).origin
 	process_priority = 50
 	pose()
 
@@ -113,12 +136,20 @@ func _bone(suffix: String) -> int:
 			return i
 	return -1
 
+func _named(suffix: String) -> int:
+	for i in skeleton.get_bone_count():
+		if String(skeleton.get_bone_name(i)).to_lower().ends_with(suffix):
+			return i
+	return -1
+
 func _process(_delta: float) -> void:
 	pose()
 
 func pose() -> void:
 	for bone in driven:
 		skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+	for c in clavicles:
+		skeleton.set_bone_pose_position(c, skeleton.get_bone_rest(c).origin)
 	for i in 2:
 		var proxy := model.get_node("LegL" if i == 0 else "LegR") as Node3D
 		var knee := Rig.knee_skeleton(proxy)
@@ -128,6 +159,12 @@ func pose() -> void:
 			_rotate_model_axis(legs[i].shin, q.get_euler().z)
 	var gun := model.get_node("GunPivot") as Node3D
 	var civilian := model.get_node_or_null("CivilianNearArm") as Node3D
+	var up: HeroUpperBody = model.get_meta("upper_body") if model.has_meta("upper_body") else null
+	if up and not spine.is_empty():
+		_pose_upper(up)
+		# the gun stock rides on the near shoulder: where the chest moved it, the gun goes too; recoil slides it along its own axis
+		var near_now := to_model * skeleton.get_bone_global_pose(arms[0].upper).origin
+		gun.position = gun_base + (near_now - _near_rest) + gun.basis.x.normalized() * up.gun_slide + up.gun_offset
 	for i in 2:
 		var arm: Dictionary = arms[i]
 		var shoulder := to_model * skeleton.get_bone_global_rest(arm.upper).origin
@@ -139,12 +176,43 @@ func pose() -> void:
 			target = gun.transform * grip
 		else:
 			var swing := civilian.rotation.z if i == 0 and civilian else (model.get_node("ArmB") as Node3D).rotation.z
-			var reach := _arm_length(arm) * to_model.basis.get_scale().x * 0.94
-			target = shoulder + Basis(Vector3(0, 0, 1), swing) * Vector3(0, -reach, 0)
+			var bend := up.elbow if up else 0.0
+			shoulder = to_model * skeleton.get_bone_global_pose(arm.upper).origin
+			bend *= 0.35 + 0.65 * clampf(swing / 0.45, 0.0, 1.0)      # the forearm folds up as the arm swings forward
+			var reach := _arm_length(arm) * to_model.basis.get_scale().x * (0.94 - 0.2 * bend)
+			# a chubby lad: the arms hang a touch behind and outside the belly, so the swing reads from the side
+			target = shoulder + Basis(Vector3(0, 0, 1), swing - 0.12) * Vector3(0.12 * bend, -reach, 0) + Vector3(0, 0, 0.05 if i == 0 else -0.05)
 		arm["target"] = target
-		_solve_arm(arm, to_model.affine_inverse() * target, i == 0)
+		_solve_arm(arm, to_model.affine_inverse() * target, i == 0, not gun.visible)
 		if gun.visible:
 			_grip_hand(arm, i == 0, gun.basis)
+
+# Spine, chest, neck and head from HeroUpperBody; each joint takes its share of the bend so the back curves instead of hinging.
+func _pose_upper(up: HeroUpperBody) -> void:
+	var share := [0.38, 0.32, 0.30]
+	for k in spine.size():
+		var s: float = share[mini(k, 2)]
+		_rotate_posed(spine[k], Vector3(0, 0, 1), up.spine_pitch * s)
+		_rotate_posed(spine[k], Vector3(0, 1, 0), up.spine_twist * s)
+		_rotate_posed(spine[k], Vector3(1, 0, 0), up.spine_roll * s)
+	for k in neck.size():
+		_rotate_posed(neck[k], Vector3(0, 0, 1), up.head_pitch * 0.5)
+		_rotate_posed(neck[k], Vector3(0, 1, 0), up.head_twist * 0.5)
+	for c in clavicles:
+		var parent := skeleton.get_bone_global_pose(skeleton.get_bone_parent(c)).basis
+		var lift := parent.inverse() * (to_model.basis.inverse() * Vector3(0, up.shrug, 0))
+		skeleton.set_bone_pose_position(c, skeleton.get_bone_rest(c).origin + lift)
+
+# Rotates a bone about a model-space axis through its current (posed) frame, so stacked joints add up.
+func _rotate_posed(bone: int, axis: Vector3, angle: float) -> void:
+	if absf(angle) < 1e-5:
+		return
+	var g := skeleton.get_bone_global_pose(bone).basis
+	var a := (to_model.basis.inverse() * axis).normalized()
+	var desired := Basis(a, angle) * g
+	var p := skeleton.get_bone_parent(bone)
+	var parent := skeleton.get_bone_global_pose(p).basis if p >= 0 else Basis.IDENTITY
+	skeleton.set_bone_pose_rotation(bone, (parent.inverse() * desired).orthonormalized().get_rotation_quaternion())
 
 func _rotate_model_axis(bone: int, angle: float) -> void:
 	var rest := skeleton.get_bone_global_rest(bone)
@@ -157,7 +225,7 @@ func _arm_length(arm: Dictionary) -> float:
 	var c := skeleton.get_bone_global_rest(arm.hand).origin
 	return a.distance_to(b) + b.distance_to(c)
 
-func _solve_arm(arm: Dictionary, target: Vector3, near: bool) -> void:
+func _solve_arm(arm: Dictionary, target: Vector3, near: bool, free := false) -> void:
 	var a := skeleton.get_bone_global_pose(arm.upper).origin
 	var b := skeleton.get_bone_global_pose(arm.lower).origin
 	var c := skeleton.get_bone_global_pose(arm.hand).origin
@@ -166,6 +234,8 @@ func _solve_arm(arm: Dictionary, target: Vector3, near: bool) -> void:
 	var direction := (target - a).normalized()
 	var distance := clampf(a.distance_to(target), absf(upper_len - lower_len) + 0.001, upper_len + lower_len - 0.001)
 	var down := (to_model.basis.inverse() * Vector3(-0.1, -1, 1.5 if near else -1.0)).normalized()
+	if free:
+		down = (to_model.basis.inverse() * Vector3(-1.0, -0.2, 0.25 if near else -0.25)).normalized()      # hanging arms: elbows bend backwards
 	var bend := down - direction * down.dot(direction)
 	if bend.length_squared() < 0.001:
 		bend = to_model.basis.inverse() * Vector3(-1, 0, 0)
