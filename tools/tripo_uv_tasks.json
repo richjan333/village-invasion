@@ -1,0 +1,81 @@
+{
+ "uv_chair": {
+  "image": "eb5001dc-299e-491a-9432-6630a5f33833",
+  "model": "ff663619-ff29-4d4f-a44e-80e27acc2612",
+  "rig": "bf95e688-8e54-4ad9-9529-cfa0e4c31e9c"
+ },
+ "uv_chairseat": {
+  "image": "1d057281-449e-41f9-8f67-8570f242d549",
+  "model": "4032d662-7628-48f4-af5b-53f241981319"
+ },
+ "uv_chandelier": {
+  "image": "26a706d4-5334-4a31-be56-215435793917",
+  "model": "d075d574-4273-4f36-bf44-c2f740836985"
+ },
+ "uv_clock": {
+  "image": "087e2e07-fa1e-49bd-92c9-2be5e1722963",
+  "model": "db71b699-42ca-4060-8d87-46f39283c1bb"
+ },
+ "uv_door": {
+  "image": "a7f7313d-6e2f-4bc1-8be0-6f65b3fc072d",
+  "model": "240db7aa-98fd-45df-8456-ea681e6879f4"
+ },
+ "uv_loudspeaker": {
+  "image": "a677a2b3-d0e8-47b6-988f-91f9a2b99feb",
+  "model": "3f4a3ffb-d333-4682-ad42-022da4d6438d"
+ },
+ "uv_projector": {
+  "image": "fb7fd6ab-6731-4999-8b4a-4c900299c91b",
+  "model": "0b963434-fc51-4388-a77c-4e87dca306f6"
+ },
+ "uv_secretary": {
+  "image": "1b9c8a57-ed31-4bc8-a38c-71b749cf5497",
+  "model": "eb924381-154a-43e4-b7f4-05bf18fda8c0",
+  "rig": "291aa45a-bd23-47d1-872a-ae038a85320d"
+ },
+ "uv_table": {
+  "image": "9805ac14-2cbd-4982-b881-5090d058e7ab",
+  "model": "98229e5b-eee5-4824-8967-a13bcde0e76e"
+ },
+ "uv_typewriter": {
+  "image": "e8170575-f382-464a-90bf-ed22a570fee7",
+  "model": "2a80dd24-e585-4808-a151-268b1116bdf8"
+ },
+ "uv_writer": {
+  "image": "ad9ad766-c272-4af6-9fad-1d4a4d2d2532",
+  "model": "36857d9f-1c4b-4aee-b3a0-1dcb4c629cc6",
+  "rig": "c4880f2d-bf4d-4f46-9b2d-e9fcedb9d28c"
+ },
+ "uv_bookshelf": {
+  "image": "aa19ef55-6396-4074-a330-e9e05259288f",
+  "model": "b3192aca-06b8-4d31-8612-e26c305f36e1"
+ },
+ "uv_coatrack": {
+  "image": "ef45d365-67bf-49b7-a20e-d0045b939f71",
+  "model": "600cd8e2-9c16-4f6c-b3c6-89a2819687ff"
+ },
+ "uv_crt": {
+  "image": "0de44004-22e2-4711-9c89-e2cabc5cc677",
+  "model": "5dbeedf9-cca3-43d0-9d26-be676a8840a1"
+ },
+ "uv_floorlamp": {
+  "image": "646fe5d6-a394-4faf-8186-3a8df34d40a6",
+  "model": "83def7e3-dd94-4468-9bdc-e8187fae6eeb"
+ },
+ "uv_phone": {
+  "image": "5eaba03c-4c3c-427d-85c0-b7020ae296c8",
+  "model": "175440ef-57e4-4d05-9810-5b4f4da6185f"
+ },
+ "uv_plant": {
+  "image": "f0dbd5e8-59f9-4cc6-8759-9ca2635291a2",
+  "model": "324b5aa8-6ea1-42b1-9b1b-bc12fe249b14"
+ },
+ "uv_radio": {
+  "image": "c0501613-1af7-44b8-b0f4-9ab418018e9a",
+  "model": "01f1ee39-6deb-4e6b-a13b-6f20989f881a"
+ },
+ "uv_trashbin": {
+  "image": "379bfc82-446f-421f-b617-df6705f78b57",
+  "model": "66a2cda6-d74d-4871-8aa4-e1d73ea41686"
+ }
+}

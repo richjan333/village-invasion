@@ -4,7 +4,7 @@ extends RefCounted
 # looks at his papers and turns the pages, as if nothing happened), turn over their shoulders to the slides, flinch at the blast and stare at the window
 # (the chairman adjusts his tie), stamp the registration, push the carbine across the table and the chairman stands for the last order. They talk with
 # their mouths and their hands, blink, breathe, lean in when they speak and push their chairs back when they rise. Pure motion on named pivots, so a
-# better model of the officials only has to keep them: every official root has "Body" (hips), "Head" (child of Body), "ArmL" and "ArmR" (shoulder pivots,
+# better model of the officials only has to keep them (a Tripo model sets root meta "tripo_official": its pivots then sit at the standing height): every official root has "Body" (hips), "Head" (child of Body), "ArmL" and "ArmR" (shoulder pivots,
 # children of the root). Optional: "Chair" (slides back when standing), "ArmR/Stamp" (shown while stamping), "Paper" (typewriter carriage),
 # meshes under Head with meta uv_part = "eye" (blink) / "mouth" (talk).
 #
@@ -41,9 +41,13 @@ class Official extends RefCounted:
 	var parts := false        # eyes / mouth looked up (the finish pass adds them after register)
 	var eyes: Array[Node3D] = []
 	var mouths: Array[Node3D] = []
+	var rise := 0.55          # how far the hips rise from seated to standing (Tripo officials: legs stay straight, the rise is small)
+	var body_y := 0.75        # seated hip pivot height above the root
+	var arm_y := 1.07         # seated shoulder pivot height above the root
 
 const BODY_Y := 0.75           # hip pivot height above the root (seated)
 const STAND_RISE := 0.55
+const TRIPO_RISE := 0.28       # Tripo officials: Body / ArmL / ArmR pivots sit at their STANDING height in the model, seated is this much lower
 const ARM_Y := 1.07            # shoulder pivot height above the root (hands on the table)
 const WINDOW := Vector3(-7.5, 2.6, -0.6)      # the blast flashes through this window (room space)
 
@@ -78,6 +82,10 @@ func register(kind: String, root: Node3D) -> void:
 	o.stamp = o.arm_r.get_node_or_null("Stamp") as Node3D
 	if o.stamp:
 		o.stamp.visible = false
+	if root.has_meta("tripo_official"):
+		o.rise = TRIPO_RISE
+		o.body_y = o.body.position.y - TRIPO_RISE
+		o.arm_y = o.arm_l.position.y - TRIPO_RISE
 	o.blink_in = 1.0 + absf(o.x) * 0.3 + randf() * 2.0
 	officials[kind] = o
 
@@ -115,7 +123,7 @@ func process(delta: float) -> void:
 		o.stand_prev = o.stand
 		o.rise_lean = lerpf(o.rise_lean, clampf(absf(stand_v) * 0.22, 0.0, 0.4), minf(delta * 10.0, 1.0))
 		var breathe := sin(clock * 1.9 + o.x * 1.7)
-		o.body.position.y = BODY_Y + STAND_RISE * o.stand - 0.1 * o.flinch * (1.0 - o.stand) + 0.006 * breathe
+		o.body.position.y = o.body_y + o.rise * o.stand - 0.1 * o.flinch * (1.0 - o.stand) + 0.006 * breathe
 		o.body.rotation.y = lerpf(o.body.rotation.y, o.yaw_body, k)
 		o.body.rotation.x = o.rise_lean + 0.1 * o.talk + 0.05 * o.flinch * sin(clock * 22.0)
 		o.body.rotation.z = sin(clock * 34.0) * 0.09 * o.flinch + sin(clock * 0.9 + o.x) * 0.012
@@ -156,7 +164,7 @@ func process(delta: float) -> void:
 			idle_r += beat
 		else:
 			idle_l += beat
-		var arm_y := ARM_Y + STAND_RISE * o.stand
+		var arm_y := o.arm_y + o.rise * o.stand
 		var lk := minf(delta * 12.0, 1.0)
 		o.arm_l.position.y = arm_y
 		o.arm_r.position.y = arm_y

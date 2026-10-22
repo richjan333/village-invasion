@@ -52,7 +52,7 @@ static func apply(room: Node3D) -> void:
 		elif mi.mesh is SphereMesh:
 			mi.material_override = Art.visual.material(color, .64, 0, 6)
 	for official in room.get_children():
-		if not official is Node3D or absf(official.position.z + 1.75) > .02: continue
+		if not official is Node3D or absf(official.position.z + 1.75) > .02 or official.has_meta("tripo_official"): continue
 		var head := official.find_child("Head", true, false) as Node3D
 		if head == null and official.get_child_count() < 10: continue
 		var parent: Node3D = head if head != null else official
