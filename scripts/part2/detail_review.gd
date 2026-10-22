@@ -36,10 +36,11 @@ func _run() -> void:
 	main.player.set_physics_process(false)
 	await get_tree().process_frame
 	_material_check()
-	check(JzdFinale.report_for_count(2).contains("zahraniční stáž"), "Zpráva při 2 důkazech")
-	check(JzdFinale.report_for_count(3).contains("směrem vzhůru"), "Zpráva při 3 důkazech")
-	check(JzdFinale.report_for_count(4).contains("Příčina vyšetřována"), "Zpráva při 4 důkazech")
-	check(JzdFinale.report_for_count(5).contains("Pak ji upravíme"), "Úplná zpráva")
+	var jzd: JzdFinale = main.get_node("Part2Setpieces").finale
+	check(jzd.report_edit(2).contains("zahraniční stáž"), "Zpráva při 2 důkazech")
+	check(jzd.report_edit(3).contains("směrem vzhůru"), "Zpráva při 3 důkazech")
+	check(jzd.report_edit(4).contains("Příčina vyšetřována"), "Zpráva při 4 důkazech")
+	check(jzd.report_edit(5).contains("mimozemskou technikou"), "Úplná zpráva")
 	check(not Part2.root.get_node("FrameB/JzdDistantShip").visible, "Předčasně viditelná mateřská loď")
 	for x in STOPS:
 		main.cam.turning = false
@@ -131,4 +132,7 @@ func _material_check() -> void:
 	var foliage := Part2.root.find_children("*", "MultiMeshInstance3D", true, false)
 	check(foliage.size() >= 10, "Chybí instancovaný podrost")
 	for item in foliage:
-		check(item.multimesh.instance_count <= 160, "Příliš dlouhá skupina podrostu")
+		# Tree canopies (VisualTrees: "FineCanopy", renamed when a model has several leaf surfaces; 80 m range, no shadows) are exempt; they are not undergrowth.
+		if item.name.begins_with("FineCanopy") or (item.visibility_range_end == 80.0 and item.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
+			continue
+		check(item.multimesh.instance_count <= 160, "Příliš dlouhá skupina podrostu: %s (%d)" % [item.get_path(), item.multimesh.instance_count])
