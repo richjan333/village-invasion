@@ -1,11 +1,13 @@
 extends RefCounted
 # The 18 m gaps between the estate's blocks were bare asphalt up to the horizon. Each gets a small story: the dairy kiosk with a queue
-# that will not get any milk, a row of garages with a Wartburg under repair, and a little park with a sandbox and two pensioners.
+# turned into a civil-defence barricade, garages whose Wartburg now blocks the street, and a little park with a sandbox and two pensioners.
+# Neighbours with armbands hold the barricades (civil_defense.gd); the invasion is no time to queue for milk or fix cars.
 # Lawns, paths and trees cover the yards behind the blocks. Static parts merge per chunk (Life.finish), the people are live StageActors
 # (they talk once when the hero passes, Kája answers in the caption; see estate_residents.gd), the pigeons are one MultiMesh per flock. No colliders, no lights.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const Residents = preload("res://scripts/part2/zones/estate_residents.gd")
 const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
+const Civil = preload("res://scripts/part2/zones/civil_defense.gd")
 const WARM := Color("e5af68")
 const CONCRETE := Color("8d8c84")
 const LAWN := Color("687564")
@@ -54,7 +56,8 @@ static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
 	d.box(Vector3(gx - 4, 4.25, -14.85), Vector3(5.6, 0.75, 0.12), Color("3d6265"))
 	c.label("MLÉKO · PEČIVO · ZELENINA", Vector3(gx - 4, 4.25, -14.75), 64, 0.0042, WARM)
 	d.box(Vector3(gx - 0.4, 1.6, -14.4), Vector3(1.3, 0.85, 0.04), PAPER)
-	c.label("MLÉKO DNES\nNEBUDE", Vector3(gx - 0.4, 1.6, -14.35), 56, 0.0036, Color("8a443c"), Color(0.95, 0.9, 0.8))
+	c.label("ZAVŘENO\nCIVILNÍ OBRANA", Vector3(gx - 0.4, 1.6, -14.35), 56, 0.0036, Color("8a443c"), Color(0.95, 0.9, 0.8))
+	Civil.barricade(c, gx + 1.0, -11.2, 14.0)
 	for j in 4:
 		c.prop("crate_small", Vector3(gx - 7.2 + (j % 2) * 0.62, 0.48 * int(j >= 2), -14.2), 0.55, j * 7, false, false)
 	c.prop("junk_bike", Vector3(gx + 4.2, 0, -12.2), 0.9, 15, false, false)
@@ -64,16 +67,21 @@ static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
 	var q: Array = []
 	var cast := ["villager_scarf", "villager_cap", "villager_f3", "villager_f2"]
 	for j in cast.size():
-		q.append(people.add_actor(StageActor.create(k.root, cast[j], Vector3(gx + 0.6 + j * 1.05, 0, -12.9 + dz + (j % 2) * 0.25), 0, "queue%d" % j)))
-		q[j].face(-1.0)
+		var guard: StageActor = people.add_actor(StageActor.create(k.root, cast[j], Vector3(gx - 3.0 + j * 2.4, 0, -12.7 + dz), 0, "guard%d" % j))
+		guard.face(1.0)
+		Civil.armband(guard)
+		if j % 2 == 0:
+			guard.point(1.0, 0.25, 4.0)
+		q.append(guard)
 	people.add_scene(gx, [
-		[q[0], "Stojíte na mléko?"],
-		[q[1], "Stojím, protože se stojí. Co bude, to si vezmu."],
-		[q[2], "Kájo! Řekli ti na výboru, kdy přivezou mléko?"],
-		[null, "Kája: Nepřivezou. Krávy jsou prý na služební cestě."],
-	], 9.0)
+		[q[0], "Kájo, dál nejdi bez pásky! Za rohem jsou ti zelení."],
+		[q[1], "Mléko jsme dali do sklepa. Civilní obrana to vzala pod ochranu."],
+		[q[2], "Do polí je to ven přes podchod. Drž se u zdi."],
+		[null, "Kája: A vy tu zůstanete?"],
+		[q[0], "Někdo ty pytle hlídat musí."],
+	], 11.0)
 
-# Gap 2: a row of garages, the middle one open, a Wartburg with its bonnet up and a neighbour with his head in the engine.
+# Gap 2: a row of garages, the middle one open; the Wartburg is shoved across the street as the core of the second barricade, a neighbour ties sandbags to it.
 static func _garages(k: Part2Kit, people: Node3D, gx: float) -> void:
 	var c := Life.chunk(k, "EstateGarages")
 	var d := Batch.new(4812)      # plain boxes share one vertex-coloured surface
@@ -93,24 +101,27 @@ static func _garages(k: Part2Kit, people: Node3D, gx: float) -> void:
 			d.box(Vector3(x + 0.9, 1.05, -18.67), Vector3(0.08, 0.16, 0.04), Color("c9c0a8"))
 		c.label("%d" % (11 + j), Vector3(x, 2.3, -18.65), 40, 0.004, PAPER)
 	d.box(Vector3(gx, 0.02, -16.2), Vector3(17, 0.04, 5.0), Color("7b7d7d"))
-	var car := c.prop("car_wartburg", Vector3(gx + 0.1, 0, -15.6), 1.0, 90, false, false)
-	if car:
-		# Bonnet up: a lid tilted over the front of the car (the car faces the camera).
-		d.box(Vector3(gx + 0.1, 1.45, -13.9), Vector3(1.4, 0.05, 0.95), Color("d9d2b8"), 0.0, Basis(Vector3.RIGHT, deg_to_rad(-55)))
+	Civil.barricade(c, gx, -13.4, 14.0, "car_wartburg")
 	c.prop("junk_tire", Vector3(gx - 2.1, 0, -14.6), 0.8, 0, false, false)
 	c.prop("junk_bucket", Vector3(gx + 2.0, 0, -14.3), 0.8, 0, false, false)
 	d.box(Vector3(gx + 2.6, 0.3, -15.2), Vector3(0.38, 0.6, 0.2), Color("8a443c"))
 	c.prop("boombox", Vector3(gx - 2.2, 0.62, -14.6), 0.8, 20, false, false)
 	d.commit(c.root, "Boxes")
 	Life.finish(c)
-	var mechanic: StageActor = people.add_actor(StageActor.create(k.root, "villager_m3", Vector3(gx + 1.2, 0, -13.3 + dz), 0, "mechanic"))
-	mechanic.face(-1.0)
-	mechanic.set_arms(1.2, 1.0)
+	var mechanic: StageActor = people.add_actor(StageActor.create(k.root, "villager_m3", Vector3(gx - 2.4, 0, -14.6 + dz), 0, "mechanic"))
+	mechanic.face(1.0)
+	Civil.armband(mechanic)
+	mechanic.set_arms(0.9, 0.7)
+	var helper: StageActor = people.add_actor(StageActor.create(k.root, "villager_cap", Vector3(gx + 3.4, 0, -14.6 + dz), 0, "helper"))
+	helper.face(1.0)
+	Civil.armband(helper)
+	helper.point(1.0, 0.2, 4.0)
 	people.add_scene(gx, [
-		[mechanic, "Wartburg mi nevzali. Ani vetřelec nechce dvoutakt."],
-		[null, "Kája: Krávy taky nikdo nechtěl, pane Jiří. A jsou pryč."],
-		[mechanic, "Krávy nemají karburátor, Kájo."],
-	], 7.0)
+		[mechanic, "Wartburg stejně nejel. Aspoň je z něj konečně barikáda."],
+		[null, "Kája: Pane Jiří, vy ho obětujete?"],
+		[mechanic, "Je to jediný kus železa tady, co nemá poruchu v motoru."],
+		[helper, "Jdi, Kájo. Pásku nepřekračuj, ať se neřekne."],
+	], 9.0)
 
 # Gap 3: a small park with a sandbox, a phone box and the transformer; two pensioners argue who it was.
 static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
@@ -137,11 +148,12 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 	old.face(1.0)
 	var lady: StageActor = people.add_actor(StageActor.create(k.root, "villager_scarf", Vector3(gx + 2.5, 0, -11.9 + dz), 0, "pensioner_lady"))
 	lady.face(-1.0)
+	Civil.armband(lady)
 	people.add_scene(gx, [
-		[old, "Prej to byli Američani."],
+		[old, "Prej to byli Američani. Pásku mi dali, ale k ničemu."],
 		[lady, "Kdepak. Američan by si vzal džíny, ne krávu."],
 		[old, "Tak Maďaři. Ti mají guláš."],
-		[lady, "Pane Vondráček, jděte domů a zamkněte se."],
+		[lady, "Pane Vondráček, za barikádu a mlčte."],
 	], 9.0)
 
 # A few pigeons pecking on the pavement behind the cover line; they fly off when the hero walks up.
