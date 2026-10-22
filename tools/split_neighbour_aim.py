@@ -8,6 +8,8 @@ from mathutils import Vector, Matrix
 src, dst, height, root_name = os.path.abspath(sys.argv[sys.argv.index('--') + 1]), os.path.abspath(sys.argv[sys.argv.index('--') + 2]), float(sys.argv[sys.argv.index('--') + 3]), sys.argv[sys.argv.index('--') + 4]
 HIP_FRACTION = float(os.environ.get('HIP_FRACTION', '0.50'))   # crotch height / body height
 OVERLAP = float(os.environ.get('OVERLAP', '0.06'))
+# OVERLAP_INSET (m): pull the legs' copy of the overlap band towards the leg axis, so it hides under the torso instead of z-fighting with it (long coats)
+OVERLAP_INSET = float(os.environ.get('OVERLAP_INSET', '0'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 ob = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
@@ -51,7 +53,11 @@ def make(name, faces, origin):
         vv = []
         for v in f.verts:
             if v not in mapping:
-                mapping[v] = nb.verts.new(v.co - origin)
+                co = v.co.copy()
+                if OVERLAP_INSET and name != 'Torso' and co.z > zc:
+                    d = Vector((co.x - origin.x, co.y - origin.y, 0.0))
+                    co -= d.normalized() * min(OVERLAP_INSET * (co.z - zc) / OVERLAP, d.length * 0.5) if d.length > 1e-6 else Vector()
+                mapping[v] = nb.verts.new(co - origin)
             vv.append(mapping[v])
         nf = nb.faces.new(vv); nf.material_index = f.material_index; nf.smooth = True
         if layers_uv:

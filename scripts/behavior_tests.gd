@@ -1,7 +1,7 @@
 class_name BehaviorTests
 extends Node
 # Playtest-behaviour checks (branch fixes/playtest-behavior). Run: godot --headless --path . -- --skipintro --behaviortest=<name>
-# Scenarios: carry (neighbours carrying barricade junk), more are added per issue. Cinematic scenarios use the real clock (no Engine.time_scale):
+# Scenarios: carry (neighbours carrying barricade junk), milan (uncle Milan's street talk with his Tripo body), more are added per issue. Cinematic scenarios use the real clock (no Engine.time_scale):
 # MilanScene / UvScene wait on wall-clock timers. --bshot=<dir> saves screenshots (needs a window, not --headless).
 
 var main: Node
@@ -379,6 +379,35 @@ func _t_bozenka() -> void:
 
 # ---------------------------------------------------------------- #3 the Committee moves (real clock: UvScene waits on wall-clock timers)
 
+# ---------------------------------------------------------------- uncle Milan: the Tripo body plays the street talk
+
+func _t_milan() -> void:
+	await wait(0.5)
+	main.spawner.active = false
+	main.player.god = true
+	var level: Level = main.level
+	if not is_instance_valid(level.milan):      # --skipintro already removed him: stand him on the street again
+		level.milan = Npc.new()
+		level.milan.setup("milan", false, "stand", -1)
+		level.add_child(level.milan)
+	await wait(0.3)
+	var body := level.milan.get_node_or_null("MilanTripo") as Node3D
+	check(body != null and body.has_meta("tripo_character"), "Milan is not the pre-posed Tripo body")
+	check(body != null and body.get_node_or_null("LegL") != null and body.get_node_or_null("LegR") != null, "Milan has no leg pivots")
+	var talk := MilanScene.new()
+	main.add_child(talk)
+	var state := {"running": true}      # a lambda captures locals by value: share a dictionary
+	talk.tree_exited.connect(func(): state.running = false)
+	talk.play(main.player, main.cam, level)
+	var i := 0
+	var t0 := Time.get_ticks_msec()
+	while state.running and Time.get_ticks_msec() - t0 < 40000:
+		await wait(0.5)
+		await shot("milan_%02d" % i)
+		i += 1
+	check(not state.running, "the street talk did not end")
+	done = true
+
 func _t_uv() -> void:
 	await wait(0.5)
 	main.spawner.active = false
@@ -620,7 +649,7 @@ func _t_ending() -> void:
 	var skipped := false
 	var scenic_shot := false
 	var cloud_shot := false
-	while f.state != JzdFinale.State.DONE and Time.get_ticks_msec() - t0 < 90000:
+	while f.state != JzdFinale.State.DONE and Time.get_ticks_msec() - t0 < 40000:
 		await get_tree().process_frame
 		var secs := float(Time.get_ticks_msec() - t0) / 1000.0
 		if not scenic_shot and secs > 10.0:
