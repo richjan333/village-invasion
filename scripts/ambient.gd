@@ -3,8 +3,8 @@ extends Node3D
 # Background life: the invasion is a big, indifferent machine that keeps running without Kája.
 # Hens, dogs and washing in the back gardens, neighbours in the windows of the far rows (and blackout blinds),
 # a man fixing his TV aerial, a car that sees the aliens and reverses away, a field road with traffic and an army
-# convoy, a railway with a motor train and a freight train, cows (one being abducted - and dropped), a queue for
-# bananas, flags on the prefab blocks, chimney smoke, burning haystacks, searchlights, saucers with beams,
+# convoy, a railway with a motor train and a freight train, cows (one being abducted - and dropped), a shuttered fruit kiosk,
+# flags on the prefab blocks, chimney smoke, burning haystacks, searchlights, saucers with beams,
 # patrol drones, MiGs chasing a saucer and distant explosions whose muffled boom arrives late.
 #
 # Cheap by construction: every model is baked into ONE vertex-coloured mesh and drawn through a few MultiMeshes,
@@ -956,7 +956,7 @@ func _estate_roofs() -> void:
 		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(l)
 
-# ------------------------------------------------------------------ the square: a queue for bananas
+# ------------------------------------------------------------------ the square: a shuttered kiosk (nobody queues during an invasion)
 
 func _square() -> void:
 	var kx := 266.0 + Level.EX + Level.ES
@@ -968,7 +968,9 @@ func _square() -> void:
 	var kz := -12.0
 	var cream := Color(0.9, 0.86, 0.72)
 	_far.box(Vector3(kx, 1.2, kz), Vector3(3.0, 2.4, 2.0), cream)
-	_far.box(Vector3(kx, 1.45, kz + 1.01), Vector3(2.2, 0.9, 0.02), Color(1.0, 0.72, 0.42, 0.5))
+	_far.box(Vector3(kx, 1.45, kz + 1.01), Vector3(2.2, 0.9, 0.02), Color(0.28, 0.3, 0.3))      # the shutter is down
+	for k in 3:
+		_far.box(Vector3(kx - 0.7 + k * 0.7, 1.45, kz + 1.03), Vector3(0.12, 1.0, 0.03), Color(0.45, 0.33, 0.2))
 	_far.box(Vector3(kx, 2.5, kz), Vector3(3.5, 0.16, 2.5), Color(0.25, 0.45, 0.3))
 	_far.box(Vector3(kx, 2.85, kz + 0.9), Vector3(3.0, 0.5, 0.08), Color(0.25, 0.45, 0.3))
 	var plate := Label3D.new()
@@ -981,7 +983,7 @@ func _square() -> void:
 	plate.position = Vector3(kx, 2.85, kz + 0.96)
 	add_child(plate)
 	var board := Label3D.new()
-	board.text = "DNES\nBANÁNY!"
+	board.text = "ZAVŘENO\nVYPRODÁNO"
 	board.font_size = 48
 	board.pixel_size = 0.008
 	board.modulate = Color(1.0, 1.0, 0.9)
@@ -991,9 +993,12 @@ func _square() -> void:
 	board.position = Vector3(kx - 2.3, 1.0, kz + 0.7)
 	add_child(board)
 	_far.box(Vector3(kx - 2.3, 0.55, kz + 0.6), Vector3(0.08, 1.1, 0.08), Color(0.4, 0.3, 0.2))
-	# the queue does not move, aliens or no aliens
-	for k in 8:
-		_put("person", Vector3(kx + 2.0 + k * 0.75 + _rng.randf_range(-0.1, 0.1), 0, kz + 0.5 + _rng.randf_range(-0.2, 0.2)), 1.0, Vector3(0, PI, 0), Vector4(17, _rng.randi() % 8 + _ph(), 1, 0))
+	# nobody queues tonight: a few people run for the shelters, others freeze at the sight of the saucers
+	for k in 3:
+		_put("person", Vector3(kx + 4.0 + k * 1.6, 0, kz + 1.2 + _rng.randf_range(-0.3, 0.3)), 1.0, FACING_CAMERA, Vector4(11, _rng.randi() % 8 + _ph(), 1, 0))
+	for k in 2:
+		_put("person", Vector3(kx + 6.0, 0, kz + 1.6 + k * 0.5), 1.0, Vector3.ZERO, Vector4(9, _rng.randi() % 8 + _ph(), _rng.randf_range(3.4, 4.2), 14.0))
+	_far.box(Vector3(kx + 1.9, 0.2, kz + 0.9), Vector3(0.8, 0.4, 0.6), Color(0.5, 0.36, 0.22))      # a dropped crate of fruit
 	# the flags of the square behind the barricades
 	for k in 2:
 		var pole := Vector3(kx - 6.0 + k * 2.0, 0, -7.5)

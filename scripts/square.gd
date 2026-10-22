@@ -43,6 +43,7 @@ static func build(L: Level) -> void:
 	_cover(L)
 	_kiosk(L)
 	_dressing(L, rng)
+	_approach(L, rng)
 	_facades(L)
 	_edge_details(L)
 	_entrance_markers(L)
@@ -290,6 +291,55 @@ static func _dressing(L: Level, rng: RandomNumberGenerator) -> void:
 		L._box(Vector3(X0 + 30.0 + i * 8.0, 4.0, -39.5), Vector3(0.1, 8.0, 0.1), Color(0.8, 0.8, 0.85))
 		L._box(Vector3(X0 + 30.8 + i * 8.0, 7.4, -39.5), Vector3(1.4, 0.9, 0.03), [Color(0.8, 0.14, 0.18), Color(0.15, 0.25, 0.6), Color(0.8, 0.14, 0.18)][i])
 	L._label("NÁMĚSTÍ MÍRU", Vector3(X0 + 38.0, 0.11, 6.8), 150, 0.012, Color(0.45, 0.43, 0.4), Color(0.7, 0.68, 0.64)).rotation_degrees.x = -90.0
+
+# The last stretch of the street before the square: the paving spills out onto the lot (so the street leads into the square instead of
+# stopping at a grass cut), with a civil-defence checkpoint of sandbags, a barrier and tape, lamps, hedges, trees and a signpost.
+static func _approach(L: Level, rng: RandomNumberGenerator) -> void:
+	var first := L.get_child_count()
+	var x0 := X0 - 13.0
+	var tongue := L._box(Vector3((x0 + X0) / 2.0, 0.012, -5.0), Vector3(X0 - x0, 0.03, 12.0), Color(0.72, 0.70, 0.66))
+	tongue.set_pattern(Color(0.80, 0.78, 0.74), Color(0.66, 0.64, 0.62), 9, 2.0, true)
+	L._box(Vector3((x0 + X0) / 2.0, 0.05, -11.1), Vector3(X0 - x0, 0.1, 0.25), Color(0.62, 0.6, 0.57))
+	# hedge and trees close the lot at the back
+	var hx := x0 + 1.0
+	while hx < X0 - 3.0:
+		_keep_prop(L, "hedge", Vector3(hx, 0, -12.0), 1.0)
+		hx += 2.0
+	for t in [[x0 + 2.5, -15.0], [x0 + 9.0, -16.0]]:
+		_keep_prop(L, "oak" if rng.randf() < 0.5 else "fruit_tree", Vector3(t[0], 0, t[1]), rng.randf_range(1.0, 1.25))
+	for lx in [x0 + 1.0, X0 - 4.0]:
+		_keep_prop(L, "lamp", Vector3(lx, 0, -3.0), 1.0)
+	# the checkpoint: sandbag wings, a striped barrier pole, tape and the sign of the civil defence
+	var cx := X0 - 6.5
+	_keep_prop(L, "sandbags", Vector3(cx - 3.4, 0, -4.4), 1.0)
+	_keep_prop(L, "sandbags", Vector3(cx + 3.4, 0, -4.4), 1.0)
+	for k in 5:
+		L._box(Vector3(cx - 3.0 + k * 1.5, 0.55, -4.4), Vector3(0.8, 0.04, 0.02), Color(0.95, 0.8, 0.2) if k % 2 == 0 else Color(0.15, 0.15, 0.17))      # barrier tape
+	for sx in [-3.0, 3.0]:
+		L._box(Vector3(cx + sx, 0.55, -4.4), Vector3(0.1, 1.1, 0.1), Color(0.85, 0.85, 0.88))
+	L._box(Vector3(cx, 0.95, -4.4), Vector3(6.0, 0.08, 0.08), Color(0.85, 0.15, 0.15))
+	L._box(Vector3(cx, 2.7, -4.9), Vector3(0.12, 5.4, 0.12), Color(0.4, 0.4, 0.44))
+	L._box(Vector3(cx, 4.9, -4.85), Vector3(3.6, 1.0, 0.1), Color(0.14, 0.26, 0.55))
+	L._label("CIVILNÍ OBRANA", Vector3(cx, 5.1, -4.78), 56, 0.012, Color(1, 1, 1), Color(0.05, 0.1, 0.25))
+	L._label("NÁMĚSTÍ MÍRU →", Vector3(cx, 4.55, -4.78), 44, 0.012, Color(1, 0.9, 0.5), Color(0.05, 0.1, 0.25))
+	# the wreck of a car and a few dropped things, so the way in looks fought over
+	var wreck := _keep_prop(L, "car_teal", Vector3(X0 - 5.0, 0, -9.0), 1.0)
+	if wreck:
+		wreck.rotation_degrees.y = 24.0
+	_keep_prop(L, "crate", Vector3(cx + 3.2, 0, -2.4), 1.0)
+	_keep_prop(L, "trash_bin", Vector3(cx - 3.6, 0, -2.2), 1.0)
+	L._bench_at(X0 - 11.0, -9.5)
+	for i in range(first, L.get_child_count()):      # survive the swap to the baked scenery
+		L.get_child(i).add_to_group("level_code")
+
+static func _keep_prop(L: Level, model: String, pos: Vector3, scale_f: float) -> Node3D:
+	var m := Art.model(model, false)
+	if m == null:
+		return null
+	m.position = pos
+	m.scale = Vector3.ONE * scale_f
+	L.add_child(m)
+	return m
 
 # Runtime detail roots are intentionally outside Level's static replacement set.
 # Their boxes are merged per building/material and work identically with baked scenery.

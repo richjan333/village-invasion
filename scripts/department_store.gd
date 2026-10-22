@@ -20,14 +20,12 @@ static func build(level: Node3D) -> void:
 	var light := SurfaceTool.new()
 	for st in [concrete, glass, trim, light]:
 		(st as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Main drum, recessed glazed base and projecting roof rim.
-	_ellipse(concrete, Vector3(717.0, 0, -9.0), 11.0, 8.5, 0.75, 1.0, CONCRETE_DARK)
-	_ellipse(glass, Vector3(717.0, 0.75, -9.0), 9.0, 7.0, 0.8, 1.05, GLASS)
+	# Main drum: a plinth, a continuous glazed shop floor with a lit interior, and the concrete drum above it.
+	_glazed_drum(concrete, glass, trim, light, Vector3(717.0, 0, -9.0), 10.1, 8.0, 2.65, 1.0)
 	_ellipse(concrete, Vector3(717.0, 1.65, -9.0), 10.1, 8.0, 1.0, 8.3, CONCRETE)
 	_ellipse(concrete, Vector3(717.0, 9.0, -9.0), 11.2, 8.7, 0.65, 0.45, CONCRETE_LIGHT)
 	# Rear drum and apartment tower.
-	_ellipse(concrete, Vector3(735.0, 0, -13.0), 5.0, 4.0, 0.65, 0.9, CONCRETE_DARK)
-	_ellipse(glass, Vector3(735.0, 0.65, -13.0), 4.2, 3.3, 0.7, 1.0, GLASS)
+	_glazed_drum(concrete, glass, trim, light, Vector3(735.0, 0, -13.0), 4.7, 3.8, 2.2, 0.5)
 	_ellipse(concrete, Vector3(735.0, 1.4, -13.0), 4.7, 3.8, 0.8, 5.2, CONCRETE)
 	_box(concrete, Vector3(745.0, 20.0, -16.0), Vector3(11.0, 40.0, 9.0), CONCRETE)
 	for floor in range(1, 14):
@@ -150,6 +148,59 @@ static func _ellipse(st: SurfaceTool, base: Vector3, rx: float, rz: float, botto
 		_add_tri(st, p0, p1, q1, col, Vector3(cos(a0), 0, sin(a0)))
 		_add_tri(st, p0, q1, q0, col, Vector3(cos(a0), 0, sin(a0)))
 		_add_tri(st, base + Vector3(0, top, 0), q1, q0, col, Vector3.UP)
+
+# A drum with a dark plinth, glazing from the plinth to the underside of the drum above, mullions, and a furnished,
+# lit interior (floor, ceiling, back wall facing inward, counters, pillars) so the shop floor reads through the glass.
+static func _glazed_drum(concrete: SurfaceTool, glass: SurfaceTool, trim: SurfaceTool, light: SurfaceTool, c: Vector3, rx: float, rz: float, top: float, plinth: float) -> void:
+	var y0 := plinth * 0.3
+	_ring(concrete, c, rx, rz, 0.0, y0, CONCRETE_DARK, false)
+	_ring(glass, c, rx - 0.12, rz - 0.12, y0, top, GLASS, false)
+	# interior
+	_disc(concrete, c, rx - 0.15, rz - 0.15, y0 + 0.02, Color(0.62, 0.58, 0.5), true)
+	_disc(concrete, c, rx - 0.15, rz - 0.15, top - 0.02, Color(0.75, 0.72, 0.62), false)
+	_ring(concrete, c, rx - 0.2, rz - 0.2, y0, top, Color(0.86, 0.78, 0.6), true)
+	_disc(light, c, rx * 0.55, rz * 0.55, top - 0.05, Color(1.0, 0.85, 0.6), false)
+	for k in [0.35, 0.65]:
+		_ring(concrete, c, (rx - 0.5) * k * 1.4, (rz - 0.5) * k * 1.4, y0, y0 + 0.9, Color(0.5, 0.36, 0.24), false)
+		_ring(trim, c, (rx - 0.5) * k * 1.4 + 0.02, (rz - 0.5) * k * 1.4 + 0.02, y0 + 0.9, y0 + 0.96, Color(0.78, 0.7, 0.55), false)
+	var n := maxi(int(rx * 2.2), 8)
+	for i in n:
+		var a := TAU * float(i) / n
+		_box(trim, c + Vector3(cos(a) * (rx - 0.1), (y0 + top) * 0.5, sin(a) * (rz - 0.1)), Vector3(0.12, top - y0, 0.12), CONCRETE_DARK)
+		_cylinder(concrete, c + Vector3(cos(a) * rx * 0.62, y0, sin(a) * rz * 0.62), 0.18, top - y0, CONCRETE_LIGHT)
+	_ring(trim, c, rx - 0.08, rz - 0.08, y0, y0 + 0.1, CONCRETE_DARK, false)
+	_ring(trim, c, rx - 0.08, rz - 0.08, top - 0.1, top, CONCRETE_DARK, false)
+
+# A vertical wall around an ellipse between two absolute heights; inward faces its normals and winding toward the centre.
+static func _ring(st: SurfaceTool, c: Vector3, rx: float, rz: float, y0: float, y1: float, col: Color, inward: bool) -> void:
+	var n := 48
+	for i in n:
+		var a0 := TAU * float(i) / n
+		var a1 := TAU * float(i + 1) / n
+		var p0 := Vector3(c.x + cos(a0) * rx, c.y + y0, c.z + sin(a0) * rz)
+		var p1 := Vector3(c.x + cos(a1) * rx, c.y + y0, c.z + sin(a1) * rz)
+		var q0 := Vector3(c.x + cos(a0) * rx, c.y + y1, c.z + sin(a0) * rz)
+		var q1 := Vector3(c.x + cos(a1) * rx, c.y + y1, c.z + sin(a1) * rz)
+		var nm := Vector3(cos(a0), 0, sin(a0))
+		if inward:
+			_add_tri(st, p0, q1, p1, col, -nm)
+			_add_tri(st, p0, q0, q1, col, -nm)
+		else:
+			_add_tri(st, p0, p1, q1, col, nm)
+			_add_tri(st, p0, q1, q0, col, nm)
+
+static func _disc(st: SurfaceTool, c: Vector3, rx: float, rz: float, y: float, col: Color, up: bool) -> void:
+	var n := 48
+	var m := Vector3(c.x, c.y + y, c.z)
+	for i in n:
+		var a0 := TAU * float(i) / n
+		var a1 := TAU * float(i + 1) / n
+		var p0 := Vector3(c.x + cos(a0) * rx, m.y, c.z + sin(a0) * rz)
+		var p1 := Vector3(c.x + cos(a1) * rx, m.y, c.z + sin(a1) * rz)
+		if up:
+			_add_tri(st, m, p1, p0, col, Vector3.UP)
+		else:
+			_add_tri(st, m, p0, p1, col, Vector3.DOWN)
 
 static func _cylinder(st: SurfaceTool, center: Vector3, radius: float, height: float, col: Color) -> void:
 	_ellipse(st, center, radius, radius, 0, height, col)
