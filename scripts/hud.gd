@@ -59,8 +59,11 @@ func _label(size: int, color: Color) -> Label:
 	l.add_theme_font_override("font", fv)
 	l.add_theme_font_size_override("font_size", int(size * 1.18))
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.05, 0.9))
-	l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_color_override("font_outline_color", Color(0, 0.03, 0.03, 1.0))
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 3)
 	return l
 
 # Tiny vector icons drawn in code (house, heart) so the HUD does not depend on font glyphs.
@@ -158,33 +161,33 @@ func _build() -> void:
 	_stats_label.custom_minimum_size = Vector2(260, 90)  # Match left panel height
 	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_panel.add_child(_stats_label)
-	_caption = _label(26, Color(1.0, 0.95, 0.8))
+	_caption = _label(32, Color(1.0, 0.95, 0.8))
 	_caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.position = Vector2(-500, 120)  # Upper third, about 120 px from top at 720p
+	_caption.position = Vector2(-500, 100)  # Upper third, about 120 px from top at 720p
 	_caption.size = Vector2(1000, 180)
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.modulate.a = 0.0
 	add_child(_caption)
-	_cover_label = _label(20, Color(0.45, 1.0, 0.9))
+	_cover_label = _label(26, Color(0.45, 1.0, 0.9))
 	_cover_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cover_label.position = Vector2(-500, -95)
+	_cover_label.position = Vector2(-500, -110)
 	_cover_label.size = Vector2(1000, 40)
 	add_child(_cover_label)
-	_objective = _label(20, Color(1.0, 0.85, 0.45))
+	_objective = _label(26, Color(1.0, 0.85, 0.45))
 	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_objective.position = Vector2(-200, 16)
-	_objective.size = Vector2(500, 90)
+	_objective.position = Vector2(-380, 16)
+	_objective.size = Vector2(760, 90)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate.a = 0.0
 	add_child(_objective)
-	_hint = _label(18, Color(0.7, 1.0, 0.95))
+	_hint = _label(24, Color(0.7, 1.0, 0.95))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.position = Vector2(-500, -64)
-	_hint.size = Vector2(1000, 30)
+	_hint.position = Vector2(-500, -66)
+	_hint.size = Vector2(1000, 40)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
 	# Red hurt vignette (under panels, full screen)

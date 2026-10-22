@@ -2372,9 +2372,23 @@ func _update_prompts() -> void:
 	var near := nearest_interactable()
 	for it in interactables:
 		var on: bool = not near.is_empty() and it.id == near.id
-		(it.label as Label3D).visible = on
+		var pl3 := it.label as Label3D
+		pl3.visible = on
 		if on:
-			(it.label as Label3D).position.y = it.y + 2.3 + sin(_clock * 4.0) * 0.06
+			style_prompt(pl3)
+			pl3.position.y = it.y + 2.3 + sin(_clock * 4.0) * 0.06
+			pl3.scale = Vector3.ONE * (1.0 + sin(_clock * 5.0) * 0.04)
+
+# One look for every "[E] ..." prompt in the game (story scenes used to shrink them): big, bright, thick dark outline.
+static func style_prompt(l: Label3D) -> void:
+	l.font_size = 72
+	l.pixel_size = 0.0062
+	l.modulate = Color(1.0, 0.93, 0.35)
+	l.outline_modulate = Color(0.05, 0.02, 0.0)
+	l.outline_size = 28
+	l.no_depth_test = true
+	l.render_priority = 10
+	l.outline_render_priority = 9
 
 # ------------------------------------------------------------------ house: colliders, door, attic
 

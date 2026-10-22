@@ -61,8 +61,6 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 		for it in level.interactables:
 			if it.id == id:
 				(it.label as Label3D).text = "[E] " + PROMPTS[id]
-				(it.label as Label3D).font_size = 42
-				(it.label as Label3D).pixel_size = 0.0048
 
 func skip() -> void:
 	stage = "done"
@@ -506,8 +504,6 @@ func _set_prompt(id: String) -> void:
 	for it in level.interactables:
 		if it.id == id:
 			(it.label as Label3D).text = "[E] " + PROMPTS[id]
-			(it.label as Label3D).font_size = 42
-			(it.label as Label3D).pixel_size = 0.0048
 
 func _open_trunk() -> void:
 	player.locked = true
