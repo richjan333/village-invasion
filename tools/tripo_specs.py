@@ -61,3 +61,12 @@ PANIC_POSE = ("He is panicking and running away in terror: mid-stride sprint wit
 for _n in _WHO:
     SPECS[_n + "_panic"] = {"reference": f"{REF}/villager_{_n}_target.png", "crop": _CROP[_n], "height": _H[_n], "who": _WHO[_n], "pose": PANIC_POSE, "faces": 8000}
 SPECS["cap_panic"] = {**SPECS["cap_carry"], "pose": PANIC_POSE, "faces": 8000}
+
+# Uncle Milan (intro talk on the street, milan_scene.gd): one panicked pre-posed body, he points at the saucers in the sky all the time.
+SPECS["milan"] = {
+    "reference": f"{REF}/milan_target.png", "crop": (0, 40, 570, 1000), "height": 1.70,
+    "who": "the stocky elderly uncle (dark green beret, curly gray hair at the sides, big bushy gray moustache, big round nose, blue eyes, long brown wool overcoat worn open with rolled cuffs and patch pockets, cream shirt, dark red braces, brown belt with brass buckle, dark charcoal trousers with turned-up hems, brown lace-up work boots)",
+    "pose": ("He is alarmed and agitated: standing with feet apart, his near right arm stretched high up pointing at the sky with the index finger, "
+             "the other arm raised to the side with the open hand spread, eyebrows up, eyes wide, mouth open shouting. No object in his hands. "
+             "Body seen from the side front three-quarter angle, facing right, face visible."),
+}
