@@ -111,7 +111,7 @@ func _ready() -> void:
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
-	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest"):
+	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest") or _opt("--uvshot=") != "":
 		_skip_intro()
 	else:
 		_run_intro()
@@ -419,6 +419,10 @@ func _uvtest() -> void:
 		fails.append("hero remained in arena mode")
 	if not Game.part2 or absf(player.global_position.x - Part2.START.x) > 0.1:
 		fails.append("hero did not start the second part after the briefing")
+	if player.script_speed != 0.0 or player.cutscene_arms != Vector2.ZERO or absf(player._model.rotation.y) > 0.001:
+		fails.append("hero kept the briefing pose (walk %.2f, arms %s, yaw %.2f)" % [player.script_speed, player.cutscene_arms, player._model.rotation.y])
+	if not player.has_gun or player.weapon_id != "e58":
+		fails.append("hero did not receive the carbine")
 	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
 		fails.append("new objective was not set")
 	if fails.is_empty():
@@ -1639,6 +1643,10 @@ func _uvshot() -> void:
 		story.skip()
 		await get_tree().create_timer(0.5).timeout
 	Engine.max_physics_steps_per_frame = 240      # slow dev machine: let the cutscene clock follow the wall clock
+	spawner.active = false      # as in _play_uv_scene: the fight on the square must not hurt the hero behind the briefing
+	player.set_invulnerable()
+	for n in get_tree().get_nodes_in_group("enemy"):
+		n.queue_free()
 	var cutscene := UvScene.new()
 	add_child(cutscene)
 	cutscene.play(player, cam, hud)
