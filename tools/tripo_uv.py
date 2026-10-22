@@ -27,6 +27,14 @@ PROPS = {
     "uv_chandelier": ("an old-fashioned hanging brass chandelier with five curved arms each holding a frosted white glass tulip lamp shade, short brass rod on top, seen from the side", 1.0),
     "uv_loudspeaker": ("an old gray metal horn loudspeaker of a public radio broadcast system, a wide round trumpet horn on a short wall bracket", 0.7),
     "uv_door": ("a single padded office door leaf (no frame, no wall) upholstered with dark brown leatherette in a diamond pattern of brass upholstery nails, a brass lever handle, seen from the front", 2.22),
+    "uv_crt": ("a small 1970s portable CRT television with a rounded gray plastic case, a curved glass screen, two knobs and a pair of rabbit-ear antennas on top", 0.5),
+    "uv_phone": ("a 1970s office rotary dial telephone in cream beige with a curly cord and a handset resting on the cradle", 0.3),
+    "uv_radio": ("a 1960s tabletop tube radio with a wooden case, a round fabric speaker grille, a lit tuning dial and two round knobs", 0.3),
+    "uv_bookshelf": ("a tall 1970s wooden office bookcase with four shelves full of colorful books and binders, closed back, seen from the front", 2.2),
+    "uv_coatrack": ("a tall wooden standing coat rack with curved hooks, a gray overcoat and a brown felt hat hanging on it, round heavy base", 1.9),
+    "uv_plant": ("a large potted rubber plant with glossy dark green leaves in a round brown ceramic pot", 1.4),
+    "uv_floorlamp": ("a 1970s standing floor lamp with a slim brass pole, a round heavy black base and a cone shaped cream fabric lampshade", 1.9),
+    "uv_trashbin": ("a small round gray metal office wastebasket with a ribbed rim, empty", 0.6),
     "uv_clock": ("a round 1970s office wall clock with a thin black rim and a plain white face with black hour marks, the clock has NO hands at all, seen straight from the front", 0.8),
 }
 

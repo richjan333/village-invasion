@@ -719,6 +719,7 @@ func _animate_room(delta: float) -> void:
 # ---- furniture and people: the project's own models, grounded on the floor by their bounding box
 
 const FLOOR_Y := 0.125
+const UV_NAMES := {"phonetable": "uv_phone", "trash_bin": "uv_trashbin", "crt": "uv_crt", "radio": "uv_radio", "bookshelf": "uv_bookshelf", "coatrack": "uv_coatrack", "plant": "uv_plant", "floorlamp": "uv_floorlamp"}      # Tripo versions come already sized
 
 func _aabb(n: Node3D, inv: Transform3D, out: Array) -> void:
 	if n is MeshInstance3D:
@@ -734,7 +735,14 @@ func _aabb(n: Node3D, inv: Transform3D, out: Array) -> void:
 
 # model standing on the floor (or `y` above it); `height` > 0 rescales it to that height
 func _model(name: String, at: Vector3, ry := 0.0, height := 0.0, scale_f := 1.0, parent: Node3D = null) -> Node3D:
-	var m := Art.model(name, false)
+	var m: Node3D = null
+	if (UV_NAMES.has(name) or Art.UV_PROPS.has(name)) and not "--legacy-uv" in OS.get_cmdline_user_args():
+		m = Art.model(UV_NAMES.get(name, name), false)
+		if m != null and UV_NAMES.has(name):
+			height = 0.0
+			scale_f = 1.0
+	if m == null:
+		m = Art.model(name, false)
 	if m == null:
 		return null
 	var holder := Node3D.new()

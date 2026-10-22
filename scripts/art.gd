@@ -7,7 +7,9 @@ const TRIPO_VILLAGER := preload("res://scripts/visual/villager_tripo.gd")
 # Villagers with a generated skinned body (NPC only; the crowd merges meshes and keeps the vinyl models).
 const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.glb", "uv_official_secretary": "res://assets/tripo/uv/official_secretary.glb", "uv_official_writer": "res://assets/tripo/uv/official_writer.glb",
 	"uv_table": "res://assets/tripo/uv/uv_table.glb", "uv_chairseat": "res://assets/tripo/uv/uv_chairseat.glb", "uv_projector": "res://assets/tripo/uv/uv_projector.glb", "uv_typewriter": "res://assets/tripo/uv/uv_typewriter.glb",
-	"uv_chandelier": "res://assets/tripo/uv/uv_chandelier.glb", "uv_loudspeaker": "res://assets/tripo/uv/uv_loudspeaker.glb", "uv_door": "res://assets/tripo/uv/uv_door.glb", "uv_clock": "res://assets/tripo/uv/uv_clock.glb"}
+	"uv_chandelier": "res://assets/tripo/uv/uv_chandelier.glb", "uv_loudspeaker": "res://assets/tripo/uv/uv_loudspeaker.glb", "uv_door": "res://assets/tripo/uv/uv_door.glb", "uv_clock": "res://assets/tripo/uv/uv_clock.glb",
+	"uv_crt": "res://assets/tripo/uv/uv_crt.glb", "uv_phone": "res://assets/tripo/uv/uv_phone.glb", "uv_radio": "res://assets/tripo/uv/uv_radio.glb", "uv_bookshelf": "res://assets/tripo/uv/uv_bookshelf.glb",
+	"uv_coatrack": "res://assets/tripo/uv/uv_coatrack.glb", "uv_plant": "res://assets/tripo/uv/uv_plant.glb", "uv_floorlamp": "res://assets/tripo/uv/uv_floorlamp.glb", "uv_trashbin": "res://assets/tripo/uv/uv_trashbin.glb"}
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
