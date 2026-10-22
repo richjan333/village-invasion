@@ -111,7 +111,7 @@ func begin() -> void:
 # Kája's hip joint rests at BED_HIP on the mattress; the body is turned about it from lying on his back to sitting up (the legs keep pointing along the bed).
 const BED_HIP := Vector2(-12.25, 0.93)
 const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
-const PHONE_STAND := Vector3(-2.0, Level.F2 + 0.05, 0.0)
+const PHONE_STAND := Vector3(-5.5, 0.05, 0.0)
 var _cine := false
 var _skip_cine := false
 var _follow := false          # the camera keeps Kája in frame while he walks
@@ -283,25 +283,11 @@ func _walk_to_phone() -> void:
 	var yaw := _mk()
 	yaw.tween_property(player._model, "rotation:y", 0.0, 0.3)
 	player.script_speed = 3.0
-	# along the bedroom and the kitchen to the foot of the stairs, then up them (facing left), then along the landing to the phone
+	# along the bedroom and the kitchen straight to the phone on the ground floor
 	var floor_walk := _mk().set_parallel(true)
-	floor_walk.tween_property(player, "global_position:x", -1.2, 3.6)
+	floor_walk.tween_property(player, "global_position:x", PHONE_STAND.x, 3.6)
 	floor_walk.tween_property(player, "global_position:z", 0.0, 1.2)
 	await _ctween(floor_walk)
-	if _skip_cine:
-		_arrive_at_phone()
-		return
-	player.facing = -1
-	var up := _mk()
-	up.tween_property(player, "global_position", Vector3(-4.95, Level.F2 + 0.05, 0.0), 2.0).set_trans(Tween.TRANS_SINE)
-	await _ctween(up)
-	if _skip_cine:
-		_arrive_at_phone()
-		return
-	player.facing = 1
-	var landing := _mk()
-	landing.tween_property(player, "global_position:x", PHONE_STAND.x, 1.3)
-	await _ctween(landing)
 	if _skip_cine:
 		_arrive_at_phone()
 		return
@@ -337,7 +323,7 @@ func _arrive_at_phone() -> void:
 # a warm light pulsing on the phone table in time with the bell, so the way to the ringing phone can be found in the dark
 func _start_ring_light() -> void:
 	_ring_light = OmniLight3D.new()
-	_ring_light.position = Vector3(-0.95, Level.F2 + 1.2, 0.7)
+	_ring_light.position = Vector3(-4.7, 1.4, 0.7)
 	_ring_light.light_color = Color(1.0, 0.75, 0.4)
 	_ring_light.omni_range = 4.5
 	_ring_light.light_energy = 0.0
@@ -429,6 +415,15 @@ func _home_detail(line: String, quiet_siren := false) -> void:
 	await _wait(2.8)
 	player.locked = false
 
+# The feet land on discrete treads (13 per flight) instead of sliding up a ramp.
+func _stair_step(a: Vector3, b: Vector3, t: float) -> void:
+	var n := 13.0
+	var stepped := floorf(t * n) / n if t < 1.0 else 1.0
+	var p := a.lerp(b, t)
+	p.y = lerpf(a.y, b.y, stepped)
+	player.global_position = p
+	player.velocity = Vector3.ZERO
+
 func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
@@ -439,8 +434,14 @@ func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 		var route := [Vector3(-0.9, 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, 0.3), Vector3(-0.9, Level.F2 + 0.05, 0.3)]
 		if face > 0:
 			route.reverse()
-		for point in route:
-			tw.tween_property(player, "global_position", point, dur * 0.45)
+		tw.tween_property(player, "global_position", route[0], 0.3)
+		for k in range(1, route.size()):
+			var a: Vector3 = route[k - 1]
+			var b: Vector3 = route[k]
+			if absf(a.y - b.y) > 0.01:
+				tw.tween_method(func(t: float): _stair_step(a, b, t), 0.0, 1.0, dur * 0.7)
+			else:
+				tw.tween_property(player, "global_position", b, dur * 0.3)
 		tw.tween_property(player, "global_position", to, 0.25)
 	else:
 		tw.tween_property(player, "global_position", to, dur).set_trans(Tween.TRANS_SINE)
