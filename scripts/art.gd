@@ -5,6 +5,9 @@ extends RefCounted
 const TRIPO_HERO := preload("res://scripts/visual/kaja_tripo.gd")
 const TRIPO_VILLAGER := preload("res://scripts/visual/villager_tripo.gd")
 # Villagers with a generated skinned body (NPC only; the crowd merges meshes and keeps the vinyl models).
+const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.glb", "uv_official_secretary": "res://assets/tripo/uv/official_secretary.glb", "uv_official_writer": "res://assets/tripo/uv/official_writer.glb",
+	"uv_table": "res://assets/tripo/uv/uv_table.glb", "uv_chairseat": "res://assets/tripo/uv/uv_chairseat.glb", "uv_projector": "res://assets/tripo/uv/uv_projector.glb", "uv_typewriter": "res://assets/tripo/uv/uv_typewriter.glb",
+	"uv_chandelier": "res://assets/tripo/uv/uv_chandelier.glb", "uv_loudspeaker": "res://assets/tripo/uv/uv_loudspeaker.glb", "uv_door": "res://assets/tripo/uv/uv_door.glb", "uv_clock": "res://assets/tripo/uv/uv_clock.glb"}
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
@@ -206,6 +209,8 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 static func model(model_name: String, outline := true, tripo := false) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
 	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
+	if UV_PROPS.has(model_name) and not "--legacy-uv" in OS.get_cmdline_user_args() and ResourceLoader.exists(UV_PROPS[model_name]):
+		return _uv_prop(model_name)
 	var is_prop := is_carrier or TRIPO_PROPS.has(model_name) and not "--legacy-props" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_PROPS[model_name])
 	if is_prop:
 		path = TRIPO_CARRIERS[model_name] if is_carrier else TRIPO_PROPS[model_name]
@@ -249,6 +254,17 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		VisualTrees.apply(inst,model_name)
 	if model_name in CHAR_MODELS:
 		Rig.split_legs(inst)
+	return inst
+
+# Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
+static func _uv_prop(model_name: String) -> Node3D:
+	var inst := (load(UV_PROPS[model_name]) as PackedScene).instantiate() as Node3D
+	if inst.get_child_count() == 1 and inst.get_child(0) is Node3D:
+		var inner := inst.get_child(0) as Node3D
+		inst.remove_child(inner)
+		inst.free()
+		inst = inner
+	TRIPO_VILLAGER.apply_skin(inst)
 	return inst
 
 # True when a Tripo model exists for this name (e.g. the carrying pose of a neighbour).

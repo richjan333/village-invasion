@@ -1,0 +1,49 @@
+{
+ "uv_chair": {
+  "image": "eb5001dc-299e-491a-9432-6630a5f33833",
+  "model": "ff663619-ff29-4d4f-a44e-80e27acc2612",
+  "rig": "bf95e688-8e54-4ad9-9529-cfa0e4c31e9c"
+ },
+ "uv_chairseat": {
+  "image": "1d057281-449e-41f9-8f67-8570f242d549",
+  "model": "4032d662-7628-48f4-af5b-53f241981319"
+ },
+ "uv_chandelier": {
+  "image": "26a706d4-5334-4a31-be56-215435793917",
+  "model": "d075d574-4273-4f36-bf44-c2f740836985"
+ },
+ "uv_clock": {
+  "image": "087e2e07-fa1e-49bd-92c9-2be5e1722963",
+  "model": "db71b699-42ca-4060-8d87-46f39283c1bb"
+ },
+ "uv_door": {
+  "image": "a7f7313d-6e2f-4bc1-8be0-6f65b3fc072d",
+  "model": "240db7aa-98fd-45df-8456-ea681e6879f4"
+ },
+ "uv_loudspeaker": {
+  "image": "a677a2b3-d0e8-47b6-988f-91f9a2b99feb",
+  "model": "3f4a3ffb-d333-4682-ad42-022da4d6438d"
+ },
+ "uv_projector": {
+  "image": "fb7fd6ab-6731-4999-8b4a-4c900299c91b",
+  "model": "0b963434-fc51-4388-a77c-4e87dca306f6"
+ },
+ "uv_secretary": {
+  "image": "1b9c8a57-ed31-4bc8-a38c-71b749cf5497",
+  "model": "eb924381-154a-43e4-b7f4-05bf18fda8c0",
+  "rig": "291aa45a-bd23-47d1-872a-ae038a85320d"
+ },
+ "uv_table": {
+  "image": "9805ac14-2cbd-4982-b881-5090d058e7ab",
+  "model": "98229e5b-eee5-4824-8967-a13bcde0e76e"
+ },
+ "uv_typewriter": {
+  "image": "e8170575-f382-464a-90bf-ed22a570fee7",
+  "model": "2a80dd24-e585-4808-a151-268b1116bdf8"
+ },
+ "uv_writer": {
+  "image": "ad9ad766-c272-4af6-9fad-1d4a4d2d2532",
+  "model": "36857d9f-1c4b-4aee-b3a0-1dcb4c629cc6",
+  "rig": "c4880f2d-bf4d-4f46-9b2d-e9fcedb9d28c"
+ }
+}

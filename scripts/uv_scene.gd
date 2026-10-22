@@ -531,7 +531,8 @@ func _build_room() -> void:
 	_screen.outline_modulate = Color(0.04, 0.05, 0.03, 1)
 	_room.add_child(_screen)
 	_set_slide(0)
-	_box(_room, Vector3(0.3, 0.45, 0.35), Vector3(0, 1.6, 1.6), Color("35332e"))
+	if _model("uv_projector", Vector3(0, FLOOR_Y, 1.6)) == null:
+		_box(_room, Vector3(0.3, 0.45, 0.35), Vector3(0, 1.6, 1.6), Color("35332e"))
 	_beam = _projector_beam()
 	_build_loudspeaker()
 	_room_light = OmniLight3D.new()
@@ -752,11 +753,12 @@ func _model(name: String, at: Vector3, ry := 0.0, height := 0.0, scale_f := 1.0,
 func _furnish() -> void:
 	var wood := Color("5b3d27")
 	# the long conference table: a proper body with a green cloth top and a dark front panel
-	_box(_room, Vector3(7.8, 0.1, 1.7), Vector3(0, 1.02, -0.6), Color("174b3b"))
-	_box(_room, Vector3(7.9, 0.07, 1.8), Vector3(0, 0.96, -0.6), wood)
-	_box(_room, Vector3(7.5, 0.84, 0.08), Vector3(0, 0.55, 0.2), wood.darkened(0.2))
-	for x in [-3.6, 3.6]:
-		_box(_room, Vector3(0.12, 0.84, 1.5), Vector3(x, 0.55, -0.6), wood.darkened(0.2))
+	if _model("uv_table", Vector3(0, FLOOR_Y, -0.6)) == null:
+		_box(_room, Vector3(7.8, 0.1, 1.7), Vector3(0, 1.02, -0.6), Color("174b3b"))
+		_box(_room, Vector3(7.9, 0.07, 1.8), Vector3(0, 0.96, -0.6), wood)
+		_box(_room, Vector3(7.5, 0.84, 0.08), Vector3(0, 0.55, 0.2), wood.darkened(0.2))
+		for x in [-3.6, 3.6]:
+			_box(_room, Vector3(0.12, 0.84, 1.5), Vector3(x, 0.55, -0.6), wood.darkened(0.2))
 	# carpet runner, skirting boards, a dado band on the walls
 	_box(_room, Vector3(3.0, 0.02, 7.6), Vector3(0, 0.14, 0.3), Color("7a2a28"))
 	_box(_room, Vector3(2.6, 0.022, 7.2), Vector3(0, 0.145, 0.3), Color("9a4a3a"))
@@ -789,7 +791,8 @@ func _furnish() -> void:
 	_chandelier.position = Vector3(-3.7, 5.0, 0.8)
 	_room.add_child(_chandelier)
 	_box(_chandelier, Vector3(0.05, 0.8, 0.05), Vector3(0, -0.4, 0), Color("2a2822"))
-	_model("chandelier", Vector3(0, -1.3, 0), 0.0, 0.0, 2.0, _chandelier)
+	if _model("uv_chandelier", Vector3(0, -1.3, 0), 0.0, 0.0, 1.0, _chandelier) == null:
+		_model("chandelier", Vector3(0, -1.3, 0), 0.0, 0.0, 2.0, _chandelier)
 
 func _sphere(parent: Node3D, r: float, at: Vector3, color: Color, squash := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -806,6 +809,37 @@ func _sphere(parent: Node3D, r: float, at: Vector3, color: Color, squash := 1.0)
 # a seated official behind the table: suit torso, arms on the cloth, head with hair and glasses, a chair back behind. The pivots are named for the
 # animation (UvCommittee): "Body" (hips), "Head" (on the body), "ArmL" / "ArmR" (shoulders, on the root).
 func _official(x: float, kind: String) -> void:
+	var tripo := Art.model("uv_official_" + kind, false)
+	if tripo == null:
+		_official_boxes(x, kind)
+		return
+	var o := tripo
+	o.name = "Official_" + kind
+	o.position = Vector3(x, FLOOR_Y, -1.75)
+	o.set_meta("tripo_official", true)
+	_room.add_child(o)
+	var chair := Node3D.new()
+	chair.name = "Chair"            # slides back when the official stands up
+	o.add_child(chair)
+	var seat := _model("uv_chairseat", Vector3(0, 0.0, -0.34), 0.0, 0.0, 1.0, chair)
+	if seat == null:
+		_box(chair, Vector3(0.62, 1.2, 0.1), Vector3(0, 1.0, -0.45), Color("3a2c22"))
+		_box(chair, Vector3(0.6, 0.08, 0.5), Vector3(0, 0.55, -0.2), Color("3a2c22"))
+	var hand := o.get_node("ArmR/HandR") as Node3D
+	if kind == "secretary":
+		var stamp := Node3D.new()
+		stamp.name = "Stamp"      # shown while he stamps
+		o.get_node("ArmR").add_child(stamp)
+		stamp.position = hand.position
+		_box(stamp, Vector3(0.09, 0.16, 0.09), Vector3(0, 0.06, 0), Color("5a3a22"))
+		_box(stamp, Vector3(0.16, 0.04, 0.12), Vector3(0, -0.03, 0), Color("7a2a28"))
+		_model("uv_typewriter", Vector3(x, 1.07, -1.0))
+	if kind == "writer":
+		var pen := _box(o.get_node("ArmR"), Vector3(0.025, 0.025, 0.22), hand.position + Vector3(0.03, 0.0, 0.05), Color("1f2a3a"))      # the pen, pointing over the paper
+		pen.rotation.x = 0.5
+	_committee.register(kind, o)
+
+func _official_boxes(x: float, kind: String) -> void:
 	var o := Node3D.new()
 	o.name = "Official_" + kind
 	o.position = Vector3(x, FLOOR_Y, -1.75)
@@ -897,8 +931,9 @@ func _decorate_wall() -> void:
 	_sphere(_room, 0.28, Vector3(-5.5, 3.45, -4.2), Color("8d8a80"))
 	_box(_room, Vector3(0.9, 0.7, 0.05), Vector3(-5.5, 2.85, -4.2), Color("8d8a80"))
 	_box(_room, Vector3(0.18, 0.18, 0.04), Vector3(-5.5, 3.1, -4.15), Color("a42626"))
-	var clock := _sphere(_room, 0.38, Vector3(3.9, 4.2, -4.25), Color("e9e4d4"), 0.15)
-	clock.rotation.x = PI / 2.0
+	if _model("uv_clock", Vector3(3.9, 3.81, -4.29)) == null:
+		var clock := _sphere(_room, 0.38, Vector3(3.9, 4.2, -4.25), Color("e9e4d4"), 0.15)
+		clock.rotation.x = PI / 2.0
 	_box(_room, Vector3(0.04, 0.28, 0.02), Vector3(3.9, 4.28, -4.1), Color("201e1a"))
 	_box(_room, Vector3(0.2, 0.04, 0.02), Vector3(3.98, 4.2, -4.1), Color("201e1a"))
 	_second_hand = Node3D.new()      # ticks once a second
@@ -967,13 +1002,14 @@ func _build_door(wx: float, wall: Color) -> void:
 	_door = Node3D.new()
 	_door.position = Vector3(wx + 0.08, FLOOR_Y, 1.72)      # hinge; opens into the room
 	_room.add_child(_door)
-	_box(_door, Vector3(0.06, 2.22, 1.36), Vector3(0, 1.11, 0.68), Color("6a4a30"))
-	_box(_door, Vector3(0.07, 0.9, 1.0), Vector3(0, 1.45, 0.68), Color("7a5a3c"))      # panel
-	_sphere(_door, 0.04, Vector3(0.06, 1.0, 1.22), Color("c9a64a"))                      # handle
+	if _model("uv_door", Vector3.ZERO, 0.0, 0.0, 1.0, _door) == null:
+		_box(_door, Vector3(0.06, 2.22, 1.36), Vector3(0, 1.11, 0.68), Color("6a4a30"))
+		_box(_door, Vector3(0.07, 0.9, 1.0), Vector3(0, 1.45, 0.68), Color("7a5a3c"))      # panel
+		_sphere(_door, 0.04, Vector3(0.06, 1.0, 1.22), Color("c9a64a"))                      # handle
 
 # the projector's light: a faint additive pyramid from the lens to the screen, faded in with the projection
 func _projector_beam() -> StandardMaterial3D:
-	var lens := Vector3(0, 1.66, 1.42)
+	var lens := Vector3(0, 1.0, 1.1)
 	var c := [Vector3(-2.4, 2.75, -4.12), Vector3(2.4, 2.75, -4.12), Vector3(2.4, 4.85, -4.12), Vector3(-2.4, 4.85, -4.12)]
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
@@ -1006,7 +1042,8 @@ func _build_loudspeaker() -> void:
 	_loudspeaker = Node3D.new()
 	_loudspeaker.position = LOUDSPEAKER
 	_room.add_child(_loudspeaker)
-	_box(_loudspeaker, Vector3(0.62, 0.42, 0.22), Vector3.ZERO, Color("4a3e2c"))
-	var grille := _sphere(_loudspeaker, 0.16, Vector3(0, 0, 0.1), Color("1d1b18"), 0.3)
-	grille.rotation.x = PI / 2.0
+	if _model("uv_loudspeaker", Vector3(0, -0.21, 0.2), 0.0, 0.0, 1.0, _loudspeaker) == null:
+		_box(_loudspeaker, Vector3(0.62, 0.42, 0.22), Vector3.ZERO, Color("4a3e2c"))
+		var grille := _sphere(_loudspeaker, 0.16, Vector3(0, 0, 0.1), Color("1d1b18"), 0.3)
+		grille.rotation.x = PI / 2.0
 	_box(_room, Vector3(0.03, 0.5, 0.03), LOUDSPEAKER + Vector3(0.0, 0.45, -0.05), Color("2a2822"))
