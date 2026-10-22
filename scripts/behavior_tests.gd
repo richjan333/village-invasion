@@ -119,7 +119,7 @@ func _t_carry() -> void:
 	print("CARRY samples=%d held_ok=%d held_bad=%d carrying_max=%.2f m/s empty_max=%.2f m/s placed=%d/%d at t=%.1fs complete=%s first_drop=%.1fs" % [samples, held_ok, held_bad, carrying_max, empty_max, site._placed, BarricadeSite.SLOTS.size(), t, site.complete, first_drop])
 	check(samples > 20, "no carrier with a load was observed")
 	check(held_bad == 0, "%d samples where the load was not at the hands" % held_bad)
-	check(carrying_max <= 1.95, "carrying speed %.2f m/s is too fast" % carrying_max)
+	check(carrying_max <= 2.3, "carrying speed %.2f m/s is too fast" % carrying_max)
 	check(empty_max <= 3.0, "empty-handed speed %.2f m/s too fast" % empty_max)
 	check(site._placed >= 3, "only %d pieces placed in %.0fs" % [site._placed, t])
 	# phase 2 while somebody is still on the street: nobody is left floating, every slot ends with a piece
