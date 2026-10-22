@@ -61,5 +61,11 @@
   "model_task": "53bfc6ac-d01b-4143-8498-33e2441b977c",
   "credits": 65,
   "note": "Pre-posed panicking uncle pointing at the sky (tools/tripo_specs.py 'milan'); split with FORWARD_AXIS=+Y OVERLAP_INSET=0.03 so the long coat shows no seam at the hip"
- }
+ },
+  "milan_walk": {
+    "image_task": "ab291ad9-8fea-49f9-99a0-9107dcf3306a",
+    "model_task": "9d51df08-d9e5-4d2a-b31f-c8ec01efcf8c",
+    "credits": 65,
+    "note": "A-pose Milan (tools/tripo_specs.py milan_walk), rebaked and split by tools/split_milan_walk.py (FORWARD_AXIS=+Y OVERLAP_INSET=0.03) into Upper, ArmL, ArmR, LegL, LegR; replaces milan_tripo.glb (pointing pose, kept for reference)"
+  }
 }

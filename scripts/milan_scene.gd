@@ -34,6 +34,7 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	Game.say("STRÝC MILAN: Kájo! Vidíš je?! Já ti to říkal! Zamknu se doma a zabedním okna!", 3.4)
 	milan.say("Američani!!!", 2.6)
 	_flail(milan, 3.2)
+	_wave(milan, 3.2)
 	await _pause(3.5)
 	# 2) Kája: raises the flintlock, resolute
 	Game.say("KÁJA: Strejdo?! Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.0)
@@ -43,7 +44,9 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	milan.facing = -1
 	milan.say("Ať ti flinta pálí!", 2.0)
 	_flail(milan, 1.6)
+	milan.gesture_r = 2.7
 	await _pause(2.0)
+	milan.gesture_r = 0.0
 	# 3) Kája marches off to the right, Milan gives way and runs away down the street
 	milan.facing = 1
 	player.script_speed = 3.0
@@ -72,6 +75,17 @@ func _hop(n: Node3D, count: int, height: float) -> void:
 	for i in count:
 		tw.tween_property(n, "position:y", base + height, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tw.tween_property(n, "position:y", base, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+# arms thrown up: one points at the sky, the other waves (ArmL / ArmR gestures, used while he stands still), then they drop again
+func _wave(m: Npc, seconds: float) -> void:
+	m.gesture_r = 2.7
+	var tw := create_tween()
+	for i in int(seconds / 0.35):
+		tw.tween_callback(func(): m.gesture_l = 2.0 if i % 2 == 0 else 2.9)
+		tw.tween_interval(0.35)
+	tw.tween_callback(func():
+		m.gesture_l = 0.0
+		m.gesture_r = 0.0)
 
 # flailing arms: the standing NPC's body spring is kicked left and right (it tilts him like a wobbling puppet)
 func _flail(m: Npc, seconds: float) -> void:

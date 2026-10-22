@@ -70,3 +70,8 @@ SPECS["milan"] = {
              "the other arm raised to the side with the open hand spread, eyebrows up, eyes wide, mouth open shouting. No object in his hands. "
              "Body seen from the side front three-quarter angle, facing right, face visible."),
 }
+
+# Uncle Milan for the walk / run cycle: arms hang down and slightly away from the body (A-pose) so they can be split off as ArmL / ArmR pivots.
+SPECS["milan_walk"] = {**SPECS["milan"], "pose": ("He stands relaxed upright in a neutral A-pose seen from the side front three-quarter angle, facing right, face visible: "
+    "BOTH arms hang straight down and slightly away from the body (about 30 degrees gap between arm and coat), open relaxed hands with fingers visible, "
+    "feet slightly apart, calm face. No object in his hands, nothing pointing at the sky.")}
