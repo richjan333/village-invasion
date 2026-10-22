@@ -166,6 +166,31 @@ func _bed_pose(a: float) -> void:
 	player._leg_l.rotation.z = PI / 2.0 - a
 	player._leg_r.rotation.z = PI / 2.0 - a
 
+# Get-up body mechanics on top of _bed_pose: the spine curls forward and the knees draw up while he sits up, the near arm props him on the mattress,
+# then on the edge of the bed he leans over his knees and unfolds as the feet reach the floor. k: 0 lying .. 1 sitting up; u: 0 sitting .. 1 standing.
+func _sit_mech(k: float) -> void:
+	var curl := sin(k * PI) * 0.55 + k * 0.12          # crunches forward through the middle of the rise, settles slightly hunched
+	player._upper.spine_pitch = -curl
+	player._upper.head_pitch = 0.35 * (1.0 - k) - 0.2 * sin(k * PI)
+	Rig.set_knee(player._leg_l, 0.75 * sin(k * PI) + 0.1 * k)
+	Rig.set_knee(player._leg_r, 0.6 * sin(k * PI) + 0.1 * k)
+	player.cutscene_arms = Vector2(-1.0 * sin(k * PI), -0.7 * sin(k * PI))      # the arms push off the mattress behind him
+
+func _stand_mech(u: float) -> void:
+	var lean := sin(u * PI) * 0.5                        # nose over the knees at the moment the weight comes onto the feet
+	player._upper.spine_pitch = -0.12 * (1.0 - u) - lean
+	player._upper.head_pitch = -0.15 * sin(u * PI)
+	Rig.set_knee(player._leg_l, 0.1 + 0.7 * sin(u * PI) * (1.0 - u))
+	Rig.set_knee(player._leg_r, 0.1 + 0.7 * sin(u * PI) * (1.0 - u))
+	player.cutscene_arms = Vector2(0.9 * sin(u * PI), 0.9 * sin(u * PI))      # hands on the knees, then swing free
+
+func _reset_mech() -> void:
+	player._upper.spine_pitch = 0.0
+	player._upper.head_pitch = 0.0
+	player.cutscene_arms = Vector2.ZERO
+	Rig.set_knee(player._leg_l, 0.0)
+	Rig.set_knee(player._leg_r, 0.0)
+
 func _make_duvet() -> void:
 	_duvet = MeshInstance3D.new()
 	var sph := SphereMesh.new()
@@ -175,12 +200,12 @@ func _make_duvet() -> void:
 	sph.rings = 14
 	_duvet.mesh = sph
 	_duvet.material_override = Art.toon(Color(0.86, 0.5, 0.55))
-	_duvet.scale = Vector3(0.88, 0.36, 0.72)
-	_duvet.position = Vector3(-12.05, 0.98, 0.0)
+	_duvet.scale = Vector3(0.92, 0.17, 0.52)
+	_duvet.position = Vector3(-12.05, 1.0, 0.0)
 	level.interior.add_child(_duvet)
 	_breath = create_tween().set_loops()
-	_breath.tween_property(_duvet, "scale:y", 0.375, 1.3).set_trans(Tween.TRANS_SINE)
-	_breath.tween_property(_duvet, "scale:y", 0.36, 1.5).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(_duvet, "scale:y", 0.18, 1.3).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(_duvet, "scale:y", 0.17, 1.5).set_trans(Tween.TRANS_SINE)
 
 func _make_zzz() -> void:
 	_zzz = Label3D.new()
@@ -216,10 +241,12 @@ func _wake_up() -> void:
 	if _breath:
 		_breath.kill()
 	var throw := _mk().set_parallel(true)
-	throw.tween_property(_duvet, "position", Vector3(-11.5, 0.88, 0.15), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	throw.tween_property(_duvet, "scale", Vector3(0.45, 0.3, 0.7), 0.9).set_trans(Tween.TRANS_SINE)
+	throw.tween_property(_duvet, "position", Vector3(-11.5, 0.95, 0.15), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	throw.tween_property(_duvet, "scale", Vector3(0.45, 0.17, 0.42), 0.9).set_trans(Tween.TRANS_SINE)
 	throw.tween_property(player._arm_b, "rotation:z", 2.4, 0.35).set_trans(Tween.TRANS_SINE)
-	var sit := _tween_method(PI / 2.0, 0.12, 1.1, func(a: float): _bed_pose(a), Tween.TRANS_BACK)
+	var sit := _tween_method(PI / 2.0, 0.12, 1.1, func(a: float):
+		_bed_pose(a)
+		_sit_mech(1.0 - (a - 0.12) / (PI / 2.0 - 0.12)), Tween.TRANS_BACK)
 	await _ctween(sit)
 	var arm_down := _mk()
 	arm_down.tween_property(player._arm_b, "rotation:z", 0.4, 0.5)
@@ -227,16 +254,18 @@ func _wake_up() -> void:
 	await _cwait(1.5)
 	# the duvet slides off the foot of the bed; he swings the legs down and drops to the floor, facing us, then turns toward the stairs
 	var slide := _mk().set_parallel(true)
-	slide.tween_property(_duvet, "position", Vector3(-10.95, 0.2, 0.55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	slide.tween_property(_duvet, "scale", Vector3(0.5, 0.2, 0.55), 0.55)
-	slide.tween_property(_duvet, "rotation:z", -0.6, 0.55)
+	slide.tween_property(_duvet, "position", Vector3(-10.95, 0.05, 0.55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	slide.tween_property(_duvet, "scale", Vector3(0.55, 0.04, 0.4), 0.55)
+	slide.tween_property(_duvet, "rotation:z", -0.1, 0.55)
 	var legs := _tween_method(0.0, 1.0, 0.5, func(u: float):
 		_bed_pose(0.12 * (1.0 - u))
 		player._leg_l.rotation.z = (PI / 2.0 - 0.12 * (1.0 - u)) * (1.0 - u)      # the legs swing down from the knees-out sitting pose
-		player._leg_r.rotation.z = player._leg_l.rotation.z)
+		player._leg_r.rotation.z = player._leg_l.rotation.z
+		_stand_mech(u))
 	var turn := _mk()
 	turn.tween_property(player._model, "rotation:y", -PI / 2.0, 0.5)
 	await _ctween(legs)
+	_reset_mech()
 	player.set_lying(false)
 	player.facing = 1
 	var drop := _mk().set_parallel(true)
@@ -294,10 +323,11 @@ func _arrive_at_phone() -> void:
 	if _breath:
 		_breath.kill()
 	if is_instance_valid(_duvet):
-		_duvet.position = Vector3(-10.95, 0.2, 0.55)
-		_duvet.scale = Vector3(0.5, 0.2, 0.55)
-		_duvet.rotation.z = -0.6
+		_duvet.position = Vector3(-10.95, 0.05, 0.55)
+		_duvet.scale = Vector3(0.55, 0.04, 0.4)
+		_duvet.rotation.z = -0.1
 	player.set_lying(false)
+	_reset_mech()
 	player._model.rotation = Vector3.ZERO
 	player._arm_b.rotation.z = 0.0
 	player.script_speed = 0.0
