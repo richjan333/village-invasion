@@ -37,6 +37,17 @@ cx, cyy = sum(v.x for v in hips) / len(hips), sum(v.y for v in hips) / len(hips)
 bm.transform(Matrix.Translation((-cx * s, -cyy * s, -lo.z * s)) @ Matrix.Scale(s, 4))
 # the near (camera) side is -Y: the character's right side, where the trigger hand is
 zc = height * HIP_FRACTION
+# SLIVER_CLEAN=N: drop long thin triangles (longest edge^2 / area above N) below the hip: they stretch into ribbons when the legs swing
+if os.environ.get('SLIVER_CLEAN'):
+    lim = float(os.environ['SLIVER_CLEAN'])
+    thin = [f for f in bm.faces if max(v.co.z for v in f.verts) < zc + 0.05 and f.calc_area() > 1e-9 and max(e.calc_length() for e in f.edges) ** 2 / f.calc_area() > lim]
+    bmesh.ops.delete(bm, geom=thin, context='FACES')
+    print('SLIVER_CLEAN removed', len(thin))
+# GAP_CLEAN=1: drop the thin film some Tripo bodies keep between the legs (it would stretch into ribbons when the legs swing)
+if os.environ.get('GAP_CLEAN'):
+    gap = [f for f in bm.faces if max(v.co.z for v in f.verts) < zc - 0.12 and min(v.co.y for v in f.verts) < -0.01 and max(v.co.y for v in f.verts) > 0.01]
+    bmesh.ops.delete(bm, geom=gap, context='FACES')
+    print('GAP_CLEAN removed', len(gap))
 tris = 0
 faces_up, faces_l, faces_r = [], [], []
 for f in bm.faces:

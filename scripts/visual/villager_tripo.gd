@@ -3,6 +3,7 @@ extends Node
 # The NPC pivots keep working: LegL / LegR walk and flex their knees (Rig), and the gun pitch the NPC computes tilts the torso a little.
 const SKIN_SHADER: Shader = preload("res://shaders/visual/tripo_character.gdshader")
 const CARRY_BACK := 0.30   # load centre behind the fingertips (hands are staggered along the load)
+const CARRY_BACK_TUCK := 0.10   # tucked pose: the fists clasp the load, so its centre is almost at the fingertips
 const TILT := 0.35      # how much of the NPC gun angle the whole torso follows (the gun cannot move separately)
 var model: Node3D
 var upper: Node3D
@@ -75,7 +76,7 @@ static func _measure_window_points(root: Node3D) -> void:
 
 # Carrying pose: the load goes between the open hands. The hands are the most forward part of the mesh; the load centre sits a hand-length behind
 # the fingertips, at their height (model space, stored as meta "carry_anchor").
-static func measure_carry(root: Node3D) -> void:
+static func measure_carry(root: Node3D, tucked := false) -> void:
 	var upper := root.get_node_or_null("Upper") as Node3D
 	var torso := upper.get_node_or_null("Torso") as MeshInstance3D if upper else null
 	if torso == null:
@@ -87,7 +88,7 @@ static func measure_carry(root: Node3D) -> void:
 			var p := to_model * v
 			if p.x > tip.x:
 				tip = p
-	root.set_meta("carry_anchor", Vector3(tip.x - CARRY_BACK, tip.y - 0.02, 0.0))
+	root.set_meta("carry_anchor", Vector3(tip.x - (CARRY_BACK_TUCK if tucked else CARRY_BACK), tip.y - 0.02, 0.0))
 
 func _ready() -> void:
 	model = get_parent() as Node3D
