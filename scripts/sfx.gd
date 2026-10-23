@@ -20,7 +20,17 @@ func _stream(sound: String) -> AudioStream:
 		_cache[sound] = load(path) if ResourceLoader.exists(path) else null
 	return _cache[sound]
 
+# Sounds that startle birds: {sound: scare radius in metres}. Game.noise carries them to scripts/birds.gd.
+const LOUD := {"shot": 32.0, "npc_shot": 28.0, "explode": 40.0}
+
+func _startle(sound: String, x: float) -> void:
+	if LOUD.has(sound) and Game.player != null:
+		var p := (Game.player as Node3D).global_position
+		Game.noise.emit(Vector3(x if not is_nan(x) else p.x, p.y, p.z), float(LOUD[sound]))
+
 func play(sound: String, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void:
+	if sound == "shot":      # the hero's own shots (the far booms of ambient.gd and the story's explosions do not scare the birds)
+		_startle(sound, NAN)
 	var s := _stream(sound)
 	if s == null:
 		return
@@ -33,6 +43,7 @@ func play(sound: String, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void
 
 # Quieter the farther (in X) the sound is from the hero.
 func play_at(sound: String, x: float, volume_db := 0.0, pitch := 1.0) -> void:
+	_startle(sound, x)
 	var d := 0.0
 	if Game.player:
 		d = absf(Game.player.global_position.x - x)

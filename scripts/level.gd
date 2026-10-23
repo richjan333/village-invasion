@@ -103,6 +103,7 @@ func build() -> void:
 	_dress_windows()
 	_depth_rows()
 	Ambient.attach(self)
+	Birds.attach(self)
 	_backdrop()
 	_signs()
 	_walls()
