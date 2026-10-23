@@ -63,6 +63,7 @@ static func build(level: Level) -> void:
 			else:
 				s.build(Part2Kit.new(b if z.x0 > JUNCTION_X else root), z.x0, z.x1)
 	preload("res://scripts/visual/route_polish.gd").apply(level, root)
+	Fires.part2(level, root)
 	built = true
 
 # Called from the end of the Committee briefing (and by --part2): sets the part-2 rules and returns where the hero starts.
