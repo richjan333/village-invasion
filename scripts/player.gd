@@ -215,7 +215,8 @@ func _move(delta: float) -> void:
 	else:
 		_coyote = COYOTE_TIME
 		if not _was_on_floor:
-			Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.8, 0.6, 0.5), 5, 1.5, 0.05, 0.3, 4.0)
+			if not Dust.puff(global_position, signf(velocity.x), 1.3, true):
+				Fx.burst(global_position + Vector3(0, 0.05, 0), Color(0.8, 0.6, 0.5), 5, 1.5, 0.05, 0.3, 4.0)
 	_was_on_floor = on_floor
 	_jump_buffer -= delta
 	if inp.jump_pressed:
@@ -800,7 +801,7 @@ func _animate(delta: float) -> void:
 			_loco.apply(face, 1.0, not _lying and not _standing)
 			if not _lying and not _standing:
 				_upper.update(delta, _loco, script_speed, 0.0, has_gun and _gun_pivot.visible, true)
-			if _loco.step_side >= 0 and script_speed > 0.3:
+			if _loco.step_side >= 0 and script_speed > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
 	var reload_dip := 0.0
@@ -815,7 +816,7 @@ func _animate(delta: float) -> void:
 	_loco.apply(face, 1.0 - 0.1 * _crouch_blend)
 	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())
 	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle + reload_dip
-	if _loco.step_side >= 0 and absf(along) > 1.0:
+	if _loco.step_side >= 0 and absf(along) > 1.0 and not Dust.puff(global_position, signf(velocity.x), clampf(absf(along) / SPEED, 0.5, 1.2)):
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	_skid_dust(delta)
 	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
