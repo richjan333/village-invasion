@@ -19,7 +19,6 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var a := x0 + section * 30
 		var b := minf(a + 30.0, x1)
 		var d := Batch.new(417 + section)
-		d.box(Vector3((a + b) * 0.5, -0.01, 8.5), Vector3(b - a, 0.06, 13), SOIL)
 		# Lumpy ground: low overlapping mounds on both sides of the lane, plus mossy and
 		# needle-covered patches that vary the soil colour.
 		for i in 22:

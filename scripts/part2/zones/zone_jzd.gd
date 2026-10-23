@@ -4,6 +4,7 @@ extends RefCounted
 const Foreground = preload("res://scripts/part2/zones/jzd_foreground.gd")
 const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 const Props = preload("res://scripts/part2/zones/jzd_props.gd")
+const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").jzd(k)
@@ -35,6 +36,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	Foreground.build(k, x0, x1)
 	Foreground.lamps(k)
 	Foreground.verge(k, x0, x1)
+	Dressing.jzd(k, x0, x1)
 	preload("res://scripts/part2/zones/jzd_depth.gd").build(k, x0, x1)
 	var life := JzdLife.new()
 	k.root.add_child(life)

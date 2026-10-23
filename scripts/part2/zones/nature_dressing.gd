@@ -1,0 +1,193 @@
+extends RefCounted
+# Organic ground + instanced Tripo vegetation for the fields, the forest and the farm verges.
+# Keeps the z=0 travel lane (|z| < Nature.LANE) free of everything; positions follow Nature.height().
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const JUNCTION_X := 1450.0
+
+static func _holder(k: Part2Kit, title: String) -> Node3D:
+	var n := Node3D.new()
+	n.name = title
+	k.root.add_child(n)
+	return n
+
+static func _tint(rng: RandomNumberGenerator, base: Color, spread := 0.12) -> Color:
+	var v := 1.0 + rng.randf_range(-spread, spread)
+	return Color(base.r * v * (1.0 + rng.randf_range(-0.05, 0.05)), base.g * v, base.b * v * (1.0 + rng.randf_range(-0.05, 0.05)))
+
+# ---------------------------------------------------------------- fields
+static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
+	var root := _holder(k, "NatureFields")
+	var greens := [Color("5f8040"), Color("78954a"), Color("6b8a3d"), Color("86a051")]
+	var golds := [Color("a79a52"), Color("b8a55a")]
+	var earth := Color("6e5a3c")
+	var colorer := func(x: float, z: float, h: float) -> Color:
+		var big := Nature._n().get_noise_2d(x * 1.7 + 50.0, z * 2.4)
+		var warp := Nature._n().get_noise_2d(x * 0.5, z * 0.5) * 3.0
+		# soft furrows running along x, bending with the terrain
+		var stripe := 0.5 + 0.5 * sin((z + warp) * 1.5)
+		var c: Color = greens[0].lerp(greens[1], stripe)
+		c = c.lerp(greens[3], clampf(big * 1.6, 0.0, 1.0))
+		c = c.lerp(golds[0], clampf(-big * 1.9 - 0.15, 0.0, 0.8))
+		if h < -0.16:
+			c = c.lerp(earth, 0.45)
+		# verge in front of the lane stays a bit lighter and meadow-like
+		if z > Nature.LANE:
+			c = c.lerp(Color("769244"), 0.5)
+		return c
+	Nature.terrain(root, x0, x1, -48.5, 12.0, colorer, 0.34, 1.25, -0.04, "FieldsTerrain", 20.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7301
+	var grass_tint := Color("ffffe0") * 1.5
+	for start in range(int(x0), int(x1), 20):
+		var end := minf(start + 20.0, x1)
+		var g: Array[Transform3D] = []
+		var gt := PackedColorArray()
+		var b: Array[Transform3D] = []
+		var bt := PackedColorArray()
+		var t: Array[Transform3D] = []
+		var tt := PackedColorArray()
+		var dead: Array[Transform3D] = []
+		# --- grass tufts: dense on the verges, scattered over the field
+		for i in 130:
+			var x := rng.randf_range(start, end)
+			var z: float
+			var r := rng.randf()
+			if r < 0.45:
+				z = rng.randf_range(3.3, 9.5)
+			elif r < 0.75:
+				z = -rng.randf_range(3.3, 9.0)
+			else:
+				z = -rng.randf_range(9.0, 44.0)
+			if absf(x - JUNCTION_X) < 4.2 and z < 0.0:
+				continue
+			if z < 0.0 and z > -14.0 and absf(x - clue_x) < 15.0:
+				continue
+			var h := rng.randf_range(0.5, 1.05) * (0.75 if z > 0.0 else 1.0)
+			g.append(Nature.xform(Vector3(x, Nature.height(x, z, 0.34) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
+			gt.append(_tint(rng, grass_tint if rng.randf() > 0.25 else Color("fff0b0") * 1.5))
+		# --- shrubs along the baulks
+		for i in 5:
+			var x := rng.randf_range(start, end)
+			var z := -rng.randf_range(14.0, 15.0) if i % 2 == 0 else -rng.randf_range(21.0, 26.0)
+			if absf(x - JUNCTION_X) < 6.0:
+				continue
+			var s := rng.randf_range(0.9, 1.7)
+			b.append(Nature.xform(Vector3(x, Nature.height(x, z, 0.34) - 0.03, z), rng.randf() * TAU, s * 1.3, s))
+			bt.append(_tint(rng, Color("e8f2cf")))
+		# --- little copses behind the baulks: oaks with a dead tree among them
+		for c in 1:
+			var cx := rng.randf_range(start + 6, end - 6)
+			if absf(cx - JUNCTION_X) < 12.0:
+				continue
+			var cz := -rng.randf_range(28.0, 42.0)
+			for i in rng.randi_range(3, 5):
+				var x := cx + rng.randf_range(-7, 7)
+				var z := cz + rng.randf_range(-4, 4)
+				var s := rng.randf_range(5.5, 8.5)
+				var tr := Nature.xform(Vector3(x, Nature.height(x, z, 0.34) - 0.05, z), rng.randf() * TAU, s * rng.randf_range(0.9, 1.15), s)
+				if i == 0 and rng.randf() < 0.5:
+					dead.append(tr)
+				else:
+					t.append(tr)
+					tt.append(_tint(rng, [Color("ffffff"), Color("f3e6a8"), Color("d9efb0")][rng.randi() % 3], 0.1))
+			# bushes around the copse
+			for i in 4:
+				var x := cx + rng.randf_range(-9, 9)
+				var z := cz + rng.randf_range(-3, 5)
+				var s := rng.randf_range(1.0, 1.9)
+				b.append(Nature.xform(Vector3(x, Nature.height(x, z, 0.34) - 0.03, z), rng.randf() * TAU, s * 1.4, s))
+				bt.append(_tint(rng, Color("e8f2cf")))
+		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.09)
+		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.02)
+		Nature.scatter(root, "tree_oak", t, tt, "Stromy_%d" % start, 0.02)
+		Nature.scatter(root, "tree_dead", dead, PackedColorArray(), "Suche_%d" % start, 0.0)
+
+# ---------------------------------------------------------------- forest
+static func forest(k: Part2Kit, x0: float, x1: float) -> void:
+	var root := _holder(k, "NatureForest")
+	var colorer := func(x: float, z: float, h: float) -> Color:
+		var big := Nature._n().get_noise_2d(x * 2.2 + 11.0, z * 2.2)
+		var c := Color("30443a").lerp(Color("435c4a"), clampf(big * 1.5 + 0.4, 0.0, 1.0))
+		c = c.lerp(Color("5a4a34"), clampf(-big * 2.0 - 0.1, 0.0, 0.7))        # needle / earth patches
+		c = c.lerp(Color("557a48"), clampf(Nature._n().get_noise_2d(x * 3.1, z * 3.1 + 40.0) * 2.0 - 0.3, 0.0, 0.6))   # moss
+		if h < -0.12:
+			c = c.darkened(0.2)
+		return c
+	Nature.terrain(root, x0, x1, -36.0, 12.0, colorer, 0.4, 1.25, -0.05, "ForestTerrain")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7402
+	var dark := Color("c8f0d8") * 1.6
+	for start in range(int(x0), int(x1), 40):
+		var end := minf(start + 40.0, x1)
+		var g: Array[Transform3D] = []
+		var gt := PackedColorArray()
+		var b: Array[Transform3D] = []
+		var bt := PackedColorArray()
+		var t: Array[Transform3D] = []
+		var tt := PackedColorArray()
+		var dead: Array[Transform3D] = []
+		var dt := PackedColorArray()
+		for i in 300:
+			var x := rng.randf_range(start, end)
+			var z := rng.randf_range(3.3, 9.0) if rng.randf() < 0.55 else -rng.randf_range(3.3, 16.0)
+			var h := rng.randf_range(0.4, 0.9) * (0.7 if z > 0.0 else 1.1)
+			g.append(Nature.xform(Vector3(x, Nature.height(x, z, 0.4) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
+			gt.append(_tint(rng, Color("d8f0c0") * 1.7 if rng.randf() > 0.2 else Color("e8d8a0") * 1.5))
+		for i in 11:
+			var x := rng.randf_range(start, end)
+			var z := rng.randf_range(4.5, 8.5) if i % 3 == 0 else -rng.randf_range(4.0, 14.0)
+			var s := rng.randf_range(0.7, 1.2) if z > 0.0 else rng.randf_range(1.0, 1.8)
+			b.append(Nature.xform(Vector3(x, Nature.height(x, z, 0.4) - 0.03, z), rng.randf() * TAU, s * 1.3, s))
+			bt.append(_tint(rng, dark))
+		# tall trees between the existing rows (lane side only, never in the shelter / Hajny openings)
+		for i in 5:
+			var x := rng.randf_range(start, end)
+			var z := -rng.randf_range(9.0, 34.0)
+			if z > -16.0 and (absf(x - 1668.0) < 11.0 or absf(x - 1708.0) < 8.0):
+				continue
+			var s := rng.randf_range(6.5, 10.5)
+			var tr := Nature.xform(Vector3(x, Nature.height(x, z, 0.4) - 0.05, z), rng.randf() * TAU, s * rng.randf_range(0.85, 1.1), s)
+			if rng.randf() < 0.25:
+				dead.append(tr)
+				dt.append(_tint(rng, Color("c0d0cc") * 1.4))
+			else:
+				t.append(tr)
+				tt.append(_tint(rng, Color("b8e0c8") * 1.5, 0.14))
+		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.05)
+		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.015)
+		Nature.scatter(root, "tree_oak", t, tt, "Stromy_%d" % start, 0.015)
+		Nature.scatter(root, "tree_dead", dead, dt, "Suche_%d" % start, 0.0)
+
+# ---------------------------------------------------------------- farm verges (the yard floor stays concrete)
+static func jzd(k: Part2Kit, x0: float, x1: float) -> void:
+	var root := _holder(k, "NatureJzd")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7503
+	for start in range(int(x0), int(x1), 40):
+		var end := minf(start + 40.0, x1)
+		var g: Array[Transform3D] = []
+		var gt := PackedColorArray()
+		var b: Array[Transform3D] = []
+		var bt := PackedColorArray()
+		var t: Array[Transform3D] = []
+		var tt := PackedColorArray()
+		for i in 110:
+			var x := rng.randf_range(start, end)
+			var z := rng.randf_range(3.6, 10.5)
+			var h := rng.randf_range(0.45, 0.95)
+			g.append(Nature.xform(Vector3(x, 0.0, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
+			gt.append(_tint(rng, Color("e0f0c0") * 1.6 if rng.randf() > 0.3 else Color("f0dc9c") * 1.5))
+		for i in 5:
+			var x := rng.randf_range(start, end)
+			var s := rng.randf_range(0.8, 1.4)
+			b.append(Nature.xform(Vector3(x, -0.02, rng.randf_range(6.5, 10.0)), rng.randf() * TAU, s * 1.3, s))
+			bt.append(_tint(rng, Color("dfeac4") * 1.5))
+		for i in 2:
+			var x := rng.randf_range(start, end)
+			var z := -rng.randf_range(46.0, 62.0)
+			var s := rng.randf_range(7.0, 11.0)
+			t.append(Nature.xform(Vector3(x, -0.05, z), rng.randf() * TAU, s, s))
+			tt.append(_tint(rng, Color("e8e0b0") * 1.4, 0.12))
+		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.07)
+		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.02)
+		Nature.scatter(root, "tree_oak", t, tt, "Stromy_%d" % start, 0.02)
