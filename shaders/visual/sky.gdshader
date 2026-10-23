@@ -9,6 +9,7 @@ void sky(){
     vec3 top=night?vec3(.006,.014,.035):vec3(.10,.23,.40);
     vec3 col=mix(horizon,top,smoothstep(0.0,.48,h));
     vec2 uv=d.xz/max(h+.13,.06);
+    uv.x-=TIME*.006;          // the clouds drift right, with the breeze in the trees (shaders/wind.gdshaderinc)
     float n=noise2(uv*vec2(.65,2.4))*.65+noise2(uv*vec2(1.4,5.2))*.35;
     float cloud=smoothstep(.53,.75,n)*smoothstep(.005,.05,h);
     col=mix(col,night?vec3(.035,.06,.10):vec3(.73,.63,.49),cloud*.65);

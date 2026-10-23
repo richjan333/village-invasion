@@ -47,6 +47,7 @@ func _ready() -> void:
 	Sfx.stop_loop("siren")
 	Sfx.stop_loop("music")
 	Env.build(self)
+	SkyLife.attach(self, get_node_or_null("LateSun") as DirectionalLight3D)
 	level = Level.new()
 	add_child(level)
 	Level.use_scenery = not (_flag("--codeworld") or _flag("--bake-scenery"))

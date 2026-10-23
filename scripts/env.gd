@@ -11,6 +11,7 @@ static func build(parent: Node3D) -> void:
 	sm.shader = preload("res://shaders/visual/sky.gdshader")
 	sm.set_shader_parameter("night",night)
 	sky.sky_material = sm
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL     # the clouds drift (TIME), spread the radiance updates
 	environment.sky = sky
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -29,7 +30,8 @@ static func build(parent: Node3D) -> void:
 	environment.glow_hdr_threshold = 1.3
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("41627b") if night else Color("adbac0")
-	environment.fog_density = 0.004 if night else 0.0015
+	environment.fog_density = 0.004 if night else 0.0032
+	environment.fog_aerial_perspective = 0.0 if night else 0.45   # the far panel blocks melt into the sky colour
 	environment.fog_sky_affect = 0.2
 	environment.volumetric_fog_enabled = night
 	environment.volumetric_fog_density = 0.006
