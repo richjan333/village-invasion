@@ -1332,7 +1332,7 @@ func _bedroom() -> void:
 	_furnish("tvstand", -1.15, 2.35, 180.0, 0.72)
 	_furnish("crt", -1.15, 2.35, 180.0, 0.8, 0.46)
 	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
-	_furnish("phonetable", -4.7, -1.2)      # the telephone lives on the ground floor, beside the foot of the stairs
+	_furnish("phonetable", -3.7, -1.2)      # the telephone lives on the ground floor, beside the foot of the stairs
 	# A pair of house slippers by the threshold.
 	_box(Vector3(0.35, 0.08, 0.15), Vector3(0.32, 0.1, 0.16), Color(0.42, 0.32, 0.25))
 	_box(Vector3(0.72, 0.08, 0.35), Vector3(0.32, 0.1, 0.16), Color(0.48, 0.36, 0.26))
@@ -2555,7 +2555,7 @@ func _attic() -> void:
 	add_interactable("bunkbed", -9.45, F2, 0.9)
 	add_interactable("kidsdesk", -6.9, F2, 0.8)
 	add_interactable("coatrack", -2.4, F2, 0.35)
-	add_interactable("phone", -4.7, 0.0, 0.5)
+	add_interactable("phone", -3.7, 0.0, 0.5)
 	add_interactable("skis", -16.5, F3, 0.7)
 	add_interactable("mannequin", -10.3, F3, 0.6)
 	add_interactable("bike", -6.55, F3, 0.8)

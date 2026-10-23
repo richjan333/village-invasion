@@ -8,6 +8,7 @@ const CLUE_X := 1410.0
 const Scenery = preload("res://scripts/part2/zones/fields_scenery.gd")
 const Details = preload("res://scripts/part2/zones/fields_details.gd")
 const Motion = preload("res://scripts/part2/zones/fields_motion.gd")
+const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 # 14 m centre spacing: every position is reachable by the existing cover dash.
 const COVER_X := [1358.0, 1372.0, 1386.0, 1400.0, 1414.0, 1428.0,
 	1442.0, 1456.0, 1470.0, 1484.0, 1498.0, 1512.0, 1526.0, 1540.0]
@@ -17,8 +18,10 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	world.name = "Fields"
 	k.root.add_child(world)
 	var kit := Part2Kit.new(world)
-	kit.ground(x0, x1, Color("597843"), -145.0, 12.0)
+	var floor_block := kit.ground(x0, x1, Color("597843"), -145.0, 12.0)
+	floor_block.visible = false   # the organic terrain (nature_dressing.gd) draws the near field instead
 	Scenery.build(kit, x0, x1, JUNCTION_X)
+	Dressing.fields(kit, x0, x1, CLUE_X)
 	Details.build(kit, CLUE_X, JUNCTION_X, world)
 	for i in COVER_X.size():
 		var x: float = COVER_X[i]
