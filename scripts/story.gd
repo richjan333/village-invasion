@@ -111,7 +111,7 @@ func begin() -> void:
 # Kája's hip joint rests at BED_HIP on the mattress; the body is turned about it from lying on his back to sitting up (the legs keep pointing along the bed).
 const BED_HIP := Vector2(-12.25, 0.93)
 const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
-const PHONE_STAND := Vector3(-5.5, 0.05, 0.0)
+const PHONE_STAND := Vector3(-4.5, 0.05, 0.0)
 var _cine := false
 var _skip_cine := false
 var _follow := false          # the camera keeps Kája in frame while he walks
@@ -323,7 +323,7 @@ func _arrive_at_phone() -> void:
 # a warm light pulsing on the phone table in time with the bell, so the way to the ringing phone can be found in the dark
 func _start_ring_light() -> void:
 	_ring_light = OmniLight3D.new()
-	_ring_light.position = Vector3(-4.7, 1.4, 0.7)
+	_ring_light.position = Vector3(-3.7, 1.4, 0.7)
 	_ring_light.light_color = Color(1.0, 0.75, 0.4)
 	_ring_light.omni_range = 4.5
 	_ring_light.light_energy = 0.0
