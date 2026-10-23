@@ -17,6 +17,7 @@ uniform float star_amount = 0.0;
 uniform float horizon_width = 0.22;
 uniform float hill_amount = 0.0;
 uniform vec3 hill_color : source_color = vec3(0.30, 0.24, 0.39);
+#include "res://shaders/sky_clouds.gdshaderinc"
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -74,6 +75,14 @@ void sky() {
 		vec3 night_cloud = mix(mid_color * 0.65, top_color * 1.3, smoothstep(0.05, 0.5, h));
 		ccol = mix(ccol, night_cloud + vec3(0.06, 0.08, 0.12) * pow(moon, 8.0), night_amount);
 		col = mix(col, ccol, cover * smoothstep(0.0, 0.07, h) * 0.85);
+		// a lower, faster layer of ragged cloud in front (parallax), shaded like the main deck
+		vec2 lo = sc_layer(d, sd, TIME, 0.10, vec2(0.8, 2.7), 0.011, cloud_amount * 0.62, 11.7, AT_CUBEMAP_PASS ? 3 : 5);
+		vec3 lo_col = mix(cloud_dark * 0.85, cloud_lit * 0.92, lo.y * lo.y);
+		lo_col = mix(lo_col, night_cloud * 0.8, night_amount);
+		col = mix(col, lo_col, lo.x * smoothstep(0.0, 0.06, h) * 0.75);
+		// alien flashes light the clouds from inside (scripts/sky_life.gd); stronger at dusk and night
+		float fl = sc_flash(d) * smoothstep(0.0, 0.06, h) * (0.8 + 0.6 * night_amount);
+		col += flash_color * fl * (0.15 + 1.4 * max(cover, lo.x));
 	}
 	// Distant field ridges live in direction space, so they have no draw calls
 	// and remain behind all zone geometry during the camera turn.
