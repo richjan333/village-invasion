@@ -17,6 +17,8 @@ uniform vec3 emission_color : source_color = vec3(0.0);
 uniform float emission_power = 0.0;
 uniform sampler2D foliage_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform bool alpha_leaves = false;
+uniform float wind_flex = 0.25; // crowns, hedges and leafy props lean in the shared breeze (0 = still)
+#include "res://shaders/wind.gdshaderinc"
 varying vec3 world_pos;
 
 float hash(vec3 p) { return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
@@ -24,7 +26,10 @@ float noise3(vec3 p) {
     vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
-void vertex() { world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+void vertex() {
+    if (wind_flex > 0.0) VERTEX += wind_local(MODEL_MATRIX, VERTEX, wind_flex, TIME);
+    world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+}
 void fragment() {
     vec3 p=world_pos;
     float broad=noise3(p*1.3);
