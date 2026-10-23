@@ -12,6 +12,13 @@ uniform float rim = 0.0;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.62, 0.55);
 uniform float band_soft = 0.06;
 
+uniform float wind_flex = 0.0;           // > 0: batched grass / reeds lean in the shared breeze
+#include "res://shaders/wind.gdshaderinc"
+
+void vertex() {
+	if (wind_flex > 0.0) VERTEX += wind_local(MODEL_MATRIX, VERTEX, wind_flex, TIME);
+}
+
 void fragment() {
 	vec3 base_col = albedo.rgb;
 	if (use_vertex_color) {

@@ -57,7 +57,7 @@ static func _roadside_grass(k: Part2Kit, x0: float, x1: float, junction: float) 
 				for blade in 5:
 					var o := Vector3(d.rng.randf_range(-0.3, 0.3), 0, d.rng.randf_range(-0.3, 0.3))
 					d.frustum(Vector3(x, 0, z) + o, 0.07, 0.0, d.rng.randf_range(0.6, 1.25), greens[(blade + int(x)) % 4], 3, Vector3(d.rng.randf_range(-0.3, 0.3), 1, d.rng.randf_range(-0.3, 0.3)).normalized(), false)
-		d.commit(root, "Merged")
+		d.commit(root, "Merged", "plant")
 
 static func _chunk(k: Part2Kit, title: String) -> Part2Kit:
 	var root := Node3D.new()

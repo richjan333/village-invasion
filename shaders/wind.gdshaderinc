@@ -18,13 +18,13 @@ float wind_gust(vec3 wp, float t) {
 vec3 wind_offset(vec3 wp, vec3 anchor, float h, float flex, float t) {
 	float hh = clamp(h, 0.0, 14.0);
 	float g = wind_gust(anchor, t);
-	float sway = 0.6 * sin(t * 1.6 + anchor.x * 0.35 + anchor.z * 0.21) + 0.25 * sin(t * 2.7 + anchor.x * 0.9 + anchor.z * 0.4);
+	float wsw = 0.6 * sin(t * 1.6 + anchor.x * 0.35 + anchor.z * 0.21) + 0.25 * sin(t * 2.7 + anchor.x * 0.9 + anchor.z * 0.4);
 	float flutter = sin(t * 9.0 + dot(wp, vec3(3.1, 2.3, 4.7)));
 	float rel = flex * 0.15 / (1.0 + 0.12 * hh);           // taller plants are relatively stiffer
 	float reach = hh * rel * (hh / (hh + 0.04));           // the very root stays put
 	vec3 off = vec3(0.0);
-	off.x = reach * g * (0.5 + 0.5 * sway);               // the breeze blows towards +X
-	off.z = reach * g * 0.18 * sway;
+	off.x = reach * g * (0.5 + 0.5 * wsw);               // the breeze blows towards +X
+	off.z = reach * g * 0.18 * wsw;
 	off += vec3(0.6, 0.3, 0.6) * flutter * 0.08 * reach * g;   // leaves and blades shiver
 	off.y = -0.5 * off.x * off.x / max(hh, 0.05);         // keep the length: tips dip a little as they lean
 	return off;
