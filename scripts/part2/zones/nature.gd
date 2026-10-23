@@ -6,6 +6,8 @@ extends RefCounted
 const JUNCTION_X := 1450.0   # the fields junction patch is flat: terrain fades to y = 0 around it
 const LANE := 3.4          # |z| below this: flat ground, exactly y = 0
 const KINDS := ["tree_oak", "tree_dead", "bush", "grass"]
+static var ridge := 0.0        # set by the zone before building: height (m) of the rolling bank behind the field/forest
+static var ridge_far := 47.0
 static var _meshes := {}
 static var _tex := {}
 static var _noise: FastNoiseLite
@@ -17,21 +19,26 @@ static func _n() -> FastNoiseLite:
 	if _noise == null:
 		_noise = FastNoiseLite.new()
 		_noise.seed = 4242
-		_noise.frequency = 0.045
+		_noise.frequency = 0.075
 		_noise.fractal_octaves = 3
 		_noise2 = FastNoiseLite.new()
 		_noise2.seed = 99
-		_noise2.frequency = 0.18
+		_noise2.frequency = 0.22
 	return _noise
 
 # Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
-static func height(x: float, z: float, amp := 0.28, reach := 6.0) -> float:
+static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	var d := maxf(absf(z) - LANE, 0.0)
 	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
 	if w <= 0.0:
 		return 0.0
 	var n := _n()
-	return w * amp * (n.get_noise_2d(x, z) * 0.75 + _noise2.get_noise_2d(x * 1.0, z * 1.0) * 0.25 - 0.18)
+	var h := w * amp * (n.get_noise_2d(x, z) * 0.75 + _noise2.get_noise_2d(x * 1.0, z * 1.0) * 0.25 - 0.18)
+	if ridge > 0.0 and z < 0.0:
+		var back := -z - LANE
+		var win := smoothstep(4.0, ridge_far * 0.5, back) * (1.0 - smoothstep(ridge_far * 0.65, ridge_far - 2.0, back))
+		h += ridge * win * (0.65 + 0.7 * n.get_noise_2d(x * 0.8 + 300.0, 0.0)) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
+	return h
 
 static func mesh_of(kind: String) -> Mesh:
 	if _meshes.has(kind):
