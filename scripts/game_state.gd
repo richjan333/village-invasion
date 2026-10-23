@@ -6,6 +6,7 @@ signal zone_changed(zone_name: String)
 signal state_changed(new_state: int)
 signal shake(amount: float)
 signal phase_changed(new_phase: int)
+signal noise(at: Vector3, radius: float)      # a loud bang (hero's shot, an explosion nearby): the birds (scripts/birds.gd) take off
 
 enum State { INTRO, PLAY, WIN, LOSE }
 
