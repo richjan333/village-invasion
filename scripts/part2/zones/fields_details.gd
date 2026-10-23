@@ -45,7 +45,8 @@ static func _trailer_and_fanda(k: Part2Kit, x: float) -> void:
 		hub.rotation_degrees.x = 90
 	Scenery.line(tk, center + Vector3(-1.5, 2.05, 0.2), center + Vector3(1.5, 2.05, 0.2), 0.17, Color("484d4a"))
 	Scenery.line(tk, center + Vector3(-2, 1.2, 0), center + Vector3(-3.6, 0.5, 0), 0.18, Color("77735c"))
-	var fanda := tk.prop("villager_cap", center + Vector3(0, 0, 1.0), 1.0, 0, false, false)
+	# Fanda hides under the overturned bed, on the high (back) side where the clearance is.
+	var fanda := tk.prop("villager_cap", center + Vector3(0.0, 0, -1.0), 1.0, 0, false, false)
 	if fanda:
 		var gun := fanda.get_node_or_null("GunPivot") as Node3D
 		if gun:
