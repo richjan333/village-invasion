@@ -7,6 +7,8 @@ const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
 const Depth = preload("res://scripts/part2/zones/forest_depth.gd")
 const SOIL := Color("2b382f")
 const LITTER := [Color("4a3d2c"), Color("3a5139"), Color("554432"), Color("41604a")]
+const MOUND := [Color("2f3f33"), Color("34473a"), Color("3a3a2c"), Color("2a3a30")]
+const MOSS := [Color("3f5f3a"), Color("4d6b3d"), Color("5a4a35")]
 const GRASS := [Color("3b5a3f"), Color("466a45")]
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
@@ -18,6 +20,13 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var b := minf(a + 30.0, x1)
 		var d := Batch.new(417 + section)
 		d.box(Vector3((a + b) * 0.5, -0.01, 8.5), Vector3(b - a, 0.06, 13), SOIL)
+		# Lumpy ground: low overlapping mounds on both sides of the lane, plus mossy and
+		# needle-covered patches that vary the soil colour.
+		for i in 22:
+			var mz: float = d.rng.randf_range(2.9, 12.0) if i % 3 else d.rng.randf_range(-6.0, -3.2)
+			d.blob(Vector3(d.rng.randf_range(a - 2, b + 2), -0.04, mz), Vector3(d.rng.randf_range(1.2, 2.8), d.rng.randf_range(0.22, 0.5), d.rng.randf_range(0.9, 1.9)), MOUND[i % 4], 7, 0.12)
+		for i in 16:
+			d.patch(Vector3(d.rng.randf_range(a, b), 0.03 + i * 0.0004, d.rng.randf_range(2.8, 11)), Vector2(d.rng.randf_range(1.0, 2.4), d.rng.randf_range(0.7, 1.4)), MOSS[i % 3], 8)
 		for i in 26:
 			d.patch(Vector3(d.rng.randf_range(a, b), 0.025 + i * 0.0004, d.rng.randf_range(2.6, 14)), Vector2(d.rng.randf_range(0.6, 1.6), d.rng.randf_range(0.4, 0.9)), LITTER[i % 4], 7)
 		for i in 9:

@@ -1,4 +1,5 @@
 extends RefCounted
+const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
 # Wide, quiet shapes at the horizon; narrow details belong near the road.
 
 static func build(k: Part2Kit, x0: float, x1: float, junction: float) -> void:
@@ -38,9 +39,30 @@ static func build(k: Part2Kit, x0: float, x1: float, junction: float) -> void:
 	for x in [junction - 1.5, junction + 1.5]:
 		cross.box(Vector3(x, 0.155, -28), Vector3(0.45, 0.02, 60), Color("72634a"))
 	_merge(cross)
+	_roadside_grass(k, x0, x1, junction)
 	_trees_and_fences(k)
 	_powerline(k, x0, x1)
 	_silo(k)
+
+# Tall grass verges along both edges of the dirt road, never inside the z=0 travel lane.
+static func _roadside_grass(k: Part2Kit, x0: float, x1: float, junction: float) -> void:
+	var greens := [Color("6f9440"), Color("86a24a"), Color("5c8238"), Color("a1ad5a")]
+	for start in range(int(x0), int(x1), 40):
+		var root := Node3D.new()
+		root.name = "Vysoka_trava_%d" % start
+		k.root.add_child(root)
+		var d := Batch.new(start)
+		for side in [-1, 1]:
+			var x := float(start)
+			while x < minf(start + 40.0, x1):
+				x += d.rng.randf_range(0.45, 1.1)
+				if absf(x - junction) < 4.5:
+					continue
+				var z: float = (2.9 if side > 0 else -2.9) + side * d.rng.randf_range(0.0, 1.3)
+				for blade in 5:
+					var o := Vector3(d.rng.randf_range(-0.3, 0.3), 0, d.rng.randf_range(-0.3, 0.3))
+					d.frustum(Vector3(x, 0, z) + o, 0.07, 0.0, d.rng.randf_range(0.6, 1.25), greens[(blade + int(x)) % 4], 3, Vector3(d.rng.randf_range(-0.3, 0.3), 1, d.rng.randf_range(-0.3, 0.3)).normalized(), false)
+		d.commit(root, "Merged")
 
 static func _chunk(k: Part2Kit, title: String) -> Part2Kit:
 	var root := Node3D.new()

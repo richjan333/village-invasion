@@ -18,10 +18,10 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var t := Part2Kit.new(trees)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 1989 + chunk
-		for row in range(3):
-			for i in range(7):
-				var x := x0 + chunk * 30.0 + i * 4.5 + rng.randf_range(-1.3, 1.3)
-				var z := -7.0 - row * 9.0 + rng.randf_range(-2.0, 2.0)
+		for row in range(4):
+			for i in range(10):
+				var x := x0 + chunk * 30.0 + i * 3.1 + rng.randf_range(-1.3, 1.3)
+				var z := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
 				# Opening for Hajny and the shelter; distant treeline stays intact.
 				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
 					continue
