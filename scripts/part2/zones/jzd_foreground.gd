@@ -1,6 +1,7 @@
 extends RefCounted
 # Concrete aprons, gravel verges and warm reflections replace the empty blue
 # foreground. All scenery is below 0.45 m, with no decorative colliders.
+const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
 const CONCRETE := Color("58615b")
 const JOINT := Color("303e41")
 const GRAVEL := Color("7c7d6a")
@@ -51,3 +52,44 @@ static func lamps(k: Part2Kit) -> void:
 		d.box(Vector3(x, 5.5, -3.7), Vector3(0.7, 0.12, 0.45), WARM, WARM, 0.65)
 		Art.merge_static(root, [])
 		d.down_lamp(Vector3(x, 5.4, -3.7), WARM, 2.2, 3.3)
+
+# Overgrown verges: tall weeds and grass along the road and beyond the apron, low earthy
+# mounds with gravel/grass patches in front, and a few poplars and oaks behind the yard.
+# Everything stays out of the z=0 lane; the foreground is below 1.3 m.
+static func verge(k: Part2Kit, x0: float, x1: float) -> void:
+	var greens := [Color("6a8a3e"), Color("839c4a"), Color("587a36"), Color("9aa557")]
+	var earth := [Color("5b5a44"), Color("4f5a3d"), Color("6a6249"), Color("48553a")]
+	for section in 8:
+		var root := Node3D.new()
+		root.name = "JzdVerge%d" % section
+		k.root.add_child(root)
+		var a := x0 + section * 28
+		var b := minf(a + 28.0, x1)
+		var d := Batch.new(5100 + section)
+		for i in 14:
+			d.blob(Vector3(d.rng.randf_range(a - 2, b + 2), -0.04, d.rng.randf_range(9.0, 14.0)), Vector3(d.rng.randf_range(1.3, 3.0), d.rng.randf_range(0.2, 0.45), d.rng.randf_range(0.9, 1.8)), earth[i % 4], 7, 0.12)
+		for i in 14:
+			d.patch(Vector3(d.rng.randf_range(a, b), 0.05, d.rng.randf_range(8.4, 13)), Vector2(d.rng.randf_range(0.9, 2.2), d.rng.randf_range(0.6, 1.3)), greens[i % 4].darkened(0.15), 8)
+		for side in [-1, 1]:
+			var x := a
+			while x < b:
+				x += d.rng.randf_range(0.5, 1.2)
+				var z: float = 3.4 + d.rng.randf_range(4.6, 6.0) if side > 0 else -3.4 - d.rng.randf_range(0.0, 1.4)
+				if side > 0 and d.rng.randf() < 0.5:
+					continue
+				for blade in 5:
+					var o := Vector3(d.rng.randf_range(-0.3, 0.3), 0, d.rng.randf_range(-0.3, 0.3))
+					d.frustum(Vector3(x, 0, z) + o, 0.07, 0.0, d.rng.randf_range(0.5, 1.2), greens[(blade + int(x)) % 4], 3, Vector3(d.rng.randf_range(-0.3, 0.3), 1, d.rng.randf_range(-0.3, 0.3)).normalized(), false)
+		d.commit(root, "Merged")
+	var t := Node3D.new()
+	t.name = "JzdTrees"
+	k.root.add_child(t)
+	var tk := Part2Kit.new(t)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8800
+	var x := x0 + 4.0
+	while x < x1:
+		x += rng.randf_range(9.0, 15.0)
+		var model: String = ["oak", "oak2", "pine", "oak3"][rng.randi() % 4]
+		tk.prop(model, Vector3(x, 0, rng.randf_range(-33.0, -26.0)), rng.randf_range(1.2, 1.7), rng.randf_range(0, 360), false, false)
+	Art.merge_static(t, [])
