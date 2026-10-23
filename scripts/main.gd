@@ -111,6 +111,7 @@ func _ready() -> void:
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
+	if not _flag("--noambience"): add_child(Ambience.new())      # zone-driven ambient bed + accents (scripts/ambience.gd)
 	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest") or _opt("--uvshot=") != "":
 		_skip_intro()
 	else:
