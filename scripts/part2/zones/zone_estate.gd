@@ -107,9 +107,11 @@ static func _laundry(k: Part2Kit, x: float, z: float) -> void:
 		k.box(Vector3(x + dx, 2.8, z), Vector3(0.1, 0.1, 1.6), STEEL)
 	for dz in [-0.6, 0.6]:
 		Life.beam(k, Vector3(x - 3, 2.75, z + dz), Vector3(x + 3, 2.75, z + dz), 0.025, STEEL)
+		# The washing itself flaps in the breeze (RouteLife, part-1 cloth shader); kept out of the chunk's static merge.
+		var items := []
 		for j in 5:
-			var col: Color = [Color("c8bdab"), Color("748f99"), Color("a77368")][j % 3]
-			k.box(Vector3(x - 2 + j, 2.22, z + dz), Vector3(0.72, 0.95, 0.04), col)
+			items.append([Vector3(x - 2 + j, 2.72, z + dz), Vector2(0.72, 0.95) * (0.8 if j % 2 else 1.0), [3, 1, 0, 10, 8][(j + int(dz > 0) * 2) % 5]])
+		RouteLife.washing(k.root.get_parent(), items, "Pradlo_%d" % int(x))
 
 static func _parking(k: Part2Kit, a: float, b: float) -> void:
 	k.box(Vector3((a + b) / 2, 0.02, -3.8), Vector3(b - a, 0.04, 4.0), Color("5c656c"))

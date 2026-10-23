@@ -176,6 +176,7 @@ static func _yard(k: Part2Kit, a: float, b: float) -> void:
 		c.cyl(Vector3(mid + dx, 2.0, -13), 1.49, 0.12, RUST, true)
 	for y in [3.6, 4.3]:
 		c.cyl(Vector3(mid, y, -10.8), 0.16, b - a, RUST, true)
+	RouteLife.ensure(k.root).plume(Vector3(mid - 4.0, 4.5, -10.8), "steam")      # a leaky valve on the rack
 	for dx in [-9, 8]:
 		c.box(Vector3(mid + dx, 2.2, -10.8), Vector3(0.18, 4.4, 0.25), TEAL)
 	_container(c, mid + 4, -18)
@@ -284,6 +285,8 @@ static func _skyline(k: Part2Kit) -> void:
 		for dx in [-8, 0, 8]:
 			c.box(Vector3(x + dx, 6.3, -26.9), Vector3(4.8, 1.2, 0.08), Color("828a81"))
 		c.cyl(Vector3(x + 7, 10.5, -35), 0.8, 21, RUST, false)
+		if i != 2 and i != 4:      # three of the five stacks are working
+			RouteLife.ensure(k.root).plume(Vector3(x + 7, 21.3, -35), "smoke", 3.0)
 		for y in [12, 15, 18]:
 			c.cyl(Vector3(x + 7, y, -35), 0.84, 0.6, Color("a07c4c"), false)
 		Life.finish(c)
