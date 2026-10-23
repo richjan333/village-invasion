@@ -17,7 +17,7 @@ enum { S_FREE, S_PERCH, S_FLEE, S_FLY }
 enum { A_IDLE, A_PECK, A_HOP, A_WALK, A_TURN }
 
 const POOLS := [72, 20, 5, 11, 6]
-const KIND_SCALE := [1.0, 1.0, 1.0, 1.0, 1.0]
+const KIND_SCALE := [1.0, 1.0, 1.0, 0.7, 1.0]      # the field starlings read too big against the hero
 const FLEE_TIME := 3.3
 const WINDOW_AHEAD := 100.0       # perches further than this from the hero (along x) are released / not yet used
 const WINDOW_BEHIND := 80.0
