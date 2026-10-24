@@ -103,7 +103,8 @@ var _walk_to := NAN                # dev: --birds-walk=x moves the hero there (s
 var _walk_at := 3.0
 var _noise_at := NAN               # dev: --birds-noise=seconds fires a shot-sized Game.noise at the hero then
 var _stats := false
-var _fa := 70.0                    # part 2: how far ahead of the hero the flock / swallows are (it flies off ahead when the hero leaves the zone)
+var _fa := 70.0                    # part 2: world offset of the flock's centre from the hero (anchored at FLOCK_AT)
+const FLOCK_AT := [1395.0, 1505.0]   # route x the field starlings wheel over, one each side of the junction
 var _flock: Array = []
 var _swallows: Array = []
 var _finches: Array = []
@@ -731,9 +732,12 @@ func _step_p2(dt: float, hp: Vector3) -> void:
 	var in_forest := rx > 1538.0 and rx < 1738.0
 	if _flock.is_empty():
 		_init_p2()
-	# the flock and the swallows keep a position ahead of the hero; outside their zone they fly off ahead and disappear
-	_fa = move_toward(_fa, 0.0 if in_fields else 70.0, dt * 9.0)
-	var show_f := _fa < 62.0
+	# The flock wheels over fixed spots of the fields (route x FLOCK_AT), it never homes in on the hero: an earlier
+	# version kept station ahead of him and slid in from the horizon, which read as "something is always coming".
+	# The swallows that darted along the road are gone for the same reason.
+	var anchor_r: float = FLOCK_AT[0] if absf(rx - FLOCK_AT[0]) < absf(rx - FLOCK_AT[1]) else FLOCK_AT[1]
+	_fa = anchor_r - rx      # world offset of the flock's centre from the hero
+	var show_f := in_fields
 	for i in _flock.size():
 		var b: Bird = _flock[i]
 		if not show_f:
@@ -755,27 +759,9 @@ func _step_p2(dt: float, hp: Vector3) -> void:
 		b.head = 0.0
 		b.sc = 2.0 * (0.9 + 0.2 * _fract(b.ph * 3.1))
 		_write(b)
-	for i in _swallows.size():
-		var b: Bird = _swallows[i]
-		if not show_f:
-			if b.st != S_FREE:
-				_hide(b)
-			continue
-		b.st = S_FLY
-		var t := _p2_t
-		var p0 := _swallow_pos(i, t, hp)
-		var p1 := _swallow_pos(i, t + 0.05, hp)
-		var v := (p1 - p0) / 0.05
-		b.pos = p0
-		b.yaw = 0.0 if v.x >= 0.0 else PI
-		b.pitch = clampf(atan2(v.y, absf(v.x) + 0.5), -0.7, 0.7)
-		b.bank = clampf(v.y * 0.05, -0.5, 0.5) * (1.0 if v.x >= 0.0 else -1.0)
-		var burst := _step(0.45, _fract(t * 0.5 + b.ph * 0.31))
-		b.wing = sin(t * 18.0 + b.ph) * (0.15 + 0.7 * burst)
-		b.fold = 0.0
-		b.head = 0.0
-		b.sc = 2.6
-		_write(b)
+	for b: Bird in _swallows:      # retired (see above): kept hidden
+		if b.st != S_FREE:
+			_hide(b)
 	_step_finches(dt, hp, in_forest)
 
 func _init_p2() -> void:
@@ -792,19 +778,11 @@ func _flock_pos(i: int, t: float, hp: Vector3) -> Vector3:
 	var b: Bird = _flock[i]
 	var w := t * 0.55
 	var a := w + float(i) * 0.42 + sin(t * 0.3 + b.ph) * 0.3
-	var cx := hp.x + _fa + 9.0 * sin(t * 0.09)
+	var cx := hp.x + _fa + 6.0 * sin(t * 0.09)
 	var cy := 8.0 + 1.6 * sin(t * 0.17)
 	var rx := 7.5 * (0.85 + 0.3 * _fract(b.ph * 1.7)) + 2.0 * sin(t * 0.4 + float(i))
 	var ry := 2.4 * (0.8 + 0.4 * _fract(b.ph * 2.3))
 	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), -13.0 + 5.0 * sin(a) - float(i % 3) * 1.2)
-
-# A swallow darts back and forth low over the road, now and then stooping.
-func _swallow_pos(i: int, t: float, hp: Vector3) -> Vector3:
-	var b: Bird = _swallows[i]
-	var f := 0.30 + 0.12 * _fract(b.ph * 1.3)
-	var x := hp.x + _fa + 34.0 * sin(t * f + b.ph)
-	var y := 2.6 + 1.5 * sin(t * 1.1 + b.ph * 2.0) + 0.9 * sin(t * 2.6 + b.ph) - 1.0 * maxf(sin(t * 0.37 + b.ph), 0.0)
-	return Vector3(x, maxf(y, 0.9), -3.4 - 1.3 * float(i) + 0.8 * sin(t * 0.8 + b.ph))
 
 func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 	if _stats and fmod(_p2_t, 2.0) < dt:
