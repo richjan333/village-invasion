@@ -640,7 +640,32 @@ const PJ_BOTTOM_MATS := ["jeans_indigo", "jeans_cuffs", "denim_seam", "belt_dark
 const PJ_FEET_MATS := ["sole_ivory", "shirt_cream", "sneaker_blue"]      # the leg meshes' foot surfaces (the sneakers carry these names)
 var _pj_saved := {}
 
+const PJ_TEX := "res://assets/tripo/kaja_pajama_color.jpg"
+var _day_tex := {}
+
+# The Tripo body carries its clothes in one baked atlas: pyjamas are the same atlas recoloured (teal jacket -> cream, jeans -> pale blue).
+func _tripo_pajamas(on: bool) -> bool:
+	var body := _model.get_node_or_null("TripoBody")
+	if body == null:
+		return false
+	for mi in body.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var sm := m.get_surface_override_material(s) as ShaderMaterial
+			if sm == null:
+				continue
+			var key := "%s:%d" % [m.get_path(), s]
+			if on:
+				if not _day_tex.has(key):
+					_day_tex[key] = sm.get_shader_parameter("albedo_tex")
+				sm.set_shader_parameter("albedo_tex", load(PJ_TEX))
+			elif _day_tex.has(key):
+				sm.set_shader_parameter("albedo_tex", _day_tex[key])
+	return true
+
 func set_pajamas(on: bool) -> void:
+	if _tripo_pajamas(on):
+		return
 	var backpack := _model.find_child("Backpack", true, false) as Node3D
 	if backpack:
 		backpack.visible = not on
@@ -813,7 +838,9 @@ func _animate(delta: float) -> void:
 	var along := velocity.x * float(facing)
 	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
 	_loco.update(delta, along, is_on_floor(), velocity.y, _crouch_blend, _drive_acc * float(facing))
-	_loco.apply(face, 1.0 - 0.1 * _crouch_blend)
+	_loco.apply(signf(face), 1.0 - 0.1 * _crouch_blend)
+	# turning around: the body swings through the view toward the camera (a real yaw), then ends up mirrored - never squeezed edge-on into a flat sheet
+	_model.rotation.y = -signf(_face_s) * (1.0 - minf(absf(_face_s), 1.0)) * (PI / 2.0)
 	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())
 	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle + reload_dip
 	if _loco.step_side >= 0 and absf(along) > 1.0 and not Dust.puff(global_position, signf(velocity.x), clampf(absf(along) / SPEED, 0.5, 1.2)):

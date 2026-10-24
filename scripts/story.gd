@@ -101,9 +101,11 @@ func begin() -> void:
 	await _walk_to_phone()
 	_cine = false
 	var ear := create_tween()
-	ear.tween_property(player._arm_b, "rotation:z", 2.3, 0.4)      # the hand goes up to the receiver
+	ear.tween_property(player, "cutscene_arms:x", 2.9, 0.4)      # the hand goes up to the receiver
+	_make_handset()
 	await _answer_phone()
-	create_tween().tween_property(player._arm_b, "rotation:z", 0.0, 0.4)
+	create_tween().tween_property(player, "cutscene_arms:x", 0.0, 0.4)
+	_drop_handset()
 	_cine_camera(false)
 	hud.show_hint("A/D – chůze   MEZERNÍK – skok   E – použít", 7.0)
 
@@ -115,7 +117,7 @@ const PHONE_STAND := Vector3(-4.5, 0.05, 0.0)
 var _cine := false
 var _skip_cine := false
 var _follow := false          # the camera keeps Kája in frame while he walks
-var _duvet: MeshInstance3D
+var _duvet: Node3D
 var _zzz: Label3D
 var _breath: Tween
 var _cine_tweens: Array[Tween] = []
@@ -190,20 +192,76 @@ func _reset_mech() -> void:
 	Rig.set_knee(player._leg_r, 0.0)
 
 func _make_duvet() -> void:
-	_duvet = MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 1.0
-	sph.height = 2.0
-	sph.radial_segments = 28
-	sph.rings = 14
-	_duvet.mesh = sph
-	_duvet.material_override = Art.toon(Color(0.86, 0.5, 0.55))
-	_duvet.scale = Vector3(0.92, 0.17, 0.52)
-	_duvet.position = Vector3(-12.05, 1.0, 0.0)
+	_duvet = Node3D.new()
+	var cover := Art.fabric("pat|stripes|#e7a3ae|#f4d9b8|#f4d9b8|0|0.07,0,0,0")
+	var plain := Art.toon(Color(0.9, 0.62, 0.68))
+	# a puffy quilt: a fat body with three cross-ridges of stuffing and a folded-down turn-over at the top edge
+	var body := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 1.0
+	cap.height = 4.0
+	cap.radial_segments = 24
+	cap.rings = 8
+	body.mesh = cap
+	body.material_override = cover
+	body.rotation.z = PI / 2.0
+	body.scale = Vector3(0.17, 0.46, 0.52)      # after the quarter turn: x = length (4 * .46), y = thickness, z = width
+	_duvet.add_child(body)
+	for k in 3:
+		var ridge := MeshInstance3D.new()
+		var rc := CapsuleMesh.new()
+		rc.radius = 0.05
+		rc.height = 0.95
+		ridge.mesh = rc
+		ridge.material_override = plain
+		ridge.rotation.x = PI / 2.0
+		ridge.position = Vector3(-0.55 + 0.55 * k, 0.12, 0.0)
+		_duvet.add_child(ridge)
+	var turn := MeshInstance3D.new()
+	var tb := BoxMesh.new()
+	tb.size = Vector3(0.18, 0.05, 0.98)
+	turn.mesh = tb
+	turn.material_override = Art.toon(Color(0.97, 0.94, 0.88))
+	turn.position = Vector3(-0.82, 0.12, 0.0)
+	turn.rotation.z = 0.12
+	_duvet.add_child(turn)
+	_duvet.scale = Vector3(1.0, 1.0, 1.0)
+	_duvet.position = Vector3(-12.0, 1.02, 0.0)
 	level.interior.add_child(_duvet)
 	_breath = create_tween().set_loops()
-	_breath.tween_property(_duvet, "scale:y", 0.18, 1.3).set_trans(Tween.TRANS_SINE)
-	_breath.tween_property(_duvet, "scale:y", 0.17, 1.5).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(_duvet, "scale:y", 1.06, 1.3).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(_duvet, "scale:y", 1.0, 1.5).set_trans(Tween.TRANS_SINE)
+
+# The receiver in Kája's raised hand while he talks (a bakelite handle with the ear and mouth cups).
+var _handset: Node3D
+
+func _make_handset() -> void:
+	_handset = Node3D.new()
+	var black := Art.toon(Color(0.08, 0.08, 0.09))
+	var bar := MeshInstance3D.new()
+	var bm := CapsuleMesh.new()
+	bm.radius = 0.028
+	bm.height = 0.24
+	bar.mesh = bm
+	bar.material_override = black
+	bar.rotation.x = PI / 2.0
+	_handset.add_child(bar)
+	for z in [-0.11, 0.11]:
+		var cup := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.05
+		cm.bottom_radius = 0.045
+		cm.height = 0.05
+		cup.mesh = cm
+		cup.material_override = black
+		cup.position = Vector3(0, 0.025, z)
+		_handset.add_child(cup)
+	player._model.add_child(_handset)
+
+func _drop_handset() -> void:
+	if is_instance_valid(_handset):
+		_handset.queue_free()
+
 
 func _make_zzz() -> void:
 	_zzz = Label3D.new()
@@ -240,20 +298,20 @@ func _wake_up() -> void:
 		_breath.kill()
 	var throw := _mk().set_parallel(true)
 	throw.tween_property(_duvet, "position", Vector3(-11.5, 0.95, 0.15), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	throw.tween_property(_duvet, "scale", Vector3(0.45, 0.17, 0.42), 0.9).set_trans(Tween.TRANS_SINE)
-	throw.tween_property(player._arm_b, "rotation:z", 2.4, 0.35).set_trans(Tween.TRANS_SINE)
+	throw.tween_property(_duvet, "scale", Vector3(0.5, 0.5, 0.8), 0.9).set_trans(Tween.TRANS_SINE)
+	throw.tween_property(player, "cutscene_arms:y", 2.4, 0.35).set_trans(Tween.TRANS_SINE)
 	var sit := _tween_method(PI / 2.0, 0.12, 1.1, func(a: float):
 		_bed_pose(a)
 		_sit_mech(1.0 - (a - 0.12) / (PI / 2.0 - 0.12)), Tween.TRANS_BACK)
 	await _ctween(sit)
 	var arm_down := _mk()
-	arm_down.tween_property(player._arm_b, "rotation:z", 0.4, 0.5)
+	arm_down.tween_property(player, "cutscene_arms:y", 0.4, 0.5)
 	Game.say("KÁJA: Už jdu, už jdu… furt to cinká!", 2.4)
 	await _cwait(1.5)
 	# the duvet slides off the foot of the bed; he swings the legs down and drops to the floor, facing us, then turns toward the stairs
 	var slide := _mk().set_parallel(true)
 	slide.tween_property(_duvet, "position", Vector3(-10.95, 0.05, 0.55), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	slide.tween_property(_duvet, "scale", Vector3(0.55, 0.04, 0.4), 0.55)
+	slide.tween_property(_duvet, "scale", Vector3(0.55, 0.2, 0.8), 0.55)
 	slide.tween_property(_duvet, "rotation:z", -0.1, 0.55)
 	var legs := _tween_method(0.0, 1.0, 0.5, func(u: float):
 		_bed_pose(0.12 * (1.0 - u))
@@ -308,12 +366,12 @@ func _arrive_at_phone() -> void:
 		_breath.kill()
 	if is_instance_valid(_duvet):
 		_duvet.position = Vector3(-10.95, 0.05, 0.55)
-		_duvet.scale = Vector3(0.55, 0.04, 0.4)
+		_duvet.scale = Vector3(0.55, 0.2, 0.8)
 		_duvet.rotation.z = -0.1
 	player.set_lying(false)
 	_reset_mech()
 	player._model.rotation = Vector3.ZERO
-	player._arm_b.rotation.z = 0.0
+	player.cutscene_arms = Vector2.ZERO
 	player.script_speed = 0.0
 	player.facing = 1
 	player.global_position = PHONE_STAND
@@ -373,6 +431,11 @@ func _answer_phone() -> void:
 # ------------------------------------------------------------------ [E]
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_handset):
+		var pose := player._model.get_node_or_null("TripoPose")
+		if pose and pose.arms[0].has("target"):
+			_handset.position = pose.arms[0].target + Vector3(0.05, 0.02, 0.0)      # the near hand, which the pose driver puts at the ear
+			_handset.rotation = Vector3(0.0, 0.0, -0.25)
 	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
 		_skip_cine = true
 	if _follow:
