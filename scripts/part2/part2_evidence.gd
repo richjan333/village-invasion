@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 	if _journal.visible:
 		_journal.text = _journal_text()
 
-# The arrow points at the nearest clue not yet examined (by distance to the hero), but not during fights, deaths or cutscenes.
+# The arrow points at the nearest clue ahead not yet examined (clues are optional: skipped ones are forgotten, nothing blocks the road), but not during fights, deaths or cutscenes.
 func _update_guide(delta: float) -> void:
 	var target = null
 	var best := 1e9
@@ -155,7 +155,9 @@ func _update_guide(delta: float) -> void:
 		if String(c.id) in found:
 			continue
 		var tx := Part2.world_x(float(c.x))
-		var d := absf(player.global_position.x - tx)
+		var d := tx - player.global_position.x
+		if d < -6.0:      # the clues are optional: one the hero has walked past is never pointed back to
+			continue
 		if d < best:
 			best = d
 			target = Vector3(tx, float(c.get("y", 0.0)) + 1.5, 1.2)
