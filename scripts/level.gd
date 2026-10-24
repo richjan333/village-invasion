@@ -1731,7 +1731,11 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 # (they stay deep in the street, never coming toward the hero), the drone patrols the far half.
 func _street_actor(model: String, x: float, z: float, speed: float, rng: RandomNumberGenerator) -> Dictionary:
 	var holder := Node3D.new()
-	var m := Art.model(model, true)
+	var m: Node3D = null
+	if VILLAGERS.has(model):
+		m = Art.model(model + "_panic", true)      # the textured Tripo sprint pose, not the baked vinyl doll
+	if m == null:
+		m = Art.model(model, true)
 	if m == null:
 		return {}
 	holder.add_child(m)

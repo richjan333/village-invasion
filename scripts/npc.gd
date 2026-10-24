@@ -6,6 +6,7 @@ extends StaticBody3D
 const WINDOW_YAW_CENTER := -PI / 2.0 # model +X faces out through the window (+Z)
 const WINDOW_YAW_LIMIT := PI / 4.0
 const WINDOW_SCALE := 1.25 # neighbours look through the frame bigger than at street scale, so head and weapon read from the street
+const BALCONY_SCALE := 1.2
 const RANGE := 15.0
 const MAX_HEALTH := 30
 # weapon: [ammo, damage, seconds between shots, reload seconds, barrel scale, barrel x, stock scale, stock x]
@@ -97,6 +98,7 @@ var _shots_left := 0
 var _target: Enemy = null
 var _scan_in := randf() * 0.4
 var _aim_dir := Vector2.RIGHT
+var _scale_k := 1.0
 var _duck := 0.0   # 0 = up, 1 = fully hidden
 
 func setup(model: String, is_armed: bool, post_mode: String, face := 1) -> void:
@@ -116,6 +118,9 @@ func _ready() -> void:
 		_model = Node3D.new()
 	add_child(_model)
 	_model.scale.x = float(facing)
+	if mode == "cover" and position.y > 2.0:      # balcony neighbours: larger behind the railing so the head and the gun read from the street
+		_scale_k = BALCONY_SCALE
+		_model.scale = Vector3(float(facing), 1.0, 1.0) * _scale_k
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
 	_head = _model.get_node_or_null("Head") as Node3D
@@ -234,7 +239,7 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 	Art.set_civilian_pose(_model, true)
 	say("Do baráku!", 1.6)
 	var dir := signf(door_x - global_position.x)
-	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0)
+	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0) * _scale_k
 	_model.rotation.z = 0.0
 	_model.position = Vector3.ZERO
 	var legl := _model.get_node_or_null("LegL") as Node3D
@@ -311,7 +316,7 @@ func _physics_process(delta: float) -> void:
 		_applied_jump = _gun_jump
 	_breath += delta
 	var wob := 1.0 + 0.012 * sin(_breath * 2.2)
-	_model.scale = Vector3(float(facing), wob, 1.0)
+	_model.scale = Vector3(float(facing), wob, 1.0) * _scale_k
 	if mode == "window":
 		_window_pose(delta, wob)
 	else:
