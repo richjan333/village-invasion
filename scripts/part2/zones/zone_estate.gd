@@ -183,20 +183,41 @@ static func _granny(k: Part2Kit, life: Node3D) -> void:
 		alien.reparent(life)
 	var granny := k.prop("villager_old", Vector3(1074, 0, -4.8), 1, 75, false, false)
 	if granny:
-		Art.merge_static(granny, [])
+		granny.reparent(life)      # not merged into the static chunk: the old man leans into every blow
 	var beater := k.box(Vector3(1074.9, 1.5, -4.5), Vector3(1.25, 0.07, 0.12), Color("bb966b"))
 	beater.reparent(life)
 	life.gag_x = 1074
 	life.gag = func():
 		var tween := life.create_tween()
-		for j in 3:
-			tween.tween_property(beater, "rotation:z", -0.7, 0.25)
-			tween.tween_property(beater, "rotation:z", 0.2, 0.18)
+		var hit_at := Vector3(1076, 2.7, -4.8)
+		Game.say("Děda: Tohle je můj dvorek, vy kobercoví škůdci!", 3.0)
+		# four blows: wind-up (he leans back, the stick goes up), whack (he leans in, dust and a dull thud, the alien rattles on the rack), a recoil
+		for j in 4:
+			tween.tween_property(beater, "rotation:z", 0.95, 0.32).set_trans(Tween.TRANS_SINE)
+			if granny:
+				tween.parallel().tween_property(granny, "rotation:z", -0.12, 0.32)
+			tween.tween_property(beater, "rotation:z", -0.85, 0.11).set_trans(Tween.TRANS_EXPO)
+			if granny:
+				tween.parallel().tween_property(granny, "rotation:z", 0.16, 0.11)
+			tween.tween_callback(func():
+				Fx.burst(hit_at + Vector3(0, 0.2, 0.8), Color(0.78, 0.72, 0.6), 14, 3.0, 0.16, 0.7, -0.6)      # a cloud of carpet dust
+				Sfx.play_at("hit", hit_at.x, -8, 0.7 + 0.12 * j)
+				Game.shake.emit(0.3))
 			if alien:
-				tween.parallel().tween_property(alien, "rotation:z", PI + (0.2 if j % 2 == 0 else -0.2), 0.18)
+				tween.parallel().tween_property(alien, "rotation:z", PI + (0.35 if j % 2 == 0 else -0.35), 0.07)
+				tween.parallel().tween_property(alien, "position:x", 1076 + (0.25 if j % 2 == 0 else -0.25), 0.07)
+			tween.tween_interval(0.14)
+		# the last blow sends the alien flying over the neighbouring yards, spinning; it lands far away in a puff and a spray of dust
 		if alien:
-			tween.tween_property(alien, "position:y", 0.3, 0.65).set_trans(Tween.TRANS_BOUNCE)
-			tween.tween_property(alien, "rotation:z", PI * 1.5, 0.3)
+			tween.tween_property(alien, "position", Vector3(1090, 5.2, -7.5), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(alien, "rotation:z", PI + 9.0, 0.75)
+			tween.tween_property(alien, "position", Vector3(1098, 0.1, -9.5), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_callback(func():
+				Fx.burst(Vector3(1098, 0.3, -9.5), Color(0.6, 0.56, 0.5), 18, 4.0, 0.2, 0.9, -0.5)
+				alien.hide())
+		if granny:
+			tween.tween_property(granny, "rotation:z", 0.0, 0.4)
+		tween.parallel().tween_property(beater, "rotation:z", 0.5, 0.4)
 	k.label("KLEPAČ KOBERCŮ\nA NEZVANÝCH HOSTŮ", Vector3(1076, 3.95, -5), 48, 0.0035, Color("d3c1a0"))
 
 static func _checkpoint(k: Part2Kit) -> void:
