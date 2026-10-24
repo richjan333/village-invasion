@@ -168,7 +168,8 @@ static func _trim_fields(n: Node3D, second: bool) -> void:
 # Exactly the same local geometry in both frames. B rotates -90 degrees to
 # cancel the camera's +90 degree orbit. No collider or prop blocks z=0.
 static func _build_junction(k: Part2Kit, _second := false) -> void:
-	k.box(Vector3(0, -0.05, 0), Vector3(100, 0.1, 100), Color("63873d"))
+	k.box(Vector3(0, -0.05, 0), Vector3(100, 0.1, 100), Color("63873d")).visible = false   # the terrain below is the visible patch
+	preload("res://scripts/part2/zones/nature_dressing.gd").junction(k)
 	k.solid(Vector3(0, -0.5, 0), Vector3(100, 1, 100))
 	for axis in 2:
 		var road := k.box(Vector3(0, 0.025 + axis * 0.01, 0), Vector3(100, 0.04, 5.8), Color("9a8860"))
@@ -178,7 +179,6 @@ static func _build_junction(k: Part2Kit, _second := false) -> void:
 			rut.rotation.y = axis * PI / 2
 	for i in 4:
 		for side in [-1, 1]:
-			k.box(Vector3(side * (12 + i * 10), 0.02, -22), Vector3(9.5, 0.03, 30), Color("819d51") if i % 2 else Color("52763a"))
 			k.prop("oak" if i % 2 else "pine", Vector3(side * (17 + i * 9), 0, -12 - i * 5), 1.25, i * 47, false, false)
 			k.prop("fence", Vector3(side * (12 + i * 2.3), 0, -8), 1, 0, false, false)
 		# No hills here any more: in frame B this patch is turned by -90 degrees, so a hill
