@@ -10,7 +10,7 @@ extends Node
 const HUNTER_STAND_NODE := "HajnyOnStand"      # the visual branch puts the hunting stand's node here (route position, FrameB local); see docs/CLAUDE_VISUAL_HANDOFF.md
 const HUNTER_FALLBACK := Vector3(1665.8, 0.75, -2.8)      # the old stump, where the static hunter sat
 const BOZENKA_AT := Vector3(1814.6, 0.0, -2.1)
-const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka"}
+const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Vrátný Novotný": "novotny", "Vrátný": "guard", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka"}
 
 var player: Player
 var director: Part2Director
@@ -163,6 +163,7 @@ func _gate_loop() -> void:
 	if alien == null or guard == null:
 		return
 	var home := alien.position
+	var rounds := 0
 	while is_instance_valid(alien) and is_instance_valid(guard) and Game.part2:
 		var near: bool = absf(player.global_position.x - home.x) < 40.0
 		if not near:
@@ -184,6 +185,14 @@ func _gate_loop() -> void:
 		# and away from the barrier, backwards, still looking for the stamp
 		await alien.walk_to(Vector3(home.x + 1.6, home.y, home.z), 1.0, true)
 		await alien.pat_pockets(1.2)
+		rounds += 1
+		if rounds >= 2:
+			# no stamp, no entry: he gives up and trudges off behind the halls
+			alien.say("Tak příště.", 2.0)
+			await alien.walk_to(Vector3(home.x + 6.0, home.y, home.z - 6.0), 1.2)
+			await alien.leave(Vector3(home.x + 40.0, home.y, home.z - 6.0), 1.6)
+			actors.erase("gate_alien")
+			return
 		await get_tree().create_timer(randf_range(2.5, 4.0)).timeout
 
 # ------------------------------------------------------------------ the hunter (forest) and the milkmaid (farm)

@@ -34,6 +34,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		kit.solid(Vector3(x, 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
 		world.register_cover(Vector2(x - 1.3, x + 1.3))
 	preload("res://scripts/part2/zones/route_details.gd").fields(kit)
+	preload("res://scripts/part2/zones/zone_border.gd").build(kit)
 	world.finish()
 
 static func encounters() -> Array:

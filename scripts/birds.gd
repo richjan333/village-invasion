@@ -888,9 +888,25 @@ func _finch_next(b: Bird, hp: Vector3) -> void:
 		b.wp = Vector3(hp.x + 60.0, _rng.randf_range(4.0, 8.0), -5.0)
 		b.fspeed = 11.0
 		return
-	var x := hp.x + side * _rng.randf_range(3.0, 20.0)
-	b.wp = Vector3(x, _rng.randf_range(2.0, 5.0), _rng.randf_range(-5.2, -4.2))
+	# only real perches: the tops of the marker poles (forest_details.gd) and the log covers beside the path, never an empty spot in the air
+	var want := hp.x + side * _rng.randf_range(3.0, 20.0)
+	var best := Vector3(FOREST_POLES[0], 5.2, -5.0)
+	var best_d := 1e9
+	for px in FOREST_POLES:
+		var d := absf(px - want)
+		if d < best_d:
+			best_d = d
+			best = Vector3(px, 5.2, -5.0)
+	for lx in FOREST_LOGS:
+		var d := absf(lx - want) + 4.0
+		if d < best_d:
+			best_d = d
+			best = Vector3(lx, 0.98, -2.3)
+	b.wp = best
 	b.fspeed = _rng.randf_range(7.0, 10.0)
+
+const FOREST_POLES := [1556.0, 1569.0, 1582.0, 1595.0, 1608.0, 1621.0, 1634.0, 1647.0, 1660.0, 1673.0, 1686.0, 1699.0, 1712.0]
+const FOREST_LOGS := [1564.0, 1576.0, 1588.0, 1600.0, 1612.0, 1624.0, 1636.0, 1648.0, 1680.0, 1694.0]
 
 func _forest_active(hp: Vector3) -> bool:
 	var rx := Part2.route_x(hp.x)

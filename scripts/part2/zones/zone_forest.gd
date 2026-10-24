@@ -20,15 +20,15 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var t := Part2Kit.new(trees)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 1989 + chunk
-		for row in range(4):
-			for i in range(10):
-				var x := x0 + chunk * 30.0 + i * 3.1 + rng.randf_range(-1.3, 1.3)
+		for row in range(3):
+			for i in range(8 if row == 0 else 6):
+				var x := x0 + chunk * 30.0 + i * (3.8 if row == 0 else 5.0) + rng.randf_range(-1.3, 1.3)
 				var z := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
 				# Opening for Hajny and the shelter; distant treeline stays intact.
 				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
 					continue
-				var model: String = ["pine", "pine2", "oak", "oak2", "oak3"][(i + row * 2 + chunk) % 5]
-				var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(1.15, 1.85), rng.randf_range(0, 360), false, false)
+				var model: String = ["pine", "pine2"][(i + row + chunk) % 2]      # conifers only; the oaks are gone
+				var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(2.1, 3.1), rng.randf_range(0, 360), false, false)
 				if tree:
 					tree.scale.x *= rng.randf_range(0.8, 1.25)
 				# Visible warm bark in the midground separates trunks from blue fog.
@@ -39,6 +39,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		Art.merge_static(trees, [])
 		for mesh in trees.find_children("Merged", "MeshInstance3D", true, false):
 			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mesh as MeshInstance3D).visibility_range_end = 95.0      # the 30 m tree chunks beyond the fog are culled: the heavy conifer meshes cost FPS at the forest start
+			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
 	Details.build(k)
 	Foreground.build(k, x0, x1)
 	preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
