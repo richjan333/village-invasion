@@ -161,7 +161,7 @@ static func _glazed_drum(concrete: SurfaceTool, glass: SurfaceTool, trim: Surfac
 	_ring(concrete, c, rx - 0.2, rz - 0.2, y0, top, Color(0.86, 0.78, 0.6), true)
 	_disc(light, c, rx * 0.55, rz * 0.55, top - 0.05, Color(1.0, 0.85, 0.6), false)
 	for k in [0.35, 0.65]:
-		_ring(concrete, c, (rx - 0.5) * k * 1.4, (rz - 0.5) * k * 1.4, y0, y0 + 0.9, Color(0.5, 0.36, 0.24), false)
+		_ring(concrete, c, (rx - 0.5) * k * 1.4, (rz - 0.5) * k * 1.4, y0, y0 + 0.9, Color(0.36, 0.4, 0.4), false)
 		_ring(trim, c, (rx - 0.5) * k * 1.4 + 0.02, (rz - 0.5) * k * 1.4 + 0.02, y0 + 0.9, y0 + 0.96, Color(0.78, 0.7, 0.55), false)
 	var n := maxi(int(rx * 2.2), 8)
 	for i in n:

@@ -5,7 +5,7 @@ extends RefCounted
 # Everything here is new nodes in the group "level_code" (they survive the swap to scenes/scenery.tscn); the old well prop is stripped after the load.
 # The well's collider (a 1.6 x 0.9 x 1.6 box in the scenery) stays: the memorial's three steps are exactly that big.
 
-const MEMORIAL_X := 723.0
+const MEMORIAL_X := 725.0      # clear of the drum of the department store (its wall passes z -2.6 at x 723) and of the column at 723
 const TRACTOR_X := 745.0
 const TRACTOR_Z := 3.1      # on the road (kerb at 1.77, the aliens walk at 3.7)
 const STONE := Color(0.7, 0.69, 0.65)
@@ -83,7 +83,7 @@ static func build(level: Node3D) -> void:
 	_text(level, "PADLÝM\nHRDINŮM\n1939–1945", Vector3(MEMORIAL_X, 1.4, -2.06), 0.0029, Color(0.92, 0.8, 0.45))
 	_text(level, "ÚŘEDNÍ DESKA", Vector3(731.2, 2.08, -0.33), 0.0026, Color(0.95, 0.95, 0.9))
 	# flower beds beside the memorial and old cottages, lime trees and gardens behind the fence
-	for dx in [-2.4, 2.4]:
+	for dx in [-2.0, 2.0]:
 		_model(level, "flowerbed", Vector3(MEMORIAL_X + dx, 0, -0.95), 1.0, false)
 	for t in TREES:
 		_model(level, t[0], Vector3(t[1], 0, t[2]), t[3], true)
