@@ -696,7 +696,7 @@ func _backyard_life(gx: float) -> void:
 			_put("cloth", Vector3(x + w / 2.0, 1.88 - h / 2.0, z), Vector3(w, h, 1.0), Vector3.ZERO, Vector4(1, vv + _ph(), _rng.randf_range(1.4, 2.4), _rng.randf_range(0.1, 0.18)))
 			x += w + _rng.randf_range(0.12, 0.3)
 		if _rng.randf() < 0.45:
-			_put("person", Vector3(gx + _rng.randf_range(-1.6, 1.6), 0, z - 0.45), 1.0, FACING_CAMERA, Vector4(14, _rng.randi() % 8 + _ph(), 1, 0))
+			_tripo_person(Vector3(gx + _rng.randf_range(-1.6, 1.6), 0, z - 0.45), 0.0)
 	if _rng.randf() < 0.5:
 		for k in _rng.randi_range(3, 6):
 			var hx := gx + _rng.randf_range(-2.3, 2.3)
@@ -718,11 +718,39 @@ func _backyard_life(gx: float) -> void:
 	var r := _rng.randf()
 	var pz := _rng.randf_range(-7.8, -6.4)
 	if r < 0.22:
-		_put("person", Vector3(gx + _rng.randf_range(-2.0, 2.0), 0, pz), 1.0, FACING_CAMERA, Vector4(10, _rng.randi() % 8 + _ph(), 1, 0))
+		_tripo_person(Vector3(gx + _rng.randf_range(-2.0, 2.0), 0, pz), 0.0)
 	elif r < 0.36:
-		_put("person", Vector3(gx + _rng.randf_range(-1.5, 1.5), 0, pz), 1.0, FACING_CAMERA, Vector4(11, _rng.randi() % 8 + _ph(), 1, 0))
+		_tripo_person(Vector3(gx + _rng.randf_range(-1.5, 1.5), 0, pz), 0.0)
 	elif r < 0.55:
-		_put("person", Vector3(gx - 2.2, 0, pz), 1.0, Vector3.ZERO, Vector4(9, _rng.randi() % 8 + _ph(), _rng.randf_range(2.8, 3.8), 4.4))
+		_tripo_person(Vector3(gx - 2.2, 0, pz), 4.4, _rng.randf_range(2.8, 3.8))
+
+# Panicking townsperson in a back garden or side street: the same textured Tripo sprint pose as the neighbours (the baked doll looked like a toy
+# next to them). Static ones wave on the spot; with `range` > 0 the figure paces back and forth along +X like the old motion mode 9.
+func _tripo_person(pos: Vector3, range_m: float, speed := 3.0) -> void:
+	_rng.randi()      # the old doll drew its variant and phase here: keep the layout generator in step
+	_ph()
+	var pick: String = CrowdPerson.MODELS[_vrng.randi() % CrowdPerson.MODELS.size()]
+	var model := Art.model(pick + "_panic", false)
+	if model == null:
+		return
+	for m in model.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.add_to_group("garden_people")
+	holder.add_child(model)
+	model.rotation.y = -PI / 2.0
+	level.add_child(holder)
+	var bob := create_tween().set_loops()
+	bob.tween_property(model, "position:y", 0.06, 0.18).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(model, "position:y", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
+	if range_m > 0.0:
+		var x0 := pos.x
+		var tw := create_tween().set_loops()
+		tw.tween_property(holder, "position:x", x0 + range_m, range_m / speed)
+		tw.tween_callback(func(): model.rotation.y = PI / 2.0)
+		tw.tween_property(holder, "position:x", x0, range_m / speed)
+		tw.tween_callback(func(): model.rotation.y = -PI / 2.0)
 
 # A side street seen between two houses: a car creeps to the junction, sees the aliens and reverses away;
 # a tractor potters about, someone runs, a drone patrols with its search cone.
@@ -730,8 +758,8 @@ func _side_street_life(gx: float) -> void:
 	var car := "car_teal" if _rng.randf() < 0.5 else "car_pink"
 	_put(car, Vector3(gx - 1.25, 0, -62.0), 1.0, FACING_CAMERA, Vector4(2, _ph(), _rng.randf_range(6.0, 8.0), 38.0))
 	_put("tractor", Vector3(gx + 1.25, 0, -58.0), 0.95, FACING_CAMERA, Vector4(3, _ph(), 2.0, 16.0))
-	_put("person", Vector3(gx + _rng.randf_range(-0.8, 0.8), 0, -46.0), 1.0, FACING_CAMERA, Vector4(9, _rng.randi() % 8 + _ph(), 3.6, 14.0))
-	_put("person", Vector3(gx + 1.9, 0, -27.0), 1.0, FACING_CAMERA, Vector4(11, _rng.randi() % 8 + _ph(), 1, 0))
+	_tripo_person(Vector3(gx + _rng.randf_range(-0.8, 0.8), 0, -46.0), 14.0, 3.6)
+	_tripo_person(Vector3(gx + 1.9, 0, -27.0), 0.0)
 	_drone(Vector3(gx, 7.5, -38.0), 4.0, 0.35)
 
 # A patrol drone circling with a pink search cone under it (both move with the same shader motion).
