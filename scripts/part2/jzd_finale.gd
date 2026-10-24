@@ -9,8 +9,9 @@ const ENEMY_CAP := 6
 const WAVES := [["runner", "runner", "drone"], ["runner", "runner", "heavy"], ["runner", "runner", "drone", "drone"]]
 
 class Hull extends StaticBody3D:
+	var finale: JzdFinale
 	func take_damage(_amount: int, _kind := "") -> void:
-		AbductionBeam.deflect(global_position + Vector3(0, 0, 1))
+		finale.hit_saucer()
 
 var state := State.WAIT
 var stage := -1
@@ -47,6 +48,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		var beam := AbductionBeam.new()
 		add_child(beam)
 		beam.global_position = Vector3(marker.global_position.x, 0, 0)
+		beam.max_hp = AbductionBeam.HIT      # one hit per stage: three hits on the saucer save the cows
 		beam.setup(p, marker.global_position)
 		beam.set_vulnerable(false)
 		nodes.append(beam)
@@ -63,6 +65,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		sk.box(Vector3(x, 0, 4.1), Vector3(0.5, 0.14, 0.15), Color("b6ffde"), Color("72ffd8"), 1.5)
 	Art.merge_static(saucer, [])
 	_hull = Hull.new()
+	_hull.finale = self
 	_hull.collision_layer = 4
 	_hull.collision_mask = 0
 	var cs := CollisionShape3D.new()
@@ -91,7 +94,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		if cow:
 			Art.merge_static(cow, [])
 			cows.append(cow)
-	k.label("POSLEDNÍ SVOZ\nZnič zářící uzel. Ostatní chrání štít.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
+	k.label("POSLEDNÍ SVOZ\nSestřel talíř: tři zásahy zachrání krávy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
 	# Real cover in the hero's firing plane, with two approaches per node.
 	for x in [1841, 1858, 1872, 1888, 1902, 1918]:
 		k.box(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8), Color("a3aaa0"))
@@ -125,11 +128,21 @@ func advance(delta: float) -> void:
 				else:
 					state = State.PAUSE
 					_timer = 5.0
-					hud.set_objective("Uzel zničen. Pět sekund klidu — přesuň se doprava.")
+					hud.set_objective("Zásah! Talíř ustupuje. Pět sekund klidu — přesuň se doprava.")
 		State.PAUSE:
 			_timer -= delta
 			if _timer <= 0:
 				_begin_stage(stage + 1)
+
+# The saucer takes the hit for the stage in progress; before and between stages the shield turns the shot away.
+func hit_saucer() -> void:
+	if stage >= 0 and state == State.FIGHT and nodes[stage].hp > 0:
+		nodes[stage].take_damage(AbductionBeam.HIT)
+		var tw := create_tween()
+		tw.tween_property(saucer, "scale", Vector3.ONE * 1.06, 0.06)
+		tw.tween_property(saucer, "scale", Vector3.ONE, 0.2)
+	else:
+		AbductionBeam.deflect(saucer.global_position + Vector3(0, -1, 3))
 
 func _alive() -> int:
 	return get_tree().get_nodes_in_group("enemy").size()
@@ -141,9 +154,9 @@ func start() -> void:
 	spawner.active = false
 	_timer = 11.0
 	camera.distance = 21.0
-	hud.set_objective("Poslední svoz: tři krávy stoupají! Znič napájecí uzly.")
-	Game.say("Boženka: Já to říkám od jara! Ty uzly drží ten talíř – shoď je!", 4.5)
-	hud.show_hint("Zářící UZEL (šipka) = zdroj paprsku: 3 zásahy ho vypnou. Ostatní chrání štít.", 11.0)
+	hud.set_objective("Poslední svoz: tři krávy stoupají! Sestřel talíř, ať krávy pustí.")
+	Game.say("Boženka: Já to říkám od jara! Ten talíř je potřeba sestřelit – tři zásahy!", 4.5)
+	hud.show_hint("Střílej do TALÍŘE nad stádem: 3 zásahy a krávy jsou zachráněné. Mezi zásahy ho chrání štít, dokud nevyčistíš doprovod.", 11.0)
 	get_tree().create_timer(5.2).timeout.connect(_recognition_line)
 	# Live abduction has no failure timer. The cows remain recoverable forever.
 	_cow_tween = create_tween().set_parallel(true)
@@ -160,7 +173,7 @@ func _begin_stage(index: int) -> void:
 	for i in nodes.size():
 		nodes[i].set_vulnerable(i == stage)
 	nodes[stage].start()
-	hud.set_objective("Poslední svoz: uzel %d/3 — tři zásahy. Vyčisti doprovod." % (stage + 1))
+	hud.set_objective("Poslední svoz: zásah %d/3 — střílej do talíře a vyčisti doprovod." % (stage + 1))
 	Game.say("Doprovod přilétá zprava i zleva!", 2.5)
 	_reveal_tween = create_tween()
 	_reveal_tween.tween_property(saucer, "position:x", nodes[stage].position.x, 1.2)

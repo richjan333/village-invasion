@@ -34,6 +34,11 @@ var _amber := Color(1.0, 0.75, 0.3)
 func _ready() -> void:
 	layer = 10
 	_build()
+	_reticle = Control.new()
+	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reticle.z_index = 100
+	_reticle.draw.connect(_draw_reticle)
+	add_child(_reticle)
 	Game.caption.connect(show_caption)
 	Game.zone_changed.connect(_on_zone)
 	Game.state_changed.connect(_on_state)
@@ -43,6 +48,28 @@ func _ready() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if player:
 			_on_health(22, Player.MAX_HEALTH)
+
+# Light reticle that replaces the OS cursor while playing: a thin ring with four ticks and a dot, drawn on the mouse position.
+var _reticle: Control
+
+func _draw_reticle() -> void:
+	var c := Color(1, 1, 1, 0.85)
+	var d := Color(0, 0, 0, 0.45)
+	for pass_i in 2:
+		var col := d if pass_i == 0 else c
+		var w := 3.0 if pass_i == 0 else 1.5
+		_reticle.draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 28, col, w, true)
+		for a in 4:
+			var v := Vector2.RIGHT.rotated(a * PI * 0.5)
+			_reticle.draw_line(v * 15.0, v * 21.0, col, w, true)
+	_reticle.draw_circle(Vector2.ZERO, 1.8, c)
+
+func _update_reticle() -> void:
+	var playing := Game.state == Game.State.PLAY and DisplayServer.get_name() != "headless"
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if playing else Input.MOUSE_MODE_VISIBLE
+	_reticle.visible = playing
+	if playing:
+		_reticle.position = get_viewport().get_mouse_position()
 
 func bind(p: Player) -> void:
 	player = p
@@ -65,6 +92,35 @@ func _label(size: int, color: Color) -> Label:
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 3)
 	return l
+
+# White speech bubble for the texts at the bottom of the screen: dark text, rounded corners, sized to the text and centred above `bottom` px from the bottom edge.
+func _bubble_style(l: Label) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.96)
+	sb.set_corner_radius_all(20)
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 12
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 6
+	l.add_theme_stylebox_override("normal", sb)
+	l.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12))
+	l.add_theme_constant_override("outline_size", 0)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+func _fit_bubble(l: Label, bottom: float) -> void:
+	if l.text == "":
+		l.size = Vector2.ZERO
+		return
+	var font := l.get_theme_font("font")
+	var fs := l.get_theme_font_size("font_size")
+	var m := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, 900.0, fs)
+	var w := minf(m.x, 900.0) + 56.0
+	var h := m.y + 26.0
+	l.size = Vector2(w, h)
+	l.position = Vector2(-w * 0.5, -bottom - h)
 
 # Tiny vector icons drawn in code (house, heart) so the HUD does not depend on font glyphs.
 func _icon(kind: String, color: Color) -> Control:
@@ -162,18 +218,16 @@ func _build() -> void:
 	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_panel.add_child(_stats_label)
 	_caption = _label(32, Color(1.0, 0.95, 0.8))
-	_caption.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.position = Vector2(-500, 100)  # Upper third, about 120 px from top at 720p
-	_caption.size = Vector2(1000, 180)
+	_bubble_style(_caption)
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.modulate.a = 0.0
 	add_child(_caption)
 	_cover_label = _label(26, Color(0.45, 1.0, 0.9))
 	_cover_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cover_label.position = Vector2(-500, -110)
-	_cover_label.size = Vector2(1000, 40)
+	_bubble_style(_cover_label)
 	add_child(_cover_label)
 	_objective = _label(26, Color(1.0, 0.85, 0.45))
 	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -186,8 +240,7 @@ func _build() -> void:
 	_hint = _label(24, Color(0.7, 1.0, 0.95))
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.position = Vector2(-500, -66)
-	_hint.size = Vector2(1000, 40)
+	_bubble_style(_hint)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
 	# Red hurt vignette (under panels, full screen)
@@ -228,7 +281,10 @@ func _build() -> void:
 	add_child(_flash)
 
 func _process(delta: float) -> void:
-	_cover_label.text = Game.cover_prompt
+	_update_reticle()
+	if _cover_label.text != Game.cover_prompt:
+		_cover_label.text = Game.cover_prompt
+		_fit_bubble(_cover_label, 150.0)
 	var route_position := Part2.route_x(player.global_position.x) if player and Game.part2 else (player.global_position.x if player else 0.0)
 	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
@@ -368,6 +424,7 @@ func _pulse_vignette() -> void:
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text
+	_fit_bubble(_caption, 205.0)
 	if _caption_tw:
 		_caption_tw.kill()
 	_caption.modulate.a = 1.0
@@ -470,6 +527,7 @@ func card_out(fade := 1.0) -> void:
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
+	_fit_bubble(_hint, 40.0)
 	_hint.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(seconds)
