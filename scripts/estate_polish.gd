@@ -56,6 +56,7 @@ static func build(level: Level) -> void:
 	_kiosk(level, root, 802.6, -3.4)
 	_hydrant(level, root, 790.6)
 	_chapel_gap(level, root)
+	_courtyards(level, root)
 
 static func _b(level: Level, root: Node3D, pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
 	var b := level._box(pos, size, color, emission, energy, outline)
@@ -193,3 +194,104 @@ static func _chapel_gap(level: Level, root: Node3D) -> void:
 		var p := level._prop(t[0], Vector3(t[1], 0, t[2]), t[3], false)
 		if p:
 			p.reparent(root, false)
+
+# ------------------------------------------------------------------ prefab-estate courtyards (x 385, 520, 605): everyday details on the lawns and round the pitches
+
+static func _courtyards(level: Level, root: Node3D) -> void:
+	# x 385: the courtyard behind the playground
+	_trepak(level, root, 389.6, -5.4)
+	_laundry(level, root, 379.0, 384.4, -6.8)
+	_pingpong(level, root, 392.8, -5.6)
+	_bins(level, root, 398.0, -4.4)
+	_hopscotch(level, root, 386.6, -3.6)
+	# x 520: far at the back, round the football pitch
+	_pitch_fence(level, root, 520.7, -20.9)
+	_laundry(level, root, 507.0, 512.6, -8.0)
+	_trepak(level, root, 523.6, -7.2)
+	_bikes(level, root, 541.0, -4.4)
+	# x 605
+	_trepak(level, root, 609.6, -5.6)
+	_laundry(level, root, 596.0, 601.2, -6.6)
+	_pingpong(level, root, 612.8, -5.2)
+	_bins(level, root, 590.0, -4.4)
+	_pitch_fence(level, root, 620.0, -20.9)
+	_bikes(level, root, 627.5, -4.3)
+
+static func _trepak(level: Level, root: Node3D, x: float, z: float) -> void:
+	# a carpet-beating frame with a rug thrown over the bar
+	for dx in [-1.0, 1.0]:
+		level._cyl(Vector3(x + dx, 1.1, z), 0.05, 2.2, Color("6d4c34"), false).reparent(root, false)
+	_b(level, root, Vector3(x, 2.1, z), Vector3(2.1, 0.08, 0.08), Color("6d4c34"))
+	_b(level, root, Vector3(x - 0.2, 1.55, z), Vector3(1.0, 1.0, 0.07), Color("a8402f"))
+	_b(level, root, Vector3(x - 0.2, 1.55, z + 0.04), Vector3(0.75, 0.75, 0.03), Color("d8b25a"))
+	_b(level, root, Vector3(x + 0.55, 1.35, z), Vector3(0.12, 0.7, 0.04), Color("a8402f"))      # the beater
+
+static func _laundry(level: Level, root: Node3D, x0: float, x1: float, z: float) -> void:
+	for px in [x0, x1]:
+		level._cyl(Vector3(px, 1.2, z), 0.04, 2.4, Color("55585c"), false).reparent(root, false)
+	for dz in [0.0, 0.25]:
+		_b(level, root, Vector3((x0 + x1) / 2.0, 2.3 - dz * 0.3, z + dz), Vector3(x1 - x0, 0.02, 0.02), Color("d8d8d0"))
+	var cols := [Color("d9d4c6"), Color("4f7fb3"), Color("b9473a"), Color("e8cf6a"), Color("f0eee8"), Color("6aa57a"), Color("c9ccd0")]
+	var n := int((x1 - x0) / 0.62)
+	for i in n:
+		var cx := x0 + 0.5 + i * 0.62
+		var big := i % 3 == 0
+		_b(level, root, Vector3(cx, 2.3 - (0.5 if big else 0.3), z), Vector3(0.5 if big else 0.34, 0.9 if big else 0.55, 0.03), cols[i % cols.size()])
+
+static func _pingpong(level: Level, root: Node3D, x: float, z: float) -> void:
+	_b(level, root, Vector3(x, 0.78, z), Vector3(2.0, 0.1, 1.1), Color("6f7f8a"))
+	_b(level, root, Vector3(x, 0.4, z), Vector3(1.9, 0.78, 0.1), Color("8d8c84"))      # the concrete slab it stands on
+	_b(level, root, Vector3(x, 0.9, z), Vector3(0.03, 0.16, 1.1), Color("e8e8e8"))      # net
+	_b(level, root, Vector3(x, 0.83, z), Vector3(0.02, 0.02, 1.1), Color("e8e8e8"))
+	_b(level, root, Vector3(x, 0.835, z), Vector3(2.0, 0.015, 0.03), Color("e8e8e8"))
+
+static func _bins(level: Level, root: Node3D, x: float, z: float) -> void:
+	# a three-sided brick enclosure with three wheelie bins and a sign
+	_b(level, root, Vector3(x, 0.55, z - 0.9), Vector3(3.0, 1.1, 0.2), Color("a05a45"))
+	_b(level, root, Vector3(x - 1.4, 0.55, z), Vector3(0.2, 1.1, 1.8), Color("a05a45"))
+	_b(level, root, Vector3(x + 1.4, 0.55, z), Vector3(0.2, 1.1, 1.8), Color("a05a45"))
+	for i in 3:
+		_b(level, root, Vector3(x - 0.8 + i * 0.8, 0.5, z - 0.1), Vector3(0.6, 0.9, 0.6), [Color("3f6a8a"), Color("3f7a54"), Color("6b6f73")][i], Color.BLACK, 0.0, true)
+		_b(level, root, Vector3(x - 0.8 + i * 0.8, 0.98, z - 0.1), Vector3(0.66, 0.1, 0.66), Color("2b2f33"))
+
+static func _hopscotch(level: Level, root: Node3D, x: float, z: float) -> void:
+	# squares painted on a pale path slab
+	_b(level, root, Vector3(x, 0.03, z), Vector3(1.0, 0.02, 3.6), Color("b8b3a6"))
+	for i in 6:
+		var col := Color("e8d45a") if i % 2 == 0 else Color("e06a8a")
+		_b(level, root, Vector3(x, 0.045, z + 1.4 - i * 0.55), Vector3(0.6, 0.012, 0.5), col)
+
+static func _bikes(level: Level, root: Node3D, x: float, z: float) -> void:
+	_b(level, root, Vector3(x, 0.45, z), Vector3(2.4, 0.06, 0.06), Color("55585c"))
+	for dx in [-1.1, 1.1]:
+		_b(level, root, Vector3(x + dx, 0.22, z), Vector3(0.06, 0.45, 0.06), Color("55585c"))
+	var cols := [Color("c43a30"), Color("3a6fd9"), Color("3d3d40"), Color("6aa57a")]
+	for i in 4:
+		var bx := x - 0.85 + i * 0.56
+		for wz in [-0.28, 0.28]:
+			var w := level._cyl(Vector3(bx, 0.3, z + 0.1 + wz * 0.0), 0.28, 0.03, Color("2b2f33"), false)
+			w.rotation_degrees.x = 90.0
+			w.position.x = bx
+			w.position.z = z + wz * 0.0 + (0.12 if wz > 0 else -0.12)
+			w.rotation_degrees.x = 0.0
+			w.rotation_degrees.z = 90.0
+			w.reparent(root, false)
+		_b(level, root, Vector3(bx, 0.55, z), Vector3(0.05, 0.05, 0.7), cols[i])
+		_b(level, root, Vector3(bx, 0.78, z - 0.25), Vector3(0.28, 0.05, 0.05), Color("2b2f33"))
+
+static func _pitch_fence(level: Level, root: Node3D, cx: float, z: float) -> void:
+	# a tall wire-mesh ball stop behind the goal end, floodlight poles at the corners, a bench for the subs and a scoreboard
+	var half := 10.4
+	for i in range(-5, 6):
+		level._cyl(Vector3(cx + i * (half / 5.0), 2.3, z - 5.6), 0.04, 4.6, Color("4a6a52"), false).reparent(root, false)
+	var net := _b(level, root, Vector3(cx, 2.3, z - 5.6), Vector3(half * 2.0, 4.0, 0.02), Color("5c7d63"))
+	net.set_pattern(Color("5c7d63"), Color("3f5a46"), 1, 0.3, false)
+	for sx in [-1.0, 1.0]:
+		level._cyl(Vector3(cx + sx * (half + 0.5), 4.2, z - 5.3), 0.09, 8.4, Color("6a6d72"), false).reparent(root, false)
+		_b(level, root, Vector3(cx + sx * (half + 0.5), 8.45, z - 5.1), Vector3(1.0, 0.3, 0.6), Color("d8d8c8"), Color("fff2c2"), 1.2)
+	_b(level, root, Vector3(cx, 0.45, z + 6.4), Vector3(3.0, 0.1, 0.45), Color("8a5a35"))
+	_b(level, root, Vector3(cx, 0.8, z + 6.62), Vector3(3.0, 0.5, 0.06), Color("8a5a35"))
+	for dx in [-1.2, 1.2]:
+		_b(level, root, Vector3(cx + dx, 0.22, z + 6.4), Vector3(0.08, 0.44, 0.4), Color("55585c"))
+	_b(level, root, Vector3(cx - 3.0, 2.6, z - 5.4), Vector3(2.0, 1.0, 0.12), Color("2d3a32"))
+	_text(level, root, "0 : 0", Vector3(cx - 3.0, 2.6, z - 5.32), 0.006, 90, Color("f2f0c0"), Color("0d1410"))
