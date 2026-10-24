@@ -23,7 +23,10 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	milan.facing = -1
 	milan.visible = true
 	var run := create_tween()
-	run.tween_property(milan, "position:x", STAGE_X + 0.4, 1.3).set_trans(Tween.TRANS_SINE)
+	run.tween_property(milan, "position:x", STAGE_X + 0.4, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	run.tween_callback(func():      # he skids to a halt: a puff of dust from the heels and a little hop
+		Fx.burst(milan.global_position + Vector3(0.3, 0.05, 0.0), Color(0.8, 0.66, 0.52), 6, 1.6, 0.07, 0.4, 2.5)
+		_hop(milan, 1, 0.12))
 	await _pause(1.4)
 	player.script_speed = 3.0
 	var step := create_tween()
@@ -40,6 +43,7 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	Game.say("KÁJA: Strejdo?! Mě tu nikdo imperializovat nebude! Jdu na ÚV, ať mi řeknou, co dál.", 4.0)
 	if player.has_gun:
 		create_tween().tween_property(player._gun_pivot, "rotation:z", 1.1, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(0.5).timeout.connect(func(): milan._kick_v += 18.0)      # Milan flinches at the raised gun
 	await _pause(2.2)
 	milan.facing = -1
 	milan.say("Ať ti flinta pálí!", 2.0)
@@ -48,12 +52,14 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
 	await _pause(2.0)
 	milan.gesture_r = 0.0
 	# 3) Kája marches off to the right, Milan gives way and runs away down the street
-	milan.facing = 1
 	player.script_speed = 3.0
 	create_tween().tween_property(player, "global_position:x", STAGE_X + 2.6, 1.5)
+	milan.facing = -1      # he steps back out of the way, facing Kája, then turns and bolts
 	var away := create_tween()
-	away.tween_property(milan, "position:x", STAGE_X + 8.0, 1.6).set_delay(0.6).set_trans(Tween.TRANS_SINE)
-	await _pause(1.7)
+	away.tween_property(milan, "position:x", STAGE_X + 1.1, 0.5).set_trans(Tween.TRANS_SINE)
+	away.tween_callback(func(): milan.facing = 1)
+	away.tween_property(milan, "position:x", STAGE_X + 8.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _pause(1.9)
 	player.script_speed = 0.0
 	cam.focus_active = false
 	milan.visible = false
