@@ -20,6 +20,8 @@ var _clock := 0.0
 var _teased := {}              # clue id -> true once Kája has commented on it from afar
 var _first_hint_done := false
 var _folder_tw: Tween
+var _guide: Part2Guide        # the big arrow toward the next clue while it is off screen (no reading needed)
+var _next_ping := 0.0
 
 # What the examine prompt says per clue, and what Kája notices when he first comes near it (one line, once): the oddity is pointed out
 # before the player has to guess that the glowing prop is something to examine with E.
@@ -41,20 +43,51 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	for c2 in _clues:
 		var cl: Dictionary = c2
 		level.add_interactable("clue_" + String(cl.id), Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)), 1.8, String(PROMPTS.get(String(cl.id), "Prohlédnout")))
+		(level.interactables.back().label as Label3D).pixel_size = 0.01      # the "[E]" prompt big enough to read from a stride away
 		# a bobbing gold "?" over the oddity: seen from far away, it says "look at this" before the [E] prompt appears
 		var mark := Label3D.new()
 		mark.name = "ClueMark_" + String(cl.id)
 		mark.text = "?"
 		mark.font_size = 96
-		mark.pixel_size = 0.008
+		mark.pixel_size = 0.016
 		mark.outline_size = 14
 		mark.modulate = Color(1.0, 0.86, 0.4)
 		mark.outline_modulate = Color(0.25, 0.12, 0.0)
 		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		mark.no_depth_test = true
-		mark.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 3.3, 1.2)
+		mark.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 4.6, 1.2)
 		level.add_child(mark)
 		cl["mark"] = mark
+		# a tall soft beam of gold light and a pulsing ring on the ground: the clue is visible from afar and cannot be missed up close
+		var beam := MeshInstance3D.new()
+		beam.name = "ClueBeam_" + String(cl.id)
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.35
+		cyl.bottom_radius = 0.9
+		cyl.height = 16.0
+		beam.mesh = cyl
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		bm.albedo_color = Color(1.0, 0.8, 0.3, 0.28)
+		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		beam.material_override = bm
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		beam.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 8.0, 1.2)
+		level.add_child(beam)
+		cl["beam"] = beam
+		var ring := MeshInstance3D.new()
+		ring.name = "ClueRing_" + String(cl.id)
+		var tor := TorusMesh.new()
+		tor.inner_radius = 1.1
+		tor.outer_radius = 1.5
+		ring.mesh = tor
+		ring.material_override = bm
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 0.1, 1.2)
+		level.add_child(ring)
+		cl["ring"] = ring
 		var glow := OmniLight3D.new()
 		glow.name = "ClueGlow_" + String(cl.id)
 		glow.light_color = Color(1.0, 0.85, 0.5)
@@ -67,6 +100,10 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = 8
 	add_child(_layer)
+	_guide = Part2Guide.new()
+	_guide.cam = cam
+	_guide.visible = false
+	_layer.add_child(_guide)
 	_folder = Label.new()
 	_folder.add_theme_font_size_override("font_size", 20)
 	_folder.add_theme_color_override("font_color", Color("ffe9a8"))
@@ -103,16 +140,46 @@ func _process(delta: float) -> void:
 		var mark := cl.get("mark") as Label3D
 		if mark and is_instance_valid(mark):
 			var dx := absf(player.global_position.x - Part2.world_x(float(cl.x)))
-			mark.visible = not done and not _locked() and dx < 30.0
-			mark.position.y = float(cl.get("y", 0.0)) + 3.3 + sin(_clock * 2.6) * 0.12
+			mark.visible = not done and not _locked() and dx < 70.0
+			mark.position.y = float(cl.get("y", 0.0)) + 4.6 + sin(_clock * 2.6) * 0.2
+			mark.scale = Vector3.ONE * (1.0 + sin(_clock * 4.0) * 0.08)
+		var beam := cl.get("beam") as MeshInstance3D
+		if beam and is_instance_valid(beam):
+			beam.visible = not done
+			(beam.material_override as StandardMaterial3D).albedo_color.a = (0.1 if _locked() else 0.24 + sin(_clock * 2.2) * 0.08)
+		var ring := cl.get("ring") as MeshInstance3D
+		if ring and is_instance_valid(ring):
+			ring.visible = not done
+			ring.scale = Vector3.ONE * (1.0 + fmod(_clock, 1.6) * 0.5)
 		for it in level.interactables:
 			if it.id == "clue_" + String(cl.id):
 				(it.label as Label3D).text = "[E] " + String(PROMPTS.get(String(cl.id), "Prohlédnout")) if not _locked() else "(nejdřív boj)"
 		_tease(cl, done)
 	_folder.visible = Game.state == Game.State.PLAY
+	_update_guide(delta)
 	_journal.visible = Game.state == Game.State.PLAY and Input.is_key_pressed(KEY_TAB)
 	if _journal.visible:
 		_journal.text = _journal_text()
+
+# The arrow points at the nearest clue not yet examined (by distance to the hero), but not during fights, deaths or cutscenes.
+func _update_guide(delta: float) -> void:
+	var target = null
+	var best := 1e9
+	for c in _clues:
+		if String(c.id) in found:
+			continue
+		var tx := Part2.world_x(float(c.x))
+		var d := absf(player.global_position.x - tx)
+		if d < best:
+			best = d
+			target = Vector3(tx, float(c.get("y", 0.0)) + 1.5, 1.2)
+	var ok := Game.state == Game.State.PLAY and not _locked() and not player.dead and not player.locked and get_tree().get_nodes_in_group("enemy").is_empty()
+	_guide.update(target, ok, delta)
+	# close to the clue: a soft repeating ping says "this is it, press E"
+	_next_ping -= delta
+	if target != null and ok and best < 7.0 and _next_ping <= 0.0:
+		_next_ping = 3.0
+		Sfx.play("pickup", -14.0, 1.8)
 
 # Kája comments once on a clue he comes near (not during a fight): the oddity is named, the first one also explains the key.
 func _tease(cl: Dictionary, done: bool) -> void:
@@ -127,7 +194,7 @@ func _tease(cl: Dictionary, done: bool) -> void:
 	Game.say(String(TEASERS[id]), 4.0)
 	if not _first_hint_done and hud:
 		_first_hint_done = true
-		hud.show_hint("E – prohlédnout podezřelou věc (nad ní svítí ?)  ·  nález se zapíše do složky TAJNÉ – MLÉKO, Tab ji ukáže celou", 9.0)
+		hud.show_hint("E – prohlédnout (svítí ?)", 9.0)
 
 # The whole folder: found entries in full, the others as blanks that name where to look (the zone).
 func _journal_text() -> String:
@@ -175,7 +242,7 @@ func _collect(cl: Dictionary) -> void:
 	_folder_tw = _folder.create_tween()
 	_folder_tw.tween_property(_folder, "modulate", Color.WHITE, 1.2)
 	if found.size() == 1 and hud:
-		hud.show_hint("Zapsáno do složky TAJNÉ – MLÉKO (vlevo nahoře, Tab = celá složka). Další stopa je v úkolu nahoře.", 7.0)
+		hud.show_hint("Zapsáno! Jdi dál doprava ▶ k dalšímu ?  (Tab = složka)", 7.0)
 	collected.emit(String(cl.id), found.size())
 
 func _refresh_folder() -> void:

@@ -214,7 +214,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		await hud.card_out(0.6)
 		hud.set_objective("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami")
 		Game.say("Kája: Osm ran, statisticky. Kam se poděly všechny krávy? Půjdu po stopách, směr JZD Rudý Říjen.", 4.5)
-		hud.show_hint("Jdi doprava k JZD · po cestě hledej podezřelé stopy – [E] je prohlédne a zapíše do složky", 9.0)
+		hud.show_hint("Jdi doprava ▶ a hledej svítící ?  ·  u něj stiskni E", 9.0)
 	queue_free()
 
 func _say(who: String, text: String, seconds: float) -> void:
