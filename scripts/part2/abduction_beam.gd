@@ -21,6 +21,10 @@ class Hurtbox extends StaticBody3D:
 
 var phase := Phase.OFF
 var hp := NODE_HP
+## HP of one "node" (the saucer): the field tutorial takes three carbine hits, the finale one hit per stage.
+var max_hp := NODE_HP
+## The little power-node cylinder is not drawn any more: the saucer is the target. Set before setup().
+var node_hidden := true
 var vulnerable := true
 var remaining := 0.0
 var player: Player
@@ -53,6 +57,7 @@ var _shield_mat: StandardMaterial3D
 
 func setup(p: Player, node_position: Vector3) -> void:
 	player = p
+	hp = max_hp
 	var k := Part2Kit.new(self)
 	node_visual = Node3D.new()
 	add_child(node_visual)
@@ -132,6 +137,8 @@ func setup(p: Player, node_position: Vector3) -> void:
 	add_child(ring)
 	if show_source:
 		_build_source()
+	else:
+		hurtbox.collision_layer = 0      # no saucer of its own: the owner (the finale) forwards the hits of its saucer
 	_refresh()
 
 func _build_source() -> void:
@@ -150,6 +157,11 @@ func _build_source() -> void:
 	Art.merge_static(source, [])
 	for mesh in source.find_children("*", "GeometryInstance3D", true, false):
 		(mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node_visual.remove_child(hurtbox)
+	source.add_child(hurtbox)
+	hurtbox.position = Vector3.ZERO
+	(hurtbox.get_child(0) as CollisionShape3D).shape = BoxShape3D.new()
+	((hurtbox.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = Vector3(6.4, 2.2, 3.0)
 	source.visible = false
 
 func start() -> void:
@@ -186,21 +198,26 @@ func _refresh() -> void:
 		return
 	cone.visible = phase in [Phase.WARNING, Phase.ACTIVE]
 	ring.visible = cone.visible
-	node_visual.visible = true
+	node_visual.visible = not node_hidden
 	if source and hp > 0 and phase != Phase.OFF:
 		source.visible = true
-	_node_label.text = "NAPÁJECÍ UZEL" if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT – nejdřív svítící uzel")
+	hurtbox.collision_layer = 4 if source and source.visible and hp > 0 else 0
+	_node_label.text = "TALÍŘ" if vulnerable and hp > 0 else ("VYPNUTO" if hp <= 0 else "ŠTÍT – nejdřív doprovod")
 	_node_label.modulate = Color("a7ffdf") if vulnerable and hp > 0 else (Color("a0a8a0") if hp <= 0 else Color("edbb79"))
 	if _shield:
 		_shield.visible = not vulnerable and hp > 0
 	_core.color = Color("8effe2") if vulnerable and hp > 0 else Color("59616b")
 	_core.energy = 2.2 if vulnerable and hp > 0 else 0.0
-	var lit := ceili(float(hp) / HIT) if vulnerable else 0      # cells left: three hits to go, two, one
+	var lit := ceili(float(hp) / HIT) if vulnerable else 0
 	for i in _cells.size():
 		var on := i < lit
 		_cells[i].color = Color("8effe2") if on else Color("3a4448")
 		_cells[i].energy = 2.0 if on else 0.0
 	_marker.visible = vulnerable and hp > 0
+
+# Where a hit lands: on the saucer when the beam has one, else on the (hidden) node position.
+func hit_point() -> Vector3:
+	return source.global_position if source and source.visible else node_visual.global_position
 
 func contains(point: Vector3) -> bool:
 	var local := point - global_position
@@ -258,23 +275,27 @@ func advance(delta: float) -> void:
 		if remaining <= 0.00001:
 			_enter(Phase.ACTIVE if phase == Phase.WARNING else (Phase.REST if phase == Phase.ACTIVE else Phase.WARNING))
 	# the weaker the node, the weaker the light: the hits are seen in the beam as well
-	var power := 0.45 + 0.55 * float(hp) / NODE_HP
+	var power := 0.45 + 0.55 * float(hp) / max_hp
 	_mat.albedo_color.a = (0.23 if phase == Phase.ACTIVE else 0.07 + 0.06 * absf(sin(_pulse * 9))) * power
 
 func take_damage(amount: int, _kind := "") -> void:
 	if hp <= 0:
 		return
 	if not vulnerable:
-		deflect(node_visual.global_position)
+		deflect(hit_point())
 		if _clock - _last_shield_msg > 3.0:
 			_last_shield_msg = _clock
-			_float_text("ŠTÍT – nejdřív svítící uzel", Color("edbb79"))
+			_float_text("ŠTÍT – nejdřív doprovod", Color("edbb79"))
 		return
 	hp = maxi(0, hp - maxi(0, amount))
-	Fx.burst(node_visual.global_position, Color("8affe6"), 8, 3.5, 0.07, 0.4)
-	Fx.flash(node_visual.global_position, Color("8affe6"), 3.0, 0.08)
-	Sfx.play_at("hit", node_visual.global_position.x, -8)
+	Fx.burst(hit_point(), Color("8affe6"), 8, 3.5, 0.07, 0.4)
+	Fx.flash(hit_point(), Color("8affe6"), 3.0, 0.08)
+	Sfx.play_at("hit", hit_point().x, -8)
 	_flash = 1.0
+	if source:
+		var tw := create_tween()
+		tw.tween_property(source, "scale", Vector3.ONE * 1.12, 0.06)
+		tw.tween_property(source, "scale", Vector3.ONE, 0.2)
 	_refresh()
 	if hp == 0:
 		shutdown()
@@ -295,7 +316,7 @@ func _float_text(text: String, color: Color) -> void:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.shaded = false
 	l.no_depth_test = true
-	l.position = node_visual.global_position + Vector3(0, 2.0, 0.6)
+	l.position = hit_point() + Vector3(0, 2.0, 0.6)
 	get_tree().current_scene.add_child(l)
 	var tw := l.create_tween().set_parallel(true)
 	tw.tween_property(l, "position:y", l.position.y + 1.1, 1.1)
@@ -311,8 +332,8 @@ func shutdown() -> void:
 	hurtbox.set_deferred("collision_layer", 0)
 	_refresh()
 	if was_alive:
-		Fx.explosion(node_visual.global_position, Color("62f0dc"), 0.7)
-		Fx.burst(node_visual.global_position, Color(0.5, 0.5, 0.55), 6, 1.2, 0.2, 1.4, -1.0)      # a wisp of smoke from the dead node
+		Fx.explosion(hit_point(), Color("62f0dc"), 0.7)
+		Fx.burst(hit_point(), Color(0.5, 0.5, 0.55), 6, 1.2, 0.2, 1.4, -1.0)      # a wisp of smoke from the dead node
 		_float_text("VYPNUTO – paprsek zhasl", Color("c8ffe8"))
 	if source and source.visible and is_inside_tree():
 		# Beaten (or left behind): the saucer climbs away out of the picture.

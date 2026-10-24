@@ -45,7 +45,7 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	add_to_group("barricade_site")
 	_rng.seed = seed_v
 	_pieces.resize(SLOTS.size())
-	start_t = _rng.randf_range(2.0, 12.0)
+	start_t = _rng.randf_range(1.0, 4.0)
 	var b := BOTTOM.duplicate()
 	b.shuffle()
 	var t := TOP.duplicate()
@@ -110,13 +110,13 @@ func _place(piece: Node3D, slot: int, kind: String) -> void:
 # ------------------------------------------------------------------ builders
 
 # Walking speeds (m/s), 20 % up on the first version: a neighbour with a load in both arms hurries, the way back is a jog. Heavy / long things (beam, door, mattress, ladder) are slower still.
-const CARRY_SPEED := 1.62
-const HEAVY_SPEED := 1.32
-const EMPTY_SPEED := 2.64
-const HOME_SPEED := 3.84
+const CARRY_SPEED := 2.9
+const HEAVY_SPEED := 2.4
+const EMPTY_SPEED := 4.4
+const HOME_SPEED := 5.2
 const HEAVY := ["beam", "door", "mattress", "ladder", "barrow"]
 const GUN_PARTS := ["barrel", "stock", "Lock_plate_detail", "Shotgun_receiver_and_trigger"]
-const BUILDERS := 3
+const BUILDERS := 6
 
 func _make_carrier(kind: String, model_name := "") -> Node3D:
 	var c := Node3D.new()
@@ -194,7 +194,7 @@ func _carry_speed(kind: String) -> float:
 	return HEAVY_SPEED if kind in HEAVY else CARRY_SPEED
 
 func _builder(idx: int) -> void:
-	await get_tree().create_timer(idx * 2.2).timeout
+	await get_tree().create_timer(idx * 0.9).timeout
 	while not complete and not _stopped and _next < SLOTS.size():
 		var slot := _next
 		_next += 1
@@ -231,7 +231,7 @@ func _heave(c: Node3D) -> void:
 	var tw := c.create_tween()
 	c.set_meta("tw",tw)
 	tw.tween_method(func(t: float):
-		pose.apply(get_process_delta_time(),loco,0.0,.45*sin(PI*t)*(1.0-.4*t)),0.0,1.0,.55)
+		pose.apply(get_process_delta_time(),loco,0.0,.45*sin(PI*t)*(1.0-.4*t)),0.0,1.0,.35)
 	await tw.finished
 	pose.apply(0.0,loco,0.0)
 
@@ -271,7 +271,7 @@ func _put_down(c: Node3D, slot: int, kind: String) -> void:
 		var eased := smoothstep(0,1,t)
 		pose.apply(get_process_delta_time(),loco,0.0,eased*bend_amount)
 		junk.global_transform = start.interpolate_with(end,eased)
-		pose.pose_arms(loco.phase,0.0),0.0,1.0,.95)
+		pose.pose_arms(loco.phase,0.0),0.0,1.0,.55)
 	await lower.finished
 	if _stopped or not is_instance_valid(junk): return
 	# Keep the grip all the way to contact. Release only after the load rests.

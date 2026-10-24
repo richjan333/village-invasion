@@ -58,6 +58,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		c.light(Vector3(a + 12, 3.7, -2), WARM, 0.8, 7)
 		Life.finish(c)
 	preload("res://scripts/part2/zones/estate_fill.gd").build(k)
+	_uv_rear(k, x0)
 
 static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 	var mid := (a + b) * 0.5
@@ -182,20 +183,41 @@ static func _granny(k: Part2Kit, life: Node3D) -> void:
 		alien.reparent(life)
 	var granny := k.prop("villager_old", Vector3(1074, 0, -4.8), 1, 75, false, false)
 	if granny:
-		Art.merge_static(granny, [])
+		granny.reparent(life)      # not merged into the static chunk: the old man leans into every blow
 	var beater := k.box(Vector3(1074.9, 1.5, -4.5), Vector3(1.25, 0.07, 0.12), Color("bb966b"))
 	beater.reparent(life)
 	life.gag_x = 1074
 	life.gag = func():
 		var tween := life.create_tween()
-		for j in 3:
-			tween.tween_property(beater, "rotation:z", -0.7, 0.25)
-			tween.tween_property(beater, "rotation:z", 0.2, 0.18)
+		var hit_at := Vector3(1076, 2.7, -4.8)
+		Game.say("Děda: Tohle je můj dvorek, vy kobercoví škůdci!", 3.0)
+		# four blows: wind-up (he leans back, the stick goes up), whack (he leans in, dust and a dull thud, the alien rattles on the rack), a recoil
+		for j in 4:
+			tween.tween_property(beater, "rotation:z", 0.95, 0.32).set_trans(Tween.TRANS_SINE)
+			if granny:
+				tween.parallel().tween_property(granny, "rotation:z", -0.12, 0.32)
+			tween.tween_property(beater, "rotation:z", -0.85, 0.11).set_trans(Tween.TRANS_EXPO)
+			if granny:
+				tween.parallel().tween_property(granny, "rotation:z", 0.16, 0.11)
+			tween.tween_callback(func():
+				Fx.burst(hit_at + Vector3(0, 0.2, 0.8), Color(0.78, 0.72, 0.6), 14, 3.0, 0.16, 0.7, -0.6)      # a cloud of carpet dust
+				Sfx.play_at("hit", hit_at.x, -8, 0.7 + 0.12 * j)
+				Game.shake.emit(0.3))
 			if alien:
-				tween.parallel().tween_property(alien, "rotation:z", PI + (0.2 if j % 2 == 0 else -0.2), 0.18)
+				tween.parallel().tween_property(alien, "rotation:z", PI + (0.35 if j % 2 == 0 else -0.35), 0.07)
+				tween.parallel().tween_property(alien, "position:x", 1076 + (0.25 if j % 2 == 0 else -0.25), 0.07)
+			tween.tween_interval(0.14)
+		# the last blow sends the alien flying over the neighbouring yards, spinning; it lands far away in a puff and a spray of dust
 		if alien:
-			tween.tween_property(alien, "position:y", 0.3, 0.65).set_trans(Tween.TRANS_BOUNCE)
-			tween.tween_property(alien, "rotation:z", PI * 1.5, 0.3)
+			tween.tween_property(alien, "position", Vector3(1090, 5.2, -7.5), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(alien, "rotation:z", PI + 9.0, 0.75)
+			tween.tween_property(alien, "position", Vector3(1098, 0.1, -9.5), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_callback(func():
+				Fx.burst(Vector3(1098, 0.3, -9.5), Color(0.6, 0.56, 0.5), 18, 4.0, 0.2, 0.9, -0.5)
+				alien.hide())
+		if granny:
+			tween.tween_property(granny, "rotation:z", 0.0, 0.4)
+		tween.parallel().tween_property(beater, "rotation:z", 0.5, 0.4)
 	k.label("KLEPAČ KOBERCŮ\nA NEZVANÝCH HOSTŮ", Vector3(1076, 3.95, -5), 48, 0.0035, Color("d3c1a0"))
 
 static func _checkpoint(k: Part2Kit) -> void:
@@ -222,3 +244,50 @@ static func evidence() -> Dictionary:
 		"text": "D1 – Konev. Plná, dopadla shora. Střecha promáčknutá odshora.",
 		"line": "Kája: Plná… takže ji nikdo nepřevrhl. Někdo ji zvedl. A pustil.",
 		"next": "Světla šla od továrny. Pokračuj doprava přes průmyslovou zónu."}
+
+# The back of the Central Committee building closes the start of the part (instead of an abrupt cut to the estate): concrete wall, service door with a lamp,
+# windows with curtains, a fire stair, downpipes, a skip and a couple of crates in the service yard.
+static func _uv_rear(k: Part2Kit, x0: float) -> void:
+	var c := Life.chunk(k, "UvRear")
+	var xa := x0 - 22.0
+	var xb := x0 + 6.0
+	var cx := (xa + xb) / 2.0
+	var z := -3.6
+	c.box(Vector3(cx, 7.5, z - 3.0), Vector3(xb - xa, 15.0, 6.0), Color("aaa698"), Color.BLACK, 0.0, true)
+	c.box(Vector3(cx, 0.45, z + 0.05), Vector3(xb - xa, 0.9, 0.2), Color("7d7b73"))      # plinth
+	c.box(Vector3(cx, 15.1, z - 2.6), Vector3(xb - xa + 0.6, 0.35, 6.6), Color("6d6a64"))      # cornice
+	for i in 3:
+		c.box(Vector3(cx, 4.6 + i * 3.6, z + 0.03), Vector3(xb - xa, 0.1, 0.06), Color("8e8b82"))      # slab joints
+	for row in 3:
+		for col in 7:
+			var wx := xa + 3.0 + col * 3.4
+			if row == 0 and absf(wx - (x0 - 4.0)) < 2.4:
+				continue
+			var wy := 3.2 + row * 3.6
+			var lit := (row * 7 + col) % 3 == 0
+			c.box(Vector3(wx, wy, z + 0.05), Vector3(1.5, 1.7, 0.08), Color("e8c98a") if lit else Color("3d4852"), Color("e8c98a") if lit else Color.BLACK, 0.7 if lit else 0.0)
+			c.box(Vector3(wx, wy, z + 0.1), Vector3(1.7, 0.08, 0.08), Color("5e5c56"))
+			c.box(Vector3(wx, wy - 0.85, z + 0.2), Vector3(1.8, 0.1, 0.3), Color("7d7b73"))      # sill
+			c.box(Vector3(wx, wy, z + 0.1), Vector3(0.06, 1.7, 0.08), Color("5e5c56"))
+	# the service door under a canopy, a lamp, a number plate
+	var dx := x0 - 4.0
+	c.box(Vector3(dx, 1.35, z + 0.08), Vector3(1.9, 2.4, 0.12), Color("46535a"))
+	c.box(Vector3(dx - 0.55, 1.3, z + 0.16), Vector3(0.06, 0.8, 0.06), Color("c8c8c8"))
+	c.box(Vector3(dx, 2.75, z + 0.7), Vector3(3.0, 0.14, 1.5), Color("6d6a64"))
+	for sx in [-1.4, 1.4]:
+		c.box(Vector3(dx + sx, 1.4, z + 0.7), Vector3(0.1, 2.8, 0.1), Color("6d6a64"))
+	c.box(Vector3(dx + 2.2, 2.4, z + 0.12), Vector3(0.22, 0.3, 0.2), Color("55585c"), WARM, 1.4)      # lamp
+	c.label("ZADNÍ VCHOD – SLUŽEBNÍ", Vector3(dx, 3.3, z + 0.12), 52, 0.0045, Color("e8e2cf"), Color("3a3a3a"))
+	# a fire stair zig-zagging up the right end
+	for lv in 3:
+		c.box(Vector3(xb - 2.0, 2.4 + lv * 3.6, z + 0.7), Vector3(2.6, 0.1, 1.2), STEEL)
+		c.box(Vector3(xb - 2.0, 2.9 + lv * 3.6, z + 1.28), Vector3(2.6, 0.9, 0.05), STEEL)
+	for px in [xa + 6.2, xa + 17.4]:
+		c.cyl(Vector3(px, 7.0, z + 0.18), 0.09, 14.0, Color("6a6f73"), false)      # downpipes
+	# the service yard: a skip, crates and a stack of pallets against the wall
+	c.box(Vector3(x0 - 9.5, 0.7, z + 1.2), Vector3(2.8, 1.2, 1.4), Color("3f6a4f"), Color.BLACK, 0.0, true)
+	c.box(Vector3(x0 - 9.5, 1.35, z + 1.2), Vector3(3.0, 0.1, 1.6), Color("2f4f3a"))
+	c.box(Vector3(x0 - 7.0, 0.3, z + 1.3), Vector3(0.9, 0.6, 0.9), Color("a47b4a"))
+	c.box(Vector3(x0 - 7.0, 0.85, z + 1.3), Vector3(0.7, 0.5, 0.7), Color("b98c58"))
+	c.box(Vector3(x0 - 1.5, 0.15, z + 1.3), Vector3(1.4, 0.3, 1.0), Color("9a7648"))
+	Life.finish(c)

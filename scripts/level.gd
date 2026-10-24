@@ -123,6 +123,9 @@ func build() -> void:
 		Scaffold.strip_old(_scene_root)      # the old scaffold's planks and posts (the colliders stay); after --organize-scenery nothing is left to strip
 		VillageGreen.strip_old(_scene_root)      # the well on the village green (likewise)
 		_scenery.clear()
+		EstatePolish.strip_old(_scene_root)      # tractor, chapel, old flat, old shops and kiosk; bigger fire station, playground off the pavement
+		FenceDamage.tag(_scene_root)      # garden fences take stray alien bolts
+		EstatePolish.build(self)      # new flat, Tuzex, butcher's and kiosk shop fronts
 	if use_scenery and _scene_root != null:
 		var pavement := _box(Vector3(768.5, .055, .55), Vector3(177, .03, 2), Color("a6a297"))
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
@@ -1737,7 +1740,11 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 # (they stay deep in the street, never coming toward the hero), the drone patrols the far half.
 func _street_actor(model: String, x: float, z: float, speed: float, rng: RandomNumberGenerator) -> Dictionary:
 	var holder := Node3D.new()
-	var m := Art.model(model, true)
+	var m: Node3D = null
+	if VILLAGERS.has(model):
+		m = Art.model(model + "_panic", true)      # the textured Tripo sprint pose, not the baked vinyl doll
+	if m == null:
+		m = Art.model(model, true)
 	if m == null:
 		return {}
 	holder.add_child(m)

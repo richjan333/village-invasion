@@ -46,10 +46,10 @@ func _physics_process(_delta: float) -> void:
 	if not _introduced and _player.global_position.x >= ZoneFields.CLUE_X - 14 and _player.global_position.x < 1450 and not _director.is_fighting() and get_tree().get_nodes_in_group("enemy").is_empty():
 		_introduced = true
 		_director.set_physics_process(false)
-		Game.say("Fanda: To není dobytek! To je základní prostředek!\nKája: Ten zářící válec je napájecí uzel. Tři zásahy a paprsek zhasne.", 6.5)
-		_hud.show_hint("Paprsek ublíží jen v kruhu na zemi. Střílej do zářícího UZLU (3 zásahy).", 10.0)
+		Game.say("Fanda: To není dobytek! To je základní prostředek!\nKája: Ten paprsek jde z talíře. Tři zásahy a odletí.", 6.5)
+		_hud.show_hint("Paprsek ublíží jen v kruhu na zemi. Střílej do TALÍŘE nad paprskem (3 zásahy).", 10.0)
 		_saved_objective = _hud._objective.text.trim_prefix("◆ ")
-		_hud.set_objective("Znič napájecí uzel – zářící válec u přívěsu (3 zásahy)")
+		_hud.set_objective("Sestřel talíř nad přívěsem (3 zásahy)")
 		field_beam.start()
 	if _introduced and not _landed and absf(_player.global_position.x - ZoneFields.CLUE_X) > 45:
 		# Tutorial is optional; walking away safely releases the tractor.

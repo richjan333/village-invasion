@@ -21,6 +21,7 @@ var mag := 5
 var reload_time := 2.5
 var reload_line := "Přebíjím!"
 var enabled := true
+var keep_gun := false      # the gun stays raised between targets (a guard holding the barricade)
 var shots := 0
 var hits := 0
 var state := "idle"
@@ -79,7 +80,9 @@ func _physics_process(delta: float) -> void:
 			var t := pick_target()
 			if t == null:
 				_idle_for += delta
-				if _idle_for > 1.5 and actor.gun_visible_now():
+				if keep_gun:
+					actor.aim_at(actor.global_position + Vector3(actor.facing * 6.0, 2.6, 0.0))
+				elif _idle_for > 1.5 and actor.gun_visible_now():
 					actor.lower_gun()
 				return
 			_idle_for = 0.0

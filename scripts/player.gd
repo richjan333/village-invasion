@@ -614,6 +614,9 @@ func _cover(delta: float) -> void:
 	covered = in_cover and not exposed and not dashing
 	if covered != _ghosted:
 		_ghosted = covered
+		if covered and not dead:
+			Fx.burst(global_position + Vector3(0.0, 0.5, 0.8), Color(0.74, 0.66, 0.5), 7, 1.6, 0.09, 0.45, 1.5)      # dust shakes off the sandbags as he dives in
+			Sfx.play_at("rummage", global_position.x, -12.0, 1.1)
 		_apply_ghost(_model, covered)
 	Game.cover_prompt = _cover_prompt()
 	_regen_wait -= delta
@@ -788,6 +791,7 @@ var _loco: Locomotion
 var _lying := false
 var _standing := false
 var _crouch_blend := 0.0
+var _cover_dip := 0.0
 var _drive_acc := 0.0          # acceleration the controls gave this step (not the shot's kick), along X
 var _drive_acc_v := Vector2.ZERO   # the same on the square, in X / Z
 var _face_s := 1.0             # the drawn facing: follows `facing` through edge-on when turning around
@@ -848,6 +852,7 @@ func _animate(delta: float) -> void:
 	if _loco == null:
 		_loco = Locomotion.new(_model, "hero")
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
+	_cover_dip = lerpf(_cover_dip, -0.16 if (in_cover and not exposed and is_on_floor()) else 0.0, minf(delta * 12.0, 1.0))      # squats right down behind the pile
 	_civilian_pose()
 	var crouch_f := 1.0 if crouching else 0.0
 	var face := _turn_facing(delta)
@@ -874,6 +879,7 @@ func _animate(delta: float) -> void:
 	_crouch_blend = lerpf(_crouch_blend, crouch_f, minf(delta * 14.0, 1.0))
 	_loco.update(delta, along, is_on_floor(), velocity.y, _crouch_blend, _drive_acc * float(facing))
 	_loco.apply(signf(face), 1.0 - 0.1 * _crouch_blend)
+	_model.position.y += _cover_dip
 	# turning around: the body swings through the view toward the camera (a real yaw), then ends up mirrored - never squeezed edge-on into a flat sheet
 	_model.rotation.y = -signf(_face_s) * (1.0 - minf(absf(_face_s), 1.0)) * (PI / 2.0)
 	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())

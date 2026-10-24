@@ -63,8 +63,8 @@ func _beam(main: Node, pieces: Part2Setpieces) -> void:
 	check(not p.locked, "hazard does not lock controls")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var target := _ray(main, b.node_visual.global_position)
-	check(target == b.hurtbox, "weapon ray hits layer-4 power node")
+	var target := _ray(main, b.hit_point())
+	check(target == b.hurtbox, "weapon ray hits layer-4 saucer")
 	if target:
 		for i in 3:
 			target.take_damage(14)
@@ -104,10 +104,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	f.advance(0.2)
 	check(f.stage == 0, "stage one starts")
 	f.nodes[2].take_damage(999)
-	check(f.nodes[2].hp == 42, "later nodes shielded")
-	var hp := f.nodes[0].hp
-	f._hull.take_damage(999)
-	check(f.nodes[0].hp == hp, "hull reflects without node damage")
+	check(f.nodes[2].hp == 14, "later nodes shielded")
 	# Fill every combat slot: the queued finite wave must wait, not overshoot.
 	for i in 6:
 		var alien := Enemy.new()
@@ -130,11 +127,10 @@ func _finale(main: Node, f: JzdFinale) -> void:
 			check(f._alive() <= 6, "hard cap six")
 			await get_tree().physics_frame
 		check(f._queue.is_empty(), "all finite reinforcements spawned")
-		var target := _ray(main, f.nodes[stage].node_visual.global_position)
-		check(target == f.nodes[stage].hurtbox, "stage node shootable in hero plane")
+		var target := _ray(main, f.saucer.global_position)
+		check(target == f._hull, "saucer shootable in hero plane")
 		if target:
-			for i in 3:
-				target.take_damage(14)
+			target.take_damage(14)
 		f.advance(0.1)
 		check(f.state == JzdFinale.State.FIGHT, "remaining escorts prevent advancing")
 		for enemy in get_tree().get_nodes_in_group("enemy"):
