@@ -57,6 +57,7 @@ static func build(level: Level) -> void:
 	_hydrant(level, root, 790.6)
 	_chapel_gap(level, root)
 	_courtyards(level, root)
+	_square(level, root)
 
 static func _b(level: Level, root: Node3D, pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
 	var b := level._box(pos, size, color, emission, energy, outline)
@@ -295,3 +296,39 @@ static func _pitch_fence(level: Level, root: Node3D, cx: float, z: float) -> voi
 		_b(level, root, Vector3(cx + dx, 0.22, z + 6.4), Vector3(0.08, 0.44, 0.4), Color("55585c"))
 	_b(level, root, Vector3(cx - 3.0, 2.6, z - 5.4), Vector3(2.0, 1.0, 0.12), Color("2d3a32"))
 	_text(level, root, "0 : 0", Vector3(cx - 3.0, 2.6, z - 5.32), 0.006, 90, Color("f2f0c0"), Color("0d1410"))
+
+# ------------------------------------------------------------------ the square: a zebra crossing at the entrance, a tree line and planters that break up the empty paving (visual only)
+
+static func _square(level: Level, root: Node3D) -> void:
+	# the zebra: bars along the road, white, with kerb ramps and the blue pedestrian-crossing signs on both pavements
+	var zx := Level.SQ_X0 - 7.5
+	for i in 7:
+		_b(level, root, Vector3(zx, 0.032, 1.95 + i * 0.52), Vector3(3.4, 0.012, 0.32), Color("f1efe6"))
+	for sz in [1.3, 5.6]:
+		for dx in [-2.2, 2.2]:
+			_b(level, root, Vector3(zx + dx, 0.05, sz), Vector3(0.5, 0.02, 0.3), Color("e6e0b0"))
+	for dx in [-2.4, 2.4]:
+		level._cyl(Vector3(zx + dx, 1.2, 1.1), 0.04, 2.4, Color("55585c"), false).reparent(root, false)
+		_b(level, root, Vector3(zx + dx, 2.3, 1.1), Vector3(0.6, 0.6, 0.04), Color("1f5fae"))
+		_b(level, root, Vector3(zx + dx, 2.3, 1.13), Vector3(0.4, 0.4, 0.02), Color("f4f4ee"))
+		_b(level, root, Vector3(zx + dx, 2.28, 1.15), Vector3(0.08, 0.28, 0.02), Color("1f5fae"))
+	# young limes in square planters along the front edge, evenly spaced
+	var x := Level.SQ_X0 + 6.0
+	var i := 0
+	while x < Level.SQ_X1 - 3.0:
+		var z := Level.SQ_ZF - 2.6
+		_b(level, root, Vector3(x, 0.3, z), Vector3(1.3, 0.6, 1.3), Color("b9b4a6"), Color.BLACK, 0.0, true)
+		_b(level, root, Vector3(x, 0.62, z), Vector3(1.1, 0.05, 1.1), Color("4d3a2a"))
+		var t := level._prop("oak2" if i % 2 == 0 else "fruit_tree", Vector3(x, 0.6, z), 0.75, false)
+		if t:
+			t.reparent(root, false)
+		x += 8.0
+		i += 1
+	# flower beds with low borders flanking the middle of the paving, mirrored
+	var cx := (Level.SQ_X0 + Level.SQ_X1) / 2.0
+	for side in [-1.0, 1.0]:
+		var bx: float = cx + side * 17.0
+		_b(level, root, Vector3(bx, 0.15, -2.6), Vector3(7.0, 0.3, 2.2), Color("b9b4a6"), Color.BLACK, 0.0, true)
+		_b(level, root, Vector3(bx, 0.32, -2.6), Vector3(6.6, 0.08, 1.8), Color("5a8a47"))
+		for k in 7:
+			_b(level, root, Vector3(bx - 2.7 + k * 0.9, 0.42, -2.6 + (0.3 if k % 2 == 0 else -0.3)), Vector3(0.4, 0.2, 0.4), [Color("d94a3a"), Color("f2c14e"), Color("f0eee8")][k % 3])
