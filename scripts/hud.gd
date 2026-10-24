@@ -112,15 +112,16 @@ func _bubble_style(l: Label) -> void:
 
 func _fit_bubble(l: Label, bottom: float) -> void:
 	if l.text == "":
-		l.size = Vector2.ZERO
 		return
 	var font := l.get_theme_font("font")
 	var fs := l.get_theme_font_size("font_size")
 	var m := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, 900.0, fs)
 	var w := minf(m.x, 900.0) + 56.0
 	var h := m.y + 26.0
-	l.size = Vector2(w, h)
-	l.position = Vector2(-w * 0.5, -bottom - h)
+	l.offset_left = -w * 0.5      # offsets from the bottom-centre anchor (position would be read in parent coordinates once the HUD has a size)
+	l.offset_right = w * 0.5
+	l.offset_top = -bottom - h
+	l.offset_bottom = -bottom
 
 # Tiny vector icons drawn in code (house, heart) so the HUD does not depend on font glyphs.
 func _icon(kind: String, color: Color) -> Control:
@@ -424,7 +425,7 @@ func _pulse_vignette() -> void:
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text
-	_fit_bubble(_caption, 205.0)
+	_fit_bubble(_caption, 100.0)
 	if _caption_tw:
 		_caption_tw.kill()
 	_caption.modulate.a = 1.0
@@ -536,7 +537,7 @@ func card_out(fade := 1.0) -> void:
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
-	_fit_bubble(_hint, 40.0)
+	_fit_bubble(_hint, 24.0)
 	_hint.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(seconds)
