@@ -69,6 +69,23 @@ class _Frame extends Control:
 		for i in 6:
 			draw_rect(Rect2(i * 22.0 + 6.0, 0, 3, sz.y), cur.darkened(0.25))
 			draw_rect(Rect2(sz.x - 130.0 + i * 22.0 + 6.0, 0, 3, sz.y), cur.darkened(0.25))
+		# the sill with a geranium pot, and Kája's head and shoulders leaning in at the bottom left
+		var sill := Color(0.62, 0.5, 0.4)
+		draw_rect(Rect2(0, sz.y - 62, sz.x, 22), sill)
+		draw_rect(Rect2(0, sz.y - 44, sz.x, 4), sill.darkened(0.3))
+		var px := sz.x - 260.0
+		draw_rect(Rect2(px, sz.y - 112, 46, 50), Color(0.72, 0.36, 0.24))
+		for k in 5:
+			draw_circle(Vector2(px + 8.0 + k * 8.0, sz.y - 122.0 - (k % 2) * 8.0), 11.0, Color(0.85, 0.15, 0.25))
+			draw_circle(Vector2(px + 4.0 + k * 9.0, sz.y - 112.0), 9.0, Color(0.2, 0.5, 0.25))
+		var lean := sin(t * 1.3) * 3.0
+		var sc := Color(0.08, 0.06, 0.09, 0.93)
+		draw_circle(Vector2(230.0 + lean, sz.y - 118.0), 62.0, sc)
+		for k in 7:
+			draw_circle(Vector2(190.0 + k * 13.0 + lean, sz.y - 168.0 + absf(k - 3) * 4.0), 20.0, sc)      # the curls
+		draw_colored_polygon(PackedVector2Array([Vector2(60.0, sz.y - 40.0), Vector2(110.0 + lean, sz.y - 85.0), Vector2(350.0 + lean, sz.y - 85.0), Vector2(410.0, sz.y - 40.0)]), sc)
+		var sway := sin(t * 0.8) * 5.0
+		draw_rect(Rect2(130.0 + sway, 0, 6, sz.y * 0.15), cur.darkened(0.15))
 		var tint := 0.08 + 0.06 * sin(t * 5.0)
 		draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.1, 0.1, tint))
 		var font := ThemeDB.fallback_font

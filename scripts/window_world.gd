@@ -50,6 +50,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# directed shot: a slow push-in from the window with a drift along the street, following the first saucer
+	var push := minf(_t / 10.0, 1.0)
+	var look_x := lerpf(-6.0, 4.0, push) + sin(_t * 0.3) * 0.8
+	cam.fov = lerpf(68.0, 56.0, push)
+	cam.look_at_from_position(EYE + Vector3(push * 0.6, sin(_t * 0.9) * 0.012, push * 0.8), EYE + Vector3(look_x, -1.3 + push * 0.5, 10.0))
+	for a in _actors:
+		if not a.node.visible and _t >= a.reveal:
+			a.node.visible = true
 	for a in _actors:
 		_animate(a, delta)
 	for s in _saucers:
@@ -198,9 +206,12 @@ func _sky() -> void:
 		add_child(holder)
 		var y := 20.0 + i * 5.0
 		holder.position = Vector3(-60.0 + i * 55.0, y, 40.0 + i * 15.0)
+		if i == 0:
+			y = 13.0      # the first one hangs low over the roofs opposite, large, and sweeps slowly across the picture
+			holder.position = Vector3(-26.0, y, 30.0)
 		var ship := Art.model("mothership", false)
 		if ship:
-			ship.scale = Vector3.ONE * 0.5
+			ship.scale = Vector3.ONE * (0.9 if i == 0 else 0.5)
 			holder.add_child(ship)
 		var beam := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
@@ -217,7 +228,7 @@ func _sky() -> void:
 		beam.material_override = bm
 		beam.position = Vector3(0, -y / 2.0, 0)
 		holder.add_child(beam)
-		_saucers.append({"node": holder, "vx": 1.5 + i * 0.7, "y": y, "ph": float(i)})
+		_saucers.append({"node": holder, "vx": 2.6 if i == 0 else 1.5 + i * 0.7, "y": y, "ph": float(i)})
 
 # ------------------------------------------------------------------ the cast
 
@@ -244,7 +255,8 @@ func _actor(model: String, x: float, z: float, speed: float, dir: float) -> void
 	var flying := model == "drone"
 	if flying:
 		holder.position.y = 6.5
-	var a := {"node": holder, "model": m, "kind": model, "vx": speed * dir, "phase": _rng.randf() * 6.0, "z": z,
+	holder.visible = false      # the street starts empty and quiet; the cast comes on one by one
+	var a := {"node": holder, "model": m, "kind": model, "reveal": 1.6 + float(_actors.size()) * 0.45 + _rng.randf() * 0.4, "vx": speed * dir, "phase": _rng.randf() * 6.0, "z": z,
 		"legs": [m.get_node_or_null("LegL"), m.get_node_or_null("LegR")],
 		"arms": [m.get_node_or_null("ArmL"), m.get_node_or_null("ArmR")], "flying": flying}
 	m.scale.x = signf(dir)
