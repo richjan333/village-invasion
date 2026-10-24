@@ -105,6 +105,7 @@ func build() -> void:
 	_depth_rows()
 	Ambient.attach(self)
 	Birds.attach(self)
+	Animals.attach(self)
 	_backdrop()
 	_signs()
 	_walls()
@@ -2091,7 +2092,7 @@ func _layout() -> void:
 	_estates(rng)
 	# 3) the village green: post office, war memorial, benches, phone booth, cottages, a chapel
 	_building_row([["posta", 693, ""]], rng)
-	_solid(Vector3(723, 0.45, -2.5), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
+	_solid(Vector3(725, 0.45, -2.5), Vector3(1.6, 0.9, 1.6))      # the steps of the war memorial (scripts/village_green.gd; the well that stood here is gone)
 	VillageGreen.build(self)
 	_house("kaple", 757)
 	_prop("phonebooth", Vector3(703, 0, -0.5))

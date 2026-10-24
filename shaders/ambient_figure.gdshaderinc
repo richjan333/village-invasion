@@ -2,7 +2,8 @@
 // Mesh: forward +X, right +Z. UV.x = part (0 body, 1 left arm/wing, 2 right arm/wing, 3 + 4 legs, 5 tail, 6 head),
 // UV.y = pivot x, UV2 = pivot (y, z). INSTANCE_CUSTOM = (mode, variant + phase, speed, range).
 // Figure modes on top of the motion modes: 10 wave, 11 panic in place, 12 peek from a window (ducks, clipped at the sill),
-// 13 fiddle with the TV aerial, 14 hang washing, 15 binoculars, 16 peck, 17 queue.
+// 13 fiddle with the TV aerial, 14 hang washing, 15 binoculars, 16 peck, 17 queue; part 2 balconies (mech_life.gd):
+// 18 smoke over the railing, 19 beat a rug, 20 water the pots.
 
 #include "res://shaders/ambient_motion.gdshaderinc"
 
@@ -96,6 +97,26 @@ void am_figure(inout vec3 vtx, inout vec3 nrm, vec2 uv, vec2 uv2, vec4 cu, float
 		if (part == 2) az = -0.15 + 0.05 * sin(time * 0.7 + ph * 7.0);
 		twist = sin(time * 0.3 + ph * 6.2831) * 0.25;
 		bob = 0.015 * sin(time * 1.1 + ph * 6.0);
+	} else if (m == 18) {
+		// leans on a railing in profile with a cigarette in the near hand held out over it (shaders/mech_window.gdshader kind 6 draws the ember)
+		if (part == 2) az = 0.85 + 0.05 * sin(time * 0.9 + ph * 20.0);
+		if (part == 1) az = 0.25;
+		body_lean = -0.1;
+		twist = sin(time * 0.35 + ph * 6.0) * 0.12;
+	} else if (m == 19) {
+		// beats a rug over the railing for a while, then rests (the rug swings with the same envelope, mech_window.gdshader kind 4)
+		float cyc = mod(time * 0.5 + ph * 7.0, 1.0);
+		float beat = smoothstep(0.1, 0.2, cyc) * (1.0 - smoothstep(0.7, 0.8, cyc));
+		float w = sin(time * 7.0 + ph * 6.2831);
+		if (part == 1 || part == 2) az = mix(0.08, 2.0, beat) + beat * 0.45 * w;
+		bob = beat * 0.03 * abs(w);
+		body_lean = -0.1 * beat;
+	} else if (m == 20) {
+		// waters the flower pots, profile, the can in the near hand (kind 5)
+		if (part == 2) az = 1.15 + 0.04 * sin(time * 0.6 + ph * 9.0);
+		if (part == 1) az = 0.15;
+		body_lean = -0.07;
+		twist = sin(time * 0.3 + ph * 7.0) * 0.06;
 	} else {
 		if (part == 1) az = 0.05 * sin(time * 1.3 + ph * 6.0);
 		if (part == 2) az = -0.05 * sin(time * 1.3 + ph * 6.0);

@@ -23,6 +23,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		{"x": 1105.0, "text": "Hubáček: Světla šla od továrny. Támhle doprava!"},
 		{"x": 1153.0, "text": "Kája: Kočárkárna. Aspoň tady ještě někdo svítí."},
 	]
+	var blocks: Array = []
 	for i in 4:
 		var a := x0 + i * 40.0
 		var c := Life.chunk(k, "EstateCourtyard%d" % i)
@@ -30,6 +31,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var block_x := a + 19.0
 		var model: String = ["panelak_t5", "panelak_t6", "panelak_t7", "panelak_t5"][i]
 		_panel(k, block_x, -13.0 if i != 2 else -16.0, model, i)
+		blocks.append({"x": block_x, "z": -13.0 if i != 2 else -16.0, "model": model, "i": i})
 		# Distant courtyards / service strips create depth without extra blocks.
 		for j in 3:
 			var bx := a + 5 + j * 12
@@ -59,6 +61,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		Life.finish(c)
 	preload("res://scripts/part2/zones/estate_fill.gd").build(k)
 	_uv_rear(k, x0)
+	# signs of life in the windows and on the loggias of the blocks (block 2, floor 1, left window is hidden behind Hubáček's balcony)
+	MechLife.estate(k, blocks, [[2, 1, 0]])
 
 static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 	var mid := (a + b) * 0.5
