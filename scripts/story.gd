@@ -677,17 +677,19 @@ func _forget_milan() -> void:
 
 # ------------------------------------------------------------------ family houses: rest for five seconds and heal
 
+# what the neighbour does about it: [line, treatment (see RestScene.KINDS)]
 const HEAL_LINES := [
-	"Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.",
-	"Sedni si, hochu, uvařím ti čaj s rumem.",
-	"Ukaž to koleno… panebože, na to dáme Alpu!",
-	"Strejda má slivovici. Na dezinfekci, samozřejmě.",
-	"Namažu ti to heřmánkem a bude to jako nové.",
-	"Ještě že mám doma ten obvaz od Červeného kříže.",
-	"Neboj, tohle spraví jód a hodina klidu.",
-	"Pojď dál, venku to stejně nikam neuteče… skoro.",
-	"Chvilku odpočiň, Kájo, tady tě nikdo nenajde.",
-	"Teta ti ohřála řízky. Najez se a jedeš dál.",
+	["Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", "peroxid"],
+	["Sedni si, hochu, uvařím ti čaj s rumem.", "caj"],
+	["Ukaž to koleno… panebože, na to dáme Alpu!", "alpa"],
+	["Strejda má slivovici. Na dezinfekci, samozřejmě.", "slivovice"],
+	["Namažu ti to heřmánkem a bude to jako nové.", "heřmánek"],
+	["Ještě že mám doma ten obvaz od Červeného kříže.", "obvaz"],
+	["Neboj, tohle spraví jód a hodina klidu.", "jod"],
+	["Pojď dál, venku to stejně nikam neuteče… skoro.", "odpocinek"],
+	["Chvilku odpočiň, Kájo, tady tě nikdo nenajde.", "odpocinek"],
+	["Teta ti ohřála řízky. Najez se a jedeš dál.", "rizek"],
+	["Řízek ještě voní, sněz ho, dokud je teplý.", "rizek"],
 ]
 
 func _enter_home(it: Dictionary) -> void:
@@ -697,13 +699,13 @@ func _enter_home(it: Dictionary) -> void:
 	Game.resting = true
 	player.set_inside(true)
 	level.remove_interactable_at(it)
-	Game.say("SOUSEDKA: " + HEAL_LINES[randi() % HEAL_LINES.size()], 4.6)
+	var pick: Array = HEAL_LINES[randi() % HEAL_LINES.size()]
 	var need := Player.MAX_HEALTH - player.health
 	var heal := create_tween()
 	for i in 10:
 		heal.tween_interval(0.5)
 		heal.tween_callback(func(): player.heal(ceili(need / 10.0)))
-	await hud.show_rest(5)
+	await hud.show_rest(6, "v domě", pick[1], "BABIČKA: " + pick[0], player)
 	player.heal(Player.MAX_HEALTH)
 	Sfx.play("door", -6.0, 1.2)
 	Game.resting = false

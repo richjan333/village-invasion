@@ -466,6 +466,9 @@ func _shot() -> void:
 		await get_tree().create_timer(1.0).timeout
 		player.global_position = Level.LOFT_BASE + Vector3(0, 0.05, 0)
 		story._climb_loft(true)
+	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid (use --shot-delay=2..4)
+		player.health = 40
+		hud.show_rest(6, "v domě", _opt("--shot-rest="), "BABIČKA: Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", player)
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
 	if _opt("--shot-site=") != "":

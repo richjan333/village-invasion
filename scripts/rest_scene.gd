@@ -1,0 +1,331 @@
+class_name RestScene
+extends Control
+# The rest screen after Kája steps into a family house: a small 3D living room (own SubViewport world) with Kája lying on the sofa and the
+# grandmother treating him with whatever her line says (peroxide, schnitzel, tea, plum brandy, a bandage, iodine ...). The line sits at the bottom
+# in a white speech bubble, a health bar fills while he rests.
+
+signal finished
+
+# kind -> how the grandmother treats him; "react" is Kája's answer in the second half of the rest
+const KINDS := {
+	"peroxid": {"prop": "peroxid", "react": "Au! Štípe to jak čert!", "hand": "dab"},
+	"caj": {"prop": "cup", "react": "Mmm, s tím rumem to jde.", "hand": "offer"},
+	"alpa": {"prop": "alpa", "react": "Ten Alpa studí, to je báječný.", "hand": "dab"},
+	"slivovice": {"prop": "slivovice", "react": "Hu! To probudí i dědu.", "hand": "offer"},
+	"heřmánek": {"prop": "jar", "react": "Voní to jako u babičky.", "hand": "dab"},
+	"obvaz": {"prop": "bandage", "react": "Jako mumie, ale drží to.", "hand": "wrap"},
+	"jod": {"prop": "jod", "react": "Pozor, to pálí!", "hand": "dab"},
+	"odpocinek": {"prop": "none", "react": "Tady mě fakt nikdo nenajde.", "hand": "none"},
+	"rizek": {"prop": "plate", "react": "Řízek jak od maminky. Jdu dál!", "hand": "offer"},
+}
+
+var kind := "peroxid"
+var line := ""
+var seconds := 5
+var player: Player
+
+var _t := 0.0
+var _granny: Node3D
+var _hero: Node3D
+var _prop: Node3D
+var _bubble: PanelContainer
+var _bubble_label: Label
+var _bar: ProgressBar
+var _steam: Array = []
+var _vp: SubViewport
+var _hand := "dab"
+var _done := false
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vp = SubViewport.new()
+	_vp.own_world_3d = true
+	_vp.size = Vector2i(get_viewport_rect().size)
+	_vp.msaa_3d = Viewport.MSAA_2X
+	box.add_child(_vp)
+	_build_room()
+	_build_ui()
+	_hand = KINDS[kind].hand
+	_run()
+
+func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, shaded := true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = Art.toon(color) if shaded else _flat(color)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+func _flat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	return m
+
+func _cyl(parent: Node3D, pos: Vector3, r: float, h: float, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	mi.mesh = cm
+	mi.material_override = Art.toon(color)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+func _build_room() -> void:
+	var root := Node3D.new()
+	_vp.add_child(root)
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.1, 0.07, 0.06)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1.0, 0.86, 0.7)
+	env.ambient_light_energy = 0.9
+	we.environment = env
+	root.add_child(we)
+	var key := OmniLight3D.new()
+	key.position = Vector3(0.6, 2.4, 2.4)
+	key.light_color = Color(1.0, 0.82, 0.6)
+	key.light_energy = 2.2
+	key.omni_range = 9.0
+	root.add_child(key)
+	# the room: wallpaper, floor, a window with curtains, a picture of the Virgin... and the telly
+	var _wall := _box(root, Vector3(0, 1.6, -1.2), Vector3(8.0, 3.2, 0.1), Color(0.92, 0.82, 0.55))
+	var _floor := _box(root, Vector3(0, -0.05, 1.0), Vector3(8.0, 0.1, 5.0), Color(0.55, 0.36, 0.22))
+	_box(root, Vector3(0, 0.0, 1.0), Vector3(3.6, 0.04, 2.2), Color(0.7, 0.25, 0.22))      # rug
+	_box(root, Vector3(-2.3, 1.7, -1.13), Vector3(1.2, 1.3, 0.05), Color(0.7, 0.85, 1.0), false)
+	_box(root, Vector3(-2.3, 1.7, -1.1), Vector3(1.3, 0.06, 0.06), Color(0.95, 0.92, 0.86))
+	_box(root, Vector3(-2.3, 1.7, -1.1), Vector3(0.06, 1.4, 0.06), Color(0.95, 0.92, 0.86))
+	_box(root, Vector3(-3.05, 1.6, -1.0), Vector3(0.35, 1.7, 0.1), Color(0.75, 0.35, 0.28))
+	_box(root, Vector3(-1.55, 1.6, -1.0), Vector3(0.35, 1.7, 0.1), Color(0.75, 0.35, 0.28))
+	_box(root, Vector3(2.4, 1.8, -1.12), Vector3(0.9, 0.7, 0.04), Color(0.45, 0.3, 0.2))
+	_box(root, Vector3(2.4, 1.8, -1.09), Vector3(0.74, 0.54, 0.02), Color(0.85, 0.8, 0.6))
+	_box(root, Vector3(-0.4, 0.45, -0.95), Vector3(0.9, 0.9, 0.4), Color(0.4, 0.3, 0.22))      # cupboard behind
+	var tv := _box(root, Vector3(-0.4, 1.05, -0.95), Vector3(0.6, 0.45, 0.35), Color(0.35, 0.25, 0.18))
+	tv.name = "tv"
+	_box(root, Vector3(-0.4, 1.05, -0.77), Vector3(0.44, 0.32, 0.02), Color(0.2, 0.3, 0.3), false)
+	# the sofa: a base, a back, two arms and cushions
+	var sofa := Node3D.new()
+	sofa.position = Vector3(0.0, 0.0, 0.0)
+	root.add_child(sofa)
+	var upholstery := Color(0.55, 0.32, 0.2)
+	_box(sofa, Vector3(0, 0.22, 0), Vector3(2.4, 0.44, 0.95), upholstery)
+	_box(sofa, Vector3(0, 0.75, -0.38), Vector3(2.4, 0.7, 0.2), upholstery.lightened(0.05))
+	for sx in [-1.25, 1.25]:
+		_box(sofa, Vector3(sx, 0.4, 0), Vector3(0.2, 0.8, 0.95), upholstery.darkened(0.1))
+	_box(sofa, Vector3(0, 0.47, 0.05), Vector3(2.2, 0.1, 0.85), Color(0.78, 0.55, 0.3))      # a woven throw
+	for k in 6:
+		_box(sofa, Vector3(-1.0 + k * 0.4, 0.5, 0.05), Vector3(0.05, 0.11, 0.86), Color(0.9, 0.85, 0.7))
+	var pillow := _box(sofa, Vector3(-0.95, 0.62, 0.12), Vector3(0.5, 0.18, 0.4), Color(0.95, 0.9, 0.78))
+	pillow.rotation.z = -0.1
+	# a coffee table with a doily, and a standard lamp
+	_box(root, Vector3(0.1, 0.22, 1.7), Vector3(1.1, 0.04, 0.6), Color(0.45, 0.3, 0.2))
+	for lx in [-0.5, 0.7]:
+		for lz in [1.45, 1.95]:
+			_box(root, Vector3(lx - 0.1, 0.1, lz), Vector3(0.05, 0.2, 0.05), Color(0.35, 0.22, 0.14))
+	_cyl(root, Vector3(1.9, 0.9, -0.5), 0.02, 1.8, Color(0.2, 0.2, 0.22))
+	var shade := _cyl(root, Vector3(1.9, 1.7, -0.5), 0.3, 0.35, Color(1.0, 0.9, 0.65))
+	shade.material_override = _flat(Color(1.0, 0.92, 0.7))
+	# Kája on the sofa, in his jacket, head on the pillow; the pose driver gets the plain rig so he lies still
+	_hero = Art.model("hero")
+	if _hero:
+		var gp := _hero.get_node_or_null("GunPivot") as Node3D
+		if gp:
+			gp.visible = false
+		root.add_child(_hero)
+		_hero.position = Vector3(0.95, 0.55, 0.12)
+		_hero.rotation.z = PI / 2.0      # lying on his back, head to the left
+		_hero.rotation.y = 0.0
+		_hero.scale = Vector3.ONE * 0.9
+		_hero.position = Vector3(0.95, 0.52, 0.12)
+	# the grandmother: headscarf and apron, standing at the sofa's foot-end, turned toward him
+	_granny = Node3D.new()
+	root.add_child(_granny)
+	var g := Art.model("villager_scarf_carry", true)      # the carrier pose: arms held out in front, no shotgun
+	if g == null:
+		g = Art.model("villager_scarf", true)
+	if g:
+		_granny.add_child(g)
+		(_granny as Node3D).position = Vector3(1.95, 0.0, 0.9)
+		_granny.scale = Vector3(-1.0, 1.0, 1.0)      # model faces +X: turn her to look left at the sofa
+		for gun in g.find_children("GunPivot", "Node3D", true, false):
+			(gun as Node3D).visible = false      # the neighbour models were made aiming a shotgun; here only the arms stay raised
+	_prop = _make_prop(String(KINDS[kind].prop))
+	if _prop:
+		root.add_child(_prop)
+		_prop.position = Vector3(1.4, 1.05, 0.9)
+	var cam := Camera3D.new()
+	cam.fov = 48.0
+	root.add_child(cam)
+	cam.look_at_from_position(Vector3(0.7, 1.35, 4.0), Vector3(0.7, 0.85, 0.0))
+	cam.current = true
+
+# One small hand-held thing per treatment, built from primitives.
+func _make_prop(id: String) -> Node3D:
+	var p := Node3D.new()
+	match id:
+		"peroxid":
+			_cyl(p, Vector3(0, 0, 0), 0.05, 0.22, Color(0.95, 0.95, 1.0))
+			_cyl(p, Vector3(0, 0.13, 0), 0.025, 0.06, Color(0.2, 0.4, 0.8))
+			var wad := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.05
+			sm.height = 0.1
+			wad.mesh = sm
+			wad.material_override = Art.toon(Color(1.0, 1.0, 1.0))
+			wad.position = Vector3(-0.2, -0.03, 0)
+			wad.name = "wad"
+			p.add_child(wad)
+		"cup":
+			_cyl(p, Vector3(0, 0, 0), 0.07, 0.09, Color(0.95, 0.95, 0.9))
+			_cyl(p, Vector3(0, 0.03, 0), 0.06, 0.04, Color(0.55, 0.3, 0.12))
+			_box(p, Vector3(0.09, 0, 0), Vector3(0.05, 0.04, 0.02), Color(0.95, 0.95, 0.9))
+		"alpa":
+			_cyl(p, Vector3(0, 0, 0), 0.04, 0.2, Color(0.2, 0.55, 0.3))
+			_cyl(p, Vector3(0, 0.12, 0), 0.02, 0.05, Color(0.9, 0.9, 0.9))
+		"slivovice":
+			_cyl(p, Vector3(0, 0, 0), 0.05, 0.26, Color(0.35, 0.2, 0.45))
+			_cyl(p, Vector3(0, 0.15, 0), 0.02, 0.07, Color(0.6, 0.45, 0.25))
+			_cyl(p, Vector3(-0.17, -0.05, 0), 0.03, 0.07, Color(0.9, 0.9, 1.0))
+		"jar":
+			_cyl(p, Vector3(0, 0, 0), 0.06, 0.12, Color(0.85, 0.9, 0.7))
+			_cyl(p, Vector3(0, 0.07, 0), 0.062, 0.03, Color(0.55, 0.3, 0.2))
+		"bandage":
+			var roll := _cyl(p, Vector3(0, 0, 0), 0.07, 0.1, Color(0.97, 0.97, 0.95))
+			roll.rotation.x = PI / 2.0
+			_box(p, Vector3(-0.12, -0.04, 0), Vector3(0.18, 0.01, 0.09), Color(0.97, 0.97, 0.95))
+		"jod":
+			_cyl(p, Vector3(0, 0, 0), 0.04, 0.16, Color(0.5, 0.28, 0.1))
+			_cyl(p, Vector3(0, 0.1, 0), 0.02, 0.05, Color(0.1, 0.1, 0.1))
+		"plate":
+			_cyl(p, Vector3(0, 0, 0), 0.18, 0.02, Color(0.97, 0.97, 0.94))
+			var sch := _cyl(p, Vector3(0, 0.025, 0), 0.14, 0.03, Color(0.82, 0.58, 0.25))
+			sch.scale = Vector3(1.0, 1.0, 0.8)
+			var lemon := _cyl(p, Vector3(0.1, 0.05, 0.03), 0.04, 0.02, Color(0.95, 0.9, 0.3))
+			lemon.rotation.x = 0.2
+			for k in 3:
+				var st := MeshInstance3D.new()
+				var qm := QuadMesh.new()
+				qm.size = Vector2(0.05, 0.12)
+				st.mesh = qm
+				var sm2 := StandardMaterial3D.new()
+				sm2.albedo_color = Color(1, 1, 1, 0.35)
+				sm2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				sm2.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+				st.material_override = sm2
+				st.position = Vector3(-0.07 + k * 0.07, 0.12, 0)
+				p.add_child(st)
+				_steam.append(st)
+		_:
+			return null
+	return p
+
+func _build_ui() -> void:
+	var ui := Control.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ui)
+	# the line, at the bottom, in a white bubble
+	_bubble = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 1.0, 1.0, 0.96)
+	sb.set_corner_radius_all(26)
+	sb.set_content_margin_all(18)
+	sb.border_color = Color(0.15, 0.1, 0.1)
+	sb.set_border_width_all(3)
+	_bubble.add_theme_stylebox_override("panel", sb)
+	_bubble.anchor_left = 0.5
+	_bubble.anchor_right = 0.5
+	_bubble.anchor_top = 1.0
+	_bubble.anchor_bottom = 1.0
+	_bubble.offset_left = -380.0
+	_bubble.offset_right = 380.0
+	_bubble.offset_bottom = -34.0
+	_bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bubble_label = Label.new()
+	_bubble_label.text = line
+	_bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bubble_label.add_theme_font_size_override("font_size", 28)
+	_bubble_label.add_theme_color_override("font_color", Color(0.1, 0.07, 0.07))
+	_bubble.add_child(_bubble_label)
+	ui.add_child(_bubble)
+	# health bar and the "Odpočíváš" tag at the top
+	var tag := Label.new()
+	tag.text = "Odpočíváš u sousedů…"
+	tag.add_theme_font_size_override("font_size", 26)
+	tag.add_theme_color_override("font_color", Color(1.0, 0.92, 0.75))
+	tag.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.03))
+	tag.add_theme_constant_override("outline_size", 8)
+	tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tag.position = Vector2(-160, 24)
+	ui.add_child(tag)
+	_bar = ProgressBar.new()
+	_bar.show_percentage = false
+	_bar.max_value = Player.MAX_HEALTH
+	_bar.value = player.health if player else 0
+	_bar.custom_minimum_size = Vector2(320, 20)
+	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_bar.position = Vector2(-160, 68)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.4, 0.9, 0.55)
+	fill.set_corner_radius_all(8)
+	_bar.add_theme_stylebox_override("fill", fill)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.1, 0.12, 0.12, 0.8)
+	bg.set_corner_radius_all(8)
+	_bar.add_theme_stylebox_override("background", bg)
+	ui.add_child(_bar)
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _bar and player:
+		_bar.value = lerpf(_bar.value, float(player.health), minf(delta * 6.0, 1.0))
+	var treat := _t > 0.8 and _t < float(seconds) - 1.2
+	# the grandmother leans in and dabs / offers: the prop travels from her hand to Kája's knee and back
+	if _prop:
+		var home := Vector3(1.45, 1.05, 0.9)
+		var target := Vector3(0.55, 0.78, 0.45)
+		var k := 0.0
+		if treat:
+			match _hand:
+				"dab":
+					k = 0.5 + 0.5 * sin(_t * 5.0)
+				"wrap":
+					k = 0.6 + 0.1 * sin(_t * 9.0)
+					_prop.rotation.x += delta * 10.0
+				"offer":
+					k = 0.5 + 0.5 * sin(_t * 1.6 - 1.2)
+		_prop.position = home.lerp(target, clampf(k, 0.0, 1.0))
+		for i in _steam.size():
+			var st: Node3D = _steam[i]
+			st.position.y = 0.1 + fposmod(_t * 0.15 + i * 0.3, 0.3)
+	if _granny:
+		_granny.position.x = 1.95 - (0.12 if treat else 0.0) + sin(_t * 2.0) * 0.01
+		_granny.rotation.z = -0.06 if treat else 0.0
+	if _hero:
+		_hero.position.y = 0.52 + sin(_t * 1.6) * 0.008      # breathing
+	# after the treatment Kája answers
+	if _t > float(seconds) - 1.5 and _bubble_label.text == line:
+		_bubble_label.text = "KÁJA: " + String(KINDS[kind].react)
+
+func _run() -> void:
+	await get_tree().create_timer(float(seconds)).timeout
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.4)
+	await tw.finished
+	finished.emit()
+	queue_free()
