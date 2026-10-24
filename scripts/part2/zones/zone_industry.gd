@@ -4,6 +4,7 @@ extends RefCounted
 # trusses and full-depth gantry bridges. Alternating open yards show the sky.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const Welding = preload("res://scripts/part2/zones/industry_life.gd")
+const Climb = preload("res://scripts/part2/zones/industry_climb.gd")
 const Civil = preload("res://scripts/part2/zones/civil_defense.gd")
 const RUST := Color("925e45")
 const TEAL := Color("426b70")
@@ -42,12 +43,16 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			var x := a + 4 + j * 12
 			if x > x1 - 4:
 				continue
+			var on_climb: bool = x > Climb.X_FROM and x < Climb.X_TO
+			if on_climb:
+				continue      # the climb has its own decks and covers
 			Life.cover(c, life, x, "panels" if j % 2 else "sandbags")
 			c.prop("crate", Vector3(x + 3.5, 0, -4.1), 0.75, 12 * j, false, false)
 			c.prop("barrel", Vector3(x + 5, 0, -5.1), 0.9, 0, false, false)
 			c.box(Vector3(x + 3.5, 0.04, -3.4), Vector3(3.2, 0.08, 2.2), Color("777263"))
 			c.prop("junk_wire", Vector3(x + 7, 0, -6), 0.7, 0, false, false)
 		Life.finish(c)
+	Climb.build(k, life)
 	_civil_defense(k)
 	_gate(k)
 	_meter(k)
@@ -106,7 +111,8 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 		c.box(Vector3(mid, 0.15, z), Vector3(length, 0.06, 0.2), Color("9b9d90"))
 		for n in int(length / 2):
 			c.box(Vector3(a + 1 + n * 2, 0.03, z), Vector3(0.25, 0.06, 0.8), Color("5e554b"))
-	_gantry(c, mid + 2)
+	if a != 1230.0:      # hall 02 hosts the high deck of the climb instead of a gantry
+		_gantry(c, mid + 2)
 	_rack(c, a + 5, -6.7)
 	_rack(c, b - 4, -6.7)
 	c.label(title, Vector3(mid, 4.3, -7.65), 72, 0.006, WARM)
@@ -256,8 +262,7 @@ static func _kuba(k: Part2Kit) -> void:
 	c.prop("crate_small", Vector3(1239.5, 0, -3.6), 0.8, 0, false, false)
 	c.prop("junk_wire", Vector3(1240.4, 0, -4), 0.7, 0, false, false)
 	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.6, -3.5), 48, 0.0035, WARM)
-	# A 30m level, empty central lane under hall 02 teaches the rider jump.
-	c.label("NÍZKÝ PODVOZEK? PŘESKOČIT!", Vector3(1248, 3.1, -6.8), 48, 0.004, YELLOW)
+	c.label("NAHORU PO LÁVCE, PAK DOLŮ", Vector3(1238, 2.0, -6.8), 48, 0.004, YELLOW)
 	Life.finish(c)
 
 static func _checkpoint(k: Part2Kit) -> void:
@@ -294,7 +299,7 @@ static func _skyline(k: Part2Kit) -> void:
 static func encounters() -> Array:
 	return [
 		{"x": 1194.0, "waves": [[["drone", 2, "R"], ["runner", 1, "R"]]], "label": "Nad jeřábem! Kryt je před tebou."},
-		{"x": 1242.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
+		{"x": 1209.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
 		{"x": 1268.0, "waves": [[["drone", 2, "both"], ["heavy", 1, "R"], ["runner", 1, "R"]]], "label": "Vyčisti rampu. U trafa něco zůstalo."},
 	]
 

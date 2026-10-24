@@ -179,6 +179,10 @@ func _ready() -> void:
 		_tour.call_deferred()
 	if _flag("--movementtest"):
 		_walktest.call_deferred()
+	if _flag("--climbtest"):
+		var climb = load("res://scripts/part2/zones/industry_climb_test.gd").new()
+		add_child(climb)
+		climb.run.call_deferred(self)
 	if _flag("--walktest"):
 		var walk = load("res://scripts/part2/part2_walktest.gd").new()
 		add_child(walk)
