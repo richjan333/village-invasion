@@ -339,7 +339,7 @@ func _set_phone_prompt(text: String) -> void:
 		if it.id == "phone":
 			(it.label as Label3D).text = "[E] " + text
 
-# Kája picks up: uncle Milan on the party line sends him to the kitchen window; the siren swells under the call.
+# Kája picks up: uncle Milan on the party line sends him to the kitchen window. (No siren wail at the start: the owner removed it.)
 func _answer_phone() -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
@@ -352,8 +352,6 @@ func _answer_phone() -> void:
 	Game.say("KÁJA: Haló…? Kdo se opovažuje budit pracujícího člověka?", 3.0)
 	await _wait(3.2)
 	Game.say("STRÝC MILAN (telefon): Kájo! Konečně! Už deset minut ti to zvoním! Vstávej a podívej se z okna!", 4.2)
-	Sfx.start_loop("siren", -30.0)
-	create_tween().tween_method(func(v: float): Sfx.set_loop_volume("siren", v), -30.0, -12.0, 6.0)
 	await _wait(4.4)
 	Game.say("KÁJA: Z okna? Strejdo, vždyť je teprve čtvrt na sedm…", 3.0)
 	await _wait(3.2)
