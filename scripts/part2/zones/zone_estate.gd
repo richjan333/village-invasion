@@ -58,6 +58,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		c.light(Vector3(a + 12, 3.7, -2), WARM, 0.8, 7)
 		Life.finish(c)
 	preload("res://scripts/part2/zones/estate_fill.gd").build(k)
+	_uv_rear(k, x0)
 
 static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 	var mid := (a + b) * 0.5
@@ -222,3 +223,50 @@ static func evidence() -> Dictionary:
 		"text": "D1 – Konev. Plná, dopadla shora. Střecha promáčknutá odshora.",
 		"line": "Kája: Plná… takže ji nikdo nepřevrhl. Někdo ji zvedl. A pustil.",
 		"next": "Světla šla od továrny. Pokračuj doprava přes průmyslovou zónu."}
+
+# The back of the Central Committee building closes the start of the part (instead of an abrupt cut to the estate): concrete wall, service door with a lamp,
+# windows with curtains, a fire stair, downpipes, a skip and a couple of crates in the service yard.
+static func _uv_rear(k: Part2Kit, x0: float) -> void:
+	var c := Life.chunk(k, "UvRear")
+	var xa := x0 - 22.0
+	var xb := x0 + 6.0
+	var cx := (xa + xb) / 2.0
+	var z := -3.6
+	c.box(Vector3(cx, 7.5, z - 3.0), Vector3(xb - xa, 15.0, 6.0), Color("aaa698"), Color.BLACK, 0.0, true)
+	c.box(Vector3(cx, 0.45, z + 0.05), Vector3(xb - xa, 0.9, 0.2), Color("7d7b73"))      # plinth
+	c.box(Vector3(cx, 15.1, z - 2.6), Vector3(xb - xa + 0.6, 0.35, 6.6), Color("6d6a64"))      # cornice
+	for i in 3:
+		c.box(Vector3(cx, 4.6 + i * 3.6, z + 0.03), Vector3(xb - xa, 0.1, 0.06), Color("8e8b82"))      # slab joints
+	for row in 3:
+		for col in 7:
+			var wx := xa + 3.0 + col * 3.4
+			if row == 0 and absf(wx - (x0 - 4.0)) < 2.4:
+				continue
+			var wy := 3.2 + row * 3.6
+			var lit := (row * 7 + col) % 3 == 0
+			c.box(Vector3(wx, wy, z + 0.05), Vector3(1.5, 1.7, 0.08), Color("e8c98a") if lit else Color("3d4852"), Color("e8c98a") if lit else Color.BLACK, 0.7 if lit else 0.0)
+			c.box(Vector3(wx, wy, z + 0.1), Vector3(1.7, 0.08, 0.08), Color("5e5c56"))
+			c.box(Vector3(wx, wy - 0.85, z + 0.2), Vector3(1.8, 0.1, 0.3), Color("7d7b73"))      # sill
+			c.box(Vector3(wx, wy, z + 0.1), Vector3(0.06, 1.7, 0.08), Color("5e5c56"))
+	# the service door under a canopy, a lamp, a number plate
+	var dx := x0 - 4.0
+	c.box(Vector3(dx, 1.35, z + 0.08), Vector3(1.9, 2.4, 0.12), Color("46535a"))
+	c.box(Vector3(dx - 0.55, 1.3, z + 0.16), Vector3(0.06, 0.8, 0.06), Color("c8c8c8"))
+	c.box(Vector3(dx, 2.75, z + 0.7), Vector3(3.0, 0.14, 1.5), Color("6d6a64"))
+	for sx in [-1.4, 1.4]:
+		c.box(Vector3(dx + sx, 1.4, z + 0.7), Vector3(0.1, 2.8, 0.1), Color("6d6a64"))
+	c.box(Vector3(dx + 2.2, 2.4, z + 0.12), Vector3(0.22, 0.3, 0.2), Color("55585c"), WARM, 1.4)      # lamp
+	c.label("ZADNÍ VCHOD – SLUŽEBNÍ", Vector3(dx, 3.3, z + 0.12), 52, 0.0045, Color("e8e2cf"), Color("3a3a3a"))
+	# a fire stair zig-zagging up the right end
+	for lv in 3:
+		c.box(Vector3(xb - 2.0, 2.4 + lv * 3.6, z + 0.7), Vector3(2.6, 0.1, 1.2), STEEL)
+		c.box(Vector3(xb - 2.0, 2.9 + lv * 3.6, z + 1.28), Vector3(2.6, 0.9, 0.05), STEEL)
+	for px in [xa + 6.2, xa + 17.4]:
+		c.cyl(Vector3(px, 7.0, z + 0.18), 0.09, 14.0, Color("6a6f73"), false)      # downpipes
+	# the service yard: a skip, crates and a stack of pallets against the wall
+	c.box(Vector3(x0 - 9.5, 0.7, z + 1.2), Vector3(2.8, 1.2, 1.4), Color("3f6a4f"), Color.BLACK, 0.0, true)
+	c.box(Vector3(x0 - 9.5, 1.35, z + 1.2), Vector3(3.0, 0.1, 1.6), Color("2f4f3a"))
+	c.box(Vector3(x0 - 7.0, 0.3, z + 1.3), Vector3(0.9, 0.6, 0.9), Color("a47b4a"))
+	c.box(Vector3(x0 - 7.0, 0.85, z + 1.3), Vector3(0.7, 0.5, 0.7), Color("b98c58"))
+	c.box(Vector3(x0 - 1.5, 0.15, z + 1.3), Vector3(1.4, 0.3, 1.0), Color("9a7648"))
+	Life.finish(c)

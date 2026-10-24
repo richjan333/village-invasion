@@ -141,6 +141,14 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		_cue(i, String(line[0]))
 		Game.say("%s: %s" % [line[0], line[1]], 3.5)
 		await _pause(3.45)
+	# "Za mléko!" is answered at once by the writer: "And for the butter" (before the weapon changes hands)
+	if not _skip:
+		_committee.speak("writer")
+		_frame("writer")
+		_committee.raise("writer", 1.2, true, -1.5, 0.2)      # a raised pen: "and for the butter"
+		Game.say("ZAPISOVATELKA: A za máslo.", 2.2)
+		await _pause(2.0)
+		_committee.speak("")
 	# the hand-over: the flintlock stays registered on the table, the Committee issues its own carbine "Evidence 58" (8 rounds, statistically)
 	if not _skip:
 		_set_projection(false)
@@ -182,11 +190,6 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		player.set_gun(true)
 		player.equip_weapon("e58")
 	if not _skip:
-		_committee.speak("writer")
-		_frame("writer")
-		_committee.raise("writer", 1.2, true, -1.5, 0.2)      # a raised pen: "and for the butter"
-		Game.say("ZAPISOVATELKA: A za máslo.", 2.0)
-		await _pause(1.6)
 		# Kája leaves by the side door, the Committee already back at its papers
 		_committee.speak("")
 		_committee.chair_looks_down = true
@@ -843,6 +846,9 @@ func _official(x: float, kind: String) -> void:
 		_box(stamp, Vector3(0.16, 0.04, 0.12), Vector3(0, -0.03, 0), Color("7a2a28"))
 		_model("uv_typewriter", Vector3(x, 1.07, -1.0))
 	if kind == "writer":
+		_box(o, Vector3(0.5, 0.2, 0.4), Vector3(0.0, 1.17, 0.7), Color("2a2a2c"))              # her typewriter body (the table has none in front of her)
+		_box(o, Vector3(0.4, 0.05, 0.26), Vector3(0.0, 1.29, 0.82), Color("3a3a3e"))            # keyboard slope
+		_box(o, Vector3(0.44, 0.04, 0.3), Vector3(0.0, 1.31, 0.62), Color("d8d2bd")).name = "Paper"      # paper in it: the carriage creeps while she types
 		var pen := _box(o.get_node("ArmR"), Vector3(0.025, 0.025, 0.22), hand.position + Vector3(0.03, 0.0, 0.05), Color("1f2a3a"))      # the pen, pointing over the paper
 		pen.rotation.x = 0.5
 	_committee.register(kind, o)
