@@ -5,6 +5,7 @@ extends StaticBody3D
 
 const WINDOW_YAW_CENTER := -PI / 2.0 # model +X faces out through the window (+Z)
 const WINDOW_YAW_LIMIT := PI / 4.0
+const WINDOW_SCALE := 1.25 # neighbours look through the frame bigger than at street scale, so head and weapon read from the street
 const RANGE := 15.0
 const MAX_HEALTH := 30
 # weapon: [ammo, damage, seconds between shots, reload seconds, barrel scale, barrel x, stock scale, stock x]
@@ -345,7 +346,7 @@ func _window_pose(delta: float, breath: float) -> void:
 	_pitch = lerpf(.02, .10, _window_exposure)
 	var roll := clampf(-_kick, -.045, .045)
 	var basis_ := Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.UP, _window_yaw) * Basis(Vector3.BACK, roll)
-	basis_ = basis_.scaled_local(Vector3(1, breath, 1))
+	basis_ = basis_.scaled_local(Vector3(1, breath, 1)) * WINDOW_SCALE
 	# The rifle stays in its authored hands: no side swap, no independent yaw.
 	if _gun_pivot: _gun_pivot.rotation.y = 0.0
 	if _arm_b and _gun_pivot:
@@ -354,7 +355,7 @@ func _window_pose(delta: float, breath: float) -> void:
 		var to_grip := grip - _arm_b.position
 		var hand_pose := Quaternion(_window_hand.normalized(), to_grip.normalized())
 		_arm_b.quaternion = _arm_b.quaternion.slerp(hand_pose, 1.0 - exp(-14.0 * delta))
-	var anchor := Vector3(0, .08 - _duck_depth * _duck, lerpf(-.40, -.22, _window_exposure))
+	var anchor := Vector3(0, .08 - _duck_depth * _duck, lerpf(-.40, -.14, _window_exposure))
 	# Below the opening, every torso vertex must remain behind the inner
 	# facade. Check edge/sill intersections too, not just vertex endpoints.
 	var front := _window_body_front(basis_, anchor.y)
@@ -372,7 +373,7 @@ func _window_frame_yaw(direction: int) -> float:
 		var yaw_basis := Basis(Vector3.UP, WINDOW_YAW_CENTER + angle * direction)
 		var fits := true
 		for point in _window_weapon_points:
-			if absf((yaw_basis * (point - _window_hip)).x) > .53:
+			if absf((yaw_basis * (point - _window_hip)).x) * WINDOW_SCALE > .53:
 				fits = false
 				break
 		if fits: low = angle
