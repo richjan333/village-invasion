@@ -7,6 +7,7 @@ const JUNCTION_X := 1450.0   # the fields junction patch is flat: terrain fades 
 const LANE := 3.4          # |z| below this: flat ground, exactly y = 0
 const KINDS := ["tree_oak", "tree_dead", "bush", "grass"]
 static var ridge := 0.0        # set by the zone before building: height (m) of the rolling bank behind the field/forest
+static var cross_x := -1.0
 static var ridge_far := 47.0
 static var _meshes := {}
 static var _tex := {}
@@ -37,7 +38,7 @@ static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	if ridge > 0.0 and z < 0.0:
 		var back := -z - LANE
 		var win := smoothstep(4.0, ridge_far * 0.5, back) * (1.0 - smoothstep(ridge_far * 0.65, ridge_far - 2.0, back))
-		h += ridge * win * (0.65 + 0.7 * n.get_noise_2d(x * 0.8 + 300.0, 0.0)) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
+		h += ridge * win * (0.65 + 0.7 * n.get_noise_2d(x * 0.8 + 300.0, 0.0))
 	return h
 
 static func mesh_of(kind: String) -> Mesh:
@@ -118,7 +119,7 @@ static func ground_material(strength := 0.34) -> ShaderMaterial:
 # Heightfield from x0..x1, z0..z1 in 40 m stretches (culled separately). `colorer(x, z, h) -> Color`
 # paints the vertices; `amp` is the undulation in metres. The far edge z0 is pulled down to `edge_y`
 # so it tucks under the distant crop parcels.
-static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, colorer: Callable, amp := 0.28, step := 1.25, edge_y := -0.04, title := "Terrain", chunk := 40.0) -> void:
+static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, colorer: Callable, amp := 0.28, step := 1.25, edge_y := -0.04, title := "Terrain", chunk := 40.0, xoff := 0.0) -> void:
 	var mat := ground_material()
 	var a := x0
 	while a < x1:
@@ -133,12 +134,12 @@ static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, 
 			var z := lerpf(z0, z1, float(j) / nz)
 			for i in nx + 1:
 				var x := lerpf(a, b, float(i) / nx)
-				var h := height(x, z, amp)
+				var h := height(x + xoff, z, amp)
 				# taper to the depth parcels at the far edge
 				h = lerpf(edge_y, h, smoothstep(z0, z0 + 3.0, z))
 				verts.append(Vector3(x, h, z))
-				cols.append(colorer.call(x, z, h))
-				uvs.append(Vector2(x, z))
+				cols.append(colorer.call(x + xoff, z, h))
+				uvs.append(Vector2(x + xoff, z))
 		for j in nz:
 			for i in nx:
 				var v0 := j * (nx + 1) + i

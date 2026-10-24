@@ -17,6 +17,31 @@ static func _tint(rng: RandomNumberGenerator, base: Color, spread := 0.12) -> Co
 	return Color(base.r * v * (1.0 + rng.randf_range(-0.05, 0.05)), base.g * v, base.b * v * (1.0 + rng.randf_range(-0.05, 0.05)))
 
 # ---------------------------------------------------------------- fields
+static func field_colorer() -> Callable:
+	var greens := [Color("5f8040"), Color("78954a"), Color("6b8a3d"), Color("86a051")]
+	var golds := [Color("a79a52"), Color("b8a55a")]
+	var earth := Color("6e5a3c")
+	return func(x: float, z: float, h: float) -> Color:
+		var big := Nature._n().get_noise_2d(x * 1.7 + 50.0, z * 2.4)
+		var warp := Nature._n().get_noise_2d(x * 0.5, z * 0.5) * 3.0
+		var stripe := 0.5 + 0.5 * sin((z + warp) * 1.5)
+		var c: Color = greens[0].lerp(greens[1], stripe)
+		c = c.lerp(greens[3], clampf(big * 1.6, 0.0, 1.0))
+		c = c.lerp(golds[0], clampf(-big * 1.9 - 0.15, 0.0, 0.8))
+		if h < -0.16:
+			c = c.lerp(earth, 0.45)
+		if z > Nature.LANE:
+			c = c.lerp(Color("769244"), 0.5)
+		return c
+
+# The 100 x 100 m junction patch (frame-local coordinates, centred on x = 1450): same terrain as the fields on both sides.
+static func junction(k: Part2Kit) -> void:
+	Nature.ridge = 2.2
+	Nature.ridge_far = 47.0
+	Nature.cross_x = JUNCTION_X
+	Nature.terrain(k.root, -50.0, 50.0, -48.5, 12.0, field_colorer(), AMP_F, 1.0, -0.04, "JunctionTerrain", 25.0, JUNCTION_X)
+	Nature.cross_x = -1.0
+
 static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
 	var root := _holder(k, "NatureFields")
 	Nature.ridge = 2.2
@@ -24,7 +49,8 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
 	var greens := [Color("5f8040"), Color("78954a"), Color("6b8a3d"), Color("86a051")]
 	var golds := [Color("a79a52"), Color("b8a55a")]
 	var earth := Color("6e5a3c")
-	var colorer := func(x: float, z: float, h: float) -> Color:
+	var colorer := field_colorer()
+	var _unused := func(x: float, z: float, h: float) -> Color:
 		var big := Nature._n().get_noise_2d(x * 1.7 + 50.0, z * 2.4)
 		var warp := Nature._n().get_noise_2d(x * 0.5, z * 0.5) * 3.0
 		# soft furrows running along x, bending with the terrain
