@@ -104,6 +104,7 @@ func build() -> void:
 	_depth_rows()
 	Ambient.attach(self)
 	Birds.attach(self)
+	Animals.attach(self)
 	_backdrop()
 	_signs()
 	_walls()
