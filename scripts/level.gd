@@ -56,6 +56,7 @@ var gun_pos := Vector3(-13.0, 10.55, 0.0)
 var win_x := -6.3
 var trunk_lid: Node3D
 var ladder: Node3D
+var bed_solid: Solid
 var door_pivot: Node3D
 var milan: Npc
 var phase2_nodes: Array = []     # barricades, crates, rubble and extra neighbours that appear after the first minute
@@ -1195,6 +1196,9 @@ func _cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := t
 const F2 := 4.74        # second-floor surface
 const CEIL2 := 9.14     # second-floor ceiling
 const F3 := 9.26        # attic floor
+const LOFT_BASE := Vector3(-9.3, F2, 0.25)      # foot of the loft stairs (F2 floor)
+const LOFT_TOP := Vector3(-5.0, F3, 0.25)      # the last tread meets the attic floor
+const LOFT_STEPS := 15
 const CEIL3 := 12.5     # attic ceiling / eaves
 
 func _walls() -> void:
@@ -1267,6 +1271,8 @@ func _bedroom() -> void:
 	_furnish("nightstand", -14.05, -1.15)
 	_furnish("boombox", -14.05, -1.15, 0.0, 0.34, 0.72)
 	_prop("bed", bed_pos)
+	bed_solid = _solid(Vector3(bed_pos.x + 0.05, 0.4, 0.0), Vector3(3.2, 0.8, 1.7))      # a bed is an obstacle (low enough to jump onto); off during the wake-up film
+	bed_solid.add_to_group("level_code")
 	_furnish("desk", -10.95, -1.15)
 	_furnish("chair", -10.95, -0.5, 90.0)
 	_furnish("pizza_pile", -11.0, 0.9)
@@ -1383,7 +1389,9 @@ func _upstairs() -> void:
 		_box(Vector3(seg[0], CEIL2 - 0.1, -1.5), Vector3(seg[1], 0.2, 0.1), Color(0.86, 0.78, 0.66))
 	for dx in [-10.6, -5.0]:
 		_house_portal(dx, F2, wall_h, Color(0.82, 0.74, 0.6))
-	_box(Vector3(-8.75, CEIL2 + 0.04, 1.0), Vector3(17.9, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
+	# the attic floor has a gap where the loft stairs come up (x -7.6 .. -5.0)
+	_box(Vector3(-12.65, CEIL2 + 0.04, 1.0), Vector3(10.1, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
+	_box(Vector3(-2.4, CEIL2 + 0.04, 1.0), Vector3(5.2, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	# the carpet on the wall: a staple of every flat
 	var carpet := _box(Vector3(-11.95, F2 + 2.05, -1.5), Vector3(2.8, 1.7, 0.05), Color(0.6, 0.15, 0.15))
 	carpet.set_pattern(Color(0.6, 0.14, 0.14), Color(0.88, 0.7, 0.35), 6, 0.3, false, Vector2(-13.35, F2 + 1.2), Vector2(2.8, 1.7))
@@ -2453,7 +2461,8 @@ func _attic() -> void:
 	var h := CEIL3 - F3
 	var wood := Color(0.5, 0.36, 0.22)
 	# floorboards, back wall of planks, side walls
-	_pat(Vector3(cx, F3 + 0.02, 1.0), Vector3(w, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
+	_pat(Vector3((x0 - 7.6) / 2.0, F3 + 0.02, 1.0), Vector3(-7.6 - x0, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
+	_pat(Vector3((-5.0 + x1) / 2.0, F3 + 0.02, 1.0), Vector3(x1 + 5.0, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
 	_pat(Vector3(cx, F3 + h / 2.0, -1.65), Vector3(w, h, 0.2), Color(0.45, 0.32, 0.22), Color(0.36, 0.25, 0.17), 0, 0.28)
 	_box(Vector3(MIN_X - 0.1, F3 + h / 2.0, 0.4), Vector3(0.3, h, 4.4), Color(0.4, 0.28, 0.2))
 	_box(Vector3(-0.1, F3 + h / 2.0, 0.3), Vector3(0.5, h, 4.4), Color(0.7, 0.58, 0.48))
@@ -2509,7 +2518,7 @@ func _attic() -> void:
 	torso.position = Vector3(-10.3, F3 + 1.5, -0.6)
 	add_child(torso)
 	_box(Vector3(-10.3, F3 + 2.05, -0.6), Vector3(0.1, 0.3, 0.1), Color(0.82, 0.76, 0.6))
-	for wx in [-7.0, -6.1]:
+	for wx in [-9.0, -8.1]:
 		var wheel := MeshInstance3D.new()
 		var wm := CylinderMesh.new()
 		wm.top_radius = 0.38
@@ -2520,26 +2529,41 @@ func _attic() -> void:
 		wheel.rotation_degrees.x = 90.0
 		wheel.position = Vector3(wx, F3 + 0.4, -0.7)
 		add_child(wheel)
-	_box(Vector3(-6.55, F3 + 0.75, -0.7), Vector3(0.95, 0.05, 0.05), Color(0.8, 0.2, 0.2))
-	_box(Vector3(-6.2, F3 + 1.0, -0.7), Vector3(0.05, 0.6, 0.05), Color(0.8, 0.2, 0.2))
-	_box(Vector3(-6.9, F3 + 0.95, -0.7), Vector3(0.3, 0.06, 0.1), Color(0.2, 0.2, 0.2))
+	_box(Vector3(-8.55, F3 + 0.75, -0.7), Vector3(0.95, 0.05, 0.05), Color(0.8, 0.2, 0.2))
+	_box(Vector3(-8.2, F3 + 1.0, -0.7), Vector3(0.05, 0.6, 0.05), Color(0.8, 0.2, 0.2))
+	_box(Vector3(-8.9, F3 + 0.95, -0.7), Vector3(0.3, 0.06, 0.1), Color(0.2, 0.2, 0.2))
 	_cyl(Vector3(-3.0, F3 + 0.55, -1.0), 0.22, 1.1, Color(0.6, 0.15, 0.15), false)
 	for k in 3:
 		_box(Vector3(-5.2 + k * 0.5, F3 + 0.3 + (k % 2) * 0.55, -1.0), Vector3(0.7, 0.6, 0.6), Color(0.62, 0.5, 0.35), Color.BLACK, 0.0, true)
-	# --- loft ladder (folds out once the hero has searched the flat)
+	# --- loft stairs (fold out once the hero has searched the flat): one straight flight from the kids' room up through a hole in the attic floor
 	ladder = Node3D.new()
 	ladder.visible = false
 	add_child(ladder)
-	for rz in [-0.35, 0.35]:
-		var rail := _box(Vector3(-1.15, F2 + 2.25, rz), Vector3(0.07, 4.6, 0.07), wood)
-		rail.rotation_degrees.z = 11.3
-		remove_child(rail)
-		ladder.add_child(rail)
-	for k in range(1, 10):
-		var rung := _box(Vector3(-0.7 - 0.09 * k, F2 + 0.45 * k, 0), Vector3(0.05, 0.05, 0.8), wood)
-		remove_child(rung)
-		ladder.add_child(rung)
-	_box(Vector3(-1.6, CEIL2 - 0.05, 0.2), Vector3(1.1, 0.07, 1.0), Color(0.42, 0.28, 0.18))
+	var rise := (LOFT_TOP.y - LOFT_BASE.y) / float(LOFT_STEPS)
+	var tread := (LOFT_TOP.x - LOFT_BASE.x) / float(LOFT_STEPS)
+	var zc := LOFT_BASE.z
+	var pieces: Array = []
+	for i in LOFT_STEPS:
+		var x := LOFT_BASE.x + (i + 0.5) * tread
+		var top := LOFT_BASE.y + (i + 1) * rise
+		pieces.append(_box(Vector3(x, top - 0.035, zc), Vector3(tread + 0.04, 0.07, 0.95), Color(0.66, 0.46, 0.28)))
+		pieces.append(_box(Vector3(x - tread / 2.0, top - rise / 2.0, zc), Vector3(0.04, rise, 0.95), Color(0.45, 0.3, 0.18)))
+	var slope := atan2(rise, tread)
+	var length := Vector2(LOFT_TOP.x - LOFT_BASE.x, LOFT_TOP.y - LOFT_BASE.y).length()
+	for zo in [-0.5, 0.5]:
+		var beam := _box(Vector3((LOFT_BASE.x + LOFT_TOP.x) / 2.0, (LOFT_BASE.y + LOFT_TOP.y) / 2.0 - 0.15, zc + zo), Vector3(length + 0.3, 0.2, 0.07), Color(0.4, 0.27, 0.17))
+		beam.rotation.z = slope
+		pieces.append(beam)
+	# handrail on the open (street) side with a baluster at every third tread
+	var rail := _box(Vector3((LOFT_BASE.x + LOFT_TOP.x) / 2.0, (LOFT_BASE.y + LOFT_TOP.y) / 2.0 + 0.85, zc + 0.52), Vector3(length, 0.06, 0.06), Color(0.5, 0.33, 0.2))
+	rail.rotation.z = slope
+	pieces.append(rail)
+	for i in range(0, LOFT_STEPS, 3):
+		var bx := LOFT_BASE.x + (i + 0.5) * tread
+		pieces.append(_box(Vector3(bx, LOFT_BASE.y + (i + 1) * rise + 0.42, zc + 0.52), Vector3(0.05, 0.84, 0.05), Color(0.4, 0.27, 0.17)))
+	for pc in pieces:
+		remove_child(pc)
+		ladder.add_child(pc)
 	# --- interactables
 	add_interactable("window", win_x, 0.0, 1.0)
 	add_interactable("stairs_up", -1.5, 0.0, 0.55)
@@ -2562,7 +2586,7 @@ func _attic() -> void:
 	add_interactable("phone", -3.7, 0.0, 0.5)
 	add_interactable("skis", -16.5, F3, 0.7)
 	add_interactable("mannequin", -10.3, F3, 0.6)
-	add_interactable("bike", -6.55, F3, 0.8)
+	add_interactable("bike", -8.55, F3, 0.8)
 	add_interactable("carpet", -3.0, F3, 0.6)
 	add_interactable("trunk", -13.0, F3, 0.9)
 

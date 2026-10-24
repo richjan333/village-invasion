@@ -8,7 +8,7 @@ signal door_opened
 signal finished
 
 const YAW_TO_CAMERA := -90.0     # model yaw (degrees) that makes the hero face the camera (+X maps to +Z; +90 = back to the camera, walking into the scene)
-const NEED := 4        # searched spots before the loft ladder unfolds
+const NEED := 4        # searched spots before the loft stairs unfold
 const LOFT := ["skis", "mannequin", "bike", "carpet", "trunk"]
 
 const PROMPTS := {
@@ -18,7 +18,7 @@ const PROMPTS := {
 	"wallunit": "Prohledat sektor", "sofa_cs": "Prohledat sedačku", "bunkbed": "Prohledat palandu",
 	"kidsdesk": "Prohledat stůl", "coatrack": "Prohledat kabáty", "phone": "Prozkoumat telefon",
 	"skis": "Prohlédnout lyže", "mannequin": "Prohlédnout pannu", "bike": "Prohlédnout kolo", "carpet": "Prohlédnout koberec",
-	"trunk": "Otevřít truhlu", "hatch_up": "Vylézt na půdu", "hatch_down": "Slézt dolů",
+	"trunk": "Otevřít truhlu", "hatch_up": "Vyjít na půdu", "hatch_down": "Sejít dolů",
 	"radio": "Zapnout rádio", "television": "Zapnout televizor", "calendar": "Prohlédnout kalendář",
 }
 
@@ -64,6 +64,7 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 
 func skip() -> void:
 	stage = "done"
+	level.bed_solid.collision_layer = 1
 	player.set_pajamas(false)
 	level.clear_interactables(["home"])
 	level.door_pivot.rotation_degrees.y = 80.0
@@ -89,6 +90,7 @@ func begin() -> void:
 	stage = "ring"
 	_cine = true
 	_skip_cine = false
+	level.bed_solid.collision_layer = 0      # Kája lies in the bed during the film
 	_cine_camera(true)
 	_make_duvet()
 	_make_zzz()
@@ -356,6 +358,7 @@ func _walk_to_phone() -> void:
 # Final state of the film (also the skip target): Kája stands at the phone in his pyjamas with the duvet on the floor.
 func _arrive_at_phone() -> void:
 	_skip_cine = false
+	level.bed_solid.collision_layer = 1
 	for t in _cine_tweens:
 		if t.is_valid():
 			t.kill()
@@ -462,8 +465,8 @@ func interact(it: Dictionary) -> void:
 				await _search(it.id)
 		"stairs_up": await _climb(Vector3(-0.9, Level.F2 + 0.05, 0), -1)
 		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
-		"hatch_up": await _climb(Vector3(-1.5, Level.F3 + 0.05, 0), 1, 2.0)
-		"hatch_down": await _climb(Vector3(-1.5, Level.F2 + 0.05, 0), -1, 2.0)
+		"hatch_up": await _climb_loft(true)
+		"hatch_down": await _climb_loft(false)
 		"trunk": await _open_trunk()
 		"home": await _enter_home(it)
 		_: await _search(it.id)
@@ -479,36 +482,70 @@ func _home_detail(line: String, quiet_siren := false) -> void:
 	player.locked = false
 
 # The feet land on discrete treads (13 per flight) instead of sliding up a ramp.
-func _stair_step(a: Vector3, b: Vector3, t: float) -> void:
-	var n := 13.0
+func _stair_step(a: Vector3, b: Vector3, t: float, steps := 13) -> void:
+	var n := float(steps)
 	var stepped := floorf(t * n) / n if t < 1.0 else 1.0
 	var p := a.lerp(b, t)
 	p.y = lerpf(a.y, b.y, stepped)
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 
+# Walks `route` (points with their own heights) with the stepping gait: flights lift the knees, a change of direction is a real turn on the spot.
+func _walk_route(route: Array, flights: Dictionary, dur: float) -> void:
+	var tw := create_tween()
+	var face_now := player.facing
+	tw.tween_property(player, "global_position", route[0], 0.3)
+	for k in range(1, route.size()):
+		var a: Vector3 = route[k - 1]
+		var b: Vector3 = route[k]
+		var dx := b.x - a.x
+		if absf(dx) > 0.05:
+			var dir := 1 if dx > 0.0 else -1
+			if dir != face_now:
+				face_now = dir
+				tw.tween_callback(player.turn_to.bind(dir))
+		elif k > 1 and absf(b.z - a.z) > 0.05:
+			pass
+		if flights.has(k):
+			tw.tween_callback(func(): player.stair_gait = true)
+			var steps: int = flights[k]
+			tw.tween_method(func(t: float): _stair_step(a, b, t, steps), 0.0, 1.0, dur * 0.7)
+			tw.tween_callback(func(): player.stair_gait = false)
+		else:
+			tw.tween_property(player, "global_position", b, dur * 0.3)
+	await tw.finished
+	player.stair_gait = false
+
 func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
-	player.facing = face
+	player.turn_to(face)
 	player.script_speed = 3.0
-	var tw := create_tween()
 	if maxf(player.position.y, to.y) < Level.F3 - 0.3 and maxf(player.position.y, to.y) > Level.F2 - 0.2:
 		var route := [Vector3(-0.9, 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, 0.3), Vector3(-0.9, Level.F2 + 0.05, 0.3)]
+		var flights := {1: 13, 3: 13}
 		if face > 0:
 			route.reverse()
-		tw.tween_property(player, "global_position", route[0], 0.3)
-		for k in range(1, route.size()):
-			var a: Vector3 = route[k - 1]
-			var b: Vector3 = route[k]
-			if absf(a.y - b.y) > 0.01:
-				tw.tween_method(func(t: float): _stair_step(a, b, t), 0.0, 1.0, dur * 0.7)
-			else:
-				tw.tween_property(player, "global_position", b, dur * 0.3)
-		tw.tween_property(player, "global_position", to, 0.25)
+			flights = {1: 13, 3: 13}
+		route.append(to)
+		await _walk_route(route, flights, dur)
 	else:
+		var tw := create_tween()
 		tw.tween_property(player, "global_position", to, dur).set_trans(Tween.TRANS_SINE)
-	await tw.finished
+		await tw.finished
+	player.script_speed = 0.0
+	player.velocity = Vector3.ZERO
+	player.locked = false
+
+# The folding stairs to the loft: one straight flight of 15 treads from the kids' room up through the attic floor.
+func _climb_loft(up: bool) -> void:
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.script_speed = 3.0
+	var lo := Level.LOFT_BASE + Vector3(0.0, 0.05, 0.0)
+	var hi := Level.LOFT_TOP + Vector3(0.0, 0.05, 0.0)
+	var route := [lo, hi] if up else [hi, lo]
+	await _walk_route(route, {1: Level.LOFT_STEPS}, 2.4)
 	player.script_speed = 0.0
 	player.velocity = Vector3.ZERO
 	player.locked = false
@@ -533,7 +570,7 @@ func _update_objective() -> void:
 	if stage != "search":
 		return
 	if level.ladder.visible:
-		hud.set_objective("Vylez po žebříku na půdu – dědova truhla")
+		hud.set_objective("Vyjdi po schodech na půdu – dědova truhla")
 	else:
 		hud.set_objective("Najdi dědovu flintu – prohledáno %d/%d" % [mini(searched.size(), NEED), NEED])
 
@@ -558,8 +595,8 @@ func _unfold_ladder() -> void:
 	Game.say("KÁJA: Zbývá už jen půda. Děda tam vždycky něco schovával!", 3.6)
 	level.ladder.visible = true
 	Sfx.play("door", -6.0, 1.2)
-	level.add_interactable("hatch_up", -1.5, Level.F2, 0.6)
-	level.add_interactable("hatch_down", -1.5, Level.F3, 0.6)
+	level.add_interactable("hatch_up", Level.LOFT_BASE.x - 0.2, Level.F2, 0.7)
+	level.add_interactable("hatch_down", Level.LOFT_TOP.x + 0.2, Level.F3, 0.7)
 	_set_prompt("hatch_up")
 	_set_prompt("hatch_down")
 	_update_objective()

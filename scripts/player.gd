@@ -46,6 +46,7 @@ var facing := 1
 var dead := false
 var locked := false        # intro / cutscenes
 var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
+var stair_gait := false     # cutscene: lifted knees on a flight of stairs
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
 var has_gun := true
 var crouching := false
@@ -804,6 +805,36 @@ func _turn_facing(delta: float) -> float:
 	_face_s = move_toward(_face_s, float(facing), delta * FLIP_RATE)
 	return _face_s if absf(_face_s) > 0.12 else 0.12 * float(facing)
 
+# Climbing a flight (scripted): each foot is lifted high onto the next tread, knee folded, then pushes back while the body leans into the slope.
+func _stair_gait() -> void:
+	for k in 2:
+		var leg := _leg_l if k == 0 else _leg_r
+		if leg == null:
+			continue
+		var u := fposmod(_loco.phase + 0.5 * k, 1.0)
+		var thigh: float
+		var flex: float
+		if u < 0.5:
+			var t := u * 2.0
+			thigh = 0.25 + 0.95 * sin(t * PI)
+			flex = 1.25 * sin(t * PI)
+		else:
+			var t := (u - 0.5) * 2.0
+			thigh = 0.25 - 0.55 * t
+			flex = 0.12
+		leg.rotation.z = thigh
+		Rig.set_knee(leg, flex)
+
+# A scripted about-face: the body swings through the view toward the camera and settles mirrored (no flat edge-on squeeze).
+func turn_to(dir: int, dur := 0.32) -> void:
+	if dir == facing and absf(_face_s - float(dir)) < 0.01:
+		return
+	facing = dir
+	_face_s = float(dir)
+	var tw := create_tween()
+	_model.rotation.y = -float(dir) * (PI / 2.0)
+	tw.tween_property(_model, "rotation:y", 0.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 func _civilian_pose() -> void:
 	if has_gun or _civil_arm == null or _arm_b == null: return
 	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
@@ -823,9 +854,13 @@ func _animate(delta: float) -> void:
 	if locked:
 		if script_speed > 0.3 or not _lying:
 			_loco.update(delta, script_speed, true, 0.0, 0.0)
-			_loco.apply(face, 1.0, not _lying and not _standing)
+			_loco.apply(signf(face), 1.0, not _lying and not _standing)
+			if stair_gait:
+				_stair_gait()
 			if not _lying and not _standing:
 				_upper.update(delta, _loco, script_speed, 0.0, has_gun and _gun_pivot.visible, true)
+				if stair_gait:
+					_upper.spine_pitch -= 0.2      # leaning into the slope
 			if _loco.step_side >= 0 and script_speed > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return

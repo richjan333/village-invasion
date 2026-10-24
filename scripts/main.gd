@@ -452,6 +452,20 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--shot-loft"):      # dev: the loft stairs unfolded
+		level.ladder.visible = true
+		cam.focus_active = true
+		cam.focus_pos = Vector2(-7.0, 7.0)
+		cam.focus_dist = 11.0
+	if _flag("--shot-climb"):      # dev: the loft stairs unfolded, Kája climbing them (use with --shot-delay)
+		level.ladder.visible = true
+		cam.focus_active = true
+		cam.focus_pos = Vector2(-7.0, 7.0)
+		cam.focus_dist = 11.0
+		story.skip_cine()
+		await get_tree().create_timer(1.0).timeout
+		player.global_position = Level.LOFT_BASE + Vector3(0, 0.05, 0)
+		story._climb_loft(true)
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
 	if _opt("--shot-site=") != "":
