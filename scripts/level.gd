@@ -123,6 +123,7 @@ func build() -> void:
 		VillageGreen.strip_old(_scene_root)      # the well on the village green (likewise)
 		_scenery.clear()
 		EstatePolish.strip_old(_scene_root)      # tractor, chapel, old flat, old shops and kiosk; bigger fire station, playground off the pavement
+		FenceDamage.tag(_scene_root)      # garden fences take stray alien bolts
 		EstatePolish.build(self)      # new flat, Tuzex, butcher's and kiosk shop fronts
 	if use_scenery and _scene_root != null:
 		var pavement := _box(Vector3(768.5, .055, .55), Vector3(177, .03, 2), Color("a6a297"))

@@ -48,6 +48,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = to
+	if not arena and to.z < 0.0 and to.z > -1.2 and FenceDamage.hit(get_tree(), to, damage):      # a miss flies on into the garden fence behind the hero
+		queue_free()
+		return
 	if not arena and _cover_absorbs(to):
 		for site in get_tree().get_nodes_in_group("barricade_site"):
 			if absf((site as BarricadeSite).site_x - to.x) < 1.6:
