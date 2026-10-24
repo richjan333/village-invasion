@@ -58,36 +58,26 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 		mark.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 4.6, 1.2)
 		level.add_child(mark)
 		cl["mark"] = mark
-		# a tall soft beam of gold light and a pulsing ring on the ground: the clue is visible from afar and cannot be missed up close
+		# a soft cone of gold light falling on the clue: the clue is visible from afar and cannot be missed up close
 		var beam := MeshInstance3D.new()
 		beam.name = "ClueBeam_" + String(cl.id)
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.35
-		cyl.bottom_radius = 0.9
-		cyl.height = 16.0
+		cyl.top_radius = 0.15
+		cyl.bottom_radius = 1.5
+		cyl.height = 6.5
+		cyl.radial_segments = 24
+		cyl.cap_top = false
+		cyl.cap_bottom = false
 		beam.mesh = cyl
-		var bm := StandardMaterial3D.new()
-		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		bm.albedo_color = Color(1.0, 0.8, 0.3, 0.28)
-		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var bm := ShaderMaterial.new()      # soft cone: fades out toward the top, so it reads as light falling on the clue
+		var sh := Shader.new()
+		sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform float strength = 0.2;\nvoid fragment() { ALBEDO = vec3(1.0, 0.82, 0.38); ALPHA = strength * pow(1.0 - UV.y, 1.6); }"
+		bm.shader = sh
 		beam.material_override = bm
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		beam.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 8.0, 1.2)
+		beam.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 3.3, 1.2)
 		level.add_child(beam)
 		cl["beam"] = beam
-		var ring := MeshInstance3D.new()
-		ring.name = "ClueRing_" + String(cl.id)
-		var tor := TorusMesh.new()
-		tor.inner_radius = 1.1
-		tor.outer_radius = 1.5
-		ring.mesh = tor
-		ring.material_override = bm
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ring.position = Vector3(Part2.world_x(float(cl.x)), float(cl.get("y", 0.0)) + 0.1, 1.2)
-		level.add_child(ring)
-		cl["ring"] = ring
 		var glow := OmniLight3D.new()
 		glow.name = "ClueGlow_" + String(cl.id)
 		glow.light_color = Color(1.0, 0.85, 0.5)
@@ -146,11 +136,7 @@ func _process(delta: float) -> void:
 		var beam := cl.get("beam") as MeshInstance3D
 		if beam and is_instance_valid(beam):
 			beam.visible = not done
-			(beam.material_override as StandardMaterial3D).albedo_color.a = (0.1 if _locked() else 0.24 + sin(_clock * 2.2) * 0.08)
-		var ring := cl.get("ring") as MeshInstance3D
-		if ring and is_instance_valid(ring):
-			ring.visible = not done
-			ring.scale = Vector3.ONE * (1.0 + fmod(_clock, 1.6) * 0.5)
+			(beam.material_override as ShaderMaterial).set_shader_parameter("strength", 0.12 if _locked() else 0.4 + sin(_clock * 2.2) * 0.1)
 		for it in level.interactables:
 			if it.id == "clue_" + String(cl.id):
 				(it.label as Label3D).text = "[E] " + String(PROMPTS.get(String(cl.id), "Prohlédnout")) if not _locked() else "(nejdřív boj)"
