@@ -115,6 +115,7 @@ func build() -> void:
 	Litter.attach(self)
 	Dust.attach(self)
 	Fires.attach(self)
+	Beams.attach(self)
 	Signage.attach(self)
 	if use_scenery and ResourceLoader.exists(SCENERY_PATH):
 		_load_scenery()
