@@ -149,6 +149,17 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 	var lady: StageActor = people.add_actor(StageActor.create(k.root, "villager_scarf", Vector3(gx + 2.5, 0, -11.9 + dz), 0, "pensioner_lady"))
 	lady.face(-1.0)
 	Civil.armband(lady)
+	# the pensioners have been issued rifles and steel helmets and hold their own little sandbag wall (they do not wander out into the open)
+	for who in [old, lady]:
+		Civil.helmet(who)
+		who.give_rifle("carbine_e58", 1.1)
+		StageShooter.attach(who, {"range_x": 18.0, "range_y": 6.0, "damage": 8, "accuracy": 0.55, "interval": 2.6, "telegraph": 0.6, "mag": 4, "reload_time": 2.2, "keep_gun": true, "reload_line": "Přebíjím, pane Vondráček!" if who == lady else "Přebíjím!"})
+	var wall := Life.chunk(k, "EstatePensionersWall")
+	for j in 3:
+		wall.prop("sandbags", Vector3(gx - 0.2 + j * 2.0, 0, -8.4), 0.8, 8.0 * (j - 1), false, false)
+	wall.box(Vector3(gx - 1.6, 0.9, -8.3), Vector3(0.9, 0.4, 0.05), Color("2a4a66"))
+	wall.label("OBČANSKÁ\nOCHRANA", Vector3(gx - 1.6, 0.9, -8.26), 36, 0.003, Color("e8e3d4"))
+	Life.finish(wall)
 	people.add_scene(gx, [
 		[old, "Prej to byli Američani. Pásku mi dali, ale k ničemu."],
 		[lady, "Kdepak. Američan by si vzal džíny, ne krávu."],

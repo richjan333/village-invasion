@@ -16,6 +16,67 @@ var _flash_mat: StandardMaterial3D
 var _tracer_mat: StandardMaterial3D
 var _rng := RandomNumberGenerator.new()
 
+# An olive steel helmet (a half dome with a brim and a red star) on the actor's head, sized to the head mesh; added once the model is in the tree.
+static func helmet(actor: StageActor) -> void:
+	if actor.is_node_ready():
+		_attach_helmet(actor)
+	else:
+		actor.ready.connect(_attach_helmet.bind(actor), CONNECT_ONE_SHOT)
+
+static func _attach_helmet(actor: StageActor) -> void:
+	var head := actor.model.get_node_or_null("Head") as Node3D if actor.model else null
+	if head == null:
+		return
+	var box := AABB()
+	var first := true
+	for mi in head.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var bb := (head.global_transform.affine_inverse() * m.global_transform) * m.mesh.get_aabb()
+		box = bb if first else box.merge(bb)
+		first = false
+	if first:
+		return
+	var r := maxf(box.size.x, box.size.z) * 0.62
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("5b6b45")
+	mat.roughness = 0.75
+	var dome := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.is_hemisphere = false
+	dome.mesh = sm
+	dome.scale = Vector3(1.0, 0.72, 1.0)
+	dome.material_override = mat
+	dome.position = Vector3(box.get_center().x, box.position.y + box.size.y * 0.78, box.get_center().z)
+	head.add_child(dome)
+	var brim := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r * 1.22
+	cm.bottom_radius = r * 1.22
+	cm.height = r * 0.08
+	brim.mesh = cm
+	brim.material_override = mat
+	brim.position = dome.position + Vector3(0, -r * 0.1, 0)
+	head.add_child(brim)
+	var star := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(r * 0.55, r * 0.55)
+	star.mesh = qm
+	var sm2 := StandardMaterial3D.new()
+	sm2.albedo_color = Color("c9332b")
+	sm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star.material_override = sm2
+	star.position = dome.position + Vector3(r * 0.97, r * 0.05, 0)
+	star.rotation_degrees.y = 90.0
+	head.add_child(star)
+	var star2 := star.duplicate() as MeshInstance3D
+	star2.position.x = dome.position.x - r * 0.97
+	star2.rotation_degrees.y = -90.0
+	head.add_child(star2)
+
 # A red armband with a white civil-defence cross on the near sleeve, added once the actor's model is in the tree.
 static func armband(actor: StageActor) -> void:
 	if actor.is_node_ready():
