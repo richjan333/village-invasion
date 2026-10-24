@@ -13,6 +13,7 @@ const YELLOW := Color("c2a158")
 const WARM := Color("e5af68")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	MechLife.hook_sites.clear()
 	preload("res://scripts/part2/zones/route_details.gd").industry(k)
 	k.ground(x0, x1, Color("4b4e4d"), -40, 12)
 	preload("res://scripts/part2/zones/route_foreground.gd").industry(k, x0, x1)
@@ -59,6 +60,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	_kuba(k)
 	_checkpoint(k)
 	_skyline(k)
+	MechLife.industry(k)
 	for x in [1215.0, 1297.0]:
 		var c := Life.chunk(k, "WeldingBay%d" % int(x))
 		c.box(Vector3(x, 1.8, -16), Vector3(4.8, 3.6, 2), STEEL)
@@ -147,10 +149,13 @@ static func _gantry(k: Part2Kit, x: float) -> void:
 	k.box(Vector3(x, 5.56, -1), Vector3(1.25, 0.36, 1.3), TEAL)
 	k.cyl(Vector3(x, 5.2, -1), 0.24, 0.6, STEEL, true)
 	# Hook hangs behind the fighting plane; nothing blocks a jumping player.
-	Life.beam(k, Vector3(x, 5.3, -1.8), Vector3(x, 4.2, -1.8), 0.045, STEEL)
-	k.box(Vector3(x, 4.1, -1.8), Vector3(0.4, 0.28, 0.24), YELLOW)
-	Life.beam(k, Vector3(x, 4.0, -1.8), Vector3(x + 0.2, 3.7, -1.8), 0.09, STEEL)
-	Life.beam(k, Vector3(x + 0.2, 3.7, -1.8), Vector3(x + 0.35, 3.9, -1.8), 0.09, STEEL)
+	if MechLife.enabled():
+		MechLife.hook_sites.append(Vector3(x, 5.3, -1.8))      # MechLife builds it as a hook that swings in the breeze
+	else:
+		Life.beam(k, Vector3(x, 5.3, -1.8), Vector3(x, 4.2, -1.8), 0.045, STEEL)
+		k.box(Vector3(x, 4.1, -1.8), Vector3(0.4, 0.28, 0.24), YELLOW)
+		Life.beam(k, Vector3(x, 4.0, -1.8), Vector3(x + 0.2, 3.7, -1.8), 0.09, STEEL)
+		Life.beam(k, Vector3(x + 0.2, 3.7, -1.8), Vector3(x + 0.35, 3.9, -1.8), 0.09, STEEL)
 	k.label("2 t", Vector3(x, 6.2, 3.5), 48, 0.0038, STEEL)
 
 static func _rack(k: Part2Kit, x: float, z: float) -> void:
