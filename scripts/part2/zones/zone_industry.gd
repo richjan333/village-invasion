@@ -328,7 +328,7 @@ static func _civil_defense(k: Part2Kit) -> void:
 	fight.name = "IndustryFight"
 	k.root.add_child(fight)
 	for x in [1186.0, 1213.0, 1241.0, 1258.0, 1290.0]:
-		fight.add_spot(x, 1.2, -26.0)
-		fight.add_spot(x + 9.0, 5.5, -36.0)
+		fight.add_spot(x, 11.2, -30.0)
+		fight.add_spot(x + 9.0, 8.5, -36.0)
 	for x in [1198.0, 1250.0, 1301.0]:
-		fight.smoke(x, -34.0, 16.0)
+		fight.smoke(x, -38.0, 22.0)

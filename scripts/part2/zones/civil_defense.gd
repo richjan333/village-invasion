@@ -30,16 +30,16 @@ static func _attach_band(actor: StageActor) -> void:
 			continue
 		var band := MeshInstance3D.new()
 		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.085
-		mesh.bottom_radius = 0.085
-		mesh.height = 0.09
+		mesh.top_radius = 0.11
+		mesh.bottom_radius = 0.11
+		mesh.height = 0.14
 		mesh.radial_segments = 10
 		band.mesh = mesh
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = BAND
 		mat.roughness = 0.9
 		band.material_override = mat
-		band.position = Vector3(0, -0.2, 0)
+		band.position = Vector3(0, -0.25, 0)
 		band.name = "CivilDefenceBand"
 		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arm.add_child(band)
@@ -61,7 +61,7 @@ static func tape(k: Part2Kit, a: Vector3, b: Vector3, stripes := 8) -> void:
 	for i in stripes:
 		var p0 := a + dir * (float(i) / stripes)
 		var p1 := a + dir * (float(i + 1) / stripes)
-		var piece := k.box((p0 + p1) * 0.5, Vector3(p0.distance_to(p1), 0.09, 0.02), TAPE_RED if i % 2 == 0 else TAPE_WHITE)
+		var piece := k.box((p0 + p1) * 0.5, Vector3(p0.distance_to(p1), 0.16, 0.03), TAPE_RED if i % 2 == 0 else TAPE_WHITE)
 		piece.rotation.z = atan2(dir.y, dir.x)
 
 # A barricade across the pavement gap: sandbag wall, a pushed-over car or panel, crates, a tape-marked gap in the middle and a CO sign.
@@ -74,17 +74,17 @@ static func barricade(k: Part2Kit, gx: float, z: float, width := 12.0, car := ""
 				continue      # the passage for neighbours stays open between the two walls
 			if x > gx + half:
 				continue
-			k.box(Vector3(x, 0.17 + row * 0.3, z), Vector3(1.15, 0.3, 0.55), SAND.darkened(0.04 * row))
+			k.box(Vector3(x, 0.17 + row * 0.3, z), Vector3(1.15, 0.3, 0.65), SAND.darkened(0.04 * row))
 	if car != "":
-		k.prop(car, Vector3(gx + half - 2.6, 0, z + 0.4), 1.0, 78, false, false)
+		k.prop(car, Vector3(gx + 2.6, 0, z + 0.2), 1.0, 0, false, false)
 	for j in 3:
 		k.prop("crate", Vector3(gx - half + 1.0 + j * 0.9, 1.0 + (j % 2) * 0.45, z - 0.2), 0.7, j * 17, false, false)
 	for side in [-1.0, 1.0]:
-		k.box(Vector3(gx + side * 1.6, 0.8, z + 0.5), Vector3(0.1, 1.6, 0.1), Color("56616f"))
-	tape(k, Vector3(gx - 1.6, 1.25, z + 0.5), Vector3(gx + 1.6, 1.25, z + 0.5), 8)
-	tape(k, Vector3(gx - 1.6, 0.95, z + 0.5), Vector3(gx + 1.6, 0.95, z + 0.5), 8)
-	k.box(Vector3(gx, 2.1, z + 0.3), Vector3(2.4, 0.6, 0.06), Color("2a4a66"))
-	k.label("CIVILNÍ OBRANA", Vector3(gx, 2.1, z + 0.35), 56, 0.0036, Color("e8e3d4"))
+		k.box(Vector3(gx + side * 1.6, 1.0, z + 0.5), Vector3(0.14, 2.0, 0.14), Color("56616f"))
+	tape(k, Vector3(gx - 1.6, 1.7, z + 0.5), Vector3(gx + 1.6, 1.7, z + 0.5), 10)
+	tape(k, Vector3(gx - 1.6, 1.3, z + 0.5), Vector3(gx + 1.6, 1.3, z + 0.5), 10)
+	k.box(Vector3(gx, 2.5, z + 0.3), Vector3(3.2, 0.7, 0.06), Color("2a4a66"))
+	k.label("CIVILNÍ OBRANA", Vector3(gx, 2.5, z + 0.35), 72, 0.0036, Color("e8e3d4"))
 
 # Distant fight: spots (flashes) plus smoke columns, in the far depth plane (z <= -20). Call add_spot for each; smoke() for the plumes.
 func add_spot(x: float, y: float, z: float) -> void:
@@ -101,10 +101,10 @@ func add_spot(x: float, y: float, z: float) -> void:
 
 func smoke(x: float, z: float, height: float) -> void:
 	var b := Batch.new(int(x) + 11)
-	for i in 6:
-		var y := 1.0 + i * height / 6.0
-		var r := 1.2 + i * 0.45
-		b.blob(Vector3(sin(i * 1.7) * 0.8, y, 0), Vector3(r, height / 6.0 * 0.8, r * 0.8), Color("4b4a4a").lightened(i * 0.025), 6, 0.1)
+	for i in 8:
+		var y := 1.0 + i * height / 8.0
+		var r := 1.4 + i * 0.4
+		b.blob(Vector3(sin(i * 1.7) * 0.8, y, 0), Vector3(r, height / 8.0 * 1.1, r * 0.9), Color("3d3633").lightened(i * 0.02), 8, 0.05)
 	var tmp := Node3D.new()
 	var mi := b.commit(tmp, "Smoke")
 	tmp.remove_child(mi)
