@@ -38,6 +38,26 @@ static func entrance(k: Part2Kit) -> void:
 	tractor(k, Vector3(1764, 0, -5.6), -15)
 	for x in [1758, 1778, 1784]:
 		k.prop("hay", Vector3(x, 0, -4.8), 1.1, 20, false, false)
+	_entrance_dressing(k)
+
+# Little things around the gate so the first screens of the farm are not bare: churns, pallets, a flower bed, a wire fence, a notice board, puddles.
+static func _entrance_dressing(k: Part2Kit) -> void:
+	for i in 4:
+		k.cyl(Vector3(1738.5 + i * 0.55, 0.42, -3.0 - (i % 2) * 0.4), 0.22, 0.84, Color("a9aeb0"), false)
+		k.cyl(Vector3(1738.5 + i * 0.55, 0.86, -3.0 - (i % 2) * 0.4), 0.25, 0.07, Color("7b8183"), false)
+	for i in 3:
+		k.box(Vector3(1770.5, 0.07 + i * 0.14, -3.4), Vector3(1.2, 0.12, 0.9), Color("8a6a45")).rotation_degrees.y = i * 12
+	k.prop("flowerbed", Vector3(1750.5, 0, -2.8), 1.0, 0, false, false)
+	k.prop("barrel", Vector3(1760.5, 0, -3.3), 0.9, 0, false, false)
+	k.prop("crate", Vector3(1761.8, 0, -3.6), 0.8, 25, false, false)
+	for x in [1726, 1730, 1766, 1770, 1774, 1790, 1794]:
+		k.prop("fence_wire", Vector3(x, 0, -9.0), 1.0, 0, false, false)
+	for x in [1741.0, 1768.0, 1781.0]:
+		var p := k.cyl(Vector3(x, 0.012, 1.4 + (int(x) % 3) * 0.6), 0.9, 0.012, Color("3b4d52"), false)
+		p.scale = Vector3(1.0, 1.0, 0.55)
+	k.box(Vector3(1757.0, 1.2, -4.6), Vector3(1.6, 1.0, 0.07), Color("a9926a"))
+	k.box(Vector3(1757.0, 0.55, -4.6), Vector3(0.1, 1.1, 0.1), Color("51483d"))
+	k.label("ZÁKAZ VSTUPU\nCIZÍM OSOBÁM", Vector3(1757.0, 1.2, -4.55), 40, 0.0042, DARK)
 	for x in [1759, 1773, 1786]:
 		trough(k, x)
 	for x in [1730, 1761, 1780]:

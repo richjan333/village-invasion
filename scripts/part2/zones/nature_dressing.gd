@@ -171,24 +171,9 @@ static func forest(k: Part2Kit, x0: float, x1: float) -> void:
 			var s := rng.randf_range(0.7, 1.2) if z > 0.0 else rng.randf_range(1.0, 1.8)
 			b.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_W) - 0.03, z), rng.randf() * TAU, s * 1.3, s))
 			bt.append(_tint(rng, dark))
-		# tall trees between the existing rows (lane side only, never in the shelter / Hajny openings)
-		for i in 5:
-			var x := rng.randf_range(start, end)
-			var z := -rng.randf_range(9.0, 34.0)
-			if z > -16.0 and (absf(x - 1668.0) < 11.0 or absf(x - 1708.0) < 8.0):
-				continue
-			var s := rng.randf_range(6.5, 10.5)
-			var tr := Nature.xform(Vector3(x, Nature.height(x, z, AMP_W) - 0.05, z), rng.randf() * TAU, s * rng.randf_range(0.85, 1.1), s)
-			if rng.randf() < 0.25:
-				dead.append(tr)
-				dt.append(_tint(rng, Color("c0d0cc") * 1.4))
-			else:
-				t.append(tr)
-				tt.append(_tint(rng, Color("b8e0c8") * 1.5, 0.14))
+		# no oaks in the forest: the tall conifers are the pine rows (zone_forest.gd) and the spruce depth layers
 		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.05)
 		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.015)
-		Nature.scatter(root, "tree_oak", t, tt, "Stromy_%d" % start, 0.015)
-		Nature.scatter(root, "tree_dead", dead, dt, "Suche_%d" % start, 0.0)
 
 # ---------------------------------------------------------------- farm verges (the yard floor stays concrete)
 static func jzd(k: Part2Kit, x0: float, x1: float) -> void:
@@ -204,13 +189,14 @@ static func jzd(k: Part2Kit, x0: float, x1: float) -> void:
 		var bt := PackedColorArray()
 		var t: Array[Transform3D] = []
 		var tt := PackedColorArray()
-		for i in 110:
+		var entrance_boost := 2.6 if start < 1850 else 1.0      # the first screens of the farm are the greenest
+		for i in int(110 * entrance_boost):
 			var x := rng.randf_range(start, end)
-			var z := rng.randf_range(3.6, 10.5)
+			var z := rng.randf_range(3.6, 10.5) if rng.randf() < 0.65 or start >= 1850 else -rng.randf_range(3.6, 6.5)
 			var h := rng.randf_range(0.45, 0.95)
 			g.append(Nature.xform(Vector3(x, 0.0, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
 			gt.append(_tint(rng, Color("e0f0c0") * 1.6 if rng.randf() > 0.3 else Color("f0dc9c") * 1.5))
-		for i in 5:
+		for i in int(5 * entrance_boost):
 			var x := rng.randf_range(start, end)
 			var s := rng.randf_range(0.8, 1.4)
 			b.append(Nature.xform(Vector3(x, -0.02, rng.randf_range(6.5, 10.0)), rng.randf() * TAU, s * 1.3, s))

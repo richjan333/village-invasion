@@ -287,6 +287,7 @@ func _epilogue() -> void:
 	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
 	await _pause(1.6)
 	_answer_from_the_clouds()
+	_frame_dialogue()
 	await _pause(3.0)
 	Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 3.4)
 	await _pause(3.8)
@@ -301,6 +302,15 @@ func _epilogue() -> void:
 	Game.say("Kája: …Tohle je dobrá otázka.", 2.8)
 	await _pause(3.0)
 	await _finish()
+
+# The talk with Boženka: Kája steps over to her window and the camera frames both of them, so the speakers are on screen together.
+func _frame_dialogue() -> void:
+	var bx := 1814.6
+	var tw := create_tween()
+	tw.tween_property(player, "global_position:x", Part2.world_x(bx + 5.5), 1.2).set_trans(Tween.TRANS_SINE)
+	player.facing = -1
+	camera.focus_pos = Vector2(Part2.world_x(bx + 2.7), 1.8)
+	camera.focus_dist = 11
 
 # The damaged saucer sends its position: three rings spread over the farm.
 func _signal_pulse(at: Vector3) -> void:

@@ -20,7 +20,11 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	life.name = "IndustryLife"
 	life.remarks = [
 		{"x": 1174.0, "text": "Rozhlas: Prostoj: nula minut. Výroba plní plán."},
+		{"x": 1176.0, "text": "Vrátný: Stát! Bez propustky nikdo nejde dál, a tomu světlu jsem ji taky nevydal."},
+		{"x": 1214.0, "text": "Elektrikář Kuba: Hej, Kájo! Jestli ti nahoře zhasne, nevolej mě. Já tu nejsem."},
+		{"x": 1232.0, "text": "Elektrikář Kuba: Tady! Pod lávkou! Pojistky mi hoří od čtvrtka a oni to zvou výroba."},
 		{"x": 1242.0, "text": "Elektrikář Kuba: Za jízdy ho přeskoč! Až zabrzdí, ber ho z boku."},
+		{"x": 1272.0, "text": "Vrátný Novotný: Kdo je? Aha, Kája. Tak to je jiné, vás znám, tak projděte. Jenom to nikomu neříkejte."},
 		{"x": 1282.0, "text": "Novotný: Všimli jsme si světla. Ale nikdo neměl propustku, tak jsme neřešili."},
 		{"x": 1285.0, "text": "Kája: Světlo mělo mít propustku?"},
 		{"x": 1289.0, "text": "Novotný: Já je nepustil. Já jen nechal."},
@@ -222,6 +226,7 @@ static func _gate(k: Part2Kit) -> void:
 	k.root.add_child(life)
 	if alien:
 		alien.reparent(life)
+		alien.name = "runner_gate"      # Part2Cast swaps it for a live StageActor by this name
 		life.gag = func():
 			var tw := life.create_tween()
 			tw.tween_property(alien, "position:x", 1182.5, 2.8)
@@ -258,10 +263,14 @@ static func _meter(k: Part2Kit) -> void:
 
 static func _kuba(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryElectrician")
-	c.prop("villager_m3", Vector3(1238, 0, -3.6), 1, 25, false, false)
-	c.prop("crate_small", Vector3(1239.5, 0, -3.6), 0.8, 0, false, false)
-	c.prop("junk_wire", Vector3(1240.4, 0, -4), 0.7, 0, false, false)
-	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.6, -3.5), 48, 0.0035, WARM)
+	# Kuba stands right at the lane (the actor has no collision) in a warm work-lamp light, so he cannot be missed.
+	c.prop("villager_m3", Vector3(1238, 0, -2.0), 1.1, 25, false, false)
+	c.prop("crate_small", Vector3(1239.8, 0, -2.2), 0.8, 0, false, false)
+	c.prop("junk_wire", Vector3(1240.6, 0, -2.6), 0.7, 0, false, false)
+	c.box(Vector3(1236.6, 0.9, -2.4), Vector3(0.12, 1.8, 0.12), STEEL)
+	c.box(Vector3(1236.6, 1.85, -2.4), Vector3(0.5, 0.3, 0.3), YELLOW, WARM, 1.2)
+	c.light(Vector3(1237.4, 2.4, -1.4), WARM, 2.2, 7.0)
+	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.75, -2.0), 56, 0.004, WARM)
 	c.label("NAHORU PO LÁVCE, PAK DOLŮ", Vector3(1238, 2.0, -6.8), 48, 0.004, YELLOW)
 	Life.finish(c)
 
@@ -299,8 +308,9 @@ static func _skyline(k: Part2Kit) -> void:
 static func encounters() -> Array:
 	return [
 		{"x": 1194.0, "waves": [[["drone", 2, "R"], ["runner", 1, "R"]]], "label": "Nad jeřábem! Kryt je před tebou."},
-		{"x": 1209.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
-		{"x": 1268.0, "waves": [[["drone", 2, "both"], ["heavy", 1, "R"], ["runner", 1, "R"]]], "label": "Vyčisti rampu. U trafa něco zůstalo."},
+		{"x": 1209.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"], ["runner", 2, "both"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
+		{"x": 1242.0, "waves": [[["runner", 3, "both"], ["drone", 1, "R"]], [["heavy", 1, "R"], ["runner", 2, "both"], ["drone", 1, "R"]]], "label": "Na lávce se to hemží! Drž se u zábradlí."},
+		{"x": 1268.0, "waves": [[["drone", 2, "both"], ["heavy", 1, "R"], ["runner", 3, "both"]]], "label": "Vyčisti rampu. U trafa něco zůstalo."},
 	]
 
 static func evidence() -> Dictionary:

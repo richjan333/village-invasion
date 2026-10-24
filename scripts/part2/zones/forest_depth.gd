@@ -85,11 +85,11 @@ static func _mid(d: Batch, a: float, b: float) -> void:
 		if _edge(x) < 0.6:
 			continue
 		trunk(d, Vector3(x, 0, z), r, d.rng.randf_range(16, 26) * _edge(x), BARK[d.rng.randi() % 4], d.rng.randf_range(-0.04, 0.04))
-	for i in 7:
+	for i in 13:
 		var x := d.rng.randf_range(a, b)
 		var z := d.rng.randf_range(-11, -30)
 		if _clear(x, z):
-			spruce(d, Vector3(x, 0, z), d.rng.randf_range(9, 15) * _edge(x), MID_TREE[d.rng.randi() % 3], BARK[1])
+			spruce(d, Vector3(x, 0, z), d.rng.randf_range(12, 20) * _edge(x), MID_TREE[d.rng.randi() % 3], BARK[1])
 	# Young spruce, ferns and bushes fill the floor behind the verge (all below 1.4 m near the lane).
 	for i in 22:
 		var x := d.rng.randf_range(a, b)

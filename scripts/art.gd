@@ -13,7 +13,7 @@ const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.gl
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
-	"rider": "res://assets/tripo/props/rider.glb", "burrower": "res://assets/tripo/props/burrower.glb",
+	"rider": "res://assets/tripo/props/rider.glb",      # the burrower stays the original drill model
 	"runner": "res://assets/tripo/props/alien_runner.glb", "heavy": "res://assets/tripo/props/alien_heavy.glb", "drone": "res://assets/tripo/props/alien_drone.glb"}
 # Carrying poses of the barricade builders: pre-posed Tripo bodies with the hands out in front (the load is added by CarrierPose).
 # Panicking townspeople for the crowd: one rigid mid-sprint mesh each (the crowd only bobs and leans them).

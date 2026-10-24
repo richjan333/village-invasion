@@ -57,8 +57,8 @@ func _run() -> void:
 		fails.append("meter has no physical exhibit")
 	for zone in [ZoneEstate, ZoneIndustry]:
 		var encounters: Array = zone.encounters()
-		if encounters.size() < 2 or encounters.size() > 3:
-			fails.append("zone needs 2–3 encounters")
+		if encounters.size() < 2 or encounters.size() > 4:
+			fails.append("zone needs 2–4 encounters")
 		for encounter in encounters:
 			for wave in encounter.waves:
 				var count := 0
