@@ -130,7 +130,7 @@ func _ready() -> void:
 		_selftest.call_deferred()
 	if _flag("--uvtest"):
 		_uvtest.call_deferred()
-	if _opt("--start-x=") != "" or _flag("--clip-exit") or _flag("--clip-win"):
+	if _opt("--start-x=") != "" or _flag("--clip-exit") or _flag("--clip-milan") or _flag("--clip-win"):
 		_clip.call_deferred()
 	if _opt("--uvshot=") != "":
 		_uvshot.call_deferred()
@@ -1697,6 +1697,13 @@ func _clip() -> void:
 		player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 		await get_tree().create_timer(0.3).timeout
 		story.interact(_it("stairs_down"))
+	if _flag("--clip-milan"):      # the street part of the exit scene only (use with --skipintro --god)
+		player.has_gun = true
+		level._milan()      # --skipintro already removed him
+		level.milan.visible = false
+		player.global_position = Vector3(-1.0, 0.05, 0)
+		cam.snap()
+		story._exit_house()
 	if _flag("--clip-win"):
 		player.set_arena(true)
 		arena.debug_finish_fight()
