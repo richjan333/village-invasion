@@ -4,7 +4,8 @@ extends Node3D
 # our own street seen from the first floor, with the same houses, red wire fences, lamps, pavement, kerb and parked cars as the family-house
 # streets, and the invasion going on in it: saucers with beams, aliens striding along the road, neighbours running for cover, flintlock flashes.
 
-const EYE := Vector3(0.0, 5.2, 0.0)
+const EYE := Vector3(0.0, 1.75, 0.0)      # the kitchen window on the ground floor, looking over our front garden
+const JUMP_X := 2.5                 # where the alien clears our fence
 const GARDEN_FENCE_Z := 4.5          # our front garden ends here
 const PAVE_Z0 := 5.2
 const KERB_Z := 7.3
@@ -50,11 +51,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	# directed shot: a slow push-in from the window with a drift along the street, following the first saucer
-	var push := minf(_t / 10.0, 1.0)
-	var look_x := lerpf(-6.0, 4.0, push) + sin(_t * 0.3) * 0.8
-	cam.fov = lerpf(68.0, 56.0, push)
-	cam.look_at_from_position(EYE + Vector3(push * 0.6, sin(_t * 0.9) * 0.012, push * 0.8), EYE + Vector3(look_x, -1.3 + push * 0.5, 10.0))
+	# the window is a fixed frame: the camera does not move or turn
+	cam.fov = 64.0
+	cam.look_at_from_position(EYE, EYE + Vector3(0.0, -0.9, 10.0))
+	_run_alien(delta)
 	for a in _actors:
 		if not a.node.visible and _t >= a.reveal:
 			a.node.visible = true
@@ -105,6 +105,8 @@ func _ground() -> void:
 	_box(Vector3(0, -0.2, 60.0), Vector3(SPAN * 4.0, 0.4, 160.0), Level.GROUND_GRASS)
 
 func _street() -> void:
+	var lawn := _box(Vector3(0, 0.01, GARDEN_FENCE_Z / 2.0 - 0.6), Vector3(SPAN * 3.0, 0.03, GARDEN_FENCE_Z + 1.2), Color(0.38, 0.55, 0.26))      # our front garden, up to the fence
+	lawn.material_override = Art.toon(Color(0.4, 0.58, 0.27))
 	var len := SPAN * 2.0 + 40.0
 	_box(Vector3(0, 0.0, (ROAD_Z0 + ROAD_Z1) / 2.0), Vector3(len, 0.01, ROAD_Z1 - ROAD_Z0), Color(0.3, 0.29, 0.33))
 	var x := -SPAN
@@ -133,7 +135,7 @@ func _street() -> void:
 			fx += 6.3
 		fx = -SPAN + 3.0
 		while fx < SPAN:
-			if _rng.randf() < 0.6:
+			if _rng.randf() < 0.6 and not (fz == GARDEN_FENCE_Z and absf(fx - JUMP_X) < 5.0):
 				_prop("hedge" if _rng.randf() < 0.6 else "bush_round", Vector3(fx, 0, fz + (-0.5 if fz == GARDEN_FENCE_Z else 0.5)), 0.0, 0.9, false)
 			fx += _rng.randf_range(4.0, 9.0)
 	# paths to the doors
@@ -165,7 +167,7 @@ func _houses() -> void:
 			while wx < w / 2.0 - 1.0:
 				if _rng.randf() < 0.45:
 					_box(Vector3(x + wx, wy, 64.4), Vector3(0.9, 1.2, 0.05), Color(1.0, 0.85, 0.5), Art.toon(Color(1.0, 0.85, 0.5), Color(1.0, 0.8, 0.4), 1.6, false))
-				wx += 2.4
+				wx += 3.0
 			wy += 3.2
 		x += w + _rng.randf_range(1.0, 5.0)
 
@@ -196,7 +198,63 @@ func _trees() -> void:
 	while x < SPAN:
 		x += _rng.randf_range(10.0, 20.0)
 		_prop("oak" if _rng.randf() < 0.5 else "fruit_tree", Vector3(x, 0, 2.0 + _rng.randf_range(0.0, 1.6)), 0.0, _rng.randf_range(0.6, 0.9), false)
-		_prop("pine", Vector3(x + 5.0, 0, 28.0 + _rng.randf_range(0.0, 10.0)), 0.0, _rng.randf_range(1.6, 2.4), false)
+		_prop("pine", Vector3(x + 5.0, 0, 28.0 + _rng.randf_range(0.0, 10.0)), 0.0, _rng.randf_range(1.6, 3.0), false)
+
+# ------------------------------------------------------------------ the alien that cuts through our garden
+
+var _alien: Node3D
+var _alien_legs: Array = []
+var _alien_arms: Array = []
+
+# From t = 2.5 s: it runs along the lawn right under the window, swerves toward the street, vaults our fence and sprints across the road.
+func _run_alien(delta: float) -> void:
+	if _alien == null:
+		_alien = Node3D.new()
+		add_child(_alien)
+		var m := Art.model("runner", true)
+		if m:
+			_alien.add_child(m)
+			_alien_legs = [m.get_node_or_null("LegL"), m.get_node_or_null("LegR")]
+			_alien_arms = [m.get_node_or_null("ArmL"), m.get_node_or_null("ArmR")]
+		_alien.position = Vector3(-14.0, 0.0, 3.0)
+		_alien.visible = false
+	var k := _t - 2.5
+	if k < 0.0:
+		return
+	_alien.visible = true
+	const SPEED := 8.0
+	var run_x := JUMP_X - 4.0       # x where it swerves
+	var x := -14.0 + SPEED * k
+	var pos := Vector3(x, 0.0, 3.0)
+	var yaw := 0.0
+	var air := false
+	if x > run_x:
+		var u := clampf((x - run_x) / 4.0, 0.0, 1.0)      # 0 -> 1 over the diagonal run to the fence
+		pos = Vector3(x, 0.0, lerpf(3.0, GARDEN_FENCE_Z - 0.6, u))
+		yaw = -atan2(GARDEN_FENCE_Z - 0.6 - 3.0, 4.0) * u * 0.8
+		if x > JUMP_X:
+			var j := clampf((x - JUMP_X) / 3.2, 0.0, 1.0)      # the vault: up and over the fence line, down on the pavement
+			air = j < 1.0
+			pos = Vector3(x, 1.7 * sin(j * PI), lerpf(GARDEN_FENCE_Z - 0.6, PAVE_Z0 + 0.8, j))
+			yaw = -0.5
+			if j >= 1.0:
+				var d := (x - JUMP_X - 3.2) / 6.0      # on the road it bends back to run along the street
+				pos = Vector3(x, 0.0, lerpf(PAVE_Z0 + 0.8, 9.0, clampf(d, 0.0, 1.0)))
+				yaw = -0.5 * (1.0 - clampf(d, 0.0, 1.0))
+	_alien.position = pos
+	_alien.rotation.y = yaw
+	var ph := _t * 14.0
+	var sw := 0.9 * sin(ph) if not air else 0.7
+	if _alien_legs.size() == 2:
+		if _alien_legs[0]:
+			(_alien_legs[0] as Node3D).rotation.z = sw
+		if _alien_legs[1]:
+			(_alien_legs[1] as Node3D).rotation.z = -sw if not air else 0.7 * 0.0 - 0.5
+	for i in _alien_arms.size():
+		if _alien_arms[i]:
+			(_alien_arms[i] as Node3D).rotation.z = (-sw if i == 0 else sw) * 0.7 if not air else 2.2
+	if x > 60.0:
+		_alien.visible = false
 
 # ------------------------------------------------------------------ the sky
 
@@ -235,7 +293,7 @@ func _sky() -> void:
 func _cast() -> void:
 	# aliens striding along the road (some run, the heavy ones plod), neighbours bolting along the pavements
 	for i in 5:
-		_actor("runner", -SPAN * 0.5 + i * 22.0, 8.1 + (i % 2) * 2.4, 4.0 + i * 0.5, -1.0 if i % 2 == 0 else 1.0)
+		_actor("runner", -SPAN * 0.5 + i * 22.0, 8.1 + (i % 2) * 3.0, 4.0 + i * 0.5, -1.0 if i % 2 == 0 else 1.0)
 	for i in 2:
 		_actor("heavy", -20.0 + i * 50.0, 9.4, 1.4, 1.0 if i == 0 else -1.0)
 	for i in 6:

@@ -154,7 +154,7 @@ func _route() -> PackedVector3Array:
 			b = c
 			break
 	var hero := Game.player as Node3D
-	var mid := Vector3((Square.X0 + Square.X1) * 0.5, 0.0, -20.0)
+	var mid := Vector3((Square.X0 + Square.X1) * 0.5, 0.0, Square.zm(-20.0))
 	var best := 1e9
 	for k in 10:
 		var pt := NavigationServer3D.map_get_random_point(map, 1, true)

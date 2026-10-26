@@ -688,6 +688,17 @@ const HEAL_LINES := [
 	["Chvilku odpočiň, Kájo, tady tě nikdo nenajde.", "odpocinek"],
 	["Teta ti ohřála řízky. Najez se a jedeš dál.", "rizek"],
 	["Řízek ještě voní, sněz ho, dokud je teplý.", "rizek"],
+	["Otevři pusu, to je řízek, ne nějaký americký hamburger.", "rizek"],
+	["Jen se hezky natáhni, já ti to koleno obvážu jak v nemocnici.", "obvaz"],
+	["Stříkne to, zasyčí to a za chvíli budeš zase jako rybička.", "peroxid"],
+	["Vypij to horký, v tom čaji je hlavně rum, ať se ti zahřejou nohy.", "caj"],
+	["Tohle mi dával ještě dědeček na koně. Panáka a je to.", "slivovice"],
+	["Alpa na záda, Alpa na kolena a jsi zase k světu.", "alpa"],
+	["Heřmánek je od babičky, od něj ještě nikdo neumřel.", "heřmánek"],
+	["Jód pálí, ale co nepálí, to nehojí. Drž se!", "jod"],
+	["Zhasnu to rádio, ať si aspoň na chvíli zdřímneš.", "odpocinek"],
+	["Lehni si na gauč, polštář je po tetě Mařce, je měkkej.", "odpocinek"],
+	["Támhle jsou ti bramborový hranolky k řízku, jez!", "rizek"],
 ]
 
 func _enter_home(it: Dictionary) -> void:

@@ -42,8 +42,8 @@ const MAX_X := 453.0 + EX + ES + 86.0
 const END_X := 445.0 + EX + ES      # the village ends here; the square (milestone 6) follows
 const SQ_X0 := END_X + 10.0         # the square: a paved arena where the first part ends at the Central Committee building
 const SQ_X1 := SQ_X0 + 76.0
-const SQ_ZF := 10.0                 # front edge (toward the camera) and back edge of the paving
-const SQ_ZB := -46.0
+const SQ_ZF := 8.0                 # front edge (toward the camera) and back edge of the paving
+const SQ_ZB := -33.0
 const FACE_Z := 4.6
 const ROAD_Z0 := 1.77     # the kerb: asphalt runs from here to the cut face
 const CAR_Z := 2.15       # parked cars: near wheels on the pavement, the rest on the road
@@ -207,6 +207,19 @@ func _realize_markers() -> void:
 			var pc := c as ParkedCar
 			_car_cover(pc.position.x, pc.cover_half)
 
+# The square was shrunk in code (Square.ZK): what Square.build made at x >= SQ_X0 - 4 is kept as it is, and the old square baked into scenes/scenery.tscn is dropped.
+const SQUARE_FROM := SQ_X0 - 4.0
+var _square_from_code := false
+
+func _keep_square_from_code(first: int) -> void:
+	_square_from_code = true
+	var keep := {}
+	for c in get_children().slice(first):
+		if c is Node3D and (c as Node3D).position.x >= SQUARE_FROM:
+			c.add_to_group("level_code")
+			keep[c] = true
+	_scenery = _scenery.filter(func(e): return not keep.has(e.node))
+
 func _load_scenery() -> void:
 	for e in _scenery_entries():
 		(e.node as Node3D).free()
@@ -218,6 +231,10 @@ func _load_scenery() -> void:
 				if k != null and is_instance_valid(k):
 					k.free()
 		_street_signs.clear()
+	if _square_from_code:
+		for c in scenery_nodes(_scene_root):
+			if c is Node3D and not c is StreetSign and (c as Node3D).position.x >= SQUARE_FROM:
+				c.free()
 	add_child(_scene_root)
 	_remove_old_panel_window_frames()
 	_realize_markers()
@@ -2115,7 +2132,9 @@ func _layout() -> void:
 	_prop("hriste", Vector3(851, 0, -1.0))
 	# 6) family houses again, then the gate
 	_row_family(863, 4, rng)
+	var sq0 := get_child_count()
 	Square.build(self)
+	_keep_square_from_code(sq0)
 	_build_keepouts()
 	var ax := _free_near(73.0, 1.0, 8.0)
 	_prop("antenna", Vector3(73.0 if is_nan(ax) else ax, 0, -3.0))

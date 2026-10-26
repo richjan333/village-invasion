@@ -33,8 +33,10 @@ var _bubble_label: Label
 var _bar: ProgressBar
 var _steam: Array = []
 var _vp: SubViewport
+const PROP_IN_HAND := Vector3(0.55, 1.05, 0.0)      # the carrier model's cupped hands, in her own space
 var _hand := "dab"
 var _done := false
+var _lean := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -164,8 +166,8 @@ func _build_room() -> void:
 			(gun as Node3D).visible = false      # the neighbour models were made aiming a shotgun; here only the arms stay raised
 	_prop = _make_prop(String(KINDS[kind].prop))
 	if _prop:
-		root.add_child(_prop)
-		_prop.position = Vector3(1.4, 1.05, 0.9)
+		_granny.add_child(_prop)      # in her hand: it travels with her (x is mirrored, she faces left)
+		_prop.position = Vector3(PROP_IN_HAND.x, PROP_IN_HAND.y, 0.0)
 	var cam := Camera3D.new()
 	cam.fov = 48.0
 	root.add_child(cam)
@@ -295,27 +297,30 @@ func _process(delta: float) -> void:
 	if _bar and player:
 		_bar.value = lerpf(_bar.value, float(player.health), minf(delta * 6.0, 1.0))
 	var treat := _t > 0.8 and _t < float(seconds) - 1.2
-	# the grandmother leans in and dabs / offers: the prop travels from her hand to Kája's knee and back
-	if _prop:
-		var home := Vector3(1.45, 1.05, 0.9)
-		var target := Vector3(0.55, 0.78, 0.45)
-		var k := 0.0
-		if treat:
-			match _hand:
-				"dab":
-					k = 0.5 + 0.5 * sin(_t * 5.0)
-				"wrap":
-					k = 0.6 + 0.1 * sin(_t * 9.0)
-					_prop.rotation.x += delta * 10.0
-				"offer":
-					k = 0.5 + 0.5 * sin(_t * 1.6 - 1.2)
-		_prop.position = home.lerp(target, clampf(k, 0.0, 1.0))
+	# the grandmother steps up to the sofa and leans in with the thing in her hands; it moves with her, so it never leaves her hand
+	var k := 0.0
+	if treat:
+		match _hand:
+			"dab":
+				k = 0.75 + 0.25 * sin(_t * 5.0)
+			"wrap":
+				k = 0.8
+			"offer":
+				k = 0.65 + 0.35 * smoothstep(0.0, 1.0, 0.5 + 0.5 * sin(_t * 1.4 - 1.2))
+			_:
+				k = 0.0
+	if _granny:
+		var lean := clampf(lerpf(_lean, k, minf(delta * 4.0, 1.0)), 0.0, 1.0)
+		_lean = lean
+		_granny.position.x = 1.95 - 0.8 * lean
+		_granny.rotation.z = -0.1 * lean      # the mirrored model leans toward the sofa with a negative angle
+		if _prop:
+			_prop.position.y = PROP_IN_HAND.y - 0.12 * lean + (0.04 * sin(_t * 9.0) if _hand == "dab" and treat else 0.0)
+			if _hand == "wrap" and treat:
+				_prop.rotation.x += delta * 10.0
 		for i in _steam.size():
 			var st: Node3D = _steam[i]
 			st.position.y = 0.1 + fposmod(_t * 0.15 + i * 0.3, 0.3)
-	if _granny:
-		_granny.position.x = 1.95 - (0.12 if treat else 0.0) + sin(_t * 2.0) * 0.01
-		_granny.rotation.z = -0.06 if treat else 0.0
 	if _hero:
 		_hero.position.y = 0.52 + sin(_t * 1.6) * 0.008      # breathing
 	# after the treatment Kája answers
