@@ -45,15 +45,10 @@ static func _trailer_and_fanda(k: Part2Kit, x: float) -> void:
 		hub.rotation_degrees.x = 90
 	Scenery.line(tk, center + Vector3(-1.5, 2.05, 0.2), center + Vector3(1.5, 2.05, 0.2), 0.17, Color("484d4a"))
 	Scenery.line(tk, center + Vector3(-2, 1.2, 0), center + Vector3(-3.6, 0.5, 0), 0.18, Color("77735c"))
-	# Fanda hides under the overturned bed, on the high (back) side where the clearance is.
-	var fanda := tk.prop("villager_cap", center + Vector3(0.0, 0, -1.0), 1.0, 0, false, false)
-	if fanda:
-		var gun := fanda.get_node_or_null("GunPivot") as Node3D
-		if gun:
-			gun.visible = false
-		fanda.rotation_degrees.z = -70
+	# straw under the high side of the bed, Fanda lies in it (live actor, drunk)
+	tk.box(center + Vector3(0.2, 0.05, -1.0), Vector3(3.0, 0.1, 1.2), Color("b59a52"))
 	Scenery._merge(tk)
-	k.label("Fanda: „To není dobytek!\nTo je základní prostředek!“", center + Vector3(0, 3.4, 0), 48, 0.004, Color("f4dda3"))
+	preload("res://scripts/part2/zones/fanda_drunk.gd").attach(k.root, center + Vector3(-0.8, 0.12, -1.0))
 
 static func _beam(k: Part2Kit, x: float, motion: Node3D) -> void:
 	# Background only: no collider, Area3D, target or implied interact button.
