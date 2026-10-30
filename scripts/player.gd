@@ -5,6 +5,7 @@ extends CharacterBody3D
 # projectiles and slowly heals.
 
 signal ammo_changed(current: int, max_ammo: int, reloading: bool)
+signal weapon_changed(id: String)
 signal health_changed(current: int, max_health: int)
 signal died
 
@@ -28,7 +29,10 @@ const MAX_HEALTH := 100
 const WEAPONS := {
 	"flintlock": {"ammo": 2, "pellets": 9, "damage": 3, "interval": 0.6, "reload": 1.1, "spread": 0.09, "range": 40.0, "muzzle": 1.01, "kick": 2.0, "semi": false, "pitch": 1.0, "db": -2.0},
 	"e58": {"ammo": 8, "pellets": 1, "damage": 14, "interval": 0.28, "reload": 1.65, "spread": 0.012, "range": 40.0, "muzzle": 0.96, "kick": 0.45, "semi": true, "pitch": 1.55, "db": -5.0},
+	# the Public Security (VB) patrol car's service pistol: quick and light, weaker and shorter-ranged than the carbine
+	"pistol": {"ammo": 8, "pellets": 1, "damage": 7, "interval": 0.2, "reload": 1.15, "spread": 0.03, "range": 30.0, "muzzle": 0.52, "kick": 0.7, "semi": true, "pitch": 1.3, "db": -4.0},
 }
+const WEAPON_NAMES := {"flintlock": "BROKOVNICE", "e58": "KARABINA", "pistol": "PISTOLE"}
 const COVER_DASH_SPEED := 9.5
 const PEEK_TIME := 0.5       # how long the hero stays popped up after firing from cover
 const STAND_HEIGHT := 1.5
@@ -36,6 +40,8 @@ const CROUCH_HEIGHT := 1.0
 
 var health := MAX_HEALTH
 var weapon_id := "flintlock"
+var owned: Array = ["flintlock"]      # weapons the hero carries; Q / mouse wheel cycles through them
+var _ammo_store := {}                 # weapon -> rounds left in its magazine while it is holstered
 var _w: Dictionary = WEAPONS.flintlock
 var max_ammo := 2
 var ammo := 2
@@ -161,6 +167,7 @@ func _read_input() -> void:
 	inp.crouch = Input.is_action_pressed("crouch")
 	inp.shoot = Input.is_action_pressed("shoot")
 	inp.reload = Input.is_action_just_pressed("reload")
+	inp["switch"] = Input.is_action_just_pressed("switch_weapon")
 	inp.cover_pressed = Input.is_action_just_pressed("cover")
 
 func _physics_process(delta: float) -> void:
@@ -302,6 +309,9 @@ func _weapon(delta: float) -> void:
 		reloading = false
 		ammo_changed.emit(ammo, max_ammo, false)
 	if not has_gun:
+		return
+	if bool(inp.get("switch", false)) and owned.size() > 1:
+		switch_weapon()
 		return
 	if reloading:
 		_reload_left -= delta
@@ -729,6 +739,30 @@ func stand_up(duration := 0.7) -> void:
 func equip_weapon(id: String) -> void:
 	if not WEAPONS.has(id):
 		return
+	if not owned.has(id):
+		owned.append(id)
+	if id == "e58":
+		owned.erase("flintlock")        # the Committee registered the grandad's flintlock; the carbine replaces it
+	_ammo_store.erase(id)
+	_equip(id)
+
+# Adds a weapon to the hero's inventory and takes it in hand with a full magazine.
+func give_weapon(id: String) -> void:
+	equip_weapon(id)
+
+# Holsters the current weapon (its magazine is remembered) and draws the next one.
+func switch_weapon() -> void:
+	if owned.size() < 2 or not has_gun:
+		return
+	_ammo_store[weapon_id] = ammo
+	var next: String = owned[(owned.find(weapon_id) + 1) % owned.size()]
+	_equip(next)
+	ammo = int(_ammo_store.get(next, max_ammo))
+	ammo_changed.emit(ammo, max_ammo, false)
+	_fire_cd = 0.3
+	Sfx.play("reload", -9.0, 1.7)
+
+func _equip(id: String) -> void:
 	weapon_id = id
 	_w = WEAPONS[id]
 	max_ammo = int(_w.ammo)
@@ -753,7 +787,43 @@ func equip_weapon(id: String) -> void:
 				_carbine_bolt = carbine.get_node_or_null("Bolt") as Node3D
 		if carbine:
 			carbine.visible = id == "e58"
+		var pistol := socket.get_node_or_null("Pistol") as Node3D
+		if pistol == null and id == "pistol":
+			pistol = _build_pistol()
+			socket.add_child(pistol)
+		if pistol:
+			pistol.visible = id == "pistol"
+	weapon_changed.emit(id)
 	ammo_changed.emit(ammo, max_ammo, false)
+
+# A toy-proportioned service pistol (slide, barrel, frame, grip) in the socket's space: +X is forward, the grip is held at x ~ 0.2.
+func _build_pistol() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Pistol"
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.13, 0.14, 0.17)
+	steel.metallic = 0.6
+	steel.roughness = 0.4
+	var grip_m := StandardMaterial3D.new()
+	grip_m.albedo_color = Color(0.32, 0.17, 0.09)
+	grip_m.roughness = 0.7
+	for part in [
+			["Slide", Vector3(0.34, 0.07, 0.05), Vector3(0.31, 0.0, 0.0), 0.0, steel],
+			["Barrel", Vector3(0.07, 0.035, 0.035), Vector3(0.5, 0.0, 0.0), 0.0, steel],
+			["Frame", Vector3(0.24, 0.035, 0.045), Vector3(0.27, -0.05, 0.0), 0.0, steel],
+			["Grip", Vector3(0.085, 0.17, 0.05), Vector3(0.2, -0.125, 0.0), 0.2, grip_m],
+			["Guard", Vector3(0.1, 0.02, 0.04), Vector3(0.31, -0.085, 0.0), 0.0, steel]]:
+		var box := BoxMesh.new()
+		box.size = part[1]
+		var mi := MeshInstance3D.new()
+		mi.name = part[0]
+		mi.mesh = box
+		mi.position = part[2]
+		mi.rotation.z = part[3]
+		mi.material_override = part[4]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	return root
 
 var _carbine_mag: Node3D
 var _carbine_bolt: Node3D

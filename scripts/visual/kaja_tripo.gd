@@ -172,7 +172,10 @@ func pose() -> void:
 		if gun.visible:
 			var e58 := gun.get_node_or_null("WeaponSocket/Carbine") as Node3D
 			var carbine := e58 != null and e58.visible
+			var pistol := gun.get_node_or_null("WeaponSocket/Pistol") as Node3D
 			var grip := Vector3(0.29 if carbine else 0.14, -0.10 if carbine else -0.055, 0.065) if i == 0 else Vector3(0.32, -0.055, -0.12)
+			if pistol != null and pistol.visible:      # held in both hands around the grip
+				grip = Vector3(0.2, -0.12, 0.05) if i == 0 else Vector3(0.23, -0.13, -0.055)
 			target = gun.transform * grip
 		else:
 			var swing := civilian.rotation.z if i == 0 and civilian else (model.get_node("ArmB") as Node3D).rotation.z

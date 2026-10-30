@@ -356,7 +356,8 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	_ammo_cur = cur
 	_ammo_max = mx
 	_ammo_reload = reloading
-	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
+	var wname: String = Player.WEAPON_NAMES.get(player.weapon_id, "") if player and player.owned.size() > 1 else ""
+	_ammo_label.text = "PŘEBÍJÍM…" if reloading else ("NÁBOJE" if wname == "" else wname)
 	if _ammo_shells:
 		_ammo_shells.custom_minimum_size = Vector2(maxf(60.0, mx * 16.0 + 4.0), 26)      # the carbine's magazine is longer
 		_ammo_shells.queue_redraw()

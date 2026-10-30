@@ -108,6 +108,10 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(level, player, cam, hud)
+	_vb_car = VbCar.new()
+	_vb_car.name = "VbCar"
+	add_child(_vb_car)
+	_vb_car.setup(level, player, VB_CAR_X)
 	story.gun_found.connect(_pickup_gun)
 	story.door_opened.connect(func(): if is_instance_valid(_door_block): _door_block.queue_free())
 	story.finished.connect(_start_play)
@@ -278,6 +282,9 @@ func _skip_intro() -> void:
 func _run_intro() -> void:
 	story.begin()
 
+var _vb_car: VbCar
+const VB_CAR_X := 560.0      # the patrol car with the pistol: a good way into the housing estate, well before the Committee
+
 func _start_play() -> void:
 	if Game.state != Game.State.INTRO:
 		return
@@ -323,7 +330,9 @@ func _process(_delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
 		var near := level.nearest_interactable()
-		if Game.part2 and checkpoints != null and checkpoints.interact(near):
+		if near.get("id", "") == VbCar.ID:
+			_vb_car.search()
+		elif Game.part2 and checkpoints != null and checkpoints.interact(near):
 			pass
 		elif not (Game.part2 and evidence != null and evidence.interact(near)):
 			story.interact(near)
@@ -452,6 +461,19 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--vbtest"):      # dev: loot the patrol car, then switch weapons and print the state
+		player.global_position.x = _vb_car.position.x
+		await _vb_car.search()
+		var before := [player.weapon_id, player.owned.duplicate(), player.ammo]
+		player.switch_weapon()
+		var mid := [player.weapon_id, player.ammo]
+		player.switch_weapon()
+		print("VBTEST ", before, mid, [player.weapon_id, player.ammo, player.owned], " looted=", _vb_car.looted)
+		get_tree().quit()
+		return
+	if _flag("--shot-pistol"):      # dev: the pistol in hand (with the flintlock holstered)
+		player.set_gun(true)
+		player.give_weapon("pistol")
 	if _flag("--shot-loft"):      # dev: the loft stairs unfolded
 		level.ladder.visible = true
 		cam.focus_active = true
