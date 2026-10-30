@@ -25,6 +25,7 @@ Vývojové porovnání s původním tělem: `godot --path . -- --legacy-hero`.
 ## Spuštění
     godot --path .            # hra
     godot --path . -- --skipintro     # bez úvodní scény
+    godot --path . -- --start=<část>  # start na začátku části hry (dum ulice rodinne sidliste stara tuzex sidliste2 okraj namesti uv za-uv prumysl pole les jzd; `--start=list` je vypíše)
 
 ## Ovládání
 | | klávesnice + myš | gamepad |

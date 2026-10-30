@@ -111,6 +111,7 @@ func _bubble_style(l: Label) -> void:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _fit_bubble(l: Label, bottom: float) -> void:
+	l.visible = l.text != ""      # an empty label would still draw its white box at the old size
 	if l.text == "":
 		return
 	var font := l.get_theme_font("font")
