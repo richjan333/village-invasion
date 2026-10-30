@@ -658,10 +658,7 @@ func _exit_house() -> void:
 		await outside.finished
 	player.script_speed = 0.0
 	await _wait(0.5)
-	# ... and uncle Milan, who has already phoned, runs by once more; the talk plays out on the street, close up. There is no cut afterwards: Kája walks on.
-	var talk := MilanScene.new()
-	add_child(talk)
-	await talk.play(player, cam, level)
+	# The street scene with uncle Milan is skipped (MilanScene stays in the code, switched off): Kája walks straight on.
 	_forget_milan()
 	cam.focus_active = false
 	await _wait(0.4)

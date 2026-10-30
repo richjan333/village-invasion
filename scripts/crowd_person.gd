@@ -170,7 +170,7 @@ func _physics_process(delta: float) -> void:
 	_say_in -= delta
 	if _say_in <= 0.0:
 		_say_in = randf_range(3.0, 8.0)
-		if not _leaving and bubbles < MAX_BUBBLES:
+		if not _leaving and bubbles < MAX_BUBBLES and _bubble_in_view():
 			_shout(LINES[randi() % LINES.size()])
 			_scream()
 	if (_leaving or _hiding) and _i >= _path.size() - 1:      # arrived (an empty path counts: nothing to walk)
@@ -229,6 +229,18 @@ func _new_path() -> void:
 		_i = _path.size()      # no way there: let the arrival check remove the person instead of re-planning every frame
 		_repath_in = 100.0     # prevent re-planning every frame
 
+# A shout is only worth making when its bubble lands well inside the picture (the square is wide, most of the crowd is off screen).
+func _bubble_in_view() -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var at := global_position + Vector3(0, 2.9, 0)
+	if cam.is_position_behind(at):
+		return false
+	var size := get_viewport().get_visible_rect().size
+	var p := cam.unproject_position(at)
+	return p.x > size.x * 0.15 and p.x < size.x * 0.85 and p.y > size.y * 0.12 and p.y < size.y * 0.85
+
 func _shout(text: String) -> void:
 	bubbles += 1
 	_bubble_open = true
@@ -236,6 +248,8 @@ func _shout(text: String) -> void:
 	l.text = text
 	l.font_size = 40
 	l.pixel_size = 0.006
+	l.width = 420.0
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.outline_size = 10
 	l.modulate = Color(1.0, 0.95, 0.8)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
