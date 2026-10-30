@@ -1,0 +1,108 @@
+# Stav Tripo modelů — co je hotové a co ještě ne
+
+Stav k 2026-10-30, větev `testing` (HEAD `f7d0448`). Zdroj pravdy: `scripts/art.gd`
+(`TRIPO_HERO`, `TRIPO_VILLAGERS`, `TRIPO_CARRIERS`, `TRIPO_PROPS`, `UV_PROPS`),
+`scripts/part2/zones/nature.gd` a složky `assets/tripo/`, `assets/nature/`.
+Počet „použití“ = kolikrát se název modelu objevuje ve `scripts/` a `scenes/` (orientační váha, ne přesná statistika).
+Kredity u Tripo jsou téměř vyčerpané, takže priority níže řadí to, co hráč vidí nejblíž a nejčastěji.
+
+Legenda: **ANO** = ve hře se skutečně používá Tripo model · **ANO (nepoužito)** = vygenerováno, ale hra bere původní ·
+**NE** = procedurální / Blender placeholder (`assets/models/*.glb`, generováno `tools/make_*.py`).
+
+## 1. Postavy
+
+| Objekt | Scéna / použití | Soubor | Tripo | Poznámka / priorita |
+|---|---|---|---|---|
+| Kája (hrdina) | celá hra, intro, část 2 | `assets/tripo/kaja_rig.glb` | **ANO** | Rig + IK, vstávání ve větvi `kaja-getup-f6`. Zbraně stále z `assets/models/hero.glb` (viz část 4). |
+| Soused cap (modrá tepláková souprava) | NPC, Fanda, ulice | `assets/tripo/neighbours/villager_cap_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy. |
+| Soused m3 (rocker v džínové vestě) | NPC, ulice | `villager_m3_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy. |
+| Soused scarf (babička v šátku) | NPC, obrazovka odpočinku | `villager_scarf_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy. |
+| Soused f2 (růžový župan) | NPC | `villager_f2_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy. |
+| Soused f3 (pruhované tričko) | NPC | `villager_f3_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy. |
+| Soused old (dědeček) | NPC, důchodci v parku | `villager_old_{aim,carry,panic,tuck}.glb` | **ANO** | 4 pózy; hůl není samostatný model. |
+| Strýc Milan | Milanova scéna | `assets/tripo/neighbours/milan_walk.glb` (+ `milan_tripo.glb`) | **ANO** | Z `TRIPO_VILLAGERS["milan"]`. |
+| Úředníci ÚV: předseda, sekretářka, zapisovatel | ÚV scéna | `assets/tripo/uv/official_{chair,secretary,writer}.glb` | **ANO** | Tuhé pivoty Body/Head/ArmL/ArmR. |
+| Dav / panika (6 postav) | `CrowdPerson` | `villager_*_panic.glb` | **ANO** | Tuhé meshe ~8 k trojúhelníků. |
+| Dav v honičce (`chase_gag`, `CITIZENS`) | gag s honičkou | `assets/models/villager_*.glb` | **NE** | Vinylové Blender postavy; stačí přepnout na Tripo varianty. **Priorita 2.** |
+| Alien runner | nepřítel | `assets/tripo/props/alien_runner.glb` | **ANO** | |
+| Alien heavy | nepřítel | `alien_heavy.glb` | **ANO** | |
+| Alien drone | nepřítel | `alien_drone.glb` | **ANO** | |
+| Rider (jezdec) | nepřítel část 2 | `rider.glb` | **ANO** | |
+| Burrower (vrták) | nepřítel část 2 | `assets/tripo/props/burrower.glb` | **ANO (nepoužito)** | V `art.gd` vyřazen: „burrower stays the original drill model“. Rozhodnout, zda ho zapojit. |
+| Krávy `cow`, `cow2` | pole, únos | `assets/tripo/props/cow{,2}.glb` | **ANO** | |
+| Potkan `under_rat` | podzemí | `assets/models/under_rat.glb` | **NE** | Priorita 3 (0 použití v kódu, skoro nevidět). |
+| Fanda (opilý pod vlekem) | pole | – | **ANO (přes recyklaci)** | Používá `villager_cap`; vlastní unikátní model by byl bonus. Priorita 3. |
+| Babička na gauči | obrazovka odpočinku | – | **ANO (přes recyklaci)** | Používá `villager_scarf_carry`. |
+
+## 2. Vozidla a velké rekvizity
+
+| Objekt | Scéna / použití | Soubor | Tripo | Poznámka / priorita |
+|---|---|---|---|---|
+| Škoda (`car_teal`) | ulice, zaparkovaná auta | `assets/tripo/props/car_skoda.glb` | **ANO** | |
+| Trabant (`car_pink`) | ulice | `car_trabant.glb` | **ANO** | |
+| Wartburg (`car_wartburg`) | ulice | `car_wartburg.glb` | **ANO** | |
+| Traktor | pole, JZD | `tractor.glb` | **ANO** | |
+| Mateřská loď (`mothership`, 13 použití) | obloha, okno, finále | `assets/models/mothership.glb` | **NE** | Viditelná v nebi i oknech. **Priorita 1.** |
+| Raketa (`raketa`) | náměstí | `assets/models/raketa.glb` | **NE** | Dominanta náměstí. **Priorita 1.** |
+| Vlek / přívěs, kombajn, kamion, další stroje JZD | pole, JZD | – (procedurálně v `zones/*.gd`) | **NE** | Vyžaduje projít `jzd_props.gd`. **Priorita 2.** |
+
+## 3. Příroda (část 2: pole / les / JZD)
+
+| Objekt | Soubor | Tripo | Poznámka |
+|---|---|---|---|
+| Dub | `assets/nature/tree_oak.glb` | **ANO** | MultiMesh přes `zones/nature.gd`. |
+| Mrtvý strom | `tree_dead.glb` | **ANO** | |
+| Keř | `bush.glb` | **ANO** | |
+| Trs trávy | `grass.glb` | **ANO** | |
+| Vesnické stromy `oak`, `oak2`, `oak3` (155/43/27 použití) | `assets/models/oak*.glb` | **NE** | Procedurální koruny, nejviditelnější věc v dosahu kamery v části 1. **Priorita 1.** |
+| Borovice `pine`, `pine2` (133/62) | `assets/models/pine*.glb` | **NE** | **Priorita 1.** |
+| Ovocný strom `fruit_tree` (63), `bush_round` (44) | `assets/models/` | **NE** | Priorita 2. |
+| Živé ploty `hedge`, `hedge2`, `hedge3` (212/67/64) | `assets/models/hedge*.glb` | **NE** | Hodně instancí, vhodné jako jedna Tripo textura. Priorita 2. |
+| Květinový záhon `flowerbed` (128), `flower_box`, `plant` | `assets/models/` | **NE** | Priorita 3. |
+| Seno `hay` (23), kopec `hill` (34) | `assets/models/` | **NE** | Priorita 3. |
+
+## 4. Zbraně
+
+| Objekt | Soubor | Tripo | Poznámka / priorita |
+|---|---|---|---|
+| Brokovnice, pistole a další zbraně hráče | součást `assets/models/hero.glb` | **NE** | Pozor: Tripo Kája zbraně nedodává, drží se procedurální. **Priorita 1** (hráč je vidí pořád). |
+| Karabina `carbine_e58` | `assets/models/carbine_e58.glb` | **NE** | Část 2. **Priorita 1.** |
+| Křesadlovka `flintlock` | `assets/models/flintlock.glb` | **NE** | Priorita 2. |
+| Pytle s pískem `sandbags` (16) | `assets/models/sandbags.glb` | **NE** | Barikády. Priorita 2. |
+| Bedny `crate`, `crate_small`, sud `barrel` (13), pytle | `assets/models/` | **NE** | Priorita 2. |
+
+## 5. Budovy a okolí vsi (všechno procedurální)
+
+| Objekt | Použití | Tripo | Priorita |
+|---|---|---|---|
+| Rodinné domy `house_a` … `house_h`, `house_kostka(2)`, `house_bungalow(2)` | ulice, sídliště | **NE** | 2 (velké, od blízka vidět; kandidáty na Tripo textury). Varianty `_v4`, `_v6` jsou starší verze, nepoužité. |
+| Paneláky `panelak_t5/t6/t7`, `panelak3`, `panelak3b` | sídliště | **NE** | 2 |
+| Kulturák `kulturak`, `kulturni_dum`, obchodní dům `obchodni_dum`, hasičárna `hasicarna`, pošta `posta`, kaple `kaple`, samoška `samoska`, obchod `shop_a`, hřbitov `hrbitov`, hřiště `hriste`, kravín `kravin`, maják `lighthouse` | náměstí, vesnice | **NE** | 2 |
+| Plot `fence`, drátěný plot `fence_wire` (186), brána `gate`, `gate_pillar` (72) | celé město | **NE** | 3 (levné, hodně instancí) |
+| Lampy `lamp` (92), `lamp2`, trafo `trafo`, telefonní budka `phonebooth`, popelnice `trash_bin` (32), poštovní schránka, studna `well`, lavička | ulice | **NE** | 3 |
+| Číslo domu `house_number_plate` (30), `manhole` (23), `panels`, plakáty `poster*` | detaily | **NE** | 4 |
+| Odpadky `junk_*` (kolo, žebřík, pneumatika, trakař, kbelík…) | litter v ulicích | **NE** | 3 |
+| Podzemí `under_*` | podzemní sekce | **NE** | 4 |
+
+## 6. Interiéry
+
+| Objekt | Soubor | Tripo | Poznámka / priorita |
+|---|---|---|---|
+| ÚV: stůl, sedák, projektor, psací stroj, lustr, reproduktor, dveře, hodiny, CRT, telefon, rádio, knihovna, věšák, rostlina, stojací lampa, koš | `assets/tripo/uv/uv_*.glb` (16 kusů) | **ANO** | Všech 19 ÚV rekvizit (s úředníky) hotových. |
+| Interiér obývacího pokoje (obrazovka odpočinku): `sofa`, `sofa_cs`, `tvstand`, `coffeetable`, `crt`, `radio`, `floorlamp`, `bookshelf`, `wallunit`, `wardrobe`, `fridge`, `kitchen`, `bed`, `bunkbed`, `desk`, `kidsdesk`, `nightstand`, `chair`, `chandelier`, `guitar`, `boombox`, `amp`, `phonetable`, `wallshelf`, `coatrack` | `assets/models/` | **NE** | Rest screen je blízko kamery. **Priorita 2.** Část dílů má už Tripo ÚV analog (`uv_crt`, `uv_radio`, `uv_bookshelf`, `uv_coatrack`, `uv_floorlamp`, `uv_plant`), které se dají recyklovat bez nových kreditů. |
+| `uv` (budova ÚV zvenku) | `assets/models/uv.glb` | **NE** | Priorita 2. |
+
+## 7. Doporučené pořadí dál
+
+1. **Zdarma (bez kreditů):** zapojit už vygenerovaný `burrower.glb`; použít Tripo `uv_*` rekvizity i v obýváku (`crt`, `radio`, `bookshelf`, `coatrack`, `floorlamp`, `plant`); přepnout honičku (`chase_gag`) na Tripo „panic“ modely.
+2. **Priorita 1 (až budou kredity):** mateřská loď, raketa, vesnické `oak`/`pine`, zbraně (brokovnice, karabina).
+3. **Priorita 2:** domy a paneláky (nebo jen Tripo textury na stávající tvary), obývací pokoj, vlek/stroje JZD, hedge, sandbags/bedny.
+4. **Priorita 3–4:** ploty, lampy, odpadky, detaily, podzemí.
+
+## 8. Jak pokračovat technicky
+
+- Pipeline: `tools/tripo_specs.py` → `tools/tripo_character.py` / `tripo_neighbour.py` / `tripo_uv.py` → `tools/prepare_*_tripo.py` (Blender) → zápis do `art.gd`.
+- Klíč dodává `tools/run_tripo.py`; **neukládat do repa**. Výstupy a hlášené kredity: `assets/tripo/provenance.json`, `assets/tripo/neighbours/provenance.json`, `tools/tripo_uv_tasks.json`.
+- Starší dokumentace: `docs/TRIPO_KAJA.md`, `docs/CLAUDE_KAJA_TRIPO_HANDOFF.md`, `docs/tripo_neighbours/`.
+- Statické Tripo props nahrazují původní modely přes `Art.TRIPO_PROPS`; `--legacy-props` / `--legacy-villagers` vrací původní pro porovnání.
+- Tabulku aktualizovat při každém novém modelu (změnit sloupec **Tripo** a přidat soubor).
