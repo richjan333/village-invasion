@@ -21,7 +21,7 @@ static func chunk(parent: Part2Kit, title: String) -> Part2Kit:
 const ROLES := [
 	{"model": "villager_old", "x": 1074.0, "role": "granny"},
 	{"model": "villager_m3", "x": 1102.0, "role": "hubacek"},
-	{"model": "villager_cap", "x": 1173.2, "role": "guard"},
+	{"model": "villager_cap", "x": 1170.2, "role": "guard"},
 	{"model": "villager_m3", "x": 1238.0, "role": "kuba"},
 	{"model": "villager_cap", "x": 1288.0, "role": "novotny"},
 ]

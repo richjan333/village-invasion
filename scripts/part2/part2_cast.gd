@@ -34,6 +34,8 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 		var actor := a as StageActor
 		if actor and actor.role != "":
 			actors[actor.role] = actor
+	if actors.has("guard"):
+		(actors["guard"] as StageActor).give_pistol()
 	_bind_lives()
 	_make_hunter()
 	_make_bozenka()

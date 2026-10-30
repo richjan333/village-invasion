@@ -214,8 +214,19 @@ static func _container(k: Part2Kit, x: float, z: float) -> void:
 
 static func _gate(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryGate")
-	c.box(Vector3(1170, 1.6, -6), Vector3(3.8, 3.2, 3.2), Color("8a5a40"))
-	c.box(Vector3(1170, 1.9, -4.35), Vector3(2.8, 1.1, 0.06), Color("3b5559"))
+	# Hollow gatehouse: the guard stands inside and is seen through the window.
+	var wall := Color("8a5a40")
+	c.box(Vector3(1170, 0.08, -6), Vector3(3.8, 0.16, 3.2), Color("5c564b"))
+	c.box(Vector3(1170, 1.6, -7.5), Vector3(3.8, 3.2, 0.2), wall)
+	c.box(Vector3(1168.1, 1.6, -6), Vector3(0.2, 3.2, 3.2), wall)
+	c.box(Vector3(1171.9, 1.6, -6), Vector3(0.2, 3.2, 3.2), wall)
+	c.box(Vector3(1170, 3.3, -6), Vector3(4.1, 0.2, 3.5), Color("5f4033"))
+	c.box(Vector3(1170, 0.6, -4.5), Vector3(3.8, 1.2, 0.2), wall)
+	c.box(Vector3(1170, 2.95, -4.5), Vector3(3.8, 0.5, 0.2), wall)
+	c.box(Vector3(1168.4, 1.95, -4.5), Vector3(0.6, 1.5, 0.2), wall)
+	c.box(Vector3(1171.6, 1.95, -4.5), Vector3(0.6, 1.5, 0.2), wall)
+	c.box(Vector3(1170, 1.25, -4.35), Vector3(2.9, 0.08, 0.35), Color("3b5559"))
+	c.light(Vector3(1170, 2.8, -5.4), WARM, 1.2, 4.0)
 	c.label("OPRAVÁRENSKÝ ZÁVOD\nVSTUP JEN NA PROPUSTKU", Vector3(1175, 4.4, -4.1), 56, 0.0045, YELLOW)
 	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), RUST)
 	c.box(Vector3(1177.0, 1.7, -6), Vector3(6, 0.18, 0.2), Color("ddd4b6"))
@@ -238,7 +249,7 @@ static func _gate(k: Part2Kit) -> void:
 			tw.tween_property(alien, "rotation:y", 0.4, 0.4)
 			tw.tween_property(alien, "position:y", 0.18, 0.35)
 			tw.tween_property(alien, "position:y", 0.0, 0.35)
-	c.prop("villager_cap", Vector3(1173.2, 0, -5.8), 1, 90, false, false)
+	c.prop("villager_cap", Vector3(1170.2, 0.16, -5.6), 1, 90, false, false)
 	c.label("BEZ RAZÍTKA ANI KROK!", Vector3(1175.5, 3.0, -4.9), 48, 0.0035, WARM)
 	Life.finish(c)
 

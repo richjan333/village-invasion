@@ -51,6 +51,7 @@ var _smoke_cd := 0.0       # countdowns for the damage smoke / sparks (no Timers
 var _spark_cd := 0.0
 var _broke_50 := false     # the 50 % / 25 % hit effects fire once
 var _broke_25 := false
+static var flat_ranges: Array[Vector2] = []      # x spans (the narrow walkway) where aliens are drawn on the hero's plane, not in the road lane
 var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
 var arena := false         # on the square: free movement in X and Z toward the hero, from every side
 var _orbit := 1.0 if randf() < 0.5 else -1.0
@@ -235,6 +236,9 @@ func _physics_process(delta: float) -> void:
 	var want_z := LANE_Z
 	if target and is_instance_valid(target):
 		want_z = LANE_Z * smoothstep(LANE_NEAR, LANE_FAR, absf(dx))
+	for span in flat_ranges:
+		if global_position.x > span.x and global_position.x < span.y:
+			want_z = 0.0
 	_vz = lerpf(_vz, want_z, minf(delta * 3.0, 1.0))
 	_model.position.z = _vz
 	if cfg.get("ranged", false):
