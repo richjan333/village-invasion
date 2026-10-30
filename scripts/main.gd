@@ -26,6 +26,33 @@ func _editor_play_from() -> void:
 		_args.append("--start-x=%s" % cf.get_value("play", "x", 0.0))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
+# `-- --start=<part>` begins at the start of one part of the game (no intro, hero armed). `--start=list` prints the names. Part 1 = metres of the village,
+# part 2 = the Part2.ZONES ids; "uv" starts the Committee scene right away. Other dev flags still combine with it.
+const START_PARTS := {
+	"ulice": 2.0, "rodinne": 6.0, "sidliste": Level.ES_START, "stara": 215.0 + Level.EX + Level.ES, "tuzex": 300.0 + Level.EX + Level.ES,
+	"sidliste2": 348.0 + Level.EX + Level.ES, "okraj": 390.0 + Level.EX + Level.ES, "namesti": Level.SQ_X0 - 14.0,
+}
+const START_ALIASES := {"za-uv": "estate", "prumysl": "industry", "pole": "fields", "les": "forest", "jzd": "jzd"}
+
+func _apply_start() -> void:
+	var part := _opt("--start=")
+	if part == "" or part == "dum":
+		return
+	var p2 := String(START_ALIASES.get(part, part))
+	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"]):
+		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd")
+		if part != "list":
+			push_error("unknown --start=%s" % part)
+		get_tree().quit(0 if part == "list" else 1)
+		return
+	_args.append("--skipintro")
+	if START_PARTS.has(part):
+		_args.append("--start-x=%s" % START_PARTS[part])
+	elif part == "uv":
+		_args.append("--clip-win")
+	else:
+		_args.append("--part2=%s" % p2)
+
 func _flag(name: String) -> bool:
 	return name in _args
 
@@ -37,6 +64,7 @@ func _opt(prefix: String) -> String:
 
 func _ready() -> void:
 	_editor_play_from()
+	_apply_start()
 	var death_arg := _opt("--deathstyle=").to_upper()
 	if death_arg in ["A", "D"]:
 		Enemy.death_style = death_arg
