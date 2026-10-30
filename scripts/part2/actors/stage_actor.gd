@@ -246,6 +246,22 @@ func give_rifle(rifle_model := "carbine_e58", scale_f := 1.1) -> void:
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rifle.visible = false
 
+# A small sidearm held in front of the chest for good (the gatehouse guard); nothing to aim, it is only to be seen.
+func give_pistol() -> void:
+	var pistol := Node3D.new()
+	pistol.position = Vector3(0.34, 1.28, 0.05)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("22262a")
+	for part in [[Vector3(0.26, 0.08, 0.05), Vector3(0.1, 0.0, 0.0)], [Vector3(0.06, 0.16, 0.05), Vector3(0.0, -0.1, 0.0)]]:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = part[0]
+		b.material = dark
+		m.mesh = b
+		m.position = part[1]
+		pistol.add_child(m)
+	model.add_child(pistol)
+
 # Raise the gun toward a point (world) and hold it there; call lower_gun() to put it down.
 func aim_at(world_point: Vector3) -> void:
 	var from := global_position + Vector3(0, 1.15, 0)
