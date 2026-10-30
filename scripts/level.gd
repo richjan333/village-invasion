@@ -811,6 +811,8 @@ func _neighbour_realize(model: String, armed: bool, mode: String, pos: Vector3, 
 	if open_window:
 		_open_window(pos.x, pos.y + 0.76)
 	var neighbour := _npc(model, armed, mode, pos, face, p2)
+	if mode == "cover" and pos.y < 1.0 and not panel.is_empty():      # a ground-floor doorway has no railing to hide behind: ducking must not sink him into the floor
+		neighbour._duck_depth = .1
 	if mode == "window" and not panel.is_empty():
 		neighbour._window_wall_z = -.16
 		neighbour._window_pose(0.0, 1.0)

@@ -43,12 +43,19 @@ func _physics_process(delta: float) -> void:
 		Fx.burst(hit.position, color, 8, 3.0, 0.06, 0.3)
 		if arena:
 			CrowdPerson.shock(get_tree(), hit.position, 4.5)
-		if not Destructible.hit(hit.collider, hit.position, damage) and arena:
-			HitMarks.add(hit.position, hit.normal, true)
+		var broke := Destructible.hit(hit.collider, hit.position, damage)
+		if arena:
+			if not broke:
+				HitMarks.add(hit.position, hit.normal, true)
+		elif not broke and hit.normal.z > 0.5 and hit.position.y > 0.2 and EstateDamage.in_estate(hit.position.x):
+			EstateDamage.strike(hit.position, damage)
 		queue_free()
 		return
 	global_position = to
 	if not arena and to.z < 0.0 and to.z > -1.2 and FenceDamage.hit(get_tree(), to, damage):      # a miss flies on into the garden fence behind the hero
+		queue_free()
+		return
+	if not arena and EstateDamage.hit(to, velocity, damage):      # a miss flies on into the facade of an estate block
 		queue_free()
 		return
 	if not arena and _cover_absorbs(to):
