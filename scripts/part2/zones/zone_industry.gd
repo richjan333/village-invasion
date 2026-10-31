@@ -339,13 +339,13 @@ static func evidence() -> Dictionary:
 # (flashes, tracers, smoke at z <= -24, well behind the halls) that has nothing to do with the hero.
 static func _civil_defense(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryCivilDefense")
-	Civil.barricade(c, 1163.0, -6.5, 12.0)
-	c.label("ZÓNA CIVILNÍ OBRANY\nPRŮCHOD PO PÁSCE", Vector3(1163, 3.6, -6.2), 52, 0.004, YELLOW)
+	Civil.barricade(c, 1163.0, -4.0, 12.0)
+	c.label("ZÓNA CIVILNÍ OBRANY\nPRŮCHOD PO PÁSCE", Vector3(1163, 3.6, -3.7), 52, 0.004, YELLOW)
 	Life.finish(c)
 	var defenders := [["villager_f3", 1159.6, 1.0], ["villager_m3", 1161.2, 1.0], ["villager_old", 1166.4, 1.0]]
 	for i in defenders.size():
 		var d: Array = defenders[i]
-		var a := StageActor.create(k.root, String(d[0]), Vector3(float(d[1]), 0, -8.2), 0, "civil%d" % i)
+		var a := StageActor.create(k.root, String(d[0]), Vector3(float(d[1]), 0, -5.8), 0, "civil%d" % i)
 		a.face(float(d[2]))
 		Civil.armband(a)
 		if i == 1:
