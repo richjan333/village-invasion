@@ -108,6 +108,19 @@ Odhady délky jsou pro první průchod.
 - **Technika:** letadlo stojí v okně kamery, scenérie se posouvá. Dlaždice pole/les/mraky po 100–200 m, recyklované.
   Pozadí parallaxou (mraky, obzor, mateřská loď roste). Žádné kilometry stavěného světa.
 
+**Stav prototypu (milník 1, 2026-10-31): šedý box hotový a otestovaný.** Samostatná scéna, do hry pěšky zatím nesahá.
+- Kód: `scripts/part3/flight/` (`FlightRoute` čísla a tabulka nepřátel, `FlightPlane`, `FlightEnemy`, `FlightScenery`,
+  `FlightLevel`, autopilot `FlightBot`), scéna `scenes/tests/flight_test.tscn`.
+- Hrát: `godot --path . res://scenes/tests/flight_test.tscn` (šipky / WASD, levé tlačítko karabina, Shift / pravé tlačítko
+  postřik, R přebít, Enter po přistání znovu). `-- --flight-x=3700` začne jinde (pole 0, mraky 1800, loď 3600, paluba 5000),
+  `-- --flightbot` letí autopilot, `-- --shot=f.png --flight-x=600` snímek.
+- Test: `godot --headless --fixed-fps 60 --path . res://scenes/tests/flight_test.tscn -- --flighttest`
+  (17 kontrol: náraz do země nezabije, strop, plyn 18–40 m/s, karabina, postřik zastaví talířek zezadu, talířek bez postřiku narazí,
+  sud doplní chemii, varovný paprsek neublíží a aktivní ano, rychlé přistání odskočí, přelet paluby = nový nájezd, pomalé přistání,
+  oživení na začátku úseku, autopilot proletí a přistane s nesmrtelností i bez ní). **Stav: prošel.**
+- Délka letu autopilotem: ~3 min (186 s), cíl návrhu 6–8 min. Prodloužit až po Richově vyzkoušení (víc vln, delší úseky).
+- Ladit ručně: tempo nepřátel, síla postřiku, jak čitelné jsou paprsky, jestli kamera ukazuje dost dopředu.
+
 ### 3.6 Přistání na talíři (1 min)
 - Na konci letu se otevře přistávací plocha na hřbetu lodi. Hráč musí zpomalit a trefit pás (jednoduchá zkouška:
   výška a rychlost v toleranci, jinak průlet a nový nájezd). Letadlo dosedne, Kája vyskočí.
