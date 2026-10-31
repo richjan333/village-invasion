@@ -53,6 +53,90 @@ func _apply_start() -> void:
 	else:
 		_args.append("--part2=%s" % p2)
 
+# F5 (scripts/cheats.gd): skip to the start of the next part, in the order of `--start=list`.
+const SKIP_STAGES := ["dum", "ulice", "rodinne", "sidliste", "stara", "tuzex", "sidliste2", "okraj", "namesti", "uv", "estate", "industry", "fields", "forest", "jzd"]
+
+func _skip_stage_now() -> int:
+	if Game.part2:
+		return SKIP_STAGES.find(Part2.zone_id(Part2.route_x(player.global_position.x)))
+	if _uv_scene_started:
+		return SKIP_STAGES.find("uv")
+	var x := player.global_position.x
+	var now := 0
+	for i in SKIP_STAGES.size():
+		if START_PARTS.has(SKIP_STAGES[i]) and x >= float(START_PARTS[SKIP_STAGES[i]]) - 0.5:
+			now = i
+	return now
+
+# Returns the name of the part the hero was moved to ("" when there is no next part right now).
+func skip_to_next_part() -> String:
+	if _uv_scene_started and not Game.part2:
+		return ""      # the Committee briefing is playing
+	var next := _skip_stage_now() + 1
+	if next >= SKIP_STAGES.size():
+		return ""
+	var part: String = SKIP_STAGES[next]
+	if Game.state == Game.State.INTRO:      # the intro and the house are skipped like with --skipintro
+		_pickup_gun(true)
+		story.skip()
+		player.locked = false
+	if START_PARTS.has(part):
+		player.set_inside(false)
+		cheats.teleport_to(float(START_PARTS[part]))
+	elif part == "uv":
+		player.set_inside(false)
+		player.set_arena(true)
+		arena.debug_finish_fight()
+		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
+		cam.snap()
+	else:
+		if not Game.part2:
+			begin_part2()
+		for z in Part2.ZONES:
+			if z.id == part:
+				Part2.set_frame_b(float(z.x0) >= Part2.JUNCTION_X)
+				cam.turn_finished = Part2.frame_b
+				player.velocity = Vector3.ZERO
+				player.global_position.x = Part2.world_x(float(z.x0) + 4.0)
+				cam.snap()
+				while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
+					director._next += 1      # a jump into a zone skips the fights behind the hero
+	return part
+
+# Dev: `godot --headless --path . -- --skiptest` presses F5 through every part and checks where the hero ends up.
+func _skiptest() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var fails: Array[String] = []
+	var seen: Array[String] = []
+	for i in SKIP_STAGES.size() + 2:
+		var part := skip_to_next_part()
+		if part == "uv":      # the Committee briefing plays; let it run (or skip it) until part 2 starts
+			if player.global_position.distance_to(Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)) > 1.0:
+				fails.append("uv: hero not at the Committee door")
+			var t := 0.0
+			while not Game.part2 and t < 120.0:
+				await get_tree().create_timer(0.5).timeout
+				t += 0.5
+			if not Game.part2:
+				fails.append("uv: the briefing never started part 2")
+				break
+			seen.append(part)
+			seen.append("estate")      # the briefing ends at the start of the estate behind the Committee
+			continue
+		await get_tree().process_frame
+		if part == "":
+			break
+		seen.append(part)
+		var expect := float(START_PARTS[part]) if START_PARTS.has(part) else Part2.world_x(float(Part2.ZONES[SKIP_STAGES.find(part) - SKIP_STAGES.find("estate")].x0) + 4.0)
+		if absf(player.global_position.x - expect) > 1.0:
+			fails.append("%s: x %.1f, expected %.1f" % [part, player.global_position.x, expect])
+		if _skip_stage_now() != SKIP_STAGES.find(part):
+			fails.append("%s: stage detected as %d" % [part, _skip_stage_now()])
+	if seen != SKIP_STAGES.slice(1):
+		fails.append("visited %s" % [seen])
+	print("SKIPTEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)
+
 func _flag(name: String) -> bool:
 	return name in _args
 
@@ -185,6 +269,8 @@ func _ready() -> void:
 		var tests = load("res://scripts/part2/enemies/enemy_tests.gd").new()
 		add_child(tests)
 		tests.run.call_deferred(self, "rider" if _flag("--ridertest") else "burrower")
+	if _flag("--skiptest"):
+		_skiptest.call_deferred()
 	if _flag("--turntest"):
 		_turntest.call_deferred()
 	if _opt("--shot-turn=") != "" and _opt("--part2=") == "" and not _flag("--part2"):

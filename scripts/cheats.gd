@@ -1,7 +1,8 @@
 class_name Cheats
 extends Node
 # Dev cheats on the function keys (also as flags: --god, --infammo, --nospawn):
-#   F1 godmode   F2 infinite ammo   F3 kill every alien   F4 alien spawner on / off   F5 heal + refill
+#   F1 godmode   F2 infinite ammo   F3 kill every alien   F4 alien spawner on / off   F5 skip to the start of the next part
+#   F10 heal + refill
 #   F6 teleport to the next zone (Shift: previous)   F7 teleport onto the square   F8 end the fight on the square (the door opens)
 
 var player: Player
@@ -24,6 +25,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			spawner.active = not spawner.active
 			Game.say("CHEAT: útočníci %s" % ("zapnuti" if spawner.active else "vypnuti"), 1.6)
 		KEY_F5:
+			var part: String = (get_parent() as Node).skip_to_next_part()
+			Game.say("CHEAT: další část – " + part if part != "" else "CHEAT: dál už se přeskočit nedá", 1.6)
+		KEY_F10:
 			player.heal(Player.MAX_HEALTH)
 			player.ammo = player.max_ammo
 			player.reloading = false
