@@ -516,6 +516,9 @@ func _shot() -> void:
 		await get_tree().create_timer(1.0).timeout
 		player.global_position = Level.LOFT_BASE + Vector3(0, 0.05, 0)
 		story._climb_loft(true)
+	if _opt("--shot-mouse=") != "":      # dev: put the mouse (reticle) at x,y in the viewport for a screenshot
+		var mp := _opt("--shot-mouse=").split(",")
+		get_viewport().warp_mouse(Vector2(float(mp[0]), float(mp[1])))
 	if _flag("--shot-bolts"):      # dev: alien bolts fly across the street into the estate facade (use with --shot-x and --shot-delay=4)
 		var bx := player.global_position.x
 		for i in 40:
