@@ -16,6 +16,7 @@ static func zm(z: float) -> float:
 	return z if z >= -4.0 else -4.0 + (z + 4.0) * ZK
 
 const SIDE_S := 0.8                         # the culture house and the department store were scaled to 80 % when the square was narrowed
+const CUT_Z := 13.0                         # z of the cut face of the ground in front of the square (the street's own face is at Level.FACE_Z)
 const FRONT := -30.6                         # z of the front face of the culture house and the department store
 const UV_FRONT := -29.2
 const UV_X := X0 + 33.5
@@ -129,7 +130,19 @@ static func _floor(L: Level) -> void:
 	# (it starts at the square: along the street the cut face with the sewer stays visible down to the square)
 	var gx0 := X0 - 2.0
 	var gx1 := X1 + 70.0
-	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + 30.0) / 2.0), Vector3(gx1 - gx0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
+	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + CUT_Z) / 2.0), Vector3(gx1 - gx0, 0.08, CUT_Z - 4.6), Color(0.38, 0.48, 0.32))
+	# the ground ends in front of the square in its own cut face, so the cross-section with the sewer carries on under the square
+	var cut := Underground.new()
+	cut.name = "SquareCrossSection"
+	cut.x0 = gx0
+	cut.x1 = gx1
+	cut.seed_v = 21
+	cut.face_z = CUT_Z
+	cut.add_to_group("level_code")      # kept when the world is loaded from scenery.tscn (see Level._keep_square_from_code)
+	L.add_child(cut)
+	# below the street's cut face (4.6) and in front of the square's one there is only void: close it with a dark floor at the bottom of the cut
+	var floor_box := L._box(Vector3(gx0 - 60.0, -15.4, (4.6 + CUT_Z) / 2.0), Vector3(124.0, 2.0, CUT_Z - 4.6), Color(0.22, 0.19, 0.18))
+	floor_box.add_to_group("level_code")
 	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + sx(60.0), 0.06, 30.0), Level.GROUND_GRASS)
 	# a ring of darker paving and the beds around the rocket
 	for r in [[11.0, Color(0.58, 0.56, 0.53), 0.035], [7.5, Color(0.66, 0.63, 0.6), 0.05]]:      # distinct heights: coplanar tops z-fought (flicker around the rocket)

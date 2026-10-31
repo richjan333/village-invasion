@@ -1208,7 +1208,7 @@ func _ground() -> void:
 		add_child(u)
 		ux += 120.0
 		ui += 1
-	_ruler()
+	# _ruler()      # the metre rule on the cut face (ticks and distances) is switched off at the user's request
 	# painted dashes down the road for readability of movement
 	var x := -3.0
 	while x < MAX_X:
