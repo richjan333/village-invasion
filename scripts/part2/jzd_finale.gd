@@ -555,7 +555,7 @@ func end_summary() -> String:
 	var text := "Zachráněny 3 krávy. Zbytek stáda mimo katastr.\nTAJNÉ – MLÉKO: %d/5   %s" % [evidence.found.size(), "  ".join(marks)]
 	if evidence.found.size() >= 5:
 		text += "\nPlná zpráva odemkla Kájův komentář ke 3. části: „Zítra se zeptám, proč zrovna krávy.“"
-	return text + "\n\nEnter – hrát znovu"
+	return text + "\n\nEnter – pokračovat 3. částí"
 
 func _exit_tree() -> void:
 	for span in _covers:

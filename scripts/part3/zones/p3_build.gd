@@ -1,0 +1,98 @@
+class_name P3Build
+extends RefCounted
+# Shared pieces of the part-3 zones (docs/DESIGN_part3_talir.md): the field road, tree rows, rest huts, covers and telegraph poles.
+# Same conventions as the part-2 zones: route x, hero plane z = 0, scenery in negative z, nothing solid in the lane except covers.
+
+const ROAD := Color("8f7b5c")
+const RUT := Color("5f5142")
+const WOOD := Color("65563f")
+const ROOF := Color("414e51")
+
+# The dirt road with two wheel ruts along the lane.
+static func road(k: Part2Kit, x0: float, x1: float, col := ROAD) -> void:
+	var mid := (x0 + x1) * 0.5
+	k.box(Vector3(mid, 0.015, -0.6), Vector3(x1 - x0, 0.05, 5.4), col)
+	for z in [-1.85, 0.8]:
+		k.box(Vector3(mid, 0.048, z), Vector3(x1 - x0, 0.018, 0.24), RUT)
+
+# Rows of trees behind the lane, batched per 30 m chunk (like the night forest), with an opening around `gaps`.
+static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models: Array, rows := 3, gaps: Array = []) -> void:
+	var chunk := 0
+	var x := x0
+	while x < x1:
+		var holder := Node3D.new()
+		holder.name = "P3Trees%d_%d" % [seed_base, chunk]
+		k.root.add_child(holder)
+		var t := Part2Kit.new(holder)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_base + chunk
+		for row in rows:
+			var count := 8 if row == 0 else 6
+			for i in count:
+				var tx := x + i * (3.8 if row == 0 else 5.0) + rng.randf_range(-1.3, 1.3)
+				if tx > x1:
+					continue
+				var skip := false
+				for g in gaps:
+					if row == 0 and absf(tx - float(g)) < 7.0:
+						skip = true
+				if skip:
+					continue
+				var tz := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
+				var model: String = models[(i + row + chunk) % models.size()]
+				var tree := t.prop(model, Vector3(tx, 0, tz), rng.randf_range(1.9, 2.8), rng.randf_range(0, 360), false, false)
+				if tree:
+					tree.scale.x *= rng.randf_range(0.85, 1.2)
+		Art.merge_static(holder, [])
+		for mesh in holder.find_children("Merged", "MeshInstance3D", true, false):
+			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mesh as MeshInstance3D).visibility_range_end = 95.0
+			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
+		x += 30.0
+		chunk += 1
+
+# A small wooden hut whose door faces the lane (z ≈ -3.1): the rest spots of Part2Checkpoints walk the hero in here.
+static func hut(k: Part2Kit, x: float, title: String, lamp := true) -> void:
+	k.box(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("6b5d45"))
+	k.box(Vector3(x, 2.9, -4.4), Vector3(5.0, 0.2, 3.0), ROOF)
+	k.box(Vector3(x, 1.1, -3.13), Vector3(1.1, 2.2, 0.04), Color("141a1a"))
+	k.box(Vector3(x - 0.55, 1.1, -3.08), Vector3(0.1, 2.2, 0.08), Color("293a3c"))
+	k.label(title, Vector3(x, 2.5, -3.08), 48, 0.0035)
+	if lamp:
+		k.box(Vector3(x, 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)
+	k.solid(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5))
+
+# Low covers in front of the lane (z = +1.5), registered with Game.covers (world x) like the fields' sandbags.
+static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:
+	for x in xs:
+		if model == "logs":      # a pile of three logs (the forest has no sandbags)
+			for i in 3:
+				k.cyl(Vector3(float(x), 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338"))
+		else:
+			var prop := k.prop(model, Vector3(float(x), 0, 1.5), 1.0, 0, false)
+			if prop:
+				Art.merge_static(prop, [])
+		k.solid(Vector3(float(x), 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
+		var span := Vector2(Part2.world_x(float(x) - 1.3), Part2.world_x(float(x) + 1.3))
+		if not Game.covers.has(span):
+			Game.covers.append(span)
+
+# Wooden telegraph poles with a sagging wire, far enough back to stay out of the fight.
+static func poles(k: Part2Kit, x0: float, x1: float, z := -11.0, step := 32.0) -> void:
+	var x := x0
+	while x <= x1:
+		k.cyl(Vector3(x, 3.6, z), 0.13, 7.2, Color("5b4a36"), false)
+		k.box(Vector3(x, 6.8, z), Vector3(0.12, 0.12, 1.6), Color("5b4a36"))
+		if x + step <= x1:
+			for zz in [z - 0.65, z + 0.65]:
+				Life.beam(k, Vector3(x, 6.85, zz), Vector3(x + step, 6.85, zz), 0.025, Color("2c2c2c"))
+		x += step
+
+const Life = preload("res://scripts/part2/zones/estate_life.gd")
+
+# A sign on two legs facing the camera.
+static func signpost(k: Part2Kit, x: float, z: float, text: String, board := Color("d1bd82"), ink := Color("343e32")) -> void:
+	k.cyl(Vector3(x - 1.2, 1.2, z), 0.08, 2.4, WOOD, false)
+	k.cyl(Vector3(x + 1.2, 1.2, z), 0.08, 2.4, WOOD, false)
+	k.box(Vector3(x, 2.1, z), Vector3(3.2, 0.9, 0.1), board)
+	k.label(text, Vector3(x, 2.1, z + 0.07), 52, 0.0038, ink, board.lightened(0.15))

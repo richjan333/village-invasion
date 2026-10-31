@@ -13,7 +13,14 @@ const ZONES := [
 	{"id": "fields", "name": "POLE", "x0": 1348.0, "x1": 1548.0},
 	{"id": "forest", "name": "LES", "x0": 1548.0, "x1": 1728.0},
 	{"id": "jzd", "name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1948.0},
+	# Part 3 "Čmelák" (docs/DESIGN_part3_talir.md): the same route goes on behind the farm, closed until Part3Story opens it.
+	{"id": "zetor", "name": "POLNÍ CESTA", "x0": 1948.0, "x1": 2240.0, "part": 3},
+	{"id": "les3", "name": "LES ZA DRUŽSTVEM", "x0": 2240.0, "x1": 2420.0, "part": 3},
+	{"id": "pole3", "name": "POLE U LETIŠTĚ", "x0": 2420.0, "x1": 2590.0, "part": 3},
+	{"id": "letiste", "name": "AGROLETIŠTĚ", "x0": 2590.0, "x1": 2800.0, "part": 3},
 ]
+const MAX_X3 := 2804.0
+static var part3_open := false      # Part3Story opens the road behind the farm; part 2 still ends at MAX_X
 
 # Public data/API always uses route coordinates; physics uses world coordinates.
 const FRAME_B_X := 1000.0
@@ -41,6 +48,10 @@ static func zone_script(id: String) -> GDScript:
 		"fields": return ZoneFields
 		"forest": return ZoneForest
 		"jzd": return ZoneJzd
+		"zetor": return ZoneZetor
+		"les3": return ZoneLes3
+		"pole3": return ZonePole3
+		"letiste": return ZoneLetiste
 	return null
 
 # Builds the whole route once (floor and every zone) under Level/Part2World.
@@ -70,6 +81,7 @@ static func build(level: Level) -> void:
 static func begin(level: Level) -> Vector3:
 	build(level)
 	frame_b = false
+	part3_open = false
 	Game.part2 = true
 	set_frame_b(false)
 	return START
@@ -110,7 +122,7 @@ static func route_x(x: float) -> float:
 static func set_frame_b(on: bool) -> void:
 	frame_b = on
 	Game.level_min_x = JUNCTION_X + FRAME_B_X - 30.0 if on else MIN_X
-	Game.level_max_x = MAX_X + FRAME_B_X if on else JUNCTION_X + 30.0
+	Game.level_max_x = (MAX_X3 if part3_open else MAX_X) + FRAME_B_X if on else JUNCTION_X + 30.0
 
 # ZoneFields remains owned by the zone author. Adapt its generated branches at
 # the frame boundary here, without changing its route-coordinate builder API.

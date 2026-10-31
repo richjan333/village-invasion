@@ -11,6 +11,9 @@ const CHECKPOINTS := [
 	{"id": "fields", "x": 1528.0, "name": "v polní boudě", "line": "KÁJA: Termoska s čajem a lékárnička. Polní bouda je záchrana.", "react": "KÁJA: Čaj z termosky je nejlepší lék."},
 	{"id": "forest", "x": 1708.0, "name": "v lesnickém přístřešku", "line": "KÁJA: Gáza na loket, hrnek čaje a chvilka klidu pod stromy.", "react": "KÁJA: Les léčí. A čaj taky."},
 	{"id": "jzd", "x": 1744.0, "name": "na vrátnici", "line": "KÁJA: Obvaz na zápěstí a čaj z konvice, než půjdu dál.", "react": "KÁJA: Dobré. Vrátnice je dneska přístav."},
+	{"id": "les3", "x": 2408.0, "name": "v hájovně", "line": "KÁJA: Hajný tu má lékárničku i čaj. Ráno po svozu se hodí obojí.", "react": "KÁJA: Tak. Letiště je kousek."},      # part 3: the huts are built by their zones (door at z ≈ -3)
+	{"id": "pole3", "x": 2578.0, "name": "v kůlně u letiště", "line": "KÁJA: Obvaz, voda z kanystru a minutu klidu mezi pytli hnojiva.", "react": "KÁJA: Voní to tu jako postřik. Hodí se."},
+	{"id": "letiste", "x": 2718.0, "name": "v dílně u hangáru", "line": "KÁJA: Mechanikova lékárnička a hrnek kafe. Pak hurá do vzduchu.", "react": "KÁJA: Tak, Čmeláku. Teď ty."},
 ]
 var last_position := Part2.START
 var last_id := "start"

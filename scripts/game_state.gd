@@ -21,6 +21,7 @@ var time := 0.0
 var covers: Array[Vector2] = []   # x ranges where a crouching hero is behind cover
 var player: Node3D = null
 var part2 := false             # part 2 (the fields and the JZD): side view after the Committee
+var part3 := false             # part 3 "Čmelák": the route behind the farm (Part3Story)
 var level_min_x := -17.0
 var level_max_x := 232.0
 
@@ -28,6 +29,7 @@ func reset() -> void:
 	state = State.INTRO
 	phase = 1
 	part2 = false
+	part3 = false
 	level_min_x = -17.0
 	level_max_x = 232.0
 	Npc.bubbles_open = 0

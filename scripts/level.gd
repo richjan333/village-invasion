@@ -24,7 +24,11 @@ const ZONES := [
 	{"name": "PRŮMYSLOVÁ ZÓNA", "x0": 1168.0, "x1": 1348.0},
 	{"name": "POLE", "x0": 1348.0, "x1": 1548.0},
 	{"name": "LES", "x0": 1548.0, "x1": 1728.0},
-	{"name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1960.0},
+	{"name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1948.0},
+	{"name": "POLNÍ CESTA", "x0": 1948.0, "x1": 2240.0},      # part 3: see Part2.ZONES
+	{"name": "LES ZA DRUŽSTVEM", "x0": 2240.0, "x1": 2420.0},
+	{"name": "POLE U LETIŠTĚ", "x0": 2420.0, "x1": 2590.0},
+	{"name": "AGROLETIŠTĚ", "x0": 2590.0, "x1": 2800.0},
 ]
 static func _env_f(name: String, dflt: float) -> float:
 	var v := OS.get_environment(name)

@@ -182,9 +182,9 @@ Rizikové věci dopředu, levné až nakonec. Každý krok končí hratelnou uk�
 | # | Milník | Proč teď | Výstup |
 |---|---|---|---|
 | 0 | ~~Odsouhlasit tento náčrt, rozhodnout 3. + 4. část a Zetor~~ **hotovo 2026-10-31** | levné, ovlivní všechno | aktualizovaný dokument |
-| 1 | **Prototyp letu v šedém boxu** | největší neznámá; když nebude bavit, mění se plán | `--flighttest`, 1 úsek, krabice místo letadla |
-| 2 | Boženka + minuta na Zetoru + bláto + `Part3` kostra + `--start=` | levné, dá páteř | scéna, zóny v šedém boxu |
-| 3 | Letiště, věž, operátor, klíče, hangár | pozemní hratelnost na známém enginu | hratelné od Boženky po vzlet |
+| 1 | **Prototyp letu v šedém boxu** (hotovo 2026-10-31) | největší neznámá; když nebude bavit, mění se plán | `--flighttest`, 1 úsek, krabice místo letadla |
+| 2 | Boženka + minuta na Zetoru + bláto + `Part3` kostra + `--start=` (hotovo 2026-10-31) | levné, dá páteř | scéna, zóny v šedém boxu |
+| 3 | Letiště, věž, operátor, klíče, hangár (hotovo 2026-10-31, šedý box) | pozemní hratelnost na známém enginu | hratelné od Boženky po vzlet |
 | 4 | Let naplno (3 úseky, talířky, paprsky, přistání) | navazuje na prototyp | hratelný let až po dosednutí |
 | 5 | Interiér talíře + paprskomet | nová sada grafiky | šedý box, pak kit |
 | 6 | Sklad + můstek + boss | závisí na paprskometu | souboj ve fázích |
@@ -193,6 +193,20 @@ Rizikové věci dopředu, levné až nakonec. Každý krok končí hratelnou uk�
 
 Druhé rozpracované vlákno upravuje pole a JZD: milníky 1 a 2 do nich nesahají (let je samostatná scéna,
 `Part3` je nový soubor). Na JZD se navazuje až v milníku 7.
+
+### Stav ve hře (2026-10-31): 3. část od Boženky po přistání na talíři
+
+- Konec 2. části: místo „hrát znovu" teď Enter pokračuje 3. částí. Rozhovor s Boženkou u výdejního okna (karta „3. část – Čmelák").
+- Trasa 2. části pokračuje za JZD (`Part2.ZONES`, `part: 3`): **polní cesta** 1948–2240 (Zetor, bahno 2192–2232), **les** 2240–2420 (svítání,
+  hájovna), **pole** 2420–2590 (dopoledne, kůlna), **agroletiště** 2590–2800 (věž 2626–2696, dílna, hangár). Do 3. části se dostane jen
+  přes `Part3Story.begin()` (`Part2.part3_open`), 2. část dál končí u JZD.
+- Kód: `scripts/part3/part3_story.gd` (Boženka, Zetor, operátor, šuplík, hangár, nástup), `zetor_ride.gd` (zpožděná odezva 0,45 s, bahno),
+  `zones/zone_zetor|les3|pole3|letiste.gd` + `zones/p3_build.gd`, let ve hře `scenes/part3_flight.tscn` (`part3_flight.gd`, konec 3. části).
+- Věž: ocelové schody nahoru po přední straně, prosklená kabina s operátorem, schody dolů na druhé straně. Kabina má dveře, které se otevřou
+  až po rozhovoru. Na cestě nahoru operátor pálí varovné výstřely (0,9 s napřed varuje); přikrčení za zábradlím odpočívadla je kryje.
+- Spuštění: `godot --path . -- --start=<místo>`, místa `bozenka`, `zetor`, `les3`, `pole3`, `letiste`, `vez`, `hangar`, `let` (rovnou let).
+  F5 pokračuje i za JZD (zetor, les3, pole3, letiste). Test: `godot --headless --path . -- --skipintro --part3test`.
+- Odpočívadla: hájovna (2408), kůlna (2578), dílna u hangáru (2718).
 
 ## 6. Zakončení a „proč krávy" – návrhy
 
