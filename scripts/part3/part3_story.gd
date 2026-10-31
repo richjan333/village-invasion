@@ -84,6 +84,13 @@ func begin(spot := "bozenka") -> void:
 		"hangar":
 			_give_key(false)
 			hud.set_objective("Odemkni hangár (E) a nasedni do Čmeláka.")
+	# Dev shots: --p3ride drives the Zetor on its own, --p3open opens the hangar right away.
+	var args := OS.get_cmdline_user_args()
+	if "--p3ride" in args and zetor.state == ZetorRide.State.PARKED:
+		interact({"id": "p3_zetor"})
+		zetor.bot_throttle = 1.0
+	if "--p3open" in args and has_key:
+		_open_hangar()
 
 # The farm's finale stays as it ended; a jump past it (dev / F5) closes it so it does not start behind the hero.
 func _close_finale(hide_it: bool) -> void:
@@ -145,6 +152,7 @@ func _make_zetor(spot: String) -> void:
 	zetor.stuck_for_good.connect(_after_mud)
 
 func _after_mud() -> void:
+	cam.distance = 15.0
 	checkpoints.last_position = Vector3(Part2.world_x(zetor.position.x + 3.2), 0.05, 0.0)
 	hud.set_objective("Pěšky přes les a pole k letišti JZD.")
 	hud.show_hint("Zetor zůstal v bahně. Dál po svých.", 5.0)
@@ -317,8 +325,9 @@ func interact(it: Dictionary) -> bool:
 			if zetor and zetor.state == ZetorRide.State.PARKED:
 				level.remove_interactable("p3_zetor")
 				zetor.mount()
-				hud.set_objective("Jeď k letišti: → plyn, ← brzda. Zetor reaguje pozdě.")
-				hud.show_hint("→ plyn · ← brzda · Zetor reaguje s půlvteřinovým zpožděním.", 6.0)
+				hud.set_objective("Jeď k letišti. Vpravo plyn, vlevo brzda.")
+				hud.show_hint("Šipka vpravo (D) = plyn, vlevo (A) = brzda. Zetor reaguje s půlvteřinovým zpožděním.", 6.0)
+				cam.distance = 18.0
 			return true
 		"p3_drawer":
 			if not has_key:

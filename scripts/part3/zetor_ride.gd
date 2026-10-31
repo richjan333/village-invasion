@@ -15,10 +15,10 @@ const ACCEL := 1.6
 const BRAKE := 3.2
 const COAST := 0.35
 const MAX_SPEED := 7.5
-const SEAT := Vector3(-0.55, 1.05, 0.0)      # where Kája stands on the footplate, relative to the tractor
+const SEAT := Vector3(-0.35, 0.5, 1.0)       # Kája rides on the side step (camera side), holding on: the cab would hide him
 const MUD_DRAG := 4.5
 const SPIN_TRIES := 2.6       # s of throttle in the mud before Kája gives up
-const YAW := 180.0            # the Tripo tractor faces -x; turned to drive +x
+const YAW := 0.0              # the Tripo tractor already faces +x (small front wheels ahead)
 
 var state := State.PARKED
 var speed := 0.0
@@ -104,7 +104,7 @@ var _last := 0.0
 func _place_player() -> void:
 	if state == State.RIDING or state == State.SINKING:
 		var p := Part2.world_x(position.x) + SEAT.x
-		player.global_position = Vector3(p, position.y + SEAT.y + (_model.position.y if _model else 0.0), 0.0)
+		player.global_position = Vector3(p, position.y + SEAT.y + (_model.position.y if _model else 0.0), SEAT.z)
 		player.velocity = Vector3.ZERO
 
 # What Kája says on the way; once each, by distance.

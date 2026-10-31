@@ -29,7 +29,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((MUD_X0 + MUD_X1) * 0.5, 0.03, -0.4), Vector3(MUD_X1 - MUD_X0 + 6.0, 0.06, 7.0), MUD)
 	for i in 9:
 		var px := MUD_X0 + 2.0 + i * 4.3
-		k.box(Vector3(px, 0.07, -1.6 + (i % 3) * 1.2), Vector3(2.6 + (i % 2), 0.02, 1.0 + (i % 3) * 0.4), Color("8fa0a8"))
+		k.box(Vector3(px, 0.07, -1.6 + (i % 3) * 1.2), Vector3(2.6 + (i % 2), 0.02, 1.0 + (i % 3) * 0.4), Color("3d4a52"))
 	for z in [-1.85, 0.8]:
 		k.box(Vector3((MUD_X0 + MUD_X1) * 0.5, 0.075, z), Vector3(MUD_X1 - MUD_X0, 0.02, 0.4), Color("2e241a"))
 	P3Build.signpost(k, MUD_X0 - 6.0, 3.6, "POZOR! MELIORACE", Color("e0c050"), Color("2a2210"))

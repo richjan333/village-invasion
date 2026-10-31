@@ -30,7 +30,7 @@ const HANGAR_X1 := 2772.0
 const HANGAR_Z := -3.4          # front face (the big doors)
 const HANGAR_DOOR_X := 2738.0   # where the hero unlocks the doors
 const PLANE_X := 2751.0
-const PLANE_Z := -11.5
+const PLANE_Z := -12.0
 const END_X := 2798.0
 
 static var cab_door: Node3D          # the steel door out of the cab: closed until the operator lets Kája through
@@ -208,12 +208,12 @@ static func _hangar(k: Part2Kit) -> void:
 		for r in 5:
 			dk.box(Vector3(0, 0.8 + r * 1.5, 0.14), Vector3(w * 0.5 - 0.4, 0.08, 0.04), Color("5f6b67"))
 		hangar_doors.append(door)
-	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.4, HANGAR_Z + 0.3), 64, 0.0045, Color("ffd060"))
+	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.6, HANGAR_Z + 0.3), 96, 0.006, Color("ffd060"))
 	# The Čmelák inside: the flight's grey-box plane, at a believable size.
 	plane = FlightPlane.new()
 	plane.name = "Cmelak"
-	plane.position = Vector3(PLANE_X, 1.65, PLANE_Z)
-	plane.scale = Vector3.ONE * 1.6
+	plane.position = Vector3(PLANE_X, 1.45, PLANE_Z)
+	plane.scale = Vector3.ONE * 1.4      # wing tips stay behind the doors
 	k.root.add_child(plane)
 	plane.set_physics_process(false)
 
