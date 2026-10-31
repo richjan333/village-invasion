@@ -117,7 +117,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		enemy.take_damage(9999)
 	for stage in 3:
-		check(f.stage == stage and f.nodes[stage].vulnerable, "correct vulnerable node")
+		check(f.stage == stage and f.shield_up and not f.nodes[stage].vulnerable, "stage starts behind the shield")
 		p.global_position.x = 1850 + stage * 30
 		main.cam.snap()
 		await get_tree().physics_frame
@@ -132,9 +132,16 @@ func _finale(main: Node, f: JzdFinale) -> void:
 		if target:
 			target.take_damage(14)
 		f.advance(0.1)
-		check(f.state == JzdFinale.State.FIGHT, "remaining escorts prevent advancing")
+		check(f.state == JzdFinale.State.FIGHT and f.nodes[stage].hp > 0, "shield holds while the escort flies: the hit glances off")
 		for enemy in get_tree().get_nodes_in_group("enemy"):
 			enemy.take_damage(9999)
+		await get_tree().physics_frame
+		f.advance(0.1)
+		check(f.state == JzdFinale.State.FIGHT and f.escorts_left() == 0, "escort down, the saucer still waits for its hit")
+		f._update_shield(0.016)
+		check(not f.shield_up and f.nodes[stage].vulnerable, "shield drops once the escort is down")
+		if target:
+			target.take_damage(14)
 		f.advance(0.1)
 		if stage < 2:
 			check(f.state == JzdFinale.State.PAUSE, "stage has recovery pause")

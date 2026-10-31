@@ -1202,6 +1202,45 @@ func _dev_part2() -> void:
 		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.JUNCTION_X:
 			director._next += 1
 		cam.preview_turn(clampf(float(_opt("--shot-turn=")), 0.0, 1.0))
+	if _opt("--finale-shot=") != "":      # dev: the JZD saucer, e.g. --finale-shot=up:a.png (escort flying, shield on) or down:b.png (shield down)
+		var spec := _opt("--finale-shot=").split(":")
+		Part2.set_frame_b(true)
+		cam.turn_finished = true
+		player.global_position.x = Part2.world_x(1838.0)
+		cam.snap()
+		while director._next < director._encs.size():
+			director._next += 1
+		await get_tree().create_timer(1.0).timeout
+		var f: JzdFinale = $Part2Setpieces.finale
+		f.start()
+		f.advance(11.1)
+		await get_tree().create_timer(3.5).timeout
+		if spec[0] == "down":
+			f._queue.clear()
+			for e in get_tree().get_nodes_in_group("enemy"):
+				e.take_damage(9999)
+			await get_tree().create_timer(1.6).timeout
+		get_viewport().get_texture().get_image().save_png(spec[1])
+		get_tree().quit(0)
+	if _opt("--rest-cp=") != "":      # dev: walk into a part-2 rest stop (e.g. --rest-cp=fields), combine with --shot-delay to catch a moment
+		for cp in Part2Checkpoints.CHECKPOINTS:
+			if cp.id == _opt("--rest-cp="):
+				Part2.set_frame_b(float(cp.x) >= Part2.JUNCTION_X)
+				cam.turn_finished = Part2.frame_b
+				player.global_position.x = Part2.world_x(float(cp.x) - 1.5)
+				cam.snap()
+				while director._next < director._encs.size():
+					director._next += 1
+				await get_tree().create_timer(1.0).timeout
+				checkpoints._rest(cp)
+				if _opt("--rest-shots=") != "":      # e.g. --rest-shots=out.png@0.5,1.5,9: frames from the start of the walk-in, then quit
+					var spec := _opt("--rest-shots=").split("@")
+					var t := 0.0
+					for at in spec[1].split(","):
+						await get_tree().create_timer(float(at) - t).timeout
+						t = float(at)
+						get_viewport().get_texture().get_image().save_png(spec[0].replace(".png", "_%s.png" % at))
+					get_tree().quit(0)
 
 # The running gags: a pair crosses the square, the alien can be hit by the hero's rays and a kill pays a bonus.
 func _gagtest() -> void:

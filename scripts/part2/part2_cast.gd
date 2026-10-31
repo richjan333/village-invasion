@@ -4,13 +4,23 @@ extends Node
 #   - estate: the granny beats the alien like a carpet, then carries it home; the balcony witness (Hubáček) gestures when he talks;
 #   - industry: the alien without a pass paces in front of the barrier, the guard stops him, searches his pockets ...; the watchman stamps papers;
 #   - forest: the hunter Hajný on his stand covers the hero with a rifle and sends him to the photograph;
-#   - farm: the milkmaid Boženka shoots at the aliens from her window.
+#   - farm: the milkmaid Boženka, Kája's aunt, shoots at the aliens from her window, greets him, worries about him and cheers him on.
 # Every witness who is quoted in a caption (the "Name: text" lines of the zones) talks and gestures at that moment.
 
 const HUNTER_STAND_NODE := "HajnyOnStand"      # the visual branch puts the hunting stand's node here (route position, FrameB local); see docs/CLAUDE_VISUAL_HANDOFF.md
 const HUNTER_FALLBACK := Vector3(1665.8, 0.75, -2.8)      # the old stump, where the static hunter sat
 const BOZENKA_AT := Vector3(1814.6, 0.0, -2.1)
-const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Vrátný Novotný": "novotny", "Vrátný": "guard", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka"}
+const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Vrátný Novotný": "novotny", "Vrátný": "guard", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka", "Teta Boženka": "bozenka"}
+# Teta Boženka: what she calls to her nephew from the hatch (idle, after he gets hurt, after one of her own hits).
+const AUNT_IDLE := [
+	"Kájo, vzal sis čepici? V noci je tu zima.",
+	"Ty jsi mi vyrostl! Posledně jsi byl takovejhle.",
+	"Mamince vyřiď, že jí pošlu tvaroh. Jestli mi zbude nějaká kráva.",
+	"Neběhej mi tu s tou flintou po dvoře! …No dobře, běhej.",
+	"Až tohle skončí, uvařím ti knedlíky. Ty se mnou nehádej.",
+]
+const AUNT_HURT := ["Kájo! Opatrně, co bych řekla tvý mámě?!", "Kryj se, ty trdlo! Za ty pytle!", "Jau! To bych mu nedarovala, Kájo!"]
+const AUNT_HIT := ["Mám ho! Vidíš, Kájo, teta to ještě umí!", "A máš to! Tohle je za Stračenu!", "Trefa! Ty krávy mi vrátíš, potvoro!"]
 
 var player: Player
 var director: Part2Director
@@ -25,6 +35,10 @@ var _bozenka_greeted := false
 var _gate_running := false
 var _granny_started := false
 var _ambient_t := 4.0
+var _jzd_entered := false
+var _aunt_t := 6.0
+var _aunt_hurt_cd := 0.0
+var _last_health := -1
 
 func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	player = p
@@ -231,8 +245,8 @@ func _make_bozenka() -> void:
 
 func _bozenka_fired(_e: Enemy, hit: bool) -> void:
 	var b := actors.get("bozenka") as StageActor
-	if b and hit and bozenka_fire.hits == 1:
-		b.say("Mám ho! Já to říkám od jara!", 2.4)
+	if b and hit and (bozenka_fire.hits == 1 or randf() < 0.35):
+		b.say(AUNT_HIT[randi() % AUNT_HIT.size()], 2.4)
 
 # ------------------------------------------------------------------ the witnesses talk (the captions of the zones name them)
 
@@ -273,14 +287,47 @@ func _process(delta: float) -> void:
 		_hunter_greeted = true
 		Game.say("Hajný: Kájo! Kryju tě odsud.\nCo leze z lesa, dostane z kulovnice.", 4.5)
 	var b := actors.get("bozenka") as StageActor
-	if b and not _bozenka_greeted and absf(px - 1814.6) < 26.0:
+	if not _jzd_entered and px >= 1736.0:
+		_jzd_entered = true
+		Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 3.8)
+	if b and not _bozenka_greeted and absf(px - 1814.6) < 22.0 and not (director and director.is_fighting()):
 		_bozenka_greeted = true
-		b.say("Já to říkám od jara!", 3.0)
-		b.glance_at_hero(3.0)
+		_aunt_meets_kaja(b)
+	if b and _bozenka_greeted:
+		_aunt(b, px, delta)
 	_ambient_t -= delta
 	if _ambient_t <= 0.0:
 		_ambient_t = randf_range(5.0, 9.0)
 		_ambient(px)
+
+# Kája finds his aunt at her hatch: she waves him over, tells him where the cows went and sends him behind the cowshed, where the finale starts.
+func _aunt_meets_kaja(b: StageActor) -> void:
+	_aunt_t = 18.0      # no small talk over the greeting
+	b.wave(1.6)
+	b.glance_at_hero(4.0)
+	Game.say("Teta Boženka: Kájo! Chlapče zlatá, ty jsi tu! Teta tu drží frontu sama.", 3.6)
+	await get_tree().create_timer(3.8).timeout
+	Game.say("Kája: Teto! Kde jsou krávy? Na ÚV říkali zahraniční stáž.", 3.4)
+	await get_tree().create_timer(3.6).timeout
+	if is_instance_valid(b):
+		b.point(1.0, 0.7, 1.8)
+	Game.say("Teta Boženka: Stáž, prd! Odvezli je nahoru, světlem! Za kravínem se zase rozsvítilo – běž, já tě odsud kryju!", 4.6)
+
+# While Kája is around her yard she keeps an eye on him: a word now and then, a shout when he gets hurt.
+func _aunt(b: StageActor, px: float, delta: float) -> void:
+	_aunt_hurt_cd -= delta
+	if _last_health >= 0 and player.health < _last_health and _aunt_hurt_cd <= 0.0 and absf(px - 1814.6) < 30.0:
+		_aunt_hurt_cd = 6.0
+		b.say(AUNT_HURT[randi() % AUNT_HURT.size()], 2.4)
+		b.glance_at_hero(2.0)
+	_last_health = player.health
+	_aunt_t -= delta
+	if _aunt_t > 0.0:
+		return
+	_aunt_t = randf_range(9.0, 14.0)
+	if absf(px - 1814.6) < 14.0 and not (director and director.is_fighting()) and not player.locked:
+		b.say(AUNT_IDLE[randi() % AUNT_IDLE.size()], 3.2)
+		b.glance_at_hero(3.0)
 
 # A small gesture of one nearby actor (no talking over a fight, nothing farther than a screen away).
 func _ambient(px: float) -> void:

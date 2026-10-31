@@ -95,7 +95,7 @@ static func _tint(n: Node, color: Color) -> void:
 		_tint(child, color)
 
 static func _trees_and_fences(k: Part2Kit) -> void:
-	for start in [1354.0, 1390.0, 1478.0, 1518.0]:
+	for start in [1390.0, 1478.0, 1518.0]:   # 1354 is the town edge now (zone_border.gd)
 		var tk := _chunk(k, "Remizek_%d" % int(start))
 		for i in 5:
 			var model: String = ["oak", "fruit_tree", "oak2", "pine", "fruit_tree"][i]

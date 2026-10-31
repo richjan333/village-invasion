@@ -57,3 +57,75 @@ static func build(k: Part2Kit) -> void:
 		bt.append(Color("e8f2cf"))
 	Nature.scatter(k.root, "grass", g, gt, "BorderGrass", 0.07)
 	Nature.scatter(k.root, "bush", b, bt, "BorderBush", 0.02)
+	_town_edge(k, rng)
+
+# Playtest: the halls ended in a wall and the next metre was open meadow. The belt between them is the edge of town that still belongs to people:
+# a brick JZD supply store, two grain silos, a scrap heap, allotment sheds and a line of wooden poles that walks out of the factory into the fields.
+# Everything stays behind z = -7 or in front of z = 3.5, so the lane and the cover sandbags are untouched.
+static func _town_edge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
+	var holder := Node3D.new()
+	holder.name = "OkrajMesta"
+	k.root.add_child(holder)
+	var e := Part2Kit.new(holder)
+	var brick := Color("8b5e49")
+	var tin := Color("6d6f6c")
+	# supply store straddling the seam: still a brick building, but already agricultural
+	e.box(Vector3(1352, 2.3, -23), Vector3(15, 4.6, 8), brick)
+	for side in [-1, 1]:
+		var roof := e.box(Vector3(1352, 5.25, -23 + side * 2.1), Vector3(15.6, 0.2, 4.6), tin)
+		roof.rotation_degrees.x = side * 22.0
+	e.box(Vector3(1352, 1.6, -18.95), Vector3(4.2, 3.2, 0.1), Color("5e4a3a"))
+	e.box(Vector3(1352, 0.25, -17.8), Vector3(5.5, 0.5, 2.2), Color("77766b"))
+	e.box(Vector3(1352, 3.9, -18.9), Vector3(9.5, 0.75, 0.08), Color("d9cfa8"))
+	e.label("ZEMĚDĚLSKÉ ZÁSOBOVÁNÍ", Vector3(1352, 3.9, -18.82), 64, 0.0045, Color("3b3a33"), Color("d9cfa8"))
+	for i in 4:
+		e.box(Vector3(1346 + i * 4.0, 2.9, -18.95), Vector3(1.2, 0.9, 0.06), Color("394049"))
+	# two grain silos behind it, the first tall thing that is not a chimney
+	for i in 2:
+		var sx := 1364.0 + i * 5.2
+		e.cyl(Vector3(sx, 5.5, -30), 2.2, 11.0, Color("b2ad9f"), false)
+		e.cyl(Vector3(sx, 11.3, -30), 1.6, 0.6, Color("8e8a80"), false)
+		e.cyl(Vector3(sx, 11.8, -30), 0.7, 0.5, Color("8e8a80"), false)
+	e.box(Vector3(1366.6, 9.0, -30), Vector3(5.2, 0.5, 1.0), tin)
+	e.cyl(Vector3(1361.2, 4.0, -28.4), 0.25, 8.0, Color("5b5d5c"), false)
+	# scrap heap right where the slab breaks: a gutted car, tyres, sheets of tin
+	e.box(Vector3(1341.5, 0.55, -10.5), Vector3(3.6, 1.1, 1.7), Color("6b4f3b"))
+	e.box(Vector3(1341.8, 1.35, -10.5), Vector3(2.0, 0.6, 1.5), Color("5a4434"))
+	for i in 4:
+		e.cyl(Vector3(1338.5 + (i % 2) * 0.6, 0.15 + i * 0.28, -9.6), 0.42, 0.26, Color("2c2a29"), false)
+	for i in 5:
+		var sheet := e.box(Vector3(1344.0 + rng.randf_range(-1.0, 1.5), 0.25 + i * 0.12, -11.5 + rng.randf_range(-0.6, 0.6)), Vector3(2.2, 0.05, 1.3), tin.lerp(Color("8a5a36"), rng.randf()))
+		sheet.rotation_degrees = Vector3(rng.randf_range(-12, 12), rng.randf_range(0, 180), rng.randf_range(-15, 15))
+	# allotments: three sheds, beds and a picket fence; the town gives way to gardens, the gardens to fields
+	var shed_cols := [Color("5f7a5a"), Color("5a6f8a"), Color("7a6248")]
+	for i in 3:
+		var sx := 1373.0 + i * 6.5
+		var sz := -14.5 - (i % 2) * 1.5
+		e.box(Vector3(sx, 1.05, sz), Vector3(2.6, 2.1, 2.2), shed_cols[i])
+		var roof := e.box(Vector3(sx, 2.28, sz), Vector3(3.0, 0.12, 2.7), Color("4a4545"))
+		roof.rotation_degrees.x = 10.0
+		e.box(Vector3(sx + 0.4, 0.85, sz + 1.12), Vector3(0.75, 1.7, 0.05), shed_cols[i].darkened(0.3))
+		e.box(Vector3(sx - 2.6, 0.08, sz + 1.0), Vector3(2.2, 0.16, 1.4), Color("5a4630"))
+		for p in 3:
+			e.cyl(Vector3(sx - 3.3 + p * 0.7, 0.8, sz + 1.0), 0.03, 1.6, Color("7d6a4c"), false)
+	for x in range(1369, 1392, 2):
+		e.box(Vector3(x, 0.45, -11.6), Vector3(0.08, 0.9, 0.06), Color("9c8a6a"))
+	e.box(Vector3(1380.0, 0.7, -11.6), Vector3(22.0, 0.07, 0.05), Color("9c8a6a"))
+	e.box(Vector3(1380.0, 0.3, -11.6), Vector3(22.0, 0.07, 0.05), Color("9c8a6a"))
+	# wooden poles out of the factory into the fields; the wire sags between them
+	for i in 7:
+		var px := 1330.0 + i * 12.0
+		e.cyl(Vector3(px, 3.4, -8.6), 0.12, 6.8, Color("5e4c3b"), false)
+		e.box(Vector3(px, 6.4, -8.6), Vector3(0.14, 0.12, 1.6), Color("4a3d31"))
+		if i < 6:
+			for zz in [-9.2, -8.0]:
+				for seg in 4:
+					var a := Vector3(px + seg * 3.0, 6.5 - sin(seg * PI / 4.0) * 0.45, zz)
+					var b := Vector3(px + (seg + 1) * 3.0, 6.5 - sin((seg + 1) * PI / 4.0) * 0.45, zz)
+					var rod := e.box((a + b) * 0.5, Vector3(0.03, a.distance_to(b), 0.03), Color("34303a"))
+					rod.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
+	# broken slab plates in the near verge too, so the front edge is not a ruler line
+	for i in 6:
+		var b := e.box(Vector3(1343.0 + i * 2.4 + rng.randf_range(-0.6, 0.6), 0.05, rng.randf_range(4.2, 9.5)), Vector3(rng.randf_range(1.2, 2.2), 0.12, rng.randf_range(0.9, 1.6)), Color("6f6e66"))
+		b.rotation_degrees = Vector3(rng.randf_range(-5, 5), rng.randf_range(0, 90), rng.randf_range(-5, 5))
+	ZoneFields.Scenery._merge(e)

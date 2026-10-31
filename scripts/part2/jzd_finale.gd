@@ -34,6 +34,17 @@ var _cow_tween: Tween
 var _hull: Hull
 var _covers: Array[Vector2] = []
 var fx: JzdFinaleFx
+## Playtest: it was not clear when the saucer can be hit. The rule is now one and visible: while any of the stage's escort is still flying
+## (or queued) the saucer sits in an amber shield bubble with "ŠTÍT" under it and every shot glances off; the moment the escort is down the
+## bubble bursts, a red target ring locks on, the label says "STŘÍLEJ!" and one hit ends the stage. Before and between stages it is shielded.
+var shield_up := true
+var _shield: MeshInstance3D
+var _shield_mat: StandardMaterial3D
+var _ring: MeshInstance3D
+var _ring_mat: StandardMaterial3D
+var _tag: Label3D
+var _clock := 0.0
+var _last_deflect_msg := -9.0
 
 func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part2Evidence) -> void:
 	player = p
@@ -49,6 +60,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		add_child(beam)
 		beam.global_position = Vector3(marker.global_position.x, 0, 0)
 		beam.max_hp = AbductionBeam.HIT      # one hit per stage: three hits on the saucer save the cows
+		beam.node_hud = false
 		beam.setup(p, marker.global_position)
 		beam.set_vulnerable(false)
 		nodes.append(beam)
@@ -74,6 +86,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	cs.shape = shape
 	_hull.add_child(cs)
 	saucer.add_child(_hull)
+	_build_shield()
 	fx = JzdFinaleFx.new()
 	add_child(fx)
 	fx.setup(self)
@@ -94,7 +107,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		if cow:
 			Art.merge_static(cow, [])
 			cows.append(cow)
-	k.label("POSLEDNÍ SVOZ\nSestřel talíř: tři zásahy zachrání krávy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
+	k.label("POSLEDNÍ SVOZ\nSestřel doprovod → štít spadne → střílej do talíře.\nTři zásahy zachrání krávy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
 	# Real cover in the hero's firing plane, with two approaches per node.
 	for x in [1841, 1858, 1872, 1888, 1902, 1918]:
 		k.box(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8), Color("a3aaa0"))
@@ -103,6 +116,110 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		if not Game.covers.has(span):
 			Game.covers.append(span)
 			_covers.append(span)
+
+func _build_shield() -> void:
+	_shield = MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 6.4
+	sph.height = 12.8
+	sph.radial_segments = 32
+	sph.rings = 16
+	_shield.mesh = sph
+	_shield.scale = Vector3(1.0, 0.42, 1.0)
+	_shield_mat = StandardMaterial3D.new()
+	_shield_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shield_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_shield_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shield_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shield_mat.albedo_color = Color(1.0, 0.66, 0.22, 0.22)
+	_shield_mat.rim_enabled = false
+	_shield.material_override = _shield_mat
+	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	saucer.add_child(_shield)
+	_ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 6.2
+	torus.outer_radius = 6.7
+	torus.rings = 48
+	torus.ring_segments = 6
+	_ring.mesh = torus
+	_ring.rotation.x = PI / 2.0      # faces the camera: a sight ring around the saucer
+	_ring_mat = StandardMaterial3D.new()
+	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ring_mat.no_depth_test = true
+	_ring_mat.albedo_color = Color(1.0, 0.25, 0.2, 0.9)
+	_ring.material_override = _ring_mat
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.visible = false
+	saucer.add_child(_ring)
+	_tag = Label3D.new()
+	_tag.font_size = 64
+	_tag.pixel_size = 0.012
+	_tag.outline_size = 14
+	_tag.outline_modulate = Color(0.08, 0.04, 0.02)
+	_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_tag.no_depth_test = true
+	_tag.shaded = false
+	_tag.position = Vector3(0, -3.4, 2.0)
+	_tag.visible = false
+	saucer.add_child(_tag)
+
+func escorts_left() -> int:
+	return _queue.size() + _alive()
+
+func _set_shield(up: bool) -> void:
+	if up == shield_up:
+		return
+	shield_up = up
+	if stage >= 0 and stage < nodes.size():
+		nodes[stage].set_vulnerable(state == State.FIGHT and not up)
+	_shield.visible = up
+	_ring.visible = not up
+	if up:
+		_shield.scale = Vector3(0.2, 0.08, 0.2)
+		create_tween().tween_property(_shield, "scale", Vector3(1.0, 0.42, 1.0), 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
+	# the bubble bursts: flash, shards, a jolt, and everyone says it at once
+	Fx.flash(saucer.global_position, Color(1.0, 0.7, 0.3), 7.0, 0.25)
+	Fx.burst(saucer.global_position, Color(1.0, 0.75, 0.35), 26, 9.0, 0.08, 0.7, 2.5)
+	Game.add_shake(0.3)
+	Sfx.play("zap", -4.0, 0.7)
+	hud.set_objective("Zásah %d/3 — ŠTÍT JE DOLE! Střílej do talíře!" % (stage + 1))
+	hud.show_hint("ŠTÍT JE DOLE – teď střílej do talíře (červený kruh)!", 3.5)
+	Game.say("Teta Boženka: Kájo, teď! Štít mu spad, pal!" if stage == 0 else "Teta Boženka: Zase je bez štítu! Teď, Kájo!", 2.6)
+
+func _update_shield(delta: float) -> void:
+	_clock += delta
+	if _tag == null:
+		return
+	var showing := state in [State.REVEAL, State.FIGHT, State.PAUSE]
+	_tag.visible = showing
+	if not showing:
+		_shield.visible = false
+		_ring.visible = false
+		return
+	if state == State.FIGHT:
+		_set_shield(escorts_left() > 0 or nodes[stage].hp <= 0)
+	else:
+		_set_shield(true)
+	_shield.visible = shield_up
+	if shield_up:
+		_shield_mat.albedo_color.a = 0.16 + 0.07 * sin(_clock * 5.0) + 0.04 * sin(_clock * 21.0)
+		_tag.modulate = Color("ffc46a")
+		if state == State.FIGHT:
+			_tag.text = "ŠTÍT\nsestřel doprovod: %d" % escorts_left()
+		else:
+			_tag.text = "ŠTÍT"
+	else:
+		var blink := 0.5 + 0.5 * sin(_clock * 9.0)
+		_ring_mat.albedo_color.a = 0.55 + 0.4 * blink
+		_ring.scale = Vector3.ONE * (1.0 + 0.05 * blink)
+		_tag.modulate = Color(1.0, 0.35 + 0.4 * blink, 0.3)
+		_tag.text = "STŘÍLEJ!"
+
+func _process(delta: float) -> void:
+	_update_shield(delta)
 
 func _physics_process(delta: float) -> void:
 	if not Game.part2 or Game.state != Game.State.PLAY or player.dead:
@@ -128,7 +245,7 @@ func advance(delta: float) -> void:
 				else:
 					state = State.PAUSE
 					_timer = 5.0
-					hud.set_objective("Zásah! Talíř ustupuje. Pět sekund klidu — přesuň se doprava.")
+					hud.set_objective("Zásah! Talíř nahodil štít a ustupuje doprava. Pět sekund klidu — jdi za ním.")
 		State.PAUSE:
 			_timer -= delta
 			if _timer <= 0:
@@ -136,13 +253,20 @@ func advance(delta: float) -> void:
 
 # The saucer takes the hit for the stage in progress; before and between stages the shield turns the shot away.
 func hit_saucer() -> void:
-	if stage >= 0 and state == State.FIGHT and nodes[stage].hp > 0:
+	if stage >= 0 and state == State.FIGHT and nodes[stage].hp > 0 and escorts_left() == 0:
+		_set_shield(false)
 		nodes[stage].take_damage(AbductionBeam.HIT)
 		var tw := create_tween()
 		tw.tween_property(saucer, "scale", Vector3.ONE * 1.06, 0.06)
 		tw.tween_property(saucer, "scale", Vector3.ONE, 0.2)
 	else:
 		AbductionBeam.deflect(saucer.global_position + Vector3(0, -1, 3))
+		var tw := create_tween()      # the bubble flares where it was hit
+		tw.tween_property(_shield_mat, "albedo_color:a", 0.6, 0.05)
+		tw.tween_property(_shield_mat, "albedo_color:a", 0.2, 0.3)
+		if _clock - _last_deflect_msg > 2.5:
+			_last_deflect_msg = _clock
+			Game.say("Kája: Odráží se to! Nejdřív ten doprovod…" if state == State.FIGHT else "Kája: Má štít. Musím počkat.", 2.2)
 
 func _alive() -> int:
 	return get_tree().get_nodes_in_group("enemy").size()
@@ -155,8 +279,8 @@ func start() -> void:
 	_timer = 11.0
 	camera.distance = 21.0
 	hud.set_objective("Poslední svoz: tři krávy stoupají! Sestřel talíř, ať krávy pustí.")
-	Game.say("Boženka: Já to říkám od jara! Ten talíř je potřeba sestřelit – tři zásahy!", 4.5)
-	hud.show_hint("Střílej do TALÍŘE nad stádem: 3 zásahy a krávy jsou zachráněné. Mezi zásahy ho chrání štít, dokud nevyčistíš doprovod.", 11.0)
+	Game.say("Teta Boženka: Kájo, to je on! Bere mi poslední tři – sestřel ho!", 4.5)
+	hud.show_hint("Oranžový ŠTÍT drží, dokud létá doprovod. Pak střílej do talíře!", 11.0)
 	get_tree().create_timer(5.2).timeout.connect(_recognition_line)
 	# Live abduction has no failure timer. The cows remain recoverable forever.
 	_cow_tween = create_tween().set_parallel(true)
@@ -170,11 +294,12 @@ func _begin_stage(index: int) -> void:
 	state = State.FIGHT
 	_queue = WAVES[index].duplicate()
 	_timer = 0.7
+	shield_up = true
 	for i in nodes.size():
-		nodes[i].set_vulnerable(i == stage)
+		nodes[i].set_vulnerable(false)      # _update_shield opens the stage's node once the escort is down
 	nodes[stage].start()
-	hud.set_objective("Poslední svoz: zásah %d/3 — střílej do talíře a vyčisti doprovod." % (stage + 1))
-	Game.say("Doprovod přilétá zprava i zleva!", 2.5)
+	hud.set_objective("Poslední svoz: zásah %d/3 — sestřel doprovod, pak talíř." % (stage + 1))
+	Game.say("Doprovod přilétá zprava i zleva! Dokud lítají, talíř drží štít.", 2.8)
 	_reveal_tween = create_tween()
 	_reveal_tween.tween_property(saucer, "position:x", nodes[stage].position.x, 1.2)
 	# Within each stage the next ground target is sampled in REST only.
@@ -302,7 +427,7 @@ func _epilogue() -> void:
 	_answer_from_the_clouds()
 	_frame_dialogue()
 	await _pause(3.0)
-	Game.say("Boženka: Tři? Ráno jich bylo osmdesát.", 3.4)
+	Game.say("Teta Boženka: Tři? Kájo, ráno jich bylo osmdesát!", 3.4)
 	await _pause(3.8)
 	var recap := recap_text()
 	var reading_time := clampf(recap.length() / 22.0, 4.0, 14.0)
@@ -310,13 +435,15 @@ func _epilogue() -> void:
 	await _pause(reading_time + 0.4)
 	Game.say("Kája: Krávy unášejí mimozemšťané.", 3.0)
 	await _pause(3.3)
-	Game.say("Boženka: No jo, ale proč zrovna krávy?", 3.2)
+	Game.say("Teta Boženka: No jo, ale proč zrovna krávy?", 3.2)
 	await _pause(3.6)
 	Game.say("Kája: …Tohle je dobrá otázka.", 2.8)
 	await _pause(3.0)
+	Game.say("Teta Boženka: Pojď sem, ať tě obejmu, hrdino. A pak mi pomůžeš podojit ty tři.", 3.6)
+	await _pause(3.9)
 	await _finish()
 
-# The talk with Boženka: Kája steps over to her window and the camera frames both of them, so the speakers are on screen together.
+# The talk with his aunt Boženka: Kája steps over to her window and the camera frames both of them, so the speakers are on screen together.
 func _frame_dialogue() -> void:
 	var bx := 1814.6
 	var tw := create_tween()

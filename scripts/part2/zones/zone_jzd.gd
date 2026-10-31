@@ -51,7 +51,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 static func encounters() -> Array:
 	return [
 		{"x": 1770.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Vrátnice prázdná. Dvůr bohužel ne."},
-		{"x": 1792.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Od výdejního okna někdo volá!"},
+		{"x": 1792.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Z výdejního okna volá teta Boženka! Prosekej se k ní."},
 	]
 
 static func evidence() -> Dictionary:

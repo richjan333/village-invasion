@@ -39,6 +39,8 @@ static func build(parent: Node3D, x0: float, x1: float, second: bool) -> void:
 	_village(root, 1405.0 if not second else 1500.0, second)
 	for i in 2:
 		_tractor(root, Vector3((1380.0 if not second else 1470.0) + i * 55.0, 0, -74.0 - i * 14.0), i, second)
+	if not second:
+		_front(root, 1280.0, 1480.0)
 	# Warm evening haze at the horizon, one card per frame.
 	var haze := Batch.new(7)
 	haze.card(x0 - 60, x1 + 60, -1.0, 9.0, -118.0, Color(0.93, 0.52, 0.42, 0.22), Color(0.93, 0.52, 0.42, 0.0))
@@ -104,6 +106,50 @@ static func _chunk(root: Node3D, a: float, b: float, second: bool) -> void:
 	_powerlines(d, g, a, b, second)
 	d.commit(root, "Stretch%d" % int(a))
 	g.commit(root, "Lamps%d" % int(a), "glow")
+
+# Playtest: during the camera turn at the crossroads the view swings over the hero's shoulder towards the near side of the road (+z), where the
+# world used to end 12 m from the lane in a flat teal void. Frame A only (frame B is turned and never shows this side): the same farmland,
+# mirrored to the near side - ground, parcels, baulks, poplars, copses and a ridge - out to the horizon.
+static func _front(root: Node3D, x0: float, x1: float) -> void:
+	var x := x0
+	while x < x1:
+		var a := x
+		var b := x + 40.0
+		var d := Batch.new(int(a) * 11 + 3)
+		d.quad(Vector3(a, -0.06, 10.0), Vector3(b, -0.06, 10.0), Vector3(b, -0.06, 190.0), Vector3(a, -0.06, 190.0), Color("5a7442"), Vector3((a + b) * 0.5, -1, 100))
+		for band in BANDS.size() - 1:
+			var z_near: float = -BANDS[band] - 22.0
+			var z_far: float = -BANDS[band + 1] - 22.0
+			var width := 55.0 + (band % 3) * 17.0
+			var offset := band * 31.0 + 9.0
+			var p := floorf((a - offset) / width)
+			while p * width + offset < b:
+				var px0 := maxf(a, p * width + offset)
+				var px1 := minf(b, (p + 1) * width + offset)
+				var crop: Array = CROPS[int(absf(p * 5 + band * 7)) % CROPS.size()]
+				_parcel(d, px0 + 0.4, px1 - 0.4, z_far - 0.4, z_near + 0.4, crop)
+				p += 1
+			_flat(d, a, b, z_far - 0.5, z_far + 0.5, 0.028, BAULK)
+			if d.rng.randf() < 0.5:
+				Depth.bush(d, Vector3(d.rng.randf_range(a, b), 0, z_far), d.rng.randf_range(0.9, 1.6))
+		# a windbreak across the view and a copse closer in
+		var wx := a + d.rng.randf_range(0, 4)
+		while wx < b:
+			if d.rng.randf() < 0.8:
+				poplar(d, Vector3(wx, 0, 96.0 + d.rng.randf_range(-1, 1)), d.rng.randf_range(11, 15))
+			wx += d.rng.randf_range(5, 8)
+		var c := Vector3(d.rng.randf_range(a + 6, b - 6), 0, d.rng.randf_range(40, 70))
+		for i in d.rng.randi_range(5, 8):
+			tree(d, c + Vector3(d.rng.randf_range(-8, 8), 0, d.rng.randf_range(-5, 5)), d.rng.randf_range(5, 8.5))
+		for i in 4:
+			Depth.bush(d, Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(16, 30)), d.rng.randf_range(1.0, 1.9))
+		if d.rng.randf() < 0.6:
+			stack(d, Vector3(d.rng.randf_range(a + 5, b - 5), 0, d.rng.randf_range(32, 60)), d.rng.randf_range(5, 8))
+		for i in 2:
+			var rh := d.rng.randf_range(8, 14)
+			d.blob(Vector3(d.rng.randf_range(a, b), -rh * 0.35, 176.0 + i * 9), Vector3(d.rng.randf_range(30, 45), rh, 14), Color("5c5070").lerp(Color("4a4560"), i), 9, 0.08)
+		d.commit(root, "FrontStretch%d" % int(a))
+		x = b
 
 static func _flat(d: Batch, x0: float, x1: float, z0: float, z1: float, y: float, col: Color) -> void:
 	d.quad(Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), col, Vector3((x0 + x1) * 0.5, y - 1, (z0 + z1) * 0.5))

@@ -62,7 +62,7 @@ func run(m: Node3D) -> void:
 			main.checkpoints.interact(main.level.nearest_interactable())
 			check(Game.resting and main.player.locked, "rest not started: " + stop.id)
 			var guard := 0
-			while main.checkpoints.busy and guard < 500:
+			while main.checkpoints.busy and guard < 900:      # 5 s rest plus walking in and out of the shelter
 				await get_tree().physics_frame
 				guard += 1
 			check(not main.checkpoints.busy, "rest timed out: " + stop.id)

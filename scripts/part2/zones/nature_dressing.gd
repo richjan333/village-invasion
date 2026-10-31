@@ -93,6 +93,11 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
 			if z < 0.0 and z > -14.0 and absf(x - clue_x) < 15.0:
 				continue
 			var h := rng.randf_range(0.5, 1.05) * (0.75 if z > 0.0 else 1.0)
+			# the meadow grows in over the first 30 m after the factory slab instead of starting at full height
+			var grow := smoothstep(x0 - 2.0, x0 + 30.0, x)
+			if z > -10.0 and fposmod(sin(x * 12.9898 + z * 78.233) * 43758.5453, 1.0) > 0.2 + grow * 0.8:
+				continue
+			h *= lerpf(0.55, 1.0, grow)
 			g.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_F) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
 			gt.append(_tint(rng, grass_tint if rng.randf() > 0.25 else Color("fff0b0") * 1.5))
 		# --- shrubs along the baulks

@@ -48,6 +48,9 @@ var _clock := 0.0
 ## A small saucer hovering on top of the cone (set before setup()). The field tutorial uses it so
 ## the beam has a visible source; the farm finale has its own transport saucer.
 var show_source := false
+## The finale draws its own shield, label and target ring on its transport saucer; it switches the node's floating label, cells,
+## arrow and amber bubble off so that no second "ŠTÍT" hangs in the air next to the cage. Set before setup().
+var node_hud := true
 ## Cone height (set before setup()); the field beam is a little shorter so its saucer is in the picture.
 var height := HEIGHT
 var source: Node3D
@@ -214,6 +217,12 @@ func _refresh() -> void:
 		_cells[i].color = Color("8effe2") if on else Color("3a4448")
 		_cells[i].energy = 2.0 if on else 0.0
 	_marker.visible = vulnerable and hp > 0
+	if not node_hud:
+		_node_label.visible = false
+		_marker.visible = false
+		_shield.visible = false
+		for c in _cells:
+			c.visible = false
 
 # Where a hit lands: on the saucer when the beam has one, else on the (hidden) node position.
 func hit_point() -> Vector3:

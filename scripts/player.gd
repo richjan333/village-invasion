@@ -167,6 +167,7 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	_hurt_cd -= delta
 	if locked or dead:
+		Game.cover_prompt = ""      # _cover() does not run while locked: a stale "C – krýt se" would hang over a cutscene
 		_animate(delta)
 		return
 	_read_input()
