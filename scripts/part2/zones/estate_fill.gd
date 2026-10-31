@@ -57,21 +57,24 @@ static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
 	c.label("MLÉKO · PEČIVO · ZELENINA", Vector3(gx - 4, 4.25, -14.75), 64, 0.0042, WARM)
 	d.box(Vector3(gx - 0.4, 1.6, -14.4), Vector3(1.3, 0.85, 0.04), PAPER)
 	c.label("ZAVŘENO\nCIVILNÍ OBRANA", Vector3(gx - 0.4, 1.6, -14.35), 56, 0.0036, Color("8a443c"), Color(0.95, 0.9, 0.8))
-	Civil.barricade(c, gx + 1.0, -11.2, 14.0)
 	for j in 4:
 		c.prop("crate_small", Vector3(gx - 7.2 + (j % 2) * 0.62, 0.48 * int(j >= 2), -14.2), 0.55, j * 7, false, false)
 	c.prop("junk_bike", Vector3(gx + 4.2, 0, -12.2), 0.9, 15, false, false)
 	c.prop("trash_bin", Vector3(gx - 7.6, 0, -12.6), 0.9, 0, false, false)
 	d.commit(c.root, "Boxes")
 	Life.finish(c)
+	# the first post of the civil defence is a gate across the road itself: the hero walks through it, the arm goes up as he comes
+	var gc := Life.chunk(k, "EstateGate")
+	Life.finish(gc, Civil.gate(gc, gx))
 	var q: Array = []
 	var cast := ["villager_scarf", "villager_cap", "villager_f3", "villager_f2"]
+	var slots := [gx - 4.4, gx - 3.1, gx + 3.3, gx + 4.6]
 	for j in cast.size():
-		var guard: StageActor = people.add_actor(StageActor.create(k.root, cast[j], Vector3(gx - 3.0 + j * 2.4, 0, -12.7 + dz), 0, "guard%d" % j))
-		guard.face(1.0)
+		var guard: StageActor = people.add_actor(StageActor.create(k.root, cast[j], Vector3(slots[j], 0, -2.7), 0, "guard%d" % j))
+		guard.face(1.0 if j < 2 else -1.0)
 		Civil.armband(guard)
 		if j % 2 == 0:
-			guard.point(1.0, 0.25, 4.0)
+			guard.point(1.0 if j < 2 else -1.0, 0.25, 4.0)
 		q.append(guard)
 	people.add_scene(gx, [
 		[q[0], "Kájo, dál nejdi bez pásky! Za rohem jsou ti zelení."],
@@ -101,18 +104,18 @@ static func _garages(k: Part2Kit, people: Node3D, gx: float) -> void:
 			d.box(Vector3(x + 0.9, 1.05, -18.67), Vector3(0.08, 0.16, 0.04), Color("c9c0a8"))
 		c.label("%d" % (11 + j), Vector3(x, 2.3, -18.65), 40, 0.004, PAPER)
 	d.box(Vector3(gx, 0.02, -16.2), Vector3(17, 0.04, 5.0), Color("7b7d7d"))
-	Civil.barricade(c, gx, -13.4, 14.0, "car_wartburg")
-	c.prop("junk_tire", Vector3(gx - 2.1, 0, -14.6), 0.8, 0, false, false)
-	c.prop("junk_bucket", Vector3(gx + 2.0, 0, -14.3), 0.8, 0, false, false)
-	d.box(Vector3(gx + 2.6, 0.3, -15.2), Vector3(0.38, 0.6, 0.2), Color("8a443c"))
-	c.prop("boombox", Vector3(gx - 2.2, 0.62, -14.6), 0.8, 20, false, false)
+	Civil.barricade(c, gx, -7.8, 14.0, "car_wartburg")
+	c.prop("junk_tire", Vector3(gx - 2.1, 0, -9.0), 0.8, 0, false, false)
+	c.prop("junk_bucket", Vector3(gx + 2.0, 0, -8.7), 0.8, 0, false, false)
+	d.box(Vector3(gx + 2.6, 0.3, -9.6), Vector3(0.38, 0.6, 0.2), Color("8a443c"))
+	c.prop("boombox", Vector3(gx - 2.2, 0.62, -9.0), 0.8, 20, false, false)
 	d.commit(c.root, "Boxes")
 	Life.finish(c)
-	var mechanic: StageActor = people.add_actor(StageActor.create(k.root, "villager_m3", Vector3(gx - 2.4, 0, -14.6 + dz), 0, "mechanic"))
+	var mechanic: StageActor = people.add_actor(StageActor.create(k.root, "villager_m3", Vector3(gx - 2.4, 0, -9.0 + dz), 0, "mechanic"))
 	mechanic.face(1.0)
 	Civil.armband(mechanic)
 	mechanic.set_arms(0.9, 0.7)
-	var helper: StageActor = people.add_actor(StageActor.create(k.root, "villager_cap", Vector3(gx + 3.4, 0, -14.6 + dz), 0, "helper"))
+	var helper: StageActor = people.add_actor(StageActor.create(k.root, "villager_cap", Vector3(gx + 3.4, 0, -9.0 + dz), 0, "helper"))
 	helper.face(1.0)
 	Civil.armband(helper)
 	helper.point(1.0, 0.2, 4.0)
@@ -144,9 +147,9 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 		c.prop("bush_round", Vector3(gx - 7 + j * 2.4, 0, -17.5), 0.9, j * 40, false, false)
 	d.commit(c.root, "Boxes")
 	Life.finish(c)
-	var old: StageActor = people.add_actor(StageActor.create(k.root, "villager_old", Vector3(gx + 0.6, 0, -11.9 + dz), 0, "pensioner"))
+	var old: StageActor = people.add_actor(StageActor.create(k.root, "villager_old", Vector3(gx + 0.6, 0, -8.7 + dz), 0, "pensioner"))
 	old.face(1.0)
-	var lady: StageActor = people.add_actor(StageActor.create(k.root, "villager_scarf", Vector3(gx + 2.5, 0, -11.9 + dz), 0, "pensioner_lady"))
+	var lady: StageActor = people.add_actor(StageActor.create(k.root, "villager_scarf", Vector3(gx + 2.5, 0, -8.7 + dz), 0, "pensioner_lady"))
 	lady.face(-1.0)
 	Civil.armband(lady)
 	# the pensioners have been issued rifles and steel helmets and hold their own little sandbag wall (they do not wander out into the open)
@@ -156,9 +159,9 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 		StageShooter.attach(who, {"range_x": 18.0, "range_y": 6.0, "damage": 8, "accuracy": 0.55, "interval": 2.6, "telegraph": 0.6, "mag": 4, "reload_time": 2.2, "keep_gun": true, "reload_line": "Přebíjím, pane Vondráček!" if who == lady else "Přebíjím!"})
 	var wall := Life.chunk(k, "EstatePensionersWall")
 	for j in 3:
-		wall.prop("sandbags", Vector3(gx - 0.2 + j * 2.0, 0, -8.4), 0.8, 8.0 * (j - 1), false, false)
-	wall.box(Vector3(gx - 1.6, 0.9, -8.3), Vector3(0.9, 0.4, 0.05), Color("2a4a66"))
-	wall.label("OBČANSKÁ\nOCHRANA", Vector3(gx - 1.6, 0.9, -8.26), 36, 0.003, Color("e8e3d4"))
+		wall.prop("sandbags", Vector3(gx - 0.2 + j * 2.0, 0, -4.6), 0.8, 8.0 * (j - 1), false, false)
+	wall.box(Vector3(gx - 1.6, 0.9, -4.5), Vector3(0.9, 0.4, 0.05), Color("2a4a66"))
+	wall.label("OBČANSKÁ\nOCHRANA", Vector3(gx - 1.6, 0.9, -4.46), 36, 0.003, Color("e8e3d4"))
 	Life.finish(wall)
 	people.add_scene(gx, [
 		[old, "Prej to byli Američani. Pásku mi dali, ale k ničemu."],

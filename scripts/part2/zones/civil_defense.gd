@@ -147,6 +147,42 @@ static func barricade(k: Part2Kit, gx: float, z: float, width := 12.0, car := ""
 	k.box(Vector3(gx, 2.5, z + 0.3), Vector3(3.2, 0.7, 0.06), Color("2a4a66"))
 	k.label("CIVILNÍ OBRANA", Vector3(gx, 2.5, z + 0.35), 72, 0.0036, Color("e8e3d4"))
 
+# A gate the hero walks through: a gantry over the lane with the CIVILNÍ OBRANA board, a raised-by-hand barrier arm (live, see civil_gate.gd),
+# a tape strip cut open, and sandbag walls with a crate or two on both sides just behind the lane. Returns the live nodes to keep out of the merge.
+static func gate(k: Part2Kit, gx: float, z := -0.9, wall_z := -1.9) -> Array:
+	var steel := Color("56616f")
+	for dx in [-2.3, 2.3]:
+		k.box(Vector3(gx + dx, 1.7, z), Vector3(0.18, 3.4, 0.18), steel)
+		k.box(Vector3(gx + dx, 0.08, z), Vector3(0.7, 0.16, 0.7), Color("6d6a63"))
+	k.box(Vector3(gx, 3.45, z), Vector3(4.9, 0.2, 0.22), steel)
+	k.box(Vector3(gx, 3.0, z + 0.02), Vector3(3.6, 0.7, 0.07), Color("2a4a66"))
+	k.label("CIVILNÍ OBRANA", Vector3(gx, 3.1, z + 0.08), 64, 0.0036, TAPE_WHITE)
+	k.label("PRŮCHOD POVOLEN", Vector3(gx, 2.78, z + 0.08), 40, 0.0030, TAPE_RED.lightened(0.35))
+	for j in 2:
+		var tp := Vector3(gx + 2.3, 1.9 - j * 0.35, z)      # the cut tape dangles from the right post
+		for i in 4:
+			k.box(tp + Vector3(0.22 + i * 0.03, -i * 0.18, 0), Vector3(0.1, 0.16, 0.03), TAPE_RED if (i + j) % 2 == 0 else TAPE_WHITE)
+	for side in [-1.0, 1.0]:
+		for row in 3:
+			for n in 5:
+				var x: float = gx + side * (3.0 + n * 1.05 + (row % 2) * 0.5)
+				if row == 2 and n > 3:
+					continue
+				k.box(Vector3(x, 0.17 + row * 0.3, wall_z), Vector3(1.0, 0.3, 0.6), SAND.darkened(0.04 * row))
+		k.box(Vector3(gx + side * 3.4, 1.25, wall_z - 0.1), Vector3(0.9, 0.9, 0.7), Color("976b52"))
+	var gl := preload("res://scripts/part2/zones/civil_gate.gd").new()
+	gl.name = "CivilGate"
+	gl.gate_x = gx
+	var pivot := Node3D.new()
+	pivot.position = Vector3(gx - 2.3, 1.05, z + 0.2)
+	gl.arm = pivot
+	k.root.add_child(pivot)
+	k.root.add_child(gl)
+	for i in 8:
+		var seg := k.box(Vector3(gx - 2.3 + 0.25 + i * 0.5, 1.05, z + 0.2), Vector3(0.5, 0.12, 0.1), TAPE_RED if i % 2 == 0 else TAPE_WHITE)
+		seg.reparent(pivot, true)
+	return [pivot, gl]
+
 # Distant fight: spots (flashes) plus smoke columns, in the far depth plane (z <= -20). Call add_spot for each; smoke() for the plumes.
 func add_spot(x: float, y: float, z: float) -> void:
 	var node := MeshInstance3D.new()

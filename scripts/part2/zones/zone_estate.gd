@@ -185,9 +185,9 @@ static func _granny(k: Part2Kit, life: Node3D) -> void:
 		Art.merge_static(alien, [])
 		# Keep outside chunk bake so the one-shot can swing the whole figure.
 		alien.reparent(life)
-	var granny := k.prop("villager_old", Vector3(1074, 0, -4.8), 1, 75, false, false)
-	if granny:
-		granny.reparent(life)      # not merged into the static chunk: the old man leans into every blow
+	k.prop("villager_old", Vector3(1074, 0, -4.8), 1, 75, false, false)
+	var granny: Node3D = null      # the live StageActor replaces the old man, so the fallback below does not sway him
+	# the old man stays in the chunk: Life.finish() swaps him for a live StageActor (role "granny") that Part2Cast animates
 	var beater := k.box(Vector3(1074.9, 1.5, -4.5), Vector3(1.25, 0.07, 0.12), Color("bb966b"))
 	beater.reparent(life)
 	life.gag_x = 1074
