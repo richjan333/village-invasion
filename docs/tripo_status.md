@@ -106,3 +106,25 @@ Legenda: **ANO** = ve hře se skutečně používá Tripo model · **ANO (nepou�
 - Starší dokumentace: `docs/TRIPO_KAJA.md`, `docs/CLAUDE_KAJA_TRIPO_HANDOFF.md`, `docs/tripo_neighbours/`.
 - Statické Tripo props nahrazují původní modely přes `Art.TRIPO_PROPS`; `--legacy-props` / `--legacy-villagers` vrací původní pro porovnání.
 - Tabulku aktualizovat při každém novém modelu (změnit sloupec **Tripo** a přidat soubor).
+
+## 9. Plán pro 3. a 4. část (zatím nevygenerováno)
+
+Odsouhlaseno 2026-10-31, návrh v `docs/DESIGN_part3_talir.md`. Generovat až po šedém boxu příslušného milníku,
+ať se nekupuje model, který pak hratelnost vyhodí. Odhad 8–10 modelů, asi 400–600 kreditů.
+Nový objekt pro 3./4. část se zapisuje sem (sloupec **Stav**: PLÁN → ANO).
+
+| Objekt | Část / použití | Stav | Poznámka / priorita |
+|---|---|---|---|
+| Práškovací letadlo Čmelák | 3. část: hangár, celý let, přistání na talíři | PLÁN | Hrdinský objekt, pořád na obrazovce. Vrtule a klapky jako samostatné uzly (točí se / hýbou v kódu). **Priorita 1.** |
+| Mateřská loď / velký talíř zvenku | obloha 2. části, let, přistání, 4. část | PLÁN | Nahradí `assets/models/mothership.glb` (už výš jako priorita 1). Potřebuje přistávací plochu na hřbetu. **Priorita 1.** |
+| Velitel lodi (boss) | 4. část: můstek | PLÁN | Postava, tuhé pivoty Body/Head/ArmL/ArmR jako úředníci ÚV; razítko v ruce. **Priorita 1.** |
+| Operátor letového provozu | 3. část: řídící věž | PLÁN | Postava se sluchátky, čepicí a zbraní; alternativa zdarma = soused + doplňky. Priorita 2. |
+| Stíhací talířek | 3. část: let | PLÁN | Malý rychlý nepřítel; alternativa = zmenšená mateřská loď. Priorita 2. |
+| Paprskomet (UFO zbraň) | 4. část: interiér, sklad, boss | PLÁN | Rekvizita do ruky (WeaponSocket jako karabina). Priorita 2. |
+| Údržbář (vetřelec) | 4. část: interiér | PLÁN | Pomalý vetřelec s nářadím; alternativa = přebarvený `alien_heavy`. Priorita 3. |
+| Kráva ve skafandru | 4. část: sklad krav | PLÁN | Gag; alternativa = Tripo kráva + procedurální helma. Priorita 3. |
+| Boženka (vlastní model zblízka) | 3. část: rozhovor | PLÁN | Dnes recyklace; generovat jen pokud scéna bude zblízka. Priorita 3. |
+| Sudy s chemií, větrný rukáv, vysílačka | 3. část: letiště | PLÁN | Malé rekvizity; nejdřív procedurálně, Tripo jen když zbydou kredity. Priorita 4. |
+
+Bez Tripa (procedurálně / Blender): řídící věž zevnitř, hangár s vraty, buňka, dráha, interiér talíře (`saucer_kit.gd`),
+bubliny na krávy, dlaždice krajiny pro let, bláto pro Zetor. Zetor = dnešní Tripo `tractor.glb`.

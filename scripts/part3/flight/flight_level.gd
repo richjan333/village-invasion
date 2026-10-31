@@ -1,0 +1,456 @@
+class_name FlightLevel
+extends Node3D
+# Part 3 "Čmelák", the flight (grey box prototype, docs/DESIGN_part3_talir.md §3.5–3.6).
+# Owns the plane, the camera, the scenery, the enemies and pickups, bullets, orbs, spray puffs, beams, checkpoints and the landing.
+# Runs on its own (scenes/tests/flight_test.tscn) and does not touch the walking game; plugging it into Main comes later.
+
+signal landed_on_ship
+signal section_changed(index: int)
+
+const SPRAY_EVERY := 0.06
+const PUFF_LIFE := 2.6
+const PUFF_R0 := 0.8
+const PUFF_R1 := 3.2
+const BULLET_SPEED := 110.0
+const BULLET_LIFE := 0.9
+const BULLET_DMG := 10
+const ORB_LIFE := 4.0
+const ORB_DMG := 8
+const CRASH_DMG := 15
+const BOUNCE_DMG := 10
+const CLEARANCE := 0.9        # plane belly above the floor
+const RESPAWN_DELAY := 2.2
+const DESPAWN_DX := 90.0
+
+var plane: FlightPlane
+var cam: Camera3D
+var scenery: FlightScenery
+var hud_text: Label
+var hud_msg: Label
+var hud_section: Label
+var env: Environment
+var enemies: Array[FlightEnemy] = []
+var auto_spawn := true
+var clock := 0.0              # drives the beam rhythm; tests may set it
+var kills := 0
+var section := -1
+var checkpoint_x := 0.0
+var go_arounds := 0
+var bounces := 0
+var down := false             # shot down, waiting for the respawn
+var _spawn_i := 0
+var _bullets: Array[Dictionary] = []
+var orbs: Array[Dictionary] = []
+var _puffs: Array[Dictionary] = []
+var _puff_pool: Array[MeshInstance3D] = []
+var _bullet_pool: Array[MeshInstance3D] = []
+var _orb_pool: Array[MeshInstance3D] = []
+var _spray_t := 0.0
+var _beam_tick := 0.0
+var _msg_left := 0.0
+var _section_left := 0.0
+var _down_left := 0.0
+var _cam_y := 0.0
+
+func _ready() -> void:
+	_ensure_actions()
+	_build_world()
+	plane = FlightPlane.new()
+	plane.name = "Plane"
+	add_child(plane)
+	plane.hurt.connect(_on_hurt)
+	cam = Camera3D.new()
+	cam.fov = 50.0
+	cam.far = 4000.0
+	add_child(cam)
+	cam.current = true
+	_build_hud()
+	reset_to(0.0, FlightRoute.ground(0.0) + 8.0)
+
+# Puts the plane at route x / height with a clean sky: no enemies or shots, spawns continue from here.
+func reset_to(x: float, y: float) -> void:
+	for e in enemies:
+		e.queue_free()
+	enemies.clear()
+	while not _bullets.is_empty():
+		_drop(_bullets, _bullets.size() - 1, _bullet_pool)
+	while not orbs.is_empty():
+		_drop(orbs, orbs.size() - 1, _orb_pool)
+	while not _puffs.is_empty():
+		_drop(_puffs, _puffs.size() - 1, _puff_pool)
+	plane.restore()
+	plane.position = Vector3(x, y, 0.0)
+	down = false
+	_spawn_i = 0
+	while _spawn_i < FlightRoute.SPAWNS.size() and float(FlightRoute.SPAWNS[_spawn_i].x) < x:
+		_spawn_i += 1
+	section = -1
+	_update_section()
+	_cam_y = y
+	_place_camera(1.0)
+
+func spawn(kind: String, slot: Vector2) -> FlightEnemy:
+	var e := FlightEnemy.new()
+	var p := plane.position
+	var at := Vector3(p.x + slot.x, p.y + slot.y, 0.0)
+	var v := Vector2(FlightRoute.CRUISE, 0.0)
+	match kind:
+		"drone":
+			at = Vector3(p.x + 40.0, p.y + slot.y + 6.0, 0.0)    # flies in from the right edge to its slot
+		"saucer":
+			v = Vector2(44.0, 0.0)
+		"pickup":
+			v = Vector2(28.0, -2.0)
+	e.setup(kind, at, slot, v)
+	add_child(e)
+	enemies.append(e)
+	return e
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if down:
+		_down_left -= delta
+		if _down_left <= 0.0:
+			reset_to(checkpoint_x, FlightRoute.floor_y(checkpoint_x) + 12.0)
+			plane.grant_immunity(1.5)
+			say("Znovu od začátku úseku.", 2.0)
+		_place_camera(delta)
+		_update_hud(delta)
+		return
+	plane.read_player_input()
+	plane.step(delta)
+	_apply_bounds()
+	if plane.try_fire():
+		_add_bullet()
+	_spray(delta)
+	if auto_spawn:
+		while _spawn_i < FlightRoute.SPAWNS.size() and plane.position.x >= float(FlightRoute.SPAWNS[_spawn_i].x):
+			var s: Dictionary = FlightRoute.SPAWNS[_spawn_i]
+			spawn(String(s.kind), s.slot)
+			_spawn_i += 1
+	_step_enemies(delta)
+	_step_shots(delta)
+	_step_puffs(delta)
+	_beams(delta)
+	_update_section()
+	if plane.health <= 0 and not down:
+		down = true
+		_down_left = RESPAWN_DELAY
+		say("Čmelák to schytal!", RESPAWN_DELAY)
+	_place_camera(delta)
+	scenery.update(cam.global_position, clock)
+	_update_hud(delta)
+
+# Floor, ceiling, crashes, the deck and the go-around.
+func _apply_bounds() -> void:
+	var x := plane.position.x
+	var top := FlightRoute.ceiling_y(x)
+	if plane.position.y > top:
+		plane.position.y = top
+		plane.vy = minf(plane.vy, 0.0)
+	var fl := FlightRoute.floor_y(x)
+	if plane.position.y < fl + CLEARANCE:
+		var on_deck := x >= FlightRoute.DECK_X0 and x <= FlightRoute.DECK_X1
+		if plane.landed:
+			plane.position.y = fl + CLEARANCE
+		elif on_deck and plane.speed <= FlightRoute.LAND_SPEED and plane.vy >= -FlightRoute.LAND_SINK and x <= FlightRoute.DECK_X1 - 60.0:
+			plane.position.y = fl + CLEARANCE
+			plane.landed = true
+			say("Dosednuto na talíři! Konec 3. části.", 6.0)
+			landed_on_ship.emit()
+		elif on_deck:
+			plane.position.y = fl + CLEARANCE
+			plane.vy = 7.0
+			bounces += 1
+			plane.take_damage(BOUNCE_DMG, "deck")
+			say("Moc rychle! Zpomal (←) a klesej zvolna." if plane.speed > FlightRoute.LAND_SPEED else "Moc prudce! Klesej zvolna.", 2.5)
+		elif FlightRoute.floor_hard(x):
+			plane.position.y = fl + CLEARANCE
+			plane.vy = 9.0
+			plane.speed *= 0.85
+			plane.crashes += 1
+			plane.take_damage(CRASH_DMG, "ground")
+			say("Au! Země je tvrdá.", 1.5)
+		else:
+			plane.position.y = fl + CLEARANCE
+			plane.vy = maxf(plane.vy, 2.5)      # the cloud sea only lifts the plane back
+	if not plane.landed and x > FlightRoute.DECK_X1 + 20.0:
+		go_arounds += 1
+		var keep := plane.health
+		reset_to(FlightRoute.GO_AROUND_X, FlightRoute.DECK_Y + 30.0)
+		plane.health = keep
+		say("Přeletěl jsi palubu. Nový nájezd: zpomal a klesej!", 3.0)
+
+func _spray(delta: float) -> void:
+	if not plane.spraying:
+		_spray_t = 0.0
+		return
+	_spray_t -= delta
+	while _spray_t <= 0.0:
+		_spray_t += SPRAY_EVERY
+		var n := _take(_puff_pool, _puff_mesh)
+		var at := plane.nozzle() + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), 0.0)
+		n.position = at
+		_puffs.append({"node": n, "pos": at, "vel": Vector3(plane.speed * 0.15, -0.8, 0.0), "age": 0.0})
+
+func _step_puffs(delta: float) -> void:
+	for i in range(_puffs.size() - 1, -1, -1):
+		var p: Dictionary = _puffs[i]
+		p.age += delta
+		if p.age >= PUFF_LIFE:
+			(p.node as Node3D).visible = false
+			_puff_pool.append(p.node)
+			_puffs.remove_at(i)
+			continue
+		p.pos += p.vel * delta
+		p.vel *= 1.0 - 0.6 * delta
+		var r := _puff_radius(p.age)
+		var n: MeshInstance3D = p.node
+		n.position = p.pos
+		n.scale = Vector3.ONE * r
+		for e in enemies:
+			if not e.jammed and e.position.distance_to(p.pos) < r + e.radius:
+				e.add_gunk(delta)
+
+static func _puff_radius(age: float) -> float:
+	return lerpf(PUFF_R0, PUFF_R1, sqrt(clampf(age / PUFF_LIFE, 0.0, 1.0)))
+
+func _add_bullet() -> void:
+	var n := _take(_bullet_pool, _bullet_mesh)
+	var at := plane.muzzle()
+	n.position = at
+	_bullets.append({"node": n, "pos": at, "vel": plane.aim() * (BULLET_SPEED + plane.speed), "age": 0.0})
+
+func _step_shots(delta: float) -> void:
+	for i in range(_bullets.size() - 1, -1, -1):
+		var b: Dictionary = _bullets[i]
+		var from: Vector3 = b.pos
+		b.pos += b.vel * delta
+		b.age += delta
+		var hit := false
+		for e in enemies:
+			if e.kind != "pickup" and not e.dead and _segment_hits(from, b.pos, e.position, e.radius):
+				e.take_hit(BULLET_DMG)
+				hit = true
+				break
+		(b.node as Node3D).position = b.pos
+		if hit or b.age > BULLET_LIFE:
+			_drop(_bullets, i, _bullet_pool)
+	for i in range(orbs.size() - 1, -1, -1):
+		var o: Dictionary = orbs[i]
+		o.pos += o.vel * delta
+		o.age += delta
+		(o.node as Node3D).position = o.pos
+		if o.pos.distance_to(plane.position) < 1.1:
+			plane.take_damage(ORB_DMG, "orb")
+			_drop(orbs, i, _orb_pool)
+		elif o.age > ORB_LIFE:
+			_drop(orbs, i, _orb_pool)
+
+func _step_enemies(delta: float) -> void:
+	for i in range(enemies.size() - 1, -1, -1):
+		var e := enemies[i]
+		var shot := e.step(delta, plane)
+		if not shot.is_empty():
+			var n := _take(_orb_pool, _orb_mesh)
+			n.position = shot.pos
+			orbs.append({"node": n, "pos": shot.pos, "vel": shot.vel, "age": 0.0})
+		var d := e.position.distance_to(plane.position)
+		if e.kind == "pickup":
+			if d < e.radius + 1.8:      # barrels are easy to catch
+				plane.refill()
+				say("Chemie doplněna.", 1.5)
+				e.dead = true
+		elif not e.dead and not e.jammed and d < e.radius + 1.0:
+			plane.take_damage(FlightEnemy.RAM_DMG, "ram")
+			e.dead = true
+		var fallen := e.jammed and (e.position.y < FlightRoute.floor_y(e.position.x) or e.gunk > 0.0 and e.position.y < plane.position.y - 30.0)
+		var gone := absf(e.position.x - plane.position.x) > DESPAWN_DX or e.position.y > FlightRoute.ceiling_y(e.position.x) + 40.0
+		if e.dead or fallen or gone:
+			if (e.dead or fallen) and e.kind != "pickup":
+				kills += 1
+			e.queue_free()
+			enemies.remove_at(i)
+
+func _beams(delta: float) -> void:
+	_beam_tick = maxf(_beam_tick - delta, 0.0)
+	for b in FlightRoute.BEAMS:
+		if absf(plane.position.x - float(b.x)) < FlightRoute.BEAM_WIDTH * 0.5 + 1.0 and plane.position.y > FlightRoute.CLOUD_DECK_Y:
+			if FlightRoute.beam_state(b, clock) == 2 and _beam_tick <= 0.0:
+				_beam_tick = 0.5
+				plane.take_damage(FlightRoute.BEAM_DMG, "beam", true)
+				say("Paprsek! Počkej, až zhasne.", 1.2)
+
+func _update_section() -> void:
+	var i := FlightRoute.section_index(plane.position.x)
+	if i == section:
+		return
+	section = i
+	checkpoint_x = float(FlightRoute.SECTIONS[i].x0)
+	hud_section.text = String(FlightRoute.SECTIONS[i].name)
+	_section_left = 3.0
+	match String(FlightRoute.SECTIONS[i].id):
+		"fields":
+			env.fog_density = 0.0015
+			env.fog_light_color = Color(0.75, 0.82, 0.9)
+		"clouds":
+			env.fog_density = 0.009
+			env.fog_light_color = Color(0.86, 0.88, 0.9)
+		"ship":
+			env.fog_density = 0.0008
+			env.fog_light_color = Color(0.95, 0.85, 0.75)
+	section_changed.emit(i)
+
+func _place_camera(delta: float) -> void:
+	var p := plane.position
+	var t := 1.0 - exp(-4.0 * delta)
+	_cam_y = lerpf(_cam_y, p.y + 1.5, t)
+	cam.position = Vector3(p.x + 9.0 + (plane.speed - FlightRoute.CRUISE) * 0.25, _cam_y, 32.0)
+	cam.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
+
+func say(text: String, seconds: float) -> void:
+	hud_msg.text = text
+	_msg_left = seconds
+
+func _on_hurt(_amount: int, _why: String) -> void:
+	pass
+
+func _update_hud(delta: float) -> void:
+	hud_text.text = "ZDRAVÍ  %d %%\nKARABINA  %s\nCHEMIE  %d %%\nRYCHLOST  %d km/h   VÝŠKA  %d m" % [
+		plane.health, "přebíjí…" if plane.reloading else "%d / %d" % [plane.ammo, FlightPlane.CLIP],
+		int(plane.tank), int(plane.speed * 3.6), int(plane.position.y - FlightRoute.floor_y(plane.position.x))]
+	_msg_left -= delta
+	hud_msg.visible = _msg_left > 0.0
+	_section_left -= delta
+	hud_section.visible = _section_left > 0.0
+
+static func _segment_hits(a: Vector3, b: Vector3, c: Vector3, r: float) -> bool:
+	var ab := b - a
+	var t := clampf((c - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+	return (a + ab * t).distance_to(c) < r
+
+func _drop(list: Array[Dictionary], i: int, pool: Array[MeshInstance3D]) -> void:
+	var n: MeshInstance3D = list[i].node
+	n.visible = false
+	pool.append(n)
+	list.remove_at(i)
+
+func _take(pool: Array[MeshInstance3D], make: Callable) -> MeshInstance3D:
+	var n: MeshInstance3D = pool.pop_back() if not pool.is_empty() else make.call()
+	n.visible = true
+	n.scale = Vector3.ONE
+	return n
+
+func _puff_mesh() -> MeshInstance3D:
+	return _pooled(0.5, Color(0.75, 0.85, 0.6, 0.45), false)
+
+func _bullet_mesh() -> MeshInstance3D:
+	return _pooled(0.12, Color(1.0, 0.9, 0.5), true)
+
+func _orb_mesh() -> MeshInstance3D:
+	return _pooled(0.35, Color(0.4, 1.0, 0.6), true)
+
+var _pool_mats := {}
+func _pooled(r: float, c: Color, glow: bool) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = 8
+	s.rings = 4
+	n.mesh = s
+	if not _pool_mats.has(c):
+		var m := FlightScenery._flat(c, 2.5 if glow else 0.0)
+		if c.a < 1.0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_pool_mats[c] = m
+	n.material_override = _pool_mats[c]
+	add_child(n)
+	return n
+
+func _build_world() -> void:
+	env = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.36, 0.55, 0.82)
+	sm.sky_horizon_color = Color(0.86, 0.8, 0.72)
+	sm.ground_horizon_color = Color(0.7, 0.68, 0.6)
+	sm.ground_bottom_color = Color(0.4, 0.42, 0.36)
+	sky.sky_material = sm
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.8
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_density = 0.0015
+	env.fog_sky_affect = 0.2
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-38.0, -30.0, 0.0)
+	sun.light_energy = 1.2
+	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.shadow_enabled = true
+	add_child(sun)
+	scenery = FlightScenery.new()
+	scenery.name = "Scenery"
+	add_child(scenery)
+	scenery.build()
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	hud_text = _hud_label(20, Vector2(24, 20))
+	layer.add_child(hud_text)
+	hud_msg = _hud_label(30, Vector2(0, 0))
+	hud_msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	hud_msg.position.y = 140.0
+	hud_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_msg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	layer.add_child(hud_msg)
+	hud_section = _hud_label(44, Vector2(0, 0))
+	hud_section.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	hud_section.position.y = 60.0
+	hud_section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_section.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	layer.add_child(hud_section)
+
+static func _hud_label(size: int, at: Vector2) -> Label:
+	var l := Label.new()
+	l.position = at
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(1, 1, 1))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+# Flight controls next to the game's own (GameInput keeps move/shoot/reload): W/S or the stick for height, Shift / right mouse / LB to spray.
+static func _ensure_actions() -> void:
+	var defs := {
+		"fly_up": [KEY_W, KEY_UP],
+		"fly_down": [KEY_S, KEY_DOWN],
+		"spray": [KEY_SHIFT, KEY_Q],
+	}
+	if InputMap.has_action("spray"):
+		return
+	for a in defs:
+		InputMap.add_action(a, 0.25)
+		for k in defs[a]:
+			var e := InputEventKey.new()
+			e.physical_keycode = k
+			InputMap.action_add_event(a, e)
+	var pad := {"fly_up": -1.0, "fly_down": 1.0}
+	for a in pad:
+		var j := InputEventJoypadMotion.new()
+		j.axis = JOY_AXIS_LEFT_Y
+		j.axis_value = pad[a]
+		InputMap.action_add_event(a, j)
+	var m := InputEventMouseButton.new()
+	m.button_index = MOUSE_BUTTON_RIGHT
+	InputMap.action_add_event("spray", m)
+	var lb := InputEventJoypadButton.new()
+	lb.button_index = JOY_BUTTON_LEFT_SHOULDER
+	InputMap.action_add_event("spray", lb)
