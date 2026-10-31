@@ -15,6 +15,7 @@ extends RefCounted
 const RECOIL := {
 	"flintlock": {"slide": 0.09, "rise": 0.42, "chest": 0.2, "head": 0.15, "shrug": 0.035, "k": 260.0, "damp": 17.0},
 	"e58": {"slide": 0.05, "rise": 0.17, "chest": 0.05, "head": 0.04, "shrug": 0.012, "k": 520.0, "damp": 26.0},
+	"pistol": {"slide": 0.035, "rise": 0.2, "chest": 0.03, "head": 0.03, "shrug": 0.008, "k": 560.0, "damp": 27.0},
 }
 
 # pose output

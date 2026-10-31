@@ -37,6 +37,13 @@ const PROP_IN_HAND := Vector3(0.55, 1.05, 0.0)      # the carrier model's cupped
 var _hand := "dab"
 var _done := false
 var _lean := 0.0
+var _root3d: Node3D
+var _aura: OmniLight3D           # green glow over Kája while the treatment works
+var _plus_t := 0.0
+var _start_hp := 0
+var _hp_tag: Label
+var _bar_fill: StyleBoxFlat
+var _sat_up := 0.0               # 0 = lying, 1 = sitting up (after the treatment)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -88,6 +95,7 @@ func _cyl(parent: Node3D, pos: Vector3, r: float, h: float, color: Color) -> Mes
 func _build_room() -> void:
 	var root := Node3D.new()
 	_vp.add_child(root)
+	_root3d = root
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -152,6 +160,12 @@ func _build_room() -> void:
 		_hero.rotation.y = 0.0
 		_hero.scale = Vector3.ONE * 0.9
 		_hero.position = Vector3(0.95, 0.52, 0.12)
+	_aura = OmniLight3D.new()
+	_aura.position = Vector3(0.6, 1.2, 0.9)
+	_aura.light_color = Color(0.5, 1.0, 0.65)
+	_aura.light_energy = 0.0
+	_aura.omni_range = 3.0
+	root.add_child(_aura)
 	# the grandmother: headscarf and apron, standing at the sofa's foot-end, turned toward him
 	_granny = Node3D.new()
 	root.add_child(_granny)
@@ -286,11 +300,22 @@ func _build_ui() -> void:
 	fill.bg_color = Color(0.4, 0.9, 0.55)
 	fill.set_corner_radius_all(8)
 	_bar.add_theme_stylebox_override("fill", fill)
+	_bar_fill = fill
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.1, 0.12, 0.12, 0.8)
 	bg.set_corner_radius_all(8)
 	_bar.add_theme_stylebox_override("background", bg)
 	ui.add_child(_bar)
+	_start_hp = player.health if player else 0
+	_hp_tag = Label.new()
+	_hp_tag.add_theme_font_size_override("font_size", 28)
+	_hp_tag.add_theme_color_override("font_color", Color(0.55, 1.0, 0.7))
+	_hp_tag.add_theme_color_override("font_outline_color", Color(0.05, 0.12, 0.07))
+	_hp_tag.add_theme_constant_override("outline_size", 8)
+	_hp_tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_hp_tag.position = Vector2(180, 58)
+	_hp_tag.pivot_offset = Vector2(0, 16)
+	ui.add_child(_hp_tag)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -321,8 +346,14 @@ func _process(delta: float) -> void:
 		for i in _steam.size():
 			var st: Node3D = _steam[i]
 			st.position.y = 0.1 + fposmod(_t * 0.15 + i * 0.3, 0.3)
+	_heal_fx(delta, treat)
 	if _hero:
-		_hero.position.y = 0.52 + sin(_t * 1.6) * 0.008      # breathing
+		_sat_up = lerpf(_sat_up, 1.0 if _t > float(seconds) - 1.5 else 0.0, minf(delta * 3.0, 1.0))
+		var wince := 0.0      # a twitch when the stuff stings (dab treatments), a relaxed breath otherwise
+		if treat and _hand == "dab":
+			wince = maxf(0.0, sin(_t * 5.0 - 0.4)) * 0.035
+		_hero.rotation.z = PI / 2.0 - 0.5 * _sat_up - wince      # he props himself up at the end
+		_hero.position.y = 0.52 + sin(_t * (1.6 + 1.2 * _sat_up)) * (0.008 + 0.006 * _sat_up) + 0.02 * _sat_up
 	# after the treatment Kája answers
 	if _t > float(seconds) - 1.5 and _bubble_label.text == line:
 		_bubble_label.text = "KÁJA: " + String(KINDS[kind].react)
@@ -334,3 +365,41 @@ func _run() -> void:
 	await tw.finished
 	finished.emit()
 	queue_free()
+
+# Healing feedback: green crosses float up from Kája, a green glow breathes over him, the bar fills with a pulse and a "+N" counter runs up.
+func _heal_fx(delta: float, treat: bool) -> void:
+	if _aura:
+		var want := (0.9 + 0.5 * sin(_t * 4.0)) if treat else 0.0
+		_aura.light_energy = lerpf(_aura.light_energy, want, minf(delta * 5.0, 1.0))
+	if treat and _root3d:
+		_plus_t -= delta
+		if _plus_t <= 0.0:
+			_plus_t = 0.16
+			_spawn_plus()
+	if player and _hp_tag:
+		var gained := maxi(0, int(round(_bar.value)) - _start_hp)
+		_hp_tag.text = "+%d" % gained if gained > 0 else ""
+		_hp_tag.scale = Vector2.ONE * (1.0 + 0.12 * maxf(0.0, sin(_t * 8.0))) if treat else Vector2.ONE
+		if _bar_fill:
+			_bar_fill.bg_color = Color(0.4, 0.9, 0.55).lerp(Color(0.8, 1.0, 0.85), 0.5 * maxf(0.0, sin(_t * 6.0)) if treat and gained > 0 else 0.0)
+
+func _spawn_plus() -> void:
+	var l := Label3D.new()
+	l.text = "+"
+	l.font_size = 96
+	l.pixel_size = 0.004
+	l.outline_size = 14
+	l.outline_modulate = Color(0.05, 0.25, 0.1, 0.9)
+	l.modulate = Color(0.55, 1.0, 0.7, 0.95)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	var from := Vector3(randf_range(-0.1, 1.5), 0.85, randf_range(0.0, 0.5))
+	_root3d.add_child(l)
+	l.position = from
+	l.scale = Vector3.ONE * randf_range(0.7, 1.4)
+	var tw := l.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", from.y + randf_range(0.7, 1.1), 1.1).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:x", from.x + randf_range(-0.2, 0.2), 1.1)
+	tw.tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.4)
+	tw.chain().tween_callback(l.queue_free)

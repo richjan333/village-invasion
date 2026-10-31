@@ -10,7 +10,7 @@ const STEEL := Color("394b54")
 const YELLOW := Color("c2a158")
 const WARM := Color("e5af68")
 const DECK := Color("56616f")
-const DEPTH := 5.0          # z extent of the walkway (z -2.5 … 2.5)
+const DEPTH := 1.0          # z extent of the walkway (z -0.5 … 0.5), about one metre wide
 
 # [x_start, y_start, x_end, y_end]; flat when y_start == y_end
 const SEGMENTS := [
@@ -32,6 +32,7 @@ static func height_at(x: float) -> float:
 
 static func build(k: Part2Kit, life: Node3D) -> void:
 	var c := Life.chunk(k, "IndustryClimb")
+	Enemy.flat_ranges.assign([Vector2(X_FROM, X_TO)])
 	for s in SEGMENTS:
 		_segment(c, s[0], s[1], s[2], s[3])
 	# supports, railings, lamps
@@ -40,8 +41,8 @@ static func build(k: Part2Kit, life: Node3D) -> void:
 	for x in COVER_DECKS:
 		_deck_cover(c, life, x, height_at(x))
 	# Signs and a stair-less "climb" hint.
-	c.label("LÁVKA K EXPEDICI →", Vector3(1210, 3.0, -2.7), 48, 0.004, YELLOW)
-	c.label("POZOR · VÝŠKA 5 m", Vector3(1253, 7.0, -2.7), 48, 0.004, YELLOW)
+	c.label("LÁVKA K EXPEDICI →", Vector3(1210, 3.0, -0.7), 48, 0.004, YELLOW)
+	c.label("POZOR · VÝŠKA 5 m", Vector3(1253, 7.0, -0.7), 48, 0.004, YELLOW)
 	c.light(Vector3(1225, 5.6, -1.5), WARM, 1.0, 8.0)
 	c.light(Vector3(1252, 7.6, -1.5), Color("9dcbd5"), 1.0, 8.0)
 	c.light(Vector3(1273, 4.0, -1.5), WARM, 0.9, 8.0)
@@ -57,12 +58,12 @@ static func _segment(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) ->
 	var n := Vector3(-sin(ang), cos(ang), 0.0)
 	var thick := 0.5
 	var center := mid - n * thick * 0.5
-	var sol := c.solid(center, Vector3(length, thick, DEPTH + 1.0))
+	var sol := c.solid(center, Vector3(length, thick, DEPTH + 0.6))
 	sol.rotation.z = ang
 	var plate := c.box(center, Vector3(length, thick, DEPTH), DECK)
 	plate.rotation.z = ang
 	# grating strips and yellow edge on the top face
-	var edge := c.box(mid + n * 0.01 + Vector3(0, 0, 2.45), Vector3(length, 0.06, 0.1), YELLOW)
+	var edge := c.box(mid + n * 0.01 + Vector3(0, 0, DEPTH * 0.5 - 0.05), Vector3(length, 0.06, 0.1), YELLOW)
 	edge.rotation.z = ang
 	var count := int(length / 1.1)
 	for i in count:
@@ -76,8 +77,8 @@ static func _supports(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) -
 	var length := sqrt(run * run + (yb - ya) * (yb - ya))
 	var ang := atan2(yb - ya, run)
 	# back railing (behind the hero lane) and a low toe-board in front: the hero is never hidden
-	var rail_a := Vector3(xa, ya + 1.1, -2.4)
-	var rail_b := Vector3(xb, yb + 1.1, -2.4)
+	var rail_a := Vector3(xa, ya + 1.1, -0.55)
+	var rail_b := Vector3(xb, yb + 1.1, -0.55)
 	Life.beam(c, rail_a, rail_b, 0.08, YELLOW)
 	Life.beam(c, rail_a - Vector3(0, 0.5, 0), rail_b - Vector3(0, 0.5, 0), 0.05, YELLOW)
 	var posts := maxi(2, int(length / 3.0) + 1)
@@ -85,24 +86,23 @@ static func _supports(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) -
 		var t := float(i) / (posts - 1)
 		var x := lerpf(xa, xb, t)
 		var y := lerpf(ya, yb, t)
-		c.box(Vector3(x, y + 0.55, -2.4), Vector3(0.09, 1.1, 0.09), YELLOW)
+		c.box(Vector3(x, y + 0.55, -0.55), Vector3(0.09, 1.1, 0.09), YELLOW)
 		if y > 0.8:
 			# trestle leg down to the ground, behind the lane
-			c.box(Vector3(x, (y - 0.5) * 0.5, -2.2), Vector3(0.3, y - 0.5, 0.3), RUST)
-			c.box(Vector3(x, 0.15, -2.2), Vector3(1.0, 0.3, 0.9), STEEL)
+			c.box(Vector3(x, (y - 0.5) * 0.5, -0.7), Vector3(0.3, y - 0.5, 0.3), RUST)
+			c.box(Vector3(x, 0.15, -0.7), Vector3(1.0, 0.3, 0.9), STEEL)
 			# diagonal brace
-			Life.beam(c, Vector3(x - 1.6, 0.4, -2.2), Vector3(x, y - 0.8, -2.2), 0.1, RUST)
-	var front := c.box(Vector3((xa + xb) * 0.5, (ya + yb) * 0.5 + 0.2, 2.5), Vector3(length, 0.28, 0.06), STEEL)
+			Life.beam(c, Vector3(x - 1.6, 0.4, -0.7), Vector3(x, y - 0.8, -0.7), 0.1, RUST)
+	var front := c.box(Vector3((xa + xb) * 0.5, (ya + yb) * 0.5 + 0.2, DEPTH * 0.5), Vector3(length, 0.28, 0.06), STEEL)
 	front.rotation.z = ang
 
 static func _deck_cover(c: Part2Kit, life: Node3D, x: float, y: float) -> void:
-	c.prop("crate", Vector3(x, y, 1.65), 0.9, 8, false, false)
-	c.solid(Vector3(x, y + 0.47, 1.65), Vector3(2.4, 0.94, 0.65))
+	c.prop("crate", Vector3(x, y, -0.3), 0.9, 8, false, false)
 	life.cover_ranges.append(Vector2(x - 1.15, x + 1.15))
-	c.label("[C]", Vector3(x, y + 1.34, 1.7), 48, 0.004, Color("93c7ba"))
+	c.label("[C]", Vector3(x, y + 1.34, 0.3), 48, 0.004, Color("93c7ba"))
 
 # Steam from a leaky pipe on the high deck and welding sparks glow under the first ramp.
 static func _steam_and_sparks(k: Part2Kit) -> void:
 	var rl := RouteLife.ensure(k.root)
-	rl.plume(Vector3(1249, 5.3, -2.6), "steam")
-	rl.plume(Vector3(1238, 3.2, -2.6), "steam")
+	rl.plume(Vector3(1249, 5.3, -0.6), "steam")
+	rl.plume(Vector3(1238, 3.2, -0.6), "steam")

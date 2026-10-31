@@ -11,6 +11,7 @@ func _ready() -> void:
 	_add("cover", [_key(KEY_C), _key(KEY_E), _btn(JOY_BUTTON_Y), _btn(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("interact", [_key(KEY_E), _btn(JOY_BUTTON_Y)])
 	_add("reload", [_key(KEY_R), _btn(JOY_BUTTON_X)])
+	_add("switch_weapon", [_key(KEY_Q), _mouse(MOUSE_BUTTON_WHEEL_UP), _mouse(MOUSE_BUTTON_WHEEL_DOWN), _btn(JOY_BUTTON_DPAD_UP)])
 	_add("aim_left", [_axis(JOY_AXIS_RIGHT_X, -1.0)])
 	_add("aim_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])
 	_add("aim_up", [_axis(JOY_AXIS_RIGHT_Y, -1.0)])

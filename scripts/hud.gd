@@ -53,16 +53,17 @@ func _ready() -> void:
 var _reticle: Control
 
 func _draw_reticle() -> void:
-	var c := Color(1, 1, 1, 0.85)
-	var d := Color(0, 0, 0, 0.45)
+	var c := Color(1.0, 0.9, 0.15, 1.0)      # bright yellow with a thick dark outline: reads on the sky, the facades and the road alike
+	var d := Color(0.0, 0.0, 0.0, 0.9)
 	for pass_i in 2:
 		var col := d if pass_i == 0 else c
-		var w := 3.0 if pass_i == 0 else 1.5
-		_reticle.draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 28, col, w, true)
+		var w := 6.0 if pass_i == 0 else 3.0
+		_reticle.draw_arc(Vector2.ZERO, 17.0, 0.0, TAU, 36, col, w, true)
 		for a in 4:
 			var v := Vector2.RIGHT.rotated(a * PI * 0.5)
-			_reticle.draw_line(v * 15.0, v * 21.0, col, w, true)
-	_reticle.draw_circle(Vector2.ZERO, 1.8, c)
+			_reticle.draw_line(v * 21.0, v * 32.0, col, w, true)
+	_reticle.draw_circle(Vector2.ZERO, 5.0, d)
+	_reticle.draw_circle(Vector2.ZERO, 3.2, c)
 
 func _update_reticle() -> void:
 	var playing := Game.state == Game.State.PLAY and DisplayServer.get_name() != "headless"
@@ -357,7 +358,8 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	_ammo_cur = cur
 	_ammo_max = mx
 	_ammo_reload = reloading
-	_ammo_label.text = "PŘEBÍJÍM…" if reloading else "NÁBOJE"
+	var wname: String = Player.WEAPON_NAMES.get(player.weapon_id, "") if player and player.owned.size() > 1 else ""
+	_ammo_label.text = "PŘEBÍJÍM…" if reloading else ("NÁBOJE" if wname == "" else wname)
 	if _ammo_shells:
 		_ammo_shells.custom_minimum_size = Vector2(maxf(60.0, mx * 16.0 + 4.0), 26)      # the carbine's magazine is longer
 		_ammo_shells.queue_redraw()

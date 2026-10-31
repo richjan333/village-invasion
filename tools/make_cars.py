@@ -102,7 +102,7 @@ def build_skoda(name, paint_hex):
             wheel(root, x, sy, 0.31, 0.22)
     export(root, name)
 
-def build_trabant(name, paint_hex):
+def build_trabant(name, paint_hex, police=False):
     clear()
     paint = mat("paint_" + name, paint_hex, rough=0.3, metal=0.45)
     root = empty(name)
@@ -132,13 +132,22 @@ def build_trabant(name, paint_hex):
     box("badge", (1.83, 0, 0.78), (0.006, 0.1, 0.02), CHROME, 0.003, parent=root)
     box("plateB", (-1.82, 0, 0.52), (0.008, 0.22, 0.05), PLATE, 0.003, parent=root)
     box("exhaust", (-1.86, -0.46, 0.22), (0.08, 0.035, 0.035), CHROME, 0.015, parent=root)
-    box("roofrack", (-0.35, 0, 1.57), (0.5, 0.4, 0.015), mat("roofbox_m", "#2a2a30", rough=0.5), 0.006, parent=root)
+    if police:
+        # Veřejná bezpečnost: white car, blue stripe along the flanks and a blue beacon on the roof
+        stripe = mat("vb_blue", "#1d3f9a", rough=0.35)
+        for sy in (-1, 1):
+            box("vbstripe", (0.0, sy * 0.876, 0.66), (1.55, 0.006, 0.055), stripe, 0.003, parent=root)
+        box("vbbonnet", (1.2, 0, 0.93), (0.27, 0.25, 0.006), stripe, 0.003, parent=root)
+        box("beaconbase", (-0.3, 0, 1.575), (0.17, 0.06, 0.015), BLACKP, 0.01, parent=root)
+        cyl("Beacon", (-0.3, 0, 1.64), 0.07, 0.14, mat("vb_beacon", "#2a5cff", rough=0.15, em=2.5), axis="z", seg=16, parent=root)
+    else:
+        box("roofrack", (-0.35, 0, 1.57), (0.5, 0.4, 0.015), mat("roofbox_m", "#2a2a30", rough=0.5), 0.006, parent=root)
     for x in (-1.15, 1.15):
         for sy in (-0.8, 0.8):
             wheel(root, x, sy, 0.3, 0.2)
     export(root, name)
 
-for fn, name, col in ((build_skoda, "car_teal", "#3fb5b0"), (build_trabant, "car_pink", "#d96aa0")):
+for fn, name, col in ((build_skoda, "car_teal", "#3fb5b0"), (build_trabant, "car_pink", "#d96aa0"), (lambda n, c: build_trabant(n, c, True), "car_vb", "#ecebe4")):
     if not ONLY or name in ONLY:
         fn(name, col)
 print("CARS DONE")

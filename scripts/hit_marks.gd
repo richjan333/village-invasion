@@ -32,6 +32,14 @@ static func _shared_mat() -> StandardMaterial3D:
 			_mats.append(m)
 	return _mats[randi() % _mats.size()]
 
+static var _tints := {}
+static func _tint_mat(c: Color) -> StandardMaterial3D:
+	if not _tints.has(c):
+		var m := _shared_mat().duplicate() as StandardMaterial3D
+		m.albedo_color = c
+		_tints[c] = m
+	return _tints[c]
+
 # Basis that lies flat on the surface: quad faces +Z, so Z follows the normal.
 static func _surface_basis(normal: Vector3) -> Basis:
 	var n := normal.normalized()
@@ -46,14 +54,14 @@ static func _surface_basis(normal: Vector3) -> Basis:
 	b.y = n.cross(b.x).normalized()
 	return Basis(n, randf() * TAU) * b    # random spin around the normal
 
-static func add(pos: Vector3, normal: Vector3, big := false) -> void:
+static func add(pos: Vector3, normal: Vector3, big := false, tint := Color(0, 0, 0, 0), scale_k := 1.0) -> void:
 	var root := Fx._root()
 	if root == null:
 		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = _shared_mesh()
-	mi.material_override = _shared_mat()          # random tint per mark
-	var s := BIG_SIZE / SMALL_SIZE if big else 1.0
+	mi.material_override = _shared_mat() if tint.a == 0.0 else _tint_mat(tint)          # random dark tint per mark, or a given one (plaster)
+	var s := (BIG_SIZE / SMALL_SIZE if big else 1.0) * scale_k
 	mi.scale = Vector3(s * randf_range(0.85, 1.15), s * randf_range(0.85, 1.15), 0.25)   # slightly irregular
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
