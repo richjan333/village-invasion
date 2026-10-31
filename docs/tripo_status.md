@@ -128,3 +128,26 @@ Nový objekt pro 3./4. část se zapisuje sem (sloupec **Stav**: PLÁN → ANO).
 
 Bez Tripa (procedurálně / Blender): řídící věž zevnitř, hangár s vraty, buňka, dráha, interiér talíře (`saucer_kit.gd`),
 bubliny na krávy, dlaždice krajiny pro let, bláto pro Zetor. Zetor = dnešní Tripo `tractor.glb`.
+
+## 10. Detailová vrstva části 2 (2026-10-31)
+
+`scripts/part2/zones/detail_pass.gd` doplňuje za ÚV, v průmyslu, polích, lese a JZD drobné rekvizity (odpadky, lavičky, palety, strašáky, kapličky,
+houby, slepice, konve, cedule). Vše je zatím procedurální z kvádrů a válců, bez kolizí a světel. Co má smysl později nahradit Tripo modelem
+(řazeno podle toho, jak blízko u kamery to stojí a jak často se to opakuje; kredity jsou omezené, takže jen začátek seznamu):
+
+| Objekt | Kde | Stav | Poznámka / priorita |
+|---|---|---|---|
+| Strašák | pole | PLÁN | Dnes kvádry v modrém kabátě a klobouku. Stojí v popředí, dobře čitelný. **Priorita 1.** |
+| Slepice a kohout | JZD, dvorek | PLÁN | Dnes kvádry; potřebují 2 pózy (klove, stojí). **Priorita 1.** |
+| Boží muka / kaplička u cesty | pole | PLÁN | Dnes čtyři kvádry. Priorita 2. |
+| Včelí úly (3 barevné) | pole | PLÁN | Dnes kvádry. Priorita 3. |
+| Trepák s přehozeným kobercem | sídliště | PLÁN | Dnes trubky a plocha. Priorita 2. |
+| Lavička (parková, dřevo+železo) | sídliště, průmysl | PLÁN | Dnes `Detail.bench` z kvádrů; opakuje se nejčastěji. Priorita 2. |
+| Kočka na popelnici | sídliště | PLÁN | Gag. Priorita 3. |
+| Dřevěná bouda pro psa | průmysl, JZD | PLÁN | Priorita 3. |
+| Mléčná konev (jednotná s D1) | JZD | PLÁN | Dnes válce; D1 už Tripo má, stačí znovu použít. Priorita 2. |
+| Pneumatiky na hromadě | JZD | PLÁN | Dnes válce. Priorita 3. |
+| Krmelec se senem | les | PLÁN | Priorita 3. |
+| Houby (3 druhy, svítící) | les | PLÁN | Dnes válce; zvážit i jako MultiMesh. Priorita 3. |
+| Kabelový buben, palety s pytli | průmysl, JZD | PLÁN | Priorita 4. |
+| Kulaté balíky sena | pole, JZD | PLÁN | Dnes válec s kruhy; stačí procedurálně. Priorita 4. |
