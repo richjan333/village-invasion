@@ -198,6 +198,7 @@ func setup(world_environment: Environment, sun: DirectionalLight3D, fill: Direct
 	_env.volumetric_fog_enabled = false
 	_env.adjustment_enabled = true
 	_env.glow_enabled = true
+	_env.glow_hdr_luminance_cap = 1.5      # a lone over-bright pixel (a sun glint on a small prop) must not bloom into a white ball
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = 55.0
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
