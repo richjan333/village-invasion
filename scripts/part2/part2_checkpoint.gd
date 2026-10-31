@@ -4,12 +4,13 @@ extends Node
 signal activated(id: String)
 signal revived
 
+# "line" / "react": Kája's speech over the still picture in assets/rest/<id>.jpg
 const CHECKPOINTS := [
-	{"id": "estate", "x": 1148.0, "name": "v kočárkárně"},
-	{"id": "industry", "x": 1328.0, "name": "v ošetřovně"},
-	{"id": "fields", "x": 1528.0, "name": "v polní boudě"},
-	{"id": "forest", "x": 1708.0, "name": "v lesnickém přístřešku"},
-	{"id": "jzd", "x": 1744.0, "name": "na vrátnici"},
+	{"id": "estate", "x": 1148.0, "name": "v kočárkárně", "line": "KÁJA: Obvázat koleno a jedu dál. Mezi kočárky mě nikdo nehledá.", "react": "KÁJA: Drží to. Jdeme dál!"},
+	{"id": "industry", "x": 1328.0, "name": "v ošetřovně", "line": "KÁJA: Jód, vata a kus gázy. Ošetřovna jak z učebnice.", "react": "KÁJA: Pálí to, ale funguje."},
+	{"id": "fields", "x": 1528.0, "name": "v polní boudě", "line": "KÁJA: Termoska s čajem a lékárnička. Polní bouda je záchrana.", "react": "KÁJA: Čaj z termosky je nejlepší lék."},
+	{"id": "forest", "x": 1708.0, "name": "v lesnickém přístřešku", "line": "KÁJA: Gáza na loket, hrnek čaje a chvilka klidu pod stromy.", "react": "KÁJA: Les léčí. A čaj taky."},
+	{"id": "jzd", "x": 1744.0, "name": "na vrátnici", "line": "KÁJA: Obvaz na zápěstí a čaj z konvice, než půjdu dál.", "react": "KÁJA: Dobré. Vrátnice je dneska přístav."},
 ]
 var last_position := Part2.START
 var last_id := "start"
@@ -74,7 +75,12 @@ func _rest(cp: Dictionary) -> void:
 	# Freeze the director as well: walking past a trigger must not spawn a wave inside rest.
 	director.set_physics_process(false)
 	await _walk_in(cp)
-	await hud.show_rest(5, cp.name)
+	var need := Player.MAX_HEALTH - player.health
+	var heal := create_tween()
+	for i in 8:
+		heal.tween_interval(0.5)
+		heal.tween_callback(func(): player.heal(ceili(need / 8.0)))
+	await hud.show_rest(5, cp.name, "", cp.line, player, cp.id, cp.react)
 	if player.dead or Game.state != Game.State.PLAY:
 		return
 	player.heal(Player.MAX_HEALTH)

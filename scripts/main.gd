@@ -614,9 +614,14 @@ func _shot() -> void:
 			add_child(pj)
 			pj.global_position = Vector3(bx + randf_range(-6.0, 6.0), randf_range(0.8, 7.0), 2.0)
 			await get_tree().create_timer(0.05).timeout
-	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid (use --shot-delay=2..4)
+	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid or a part-2 spot (estate, industry, fields, forest, jzd) (use --shot-delay=2..4)
 		player.health = 40
-		hud.show_rest(6, "v domě", _opt("--shot-rest="), "BABIČKA: Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", player)
+		var rest := _opt("--shot-rest=")
+		if RestScene.KINDS.has(rest):
+			hud.show_rest(6, "v domě", rest, "BABIČKA: Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", player)
+		else:      # a part-2 rest spot picture, e.g. --shot-rest=fields
+			var cp: Dictionary = Part2Checkpoints.CHECKPOINTS.filter(func(c): return c.id == rest)[0]
+			hud.show_rest(5, cp.name, "", cp.line, player, rest, cp.react)
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
 	if _opt("--shot-site=") != "":

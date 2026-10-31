@@ -450,11 +450,15 @@ func show_window_view(seconds := 8.0) -> void:
 	add_child(wv)
 	await wv.closed
 
-# Resting inside a house: dark screen and a countdown.
-func show_rest(seconds: int, place := "v domě", kind := "", line := "", player: Player = null) -> void:
-	if kind != "":
+# Resting inside a house: a still picture of the treatment (assets/rest/) with the line, or a dark screen and a countdown.
+# `image` names a picture in assets/rest/ directly (part-2 rest spots); a house passes its `kind` instead.
+func show_rest(seconds: int, place := "v domě", kind := "", line := "", player: Player = null, image := "", react := "") -> void:
+	if kind != "" or image != "":
 		var scene := RestScene.new()
 		scene.kind = kind
+		scene.image = image
+		scene.place = place if image != "" else ""
+		scene.react = react
 		scene.line = line
 		scene.seconds = seconds
 		scene.player = player
