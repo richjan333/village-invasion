@@ -1,8 +1,15 @@
 # Po JZD: Čmelák a talíř – návrh dalších částí
 
-Stav: **náčrt k debatě**, nic z toho zatím není ve hře. Navazuje na konec 2. části
+Stav: **odsouhlaseno 2026-10-31**, staví se. Navazuje na konec 2. části
 (JZD v2, `docs/DESIGN_jzd_v2.md`: Kája chytí Boženku za ruku, talíř odlétá k mateřské lodi).
-Vychází z Richova náčrtu z 2026-10-31. Kde je tu něco navíc (nápady, čísla), je to návrh, ne rozhodnutí.
+Vychází z Richova náčrtu z 2026-10-31.
+
+**Rozhodnutí (Rich, 2026-10-31):** souhlas se vším v tomto dokumentu, s jedinou změnou:
+- Hra se dělí na **3. část „Čmelák"** (Boženka → letiště → let → přistání na talíři) a **4. část „Talíř"** (interiér → konec).
+- **Zetor jen krátce:** asi minuta jízdy hned za JZD, pak Kája se Zetorem **zapadne do bláta** a dál jde pěšky.
+  Les a pole se chodí pěšky (§3.2). Hláška o odezvě jako Zetor na konci zůstává.
+- Objekty pro Tripo se průběžně zapisují do `docs/tripo_status.md` (oddíl „Plán pro 3. a 4. část").
+- Pořadí realizace podle §5, začíná se prototypem letu (`scenes/tests/flight_test.tscn`).
 
 ## 1. Kostra příběhu (Richův náčrt)
 
@@ -37,15 +44,15 @@ Vychází z Richova náčrtu z 2026-10-31. Kde je tu něco navíc (nápady, čí
    obrazovky, svět pod ním „běží jako pás" (opakované dlaždice polí, lesů, mraků). Prototyp v šedých krabicích
    udělat **jako úplně první věc**, protože rozhodne, jestli celá třetí část funguje.
 2. **Les a pole hráč zrovna prošel ve 2. části.** Další cesta stejnými kulisami bude působit jako opakování.
-   Návrh: jiná denní doba (svítání po noční JZD), jiná trasa (lesní průsek, meliorační kanál) a hlavně jiný
-   způsob pohybu, viz nápad se Zetorem v §3.2. Nebo obojí zkrátit na jednu kratší „cestu na letiště".
+   Řešení: jiná denní doba (svítání po noční JZD), jiná trasa (lesní průsek, meliorační kanál) a minuta na Zetoru
+   na začátku (§3.2, rozhodnuto); zbytek pěšky.
 3. **Věž je další svislé stoupání hned po JZD v2.** Aby se to neopakovalo: věž *zevnitř* (schodiště, patra, operátor
    střílí shora a hráč se kryje), ne další schody po balících.
 4. **Interiér talíře je celá nová sada grafiky** (sci-fi chodby). Tripo kredity jsou podle `docs/tripo_status.md`
    skoro vyčerpané a Tripo navíc neumí dobře modulární díly. Interiér bude procedurální / Blender sada s
    emisivními panely; Tripo jen pro postavy a pár hrdinských rekvizit.
 5. **Rozsah.** Celé to dohromady je stejně velké nebo větší než 2. část (odhad 40–50 minut hraní).
-   **Návrh: rozdělit na dvě části.** 3. část „Čmelák" (Boženka → letiště → let → přistání na talíři, cliffhanger)
+   **Rozhodnuto: dvě části.** 3. část „Čmelák" (Boženka → letiště → let → přistání na talíři, cliffhanger)
    a 4. část „Talíř" (interiér → sklad → můstek → přistání v JZD → konec). Každá je pak dotažitelná zvlášť.
 6. **Proč krávy?** Podle rozhodnutí z 2. části se to vysvětlí až později. Můstek s bossem je ideální místo.
    Návrh odpovědi v §6.
@@ -66,10 +73,12 @@ Odhady délky jsou pro první průchod.
 - Kit: `Part2Kit`, `nature.gd` (Tripo stromy, keře, tráva), `forest_*`, `fields_*`. Nová jen trasa a dressing.
 - Denní doba: les za svítání (mlha, paprsky), pole dopoledne. `Part2Env` už umí měnit světlo podle zóny.
 - Nepřátelé: drony a runneři, jezdec na polní cestě. Žádný nový druh, rozdíl dělá prostředí.
-- **Nápad navíc: Zetor.** Boženka hráči půjčí JZD Zetor a les + pole se projedou na traktoru (žánr „jízda traktorem"
-  byl v seznamu, který se Richovi líbil). Hráč si osahá, jak traktor líně zatáčí a dobíhá, a na konci hry
-  hláška „stejná odezva jako Zetor" dostane pointu, protože ji hráč *zná z rukou*. Zároveň to řeší riziko 2.
-  Traktor u letiště dojede plot, dál pěšky.
+- **Zetor (rozhodnuto: jen minuta).** Boženka hráči půjčí JZD Zetor hned za vraty JZD. Asi minuta jízdy po polní cestě:
+  traktor líně zrychluje, dlouho brzdí a pozdě reaguje, takže hráč tu „odezvu" zná z rukou a hláška na konci 4. části
+  dostane pointu. Na rozbahněném úseku Zetor **zapadne do bláta** (kola se protáčí, bláto stříká, Kája zkusí ještě jednou,
+  pak slézá: „Tak pěšky."). Traktor tam zůstane stát jako kulisa. Les a pole pak **pěšky**.
+- Technika jízdy: hrdina sedí na traktoru (`player.locked`, traktor `tractor.glb` jede po ose x s vlastní setrvačností),
+  žádné řízení do hloubky, jen plyn / brzda, výskok `jump` na traktoru nefunguje.
 
 ### 3.3 Letiště a řídící věž (5–7 min)
 - Malé zemědělské letiště: travnatá dráha, větrný rukáv, sudy s chemií, buňka, hangár, věž (3–4 patra).
@@ -159,9 +168,9 @@ Rizikové věci dopředu, levné až nakonec. Každý krok končí hratelnou uk�
 
 | # | Milník | Proč teď | Výstup |
 |---|---|---|---|
-| 0 | Odsouhlasit tento náčrt, rozhodnout 3. + 4. část a Zetor | levné, ovlivní všechno | aktualizovaný dokument |
+| 0 | ~~Odsouhlasit tento náčrt, rozhodnout 3. + 4. část a Zetor~~ **hotovo 2026-10-31** | levné, ovlivní všechno | aktualizovaný dokument |
 | 1 | **Prototyp letu v šedém boxu** | největší neznámá; když nebude bavit, mění se plán | `--flighttest`, 1 úsek, krabice místo letadla |
-| 2 | Boženka + `Part3` kostra + `--start=` | levné, dá páteř | scéna, zóny v šedém boxu |
+| 2 | Boženka + minuta na Zetoru + bláto + `Part3` kostra + `--start=` | levné, dá páteř | scéna, zóny v šedém boxu |
 | 3 | Letiště, věž, operátor, klíče, hangár | pozemní hratelnost na známém enginu | hratelné od Boženky po vzlet |
 | 4 | Let naplno (3 úseky, talířky, paprsky, přistání) | navazuje na prototyp | hratelný let až po dosednutí |
 | 5 | Interiér talíře + paprskomet | nová sada grafiky | šedý box, pak kit |
@@ -204,7 +213,7 @@ Kredity jsou podle `docs/tripo_status.md` skoro pryč, takže jen věci, které 
 | Operátor letového provozu | **Tripo** postava, nebo recyklace souseda + sluchátka a čepice | 2 |
 | Stíhací talířek | **Tripo** nebo zmenšená mateřská loď | 2 |
 | Paprskomet | **Tripo** rekvizita | 2 |
-| Zetor (pokud bude jízda) | dnešní Tripo `tractor.glb` | – |
+| Zetor (minuta jízdy, zapadne do bláta) | dnešní Tripo `tractor.glb` + procedurální bláto | – |
 | Boženka zblízka | dnes recyklace; vlastní Tripo model jen pokud bude scéna zblízka | 3 |
 | Řídící věž, hangár, buňka | Blender / procedurálně (Tripo budovy nejsou dobré, potřebujeme vnitřek) | – |
 | Interiér talíře | procedurální modulární kit `saucer_kit.gd` + emisivní materiály | – |
