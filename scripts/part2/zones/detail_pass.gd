@@ -796,7 +796,8 @@ static func round3_forest(k: Part2Kit) -> void:
 		# wet track: long reflective puddles in the ruts and between them, a few darker wet patches
 		var x := xa + _rx(rng, 0.5, 4.0)
 		while x < xb:
-			wet_puddle(d, Vector3(x, 0, [-1.85, 0.8, -0.5][rng.randi() % 3] + _rx(rng, -0.2, 0.2)), _rx(rng, 0.9, 2.6), _rx(rng, 0.18, 0.4))
+			var pz: float = [-1.85, 0.8, -0.5][rng.randi() % 3] + _rx(rng, -0.2, 0.2)
+			wet_puddle(d, Vector3(x, _y(x, pz) - 0.04, pz), _rx(rng, 0.9, 2.6), _rx(rng, 0.18, 0.4))      # the track is bumpy: the puddle lies on it
 			x += _rx(rng, 3.0, 7.0)
 		# pale birches among the spruces, and big lighter ferns in front
 		for i in 2:
