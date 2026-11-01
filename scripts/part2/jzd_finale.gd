@@ -229,6 +229,8 @@ func _physics_process(delta: float) -> void:
 func advance(delta: float) -> void:
 	match state:
 		State.WAIT:
+			if JzdTower.active:
+				return      # the v2 route replaces this finale (grey box, not built yet)
 			if Part2.route_x(player.global_position.x) >= TRIGGER_X and not director.is_fighting() and _alive() == 0:
 				start()
 		State.REVEAL:
@@ -267,6 +269,18 @@ func hit_saucer() -> void:
 		if _clock - _last_deflect_msg > 2.5:
 			_last_deflect_msg = _clock
 			Game.say("Kája: Odráží se to! Nejdřív ten doprovod…" if state == State.FIGHT else "Kája: Má štít. Musím počkat.", 2.2)
+
+# Dev (`--finale=stage2|stage3|rescue`): skip the earlier stages without playing them. Stage 1 is simply the normal start.
+func debug_jump(target: String) -> void:
+	if state == State.WAIT:
+		start()
+	var index := {"stage2": 1, "stage3": 2}.get(target, -1) as int
+	if index >= 0:
+		for i in index:
+			nodes[i].shutdown()
+		_begin_stage(index)
+	elif target == "rescue":
+		rescue()
 
 func _alive() -> int:
 	return get_tree().get_nodes_in_group("enemy").size()

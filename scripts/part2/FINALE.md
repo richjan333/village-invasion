@@ -32,6 +32,28 @@ godot --path . -- --skipintro --part2=fields
 godot --path . -- --skipintro --part2=jzd
 ```
 
+### Spuštění přímo na farmě (bez průchodu celou hrou)
+
+```bash
+godot --path . -- --jzd=window --god --infammo          # Boženčino okno, finále se spustí chůzí doprava
+godot --path . -- --jzd=finale                          # x 1834: finále začíná samo
+godot --path . -- --jzd=node2 --god                     # rovnou etapa 2/3 (uzel na x 1880)
+godot --path . -- --jzd=node3 --clues=d1,d2,d3,d4       # etapa 3/3 s plnou složkou důkazů
+godot --path . -- --jzd=end --clues=d1,d2,d3,d4         # rovnou záchrana, odlet a epilog
+godot --path . -- --jzd=yard --shot=/tmp/yard.png --shot-delay=5
+godot --path . -- --skipintro --part2=jzd --shot-x=1850 --finale=stage2   # totéž ručně
+```
+
+Místa: `gate` 1736, `yard` 1776, `window` 1806, `finale` 1834, `node1` 1850, `node2` 1880, `node3` 1910, `end` 1940;
+`act1`–`act3` jsou zatím alias pro gate / finale / node3 a po stavbě nového JZD (docs/DESIGN_jzd_v2.md) se přepíšou
+(tabulka `STAGES` v `zone_jzd.gd`). `node1`–`node3` a `end` samy přidají `--finale=stage1|2|3|rescue`.
+`--finale=` lze zadat i zvlášť (`stage2`, `stage3`, `rescue`), `--clues=` označí důkazy jako nalezené.
+Doplňky z běžných přepínačů: `--god`, `--infammo`, `--nospawn`, `--shot-x=N`, `--shot-delay=s`.
+Šedý box stoupání z návrhu JZD v2 (`jzd_tower.gd`): `--jzdv2` ho postaví vedle dnešní farmy a vypne dnešní finále;
+`--jzd=t1`…`t4` (patra 1–4) a `--jzd=leap` (před skokem k rameni) ho zapnou samy a postaví hrdinu na správnou výšku (`--at-y=`).
+Test: `godot --headless --path . -- --jzdclimbtest` (bot vyskáče všech 21 ploch + pád do mezery).
+Okénkové snímky potřebují `--disable-vsync` a první start trvá kolem minuty (kompilace shaderů).
+
 Testy používají skutečné raycasty na layer 4, produkční časování, konečné
 vlny, čekání na doprovod, checkpoint a skutečnou záchrannou tween sekvenci.
 Neověřují ruční míření/gamepad, obrazovou čitelnost nebo dobu prvního průchodu.

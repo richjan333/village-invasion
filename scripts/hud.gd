@@ -231,6 +231,7 @@ func _build() -> void:
 	_cover_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble_style(_cover_label)
+	_cover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # _fit_bubble measures wrapped text; without wrapping a long line ran off the screen
 	add_child(_cover_label)
 	_objective = _label(26, Color(1.0, 0.85, 0.45))
 	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -244,6 +245,7 @@ func _build() -> void:
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble_style(_hint)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.modulate.a = 0.0
 	add_child(_hint)
 	# Red hurt vignette (under panels, full screen)
@@ -428,7 +430,7 @@ func _pulse_vignette() -> void:
 
 func show_caption(text: String, seconds := 3.0) -> void:
 	_caption.text = text
-	_fit_bubble(_caption, 100.0)
+	_fit_bubble(_caption, 124.0)      # clears a two-line hint bubble (24 px from the bottom, up to ~92 px tall)
 	if _caption_tw:
 		_caption_tw.kill()
 	_caption.modulate.a = 1.0

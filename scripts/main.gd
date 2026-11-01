@@ -137,6 +137,38 @@ func _skiptest() -> void:
 	print("SKIPTEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails))
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Dev shortcuts that only rewrite the argument list, so the existing flags do the work:
+#   --jzd=<gate|yard|window|finale|node1..3|end|act1..3>  skip the intro, start part 2 at that spot of the farm (ZoneJzd.STAGES);
+#       node1..3 / end also pick the finale stage (--finale=), unless one is given
+#   --jzdv2 builds the grey-box tower of the JZD v2 design (t1..t4 / leap of --jzd= do so too; --at-y=<m> sets the starting height)
+#   --finale=<stage2|stage3|rescue>  with the hero on the farm: skip the earlier stages / jump to the rescue and epilogue
+#   --clues=d1,d2,d3,d4  mark those part-2 clues as found (the recap and the Committee's edit depend on them)
+# Combine with --god --infammo for walk-throughs; the exact x of any zone is still --part2=<zone> --shot-x=N.
+func _expand_dev_presets() -> void:
+	JzdTower.active = _flag("--jzdv2") or _flag("--jzdclimbtest")
+	if _flag("--jzdclimbtest"):
+		_args.append("--skipintro")
+	var jzd := _opt("--jzd=")
+	if jzd == "":
+		return
+	var x := ZoneJzd.stage_x(jzd)
+	if x < 0.0:
+		push_warning("--jzd=%s: unknown spot, use one of %s" % [jzd, ", ".join(ZoneJzd.STAGES.keys())])
+		return
+	_args.append("--skipintro")
+	if _opt("--part2=") == "":
+		_args.append("--part2=jzd")
+	if _opt("--shot-x=") == "":
+		_args.append("--shot-x=%s" % x)
+	if ZoneJzd.stage_y(jzd) > 0.0:      # a spot on the v2 tower: build it and stand on the right floor
+		JzdTower.active = true
+		_args.append("--at-y=%s" % (ZoneJzd.stage_y(jzd) + 0.1))
+	if _opt("--finale=") == "":
+		if jzd.begins_with("node") and jzd.length() == 5:
+			_args.append("--finale=stage%s" % jzd[4])
+		elif jzd == "end":
+			_args.append("--finale=rescue")
+
 func _flag(name: String) -> bool:
 	return name in _args
 
@@ -149,6 +181,8 @@ func _opt(prefix: String) -> String:
 func _ready() -> void:
 	_editor_play_from()
 	_apply_start()
+
+	_expand_dev_presets()
 	var death_arg := _opt("--deathstyle=").to_upper()
 	if death_arg in ["A", "D"]:
 		Enemy.death_style = death_arg
@@ -297,6 +331,10 @@ func _ready() -> void:
 		_tour.call_deferred()
 	if _flag("--movementtest"):
 		_walktest.call_deferred()
+	if _flag("--jzdclimbtest"):
+		var jclimb = load("res://scripts/part2/zones/jzd_tower_test.gd").new()
+		add_child(jclimb)
+		jclimb.run.call_deferred(self)
 	if _flag("--climbtest"):
 		var climb = load("res://scripts/part2/zones/industry_climb_test.gd").new()
 		add_child(climb)
@@ -1312,9 +1350,20 @@ func _dev_part2() -> void:
 		Part2.set_frame_b(float(_opt("--shot-x=")) >= Part2.JUNCTION_X)
 		cam.turn_finished = Part2.frame_b
 		player.global_position.x = Part2.world_x(float(_opt("--shot-x=")))
+		if _opt("--at-y=") != "":
+			player.global_position.y = float(_opt("--at-y="))
 		cam.snap()
 		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
 			director._next += 1
+
+	if _opt("--jzd=") != "":      # the jump skipped the story: replace the leftover street objective
+		hud.set_objective("JZD Rudý Říjen: zjisti, kam zmizely krávy")
+	for clue in _opt("--clues=").split(",", false):
+		if not clue in evidence.found:
+			evidence.found.append(clue)
+	if _opt("--finale=") != "":      # needs the farm built in frame B and the hero standing on it
+		await get_tree().create_timer(0.5).timeout
+		(get_node("Part2Setpieces") as Part2Setpieces).finale.debug_jump(_opt("--finale="))
 
 	if _opt("--shot-turn=") != "":
 		Part2.set_frame_b(false)

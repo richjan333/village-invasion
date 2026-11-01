@@ -6,6 +6,23 @@ const Details = preload("res://scripts/part2/zones/jzd_details.gd")
 const Props = preload("res://scripts/part2/zones/jzd_props.gd")
 const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 
+# Dev jump points (route x) for `--jzd=<name>`, see Main._expand_dev_presets. act1..act3 follow the JZD v2 design (docs/DESIGN_jzd_v2.md);
+# until the climb exists they point at the same places as the current finale (node1..node3 also pick the matching finale stage).
+const STAGES := {
+	"gate": 1736.0, "yard": 1776.0, "window": 1806.0, "finale": 1834.0,
+	"node1": 1850.0, "node2": 1880.0, "node3": 1910.0, "end": 1940.0,
+	"act1": 1736.0, "act2": 1834.0, "act3": 1910.0,
+}
+
+static func stage_x(name: String) -> float:
+	if JzdTower.spot(name).x >= 0.0:
+		return JzdTower.spot(name).x
+	return float(STAGES.get(name, -1.0))
+
+# Height of a tower spot (t1..t4, leap); the other spots stand on the ground.
+static func stage_y(name: String) -> float:
+	return JzdTower.spot(name).y
+
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").jzd(k)
 	var floor_block := k.ground(x0, x1, Color("414a4c"), -42, 12)
@@ -38,6 +55,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	Foreground.verge(k, x0, x1)
 	Dressing.jzd(k, x0, x1)
 	preload("res://scripts/part2/zones/jzd_depth.gd").build(k, x0, x1)
+	if JzdTower.active:
+		JzdTower.build(k)
 	var life := JzdLife.new()
 	k.root.add_child(life)
 	life.setup(k, Details.bozenka, Details.tractors, Details.ship)
