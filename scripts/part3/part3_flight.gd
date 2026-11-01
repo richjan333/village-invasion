@@ -1,0 +1,53 @@
+extends Node
+# Part 3 "Čmelák", the flight in the game (scenes/part3_flight.tscn): Part3Story switches here after boarding in the hangar.
+# The flight is FlightLevel (scripts/part3/flight/); landing on the saucer's deck ends part 3 (part 4 "Talíř" is not built yet).
+# Dev: `godot --path . -- --start=let` (Main forwards it here), or run this scene directly.
+
+var level: FlightLevel
+var _over: Label
+var _dim: ColorRect
+var _done := false
+
+func _ready() -> void:
+	Game.state = Game.State.PLAY
+	level = FlightLevel.new()
+	level.name = "Flight"
+	add_child(level)
+	level.landed_on_ship.connect(_on_landed)
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_dim = ColorRect.new()
+	_dim.color = Color(0, 0, 0, 1)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_dim)
+	_over = Label.new()
+	_over.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_over.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_over.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_over.add_theme_font_size_override("font_size", 48)
+	_over.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
+	_over.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_over.add_theme_constant_override("outline_size", 9)
+	layer.add_child(_over)
+	_over.text = "AGROLETIŠTĚ JZD\nVzlet\n\nŠipky / WASD: výška a rychlost · levé tlačítko: karabina · Shift / pravé: postřik"
+	var tw := create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(_dim, "color:a", 0.0, 1.2)
+	tw.parallel().tween_property(_over, "modulate:a", 0.0, 1.2)
+	level.say("Operátor (vysílačka): Věž Čmelákovi, máte volno. Teda… nemáte, ale leťte.", 4.0)
+
+func _on_landed() -> void:
+	await get_tree().create_timer(3.0).timeout
+	_done = true
+	_over.text = "KONEC 3. ČÁSTI\n\nČmelák dosedl na hřbet talíře.\nKrávy jsou někde uvnitř.\n\nPokračování příště: 4. část – Talíř\n\nEnter – zpět na začátek hry"
+	var tw := create_tween()
+	tw.tween_property(_dim, "color:a", 0.75, 1.0)
+	tw.parallel().tween_property(_over, "modulate:a", 1.0, 1.0)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if _done and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
+		Game.reset()
+		get_tree().change_scene_to_file("res://scenes/main.tscn")

@@ -23,6 +23,7 @@ const WINDOW_IN := 86.0           # a slot gets a craft when the hero is this cl
 const WINDOW_OUT := 100.0         # ... and loses it beyond this
 const LIGHT_RANGE := 45.0         # only beams this close to the hero get a SpotLight3D
 const SAUCER_DIAMETER := 5.0
+const FOREST_CRAFT_Y := 21.0      # base height of patrol craft over the forest zone (the treetops reach ~16 m)
 const BEAM_RADIUS := 3.1          # at the far end
 const SPOT_ENERGY := 16.0
 const FLARE_ENERGY := 3.4
@@ -383,6 +384,9 @@ func _claim(c: Craft, k: int) -> void:
 	var rx := _slot_route_x(k)
 	var wx := Part2.world_x(rx) if Game.part2 else rx
 	c.base = Vector3(wx, 9.0 + _h(k, 2.0) * 4.0, -8.0 - _h(k, 3.0) * 8.0)
+	# The forest conifers are 11-16 m tall: a craft at 9-13 m hung inside the canopy. There they cruise above the treetops (the beam still reaches the ground through the branches).
+	if Game.part2 and (Part2.zone_id(rx - 10.0) == "forest" or Part2.zone_id(rx + 10.0) == "forest"):
+		c.base.y = FOREST_CRAFT_Y + _h(k, 2.0) * 5.0
 	c.ph = _h(k, 4.0) * TAU
 	var violet := _h(k, 5.0) < (0.6 if _night > 0.5 else 0.35)
 	c.tint = VIOLET if violet else TEAL

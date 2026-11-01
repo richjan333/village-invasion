@@ -247,7 +247,7 @@ func _shout(text: String) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
-	l.pixel_size = 0.006
+	l.pixel_size = 0.0048
 	l.width = 420.0
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.outline_size = 10

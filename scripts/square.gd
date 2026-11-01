@@ -9,32 +9,37 @@ const X1 := Level.SQ_X1
 const ZF := Level.SQ_ZF
 const ZB := Level.SQ_ZB
 const ZK := 0.7                             # the depth of the square was cut to 70 %: z behind the street edge (-4) is compressed by this
+static func sx(d: float) -> float:      # the square was narrowed 76 -> 67 m: offsets from X0 are pulled in toward the centre (X0 + 33.5)
+	return 33.5 + (d - 38.0) * 0.88
+
 static func zm(z: float) -> float:
 	return z if z >= -4.0 else -4.0 + (z + 4.0) * ZK
 
+const SIDE_S := 0.8                         # the culture house and the department store were scaled to 80 % when the square was narrowed
+const CUT_Z := 13.0                         # z of the cut face of the ground in front of the square (the street's own face is at Level.FACE_Z)
 const FRONT := -30.6                         # z of the front face of the culture house and the department store
 const UV_FRONT := -29.2
-const UV_X := X0 + 38.0
-const KD_X := X0 + 13.5
-const OD_X := X0 + 62.5
-const ROCKET := Vector3(X0 + 38.0, 0.0, -16.9)
+const UV_X := X0 + 33.5
+const KD_X := X0 + 11.0
+const OD_X := X0 + 56.0
+const ROCKET := Vector3(X0 + 33.5, 0.0, -16.9)
 const DOOR := Vector3(UV_X, 1.2, UV_FRONT + 0.8)
-const DANGER_ZONES := [Vector3(X0 + 23.0, 0.04, -11.7), Vector3(X0 + 53.0, 0.04, -18.7)]
+const DANGER_ZONES := [Vector3(X0 + 20.3, 0.04, -11.7), Vector3(X0 + 46.7, 0.04, -18.7)]
 
 # Single source of truth: [kind, x, z, hp, yaw, collider size]. Visual roots stay
 # live in both scenery modes; Destructible pairs each root and Solid by X/Z.
 const COVER := [
-	["bags", X0 + 12.0, -8.2, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 64.0, -8.2, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 22.0, -20.8, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 54.0, -20.8, 70, 0.0, Vector3(3.6, 1.4, 1.2)],
-	["bags", X0 + 38.0, -4.0, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 8.0, -16.6, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 68.0, -16.6, 70, 0.0, Vector3(3.6, 1.4, 1.2)],
-	["planter", X0 + 30.0, -11.0, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 46.0, -11.0, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 18.0, -13.8, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 58.0, -13.8, 110, 0.0, Vector3(2.8, 1.6, 1.4)],
-	["planter", X0 + 30.0, -24.3, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 46.0, -24.3, 110, 0.0, Vector3(2.8, 1.6, 1.4)],
-	["wreck", X0 + 14.0, -4.0, 160, 20.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 60.0, -4.7, 160, -15.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 26.0, -23.6, 160, 5.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 50.0, -23.6, 160, -8.0, Vector3(3.6, 1.4, 2.0)],
+	["bags", X0 + 10.6, -8.2, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 56.4, -8.2, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 19.4, -20.8, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 47.6, -20.8, 70, 0.0, Vector3(3.6, 1.4, 1.2)],
+	["bags", X0 + 33.5, -4.0, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 7.1, -16.6, 70, 0.0, Vector3(3.6, 1.4, 1.2)], ["bags", X0 + 59.9, -16.6, 70, 0.0, Vector3(3.6, 1.4, 1.2)],
+	["planter", X0 + 26.5, -11.0, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 40.5, -11.0, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 15.9, -13.8, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 51.1, -13.8, 110, 0.0, Vector3(2.8, 1.6, 1.4)],
+	["planter", X0 + 26.5, -24.3, 110, 0.0, Vector3(2.8, 1.6, 1.4)], ["planter", X0 + 40.5, -24.3, 110, 0.0, Vector3(2.8, 1.6, 1.4)],
+	["wreck", X0 + 12.4, -4.0, 160, 20.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 52.9, -4.7, 160, -15.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 22.9, -23.6, 160, 5.0, Vector3(3.6, 1.4, 2.0)], ["wreck", X0 + 44.1, -23.6, 160, -8.0, Vector3(3.6, 1.4, 2.0)],
 ]
 
 # where the aliens come from: both ends of the street, four alleys between the back buildings (and the sky for drones)
 const SPAWNS := [
 	Vector3(X0 - 8.0, 0.0, 2.0), Vector3(X1 + 10.0, 0.0, 2.0),
-	Vector3(X0 + 1.7, 0.0, FRONT - 10.0), Vector3(X0 + 25.25, 0.0, FRONT - 10.0), Vector3(X0 + 50.75, 0.0, FRONT - 10.0), Vector3(X1 - 1.7, 0.0, FRONT - 10.0),
+	Vector3(X0 + 1.7, 0.0, FRONT - 10.0), Vector3(X0 + 20.75, 0.0, FRONT - 10.0), Vector3(X0 + 46.25, 0.0, FRONT - 10.0), Vector3(X1 - 1.7, 0.0, FRONT - 10.0),
 ]
 
 static func build(L: Level) -> void:
@@ -116,7 +121,7 @@ static func _nav_data(L: Level) -> NavigationMeshSourceGeometryData3D:
 
 static func _floor(L: Level) -> void:
 	# the collider under the whole arena and the streets that end in it (the old ground collider is only 6 m deep)
-	L._solid(Vector3((X0 + X1) / 2.0, -0.5, (ZF + ZB - 14.0) / 2.0), Vector3(X1 - X0 + 60.0, 1.0, ZF - ZB + 14.0 + 12.0))
+	L._solid(Vector3((X0 + X1) / 2.0, -0.5, (ZF + ZB - 14.0) / 2.0), Vector3(X1 - X0 + sx(60.0), 1.0, ZF - ZB + 14.0 + 12.0))
 	var cx := (X0 + X1) / 2.0
 	var pav := L._box(Vector3(cx, 0.01, (ZF + ZB - 12.0) / 2.0), Vector3(X1 - X0, 0.03, ZF - ZB + 12.0), Color(0.72, 0.70, 0.66))
 	pav.set_pattern(Color(0.80, 0.78, 0.74), Color(0.66, 0.64, 0.62), 9, 2.0, true)
@@ -125,8 +130,20 @@ static func _floor(L: Level) -> void:
 	# (it starts at the square: along the street the cut face with the sewer stays visible down to the square)
 	var gx0 := X0 - 2.0
 	var gx1 := X1 + 70.0
-	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + 30.0) / 2.0), Vector3(gx1 - gx0, 0.08, 30.0 - 4.6), Color(0.38, 0.48, 0.32))
-	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + 60.0, 0.06, 30.0), Level.GROUND_GRASS)
+	L._box(Vector3((gx0 + gx1) / 2.0, -0.04, (4.6 + CUT_Z) / 2.0), Vector3(gx1 - gx0, 0.08, CUT_Z - 4.6), Color(0.38, 0.48, 0.32))
+	# the ground ends in front of the square in its own cut face, so the cross-section with the sewer carries on under the square
+	var cut := Underground.new()
+	cut.name = "SquareCrossSection"
+	cut.x0 = gx0
+	cut.x1 = gx1
+	cut.seed_v = 21
+	cut.face_z = CUT_Z
+	cut.add_to_group("level_code")      # kept when the world is loaded from scenery.tscn (see Level._keep_square_from_code)
+	L.add_child(cut)
+	# below the street's cut face (4.6) and in front of the square's one there is only void: close it with a dark floor at the bottom of the cut
+	var floor_box := L._box(Vector3(gx0 - 60.0, -15.4, (4.6 + CUT_Z) / 2.0), Vector3(124.0, 2.0, CUT_Z - 4.6), Color(0.22, 0.19, 0.18))
+	floor_box.add_to_group("level_code")
+	L._box(Vector3(cx, -0.03, ZB - 10.0), Vector3(X1 - X0 + sx(60.0), 0.06, 30.0), Level.GROUND_GRASS)
 	# a ring of darker paving and the beds around the rocket
 	for r in [[11.0, Color(0.58, 0.56, 0.53), 0.035], [7.5, Color(0.66, 0.63, 0.6), 0.05]]:      # distinct heights: coplanar tops z-fought (flicker around the rocket)
 		var ring := L._cyl(Vector3(ROCKET.x, r[2], ROCKET.z), r[0], 0.03, r[1], false)
@@ -180,9 +197,9 @@ static func _paving_route(L: Level) -> void:
 
 static func _buildings(L: Level) -> void:
 	# culture house, left
-	L._prop("kulturni_dum", Vector3(KD_X, 0, FRONT), 1.0, true, true)
-	L._solid(Vector3(KD_X, 6.5, FRONT - 6.0), Vector3(20.0, 13.0, 12.0))
-	L._label("DŮM KULTURY", Vector3(KD_X + 0.5, 5.15, FRONT + 0.52), 130, 0.0105, Color(1, 1, 1), Color(0.35, 0.02, 0.04))
+	L._prop("kulturni_dum", Vector3(KD_X, 0, FRONT), SIDE_S, true, true)
+	L._solid(Vector3(KD_X, 5.2, FRONT - 6.0), Vector3(16.0, 10.4, 12.0))
+	L._label("DŮM KULTURY", Vector3(KD_X + 0.4, 4.1, FRONT + 0.52), 130, 0.0105, Color(1, 1, 1), Color(0.35, 0.02, 0.04))
 	# the Central Committee building, centre; the stairs are a ramp for the collider
 	L._prop("uv", Vector3(UV_X, 0, UV_FRONT), 1.0, true, true)
 	L._solid(Vector3(UV_X, 7.5, UV_FRONT - 6.0), Vector3(22.0, 15.0, 12.0))
@@ -191,10 +208,10 @@ static func _buildings(L: Level) -> void:
 	L._solid(Vector3(UV_X, 0.55, UV_FRONT + 0.2), Vector3(11.6, 1.1, 0.8))
 	L._label("ÚSTŘEDNÍ VÝBOR", Vector3(UV_X, 8.4, UV_FRONT + 0.45), 150, 0.0098, Color(1, 0.95, 0.8), Color(0.35, 0.02, 0.04))
 	# the department store, right, closed
-	L._prop("obchodni_dum", Vector3(OD_X, 0, FRONT), 1.0, true, true)
-	L._solid(Vector3(OD_X, 5.0, FRONT - 6.0), Vector3(20.0, 10.0, 12.0))
-	L._label("OBCHODNÍ DŮM", Vector3(OD_X, 9.4, FRONT + 0.58), 130, 0.0105, Color(1, 1, 1), Color(0.3, 0.02, 0.04))
-	L._label("ZAVŘENO – INVENTURA", Vector3(OD_X, 3.9, FRONT + 0.3), 56, 0.0075, Color(0.2, 0.2, 0.25), Color(0.9, 0.88, 0.8))
+	L._prop("obchodni_dum", Vector3(OD_X, 0, FRONT), SIDE_S, true, true)
+	L._solid(Vector3(OD_X, 4.0, FRONT - 6.0), Vector3(16.0, 8.0, 12.0))
+	L._label("OBCHODNÍ DŮM", Vector3(OD_X, 7.5, FRONT + 0.58), 130, 0.0105, Color(1, 1, 1), Color(0.3, 0.02, 0.04))
+	L._label("ZAVŘENO – INVENTURA", Vector3(OD_X, 3.1, FRONT + 0.3), 48, 0.0075, Color(0.2, 0.2, 0.25), Color(0.9, 0.88, 0.8))
 
 static func _sides(L: Level) -> void:
 	# panel blocks close the west and east sides behind the street mouths
@@ -272,11 +289,11 @@ static func _detail_box(root: Node3D, at: Vector3, size: Vector3, color: Color) 
 
 static func _kiosk(L: Level) -> void:
 	# a kiosk and a bus shelter near the street mouths
-	L._box(Vector3(X0 + 6.0, 1.2, -5.75), Vector3(3.0, 2.4, 2.2), Color(0.75, 0.3, 0.25))
-	L._box(Vector3(X0 + 6.0, 2.5, -5.75), Vector3(3.4, 0.2, 2.6), Color(0.25, 0.25, 0.3))
-	L._box(Vector3(X0 + 6.0, 1.4, -4.94), Vector3(2.0, 0.9, 0.05), Color(1.0, 0.85, 0.5), Color(1.0, 0.8, 0.4), 1.2)
-	L._label("TABÁK", Vector3(X0 + 6.0, 2.2, -4.91), 70, 0.008, Color(1, 1, 1), Color(0.3, 0.05, 0.05))
-	L._solid(Vector3(X0 + 6.0, 1.2, -5.75), Vector3(3.0, 2.4, 2.2))
+	L._box(Vector3(X0 + sx(6.0), 1.2, -5.75), Vector3(3.0, 2.4, 2.2), Color(0.75, 0.3, 0.25))
+	L._box(Vector3(X0 + sx(6.0), 2.5, -5.75), Vector3(3.4, 0.2, 2.6), Color(0.25, 0.25, 0.3))
+	L._box(Vector3(X0 + sx(6.0), 1.4, -4.94), Vector3(2.0, 0.9, 0.05), Color(1.0, 0.85, 0.5), Color(1.0, 0.8, 0.4), 1.2)
+	L._label("TABÁK", Vector3(X0 + sx(6.0), 2.2, -4.91), 70, 0.008, Color(1, 1, 1), Color(0.3, 0.05, 0.05))
+	L._solid(Vector3(X0 + sx(6.0), 1.2, -5.75), Vector3(3.0, 2.4, 2.2))
 
 static func _dressing(L: Level, rng: RandomNumberGenerator) -> void:
 	# hedges and trees along the front edge, lamps, benches, flags
@@ -285,16 +302,16 @@ static func _dressing(L: Level, rng: RandomNumberGenerator) -> void:
 		L._prop("hedge", Vector3(x, 0, ZF + 1.4), 1.0, false, false)
 		x += 2.0
 	for i in 9:
-		L._prop("oak" if i % 2 == 0 else "fruit_tree", Vector3(X0 + 4.0 + i * 8.4, 0, ZF + 3.0 + rng.randf() * 1.5), rng.randf_range(0.9, 1.2), false, false)
+		L._prop("oak" if i % 2 == 0 else "fruit_tree", Vector3(X0 + 4.0 + i * 7.4, 0, ZF + 3.0 + rng.randf() * 1.5), rng.randf_range(0.9, 1.2), false, false)
 	for i in 6:
-		var lx := X0 + 8.0 + i * 12.0
+		var lx := X0 + sx(8.0) + i * 10.5
 		L._prop("lamp", Vector3(lx, 0, -6.8 if i % 2 == 0 else -19.4), 1.0, true, false)
 	for i in 5:
-		L._bench_at(X0 + 14.0 + i * 12.0, 6.0)
+		L._bench_at(X0 + sx(14.0) + i * 10.5, 6.0)
 	for i in 3:
-		L._box(Vector3(X0 + 30.0 + i * 8.0, 4.0, -28.85), Vector3(0.1, 8.0, 0.1), Color(0.8, 0.8, 0.85))
-		L._box(Vector3(X0 + 30.8 + i * 8.0, 7.4, -28.85), Vector3(1.4, 0.9, 0.03), [Color(0.8, 0.14, 0.18), Color(0.15, 0.25, 0.6), Color(0.8, 0.14, 0.18)][i])
-	L._label("NÁMĚSTÍ MÍRU", Vector3(X0 + 38.0, 0.11, 6.8), 150, 0.012, Color(0.45, 0.43, 0.4), Color(0.7, 0.68, 0.64)).rotation_degrees.x = -90.0
+		L._box(Vector3(X0 + sx(30.0) + i * 8.0, 4.0, -28.85), Vector3(0.1, 8.0, 0.1), Color(0.8, 0.8, 0.85))
+		L._box(Vector3(X0 + sx(30.8) + i * 8.0, 7.4, -28.85), Vector3(1.4, 0.9, 0.03), [Color(0.8, 0.14, 0.18), Color(0.15, 0.25, 0.6), Color(0.8, 0.14, 0.18)][i])
+	L._label("NÁMĚSTÍ MÍRU", Vector3(X0 + sx(38.0), 0.11, 6.8), 150, 0.012, Color(0.45, 0.43, 0.4), Color(0.7, 0.68, 0.64)).rotation_degrees.x = -90.0
 
 # The last stretch of the street before the square: the paving spills out onto the lot (so the street leads into the square instead of
 # stopping at a grass cut), with a civil-defence checkpoint of sandbags, a barrier and tape, lamps, hedges, trees and a signpost.
@@ -348,7 +365,7 @@ static func _keep_prop(L: Level, model: String, pos: Vector3, scale_f: float) ->
 # Runtime detail roots are intentionally outside Level's static replacement set.
 # Their boxes are merged per building/material and work identically with baked scenery.
 static func _facades(L: Level) -> void:
-	for building in [[KD_X, FRONT, 20.0], [UV_X, UV_FRONT, 22.0], [OD_X, FRONT, 20.0]]:
+	for building in [[KD_X, FRONT, 16.0], [UV_X, UV_FRONT, 22.0], [OD_X, FRONT, 16.0]]:
 		var root := Node3D.new()
 		root.position = Vector3(building[0], 0, building[1])
 		L.add_child(root)
@@ -414,7 +431,7 @@ static func _entrance_markers(L: Level) -> void:
 			# Coloured facade strips sit beside the alley, never across its opening.
 			var strip := Node3D.new()
 			strip.name = "SquareEntryFacade%d" % i
-			strip.position = Vector3(X0 + [4.1, 22.4, 53.1, 71.9][i - 2], 0, FRONT + 0.85)
+			strip.position = Vector3(X0 + [4.1, 17.9, 48.6, 62.9][i - 2], 0, FRONT + 0.85)
 			L.add_child(strip)
 			_detail_box(strip, Vector3(0, 2.4, 0), Vector3(1.0, 3.2, 0.12), col)
 		L._box(p + Vector3(0, 0.065, 0), Vector3(1.7, 0.04, 2.3), col)
@@ -476,15 +493,15 @@ static func _polish(L: Level) -> void:
 	_star(st, Vector3(UV_X, 10.25, UV_FRONT + 0.58), 0.72)
 	# Banners, benches, bins, a shelter and period vehicles at the perimeter.
 	for i in 5:
-		var x := X0 + 19.0 + float(i) * 9.5
+		var x := X0 + sx(19.0) + float(i) * 9.5
 		_box(st, Vector3(x, 4.0, -28.36), Vector3(0.12, 8.0, 0.12), Color(0.75, 0.73, 0.68))
 		_flag(cloth, Vector3(x + 1.05, 7.0, -28.32), Vector2(2.1, 1.35))
-	for x in [X0 + 17.0, X0 + 61.0]:
+	for x in [X0 + sx(17.0), X0 + sx(61.0)]:
 		_box(st, Vector3(x, 0.55, -2.0), Vector3(2.4, 0.14, 0.55), Color(0.48, 0.28, 0.15))
 		_box(st, Vector3(x, 0.9, -2.25), Vector3(2.4, 0.65, 0.12), Color(0.52, 0.31, 0.18))
 		_box(st, Vector3(x - 2.1, 0.55, -6.8), Vector3(0.62, 1.1, 0.62), Color(0.48, 0.48, 0.44))
 	# Small edge details stay clear of the central combat lanes.
-	for x in [X0 + 5.0, X0 + 70.0]:
+	for x in [X0 + 5.0, X0 + sx(70.0)]:
 		_box(st, Vector3(x, 1.3, -26.4), Vector3(4.0, 2.6, 2.2), Color(0.72, 0.28, 0.16))
 		_box(st, Vector3(x, 2.75, -26.4), Vector3(4.25, 0.25, 2.4), Color(0.28, 0.3, 0.34))
 		_box(st, Vector3(x, 1.5, -25.59), Vector3(2.8, 0.9, 0.04), Color(0.82, 0.83, 0.76))
@@ -494,14 +511,14 @@ static func _polish(L: Level) -> void:
 	_box(st, Vector3(X0 + 3.8, 1.55, 1.68), Vector3(2.5, 2.4, 0.08), Color(0.68, 0.78, 0.76))
 	_cylinder_vertical(st, Vector3(X1 - 2.5, 1.25, -1.0), 0.58, 2.5, Color(0.58, 0.28, 0.22))
 	_cylinder_vertical(st, Vector3(X1 - 2.5, 2.55, -1.0), 0.63, 0.14, Color(0.48, 0.24, 0.2))
-	for x in [X0 + 8.0, X1 - 8.0]:
+	for x in [X0 + sx(8.0), X1 - 8.0]:
 		_box(st, Vector3(x, 0.42, -28.5), Vector3(2.5, 0.84, 1.15), Color(0.57, 0.58, 0.55))
 		_box(st, Vector3(x, 0.92, -28.5), Vector3(2.25, 0.18, 0.92), Color(0.27, 0.42, 0.25))
-	for x in [X0 + 10.0, X1 - 10.0]:
+	for x in [X0 + sx(10.0), X1 - 10.0]:
 		_box(st, Vector3(x, 0.48, 2.0), Vector3(0.78, 0.96, 0.78), Color(0.49, 0.5, 0.47))
 		_box(st, Vector3(x, 0.99, 2.0), Vector3(0.9, 0.12, 0.9), Color(0.39, 0.4, 0.38))
 	# Vehicle dimensions: tram 15 x 2.5 x 3.15 m; bus 11 x 2.5 x 3.1 m.
-	_vehicle(st, X0 + 9.0, 12.0, 15.0, true)
+	_vehicle(st, X0 + sx(9.0), 12.0, 15.0, true)
 	_vehicle(st, X1 - 7.0, 12.0, 11.0, false)
 	# Warning rings are decorative ground markers; Arena owns their timing and damage.
 	# Timed indicators live in ShipStrikeWarnings, not in the permanent pavement mesh.
@@ -523,7 +540,7 @@ static func _polish(L: Level) -> void:
 	flag_node.add_to_group("level_code")
 	L.add_child(flag_node)
 	for i in 3:
-		L._label(["OBČANÉ, VPŘED!", "ZA MÍR A SOCIALISMUS", "PŘÁTELSTVÍ NÁRODŮ"][i], Vector3(X0 + 25.0 + i * 14.0, 6.8, -28.18), 58, 0.006, Color(1.0, 0.9, 0.68), Color(0.4, 0.03, 0.04))
+		L._label(["OBČANÉ, VPŘED!", "ZA MÍR A SOCIALISMUS", "PŘÁTELSTVÍ NÁRODŮ"][i], Vector3(X0 + sx(25.0) + i * 14.0, 6.8, -28.18), 58, 0.006, Color(1.0, 0.9, 0.68), Color(0.4, 0.03, 0.04))
 
 static func _box(st: SurfaceTool, center: Vector3, size: Vector3, col: Color) -> void:
 	var h := size * 0.5

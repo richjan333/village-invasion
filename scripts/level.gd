@@ -24,7 +24,11 @@ const ZONES := [
 	{"name": "PRŮMYSLOVÁ ZÓNA", "x0": 1168.0, "x1": 1348.0},
 	{"name": "POLE", "x0": 1348.0, "x1": 1548.0},
 	{"name": "LES", "x0": 1548.0, "x1": 1728.0},
-	{"name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1960.0},
+	{"name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1948.0},
+	{"name": "POLNÍ CESTA", "x0": 1948.0, "x1": 2240.0},      # part 3: see Part2.ZONES
+	{"name": "LES ZA DRUŽSTVEM", "x0": 2240.0, "x1": 2420.0},
+	{"name": "POLE U LETIŠTĚ", "x0": 2420.0, "x1": 2590.0},
+	{"name": "AGROLETIŠTĚ", "x0": 2590.0, "x1": 2800.0},
 ]
 static func _env_f(name: String, dflt: float) -> float:
 	var v := OS.get_environment(name)
@@ -41,7 +45,7 @@ const MIN_X := -17.0
 const MAX_X := 453.0 + EX + ES + 86.0
 const END_X := 445.0 + EX + ES      # the village ends here; the square (milestone 6) follows
 const SQ_X0 := END_X + 10.0         # the square: a paved arena where the first part ends at the Central Committee building
-const SQ_X1 := SQ_X0 + 76.0
+const SQ_X1 := SQ_X0 + 67.0
 const SQ_ZF := 8.0                 # front edge (toward the camera) and back edge of the paving
 const SQ_ZB := -33.0
 const FACE_Z := 4.6
@@ -1204,7 +1208,7 @@ func _ground() -> void:
 		add_child(u)
 		ux += 120.0
 		ui += 1
-	_ruler()
+	# _ruler()      # the metre rule on the cut face (ticks and distances) is switched off at the user's request
 	# painted dashes down the road for readability of movement
 	var x := -3.0
 	while x < MAX_X:

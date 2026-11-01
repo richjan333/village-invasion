@@ -39,8 +39,11 @@ func _apply_start() -> void:
 	if part == "" or part == "dum":
 		return
 	var p2 := String(START_ALIASES.get(part, part))
-	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"]):
-		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd")
+	if part == "let":      # part 3: the flight is its own scene
+		get_tree().change_scene_to_file.call_deferred(Part3Story.FLIGHT_SCENE)
+		return
+	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"] or Part3Story.SPOTS.has(part)):
+		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd | ", " | ".join(Part3Story.SPOTS.keys()), " | let")
 		if part != "list":
 			push_error("unknown --start=%s" % part)
 		get_tree().quit(0 if part == "list" else 1)
@@ -50,11 +53,14 @@ func _apply_start() -> void:
 		_args.append("--start-x=%s" % START_PARTS[part])
 	elif part == "uv":
 		_args.append("--clip-win")
+	elif Part3Story.SPOTS.has(part):
+		_args.append("--part3=%s" % part)
 	else:
 		_args.append("--part2=%s" % p2)
 
 # F5 (scripts/cheats.gd): skip to the start of the next part, in the order of `--start=list`.
-const SKIP_STAGES := ["dum", "ulice", "rodinne", "sidliste", "stara", "tuzex", "sidliste2", "okraj", "namesti", "uv", "estate", "industry", "fields", "forest", "jzd"]
+const SKIP_STAGES := ["dum", "ulice", "rodinne", "sidliste", "stara", "tuzex", "sidliste2", "okraj", "namesti", "uv", "estate", "industry", "fields", "forest", "jzd",
+	"zetor", "les3", "pole3", "letiste"]
 
 func _skip_stage_now() -> int:
 	if Game.part2:
@@ -89,6 +95,10 @@ func skip_to_next_part() -> String:
 		arena.debug_finish_fight()
 		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
 		cam.snap()
+	elif Part3Story.SPOTS.has(part):      # part 3 continues the route behind the farm
+		if not Game.part2:
+			begin_part2()
+		begin_part3(part)
 	else:
 		if not Game.part2:
 			begin_part2()
@@ -303,6 +313,12 @@ func _ready() -> void:
 		var tests = load("res://scripts/part2/enemies/enemy_tests.gd").new()
 		add_child(tests)
 		tests.run.call_deferred(self, "rider" if _flag("--ridertest") else "burrower")
+	if _opt("--part3=") != "":      # dev: part 3 at a spot, e.g. --part3=vez (see Part3Story.SPOTS); --start= sets it
+		_dev_part3.call_deferred()
+	if _flag("--part3test"):
+		var p3: Node = load("res://scripts/part3/part3_tests.gd").new()
+		add_child(p3)
+		p3.run.call_deferred(self)
 	if _flag("--skiptest"):
 		_skiptest.call_deferred()
 	if _flag("--turntest"):
@@ -477,6 +493,9 @@ func _process(_delta: float) -> void:
 		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
 			return
+		if enter and Game.state == Game.State.WIN and Game.part2 and not Game.part3 and has_node("Part2Setpieces") and $Part2Setpieces.finale.state == JzdFinale.State.DONE:
+			begin_part3("bozenka")      # the end of part 2 goes on into part 3
+			return
 		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
 			get_tree().reload_current_scene()
 		return
@@ -484,6 +503,8 @@ func _process(_delta: float) -> void:
 		var near := level.nearest_interactable()
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
+		elif Game.part3 and part3 != null and part3.interact(near):
+			pass
 		elif Game.part2 and checkpoints != null and checkpoints.interact(near):
 			pass
 		elif not (Game.part2 and evidence != null and evidence.interact(near)):
@@ -506,6 +527,7 @@ var cheats: Cheats
 var director: Part2Director
 var evidence: Part2Evidence
 var checkpoints: Part2Checkpoints
+var part3: Part3Story
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -560,6 +582,30 @@ func begin_part2() -> void:
 		p2_env.name = "Part2EnvController"
 		add_child(p2_env)
 		p2_env.setup_from_level(level)
+
+# Part 3 "Čmelák" (docs/DESIGN_part3_talir.md): the road behind the farm opens, Part3Story runs the talk, the Zetor, the tower and the hangar.
+func begin_part3(spot := "bozenka") -> void:
+	if part3 == null:
+		part3 = Part3Story.new()
+		add_child(part3)
+		part3.setup(self)
+	part3.begin(spot)
+
+func _dev_part3() -> void:
+	await get_tree().create_timer(0.3).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.set_gun(true)
+	spawner.active = false
+	begin_part2()
+	begin_part3(_opt("--part3="))
+	if _opt("--p3x=") != "":      # screenshots: a route x inside part 3 (height of the tower stairs included)
+		var x := float(_opt("--p3x="))
+		player.global_position = Vector3(Part2.world_x(x), ZoneLetiste.height_at(x) + 0.05, 0.0)
+		while director._next < director._encs.size() and float(director._encs[director._next].x) < x + 30.0:
+			director._next += 1
+		cam.snap()
 
 func _play_uv_scene() -> void:
 	if _uv_scene_started:
@@ -652,11 +698,29 @@ func _shot() -> void:
 			add_child(pj)
 			pj.global_position = Vector3(bx + randf_range(-6.0, 6.0), randf_range(0.8, 7.0), 2.0)
 			await get_tree().create_timer(0.05).timeout
-	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid (use --shot-delay=2..4)
+	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid or a part-2 spot (estate, industry, fields, forest, jzd) (use --shot-delay=2..4)
 		player.health = 40
-		hud.show_rest(6, "v domě", _opt("--shot-rest="), "BABIČKA: Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", player)
+		var rest := _opt("--shot-rest=")
+		if RestScene.KINDS.has(rest):
+			hud.show_rest(6, "v domě", rest, "BABIČKA: Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", player)
+		else:      # a part-2 rest spot picture, e.g. --shot-rest=fields
+			var cp: Dictionary = Part2Checkpoints.CHECKPOINTS.filter(func(c): return c.id == rest)[0]
+			hud.show_rest(5, cp.name, "", cp.line, player, rest, cp.react)
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
+	if _flag("--shot-ui"):      # dev: every kind of on-screen text at once (objective, note, dialogue, radio, hint, cover chip) for HUD layout screenshots
+		await get_tree().create_timer(maxf(delay - 0.8, 0.1)).timeout      # after the scene's own opening lines
+		hud.set_objective("Sousedé staví barikády – hotovo za 60 s")
+		Game.say("Odpočívadlo uloženo. Zdraví i zásobník doplněny.", 60.0)
+		if _flag("--shot-ui-radio"):
+			Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 60.0)
+		else:
+			Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 60.0)
+		hud.show_hint("Oranžový ŠTÍT drží, dokud létá doprovod. Pak střílej do talíře!", 60.0)
+		(func():
+			for i in 600:
+				Game.cover_prompt = "C – krýt se"      # the player clears it every frame while no cover is near
+				await get_tree().process_frame).call()
 	if _opt("--shot-site=") != "":
 		player.global_position.x = level.sites[int(_opt("--shot-site="))].site_x
 		cam.snap()

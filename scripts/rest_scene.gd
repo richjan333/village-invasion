@@ -3,6 +3,7 @@ extends Control
 # The rest screen after Kája steps into a family house: a small 3D living room (own SubViewport world) with Kája lying on the sofa and the
 # grandmother treating him with whatever her line says (peroxide, schnitzel, tea, plum brandy, a bandage, iodine ...). The line sits at the bottom
 # in a white speech bubble, a health bar fills while he rests.
+# Every treatment (and every part-2 rest spot) now has a still picture in assets/rest/; the 3D room is only the fallback when one is missing.
 
 signal finished
 
@@ -19,8 +20,14 @@ const KINDS := {
 	"rizek": {"prop": "plate", "react": "Řízek jak od maminky. Jdu dál!", "hand": "offer"},
 }
 
+const IMAGE_DIR := "res://assets/rest/"
+const IMAGE_FILES := {"heřmánek": "house_hermanek"}      # file names are ASCII; everything else is "house_<kind>"
+
 var kind := "peroxid"
 var line := ""
+var image := ""      # base name of the picture in assets/rest/ (default: the house picture of `kind`)
+var place := ""      # part-2 rest spots: where he rests, for the tag at the top ("v kočárkárně")
+var react := ""      # Kája's closing line when `kind` is not one of KINDS
 var seconds := 5
 var player: Player
 
@@ -50,6 +57,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
+	var tex := _picture()
+	if tex:
+		_build_picture(tex)
+		_build_ui()
+		_run()
+		return
 	var box := SubViewportContainer.new()
 	box.stretch = true
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -62,8 +75,35 @@ func _ready() -> void:
 	box.add_child(_vp)
 	_build_room()
 	_build_ui()
-	_hand = KINDS[kind].hand
+	_hand = String(KINDS.get(kind, {}).get("hand", "none"))
 	_run()
+
+static func image_for_kind(k: String) -> String:
+	return String(IMAGE_FILES.get(k, "house_" + k))
+
+func _picture() -> Texture2D:
+	var name := image if image != "" else image_for_kind(kind)
+	var path := IMAGE_DIR + name + ".jpg"
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+# The still picture, slowly pushed in so the screen does not feel frozen.
+func _build_picture(tex: Texture2D) -> void:
+	var back := ColorRect.new()
+	back.color = Color.BLACK
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pic)
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.pivot_offset = get_viewport_rect().size * 0.5
+	create_tween().tween_property(pic, "scale", Vector2.ONE * 1.05, float(seconds)).set_trans(Tween.TRANS_SINE)
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, shaded := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -267,35 +307,36 @@ func _build_ui() -> void:
 	_bubble.anchor_right = 0.5
 	_bubble.anchor_top = 1.0
 	_bubble.anchor_bottom = 1.0
-	_bubble.offset_left = -380.0
-	_bubble.offset_right = 380.0
-	_bubble.offset_bottom = -34.0
+	_bubble.offset_left = -480.0
+	_bubble.offset_right = 480.0
+	_bubble.offset_bottom = -48.0
 	_bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bubble_label = Label.new()
 	_bubble_label.text = line
+	_bubble.visible = line != ""
 	_bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_label.add_theme_font_size_override("font_size", 28)
+	_bubble_label.add_theme_font_size_override("font_size", 34)
 	_bubble_label.add_theme_color_override("font_color", Color(0.1, 0.07, 0.07))
 	_bubble.add_child(_bubble_label)
 	ui.add_child(_bubble)
 	# health bar and the "Odpočíváš" tag at the top
 	var tag := Label.new()
-	tag.text = "Odpočíváš u sousedů…"
-	tag.add_theme_font_size_override("font_size", 26)
+	tag.text = "Odpočíváš %s…" % place if place != "" else "Odpočíváš u sousedů…"
+	tag.add_theme_font_size_override("font_size", 36)
 	tag.add_theme_color_override("font_color", Color(1.0, 0.92, 0.75))
 	tag.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.03))
-	tag.add_theme_constant_override("outline_size", 8)
+	tag.add_theme_constant_override("outline_size", 11)
 	tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	tag.position = Vector2(-160, 24)
+	tag.position = Vector2(-240, 36)
 	ui.add_child(tag)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.max_value = Player.MAX_HEALTH
 	_bar.value = player.health if player else 0
-	_bar.custom_minimum_size = Vector2(320, 20)
+	_bar.custom_minimum_size = Vector2(480, 28)
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_bar.position = Vector2(-160, 68)
+	_bar.position = Vector2(-240, 100)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(0.4, 0.9, 0.55)
 	fill.set_corner_radius_all(8)
@@ -308,12 +349,12 @@ func _build_ui() -> void:
 	ui.add_child(_bar)
 	_start_hp = player.health if player else 0
 	_hp_tag = Label.new()
-	_hp_tag.add_theme_font_size_override("font_size", 28)
+	_hp_tag.add_theme_font_size_override("font_size", 38)
 	_hp_tag.add_theme_color_override("font_color", Color(0.55, 1.0, 0.7))
 	_hp_tag.add_theme_color_override("font_outline_color", Color(0.05, 0.12, 0.07))
-	_hp_tag.add_theme_constant_override("outline_size", 8)
+	_hp_tag.add_theme_constant_override("outline_size", 11)
 	_hp_tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_hp_tag.position = Vector2(180, 58)
+	_hp_tag.position = Vector2(270, 84)
 	_hp_tag.pivot_offset = Vector2(0, 16)
 	ui.add_child(_hp_tag)
 
@@ -355,8 +396,10 @@ func _process(delta: float) -> void:
 		_hero.rotation.z = PI / 2.0 - 0.5 * _sat_up - wince      # he props himself up at the end
 		_hero.position.y = 0.52 + sin(_t * (1.6 + 1.2 * _sat_up)) * (0.008 + 0.006 * _sat_up) + 0.02 * _sat_up
 	# after the treatment Kája answers
-	if _t > float(seconds) - 1.5 and _bubble_label.text == line:
-		_bubble_label.text = "KÁJA: " + String(KINDS[kind].react)
+	var closing := react if react != "" else "KÁJA: " + String(KINDS.get(kind, {}).get("react", ""))
+	if _t > float(seconds) - 1.5 and _bubble_label.text == line and closing != "KÁJA: ":
+		_bubble_label.text = closing
+		_bubble.visible = true
 
 func _run() -> void:
 	await get_tree().create_timer(float(seconds)).timeout

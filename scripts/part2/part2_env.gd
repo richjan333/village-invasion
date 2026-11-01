@@ -135,6 +135,32 @@ static func preset(zone_id: String) -> Dictionary:
 			p.ambient_light_energy=0.20 if zone_id=="forest" else 0.24
 			p.fog_light_color=Color("41627b")
 			p.fog_density=0.004
+		# Part 3 (docs/DESIGN_part3_talir.md): the morning after the last collection. Dawn on the field road, a misty forest,
+		# a clear morning over the fields and full day at the airfield.
+		"zetor", "les3", "pole3", "letiste":
+			var dawn := zone_id == "zetor" or zone_id == "les3"
+			p.sun_rotation = Vector3(-9, -150, 0) if zone_id == "zetor" else (Vector3(-16, -140, 0) if zone_id == "les3" else Vector3(-34, -58, 0))
+			p.sun_color = Color("ffc79c") if dawn else Color("fff0d8")
+			p.sun_energy = 0.95 if zone_id == "zetor" else (0.9 if zone_id == "les3" else (1.35 if zone_id == "pole3" else 1.5))
+			p.fill_color = Color("9cc4d8")
+			p.fill_energy = 0.12
+			p.ambient_light_color = Color("6f7890") if dawn else Color("7c94ab")
+			p.ambient_light_energy = 0.30 if dawn else 0.34
+			p.fog_light_color = Color("c9aa9c") if zone_id == "zetor" else (Color("b9b4a0") if zone_id == "les3" else Color("b8c8d0"))
+			p.fog_density = 0.0028 if zone_id == "zetor" else (0.0045 if zone_id == "les3" else 0.0016)
+			p.top_color = Color("2c3d66") if dawn else Color("3a68a8")
+			p.mid_color = Color("c08a8a") if dawn else Color("9ab0c0")
+			p.horizon_color = Color("ffb070") if dawn else Color("e8d8b0")
+			p.ground_color = Color("3b4638")
+			p.glow_color = Color("ffcf9a") if dawn else Color("fff0d0")
+			p.sun_disc_color = Color("ffe0b0")
+			p.sun_direction = Vector3(-0.42, 0.06, -0.9) if dawn else Vector3(0.3, 0.35, -0.9)
+			p.sun_amount = 1.0
+			p.night_amount = 0.12 if zone_id == "zetor" else 0.0
+			p.star_amount = 0.05 if zone_id == "zetor" else 0.0
+			p.cloud_amount = 0.5 if dawn else 0.42
+			p.hill_amount = 1.0
+			p.hill_color = Color("54606a") if dawn else Color("5f7a68")
 	return p
 
 func setup(world_environment: Environment, sun: DirectionalLight3D, fill: DirectionalLight3D) -> void:
@@ -172,6 +198,7 @@ func setup(world_environment: Environment, sun: DirectionalLight3D, fill: Direct
 	_env.volumetric_fog_enabled = false
 	_env.adjustment_enabled = true
 	_env.glow_enabled = true
+	_env.glow_hdr_luminance_cap = 1.5      # a lone over-bright pixel (a sun glint on a small prop) must not bloom into a white ball
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = 55.0
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

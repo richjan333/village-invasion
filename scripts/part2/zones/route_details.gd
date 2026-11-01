@@ -2,6 +2,7 @@ extends RefCounted
 # Drobné příběhy podél cesty. Každá skupina má vlastní krátké bounds;
 # žádná dekorace nepřidává kolizi ani světlo do bojového koridoru.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const Density = preload("res://scripts/part2/zones/detail_pass.gd")
 const STONE := Color("8c9285")
 const IRON := Color("48575a")
 const RUST := Color("94674e")
@@ -10,6 +11,7 @@ const RED := Color("8a443c")
 const LEAF := Color("62754c")
 
 static func estate(k: Part2Kit) -> void:
+	Density.estate(k)
 	for i in 4:
 		var x := 1027.0 + i * 40
 		var d := Life.chunk(k, "EstateStreetDetail%d" % i)
@@ -37,6 +39,7 @@ static func estate(k: Part2Kit) -> void:
 		Life.finish(d)
 
 static func industry(k: Part2Kit) -> void:
+	Density.industry(k)
 	_transition(k, 1168, Color("727477"), Color("4b4e4d"))
 	for i in 3:
 		var x: float = [1185.0, 1248.0, 1314.0][i]
@@ -71,6 +74,7 @@ static func industry(k: Part2Kit) -> void:
 		Life.finish(d)
 
 static func fields(k: Part2Kit) -> void:
+	Density.fields(k)
 	_transition(k, 1348, Color("4b4e4d"), Color("9a8860"))
 	# Nepřekročit ±35 m kolem otočky; její obě kopie spravuje Part2.
 	for x in [1354.0, 1382.0, 1500.0, 1528.0]:
@@ -91,6 +95,7 @@ static func fields(k: Part2Kit) -> void:
 		Life.finish(d)
 
 static func forest(k: Part2Kit) -> void:
+	Density.forest(k)
 	_transition(k, 1548, Color("9a8860"), Color("8a8070"))
 	for i in 6:
 		var x := 1550.0 + i * 30
@@ -124,6 +129,7 @@ static func forest(k: Part2Kit) -> void:
 	_mushroom_gag(k)
 
 static func jzd(k: Part2Kit) -> void:
+	Density.jzd(k)
 	_transition(k, 1728, Color("8a8070"), Color("777b76"))
 	for i in 8:
 		var x := 1735.0 + i * 27

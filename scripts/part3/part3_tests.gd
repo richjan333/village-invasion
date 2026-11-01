@@ -1,0 +1,168 @@
+extends Node
+# Part 3 on foot, end to end without teleporting through walls (`godot --headless --path . -- --skipintro --part3test`):
+# part 3 opens behind the farm, the Zetor answers late and sinks in the mud, the hero walks the forest, the fields and the airfield,
+# rests in the three new huts, dies and comes back in part 3, climbs the tower, talks to the operator, breaks the drawer,
+# goes down the far stairs, opens the hangar and boards the Čmelák. Same accelerated clock as --walktest.
+var main: Node3D
+var fails: Array[String] = []
+var _p3: Part3Story
+var _boarded := false
+
+func check(ok: bool, message: String) -> void:
+	print("  %s %s" % ["ok  " if ok else "FAIL", message])
+	if not ok:
+		fails.append(message)
+
+func run(m: Node3D) -> void:
+	main = m
+	if Game.state != Game.State.PLAY:
+		main.story.skip()
+	main.player.locked = false
+	main.player.bot = true
+	main.player.god = true
+	main.begin_part2()
+	main.begin_part3("zetor")
+	_p3 = main.part3
+	_p3.stay_in_scene = true
+	Engine.physics_ticks_per_second = 480
+	Engine.time_scale = 8.0
+	await get_tree().physics_frame
+	var p: Player = main.player
+	check(Part2.part3_open and Game.part3, "part 3 opened")
+	check(is_equal_approx(Game.level_max_x, Part2.MAX_X3 + Part2.FRAME_B_X), "the route reaches the airfield (max x %.0f)" % Game.level_max_x)
+	check(absf(Part2.route_x(p.global_position.x) - Part3Story.SPOTS.zetor) < 0.5, "hero starts by the Zetor")
+
+	# --- the Zetor: late response, then the mud
+	main.level.remove_interactable("p3_hangar")
+	_p3.interact({"id": "p3_zetor"})
+	var z := _p3.zetor
+	check(z.state == ZetorRide.State.RIDING and p.locked, "mounted the Zetor")
+	z.bot_throttle = 1.0
+	await _sec(0.3)
+	check(z.speed == 0.0, "the Zetor has not reacted after 0.3 s (speed %.2f)" % z.speed)
+	await _sec(0.6)
+	check(z.speed > 0.0, "... and moves after 0.9 s (speed %.2f)" % z.speed)
+	var ride := 0.9
+	while z.state != ZetorRide.State.DONE and ride < 120.0:
+		await get_tree().physics_frame
+		ride += 1.0 / 60.0
+	check(z.state == ZetorRide.State.DONE, "the Zetor got stuck for good")
+	check(ride > 30.0 and ride < 80.0, "the ride takes about a minute (%.0f s)" % ride)
+	check(z.position.x > ZoneZetor.MUD_X0 and z.position.x < ZoneZetor.MUD_X1, "stuck in the mud (x %.0f)" % z.position.x)
+	check(not p.locked and p.global_position.y < 0.5, "Kája is on his feet after the mud")
+
+	# --- forest, fields, airfield gate on foot, resting in the new huts
+	var stops := [
+		{"x": ZoneLes3.HUT_X, "rest": "les3"}, {"x": ZonePole3.SHED_X, "rest": "pole3"}, {"x": 2610.0, "rest": ""},
+	]
+	for s in stops:
+		if not await walk_to(float(s.x)):
+			break
+		await clear_fight()
+		if s.rest != "":
+			p.health = 30
+			main.checkpoints.interact(main.level.nearest_interactable())
+			var guard := 0
+			while main.checkpoints.busy and guard < 2000:
+				await get_tree().physics_frame
+				guard += 1
+			check(main.checkpoints.last_id == s.rest and p.health == Player.MAX_HEALTH, "rest in the %s hut" % s.rest)
+	# a death in part 3 comes back at the last part-3 rest, not in part 2
+	p.god = false
+	p.invulnerable = false
+	p._hurt_cd = 0.0
+	var count: int = main.checkpoints.respawns
+	p.take_damage(9999)
+	var guard := 0
+	while main.checkpoints.respawns == count and guard < 3000:
+		await get_tree().physics_frame
+		guard += 1
+	p.god = true
+	check(absf(Part2.route_x(p.global_position.x) - ZonePole3.SHED_X) < 0.5 and not p.dead, "death in part 3 respawns at the shed (x %.0f)" % Part2.route_x(p.global_position.x))
+
+	# --- the tower: up the stairs (warning shots), the talk, the drawer, down the far side
+	if await walk_to(ZoneLetiste.CAB_X0 + 1.5, false):
+		check(p.global_position.y > ZoneLetiste.CAB_Y - 0.3, "climbed the tower stairs (y %.1f)" % p.global_position.y)
+	check(_p3.warning_shots >= 1, "the operator fired warning shots on the way up (%d)" % _p3.warning_shots)
+	var t := 0.0
+	while not _p3.talked and t < 60.0:
+		kill_enemies()
+		await get_tree().physics_frame
+		t += 8.0 / 480.0
+	check(_p3.talked and not p.locked, "talked to the operator")
+	await walk_to(ZoneLetiste.DRAWER_X)
+	_p3.interact(main.level.nearest_interactable())
+	check(_p3.has_key, "broke the drawer: hangar key")
+	if await walk_to(2700.0):
+		check(p.global_position.y < 0.5, "came down the far stairs")
+	await clear_fight()
+
+	# --- the hangar and boarding
+	await walk_to(ZoneLetiste.HANGAR_DOOR_X)
+	_p3.interact(main.level.nearest_interactable())
+	check(_p3.hangar_open, "unlocked the hangar")
+	await _sec(3.2)
+	await walk_to(ZoneLetiste.PLANE_X)
+	_p3.boarded.connect(func(): _boarded = true)      # lambdas capture locals by value: a member flag
+	_p3.interact(main.level.nearest_interactable())
+	t = 0.0
+	while not _boarded and t < 20.0:
+		await get_tree().physics_frame
+		t += 8.0 / 480.0
+	check(_boarded, "boarded the Čmelák")
+	var scene := load(Part3Story.FLIGHT_SCENE) as PackedScene
+	check(scene != null and scene.can_instantiate(), "the flight scene loads")
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
+	print("PART3TEST ", "PASS" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _sec(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		await get_tree().physics_frame
+		t += 8.0 / 480.0
+
+func kill_enemies() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if not enemy.dead:
+			enemy.take_damage(9999)
+
+func walk_to(x: float, exact := true) -> bool:
+	var wx := Part2.world_x(x)
+	var p: Player = main.player
+	var elapsed := 0.0
+	var stuck := 0.0
+	var previous := p.global_position.x
+	while absf(p.global_position.x - wx) > 0.12 and elapsed < 300.0:
+		kill_enemies()
+		if p.locked:      # a scene (the operator) took over
+			if not exact:
+				return true
+			await get_tree().physics_frame
+			elapsed += 8.0 / 480.0
+			continue
+		p.inp.move = clampf((wx - p.global_position.x) * 2.0, -1.0, 1.0)
+		p.inp.jump_pressed = false
+		await get_tree().physics_frame
+		var dt := 8.0 / 480.0
+		elapsed += dt
+		if p.global_position.y < -0.5:
+			check(false, "floor gap at %s" % p.global_position)
+			return false
+		stuck = stuck + dt if absf(p.global_position.x - previous) < 0.001 else 0.0
+		previous = p.global_position.x
+		if stuck > 3.0:
+			check(false, "blocked at route x %.1f y %.1f" % [Part2.route_x(p.global_position.x), p.global_position.y])
+			return false
+	p.inp.move = 0.0
+	p.velocity = Vector3.ZERO
+	return elapsed < 300.0
+
+func clear_fight() -> void:
+	var guard := 0
+	await get_tree().physics_frame
+	while main.director.is_fighting() and guard < 3600:
+		kill_enemies()
+		await get_tree().physics_frame
+		guard += 1
