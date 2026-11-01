@@ -309,6 +309,7 @@ static func industry(k: Part2Kit) -> void:
 
 # ------------------------------------------------------------ fields
 static func fields(k: Part2Kit) -> void:
+	round2_fields(k)
 	_amp = 0.85
 	_run(k, "FieldsDensity", 1350.0, 1546.0, 6330, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		var x := xa + 1.0
@@ -405,6 +406,7 @@ static func fields(k: Part2Kit) -> void:
 
 # ------------------------------------------------------------ forest
 static func forest(k: Part2Kit) -> void:
+	round2_forest(k)
 	_amp = 1.0
 	_run(k, "ForestDensity", 1550.0, 1726.0, 7440, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		var x := xa + 0.8
@@ -492,6 +494,7 @@ static func forest(k: Part2Kit) -> void:
 
 # ------------------------------------------------------------ JZD
 static func jzd(k: Part2Kit) -> void:
+	round2_jzd(k)
 	_amp = 0.0
 	_run(k, "JzdDensity", 1730.0, 1946.0, 8550, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		var x := xa + 1.2
@@ -563,3 +566,174 @@ static func jzd(k: Part2Kit) -> void:
 					d.box(Vector3(x + 0.18, 1.0, bz), Vector3(0.3, 0.06, 0.06), IRON)
 					prop(d, "junk_bucket", Vector3(x + 0.5, 0, bz + 0.1), 0.8, 0.0)
 			x += _rx(rng, 4.0, 7.5))
+
+# ============================================================ round 2 (2026-11-01): bigger things in the mid-ground
+# Round 1 was too fine to read at game scale in the dark zones. These are vignettes: a haystack with a wagon, a sunflower patch, a bus stop, a loading
+# bay of churns, festoon lights, glowing moss. They sit 3.5-9 m behind the lane (z -3.5 .. -9) and stay clear of the evidence spots.
+
+static func haystack(d: Part2Kit, p: Vector3, r := 1.5, h := 3.2, color := STRAW) -> void:
+	var c := d.cyl(p + Vector3(0, h * 0.5, 0), r, h, color, false)
+	(c.mesh as CylinderMesh).top_radius = r * 0.08
+	d.cyl(p + Vector3(0, h * 0.18, 0), r * 1.04, 0.1, color.darkened(0.25), false)
+	d.cyl(p + Vector3(0, h * 0.5, 0), r * 0.62, 0.08, color.darkened(0.25), false)
+	d.cyl(p + Vector3(0, h + 0.35, 0), 0.03, 0.9, WOOD, false)
+
+static func hay_wagon(d: Part2Kit, p: Vector3, loaded := true) -> void:
+	d.box(p + Vector3(0, 0.75, 0), Vector3(3.6, 0.14, 1.6), WOOD.darkened(0.2))
+	for dz in [-0.78, 0.78]:
+		d.box(p + Vector3(0, 1.05, dz), Vector3(3.6, 0.45, 0.07), WOOD)
+	for dx in [-1.1, 1.1]:
+		for dz in [-0.9, 0.9]:
+			var w := d.cyl(p + Vector3(dx, 0.5, dz), 0.5, 0.14, Color("3a3a38"), false)
+			w.rotation_degrees.x = 90
+			d.cyl(p + Vector3(dx, 0.5, dz + (0.08 if dz > 0 else -0.08)), 0.14, 0.04, RUST, false).rotation_degrees.x = 90
+	d.box(p + Vector3(2.3, 0.45, 0), Vector3(1.6, 0.08, 0.08), WOOD.darkened(0.3))      # drawbar
+	if loaded:
+		var load_box := d.box(p + Vector3(0, 1.55, 0), Vector3(3.2, 1.1, 1.4), STRAW)
+		load_box.rotation_degrees.z = 1.5
+		d.box(p + Vector3(0, 2.2, 0), Vector3(2.4, 0.4, 1.0), STRAW.lightened(0.08))
+
+static func sunflowers(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float, n := 18) -> void:
+	for i in n:
+		var px := x + _rx(rng, -2.2, 2.2)
+		var pz := z + _rx(rng, -1.2, 1.2)
+		var h := _rx(rng, 1.5, 2.3)
+		var y := _y(px, pz)
+		d.cyl(Vector3(px, y + h * 0.5, pz), 0.03, h, Color("4f7a3a"), false)
+		d.cyl(Vector3(px, y + h * 0.6, pz), 0.002, 0.01, Color("4f7a3a"), false)
+		var head := d.cyl(Vector3(px, y + h, pz + 0.08), 0.2, 0.05, Color("e8b830"), false)
+		head.rotation_degrees.x = 80
+		var core := d.cyl(Vector3(px, y + h, pz + 0.1), 0.1, 0.06, Color("4a3520"), false)
+		core.rotation_degrees.x = 80
+		d.box(Vector3(px + 0.1, y + h * 0.55, pz), Vector3(0.22, 0.02, 0.1), Color("5a8a42")).rotation_degrees.z = 20
+
+static func bus_stop(d: Part2Kit, x: float, z: float, text := "ČSAD\nZASTÁVKA POLE") -> void:
+	for dx in [-1.3, 1.3]:
+		d.cyl(Vector3(x + dx, 1.2, z), 0.05, 2.4, IRON, false)
+	d.box(Vector3(x, 2.45, z), Vector3(3.2, 0.12, 1.4), Color("5d6d70"))
+	d.box(Vector3(x, 1.4, z - 0.6), Vector3(3.0, 1.9, 0.06), Color("8aa3a8"))
+	d.box(Vector3(x, 0.5, z - 0.25), Vector3(2.4, 0.06, 0.4), WOOD)
+	d.cyl(Vector3(x + 1.9, 1.3, z + 0.3), 0.04, 2.6, IRON, false)
+	d.cyl(Vector3(x + 1.9, 2.6, z + 0.3), 0.3, 0.04, Color("2f5f9a"), false).rotation_degrees.x = 90
+	d.label(text, Vector3(x, 2.0, z - 0.55), 36, 0.0035, Color("2b3841"), Color("c9d6d0"))
+
+static func festoon(d: Part2Kit, a: Vector3, b: Vector3, n: int, rng: RandomNumberGenerator, color := Color("ffd9a0")) -> void:
+	# A sagging wire with warm bulbs (emissive only, no light node).
+	for i in n + 1:
+		var t := float(i) / n
+		var p := a.lerp(b, t)
+		p.y -= sin(t * PI) * 0.55
+		d.box(p, Vector3(0.05, 0.05, 0.05), Color("2b3841"))
+		if i < n:
+			d.box(p + Vector3(0.0, -0.08, 0.0), Vector3(0.09, 0.11, 0.09), color if rng.randf() > 0.12 else color.darkened(0.6), color, 0.9)
+
+static func glow_moss(d: Part2Kit, rng: RandomNumberGenerator, p: Vector3, n := 6) -> void:
+	for i in n:
+		var q := p + Vector3(_rx(rng, -0.6, 0.6), 0, _rx(rng, -0.3, 0.3))
+		d.box(Vector3(q.x, _y(q.x, q.z) + 0.03, q.z), Vector3(_rx(rng, 0.12, 0.3), 0.02, _rx(rng, 0.1, 0.22)), Color("3f9a86"), Color("5fd9c0"), 0.3).rotation_degrees.y = _rx(rng, 0, 90)
+
+static func churn_bay(d: Part2Kit, x: float, z: float, rng: RandomNumberGenerator) -> void:
+	# loading platform with a row of crates of churns and a chalk tally board
+	d.box(Vector3(x, 0.4, z), Vector3(4.2, 0.8, 1.6), Color("8c8f86"))
+	d.box(Vector3(x, 0.82, z), Vector3(4.3, 0.06, 1.7), WOOD)
+	for i in 8:
+		milk_can(d, Vector3(x - 1.8 + i * 0.5, 0.85, z + (0.2 if i % 2 else -0.2)))
+	d.box(Vector3(x + 2.6, 1.2, z), Vector3(0.9, 0.7, 0.06), Color("2b3841"))
+	d.label("12 / 14", Vector3(x + 2.6, 1.2, z + 0.05), 36, 0.0035, Color("e4e0d0"), Color("2b3841"))
+
+static func round2_fields(k: Part2Kit) -> void:
+	_amp = 0.85
+	_run(k, "FieldsMid", 1352.0, 1544.0, 6930, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+		var cx := xa + _rx(rng, 4.0, 16.0)
+		var bz := -4.4 - _rx(rng, 0.0, 2.0)
+		var by := _y(cx, bz)
+		match int(floor(xa / CHUNK)) % 5:
+			0:
+				haystack(d, Vector3(cx, by, bz - 1.0), 1.5, 3.4)
+				haystack(d, Vector3(cx + 3.4, _y(cx + 3.4, bz - 1.4), bz - 1.4), 1.1, 2.5)
+				hay_wagon(d, Vector3(cx - 4.5, _y(cx - 4.5, bz), bz))
+			1:
+				sunflowers(d, rng, cx, bz - 0.5)
+				sunflowers(d, rng, cx + 5.5, bz - 1.2, 12)
+			2:
+				bus_stop(d, cx, bz)
+				churn_bay(d, cx + 8.0, bz - 0.6, rng)
+			3:
+				for i in 4:
+					var tx := cx + i * 3.6
+					prop(d, "fruit_tree", Vector3(tx, _y(tx, bz), bz), _rx(rng, 1.3, 1.7), _rx(rng, 0, 360))
+					d.cyl(Vector3(tx, _y(tx, bz) + 0.5, bz + 0.5), 0.04, 1.0, Color("e4e0d0"), false)      # whitewashed trunk marker
+				for i in 5:
+					bale(d, Vector3(cx + 14.0 + i * 1.3, _y(cx + 14.0, bz), bz - 0.4 - (i % 2) * 0.6), 0.62)
+			_:
+				# a field fence with crows on it, and a crooked tractor tyre swing tree
+				for i in 6:
+					var fx := cx + i * 2.2
+					d.cyl(Vector3(fx, _y(fx, bz) + 0.55, bz), 0.05, 1.1, Color("65563f"), false)
+					if i < 5:
+						d.box(Vector3(fx + 1.1, _y(fx, bz) + 0.75, bz), Vector3(2.2, 0.08, 0.04), Color("8a7a58"))
+						d.box(Vector3(fx + 1.1, _y(fx, bz) + 0.45, bz), Vector3(2.2, 0.08, 0.04), Color("8a7a58"))
+					if rng.randf() < 0.6:
+						d.box(Vector3(fx, _y(fx, bz) + 1.18, bz), Vector3(0.28, 0.16, 0.14), Color("1b1d20"))
+						d.box(Vector3(fx + 0.15, _y(fx, bz) + 1.28, bz), Vector3(0.1, 0.1, 0.09), Color("1b1d20"))
+		pass)
+
+static func round2_forest(k: Part2Kit) -> void:
+	_amp = 1.0
+	_run(k, "ForestMid", 1552.0, 1724.0, 7940, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+		# luminous moss on logs and ground, more fireflies, stronger mushroom clusters, reflective trail markers
+		for i in 4:
+			glow_moss(d, rng, Vector3(xa + _rx(rng, 1.0, 23.0), 0, 3.6 + _rx(rng, 0.0, 2.2)), 7)
+		for i in 5:
+			glow_moss(d, rng, Vector3(xa + _rx(rng, 1.0, 23.0), 0, -3.4 - _rx(rng, 0.0, 2.8)), 6)
+		for i in 26:
+			var fx := xa + _rx(rng, 0.0, 24.0)
+			var fz := _rx(rng, -6.0, 5.0)
+			d.box(Vector3(fx, _y(fx, fz) + _rx(rng, 0.4, 2.6), fz), Vector3(0.035, 0.035, 0.035), Color("e8f5a0"), Color("d5f070"), 2.2)
+		for i in 3:
+			var mx := xa + _rx(rng, 2.0, 22.0)
+			var mz := -3.5 - _rx(rng, 0.0, 2.5)
+			for j in 8:
+				mushroom(d, Vector3(mx + _rx(rng, -0.6, 0.6), _y(mx, mz), mz + _rx(rng, -0.3, 0.3)), _rx(rng, 1.8, 3.4), [Color("c85a4a"), Color("d9a64a"), Color("e4e0d0")][j % 3])
+		# a big fallen trunk with a root plate, and a stacked log pile
+		var tx := xa + _rx(rng, 4.0, 18.0)
+		var tz := -3.8 - _rx(rng, 0.0, 1.5)
+		var trunk := d.cyl(Vector3(tx, _y(tx, tz) + 0.5, tz), 0.5, 5.0, Color("5b4a38"))
+		trunk.rotation_degrees.z = _rx(rng, -6, 6)
+		d.cyl(Vector3(tx - 2.5, _y(tx, tz) + 0.55, tz), 0.48, 0.03, Color("c9a870")).rotation_degrees.z = 0
+		d.box(Vector3(tx + 2.6, _y(tx, tz) + 0.9, tz), Vector3(0.12, 1.4, 1.5), Color("4a3e30")).rotation_degrees.z = 12
+		glow_moss(d, rng, Vector3(tx, 0, tz + 0.5), 5))
+
+static func round2_jzd(k: Part2Kit) -> void:
+	_amp = 0.0
+	_run(k, "JzdMid", 1732.0, 1944.0, 8910, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+		var cx := xa + _rx(rng, 4.0, 14.0)
+		var bz := -3.6 - _rx(rng, 0.0, 1.5)
+		# festoon lights between two posts, every chunk
+		for dx in [0.0, 14.0]:
+			d.cyl(Vector3(cx + dx, 2.1, bz - 0.8), 0.07, 4.2, WOOD, false)
+		festoon(d, Vector3(cx, 4.0, bz - 0.8), Vector3(cx + 14.0, 4.0, bz - 0.8), 14, rng)
+		match int(floor(xa / CHUNK)) % 4:
+			0:
+				haystack(d, Vector3(cx + 3.0, 0, bz - 2.5), 1.6, 3.5)
+				hay_wagon(d, Vector3(cx + 8.0, 0, bz - 0.4))
+			1:
+				churn_bay(d, cx + 4.0, bz - 0.6, rng)
+				for i in 3:
+					barrel(d, Vector3(cx + 9.5 + i * 0.7, 0, bz + (i % 2) * 0.3), [RUST, Color("3f6f8f"), RED][i])
+			2:
+				# tractor tyres by the shed, a rusty plough, a stack of fence posts
+				for i in 4:
+					var t := d.cyl(Vector3(cx + 2.0 + (i % 2) * 1.2, 0.2 + (i / 2) * 0.38, bz - 0.2), 0.58, 0.36, Color("26282a"), false)
+					d.cyl(t.position, 0.27, 0.38, Color("3a3a38"), false)
+				for i in 8:
+					d.cyl(Vector3(cx + 8.0, 0.1 + (i / 4) * 0.2, bz - 0.2 + (i % 4) * 0.2), 0.08, 2.2, WOOD)
+			_:
+				# propaganda banner on poles and a noticeboard with the milk yield
+				for dx in [-2.4, 2.4]:
+					d.cyl(Vector3(cx + 4.0 + dx, 1.8, bz - 0.4), 0.06, 3.6, IRON, false)
+				d.box(Vector3(cx + 4.0, 3.0, bz - 0.4), Vector3(5.0, 1.0, 0.06), RED)
+				d.label("SLÁVA PRÁCI!\nPLÁN NA 110 %", Vector3(cx + 4.0, 3.0, bz - 0.34), 52, 0.0038, Color("f1e6b8"), RED)
+		# hens and dog near the farmhouse side
+		for i in 3:
+			hen(d, Vector3(cx + 11.0 + i * 0.5, 0, 3.5 + (i % 2) * 0.3), rng, [Color("b58a4a"), Color("d8d2bd"), Color("8a4a3a")][i]))
