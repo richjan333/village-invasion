@@ -4,8 +4,18 @@ extends Node3D
 signal started
 
 enum State { WAIT, REVEAL, FIGHT, PAUSE, RESCUE, DONE }
+## Within FIGHT: the saucer glides over the next cow (shield up), then pulls it up (shield down); PAUSE is the calm after a hit.
+enum Phase { ARRIVE, LIFT }
 const TRIGGER_X := 1834.0
 const ENEMY_CAP := 6
+const HITS_TO_DOWN := 3
+const PEN_COWS_X := [1856.0, 1849.0, 1842.0]      # the saucer takes them in this order
+const COW_Z := -3.6
+const LIFT_HEIGHT := 7.8
+const LIFT_TIME := 10.0            # slowly: a cow climbs ~0.8 m/s and hangs under the saucer until it is hit
+const ARRIVE_TIME := 3.0
+const PAUSE_TIME := 4.0
+const SPAWN_GAP := 2.0
 const WAVES := [["runner", "runner", "drone"], ["runner", "runner", "heavy"], ["runner", "runner", "drone", "drone"]]
 
 class Hull extends StaticBody3D:
@@ -15,7 +25,8 @@ class Hull extends StaticBody3D:
 
 var state := State.WAIT
 var stage := -1
-var nodes: Array[AbductionBeam] = []
+var phase := Phase.ARRIVE
+var hits := 0
 var spawned_kinds: Array[String] = []
 var rescued := 0
 var player: Player
@@ -29,14 +40,15 @@ var gate: Node3D
 var cows: Array[Node3D] = []
 var _queue: Array = []
 var _timer := 0.0
+var _phase_timer := 0.0
 var _reveal_tween: Tween
 var _cow_tween: Tween
 var _hull: Hull
 var _covers: Array[Vector2] = []
 var fx: JzdFinaleFx
-## Playtest: it was not clear when the saucer can be hit. The rule is now one and visible: while any of the stage's escort is still flying
-## (or queued) the saucer sits in an amber shield bubble with "ŠTÍT" under it and every shot glances off; the moment the escort is down the
-## bubble bursts, a red target ring locks on, the label says "STŘÍLEJ!" and one hit ends the stage. Before and between stages it is shielded.
+## The rule is one and visible: the saucer sits in an amber shield bubble with "ŠTÍT" under it and every shot glances off, except while
+## it is pulling a cow up. Then the bubble bursts, a red target ring locks on, the label says "STŘÍLEJ!" and one hit drops the cow back
+## into the pen, shield up again. Three hits and the saucer leaves, smoking. Before and between stages it is shielded.
 var shield_up := true
 var _shield: MeshInstance3D
 var _shield_mat: StandardMaterial3D
@@ -54,16 +66,6 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	camera = c
 	evidence = e
 	var k := Part2Kit.new(self)
-	for i in 3:
-		var marker := Part2.root.get_node("FrameB").get_node("BeamNode%d" % (i + 1)) as Node3D
-		var beam := AbductionBeam.new()
-		add_child(beam)
-		beam.global_position = Vector3(marker.global_position.x, 0, 0)
-		beam.max_hp = AbductionBeam.HIT      # one hit per stage: three hits on the saucer save the cows
-		beam.node_hud = false
-		beam.setup(p, marker.global_position)
-		beam.set_vulnerable(false)
-		nodes.append(beam)
 	# A readable, edge-on transport saucer (nine simple meshes, no huge mothership).
 	saucer = Node3D.new()
 	saucer.position = Vector3(1850, 10.5, -1.0)
@@ -90,24 +92,44 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	fx = JzdFinaleFx.new()
 	add_child(fx)
 	fx.setup(self)
-	for i in 3:
-		nodes[i].disabled.connect(fx.on_node_down.bind(i))
-	# Cage is scenery, with no layer-4 target on cows or bars.
+	# The pen: a low rail fence (the cows stay visible over it) with a gate in the middle; scenery only, no layer-4 target on cows or rails.
+	var fence := Node3D.new()
+	fence.name = "Pen"
+	add_child(fence)
+	var fk := Part2Kit.new(fence)
+	var rail := Color("a58a63")
+	var x0 := 1838.5
+	var x1 := 1860.5
+	var zf := -1.6
+	var zb := -6.4
+	for x in range(int(x0), int(x1) + 1, 2):
+		for z in [zf, zb]:
+			fk.box(Vector3(x, 0.65, z), Vector3(0.18, 1.3, 0.18), rail)
+	for z in [-2.4, -3.2, -4.0, -4.8, -5.6]:
+		for x in [x0, x1]:
+			fk.box(Vector3(x, 0.65, z), Vector3(0.18, 1.3, 0.18), rail)
+	for y in [0.45, 0.95]:
+		fk.box(Vector3((x0 + x1) * 0.5, y, zb), Vector3(x1 - x0, 0.1, 0.08), rail)
+		for x in [x0, x1]:
+			fk.box(Vector3(x, y, (zf + zb) * 0.5), Vector3(0.08, 0.1, zf - zb), rail)
+		for seg in [[x0, 1847.0], [1851.0, x1]]:
+			fk.box(Vector3((seg[0] + seg[1]) * 0.5, y, zf), Vector3(seg[1] - seg[0], 0.1, 0.08), rail)
+	Art.merge_static(fence, [])
 	gate = Node3D.new()
-	gate.position = Vector3(1850, 0, -3.0)
+	gate.position = Vector3(1849.0, 0, zf)
 	add_child(gate)
 	var gk := Part2Kit.new(gate)
-	for x in range(-5, 6):
-		gk.cyl(Vector3(x, 1.8, 0), 0.045, 3.6, Color("adb9a9"), false)
-	for y in [0.2, 3.6]:
-		gk.box(Vector3(0, y, 0), Vector3(10.6, 0.12, 0.12), Color("adb9a9"))
+	for y in [0.45, 0.95]:
+		gk.box(Vector3(0, y, 0), Vector3(4.0, 0.1, 0.08), Color("c2a679"))
+	for x in [-2.0, 0.0, 2.0]:
+		gk.box(Vector3(x, 0.65, 0), Vector3(0.12, 1.3, 0.12), Color("c2a679"))
 	Art.merge_static(gate, [])
 	for i in 3:
-		var cow := k.prop("cow2" if i == 1 else "cow", Vector3(1847 + i * 3, 0, -4.6), 0.9, 0, false)
+		var cow := k.prop("cow2" if i == 1 else "cow", Vector3(PEN_COWS_X[i], 0, COW_Z), 0.9, 0, false)
 		if cow:
 			Art.merge_static(cow, [])
 			cows.append(cow)
-	k.label("POSLEDNÍ SVOZ\nSestřel doprovod → štít spadne → střílej do talíře.\nTři zásahy zachrání krávy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
+	k.label("POSLEDNÍ SVOZ\nTalíř bere krávy z ohrady jednu po druhé.\nKdyž tahá, nemá štít – tehdy střílej. Tři zásahy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
 	# Real cover in the hero's firing plane, with two approaches per node.
 	for x in [1841, 1858, 1872, 1888, 1902, 1918]:
 		k.box(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8), Color("a3aaa0"))
@@ -168,12 +190,14 @@ func _build_shield() -> void:
 func escorts_left() -> int:
 	return _queue.size() + _alive()
 
+## True while the saucer is pulling a cow up: the only time its shield is down.
+func lifting() -> bool:
+	return state == State.FIGHT and phase == Phase.LIFT
+
 func _set_shield(up: bool) -> void:
 	if up == shield_up:
 		return
 	shield_up = up
-	if stage >= 0 and stage < nodes.size():
-		nodes[stage].set_vulnerable(state == State.FIGHT and not up)
 	_shield.visible = up
 	_ring.visible = not up
 	if up:
@@ -185,9 +209,9 @@ func _set_shield(up: bool) -> void:
 	Fx.burst(saucer.global_position, Color(1.0, 0.75, 0.35), 26, 9.0, 0.08, 0.7, 2.5)
 	Game.add_shake(0.3)
 	Sfx.play("zap", -4.0, 0.7)
-	hud.set_objective("Zásah %d/3 — ŠTÍT JE DOLE! Střílej do talíře!" % (stage + 1))
-	hud.show_hint("ŠTÍT JE DOLE – teď střílej do talíře (červený kruh)!", 3.5)
-	Game.say("Teta Boženka: Kájo, teď! Štít mu spad, pal!" if stage == 0 else "Teta Boženka: Zase je bez štítu! Teď, Kájo!", 2.6)
+	hud.set_objective("Táhne krávu %d/3 — ŠTÍT JE DOLE! Střílej do talíře!" % (stage + 1))
+	hud.show_hint("TÁHNE KRÁVU – štít je dole. Teď střílej do talíře (červený kruh)!", 4.0)
+	Game.say("Teta Boženka: Kájo, teď! Dokud ji táhne, nemá štít, pal!" if stage == 0 else "Teta Boženka: Zase tahá! Teď, Kájo!", 2.6)
 
 func _update_shield(delta: float) -> void:
 	_clock += delta
@@ -199,18 +223,12 @@ func _update_shield(delta: float) -> void:
 		_shield.visible = false
 		_ring.visible = false
 		return
-	if state == State.FIGHT:
-		_set_shield(escorts_left() > 0 or nodes[stage].hp <= 0)
-	else:
-		_set_shield(true)
+	_set_shield(not lifting())
 	_shield.visible = shield_up
 	if shield_up:
 		_shield_mat.albedo_color.a = 0.16 + 0.07 * sin(_clock * 5.0) + 0.04 * sin(_clock * 21.0)
 		_tag.modulate = Color("ffc46a")
-		if state == State.FIGHT:
-			_tag.text = "ŠTÍT\nsestřel doprovod: %d" % escorts_left()
-		else:
-			_tag.text = "ŠTÍT"
+		_tag.text = "ŠTÍT\nčeká, až začne tahat" if state == State.FIGHT else "ŠTÍT"
 	else:
 		var blink := 0.5 + 0.5 * sin(_clock * 9.0)
 		_ring_mat.albedo_color.a = 0.55 + 0.4 * blink
@@ -241,26 +259,19 @@ func advance(delta: float) -> void:
 			_timer -= delta
 			if not _queue.is_empty() and _timer <= 0 and _alive() < ENEMY_CAP:
 				_spawn_next()
-			if nodes[stage].hp <= 0 and _queue.is_empty() and _alive() == 0:
-				if stage == 2:
-					rescue()
-				else:
-					state = State.PAUSE
-					_timer = 5.0
-					hud.set_objective("Zásah! Talíř nahodil štít a ustupuje doprava. Pět sekund klidu — jdi za ním.")
+			if phase == Phase.ARRIVE:
+				_phase_timer -= delta
+				if _phase_timer <= 0:
+					_start_lift()
 		State.PAUSE:
 			_timer -= delta
 			if _timer <= 0:
 				_begin_stage(stage + 1)
 
-# The saucer takes the hit for the stage in progress; before and between stages the shield turns the shot away.
+# The saucer takes the hit only while it pulls a cow; otherwise the shield turns the shot away.
 func hit_saucer() -> void:
-	if stage >= 0 and state == State.FIGHT and nodes[stage].hp > 0 and escorts_left() == 0:
-		_set_shield(false)
-		nodes[stage].take_damage(AbductionBeam.HIT)
-		var tw := create_tween()
-		tw.tween_property(saucer, "scale", Vector3.ONE * 1.06, 0.06)
-		tw.tween_property(saucer, "scale", Vector3.ONE, 0.2)
+	if lifting():
+		_hit()
 	else:
 		AbductionBeam.deflect(saucer.global_position + Vector3(0, -1, 3))
 		var tw := create_tween()      # the bubble flares where it was hit
@@ -268,7 +279,48 @@ func hit_saucer() -> void:
 		tw.tween_property(_shield_mat, "albedo_color:a", 0.2, 0.3)
 		if _clock - _last_deflect_msg > 2.5:
 			_last_deflect_msg = _clock
-			Game.say("Kája: Odráží se to! Nejdřív ten doprovod…" if state == State.FIGHT else "Kája: Má štít. Musím počkat.", 2.2)
+			Game.say("Kája: Odráží se to! Střílet musím, až bude tahat krávu." if state == State.FIGHT else "Kája: Má štít. Musím počkat.", 2.2)
+
+func _hit() -> void:
+	hits += 1
+	var cow := cows[stage]
+	Fx.explosion(saucer.global_position + Vector3(0, -0.6, 2.0), Color(1.0, 0.65, 0.3), 0.6)
+	Fx.burst(saucer.global_position + Vector3(0, -0.6, 2.0), Color(0.9, 0.95, 1.0), 14, 6.0, 0.05, 0.5, 3.0)
+	Game.add_shake(0.35)
+	Sfx.play_at("hit", saucer.global_position.x, -6)
+	_float_text("ZÁSAH %d/%d" % [hits, HITS_TO_DOWN], Color("ffd9a0"))
+	fx.on_saucer_hit(hits)
+	fx.on_lift_end()
+	if hits < HITS_TO_DOWN:
+		var tw := create_tween()
+		tw.tween_property(saucer, "scale", Vector3.ONE * 1.06, 0.06)
+		tw.tween_property(saucer, "scale", Vector3.ONE, 0.2)
+	if hits >= HITS_TO_DOWN:
+		_downed()
+		return
+	# the saucer lets go: the cow drops back into the pen, the shield closes and the saucer rests before the next one
+	state = State.PAUSE
+	_timer = PAUSE_TIME
+	_drop(cow)
+	_set_shield(true)
+	hud.set_objective("Zásah %d/3! Kráva padá zpátky do ohrady, talíř kouří a jde pro další." % hits)
+	Game.say("Kája: Pustil ji! Ještě %s." % ("dvakrát" if hits == 1 else "jednou"), 2.4)
+
+func _drop(cow: Node3D) -> void:
+	if _cow_tween:
+		_cow_tween.kill()
+	var tw := create_tween()
+	tw.tween_property(cow, "position:y", 0.0, 0.5 + cow.position.y * 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		rescued += 1
+		fx.on_cow_landed(cow))
+
+# The third hit: smoke, a cow back on the ground and the escort without its orders; the saucer limps off toward the mothership.
+func _downed() -> void:
+	_queue.clear()
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.take_damage(9999)      # without the saucer's control the escort collapses
+	rescue()      # lets the last cow down as well
 
 # Dev (`--finale=stage2|stage3|rescue`): skip the earlier stages without playing them. Stage 1 is simply the normal start.
 func debug_jump(target: String) -> void:
@@ -276,10 +328,15 @@ func debug_jump(target: String) -> void:
 		start()
 	var index := {"stage2": 1, "stage3": 2}.get(target, -1) as int
 	if index >= 0:
+		hits = index
+		rescued = index
+		if _reveal_tween:
+			_reveal_tween.kill()
 		for i in index:
-			nodes[i].shutdown()
+			fx.on_saucer_hit(i + 1)
 		_begin_stage(index)
 	elif target == "rescue":
+		hits = HITS_TO_DOWN
 		rescue()
 
 func _alive() -> int:
@@ -290,43 +347,59 @@ func start() -> void:
 	state = State.REVEAL
 	director.set_physics_process(false)
 	spawner.active = false
-	_timer = 11.0
+	_timer = 8.0
 	camera.distance = 21.0
-	hud.set_objective("Poslední svoz: tři krávy stoupají! Sestřel talíř, ať krávy pustí.")
-	Game.say("Teta Boženka: Kájo, to je on! Bere mi poslední tři – sestřel ho!", 4.5)
-	hud.show_hint("Oranžový ŠTÍT drží, dokud létá doprovod. Pak střílej do talíře!", 11.0)
+	hud.set_objective("Poslední svoz: talíř bere krávy z ohrady. Střílej do něj, když jednu táhne nahoru.")
+	Game.say("Teta Boženka: Kájo, to je on! Bere mi krávy jednu po druhé – sestřel ho!", 4.5)
+	hud.show_hint("Talíř má ŠTÍT. Spadne mu, jen když táhne krávu nahoru – tehdy střílej (3 zásahy).", 8.0)
 	get_tree().create_timer(5.2).timeout.connect(_recognition_line)
-	# Live abduction has no failure timer. The cows remain recoverable forever.
-	_cow_tween = create_tween().set_parallel(true)
-	for cow in cows:
-		_cow_tween.tween_property(cow, "position:y", 2.8, 7).set_trans(Tween.TRANS_SINE)
-	nodes[0].start()
+	# Live abduction has no failure timer: the cow simply hangs under the saucer until it is hit.
 	fx.on_start()
 
 func _begin_stage(index: int) -> void:
 	stage = index
 	state = State.FIGHT
-	_queue = WAVES[index].duplicate()
+	phase = Phase.ARRIVE
+	_phase_timer = ARRIVE_TIME
+	_queue.append_array(WAVES[index])
 	_timer = 0.7
-	shield_up = true
-	for i in nodes.size():
-		nodes[i].set_vulnerable(false)      # _update_shield opens the stage's node once the escort is down
-	nodes[stage].start()
-	hud.set_objective("Poslední svoz: zásah %d/3 — sestřel doprovod, pak talíř." % (stage + 1))
-	Game.say("Doprovod přilétá zprava i zleva! Dokud lítají, talíř drží štít.", 2.8)
+	_set_shield(true)
+	var cow := cows[index]
+	hud.set_objective("Poslední svoz: kráva %d/3 — počkej, až ji talíř začne tahat, a pal." % (index + 1))
+	if index == 0:
+		Game.say("Doprovod přilétá zprava i zleva! Střílet do talíře se dá, až bude tahat krávu.", 2.8)
+	if _reveal_tween:
+		_reveal_tween.kill()
 	_reveal_tween = create_tween()
-	_reveal_tween.tween_property(saucer, "position:x", nodes[stage].position.x, 1.2)
-	# Within each stage the next ground target is sampled in REST only.
-	nodes[stage].phase_changed.connect(_beam_phase.bind(nodes[stage]))
+	_reveal_tween.tween_property(saucer, "position:x", cow.position.x, ARRIVE_TIME * 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-func _beam_phase(phase: int, beam: AbductionBeam) -> void:
-	if phase == AbductionBeam.Phase.WARNING:
-		if _reveal_tween:
-			_reveal_tween.kill()
-		_reveal_tween = create_tween()
-		_reveal_tween.tween_property(saucer, "position:x", beam.position.x, AbductionBeam.WARNING_TIME)
-	if phase == AbductionBeam.Phase.REST:
-		beam.target_x = clampf(player.global_position.x, beam.node_visual.global_position.x - 10, beam.node_visual.global_position.x + 10)
+func _start_lift() -> void:
+	phase = Phase.LIFT
+	var cow := cows[stage]
+	fx.on_lift_start(cow)
+	if _cow_tween:
+		_cow_tween.kill()
+	_cow_tween = create_tween()
+	_cow_tween.tween_property(cow, "position:y", LIFT_HEIGHT, LIFT_TIME).set_trans(Tween.TRANS_SINE)
+
+# A line of text that rises over the saucer and fades: the feedback of a hit.
+func _float_text(text: String, color: Color) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 44
+	l.pixel_size = 0.008
+	l.outline_size = 10
+	l.modulate = color
+	l.outline_modulate = Color(0.1, 0.05, 0.02)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.shaded = false
+	l.no_depth_test = true
+	l.position = saucer.global_position + Vector3(0, -2.4, 1.2)
+	add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y + 1.4, 1.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.7)
+	tw.chain().tween_callback(l.queue_free)
 
 func _spawn_next() -> void:
 	var kind: String = _queue.front()
@@ -339,6 +412,8 @@ func _spawn_next() -> void:
 	if spawner._spawned > before:
 		spawned_kinds.append(kind)
 		_queue.pop_front()
+		_timer = SPAWN_GAP
+		return
 	_timer = 0.9 # retry a blocked/off-floor spawn; never silently lose a reinforcement
 
 # What Kája recognises when the light comes on: the latest clue he has found says what it is that he sees (the clues are the causal chain of the part).
@@ -400,14 +475,13 @@ func report_edit(count: int) -> String:
 
 func rescue() -> void:
 	state = State.RESCUE
-	hud.set_objective("Tři krávy zachráněny. Talíř odlétá.")
+	hud.set_objective("Tři krávy zachráněny. Talíř odlétá a kouří.")
 	evidence._layer.hide() # keep the folder clear of the longer cinematic captions and cards
 	_skip = false
 	if _cow_tween:
 		_cow_tween.kill()
-	for beam in nodes:
-		if beam.hp > 0:
-			beam.shutdown()
+	if _reveal_tween:
+		_reveal_tween.kill()
 	_hull.set_deferred("collision_layer", 0)
 	fx.on_rescue()
 	player.invulnerable = true
@@ -421,7 +495,8 @@ func rescue() -> void:
 		tw.parallel().tween_property(cow, "position:y", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func():
 		rescued = cows.size()
-		fx.on_cows_landed()
+		fx.on_cow_landed(cows[2])
+		fx.on_cows_walk()
 		fx.on_depart()
 		Game.say("Kája: Oni je… odvážejí.", 3.4))
 	for i in cows.size():

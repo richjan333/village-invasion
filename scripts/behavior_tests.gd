@@ -565,47 +565,37 @@ func _t_nodes() -> void:
 	pieces.set_physics_process(false)
 	var hint_label: Label = main.hud._hint
 	walk_hero_to(1845.0)
-	var n0 := f.nodes[0]
-	var n1 := f.nodes[1]
-	check(n0._node_label.text.contains("ŠTÍT") and n1._node_label.text.contains("ŠTÍT"), "before the stage the nodes are not marked as shielded ('%s')" % n0._node_label.text)
-	check(not n0._marker.visible and _lit(n0) == 0, "an inactive node shows a marker or lit cells")
 	f.start()
-	check(hint_label.text.contains("UZEL") and hint_label.text.contains("3 zásahy"), "the finale does not explain the nodes ('%s')" % hint_label.text)
+	check(hint_label.text.contains("ŠTÍT") and hint_label.text.contains("táhne krávu"), "the finale does not explain the shield ('%s')" % hint_label.text)
+	check(f.cows.size() == 3 and f.cows.all(func(c): return c.position.y == 0.0), "the cows are not in the pen")
 	f._begin_stage(0)
 	await wait(0.2)
-	check(n0._node_label.text == "NAPÁJECÍ UZEL", "the target node is not named ('%s')" % n0._node_label.text)
-	check(n0._marker.visible and not n1._marker.visible, "only the target node carries the arrow")
-	check(_lit(n0) == 3, "target node shows %d cells" % _lit(n0))
-	await shot("node_target")
-	# a shot at a shielded node is deflected with a message, and costs nothing
-	var texts_before := main.get_children().filter(func(c): return c is Label3D).size()
-	n1.take_damage(14)
-	check(n1.hp == AbductionBeam.NODE_HP, "the shielded node took damage")
-	var shield_text := false
-	for c in main.get_children():
-		if c is Label3D and (c as Label3D).text.contains("ŠTÍT"):
-			shield_text = true
-	check(shield_text, "no message when the shield deflects a shot")
-	# three hits: cells 3 -> 2 -> 1 -> 0, flash, floating text, the beam gets weaker, then the shutdown
-	var seen_lit: Array[int] = []
-	var flash_seen := false
-	for i in 3:
-		n0.take_damage(14)
-		flash_seen = flash_seen or n0._flash > 0.5
-		seen_lit.append(_lit(n0))
-		await wait(0.15)
-	print("NODES cells after each hit: ", seen_lit)
-	check(seen_lit == [2, 1, 0], "cells after the hits: %s" % [seen_lit])
-	check(flash_seen, "the node does not flash when hit")
-	check(n0.hp == 0 and n0._node_label.text == "VYPNUTO", "the node does not read as switched off")
-	var feedback := false
-	for c in main.get_children():
-		if c is Label3D and ((c as Label3D).text.contains("VYPNUTO") or (c as Label3D).text.contains("ZÁSAH")):
-			feedback = true
-	check(feedback, "no floating feedback text")
-	await wait(0.4)
-	check(n0._core.energy == 0.0 and n0.node_visual.scale.is_equal_approx(Vector3.ONE), "a disabled node keeps glowing after its final hit flash")
-	await shot("node_off")
+	check(f.shield_up and not f.lifting(), "the stage does not start behind the shield")
+	# a shot at the shield is deflected with a message and costs nothing
+	var said: Array[String] = []
+	var on_caption := func(text: String, _s: float): said.append(text)
+	Game.caption.connect(on_caption)
+	f.hit_saucer()
+	check(f.hits == 0 and said.any(func(t): return t.contains("Odráží")), "a shot at the shield is not answered")
+	# the saucer starts pulling the first cow: the shield drops, the cow rises slowly
+	f.advance(JzdFinale.ARRIVE_TIME + 0.1)
+	f._update_shield(0.016)
+	check(f.lifting() and not f.shield_up, "the shield does not drop when the saucer pulls a cow")
+	await wait(1.0)
+	var y1: float = f.cows[0].position.y
+	await wait(1.0)
+	var y2: float = f.cows[0].position.y
+	check(y2 > y1 and y2 < 3.0, "the cow does not rise slowly (%.2f -> %.2f)" % [y1, y2])
+	await shot("saucer_lift")
+	# one hit: the cow drops back, shield up, smoke
+	f.hit_saucer()
+	f._update_shield(0.016)
+	check(f.hits == 1 and f.state == JzdFinale.State.PAUSE and f.shield_up, "a hit does not close the shield / pause")
+	await wait(2.5)
+	check(is_equal_approx(f.cows[0].position.y, 0.0) and f.rescued == 1, "the cow is not back in the pen (y %.2f)" % f.cows[0].position.y)
+	check(f.fx._smoke.emitting, "no smoke after a hit")
+	Game.caption.disconnect(on_caption)
+	await shot("saucer_smoking")
 	done = true
 
 # ---------------------------------------------------------------- #10 the resolution follows from the clues the player really holds

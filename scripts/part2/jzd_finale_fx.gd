@@ -6,6 +6,7 @@ extends Node3D
 
 const BEAM_COLOR := Color(0.16, 0.9, 0.78)
 const CENTER_X := 1850.0
+const COW_Z := -3.6
 const REST_POS := Vector3(1850, 10.5, -1.0)
 
 var finale: JzdFinale
@@ -25,6 +26,8 @@ var _last_saucer_x := 0.0
 var _vel_x := 0.0
 var _arrived := false
 var _walking := false
+var _smoke: CPUParticles3D
+var _smoke_level := 0
 var _cow_base := {}
 
 func setup(f: JzdFinale) -> void:
@@ -33,6 +36,7 @@ func setup(f: JzdFinale) -> void:
 	name = "JzdFinaleFx"
 	_build_saucer_details()
 	_build_lift()
+	_build_smoke()
 	saucer.visible = false
 	set_process(true)
 
@@ -87,12 +91,12 @@ func _build_lift() -> void:
 	_lift.mesh = cyl
 	_lift_mat = _mat_add(Color(BEAM_COLOR, 0.0))
 	_lift.material_override = _lift_mat
-	_lift.position = Vector3(CENTER_X, (REST_POS.y - 0.4) * 0.5 + 0.2, -3.6)
+	_lift.position = Vector3(CENTER_X, (REST_POS.y - 0.4) * 0.5 + 0.2, COW_Z)
 	_lift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lift.visible = false
 	add_child(_lift)
 	_motes = CPUParticles3D.new()
-	_motes.position = Vector3(CENTER_X, 0.3, -3.6)
+	_motes.position = Vector3(CENTER_X, 0.3, COW_Z)
 	_motes.amount = 60
 	_motes.lifetime = 2.6
 	_motes.preprocess = 2.6
@@ -125,10 +129,46 @@ func _build_lift() -> void:
 	_ring.mesh = ring_mesh
 	_ring_mat = _mat_add(Color(BEAM_COLOR, 0.0))
 	_ring.material_override = _ring_mat
-	_ring.position = Vector3(CENTER_X, 0.1, -3.6)
+	_ring.position = Vector3(CENTER_X, 0.1, COW_Z)
 	_ring.visible = false
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
+
+# A grey plume that trails the saucer once it is hit; every hit thickens it (CPUParticles, world space, so it hangs behind the craft).
+func _build_smoke() -> void:
+	_smoke = CPUParticles3D.new()
+	_smoke.amount = 40
+	_smoke.lifetime = 2.4
+	_smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_smoke.emission_sphere_radius = 0.8
+	_smoke.direction = Vector3.UP
+	_smoke.spread = 25.0
+	_smoke.initial_velocity_min = 0.8
+	_smoke.initial_velocity_max = 1.8
+	_smoke.gravity = Vector3(0.6, 0.5, 0)
+	_smoke.local_coords = false
+	var sm := SphereMesh.new()
+	sm.radius = 0.35
+	sm.height = 0.7
+	sm.radial_segments = 8
+	sm.rings = 4
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	sm.material = mat
+	_smoke.mesh = sm
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.12, 0.12, 0.13, 0.85))
+	ramp.set_color(1, Color(0.35, 0.35, 0.37, 0.0))
+	_smoke.color_ramp = ramp
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.5))
+	grow.add_point(Vector2(1, 2.6))
+	_smoke.scale_amount_curve = grow
+	_smoke.emitting = false
+	_smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_smoke)
 
 # --- hooks --------------------------------------------------------------------------------------------------------------
 
@@ -142,23 +182,30 @@ func on_start() -> void:
 	tw.tween_property(saucer, "scale", Vector3.ONE, 4.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tw.chain().tween_callback(func():
 		_arrived = true
-		_lift_target = 1.0
-		_motes.emitting = true
-		_ring.visible = true
-		_lift.visible = true
 		Game.add_shake(0.25)
 		Sfx.play("zap", -10, 0.45))
 	Sfx.play("siren", -14, 0.7)
 	for cow in finale.cows:
 		_cow_base[cow] = cow.rotation_degrees
 
-func on_node_down(index: int) -> void:
-	var beam := finale.nodes[index]
-	var p := beam.node_visual.global_position
-	Fx.explosion(p, Color(0.35, 1.0, 0.85), 1.1)
-	Fx.burst(p, Color(1, 1, 1), 16, 7.0, 0.05, 0.6, 3.0)
-	Game.add_shake(0.35)
-	# The saucer reels from the loss of a power node.
+# The saucer starts pulling a cow: the lift beam and motes switch on under it and follow it.
+func on_lift_start(cow: Node3D) -> void:
+	_lift_target = 1.0
+	_motes.emitting = true
+	Sfx.play("zap", -12, 0.5)
+	Game.add_shake(0.15)
+
+# Hit (or rescue): the beam goes out and the cow is let go.
+func on_lift_end() -> void:
+	_lift_target = 0.0
+	_motes.emitting = false
+
+# Every hit thickens the smoke; the saucer reels from it.
+func on_saucer_hit(count: int) -> void:
+	_smoke_level = count
+	_smoke.amount = 20 + count * 30
+	_smoke.initial_velocity_max = 1.8 + count * 0.6
+	_smoke.emitting = true
 	var tw := create_tween()
 	tw.tween_property(saucer, "rotation:z", 0.22, 0.12)
 	tw.tween_property(saucer, "rotation:z", 0.0, 0.9).set_trans(Tween.TRANS_ELASTIC)
@@ -169,16 +216,17 @@ func on_rescue() -> void:
 	Game.add_shake(0.2)
 	Sfx.play("door", -6, 0.6)
 
-func on_cows_landed() -> void:
-	_walking = true
-	for cow in finale.cows:
-		Fx.burst(cow.global_position + Vector3(0, 0.1, 0), Color(0.62, 0.58, 0.5), 8, 2.4, 0.12, 0.6, 2.0)
-		var base: Vector3 = _cow_base.get(cow, cow.rotation_degrees)
-		cow.rotation_degrees = base
-		var tw := cow.create_tween()
-		tw.tween_property(cow, "scale", Vector3(1.12, 0.84, 1.12) * 0.9, 0.09)
-		tw.tween_property(cow, "scale", Vector3.ONE * 0.9, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+func on_cow_landed(cow: Node3D) -> void:
+	Fx.burst(cow.global_position + Vector3(0, 0.1, 0), Color(0.62, 0.58, 0.5), 8, 2.4, 0.12, 0.6, 2.0)
+	var base: Vector3 = _cow_base.get(cow, cow.rotation_degrees)
+	cow.rotation_degrees = base
+	var tw := cow.create_tween()
+	tw.tween_property(cow, "scale", Vector3(1.12, 0.84, 1.12) * 0.9, 0.09)
+	tw.tween_property(cow, "scale", Vector3.ONE * 0.9, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Game.add_shake(0.2)
+
+func on_cows_walk() -> void:
+	_walking = true
 
 func on_depart() -> void:
 	Fx.flash(saucer.global_position + Vector3(0, -1, 3), BEAM_COLOR, 6.0, 0.4)
@@ -208,7 +256,11 @@ func _process(delta: float) -> void:
 	_lift_on = move_toward(_lift_on, _lift_target, delta * 0.7)
 	_lift.visible = _lift_on > 0.01
 	_lift_mat.albedo_color.a = _lift_on * (0.09 + 0.04 * sin(_t * 6.0) + 0.02 * sin(_t * 17.0))
-	_lift.position.x = saucer.position.x if finale.state == JzdFinale.State.RESCUE else CENTER_X
+	_lift.position.x = saucer.position.x
+	_motes.position.x = saucer.position.x
+	_ring.position.x = saucer.position.x
+	if _smoke_level > 0:
+		_smoke.global_position = saucer.global_position + Vector3(-1.5, 0.3, 0)
 	# Ground ring: expand and fade, repeating.
 	_ring.visible = _lift_on > 0.01
 	var ph := fmod(_t * 0.7, 1.0)

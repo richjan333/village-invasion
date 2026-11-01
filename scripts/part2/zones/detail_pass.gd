@@ -407,6 +407,7 @@ static func fields(k: Part2Kit) -> void:
 # ------------------------------------------------------------ forest
 static func forest(k: Part2Kit) -> void:
 	round2_forest(k)
+	round3_forest(k)
 	_amp = 1.0
 	_run(k, "ForestDensity", 1550.0, 1726.0, 7440, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		var x := xa + 0.8
@@ -737,3 +738,105 @@ static func round2_jzd(k: Part2Kit) -> void:
 		# hens and dog near the farmhouse side
 		for i in 3:
 			hen(d, Vector3(cx + 11.0 + i * 0.5, 0, 3.5 + (i % 2) * 0.3), rng, [Color("b58a4a"), Color("d8d2bd"), Color("8a4a3a")][i]))
+
+# ============================================================ round 3 (2026-11-01): the forest after the concept picture
+# The concept shows what the forest still lacked: wet reflective track with puddles, mist standing between the trunks, pale birches among the spruces,
+# bigger lighter ferns and mossy boulders in front, a hanging lantern and a trail map in the shelter. (The ground bumps, shadows and ruts are other work.)
+
+static func fern(d: Part2Kit, rng: RandomNumberGenerator, p: Vector3, s := 1.0, green := Color("7fae6e")) -> void:
+	var n := 9
+	for i in n:
+		var a := float(i) / n * TAU + _rx(rng, -0.2, 0.2)
+		var length := 0.95 * s * _rx(rng, 0.8, 1.2)
+		var pitch := _rx(rng, 28.0, 55.0)
+		var at := p + Vector3(cos(a) * length * 0.38, 0.1 * s + sin(deg_to_rad(pitch)) * length * 0.32, sin(a) * length * 0.38 * 0.6)
+		var f := d.box(at, Vector3(length, 0.02, 0.22 * s), green.darkened(_rx(rng, 0.0, 0.25)))
+		f.rotation_degrees = Vector3(0.0, -rad_to_deg(a), pitch)
+
+static func wet_puddle(d: Part2Kit, p: Vector3, rx: float, rz: float) -> void:
+	var c := d.cyl(p + Vector3(0, 0.06, 0), 1.0, 0.012, Color("22313c"), false, Color("3d5a70"), 0.12, true)
+	c.scale = Vector3(rx, 1.0, rz)
+
+static func fog_sheet(k: Part2Kit, p: Vector3, size: Vector2, tint: Color) -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gradient.colors = PackedColorArray([tint, Color(tint, tint.a * 0.5), Color(tint, 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = texture
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var quad := QuadMesh.new()
+	quad.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = quad
+	mi.material_override = mat
+	mi.position = p
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 70.0
+	mi.visibility_range_end_margin = 10.0
+	k.root.add_child(mi)
+
+static func birch(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -> void:
+	var y := _y(x, z)
+	var r := _rx(rng, 0.11, 0.17)
+	d.cyl(Vector3(x, y + 5.0, z), r, 10.0, Color("b9b6a6"), false)
+	for j in 7:
+		var by := _rx(rng, 0.4, 8.5)
+		d.box(Vector3(x + _rx(rng, -0.04, 0.04), y + by, z + r * 0.8), Vector3(r * 1.9, _rx(rng, 0.05, 0.14), 0.05), Color("2f2d28"))
+
+static func round3_forest(k: Part2Kit) -> void:
+	_amp = 1.0
+	_run(k, "ForestWet", 1552.0, 1724.0, 9770, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+		# wet track: long reflective puddles in the ruts and between them, a few darker wet patches
+		var x := xa + _rx(rng, 0.5, 4.0)
+		while x < xb:
+			wet_puddle(d, Vector3(x, 0, [-1.85, 0.8, -0.5][rng.randi() % 3] + _rx(rng, -0.2, 0.2)), _rx(rng, 0.9, 2.6), _rx(rng, 0.18, 0.4))
+			x += _rx(rng, 3.0, 7.0)
+		# pale birches among the spruces, and big lighter ferns in front
+		for i in 2:
+			birch(d, rng, xa + _rx(rng, 1.0, 23.0), -4.4 - _rx(rng, 0.0, 2.6))
+		for i in 4:
+			var fx := xa + _rx(rng, 1.0, 23.0)
+			fern(d, rng, Vector3(fx, _y(fx, 3.8), 3.8 + _rx(rng, 0.0, 2.0)), _rx(rng, 1.1, 1.8))
+		for i in 2:
+			var fx := xa + _rx(rng, 1.0, 23.0)
+			fern(d, rng, Vector3(fx, _y(fx, -3.5), -3.5 - _rx(rng, 0.0, 1.5)), _rx(rng, 0.9, 1.4))
+		# big mossy boulders with a pale rim of moonlight
+		var bx := xa + _rx(rng, 3.0, 20.0)
+		var bs := _rx(rng, 0.7, 1.2)
+		var bz := 4.6 + _rx(rng, 0.0, 1.5)
+		var rock := d.box(Vector3(bx, _y(bx, bz) + bs * 0.4, bz), Vector3(bs * 2.2, bs * 0.9, bs * 1.5), Color("4d5a52"))
+		rock.rotation_degrees.y = _rx(rng, 0, 90)
+		rock.rotation_degrees.z = _rx(rng, -6, 6)
+		d.box(Vector3(bx, _y(bx, bz) + bs * 0.86, bz), Vector3(bs * 1.7, bs * 0.12, bs * 1.2), Color("5f8a5a")).rotation_degrees.y = rock.rotation_degrees.y
+		d.box(Vector3(bx + bs * 0.9, _y(bx, bz) + bs * 0.6, bz + bs * 0.6), Vector3(bs * 0.9, bs * 0.7, bs * 0.8), Color("43504a"))
+		pass)
+	# mist standing between the trunks (transparent sheets, not merged)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6161
+	var x := 1558.0
+	while x < 1722.0:
+		fog_sheet(k, Vector3(x, 1.3 + rng.randf_range(-0.2, 0.5), -5.0 - rng.randf_range(0.0, 4.0)), Vector2(rng.randf_range(12.0, 18.0), rng.randf_range(2.6, 4.0)), Color(0.46, 0.58, 0.64, 0.17))
+		x += rng.randf_range(10.0, 15.0)
+	# the shelter: a hanging lantern with a warm pool, a trail map on the back wall, a hat on a nail
+	var d := Life.chunk(k, "ForestShelterExtras")
+	var sx := 1708.0
+	d.cyl(Vector3(sx + 0.5, 2.95, -4.8), 0.012, 0.35, IRON, false)
+	d.box(Vector3(sx + 0.5, 2.62, -4.8), Vector3(0.22, 0.3, 0.22), Color("ffd9a0"), Color("ffcf8a"), 1.4)
+	d.box(Vector3(sx + 0.5, 2.82, -4.8), Vector3(0.28, 0.05, 0.28), IRON)
+	d.box(Vector3(sx - 1.3, 1.55, -6.36), Vector3(1.5, 1.05, 0.04), Color("d6cfb5"))
+	d.box(Vector3(sx - 1.3, 1.55, -6.33), Vector3(1.38, 0.93, 0.02), Color("a9b894"))
+	d.box(Vector3(sx - 1.55, 1.5, -6.31), Vector3(0.5, 0.35, 0.02), Color("5f7a52"))
+	d.box(Vector3(sx - 1.0, 1.7, -6.31), Vector3(0.6, 0.04, 0.02), Color("4f86a8")).rotation_degrees.z = 25
+	for i in 4:
+		d.box(Vector3(sx - 1.7 + i * 0.35, 1.3 + (i % 2) * 0.2, -6.3), Vector3(0.06, 0.06, 0.02), RED)
+	d.label("REVÍR 7 / POZOR NA VLKY", Vector3(sx - 1.3, 2.18, -6.3), 36, 0.003, Color("3a3226"), Color("d6cfb5"))
+	d.cyl(Vector3(sx + 1.4, 1.9, -6.34), 0.2, 0.06, Color("5a4a35"), false)
+	Life.finish(d)
+	k.ground_haze(Vector3(sx + 0.5, 0.09, -4.4), Vector2(7.5, 4.0), Color(1.0, 0.78, 0.5, 0.16))
