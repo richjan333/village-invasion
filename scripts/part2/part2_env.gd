@@ -113,6 +113,11 @@ static func preset(zone_id: String) -> Dictionary:
 			p.mid_color=Color(.45,.42,.34)
 			p.horizon_color=Color(.66,.37,.19)
 		"fields":
+			# The low sunset sun (5 degrees) threw shadows so long and grazing that none were visible: a higher sun, a bit more to
+			# the side, so the hero, the covers and the oaks leave readable shadows. The sky disc follows the light.
+			p.sun_rotation=Vector3(-15,-140,0)
+			p.sun_direction=Vector3(-0.621,0.259,-0.74)
+			p.shadow_opacity=0.95
 			p.hill_color=Color("56695e")
 			p.top_color=Color("33445b")
 			p.mid_color=Color("826e6a")
@@ -135,6 +140,9 @@ static func preset(zone_id: String) -> Dictionary:
 			p.ambient_light_energy=0.20 if zone_id=="forest" else 0.24
 			p.fog_light_color=Color("41627b")
 			p.fog_density=0.004
+			if zone_id=="forest":      # moonlight a little stronger, so the trees and the hero leave visible shadows on the track
+				p.sun_energy=0.62
+				p.shadow_opacity=0.95
 		# Part 3 (docs/DESIGN_part3_talir.md): the morning after the last collection. Dawn on the field road, a misty forest,
 		# a clear morning over the fields and full day at the airfield.
 		"zetor", "les3", "pole3", "letiste":

@@ -11,11 +11,7 @@ static func build(k: Part2Kit, x0: float, x1: float, junction: float) -> void:
 		var length := end - start
 		var greens := [Color("52763a"), Color("709448"), Color("63873d"), Color("819d51")]
 		# The crop rows and verge are the organic terrain's job now (nature_dressing.gd).
-		# Light ochre dirt, two wheel ruts and a grassy middle guide the eye.
-		ck.box(Vector3(mid, 0.027, 0), Vector3(length, 0.04, 4.8), Color("9a8860"))
-		for z in [-1.35, 1.05]:
-			ck.box(Vector3(mid, 0.052, z), Vector3(length, 0.018, 0.45), Color("72634a"))
-		ck.box(Vector3(mid, 0.06, -0.15), Vector3(length, 0.025, 0.55), Color("7d8c47"))
+		# The light ochre dirt, two wheel ruts and a grassy middle are painted into the bumpy terrain (Dressing.FIELD_PATH).
 		_merge(ck)
 	# A deliberately open, harvested evidence patch, with short stubble.
 	var stubble := _chunk(k, "Strniste_D3")

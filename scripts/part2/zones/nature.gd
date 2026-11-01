@@ -27,14 +27,41 @@ static func _n() -> FastNoiseLite:
 		_noise2.frequency = 0.22
 	return _noise
 
+# The bumpy stretches of the route (field tracks and forest roads): the lane itself rolls by LANE_BUMP metres there, calm at the
+# edges (towns, the farm yard), at the junction patch and at set pieces whose floors are built flat. [x0, x1, fade-in, fade-out].
+const LANE_BUMP := 0.22
+const ROUGH := [[1348.0, 1728.0, 20.0, 20.0], [1960.0, 2590.0, 24.0, 20.0]]
+const CALM := [[1400.0, 1420.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2400.0, 2416.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
+
+# 0..1: how bumpy the lane is at route x.
+static func lane_env(x: float) -> float:
+	var e := 0.0
+	for r in ROUGH:
+		e = maxf(e, smoothstep(r[0], r[0] + r[2], x) * (1.0 - smoothstep(r[1] - r[3], r[1], x)))
+	if e <= 0.0:
+		return 0.0
+	for c in CALM:
+		e *= 1.0 - (smoothstep(c[0] - 6.0, c[0], x) * (1.0 - smoothstep(c[1], c[1] + 6.0, x)))
+	return e * smoothstep(48.0, 72.0, absf(x - JUNCTION_X))
+
+# Rolling lane profile in metres: ~8 m swells, ~5 m rises and ~3.5 m bumps (the terrain mesh is 0.8 m on a track, so these are resolved). z only varies it slowly so a bump is a whole ridge across the track.
+static func lane_h(x: float, z: float) -> float:
+	var e := lane_env(x)
+	if e <= 0.0:
+		return 0.0
+	_n()
+	var n := _noise.get_noise_2d(x * 1.6 + 700.0, z * 0.12) * 0.7 + _noise2.get_noise_2d(x * 0.9 + 300.0, z * 0.1) * 0.5 + _noise2.get_noise_2d(x * 1.4 + 90.0, z * 0.25 + 40.0) * 0.3
+	return e * LANE_BUMP * (n * 1.2 + 0.05)
+
 # Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
 static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	var d := maxf(absf(z) - LANE, 0.0)
 	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
+	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d))
 	if w <= 0.0:
-		return 0.0
+		return lane
 	var n := _n()
-	var h := w * amp * (n.get_noise_2d(x, z) * 0.75 + _noise2.get_noise_2d(x * 1.0, z * 1.0) * 0.25 - 0.18)
+	var h := lane + w * amp * (n.get_noise_2d(x, z) * 0.75 + _noise2.get_noise_2d(x * 1.0, z * 1.0) * 0.25 - 0.18)
 	if ridge > 0.0 and z < 0.0:
 		var back := -z - LANE
 		var win := smoothstep(4.0, ridge_far * 0.5, back) * (1.0 - smoothstep(ridge_far * 0.65, ridge_far - 2.0, back))
@@ -84,8 +111,9 @@ static func scatter(parent: Node3D, kind: String, xf: Array[Transform3D], tints:
 	mi.name = title
 	mi.multimesh = mm
 	mi.material_override = material(kind, sway, mist)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 80.0   # no shadows, 80 m range: same budget class as the tree canopies
+	# Only the trees (a few dozen per zone, 80 m range) cast shadows; grass and bushes are thousands of instances and stay out of the cascades.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["tree_oak", "tree_dead"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 80.0   # 80 m range: same budget class as the tree canopies
 	mi.visibility_range_end_margin = 12.0
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	parent.add_child(mi)
@@ -109,18 +137,62 @@ static func noise_texture() -> ImageTexture:
 		_noise_tex = ImageTexture.create_from_image(img)
 	return _noise_tex
 
-static func ground_material(strength := 0.34) -> ShaderMaterial:
+# `path`: {color, z, half, ruts: [z, z], rut_color, mid_color (optional)} paints the dirt track and its ruts into the ground shader,
+# so the track follows the bumps (flat slab boxes would be swallowed by them). Empty = no track.
+static func ground_material(strength := 0.34, path := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/ground_organic.gdshader")
 	m.set_shader_parameter("noise_tex", noise_texture())
 	m.set_shader_parameter("strength", strength)
+	if not path.is_empty():
+		m.set_shader_parameter("path_color", path.color)
+		m.set_shader_parameter("path_z", float(path.z))
+		m.set_shader_parameter("path_half", float(path.half))
+		var ruts: Array = path.ruts
+		m.set_shader_parameter("rut_z", Vector2(ruts[0], ruts[1]))
+		m.set_shader_parameter("rut_color", path.rut_color)
+		if path.has("mid_color"):
+			m.set_shader_parameter("mid_color", path.mid_color)
+			m.set_shader_parameter("mid_z", float(path.mid_z))
 	return m
+
+# Walkable collision that matches height() along the lane: a trimesh over x0..x1 and |z| <= half_z (top = the terrain, solid from both sides), centred on
+# x = (x0 + x1) / 2 like the flat slab it replaces so the junction trim still finds it. Layer 1 like Solid.
+static func lane_collider(parent: Node3D, x0: float, x1: float, amp: float, half_z := 7.0, xoff := 0.0) -> StaticBody3D:
+	var mid := (x0 + x1) * 0.5
+	var nx := int(ceilf((x1 - x0) / 0.75))
+	var nz := int(ceilf(half_z * 2.0 / 0.75))
+	var faces := PackedVector3Array()
+	for i in nx:
+		for j in nz:
+			var xa := lerpf(x0, x1, float(i) / nx)
+			var xb := lerpf(x0, x1, float(i + 1) / nx)
+			var za := lerpf(-half_z, half_z, float(j) / nz)
+			var zb := lerpf(-half_z, half_z, float(j + 1) / nz)
+			var p00 := Vector3(xa - mid, height(xa + xoff, za, amp), za)
+			var p10 := Vector3(xb - mid, height(xb + xoff, za, amp), za)
+			var p01 := Vector3(xa - mid, height(xa + xoff, zb, amp), zb)
+			var p11 := Vector3(xb - mid, height(xb + xoff, zb, amp), zb)
+			faces.append_array([p00, p01, p10, p10, p01, p11])      # two triangles per cell
+	var body := StaticBody3D.new()
+	body.name = "LaneCollider"
+	body.collision_layer = 1
+	body.position = Vector3(mid, 0, 0)
+	var cs := CollisionShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	shape.backface_collision = true      # no winding worries: solid from both sides
+	cs.shape = shape
+	body.add_child(cs)
+	parent.add_child(body)
+	return body
 
 # Heightfield from x0..x1, z0..z1 in 40 m stretches (culled separately). `colorer(x, z, h) -> Color`
 # paints the vertices; `amp` is the undulation in metres. The far edge z0 is pulled down to `edge_y`
 # so it tucks under the distant crop parcels.
-static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, colorer: Callable, amp := 0.28, step := 1.25, edge_y := -0.04, title := "Terrain", chunk := 40.0, xoff := 0.0) -> void:
-	var mat := ground_material()
+static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, colorer: Callable, amp := 0.28, step := 1.25, edge_y := -0.04, title := "Terrain", chunk := 40.0, xoff := 0.0, path := {}) -> void:
+	var mat := ground_material(0.34, path)
+	step = step if path.is_empty() else minf(step, 0.8)      # a bumpy track needs a finer mesh than 1.25 m
 	var a := x0
 	while a < x1:
 		var b := minf(a + chunk, x1)
@@ -163,6 +235,6 @@ static func terrain(parent: Node3D, x0: float, x1: float, z0: float, z1: float, 
 		mi.name = "%s_%d" % [title, int(a)]
 		mi.mesh = st.commit()
 		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if path.is_empty() else GeometryInstance3D.SHADOW_CASTING_SETTING_ON      # bumps shade each other in the low sun
 		parent.add_child(mi)
 		a = b

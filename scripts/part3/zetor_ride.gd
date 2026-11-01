@@ -18,6 +18,8 @@ const MAX_SPEED := 7.5
 const SEAT := Vector3(-0.35, 0.5, 1.0)       # Kája rides on the side step (camera side), holding on: the cab would hide him
 const MUD_DRAG := 4.5
 const SPIN_TRIES := 2.6       # s of throttle in the mud before Kája gives up
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 const YAW := 0.0              # the Tripo tractor already faces +x (small front wheels ahead)
 
 var state := State.PARKED
@@ -93,6 +95,7 @@ func _physics_process(delta: float) -> void:
 		elif not _said.has("sink_t"):
 			_said["sink_t"] = _clock
 			get_tree().create_timer(2.4).timeout.connect(func(): if state == State.SINKING: Game.say("Kája: Plyn! No tak, Zetore… plyn!", 2.4))
+	position.y = Nature.height(position.x, position.z, Dressing.AMP_F)      # the road is bumpy: ride up and down its swells
 	# a little bounce over the ruts while moving
 	if state == State.RIDING and _model:
 		_model.position.y = absf(sin(position.x * 1.7)) * 0.04 * minf(speed / 3.0, 1.0)

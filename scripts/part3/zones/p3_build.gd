@@ -3,17 +3,14 @@ extends RefCounted
 # Shared pieces of the part-3 zones (docs/DESIGN_part3_talir.md): the field road, tree rows, rest huts, covers and telegraph poles.
 # Same conventions as the part-2 zones: route x, hero plane z = 0, scenery in negative z, nothing solid in the lane except covers.
 
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 const ROAD := Color("8f7b5c")
 const RUT := Color("5f5142")
 const WOOD := Color("65563f")
 const ROOF := Color("414e51")
 
-# The dirt road with two wheel ruts along the lane.
-static func road(k: Part2Kit, x0: float, x1: float, col := ROAD) -> void:
-	var mid := (x0 + x1) * 0.5
-	k.box(Vector3(mid, 0.015, -0.6), Vector3(x1 - x0, 0.05, 5.4), col)
-	for z in [-1.85, 0.8]:
-		k.box(Vector3(mid, 0.048, z), Vector3(x1 - x0, 0.018, 0.24), RUT)
+# (The dirt road and its two wheel ruts are painted into the bumpy terrain: Dressing.road_path, see Nature.ground_material.)
 
 # Rows of trees behind the lane, batched per 30 m chunk (like the night forest), with an opening around `gaps`.
 static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models: Array, rows := 3, gaps: Array = []) -> void:
@@ -69,7 +66,7 @@ static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:
 			for i in 3:
 				k.cyl(Vector3(float(x), 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338"))
 		else:
-			var prop := k.prop(model, Vector3(float(x), 0, 1.5), 1.0, 0, false)
+			var prop := k.prop(model, Vector3(float(x), Nature.height(float(x), 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
 			if prop:
 				Art.merge_static(prop, [])
 		k.solid(Vector3(float(x), 0.46, 1.5), Vector3(2.6, 0.92, 0.85))

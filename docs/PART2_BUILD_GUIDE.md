@@ -32,6 +32,12 @@ SÍDLIŠTĚ 1008–1168 · PRŮMYSL 1168–1348 · POLE 1348–1548 · LES 1548�
 - Testy: `--part2test` (rámec), `--navtest`, `--covertest`, `--crowdtest`, `--barricadetest`, `--arenatest`, `--gagtest` musí dál procházet. Headless: `godot --headless --path . -- --skipintro --test`.
 - Sandbox nemusí dovolit okno; pokud ne, ověř headless a popiš, co jsi nemohl vyfotit.
 
+## Hrbolatá cesta a stíny
+- Pole, les a polní cesta / les v části 3 mají hrbolatou dráhu (±~15 cm, vlny 4–8 m): `Nature.lane_h` / `Nature.height` v `zones/nature.gd`. Rozsah je v `Nature.ROUGH`, klidná místa (důkazy, přístřešek, bláto, boudy) v `Nature.CALM`; město, průmyslovka, JZD a letiště zůstávají rovné.
+- Cokoli stojí na dráze na úrovni země, dostane `y = Nature.height(x, z, Dressing.AMP_F | AMP_W)` (kryty, polena, traktor). Collider dráhy je `Nature.lane_collider` (přes `Part2Kit.ground(..., rough_amp)`), ne plochá deska.
+- Cesta a koleje nejsou boxy, ale jsou namalované v shaderu terénu (`Dressing.FIELD_PATH`, `FOREST_PATH`, `road_path`); ploché boxy by hrbolky pohltily.
+- Stíny: slunce stíny má od začátku (`Part2EnvController`, 2 kaskády do 55 m). Na poli je slunce výš (15°) a víc ze strany, v lese silnější měsíc; terén cesty a stromy (`tree_oak`, `tree_dead`, lesní řady) stíny vrhají, tráva a keře ne. Změřeno: GPU čas se kvůli stínům nemění (~5,5 ms).
+
 ## Vlastnictví souborů (aby se agenti nepřeli)
 | Agent | Vlastní | Smí číst | Nesmí měnit |
 |---|---|---|---|

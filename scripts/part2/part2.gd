@@ -139,7 +139,7 @@ static func _build_fields(parent: Node3D, second: bool) -> void:
 	motion._marks.clear()
 	_trim_fields(motion, second)
 	var kit := Part2Kit.new(holder)
-	kit.ground(1485.0 if second else 1348.0, 1548.0 if second else 1415.0, Color("597843"), -145.0, 12.0).visible = false   # collision only: the organic terrain is the visible floor
+	kit.ground(1485.0 if second else 1348.0, 1548.0 if second else 1415.0, Color("597843"), -145.0, 12.0, ZoneFields.Dressing.AMP_F).visible = false   # collision only: the organic terrain is the visible floor
 	for x in ZoneFields.COVER_X:
 		if (second and x > JUNCTION_X + JUNCTION_RADIUS) or (not second and x < JUNCTION_X - JUNCTION_RADIUS):
 			var span := Vector2(world_x(x - 1.3), world_x(x + 1.3))
@@ -171,7 +171,7 @@ static func _trim_fields(n: Node3D, second: bool) -> void:
 		# FrameB's parent already carries its offset.
 		if second:
 			x -= FRAME_B_X
-		if child is GeometryInstance3D or child is Solid or child is Light3D:
+		if child is GeometryInstance3D or child is Solid or child is Light3D or child.name == "LaneCollider":
 			if (second and x <= JUNCTION_X + JUNCTION_RADIUS) or (not second and x >= JUNCTION_X - JUNCTION_RADIUS):
 				child.free()
 		else:

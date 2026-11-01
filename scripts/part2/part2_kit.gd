@@ -87,8 +87,12 @@ func light(pos: Vector3, color: Color, energy := 1.6, range_m := 10.0) -> OmniLi
 	return l
 
 # The walkable floor of a stretch: a collider (top at y = 0) and a coloured slab, a little deeper than the hero plane so the camera never sees the void.
-func ground(x0: float, x1: float, color: Color, z_back := -22.0, z_front := 12.0) -> Block:
-	solid(Vector3((x0 + x1) / 2.0, -0.5, 0.0), Vector3(x1 - x0, 1.0, 14.0))
+# rough_amp > 0 (the bumpy field and forest stretches, see Nature.height): the collider follows the terrain instead of a flat slab.
+func ground(x0: float, x1: float, color: Color, z_back := -22.0, z_front := 12.0, rough_amp := 0.0) -> Block:
+	if rough_amp > 0.0:
+		preload("res://scripts/part2/zones/nature.gd").lane_collider(root, x0, x1, rough_amp)
+	else:
+		solid(Vector3((x0 + x1) / 2.0, -0.5, 0.0), Vector3(x1 - x0, 1.0, 14.0))
 	return box(Vector3((x0 + x1) / 2.0, -0.04, (z_back + z_front) / 2.0), Vector3(x1 - x0, 0.08, z_front - z_back), color)
 
 func _no_shadow(n: Node) -> void:

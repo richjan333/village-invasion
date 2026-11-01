@@ -5,9 +5,8 @@ const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 const SHED_X := 2578.0
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
-	k.ground(x0, x1, Color("597843"), -60.0, 12.0).visible = false
-	Dressing.fields(k, x0, x1, -999.0)
-	P3Build.road(k, x0, x1)
+	k.ground(x0, x1, Color("597843"), -60.0, 12.0, Dressing.AMP_F).visible = false
+	Dressing.fields(k, x0, x1, -999.0, Dressing.road_path(P3Build.ROAD))
 	P3Build.poles(k, x0 + 6.0, x1 - 10.0)
 	P3Build.covers(k, [2440.0, 2468.0, 2496.0, 2524.0, 2552.0])
 	for x in [2456, 2510, 2560]:

@@ -5,6 +5,13 @@ const Nature = preload("res://scripts/part2/zones/nature.gd")
 const JUNCTION_X := 1450.0
 const AMP_F := 0.85   # field undulation (m)
 const AMP_W := 1.0    # forest undulation (m)
+# The dirt tracks, painted into the terrain shader (Nature.ground_material) so they follow the bumps.
+const FIELD_PATH := {"color": Color("9a8860"), "z": 0.0, "half": 2.4, "ruts": [-1.35, 1.05], "rut_color": Color("72634a"), "mid_color": Color("7d8c47"), "mid_z": -0.15}
+const FOREST_PATH := {"color": Color("8a8070"), "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("4b4945")}
+
+# Part 3's field and forest roads: the same track in the road's own colour.
+static func road_path(color: Color) -> Dictionary:
+	return {"color": color, "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("5f5142")}
 
 static func _holder(k: Part2Kit, title: String) -> Node3D:
 	var n := Node3D.new()
@@ -42,7 +49,7 @@ static func junction(k: Part2Kit) -> void:
 	Nature.terrain(k.root, -50.0, 50.0, -48.5, 12.0, field_colorer(), AMP_F, 1.0, -0.04, "JunctionTerrain", 25.0, JUNCTION_X)
 	Nature.cross_x = -1.0
 
-static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
+static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIELD_PATH) -> void:
 	var root := _holder(k, "NatureFields")
 	Nature.ridge = 2.2
 	Nature.ridge_far = 47.0
@@ -64,7 +71,7 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
 		if z > Nature.LANE:
 			c = c.lerp(Color("769244"), 0.5)
 		return c
-	Nature.terrain(root, x0, x1, -48.5, 12.0, colorer, AMP_F, 1.0, -0.04, "FieldsTerrain", 20.0)
+	Nature.terrain(root, x0, x1, -48.5, 12.0, colorer, AMP_F, 1.0, -0.04, "FieldsTerrain", 20.0, 0.0, path)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7301
 	var grass_tint := Color("ffffe0") * 1.5
@@ -138,7 +145,7 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float) -> void:
 		Nature.scatter(root, "tree_dead", dead, PackedColorArray(), "Suche_%d" % start, 0.0)
 
 # ---------------------------------------------------------------- forest
-static func forest(k: Part2Kit, x0: float, x1: float) -> void:
+static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH) -> void:
 	var root := _holder(k, "NatureForest")
 	Nature.ridge = 1.6
 	Nature.ridge_far = 34.0
@@ -150,7 +157,7 @@ static func forest(k: Part2Kit, x0: float, x1: float) -> void:
 		if h < -0.12:
 			c = c.darkened(0.2)
 		return c
-	Nature.terrain(root, x0, x1, -36.0, 12.0, colorer, AMP_W, 1.0, -0.05, "ForestTerrain")
+	Nature.terrain(root, x0, x1, -36.0, 12.0, colorer, AMP_W, 1.0, -0.05, "ForestTerrain", 40.0, 0.0, path)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7402
 	var dark := Color("c8f0d8") * 1.6

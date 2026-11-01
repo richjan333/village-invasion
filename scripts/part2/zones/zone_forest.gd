@@ -7,12 +7,9 @@ const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").forest(k)
-	k.ground(x0, x1, Color("182924"), -36.0, 12.0).visible = false   # nature_dressing.gd paints the floor
+	k.ground(x0, x1, Color("182924"), -36.0, 12.0, Dressing.AMP_W).visible = false   # nature_dressing.gd paints the floor
 	Dressing.forest(k, x0, x1)
-	# A pale dirt ribbon and two wheel ruts guide the eye through the darkness.
-	k.box(Vector3(1638, 0.015, -0.6), Vector3(180, 0.05, 5.4), Color("8a8070"))
-	for z in [-1.85, 0.8]:
-		k.box(Vector3(1638, 0.048, z), Vector3(180, 0.018, 0.24), Color("4b4945"))
+	# The pale dirt track and its two wheel ruts guide the eye through the darkness: painted into the terrain (Dressing.FOREST_PATH).
 	for chunk in range(6):
 		var trees := Node3D.new()
 		trees.name = "ForestLayer%d" % chunk
@@ -38,7 +35,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 				t.prop("bush_round", Vector3(x0 + chunk * 30 + i * 8, 0, -4.4 - row * 7), 0.65, i * 71, false, false)
 		Art.merge_static(trees, [])
 		for mesh in trees.find_children("Merged", "MeshInstance3D", true, false):
-			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON      # the moon throws the trunks' shadows across the track (the 55 m cascade range culls the far chunks)
 			(mesh as MeshInstance3D).visibility_range_end = 95.0      # the 30 m tree chunks beyond the fog are culled: the heavy conifer meshes cost FPS at the forest start
 			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
 	Details.build(k)

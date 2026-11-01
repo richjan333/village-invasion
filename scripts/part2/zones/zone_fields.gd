@@ -9,6 +9,7 @@ const Scenery = preload("res://scripts/part2/zones/fields_scenery.gd")
 const Details = preload("res://scripts/part2/zones/fields_details.gd")
 const Motion = preload("res://scripts/part2/zones/fields_motion.gd")
 const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
+const Nature = preload("res://scripts/part2/zones/nature.gd")
 # 14 m centre spacing: every position is reachable by the existing cover dash.
 const COVER_X := [1358.0, 1372.0, 1386.0, 1400.0, 1414.0, 1428.0,
 	1442.0, 1456.0, 1470.0, 1484.0, 1498.0, 1512.0, 1526.0, 1540.0]
@@ -18,7 +19,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	world.name = "Fields"
 	k.root.add_child(world)
 	var kit := Part2Kit.new(world)
-	var floor_block := kit.ground(x0, x1, Color("597843"), -145.0, 12.0)
+	var floor_block := kit.ground(x0, x1, Color("597843"), -145.0, 12.0, Dressing.AMP_F)
 	floor_block.visible = false   # the organic terrain (nature_dressing.gd) draws the near field instead
 	Scenery.build(kit, x0, x1, JUNCTION_X)
 	Dressing.fields(kit, x0, x1, CLUE_X)
@@ -28,7 +29,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		# Only one parked tractor and two small hay stacks. Most cover is low
 		# sandbags on the near verge, leaving the complete z=0 lane open.
 		var model := "tractor" if i == 1 else ("hay" if i in [3, 10] else "sandbags")
-		var prop := kit.prop(model, Vector3(x - (0.9 if model == "hay" else 0.0), 0, 1.5), 1.0, 0, false)
+		var prop := kit.prop(model, Vector3(x - (0.9 if model == "hay" else 0.0), Nature.height(x, 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
 		if prop:
 			Art.merge_static(prop, [])
 		kit.solid(Vector3(x, 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
