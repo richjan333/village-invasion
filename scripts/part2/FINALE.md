@@ -10,17 +10,22 @@ Převezme existující traktor přes `ZoneFields.beam_site()`; na polní kulisy 
   Tyrkysový aditivní kužel a obrys podlahy jsou shodné při každém varování.
   Damage 5 HP / 0.5 s respektuje Player.take_damage včetně jeho imunity.
 - JZD: poslední střet Directoru je x=1792. Finále začne na x=1834 až po
-  vyčištění vstupu. Jedenáctisekundové odhalení zvedne tři krávy.
-  Vlastní konečné vlny: 2 runner + drone / 2 runner + heavy / 2 runner + 2 drone.
-  Další etapa čeká na zničení uzlu **i** doprovodu a 5 s oddechu.
-  Štíty odemykají vždy jeden uzel, na x=1850/1880/1910, y=3.
-  Spawn helper dostane další pokus při neúspěchu; globální strop je 6.
-- Zásahy do trupu se odrážejí. Krávy ani klec nemají bojovou kolizi.
-  Cíl paprsku se volí během klidu; nový cíl vždy dostane plné varování.
-- Třetí etapa otevře klec, spustí tři krávy, odlet a repliky. D5 se připíše
-  teprve po záchraně; finále funguje i bez předchozích důkazů.
+  vyčištění vstupu. Osmisekundové odhalení: talíř přilétá nad ohradu (x 1838–1860)
+  se třemi kravami.
+  Talíř bere krávy **po jedné, pomalu** (zleva doprava podle `PEN_COWS_X`): 3 s se
+  přesouvá nad další krávu a má štít, pak ji 10 s táhne nahoru (kráva stoupá ~0,8 m/s
+  a visí pod ním, dokud ho Kája nezasáhne; žádný časový limit). **Štít je dole jen
+  při tažení** (červený kruh, "STŘÍLEJ!"), jinak se zásahy odrážejí.
+  Zásah při tažení: kráva spadne zpátky do ohrady, štít zpět, talíř víc kouří
+  a po 4 s klidu jde pro další. Třetí zásah (`HITS_TO_DOWN`): talíř odletí kouřící
+  k mateřské lodi, doprovod bez řízení padne a následuje stávající závěr.
+  Doprovod (2 runner + drone / 2 runner + heavy / 2 runner + 2 drone) už štít
+  neřídí, jen tlačí na hráče; přilétá po každé vlně v odstupu 2 s, globální strop 6.
+- Zásahy do trupu mimo tažení se odrážejí. Krávy ani ohrada nemají bojovou kolizi.
+- Poslední zásah otevře bránu ohrady, kráva doskočí a vše naváže odletem a epilogem.
+  D5 se připíše teprve po záchraně; finále funguje i bez předchozích důkazů.
   Karta zakryje původní obrazovku první části a hra přejde do Game.State.WIN.
-- Smrt ve finále: Enter obnoví plné zdraví a zásobník u x=1744, uzly a vlny
+- Smrt ve finále: Enter obnoví plné zdraví a zásobník u x=1744, talíř a vlny
   začnou znovu; zabití a čas se vrátí na začátek pokusu. Les se neopakuje.
 
 ```bash
@@ -46,7 +51,7 @@ godot --path . -- --skipintro --part2=jzd --shot-x=1850 --finale=stage2   # tot�
 
 Místa: `gate` 1736, `yard` 1776, `window` 1806, `finale` 1834, `node1` 1850, `node2` 1880, `node3` 1910, `end` 1940;
 `act1`–`act3` jsou zatím alias pro gate / finale / node3 a po stavbě nového JZD (docs/DESIGN_jzd_v2.md) se přepíšou
-(tabulka `STAGES` v `zone_jzd.gd`). `node1`–`node3` a `end` samy přidají `--finale=stage1|2|3|rescue`.
+(tabulka `STAGES` v `zone_jzd.gd`). `node1`–`node3` a `end` samy přidají `--finale=stage1|2|3|rescue` (etapa = která kráva je na řadě).
 `--finale=` lze zadat i zvlášť (`stage2`, `stage3`, `rescue`), `--clues=` označí důkazy jako nalezené.
 Doplňky z běžných přepínačů: `--god`, `--infammo`, `--nospawn`, `--shot-x=N`, `--shot-delay=s`.
 Šedý box stoupání z návrhu JZD v2 (`jzd_tower.gd`): `--jzdv2` ho postaví vedle dnešní farmy a vypne dnešní finále;

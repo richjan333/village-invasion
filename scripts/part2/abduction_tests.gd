@@ -29,7 +29,7 @@ func run(main: Node, finale_test: bool) -> void:
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _ray(main: Node, at: Vector3) -> Object:
-	var q := PhysicsRayQueryParameters3D.create(at + Vector3(-5, 0, 0), at + Vector3(5, 0, 0), 4)
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(-8, 0, 0), at + Vector3(8, 0, 0), 4)
 	var result: Dictionary = main.player.get_world_3d().direct_space_state.intersect_ray(q)
 	return result.get("collider")
 
@@ -99,12 +99,11 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	p.global_position.x = 1835
 	main.cam.snap()
 	f.advance(0.02)
-	f.advance(10.9)
-	check(f.state == JzdFinale.State.REVEAL, "11 s readable reveal")
+	f.advance(7.9)
+	check(f.state == JzdFinale.State.REVEAL, "8 s readable reveal")
 	f.advance(0.2)
-	check(f.stage == 0, "stage one starts")
-	f.nodes[2].take_damage(999)
-	check(f.nodes[2].hp == 14, "later nodes shielded")
+	check(f.stage == 0 and f.phase == JzdFinale.Phase.ARRIVE, "stage one starts with the saucer gliding over the first cow")
+	check(f.cows.size() == 3 and f.cows.all(func(c): return c.position.y == 0.0), "the cows wait in the pen")
 	# Fill every combat slot: the queued finite wave must wait, not overshoot.
 	for i in 6:
 		var alien := Enemy.new()
@@ -116,41 +115,45 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	check(f._alive() == 6 and main.spawner._spawned == before and f._queue.size() == 3, "full cap defers queued reinforcement")
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		enemy.take_damage(9999)
+	await get_tree().create_timer(4.5).timeout      # the saucer swoops in on the real clock
 	for stage in 3:
-		check(f.stage == stage and f.shield_up and not f.nodes[stage].vulnerable, "stage starts behind the shield")
+		check(f.stage == stage and f.shield_up and not f.lifting(), "stage starts behind the shield")
 		p.global_position.x = 1850 + stage * 30
 		main.cam.snap()
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-		for i in 6:
-			f.advance(1.0)
-			check(f._alive() <= 6, "hard cap six")
-			await get_tree().physics_frame
-		check(f._queue.is_empty(), "all finite reinforcements spawned")
 		var target := _ray(main, f.saucer.global_position)
 		check(target == f._hull, "saucer shootable in hero plane")
 		if target:
 			target.take_damage(14)
-		f.advance(0.1)
-		check(f.state == JzdFinale.State.FIGHT and f.nodes[stage].hp > 0, "shield holds while the escort flies: the hit glances off")
-		for enemy in get_tree().get_nodes_in_group("enemy"):
-			enemy.take_damage(9999)
-		await get_tree().physics_frame
-		f.advance(0.1)
-		check(f.state == JzdFinale.State.FIGHT and f.escorts_left() == 0, "escort down, the saucer still waits for its hit")
+		check(f.hits == stage and f.state == JzdFinale.State.FIGHT, "shield holds while the saucer is not pulling: the hit glances off")
+		# the saucer starts pulling the cow
+		f.advance(JzdFinale.ARRIVE_TIME + 0.1)
 		f._update_shield(0.016)
-		check(not f.shield_up and f.nodes[stage].vulnerable, "shield drops once the escort is down")
+		check(f.lifting() and not f.shield_up, "shield drops when the saucer pulls a cow")
+		await get_tree().create_timer(1.5).timeout
+		check(f.cows[stage].position.y > 0.0 and f.cows[stage].position.y < JzdFinale.LIFT_HEIGHT, "the cow is on its way up, slowly")
+		for i in 6:
+			f.advance(1.0)
+			check(f._alive() <= 6, "hard cap six")
+			await get_tree().physics_frame
 		if target:
 			target.take_damage(14)
-		f.advance(0.1)
+		check(f.hits == stage + 1, "a hit while pulling counts (%d)" % f.hits)
 		if stage < 2:
-			check(f.state == JzdFinale.State.PAUSE, "stage has recovery pause")
+			check(f.state == JzdFinale.State.PAUSE and f.shield_up, "stage has recovery pause behind the shield")
+			await get_tree().create_timer(2.5).timeout
+			check(is_equal_approx(f.cows[stage].position.y, 0.0), "the cow lands back in the pen")
 			var count := f.spawned_kinds.size()
-			f.advance(4.99)
+			f.advance(JzdFinale.PAUSE_TIME - 0.01)
 			check(f.stage == stage and f.spawned_kinds.size() == count, "no early next wave")
 			f.advance(0.02)
-	check(f.spawned_kinds == ["runner", "runner", "drone", "runner", "runner", "heavy", "runner", "runner", "drone", "drone"], "exactly ten finite escorts in correct waves")
-	check(f.state == JzdFinale.State.RESCUE, "rescue after third stage")
+		for enemy in get_tree().get_nodes_in_group("enemy"):
+			enemy.take_damage(9999)
+	check(f.hits == 3 and f.state == JzdFinale.State.RESCUE, "rescue after the third hit")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(f._queue.is_empty() and f._alive() == 0, "the escort is gone with the saucer")
 	# the epilogue runs on the real clock: radio, milkmaid, Kája's conclusion, the report cards (Enter / Space skip the waits)
 	var said: Array[String] = []
 	var on_caption := func(text: String, _s: float): said.append(text)

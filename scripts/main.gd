@@ -484,7 +484,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Art.set_window_calm(_calm_windows)
 		Game.say("Blikání oken: %s" % ("vypnuto" if _calm_windows else "zapnuto"), 1.6)
 
-func _process(_delta: float) -> void:
+const P2_END_WAIT := 9.0      # seconds the end-of-part-2 card stays before part 3 starts on its own
+var _p2_end_t := 0.0
+
+func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_ESCAPE):
 		get_tree().quit()
 	if player == null:      # --bake / --viewbaked have no hero
@@ -493,8 +496,11 @@ func _process(_delta: float) -> void:
 		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
 			return
-		if enter and Game.state == Game.State.WIN and Game.part2 and not Game.part3 and has_node("Part2Setpieces") and $Part2Setpieces.finale.state == JzdFinale.State.DONE:
-			begin_part3("bozenka")      # the end of part 2 goes on into part 3
+		var p2_done: bool = Game.state == Game.State.WIN and Game.part2 and not Game.part3 and has_node("Part2Setpieces") and $Part2Setpieces.finale.state == JzdFinale.State.DONE
+		_p2_end_t = _p2_end_t + delta if p2_done else 0.0
+		if p2_done and (enter or Input.is_key_pressed(KEY_SPACE) or _p2_end_t > P2_END_WAIT):
+			_p2_end_t = 0.0
+			begin_part3("bozenka")      # the end of part 2 goes on into part 3 (Enter / Space, or by itself after the ending card)
 			return
 		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
 			get_tree().reload_current_scene()
