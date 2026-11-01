@@ -307,36 +307,36 @@ func _build_ui() -> void:
 	_bubble.anchor_right = 0.5
 	_bubble.anchor_top = 1.0
 	_bubble.anchor_bottom = 1.0
-	_bubble.offset_left = -380.0
-	_bubble.offset_right = 380.0
-	_bubble.offset_bottom = -34.0
+	_bubble.offset_left = -480.0
+	_bubble.offset_right = 480.0
+	_bubble.offset_bottom = -48.0
 	_bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bubble_label = Label.new()
 	_bubble_label.text = line
 	_bubble.visible = line != ""
 	_bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_label.add_theme_font_size_override("font_size", 28)
+	_bubble_label.add_theme_font_size_override("font_size", 34)
 	_bubble_label.add_theme_color_override("font_color", Color(0.1, 0.07, 0.07))
 	_bubble.add_child(_bubble_label)
 	ui.add_child(_bubble)
 	# health bar and the "Odpočíváš" tag at the top
 	var tag := Label.new()
 	tag.text = "Odpočíváš %s…" % place if place != "" else "Odpočíváš u sousedů…"
-	tag.add_theme_font_size_override("font_size", 26)
+	tag.add_theme_font_size_override("font_size", 36)
 	tag.add_theme_color_override("font_color", Color(1.0, 0.92, 0.75))
 	tag.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.03))
-	tag.add_theme_constant_override("outline_size", 8)
+	tag.add_theme_constant_override("outline_size", 11)
 	tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	tag.position = Vector2(-160, 24)
+	tag.position = Vector2(-240, 36)
 	ui.add_child(tag)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.max_value = Player.MAX_HEALTH
 	_bar.value = player.health if player else 0
-	_bar.custom_minimum_size = Vector2(320, 20)
+	_bar.custom_minimum_size = Vector2(480, 28)
 	_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_bar.position = Vector2(-160, 68)
+	_bar.position = Vector2(-240, 100)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(0.4, 0.9, 0.55)
 	fill.set_corner_radius_all(8)
@@ -349,12 +349,12 @@ func _build_ui() -> void:
 	ui.add_child(_bar)
 	_start_hp = player.health if player else 0
 	_hp_tag = Label.new()
-	_hp_tag.add_theme_font_size_override("font_size", 28)
+	_hp_tag.add_theme_font_size_override("font_size", 38)
 	_hp_tag.add_theme_color_override("font_color", Color(0.55, 1.0, 0.7))
 	_hp_tag.add_theme_color_override("font_outline_color", Color(0.05, 0.12, 0.07))
-	_hp_tag.add_theme_constant_override("outline_size", 8)
+	_hp_tag.add_theme_constant_override("outline_size", 11)
 	_hp_tag.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_hp_tag.position = Vector2(180, 58)
+	_hp_tag.position = Vector2(270, 84)
 	_hp_tag.pivot_offset = Vector2(0, 16)
 	ui.add_child(_hp_tag)
 

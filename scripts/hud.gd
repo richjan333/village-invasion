@@ -11,15 +11,23 @@ var _health_label: Label
 var _ammo_label: Label
 var _zone_label: Label
 var _stats_label: Label
-var _caption: Label
+var _caption: Label      # the text of a dialogue bubble (the bubble itself is _dialog_box)
+var _dialog_box: PanelContainer
+var _dialog_tag: Label
+var _note: Label
 var _cover_label: Label
 var _hint: Label
 var _objective: Label
+var _bottom_stack: VBoxContainer
+var _top_stack: VBoxContainer
 var _center: Label
 var _flash: ColorRect
 var _dim: ColorRect
 var _vignette: ColorRect
 var _caption_tw: Tween
+var _note_tw: Tween
+var _hint_tw: Tween
+var _objective_tw: Tween
 var _ammo_shells: Control
 var _ammo_cur := 2
 var _ammo_max := 2
@@ -30,6 +38,20 @@ var _health_chip_tw: Tween
 var _vignette_tw: Tween
 var _green := Color(0.45, 1.0, 0.65)
 var _amber := Color(1.0, 0.75, 0.3)
+
+# The project renders at 1920x1080 (canvas_items stretch). K scales the side panels, K_FULL the full-screen cards and end screens.
+const K := 1.3
+const K_FULL := 1.5
+const BAR_W := 220.0 * K
+const BAR_H := 22.0 * K
+# Text kinds, each with its own place and look (see show_caption): dialogue = white bubble bottom centre, radio / phone = dark bubble in the same
+# place, notes = small dark strip under the objective, hints = cyan strip below the dialogue, objective = amber strip top centre, cover prompt = key chip bottom left.
+const DIALOG_W := 760.0
+const STACK_W := 1000.0
+const SIDE_GAP := 480.0
+const TOP_W := 1920.0 - 2.0 * SIDE_GAP - 20.0      # the strips under the objective stay between the two panels
+const RADIO_WORDS := ["rozhlas", "telefon", "lince", "vysílač", "ústřední"]
+static var _speaker_re := RegEx.create_from_string("^\\p{Lu}[^\\d.!?%,\\n]{1,39}$")
 
 func _ready() -> void:
 	layer = 10
@@ -57,13 +79,13 @@ func _draw_reticle() -> void:
 	var d := Color(0.0, 0.0, 0.0, 0.9)
 	for pass_i in 2:
 		var col := d if pass_i == 0 else c
-		var w := 6.0 if pass_i == 0 else 3.0
-		_reticle.draw_arc(Vector2.ZERO, 17.0, 0.0, TAU, 36, col, w, true)
+		var w := 7.0 if pass_i == 0 else 3.5
+		_reticle.draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 36, col, w, true)
 		for a in 4:
 			var v := Vector2.RIGHT.rotated(a * PI * 0.5)
-			_reticle.draw_line(v * 21.0, v * 32.0, col, w, true)
-	_reticle.draw_circle(Vector2.ZERO, 5.0, d)
-	_reticle.draw_circle(Vector2.ZERO, 3.2, c)
+			_reticle.draw_line(v * 25.0, v * 38.0, col, w, true)
+	_reticle.draw_circle(Vector2.ZERO, 6.0, d)
+	_reticle.draw_circle(Vector2.ZERO, 3.8, c)
 
 func _update_reticle() -> void:
 	var playing := Game.state == Game.State.PLAY and DisplayServer.get_name() != "headless"
@@ -85,51 +107,66 @@ func _label(size: int, color: Color) -> Label:
 	fv.base_font = ThemeDB.fallback_font
 	fv.variation_embolden = 0.55
 	l.add_theme_font_override("font", fv)
-	l.add_theme_font_size_override("font_size", int(size * 1.18))
+	l.add_theme_font_size_override("font_size", int(size * 1.18 * K))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0.03, 0.03, 1.0))
-	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_constant_override("outline_size", int(8 * K))
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 3)
 	return l
 
-# White speech bubble for the texts at the bottom of the screen: dark text, rounded corners, sized to the text and centred above `bottom` px from the bottom edge.
-func _bubble_style(l: Label) -> void:
+# A rounded box for a text strip: background, optional border, margins around the text.
+func _box(bg: Color, border: Color, radius: int, mx: float, my: float, border_w := 0) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.96)
-	sb.set_corner_radius_all(20)
-	sb.content_margin_left = 24
-	sb.content_margin_right = 24
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 12
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 6
-	l.add_theme_stylebox_override("normal", sb)
-	l.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12))
-	l.add_theme_constant_override("outline_size", 0)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sb.bg_color = bg
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = mx
+	sb.content_margin_right = mx
+	sb.content_margin_top = my
+	sb.content_margin_bottom = my
+	if border_w > 0:
+		sb.border_color = border
+		sb.set_border_width_all(border_w)
+	return sb
 
-func _fit_bubble(l: Label, bottom: float) -> void:
-	l.visible = l.text != ""      # an empty label would still draw its white box at the old size
+# A plain-text strip (note, hint, objective, cover chip): no outline, the box carries the contrast.
+func _strip(size: int, color: Color, box: StyleBox) -> Label:
+	var l := Label.new()
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.variation_embolden = 0.4
+	l.add_theme_font_override("font", fv)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_stylebox_override("normal", box)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	l.visible = false
+	return l
+
+# Sets the label's minimum width to its text (wrapped at `max_w`) so a container shrinks the strip around the text; an empty text hides it.
+func _fit(l: Label, max_w: float) -> void:
+	l.visible = l.text != ""
 	if l.text == "":
 		return
+	var sb := l.get_theme_stylebox("normal")
+	var pad := sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
 	var font := l.get_theme_font("font")
 	var fs := l.get_theme_font_size("font_size")
-	var m := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, 900.0, fs)
-	var w := minf(m.x, 900.0) + 56.0
-	var h := m.y + 26.0
-	l.offset_left = -w * 0.5      # offsets from the bottom-centre anchor (position would be read in parent coordinates once the HUD has a size)
-	l.offset_right = w * 0.5
-	l.offset_top = -bottom - h
-	l.offset_bottom = -bottom
+	var m := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, max_w - pad, fs)
+	l.custom_minimum_size = Vector2(minf(m.x * 1.04 + 8.0, max_w - pad) + pad, 0.0)
+	l.size.y = 0.0      # let the container take the wrapped height again
 
 # Tiny vector icons drawn in code (house, heart) so the HUD does not depend on font glyphs.
 func _icon(kind: String, color: Color) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(24, 22)
+	c.custom_minimum_size = Vector2(24, 22) * K
 	c.draw.connect(func():
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2(K, K))
 		if kind == "house":
 			c.draw_colored_polygon(PackedVector2Array([Vector2(12, 1), Vector2(23, 11), Vector2(19, 11), Vector2(19, 21), Vector2(5, 21), Vector2(5, 11), Vector2(1, 11)]), color)
 			c.draw_rect(Rect2(10, 13, 5, 8), Color(0.03, 0.08, 0.08))
@@ -141,29 +178,29 @@ func _icon(kind: String, color: Color) -> Control:
 
 func _build() -> void:
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(20, 18)
+	_panel.position = Vector2(24, 22)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.04, 0.11, 0.15, 0.94)
 	sb.border_color = Color(0.25, 0.85, 0.78, 1.0)
 	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(14)
+	sb.set_corner_radius_all(int(14 * K))
+	sb.set_content_margin_all(14 * K)
 	_panel.add_theme_stylebox_override("panel", sb)
 	add_child(_panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", int(8 * K))
 	_panel.add_child(v)
 	var zh := HBoxContainer.new()
-	zh.add_theme_constant_override("separation", 8)
+	zh.add_theme_constant_override("separation", int(8 * K))
 	v.add_child(zh)
 	zh.add_child(_icon("house", Color(0.35, 0.95, 0.9)))
 	_zone_label = _label(16, Color(0.35, 0.95, 0.9))
 	zh.add_child(_zone_label)
 	var hb := VBoxContainer.new()
-	hb.add_theme_constant_override("separation", 6)
+	hb.add_theme_constant_override("separation", int(6 * K))
 	v.add_child(hb)
 	var hh := HBoxContainer.new()
-	hh.add_theme_constant_override("separation", 8)
+	hh.add_theme_constant_override("separation", int(8 * K))
 	hb.add_child(hh)
 	hh.add_child(_icon("heart", Color(0.95, 0.22, 0.28)))
 	_health_label = _label(18, _green)
@@ -171,81 +208,109 @@ func _build() -> void:
 	hh.add_child(_health_label)
 	# Health bar with damage chip overlay
 	var health_container := Control.new()
-	health_container.custom_minimum_size = Vector2(220, 22)
+	health_container.custom_minimum_size = Vector2(BAR_W, BAR_H)
 	hh.add_child(health_container)
 
 	_health_bar = ProgressBar.new()
-	_health_bar.custom_minimum_size = Vector2(220, 22)
+	_health_bar.custom_minimum_size = Vector2(BAR_W, BAR_H)
 	_health_bar.show_percentage = false
 	_health_bar.max_value = Player.MAX_HEALTH
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.0, 0.03, 0.04, 0.7)
-	bg.set_corner_radius_all(6)
+	bg.set_corner_radius_all(int(6 * K))
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(0.2, 0.86, 0.58)
-	fill.set_corner_radius_all(6)
+	fill.set_corner_radius_all(int(6 * K))
 	_health_bar.add_theme_stylebox_override("background", bg)
 	_health_bar.add_theme_stylebox_override("fill", fill)
 	health_container.add_child(_health_bar)
 
 	# Damage chip overlay (white segment behind current health)
 	_health_chip_display = Control.new()
-	_health_chip_display.custom_minimum_size = Vector2(220, 22)
+	_health_chip_display.custom_minimum_size = Vector2(BAR_W, BAR_H)
 	_health_chip_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_health_chip_display.draw.connect(_draw_health_chip)
 	health_container.add_child(_health_chip_display)
 	var ah := HBoxContainer.new()
-	ah.add_theme_constant_override("separation", 10)
+	ah.add_theme_constant_override("separation", int(10 * K))
 	v.add_child(ah)
 	_ammo_label = _label(18, _amber)
 	ah.add_child(_ammo_label)
 	_ammo_shells = Control.new()
-	_ammo_shells.custom_minimum_size = Vector2(60, 26)  # 10+6+10 px width, 24 px height
+	_ammo_shells.custom_minimum_size = Vector2(60, 26) * K  # 10+6+10 px width, 24 px height, drawn at scale K
 	_ammo_shells.draw.connect(_draw_shells)
 	ah.add_child(_ammo_shells)
 	# Top-right stats panel (same style as left panel)
 	_stats_panel = PanelContainer.new()
 	_stats_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_stats_panel.position = Vector2(-300, 18)
+	_stats_panel.position = Vector2(-(288.0 * K + 24.0), 22)
 	var sb_stats := StyleBoxFlat.new()
 	sb_stats.bg_color = Color(0.04, 0.11, 0.15, 0.94)
 	sb_stats.border_color = Color(0.25, 0.85, 0.78, 1.0)
 	sb_stats.set_border_width_all(3)
-	sb_stats.set_corner_radius_all(14)
-	sb_stats.set_content_margin_all(14)
+	sb_stats.set_corner_radius_all(int(14 * K))
+	sb_stats.set_content_margin_all(14 * K)
 	_stats_panel.add_theme_stylebox_override("panel", sb_stats)
 	add_child(_stats_panel)
 	_stats_label = _label(16, Color(0.35, 0.95, 0.9))  # Cyan like left panel labels
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stats_label.custom_minimum_size = Vector2(260, 90)  # Match left panel height
+	_stats_label.custom_minimum_size = Vector2(260, 90) * K  # Match left panel height
 	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_panel.add_child(_stats_label)
-	_caption = _label(32, Color(1.0, 0.95, 0.8))
-	_caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_style(_caption)
-	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption.modulate.a = 0.0
-	add_child(_caption)
-	_cover_label = _label(26, Color(0.45, 1.0, 0.9))
-	_cover_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_style(_cover_label)
-	add_child(_cover_label)
-	_objective = _label(26, Color(1.0, 0.85, 0.45))
-	_objective.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_objective.position = Vector2(-380, 16)
-	_objective.size = Vector2(760, 90)
-	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.modulate.a = 0.0
-	add_child(_objective)
-	_hint = _label(24, Color(0.7, 1.0, 0.95))
-	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_style(_hint)
+	# Bottom centre, growing upwards: the dialogue bubble with the hint strip under it, so they can never overlap.
+	_bottom_stack = VBoxContainer.new()
+	_bottom_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bottom_stack.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_bottom_stack.offset_left = (1920.0 - STACK_W) * 0.5
+	_bottom_stack.offset_right = -(1920.0 - STACK_W) * 0.5
+	_bottom_stack.offset_bottom = -34.0
+	_bottom_stack.offset_top = -40.0
+	_bottom_stack.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bottom_stack.alignment = BoxContainer.ALIGNMENT_END
+	_bottom_stack.add_theme_constant_override("separation", 10)
+	add_child(_bottom_stack)
+	_dialog_box = PanelContainer.new()
+	_dialog_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dialog_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_dialog_box.visible = false
+	_bottom_stack.add_child(_dialog_box)
+	var dv := VBoxContainer.new()
+	dv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dv.add_theme_constant_override("separation", 0)
+	_dialog_box.add_child(dv)
+	_dialog_tag = _strip(20, Color(0.1, 0.45, 0.5), StyleBoxEmpty.new())
+	_dialog_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_dialog_tag.size_flags_horizontal = Control.SIZE_FILL
+	dv.add_child(_dialog_tag)
+	_caption = _strip(28, Color(0.1, 0.1, 0.12), StyleBoxEmpty.new())
+	_caption.size_flags_horizontal = Control.SIZE_FILL
+	_caption.visible = true
+	dv.add_child(_caption)
+	_hint = _strip(22, Color(0.7, 1.0, 0.95), _box(Color(0.04, 0.11, 0.15, 0.88), Color(0.25, 0.85, 0.78), 14, 18, 7, 2))
 	_hint.modulate.a = 0.0
-	add_child(_hint)
+	_bottom_stack.add_child(_hint)
+	# Top centre between the two panels: the objective, with the one-line notes under it.
+	_top_stack = VBoxContainer.new()
+	_top_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_stack.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_top_stack.offset_left = SIDE_GAP
+	_top_stack.offset_right = -SIDE_GAP
+	_top_stack.offset_top = 22.0
+	_top_stack.add_theme_constant_override("separation", 8)
+	add_child(_top_stack)
+	_objective = _strip(26, Color(1.0, 0.85, 0.45), _box(Color(0.1, 0.07, 0.02, 0.74), Color(1.0, 0.75, 0.3, 0.9), 14, 18, 6, 2))
+	_objective.modulate.a = 0.0
+	_top_stack.add_child(_objective)
+	_note = _strip(22, Color(0.93, 0.96, 1.0), _box(Color(0.0, 0.0, 0.0, 0.58), Color(), 12, 16, 5))
+	_top_stack.add_child(_note)
+	_cover_label = _strip(22, Color(0.45, 1.0, 0.9), _box(Color(0.04, 0.11, 0.15, 0.9), Color(0.25, 0.85, 0.78), 10, 14, 5, 2))
+	_cover_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_cover_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cover_label.offset_left = 34.0
+	_cover_label.offset_bottom = -34.0
+	_cover_label.offset_right = 34.0
+	_cover_label.offset_top = -34.0
+	add_child(_cover_label)
 	# Red hurt vignette (under panels, full screen)
 	_vignette = ColorRect.new()
 	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -273,8 +338,8 @@ func _build() -> void:
 	_center.set_anchors_preset(Control.PRESET_CENTER)
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_center.position = Vector2(-500, -140)
-	_center.size = Vector2(1000, 280)
+	_center.position = Vector2(-750, -210)
+	_center.size = Vector2(1500, 420)
 	_center.modulate.a = 0.0
 	add_child(_center)
 	_flash = ColorRect.new()
@@ -287,7 +352,9 @@ func _process(delta: float) -> void:
 	_update_reticle()
 	if _cover_label.text != Game.cover_prompt:
 		_cover_label.text = Game.cover_prompt
-		_fit_bubble(_cover_label, 150.0)
+		_fit(_cover_label, 520.0)
+		_cover_label.offset_right = _cover_label.offset_left + _cover_label.custom_minimum_size.x
+		_cover_label.offset_top = -34.0 - 40.0
 	var route_position := Part2.route_x(player.global_position.x) if player and Game.part2 else (player.global_position.x if player else 0.0)
 	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
@@ -306,8 +373,8 @@ func _process(delta: float) -> void:
 
 func _draw_health_chip() -> void:
 	# Draw white damage chip segment that lags behind current health
-	var bar_width := 220.0
-	var bar_height := 22.0
+	var bar_width := BAR_W
+	var bar_height := BAR_H
 	var mx := Player.MAX_HEALTH
 
 	# Calculate positions
@@ -361,10 +428,11 @@ func _on_ammo(cur: int, mx: int, reloading: bool) -> void:
 	var wname: String = Player.WEAPON_NAMES.get(player.weapon_id, "") if player and player.owned.size() > 1 else ""
 	_ammo_label.text = "PŘEBÍJÍM…" if reloading else ("NÁBOJE" if wname == "" else wname)
 	if _ammo_shells:
-		_ammo_shells.custom_minimum_size = Vector2(maxf(60.0, mx * 16.0 + 4.0), 26)      # the carbine's magazine is longer
+		_ammo_shells.custom_minimum_size = Vector2(maxf(60.0, mx * 16.0 + 4.0), 26) * K      # the carbine's magazine is longer
 		_ammo_shells.queue_redraw()
 
 func _draw_shells() -> void:
+	_ammo_shells.draw_set_transform(Vector2.ZERO, 0.0, Vector2(K, K))
 	# Draw shotgun shells: 10×24 px each (18 px body + 6 px brass base), 6 px gap, vertically centered
 	for i in _ammo_max:
 		var full := i < _ammo_cur and not _ammo_reload
@@ -426,22 +494,74 @@ func _pulse_vignette() -> void:
 	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.35, 1.2)
 	_vignette_tw.tween_property(_vignette.material, "shader_parameter/intensity", 0.15, 1.2)
 
+# Every on-screen line arrives here from Game.say and is sorted by what it is:
+#  "Name: text"            dialogue: white bubble with the speaker's name, bottom centre
+#  "Rozhlas: ..", phone    the same place, dark radio-style bubble
+#  anything else           a note (zone name, wave announcement, save message): small dark strip under the objective
 func show_caption(text: String, seconds := 3.0) -> void:
-	_caption.text = text
-	_fit_bubble(_caption, 100.0)
-	if _caption_tw:
-		_caption_tw.kill()
-	_caption.modulate.a = 1.0
-	_caption_tw = create_tween()
-	_caption_tw.tween_interval(seconds)
-	_caption_tw.tween_property(_caption, "modulate:a", 0.0, 0.6)
+	var kind := "note"
+	var who := ""
+	var body := text
+	var i := text.find(": ")
+	if i > 1 and _speaker_re.search(text.substr(0, i)) != null and not text.begins_with("CHEAT"):
+		who = text.substr(0, i)
+		body = text.substr(i + 2)
+		kind = "radio" if RADIO_WORDS.any(func(w): return who.to_lower().contains(w)) or who == "ÚV" else "dialog"
+	if kind == "note":
+		_note.text = text
+		_fit(_note, TOP_W)
+		_note.modulate.a = 1.0
+		_note_tw = _restart_fade(_note_tw, _note, seconds, 0.5)
+		return
+	var radio := kind == "radio"
+	_dialog_box.add_theme_stylebox_override("panel", _box(Color(0.04, 0.11, 0.15, 0.93) if radio else Color(1, 1, 1, 0.94), Color(0.25, 0.85, 0.78) if radio else Color(), 18, 22, 11, 2 if radio else 0))
+	_caption.add_theme_color_override("font_color", Color(0.85, 1.0, 0.97) if radio else Color(0.1, 0.1, 0.12))
+	_dialog_tag.add_theme_color_override("font_color", Color(0.45, 1.0, 0.9) if radio else (Color(0.08, 0.45, 0.52) if who.to_lower().begins_with("kája") else Color(0.72, 0.36, 0.08)))
+	_dialog_tag.text = _speaker_title(who)
+	_dialog_tag.visible = true
+	_caption.text = body
+	_fit(_caption, DIALOG_W)
+	_caption.visible = true
+	_dialog_box.visible = true
+	_dialog_box.custom_minimum_size = Vector2.ZERO
+	_dialog_box.size = Vector2.ZERO
+	_dialog_box.modulate.a = 1.0
+	_caption_tw = _restart_fade(_caption_tw, _dialog_box, seconds, 0.5)
+
+# "STRÝC MILAN (telefon)" -> "Strýc Milan (telefon)"; names that are already written normally stay as they are.
+func _speaker_title(who: String) -> String:
+	if who != who.to_upper():
+		return who
+	var p := who.find(" (")
+	var base := who if p < 0 else who.substr(0, p)
+	var rest := "" if p < 0 else who.substr(p).to_lower()
+	return (base if base.length() <= 3 else base.to_lower().capitalize()) + rest
+
+# Holds a strip for `seconds`, fades it out and hides it (a hidden strip gives its room back to the others in the stack).
+func _restart_fade(old: Tween, c: Control, seconds: float, fade: float) -> Tween:
+	if old:
+		old.kill()
+	var tw := create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_property(c, "modulate:a", 0.0, fade)
+	tw.tween_callback(func(): c.visible = false)
+	return tw
 
 func set_objective(text: String) -> void:
 	var full := "◆ " + text if text != "" else ""
 	if full == _objective.text:
 		return
 	_objective.text = full
-	create_tween().tween_property(_objective, "modulate:a", 1.0 if text != "" else 0.0, 0.4)
+	if _objective_tw:
+		_objective_tw.kill()
+	if text != "":
+		_fit(_objective, TOP_W)
+		_objective_tw = create_tween()
+		_objective_tw.tween_property(_objective, "modulate:a", 1.0, 0.4)
+	else:
+		_objective_tw = create_tween()
+		_objective_tw.tween_property(_objective, "modulate:a", 0.0, 0.4)
+		_objective_tw.tween_callback(func(): _objective.visible = false)
 
 # Full-screen view out of the window; returns when the hero closes it.
 func show_window_view(seconds := 8.0) -> void:
@@ -473,8 +593,8 @@ func show_rest(seconds: int, place := "v domě", kind := "", line := "", player:
 	var l := _label(34, Color(1.0, 0.9, 0.7))
 	l.set_anchors_preset(Control.PRESET_CENTER)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(-400, -40)
-	l.size = Vector2(800, 80)
+	l.position = Vector2(-600, -60)
+	l.size = Vector2(1200, 120)
 	layer.add_child(l)
 	create_tween().tween_property(layer, "color:a", 0.75, 0.4)
 	for i in range(seconds, 0, -1):
@@ -515,7 +635,7 @@ func card_in(place: String, time: String, description: String, fade := 0.9, hold
 	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_label.add_theme_font_size_override("font_size", 30)
+	_card_label.add_theme_font_size_override("font_size", int(30 * K_FULL))
 	_card_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
 	_card.add_child(_card_label)
 	var tw := create_tween()
@@ -544,11 +664,9 @@ func card_out(fade := 1.0) -> void:
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
-	_fit_bubble(_hint, 24.0)
+	_fit(_hint, STACK_W)
 	_hint.modulate.a = 1.0
-	var tw := create_tween()
-	tw.tween_interval(seconds)
-	tw.tween_property(_hint, "modulate:a", 0.0, 1.0)
+	_hint_tw = _restart_fade(_hint_tw, _hint, seconds, 1.0)
 
 func _on_state(s: int) -> void:
 	if s == Game.State.PLAY and Game.part2:
@@ -558,7 +676,7 @@ func _on_state(s: int) -> void:
 	if s == Game.State.WIN and Game.part2:
 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
 		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter – pokračovat 3. částí"      # under the ending card; Main starts part 3 on Enter
-		_center.add_theme_font_size_override("font_size", 34)
+		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.WIN:
@@ -568,12 +686,12 @@ func _on_state(s: int) -> void:
 		var saved := float(Game.npcs_alive) / maxf(float(Game.npcs_total), 1.0)
 		var real := int(round(clampf(20.0 + 50.0 * saved + 25.0 * minf(Game.kills / 60.0, 1.0) + 15.0 * clampf(1.0 - (Game.time - 300.0) / 900.0, 0.0, 1.0), 0.0, 99.0)))
 		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
-		_center.add_theme_font_size_override("font_size", 34)
+		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.LOSE:
 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
 		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
-		_center.add_theme_font_size_override("font_size", 44)
+		_center.add_theme_font_size_override("font_size", int(44 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)

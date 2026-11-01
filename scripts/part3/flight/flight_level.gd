@@ -403,17 +403,17 @@ func _build_world() -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud_text = _hud_label(20, Vector2(24, 20))
+	hud_text = _hud_label(30, Vector2(36, 30))
 	layer.add_child(hud_text)
-	hud_msg = _hud_label(30, Vector2(0, 0))
+	hud_msg = _hud_label(44, Vector2(0, 0))
 	hud_msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	hud_msg.position.y = 140.0
+	hud_msg.position.y = 210.0
 	hud_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_msg.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(hud_msg)
-	hud_section = _hud_label(44, Vector2(0, 0))
+	hud_section = _hud_label(66, Vector2(0, 0))
 	hud_section.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	hud_section.position.y = 60.0
+	hud_section.position.y = 90.0
 	hud_section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_section.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(hud_section)
@@ -424,7 +424,7 @@ static func _hud_label(size: int, at: Vector2) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", Color(1, 1, 1))
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", 9)
 	return l
 
 # Flight controls next to the game's own (GameInput keeps move/shoot/reload): W/S or the stick for height, Shift / right mouse / LB to spray.

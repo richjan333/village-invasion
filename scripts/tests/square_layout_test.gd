@@ -59,7 +59,7 @@ func _run() -> void:
 	check(get_tree().get_nodes_in_group("square_cover_visual").is_empty(), "Cover roots survived destruction")
 	await _check_routes(level, "destroyed")
 	# OPEN brightens both panels and creates an edge objective; DONE hides it.
-	get_tree().root.size = Vector2i(1280, 720)
+	get_tree().root.size = Vector2i(1920, 1080)
 	main.cam.set_process(false)
 	main.cam.position = Vector3(Square.UV_X, 14, 24)
 	main.cam.look_at(Vector3(Square.UV_X, 14, 60))
@@ -70,7 +70,7 @@ func _run() -> void:
 		check(panel.energy > 2.0, "OPEN did not brighten entrance")
 	check(is_instance_valid(main.arena._door_hint), "Missing screen-edge objective")
 	check(main.arena._door_hint.visible, "Offscreen OPEN objective is hidden")
-	check(Rect2(Vector2.ZERO, Vector2(1280, 720)).has_point(main.arena._door_hint.position), "Objective outside viewport")
+	check(Rect2(Vector2.ZERO, Vector2(1920, 1080)).has_point(main.arena._door_hint.position), "Objective outside viewport")
 	main.arena.state = Arena.State.DONE
 	main.arena._process(0.0)
 	check(not main.arena._door_hint.visible, "Objective survived DONE")

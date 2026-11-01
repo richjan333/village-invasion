@@ -127,3 +127,9 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
 - Zařízení dvora: `jzd_props.gd` (dřevo, palety, konve na mléko, nástěnka, vodárna, sloupy elektrického vedení, sudy, hadice, kaluže/skvrny, plevel).
 - Finále: `scripts/part2/jzd_finale_fx.gd` (příletová animace talíře, kolo světel, zvedací paprsek s jiskrami a kruhem na zemi, krávy se otáčejí, dopad s prachem, odlet s třesením kamery); štít a pulzování uzlů v `abduction_beam.gd`.
 - Dev: `godot --path . -- --skipintro --part2=jzd --shot-x=1816 --shot-delay=3 --shot=out.png`.
+
+## Rozlišení a texty na obrazovce (1920×1080)
+- Projekt běží na 1920×1080, `window/stretch/mode=canvas_items`, `aspect=expand`; UI se kreslí v souřadnicích 1080p (panely HUD přes `Hud.K`, celoobrazovkové karty přes `Hud.K_FULL`).
+- Každý řádek z `Game.say(text, s)` se v `Hud.show_caption` třídí: `Jméno: text` = dialog (bílá bublina se jménem mluvčího, dole uprostřed, max. 760 px), rozhlas / telefon / vysílačka / ÚV = tmavá bublina na stejném místě, vše ostatní (název zóny, vlna, uložení…) = malý tmavý pruh pod cílem nahoře. Nápověda (`show_hint`) je tyrkysový pruh pod dialogem (oba v jednom `VBoxContainer`, takže se nikdy nepřekrývají), cíl (`set_objective`) jantarový pruh nahoře, „C – krýt se“ malý čip vlevo dole.
+- 3D bubliny nad hlavami (`npc.gd`, `crowd_person.gd`) jsou ambientní hlášky: menší a mírně průhledné.
+- Dev: `--shot-ui` ukáže všechny druhy najednou (`--shot-ui-radio` místo dialogu rozhlas).

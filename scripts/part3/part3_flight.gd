@@ -27,10 +27,10 @@ func _ready() -> void:
 	_over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_over.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_over.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_over.add_theme_font_size_override("font_size", 32)
+	_over.add_theme_font_size_override("font_size", 48)
 	_over.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
 	_over.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_over.add_theme_constant_override("outline_size", 6)
+	_over.add_theme_constant_override("outline_size", 9)
 	layer.add_child(_over)
 	_over.text = "AGROLETIŠTĚ JZD\nVzlet\n\nŠipky / WASD: výška a rychlost · levé tlačítko: karabina · Shift / pravé: postřik"
 	var tw := create_tween()

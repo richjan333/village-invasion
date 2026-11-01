@@ -76,3 +76,4 @@ vzor se čte z názvu materiálu – žádné obrázky). Postavy v galerii: `gal
     godot --headless --fixed-fps 60 --path . -- --autoplay   # bot projde level a vypíše výsledek
     godot --path . -- --skipintro --shot=out.png --shot-x=120 --shot-delay=1.5
       (--shot-spawn=runner,heavy,drone  --shot-fire  --shot-cover  --shot-win  --shot-dist=8  --shot-height=-1)
+      (--shot-ui [--shot-ui-radio] = všechny druhy textu na obrazovce najednou, pro ladění HUD)

@@ -670,6 +670,19 @@ func _shot() -> void:
 			hud.show_rest(5, cp.name, "", cp.line, player, rest, cp.react)
 	if _flag("--shot-window"):
 		hud.show_window_view(30.0)
+	if _flag("--shot-ui"):      # dev: every kind of on-screen text at once (objective, note, dialogue, radio, hint, cover chip) for HUD layout screenshots
+		await get_tree().create_timer(maxf(delay - 0.8, 0.1)).timeout      # after the scene's own opening lines
+		hud.set_objective("Sousedé staví barikády – hotovo za 60 s")
+		Game.say("Odpočívadlo uloženo. Zdraví i zásobník doplněny.", 60.0)
+		if _flag("--shot-ui-radio"):
+			Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 60.0)
+		else:
+			Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 60.0)
+		hud.show_hint("Oranžový ŠTÍT drží, dokud létá doprovod. Pak střílej do talíře!", 60.0)
+		(func():
+			for i in 600:
+				Game.cover_prompt = "C – krýt se"      # the player clears it every frame while no cover is near
+				await get_tree().process_frame).call()
 	if _opt("--shot-site=") != "":
 		player.global_position.x = level.sites[int(_opt("--shot-site="))].site_x
 		cam.snap()

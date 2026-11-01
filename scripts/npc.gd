@@ -32,6 +32,7 @@ const LINES := [
 	"Sbal se do bezpečí, manželka ti už chystá oběd!",
 ]
 static var bubbles_open := 0
+const BUBBLE_PX := 0.0044      # world-space shout bubbles are ambient chatter: smaller than the HUD dialogue
 
 var model_name := "villager_cap"
 var armed := true
@@ -484,7 +485,8 @@ func say(text: String, seconds := 3.6) -> void:
 	quad.mesh = qm
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.98, 0.9)
+	mat.albedo_color = Color(1.0, 0.98, 0.9, 0.9)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mat.no_depth_test = true
 	mat.render_priority = 10
@@ -499,7 +501,7 @@ func say(text: String, seconds := 3.6) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
-	l.pixel_size = 0.0055
+	l.pixel_size = BUBBLE_PX
 	l.width = 360.0
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -510,7 +512,7 @@ func say(text: String, seconds := 3.6) -> void:
 	l.outline_size = 0
 	root.add_child(l)
 	var px := ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, 360.0, 40)
-	var sz := Vector2(minf(px.x, 360.0), px.y) * 0.0055
+	var sz := Vector2(minf(px.x, 360.0), px.y) * BUBBLE_PX
 	qm.size = Vector2(sz.x + 0.3, sz.y + 0.2)
 	tail.position = Vector3(0, -(sz.y + 0.2) / 2.0 - 0.02, 0)
 	tail.rotation_degrees.z = 45.0

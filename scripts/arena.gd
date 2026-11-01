@@ -207,10 +207,10 @@ func _make_door_hint() -> void:
 	add_child(layer)
 	_door_hint = Label.new()
 	_door_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_door_hint.add_theme_font_size_override("font_size", 22)
+	_door_hint.add_theme_font_size_override("font_size", 30)
 	_door_hint.add_theme_color_override("font_color", Color("ffda9c"))
 	_door_hint.add_theme_color_override("font_outline_color", Color("252c33"))
-	_door_hint.add_theme_constant_override("outline_size", 5)
+	_door_hint.add_theme_constant_override("outline_size", 7)
 	layer.add_child(_door_hint)
 
 func _process(_delta: float) -> void:
@@ -241,4 +241,4 @@ func _process(_delta: float) -> void:
 	_door_hint.text = ("→" if direction.x > 0 else "←") + " ÚV"
 	if absf(direction.y) > absf(direction.x):
 		_door_hint.text = ("↓" if direction.y > 0 else "↑") + " ÚV"
-	_door_hint.position = point - Vector2(30, 16)
+	_door_hint.position = point - Vector2(45, 24)
