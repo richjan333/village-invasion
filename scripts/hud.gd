@@ -646,11 +646,14 @@ func card_in(place: String, time: String, description: String, fade := 0.9, hold
 	var typed_time := minf(hold * 0.7, total * 0.045)
 	var t := 0.0
 	while t < hold:
+		if not is_instance_valid(_card_label):      # the card was dismissed (part 3 starts on Enter) while it was still typing
+			return
 		var n := int(clampf(t / maxf(typed_time, 0.01), 0.0, 1.0) * total)
 		_card_label.text = head + description.substr(0, n)
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	_card_label.text = head + description
+	if is_instance_valid(_card_label):
+		_card_label.text = head + description
 
 func card_out(fade := 1.0) -> void:
 	if _card == null:
