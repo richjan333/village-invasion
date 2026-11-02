@@ -29,8 +29,8 @@ const MAX_HEALTH := 100
 const WEAPONS := {
 	"flintlock": {"ammo": 2, "pellets": 9, "damage": 3, "interval": 0.6, "reload": 1.1, "spread": 0.09, "range": 40.0, "muzzle": 1.01, "kick": 2.0, "semi": false, "pitch": 1.0, "db": -2.0},
 	"e58": {"ammo": 8, "pellets": 1, "damage": 14, "interval": 0.28, "reload": 1.65, "spread": 0.012, "range": 40.0, "muzzle": 0.96, "kick": 0.45, "semi": true, "pitch": 1.55, "db": -5.0},
-	# the Public Security (VB) patrol car's service pistol: quick and light, weaker and shorter-ranged than the carbine
-	"pistol": {"ammo": 8, "pellets": 1, "damage": 7, "interval": 0.2, "reload": 1.15, "spread": 0.03, "range": 30.0, "muzzle": 0.52, "kick": 0.7, "semi": true, "pitch": 1.3, "db": -4.0},
+	# the Public Security (VB) patrol car's service pistol: 7 rounds, no cooldown (as fast as the mouse button is clicked), weaker and shorter-ranged than the carbine
+	"pistol": {"ammo": 7, "pellets": 1, "damage": 7, "interval": 0.0, "reload": 1.15, "spread": 0.03, "range": 30.0, "muzzle": 0.52, "kick": 0.7, "semi": true, "pitch": 1.3, "db": -4.0},
 }
 const WEAPON_NAMES := {"flintlock": "BROKOVNICE", "e58": "KARABINA", "pistol": "PISTOLE"}
 const COVER_DASH_SPEED := 9.5

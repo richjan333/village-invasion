@@ -16,6 +16,7 @@ var looted := false
 var _beacon_light: OmniLight3D
 var _clock := 0.0
 var _busy := false
+var _hinted := false
 
 # The x nearest to `want` (within `reach`) that is at least 7 m from every other car at the kerb.
 static func free_x(root: Node, want: float, reach := 60.0) -> float:
@@ -72,6 +73,9 @@ func setup(level_: Level, player_: Player, x: float) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if not _hinted and not looted and player and absf(player.global_position.x - position.x) < 22.0:
+		_hinted = true
+		Game.say("KÁJA: Pozor, vpředu stojí opuštěné auto VB. Mrknu se, jestli tam nezbylo něco k střelbě.", 4.5)
 	var pulse := maxf(0.0, sin(_clock * 6.0))      # two flashes a second
 	if _beacon_light:
 		_beacon_light.light_energy = 2.2 * pulse if not looted else 0.0
