@@ -105,6 +105,7 @@ func _ready() -> void:
 	Game.player = self
 	_build_body()
 	_apply_hero_highlight()
+	add_child(HeroLight.new())
 	ammo_changed.emit(ammo, max_ammo, reloading)
 	health_changed.emit(health, MAX_HEALTH)
 
