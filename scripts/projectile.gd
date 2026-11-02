@@ -9,6 +9,10 @@ var life := 4.0
 var color := Color(1.0, 0.25, 0.75)
 var arena := false         # on the square: bolts fly in 3D, hit by distance, and the planters, sandbags and the rocket stop them
 
+var _light: OmniLight3D    # the bolt's own light (only the first few bolts on screen get one, see LightFx)
+var _halo: MeshInstance3D
+var _t := randf() * TAU
+
 func _ready() -> void:
 	var mi := MeshInstance3D.new()
 	var sm := SphereMesh.new()
@@ -28,7 +32,23 @@ func _ready() -> void:
 	hm.material = Fx._glow_mat(color, 0.3)
 	halo.mesh = hm
 	add_child(halo)
+	_halo = halo
+	if LightFx.take_bolt_light():
+		_light = LightFx.bolt_light(color)
+		add_child(_light)
 	add_to_group("projectile")
+
+func _exit_tree() -> void:
+	if _light != null:
+		LightFx.release_bolt_light()
+		_light = null
+
+func _process(delta: float) -> void:
+	_t += delta
+	var pulse := 1.0 + 0.18 * sin(_t * 22.0) + 0.08 * sin(_t * 37.0 + 1.0)
+	_halo.scale = Vector3.ONE * pulse
+	if _light != null:
+		_light.light_energy = 2.8 * pulse * minf(1.0, life * 3.0)      # dies down as the bolt runs out of life
 
 func _physics_process(delta: float) -> void:
 	life -= delta
@@ -41,6 +61,7 @@ func _physics_process(delta: float) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
 		Fx.burst(hit.position, color, 8, 3.0, 0.06, 0.3)
+		LightFx.impact(hit.position + hit.normal * 0.4, color)
 		if arena:
 			CrowdPerson.shock(get_tree(), hit.position, 4.5)
 		var broke := Destructible.hit(hit.collider, hit.position, damage)
@@ -53,9 +74,11 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = to
 	if not arena and to.z < 0.0 and to.z > -1.2 and FenceDamage.hit(get_tree(), to, damage):      # a miss flies on into the garden fence behind the hero
+		LightFx.impact(to, color, 0.7)
 		queue_free()
 		return
 	if not arena and EstateDamage.hit(to, velocity, damage):      # a miss flies on into the facade of an estate block
+		LightFx.impact(to, color, 0.8)
 		queue_free()
 		return
 	if not arena and _cover_absorbs(to):
@@ -64,12 +87,14 @@ func _physics_process(delta: float) -> void:
 				(site as BarricadeSite).take_hit(damage)
 		Fx.debris(Vector3(to.x, minf(to.y, 1.0), clampf(to.z, 0.95, Level.CAR_Z)), signf(velocity.x))
 		Game.add_shake(0.06)
+		LightFx.impact(to, color, 0.7)
 		queue_free()
 		return
 	var pl := Game.player as Player
 	if pl and not pl.dead and _near(pl.global_position + Vector3(0, 0.8 if not pl.crouching else 0.5, 0), radius):
 		pl.take_damage(damage, "proj")
 		Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+		LightFx.impact(global_position, color, 0.9)
 		queue_free()
 		return
 	for n in get_tree().get_nodes_in_group("npc"):
@@ -77,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		if npc and npc.can_be_hit() and _near(npc.global_position + Vector3(0, 0.8, 0), radius):
 			npc.take_damage(damage)
 			Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+			LightFx.impact(global_position, color, 0.9)
 			queue_free()
 			return
 

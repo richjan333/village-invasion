@@ -49,6 +49,7 @@ static func explosion(pos: Vector3, color := Color(1.0, 0.45, 0.15), big := 1.0)
 	burst(pos, Color(1.0, 0.9, 0.5), int(10 * big), 4.0 * big, 0.07, 0.4)
 	burst(pos, Color(0.35, 0.3, 0.4), int(8 * big), 2.5 * big, 0.18, 0.9, 1.0)
 	flash(pos, color, 4.0 * big, 0.18)
+	LightFx.ember(pos + Vector3(0, 0.3, 0), color.lerp(Color(1.0, 0.4, 0.1), 0.5), 2.2 * big, 0.9 + 0.5 * big, 6.0 + 2.0 * big)      # the glow the blast leaves, guttering
 	Sfx.play_at("explode", pos.x, -2.0)
 	CrowdPerson.shock(Game.get_tree(), pos, 8.0 + 3.0 * big)
 

@@ -138,3 +138,8 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
 - `scripts/hero_light.gd` (`HeroLight`, dítě `Player`): baterka přidělaná na zbrani (SpotLight3D, míří podle zaměřovače, paprsek se ukáže v nočním oparu) a zapalovač jako alternativa (plamínek, mihotavé oranžové světlo). Světlo se plynule zapíná podle zóny (`DARKNESS`: pole 0.65, les 1.0, JZD 0.5) a ve dne/ve městě je vypnuté; stíny a tmu světa to nemění.
 - Ovládání: L přepíná baterka/zapalovač, H zhasne/rozsvítí. Dev: `--hero-light=<0..1>` vynutí tmu v libovolné zóně, `--hero-lighter` začne se zapalovačem.
 - První start Godotu po změně shaderů trvá kolem 100 s, screenshoty tomu dej čas (`timeout 400`).
+
+## Dynamická světla (střely, zásahy, výbuchy)
+- `scripts/light_fx.gd` (`LightFx`): vše bez stínů a s limitem počtu. Střela vetřelce nese vlastní pulzující `OmniLight3D` (max 5 střel se světlem najednou, další letí jen jako zářící koule), zásah dá bílý záblesk v barvě střely + doznívající záři na stěně / zemi (`impact`), výstřel dá záblesk u hlavně (`muzzle` v `enemy.gd`), `Fx.explosion` nechá po sobě mihotavý oranžový žár (`ember`, ~1–1,5 s). Souběžně žije nejvýš 8 záblesků/žárů.
+- JZD: bouřková lucerna u stodoly má skutečné světlo, které se s ní houpe a mihotá (`jzd_life.gd`). Les: tři slabě pulzující zelená světla jako světlušky kolem Káji (`part2_env.gd`, `_fireflies_step`).
+- Tma světa, slunce ani stíny se nemění. Dev: `--shot-bolts-lane` (proud střel přes uličku, výbuchy; `--shot-boom` jen výbuchy; použij s `--god --hero-light=1 --shot-delay=6..8`).

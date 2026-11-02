@@ -23,6 +23,8 @@ var _last_frame_b := false
 var _presets: Array[Dictionary] = []
 var _effects: Node3D
 var _fireflies: CPUParticles3D
+var _fly_lights: Array[OmniLight3D] = []      # three faint green glows that drift near the hero in the forest, like fireflies lighting the ferns
+var _fly_t := 0.0
 
 static func preset(zone_id: String) -> Dictionary:
 	# Estate deliberately matches Env.build, including its original sky colors.
@@ -230,7 +232,7 @@ func setup_from_level(level: Node) -> void:
 	if not worlds.is_empty():
 		setup((worlds[0] as WorldEnvironment).environment, sun, fill)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not Game.part2 or _sky_material == null or not is_instance_valid(Game.player):
 		if _effects != null:
 			_effects.visible = false
@@ -243,6 +245,7 @@ func _process(_delta: float) -> void:
 	if _fireflies != null:
 		_fireflies.position.x = Part2.world_x(clampf(x, 1568.0, 1708.0))
 		_fireflies.visible = x > 1528.0 and x < 1748.0
+	_fireflies_step(delta, x)
 	if _fixed_zone != "":
 		if _last_x == INF:
 			_apply(preset(_fixed_zone))
@@ -373,3 +376,26 @@ func _build_atmosphere() -> void:
 	_fireflies.mesh = mote
 	_fireflies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_effects.add_child(_fireflies)
+	for i in 3:
+		var fl := OmniLight3D.new()
+		fl.light_color = Color(0.65, 1.0, 0.46)
+		fl.light_energy = 0.0
+		fl.omni_range = 2.2
+		fl.omni_attenuation = 1.3
+		fl.shadow_enabled = false
+		_effects.add_child(fl)
+		_fly_lights.append(fl)
+
+# Slow pulsing glows round the hero while he is in the forest (full strength mid-forest, gone at the edges).
+func _fireflies_step(delta: float, x: float) -> void:
+	_fly_t += delta
+	var k := clampf(minf(x - 1540.0, 1736.0 - x) / 24.0, 0.0, 1.0)
+	var hx: float = Game.player.global_position.x
+	for i in _fly_lights.size():
+		var l := _fly_lights[i]
+		l.visible = k > 0.01
+		if not l.visible:
+			continue
+		var a := _fly_t * (0.21 + 0.07 * i) + i * 2.1
+		l.global_position = Vector3(hx + cos(a) * (3.0 + 2.0 * i) + 1.5 * sin(_fly_t * 0.37 + i), 0.9 + 0.45 * sin(a * 1.7 + i), -2.4 + 1.2 * sin(a * 0.9))
+		l.light_energy = k * 0.4 * smoothstep(-0.2, 0.9, sin(_fly_t * (0.9 + 0.3 * i) + i * 1.7))

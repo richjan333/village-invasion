@@ -653,6 +653,31 @@ func _uvtest() -> void:
 
 # ------------------------------------------------------------------ dev helpers
 
+func _dev_bolts_lane() -> void:
+	var dl := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
+	var t := 0.0
+	var n := 0
+	while t < dl + 1.0:
+		var lx := player.global_position.x
+		var boom_only := _flag("--shot-boom")      # only the explosions, no bolts
+		var lj := Projectile.new()
+		var from_right := n % 2 == 0
+		lj.velocity = Vector3(-6.0 if from_right else 6.0, 0.0, 0.0)
+		lj.damage = 0
+		lj.life = 2.6
+		if n % 3 == 0:
+			lj.color = Color(0.3, 0.95, 1.0)
+		if not boom_only:
+			add_child(lj)
+			lj.global_position = Vector3(lx + (8.0 if from_right else -8.0), 1.3 + 0.25 * (n % 3), 0.0)
+		else:
+			lj.free()
+		if n % 9 == 8 or (boom_only and n % 7 == 6):
+			Fx.explosion(Vector3(lx + (randf_range(-4.0, 4.0) if not boom_only else 3.5), 0.5, 0.5))
+		n += 1
+		await get_tree().create_timer(0.2).timeout
+		t += 0.2
+
 func _shot() -> void:
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
@@ -704,6 +729,8 @@ func _shot() -> void:
 			add_child(pj)
 			pj.global_position = Vector3(bx + randf_range(-6.0, 6.0), randf_range(0.8, 7.0), 2.0)
 			await get_tree().create_timer(0.05).timeout
+	if _flag("--shot-bolts-lane"):      # dev: alien bolts (pink and cyan) crawl through the lane round the hero, and an explosion goes off shortly before the shot (use with --shot-delay=3, --hero-light=1)
+		_dev_bolts_lane()
 	if _opt("--shot-rest=") != "":      # dev: the rest screen, e.g. --shot-rest=peroxid or a part-2 spot (estate, industry, fields, forest, jzd) (use --shot-delay=2..4)
 		player.health = 40
 		var rest := _opt("--shot-rest=")

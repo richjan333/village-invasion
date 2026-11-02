@@ -381,6 +381,7 @@ func _fire_projectile() -> void:
 	p.color = Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(1.0, 0.3, 0.8)
 	get_tree().current_scene.add_child(p)
 	p.global_position = from
+	LightFx.muzzle(from, p.color)
 	Sfx.play_at("zap", from.x, -6.0, 0.8 if kind == "heavy" else 1.0)
 
 # ------------------------------------------------------------------ the square: free movement toward the hero

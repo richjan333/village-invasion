@@ -28,6 +28,7 @@ var _ship_rings: Array[Node3D] = []
 var _crows: Array = []            # {node, wings: [l, r], perch, state, t, dir}
 var _straw: CPUParticles3D
 var _lantern: Node3D
+var _lantern_light: OmniLight3D
 var _mist: Array[MeshInstance3D] = []
 var _searchlights: Array = []     # {pivot, base, speed, phase}
 
@@ -226,6 +227,7 @@ func _build_lantern(k: Part2Kit) -> void:
 	lk.box(Vector3(0, -0.52, 0), Vector3(0.2, 0.26, 0.2), Color("f2c77d"), Color("ffb85a"), 1.6)
 	lk.box(Vector3(0, -0.36, 0), Vector3(0.24, 0.05, 0.24), Color("2d3234"))
 	lk.box(Vector3(0, -0.68, 0), Vector3(0.24, 0.05, 0.24), Color("2d3234"))
+	_lantern_light = lk.light(Vector3(0, -0.52, 0.15), Color("ffb85a"), 1.5, 6.5)      # swings with the lantern, so the wall and the hay flicker
 
 # Low mist banks that drift with the wind, re-seeded ahead of the hero as they fall behind.
 func _build_mist(k: Part2Kit) -> void:
@@ -293,6 +295,7 @@ func _process(delta: float) -> void:
 		(sl.pivot as Node3D).rotation.x = sin(_t * sl.speed * 0.6 + sl.phase) * 0.22
 	if _lantern:
 		_lantern.rotation.z = sin(_t * 1.9) * (0.05 + wind * 0.14)
+		_lantern_light.light_energy = 1.5 * (0.85 + 0.1 * sin(_t * 13.0) + 0.05 * sin(_t * 29.0 + 1.0) + wind * 0.15)
 
 func _moths_step() -> void:
 	for m in _moths:
