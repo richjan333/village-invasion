@@ -4,6 +4,7 @@ extends Node
 # Dev: `godot --path . -- --start=let` (Main forwards it here), or run this scene directly.
 
 var level: FlightLevel
+var _bot: FlightBot
 var _over: Label
 var _dim: ColorRect
 var _done := false
@@ -14,6 +15,14 @@ func _ready() -> void:
 	level.name = "Flight"
 	add_child(level)
 	level.landed_on_ship.connect(_on_landed)
+	level.process_physics_priority = 1
+	for a in OS.get_cmdline_user_args():      # dev: --flightbot flies the autopilot, --flight-x=<route x> starts further on (fields 0, clouds 1800, ship 3600, deck 5000)
+		if a == "--flightbot":
+			level.plane.bot = true
+			_bot = FlightBot.new(level)
+		elif a.begins_with("--flight-x="):
+			var fx := float(a.trim_prefix("--flight-x="))
+			level.reset_to(fx, FlightRoute.floor_y(fx) + 12.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	add_child(layer)
@@ -38,6 +47,10 @@ func _ready() -> void:
 	tw.tween_property(_dim, "color:a", 0.0, 1.2)
 	tw.parallel().tween_property(_over, "modulate:a", 0.0, 1.2)
 	level.say("Operátor (vysílačka): Věž Čmelákovi, máte volno. Teda… nemáte, ale leťte.", 4.0)
+
+func _physics_process(_delta: float) -> void:
+	if _bot != null and level.plane.bot:
+		_bot.drive()
 
 func _on_landed() -> void:
 	await get_tree().create_timer(2.5).timeout

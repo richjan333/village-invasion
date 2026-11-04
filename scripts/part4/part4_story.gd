@@ -75,6 +75,7 @@ func setup(m: Node) -> void:
 
 # Opens the ship and starts part 4 at `spot` (see SPOTS). "talir" plays the arrival first.
 func begin(spot := "talir") -> void:
+	print("PART4 begin at ", spot)
 	active = true
 	Game.part3 = true
 	Part2.part3_open = true
