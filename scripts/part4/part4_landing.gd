@@ -3,7 +3,7 @@ extends Node3D
 # Part 4, the last playable piece (docs/DESIGN_part3_talir.md §3.10): Kája steers the saucer over the farm and sets the cows down in the pen with the
 # tractor beam, one at a time like a crane game. The steering answers late, exactly like the Zetor (ZetorRide.RESPONSE): "the same response as a Zetor".
 # Hold Space / left mouse / E: the beam lowers a cow; let go and it drops. In the pen it counts, anywhere else it lands in the field or the dung heap.
-# After NEED cows in the pen the rest of the herd rains down and the TEMPORARY ending shows (the real ending is Rich's decision, see docs/DESIGN_part3_talir.md §6).
+# After NEED cows in the pen the rest of the herd rains down and the ending plays (variant 1 "entry in the records + newspapers", see _end_card).
 # A standalone scene (scenes/part4_landing.tscn) like the flight; dev: `godot --path . -- --start=pristani`, test: `-- --landingtest` (an autopilot plays it).
 
 const RESPONSE := 0.45            # s between the key and the saucer doing something
@@ -487,12 +487,52 @@ func _finale() -> void:
 	await get_tree().create_timer(4.0).timeout
 	_end_card()
 
+# The ending (Rich picked variant 1 of docs/DESIGN_part3_talir.md §6): the chairman writes the saucer into the records, the sign by the pen finally
+# tells the truth, the newspapers report a good harvest, and something big flashes over the forest. Pages fade one after another, then KONEC.
+const END_PAGES := [
+	"ZÁPIS DO EVIDENCE\n\nRáno přijel předseda z ÚV. Dvakrát obešel talíř, poklepal na něj a otevřel knihu.\n\n„Zemědělský stroj, jeden kus. Pořízeno z vlastních zdrojů. Zásluhy si zapíšu osobně.“",
+	"Cedule u ohrady konečně platí:\n\nSTAV DOBYTKA ODPOVÍDÁ EVIDENCI.\n\nBoženka doí. Jarmila ve skafandru žvýká.",
+	"ZEMĚDĚLSKÉ NOVINY\n\nÚSPĚŠNÁ SKLIZEŇ V JZD RUDÝ ŘÍJEN\nPlán splněn na 140 %, dojnice Jarmila vzorným pracovníkem.\n\nO vetřelcích ani slovo.\n\nKája noviny složil a strčil do kapsy.",
+]
+
 func _end_card() -> void:
-	_card_label.modulate.a = 1.0
-	_card_label.text = "KONEC\n\nTalíř stojí na dvoře JZD Rudý Říjen, krávy jsou doma a stav dobytka konečně odpovídá evidenci.\n\n(Zakončení hry se ještě upravuje.)\n\nEnter – zpět na začátek hry"
-	var tw := create_tween()
-	tw.tween_property(_card, "color:a", 0.88, 1.6)
+	set_meta("ending", true)
+	_card_label.modulate.a = 0.0
+	var fade_in := create_tween()
+	fade_in.tween_property(_card, "color:a", 1.0, 1.4)
+	await fade_in.finished
+	for page in END_PAGES:
+		_card_label.text = page
+		var tw := create_tween()
+		tw.tween_property(_card_label, "modulate:a", 1.0, 0.8)
+		tw.tween_interval(4.8)
+		tw.tween_property(_card_label, "modulate:a", 0.0, 0.8)
+		await tw.finished
+	_flash_over_forest()
+	_card_label.text = "Nad lesem na okamžik zazářilo cosi velkého.\n\nKája se nedíval. Zatím."
+	var tw2 := create_tween()
+	tw2.tween_property(_card_label, "modulate:a", 1.0, 1.0)
+	tw2.tween_interval(4.5)
+	tw2.tween_property(_card_label, "modulate:a", 0.0, 0.8)
+	await tw2.finished
+	_card_label.text = "KONEC\n\nEnter – zpět na začátek hry"
+	var tw3 := create_tween()
+	tw3.tween_property(_card_label, "modulate:a", 1.0, 1.0)
+	await tw3.finished
 	set_meta("ended", true)
+
+# A white flash that fades, like the mother ship passing the sky behind the card.
+func _flash_over_forest() -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(0.85, 0.95, 1.0, 0.0)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(flash)
+	_card.move_child(flash, 0)
+	var tw := create_tween()
+	tw.tween_property(flash, "color:a", 0.9, 0.12)
+	tw.tween_property(flash, "color:a", 0.0, 1.6)
+	tw.tween_callback(flash.queue_free)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if has_meta("ended") and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
@@ -552,7 +592,7 @@ func _test() -> void:
 		fails.append("cows in the pen %d of %d" % [in_pen, NEED])
 	print("  in pen %d, missed %d" % [in_pen, missed])
 	var wait := 0.0
-	while not has_meta("ended") and wait < 60.0:
+	while not has_meta("ended") and wait < 120.0:
 		await get_tree().physics_frame
 		wait += get_physics_process_delta_time()
 	if not has_meta("ended"):

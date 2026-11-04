@@ -34,23 +34,24 @@ const START_PARTS := {
 }
 const START_ALIASES := {"za-uv": "estate", "prumysl": "industry", "pole": "fields", "les": "forest", "jzd": "jzd"}
 
-func _apply_start() -> void:
+# Returns true when this scene is being left right away (another scene, or --start=list quits): _ready must not build the village then.
+func _apply_start() -> bool:
 	var part := _opt("--start=")
 	if part == "" or part == "dum":
-		return
+		return false
 	var p2 := String(START_ALIASES.get(part, part))
 	if part == "let":      # part 3: the flight is its own scene
 		get_tree().change_scene_to_file.call_deferred(Part3Story.FLIGHT_SCENE)
-		return
+		return true
 	if part == "pristani":      # part 4: the landing at the farm is its own scene
 		get_tree().change_scene_to_file.call_deferred(Part4Story.LANDING_SCENE)
-		return
+		return true
 	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"] or Part3Story.SPOTS.has(part) or Part4Story.SPOTS.has(part)):
 		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd | ", " | ".join(Part3Story.SPOTS.keys()), " | let | ", " | ".join(Part4Story.SPOTS.keys()), " | pristani")
 		if part != "list":
 			push_error("unknown --start=%s" % part)
 		get_tree().quit(0 if part == "list" else 1)
-		return
+		return true
 	_args.append("--skipintro")
 	if START_PARTS.has(part):
 		_args.append("--start-x=%s" % START_PARTS[part])
@@ -62,6 +63,7 @@ func _apply_start() -> void:
 		_args.append("--part4=%s" % part)
 	else:
 		_args.append("--part2=%s" % p2)
+	return false
 
 # F5 (scripts/cheats.gd): skip to the start of the next part, in the order of `--start=list`.
 const SKIP_STAGES := ["dum", "ulice", "rodinne", "sidliste", "stara", "tuzex", "sidliste2", "okraj", "namesti", "uv", "estate", "industry", "fields", "forest", "jzd",
@@ -195,7 +197,8 @@ func _opt(prefix: String) -> String:
 
 func _ready() -> void:
 	_editor_play_from()
-	_apply_start()
+	if _apply_start():
+		return
 
 	_expand_dev_presets()
 	var death_arg := _opt("--deathstyle=").to_upper()

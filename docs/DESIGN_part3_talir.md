@@ -222,7 +222,7 @@ Hratelné od přistání Čmeláka po dočasný konec: `godot --path . -- --star
   fáze 3 běží na hráče, razítko a vějíře střel. Odpověď „proč krávy" = varianta A (nejvýkonnější obyvatelé), pointa „řízení jako traktor".
 - **Přistání:** `scenes/part4_landing.tscn` / `scripts/part4/part4_landing.gd`: talíř nad dvorem JZD, řízení **se zpožděním 0,45 s jako Zetor**, paprsek spustí krávu (držet Mezerník / levé tlačítko / E),
   pustit = upustí. Pět krav v ohradě, pak spadne zbytek stáda. Mimo ohradu = pole nebo hnůj (Boženka komentuje).
-- **Dočasný konec:** karta „KONEC – Stav dobytka odpovídá evidenci", Enter = nová hra. Finální zakončení = Richovo rozhodnutí (návrhy níže).
+- **Konec:** Rich vybral variantu 1 z §6 (2026-11-04). Po padnutí stáda: zápis předsedy do evidence, cedule „Stav dobytka odpovídá evidenci", noviny „Úspěšná sklizeň", záblesk nad lesem a KONEC (`Part4Landing._end_card`). Enter = nová hra. Titulky a hudba chybí.
 - **Testy:** `godot --headless --path . -- --skipintro --part4test` (celá cesta od paluby po kormidlo včetně fází bosse) a
   `godot --headless --path . res://scenes/part4_landing.tscn -- --landingtest` (autopilot s tím zpožděním).
   `--start=` místa: `talir`, `chodba`, `laborator`, `sklad`, `mustek`, `pristani`; `--p4x=<x>` posune hrdinu pro snímky.

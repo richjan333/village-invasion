@@ -722,6 +722,7 @@ func _animate_room(delta: float) -> void:
 # ---- furniture and people: the project's own models, grounded on the floor by their bounding box
 
 const FLOOR_Y := 0.125
+const SEAT_RAISE := 0.3      # how much higher the Tripo officials sit behind the table than their rig puts them (see UvCommittee.TRIPO_RISE)
 const UV_NAMES := {"phonetable": "uv_phone", "trash_bin": "uv_trashbin", "crt": "uv_crt", "radio": "uv_radio", "bookshelf": "uv_bookshelf", "coatrack": "uv_coatrack", "plant": "uv_plant", "floorlamp": "uv_floorlamp"}      # Tripo versions come already sized
 
 func _aabb(n: Node3D, inv: Transform3D, out: Array) -> void:
@@ -826,11 +827,12 @@ func _official(x: float, kind: String) -> void:
 		return
 	var o := tripo
 	o.name = "Official_" + kind
-	o.position = Vector3(x, FLOOR_Y, -1.75)
+	o.position = Vector3(x, FLOOR_Y + SEAT_RAISE, -1.75)      # playtest: they sat too low, only heads above the table
 	o.set_meta("tripo_official", true)
 	_room.add_child(o)
 	var chair := Node3D.new()
 	chair.name = "Chair"            # slides back when the official stands up
+	chair.position.y = -SEAT_RAISE      # the chair stays on the floor
 	o.add_child(chair)
 	var seat := _model("uv_chairseat", Vector3(0, 0.0, -0.34), 0.0, 0.0, 1.0, chair)
 	if seat == null:

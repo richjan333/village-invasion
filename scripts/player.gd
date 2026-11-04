@@ -84,6 +84,10 @@ var _fire_cd := 0.0
 var _reload_left := 0.0
 var _hurt_cd := 0.0
 var _regen_wait := 0.0
+var _since_hurt := 99.0      # seconds since the last hit
+var _calm_t := 0.0
+const CALM_AFTER := 6.0      # quiet seconds before the open-air regeneration starts
+const CALM_REGEN_CAP := 35   # ... and the health it stops at
 var _anim := 0.0
 var _ghosted := false
 static var _ghost_mat: ShaderMaterial = null
@@ -564,6 +568,7 @@ func take_damage(amount: int, kind := "") -> void:
 	health = maxi(health - amount, 0)
 	_hurt_cd = 0.4
 	_regen_wait = 2.5
+	_since_hurt = 0.0
 	Sfx.play("hurt", -2.0)
 	Game.add_shake(0.35)
 	health_changed.emit(health, MAX_HEALTH)
@@ -642,10 +647,18 @@ func _cover(delta: float) -> void:
 		_apply_ghost(_model, covered)
 	Game.cover_prompt = _cover_prompt()
 	_regen_wait -= delta
+	_since_hurt += delta
 	if covered and _regen_wait <= 0.0 and health < MAX_HEALTH:
 		health = mini(health + 1, MAX_HEALTH)
 		_regen_wait = 0.18
 		health_changed.emit(health, MAX_HEALTH)
+	elif not covered and not dead and _since_hurt > CALM_AFTER and health < CALM_REGEN_CAP and Game.state == Game.State.PLAY:
+		# playtest balance: a few quiet seconds in the open bring back a little health (up to a third), so one bad fight does not end the run; full health still needs cover or a rest
+		_calm_t -= delta
+		if _calm_t <= 0.0:
+			health += 1
+			_calm_t = 0.4
+			health_changed.emit(health, MAX_HEALTH)
 
 func _die() -> void:
 	dead = true

@@ -13,12 +13,12 @@ var _spawned := 0
 # zone index -> [max alive, interval, weights runner/heavy/drone]
 const TUNING := [
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
-	{"max": 6, "interval": 2.3, "w": [70, 5, 25]},
-	{"max": 7, "interval": 1.9, "w": [50, 18, 32]},
-	{"max": 8, "interval": 1.8, "w": [48, 18, 34]},
-	{"max": 8, "interval": 1.8, "w": [46, 20, 34]},
-	{"max": 9, "interval": 1.7, "w": [44, 20, 36]},
-	{"max": 9, "interval": 1.6, "w": [42, 22, 36]},
+	{"max": 5, "interval": 2.8, "w": [70, 5, 25]},
+	{"max": 6, "interval": 2.3, "w": [50, 18, 32]},
+	{"max": 7, "interval": 2.2, "w": [48, 18, 34]},
+	{"max": 7, "interval": 2.2, "w": [46, 20, 34]},
+	{"max": 8, "interval": 2.0, "w": [44, 20, 36]},
+	{"max": 8, "interval": 1.9, "w": [42, 22, 36]},
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},      # the square: Arena spawns its own waves
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},      # part 2 zones (estate, industry, fields, forest, JZD): Part2Director spawns encounters
 	{"max": 0, "interval": 99.0, "w": [0, 0, 0]},
@@ -91,7 +91,7 @@ func _wave() -> void:
 	var z := _tuning_zone()
 	var tune: Dictionary = TUNING[z]
 	var alive := get_tree().get_nodes_in_group("enemy").size()
-	var n := mini(3 + z + (1 if _next_wave > 6 else 0), 8)
+	var n := mini(2 + z + (1 if _next_wave > 6 else 0), 7)
 	n = mini(n, tune.max + 3 - alive)   # an ambush may overshoot the zone cap by three, not pile up on a crowd
 	if n <= 0:
 		return
