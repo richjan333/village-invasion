@@ -63,6 +63,8 @@ func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 				(it.label as Label3D).text = "[E] " + PROMPTS[id]
 
 func skip() -> void:
+	if stage == "ring" or _cine:
+		_abort_film()
 	stage = "done"
 	level.bed_solid.collision_layer = 1
 	player.set_pajamas(false)
@@ -75,6 +77,29 @@ func skip() -> void:
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
+
+# A dev skip (--skipintro, F5, tests) while the wake-up film runs: stop its tweens, otherwise they keep dragging Kája back to the bed / the phone.
+func _abort_film() -> void:
+	_aborted = true
+	_skip_cine = true
+	_cine = false
+	for t in _cine_tweens:
+		if t.is_valid():
+			t.kill()
+	_cine_tweens.clear()
+	for n in [_zzz, _ring_light]:
+		if is_instance_valid(n):
+			n.queue_free()
+	if is_instance_valid(_duvet):
+		_duvet.visible = false      # the film code still holds it (tweens), so it is hidden, not freed
+	if _breath:
+		_breath.kill()
+	Sfx.stop_loop("phone")
+	_reset_mech()
+	player.set_lying(false)
+	player._model.rotation = Vector3.ZERO
+	player.script_speed = 0.0
+	_cine_camera(false)
 
 # ------------------------------------------------------------------ opening
 
@@ -90,17 +115,24 @@ func begin() -> void:
 	stage = "ring"
 	_cine = true
 	_skip_cine = false
+	_aborted = false
 	level.bed_solid.collision_layer = 0      # Kája lies in the bed during the film
 	_cine_camera(true)
 	_make_duvet()
 	_make_zzz()
 	if not "--skipcard" in OS.get_cmdline_user_args():
 		await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a strejda Milan to pochopil jako první.", 0.8, 3.6)
+	if _aborted:
+		return
 	Sfx.start_loop("phone", -3.0)
 	_start_ring_light()
 	hud.card_out(1.2)
 	await _wake_up()
+	if _aborted:
+		return
 	await _walk_to_phone()
+	if _aborted:
+		return
 	_cine = false
 	var ear := create_tween()
 	ear.tween_property(player, "cutscene_arms:x", 2.9, 0.4)      # the hand goes up to the receiver
@@ -118,6 +150,7 @@ const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's 
 const PHONE_STAND := Vector3(-4.5, 0.05, 0.0)
 var _cine := false
 var _skip_cine := false
+var _aborted := false         # a dev skip cut the wake-up film short: begin() must stop at its next step
 var _follow := false          # the camera keeps Kája in frame while he walks
 var _duvet: Node3D
 var _zzz: Label3D
@@ -334,6 +367,8 @@ func _wake_up() -> void:
 	await _cwait(0.5)
 
 func _walk_to_phone() -> void:
+	if _aborted:
+		return
 	if _skip_cine:
 		_arrive_at_phone()
 		return

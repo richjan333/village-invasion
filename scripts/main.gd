@@ -1029,7 +1029,7 @@ func _phasetest() -> void:
 	if hidden < 40:
 		fails.append("too few phase-2 nodes hidden: %d" % hidden)
 	for n in get_tree().get_nodes_in_group("npc"):
-		if (n as Npc).mode == "cover" and (n as Npc).global_position.y < 2.0 and (n as Npc).global_position.x > 10.0:
+		if (n as Npc).protected and (n as Npc).global_position.y < 2.0 and (n as Npc).global_position.x > 10.0 and (n as Npc).visible:
 			fails.append("a barricade neighbour is active in phase 1")
 			break
 	Game.time = Phases.PHASE2_AT - 0.2
@@ -1786,13 +1786,13 @@ func _navtest() -> void:
 	player.set_arena(true)
 	player.arena_min = Vector2(-1e9, -1e9)
 	player.arena_max = Vector2(1e9, 1e9)
-	player.global_position = Vector3(Square.X0 + 25.2, 0.05, -50.0)      # in the alley behind the buildings: the straight line runs into the culture house
+	player.global_position = Vector3(Square.KD_X, 0.05, -50.0)      # in the alley behind the buildings: the straight line runs into the culture house
 	var set: Array[Enemy] = []
 	for k in ["runner", "heavy", "drone"]:
 		var e := Enemy.new()
 		e.arena = true
 		e.setup(k)
-		e.position = Vector3(Square.X0 + 25.2 + (-1.0 if k == "heavy" else 1.0), 0.1 if k != "drone" else 1.4, -30.0)
+		e.position = Vector3(Square.KD_X + (-1.0 if k == "heavy" else 1.0), 0.1 if k != "drone" else 1.4, -29.5)
 		add_child(e)
 		set.append(e)
 	var closest := {"runner": INF, "heavy": INF, "drone": INF}
@@ -1804,6 +1804,7 @@ func _navtest() -> void:
 				closest[e.kind] = minf(closest[e.kind], e.global_position.distance_to(player.global_position))
 				if e.kind == "drone":
 					peak = maxf(peak, e.global_position.y)
+
 	print("NAVTEST closest ", closest, " drone peak ", peak)
 	if closest.runner > 2.0:
 		fails.append("runner did not get around the buildings (%.1f m)" % closest.runner)
@@ -1924,7 +1925,10 @@ func _arenatest() -> void:
 	if not _uv_scene_started:
 		fails.append("reaching the door did not start the Committee briefing")
 	else:
-		await get_tree().create_timer(2.0).timeout
+		var waited := 0.0
+		while player.has_gun and waited < 90.0:      # the flintlock is laid on the table at the door, some way into the scene
+			await get_tree().create_timer(0.5).timeout
+			waited += 0.5
 		for n in get_children():
 			if n is UvScene:
 				if player.has_gun:
@@ -2018,6 +2022,7 @@ func _introtest() -> void:
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
+	player.health = 9999      # the test only watches the exit; the first aliens must not finish the idle hero meanwhile
 	# The scripted exit now includes the camera move, door, walk, fade to the street and conversation.
 	await get_tree().create_timer(36.0).timeout
 	if Game.state != Game.State.PLAY:

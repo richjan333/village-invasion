@@ -22,7 +22,7 @@ func run(m: Node3D) -> void:
 	main.begin_part2()
 	main.player.invulnerable = false
 	main.checkpoints.activated.connect(func(id): activations.append(id))
-	var original_encounters: int = main.director._encs.size()
+	var original_encounters := _route_encounters().size()      # part 3 fights (x beyond the JZD end) are not on this route
 	# Keep the normal physics step while accelerating the whole simulation.
 	Engine.physics_ticks_per_second = 480
 	Engine.time_scale = 8.0
@@ -34,6 +34,8 @@ func run(m: Node3D) -> void:
 		if clue.id != "d5":      # the eyewitness clue is collected by the finale rescue, not on the way
 			stops.append({"x": clue.x, "id": "clue_" + clue.id})
 	for cp in Part2Checkpoints.CHECKPOINTS:
+		if float(cp.x) > 1948.0:      # the part-3 hut (les3) lies behind the end of part 2 and has its own test (--part3test)
+			continue
 		stops.append({"x": cp.x, "id": "rest_" + cp.id})
 	stops.append({"x": 1300.0, "id": "death"})
 	stops.append({"x": 1947.9, "id": "finish"})
@@ -76,6 +78,7 @@ func run(m: Node3D) -> void:
 	check(main.director.done_ids.size() == original_encounters, "not all encounters cleared")
 	# Exercise an interrupted wave using an already cleared entry with a fresh ID.
 	# This test-only encounter must be retried and then removed from pending data.
+	main.director._encs = _route_encounters()      # the pending part-3 fights would queue in front of the probe
 	var probe := {"id": "walktest_retry", "x": 1840.0, "waves": [[["runner", 2, "R"]]]}
 	main.director._encs.append(probe)
 	main.director._start(probe)
@@ -87,7 +90,8 @@ func run(m: Node3D) -> void:
 	bolt.life = 30.0
 	add_child(bolt)
 	await death_check(Vector3(Part2.world_x(1744.0), 0.05, 0), true)
-	check(main.director._encs.size() == 1 and main.director._encs[0].id == "walktest_retry", "retry lost unfinished fight or replays completed fights")
+	var pending := _route_encounters()
+	check(pending.size() == 1 and pending[0].id == "walktest_retry", "retry lost unfinished fight or replays completed fights")
 	check(main.director._queue.is_empty() and main.director._waves.is_empty(), "stale wave queue after death")
 	if await walk_to(1841.0):
 		await clear_fight()
@@ -98,6 +102,9 @@ func run(m: Node3D) -> void:
 		" game_s=", snappedf(Game.time, 0.1), " wall_s=", (Time.get_ticks_msec() - _started) / 1000.0)
 	Engine.time_scale = 1.0
 	get_tree().quit(0 if fails.is_empty() else 1)
+
+func _route_encounters() -> Array:
+	return main.director._encs.filter(func(e): return float(e.x) <= 1948.0)
 
 func kill_enemies() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemy"):
