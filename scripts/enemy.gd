@@ -187,6 +187,9 @@ func _physics_process(delta: float) -> void:
 				_death_elapsed = -1.0
 				_death_impact()
 		return
+	if _lift_t > 0.0:      # held in the saucer's lifting beam (beam_hit): frozen, then dropped
+		_lift_step(delta)
+		return
 	if _part2_ai:
 		_part2_ai.tick(delta)
 		return
@@ -249,6 +252,38 @@ func _physics_process(delta: float) -> void:
 		_fire_projectile()
 		_burst_left -= 1
 		_burst_cd = 0.28
+
+# Part 4: the beam gun (Player weapon "beam") lifts an alien off the floor, holds it, drops it and hurts it (1.5 x the shot). Drones just take the hit.
+const LIFT_TIME := 1.1
+const LIFT_HEIGHT := 2.6
+var _lift_t := 0.0
+var _lift_y0 := 0.0
+var _lift_dmg := 0
+
+func beam_hit(amount: int) -> void:
+	if dead:
+		return
+	if cfg.flying:
+		take_damage(int(amount * 1.5))
+		return
+	if _lift_t > 0.0:
+		return
+	_lift_t = LIFT_TIME
+	_lift_y0 = position.y
+	_lift_dmg = int(amount * 1.5)
+	velocity = Vector3.ZERO
+	Fx.burst(visual_point(), Color(0.35, 1.0, 0.95), 8, 2.0, 0.06, 0.5, -1.0)
+
+func _lift_step(delta: float) -> void:
+	_lift_t -= delta
+	var k := clampf((LIFT_TIME - _lift_t) / 0.45, 0.0, 1.0)
+	position.y = _lift_y0 + LIFT_HEIGHT * sin(k * PI / 2.0) + sin(_t * 14.0) * 0.04
+	_t += delta
+	_animate_walk(delta)
+	if _lift_t <= 0.0:
+		_lift_t = 0.0
+		velocity = Vector3.ZERO
+		take_damage(_lift_dmg)
 
 func _pick_target() -> void:
 	var best: Node3D = null

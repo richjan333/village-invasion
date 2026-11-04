@@ -20,6 +20,7 @@ var _sky_material: ShaderMaterial
 var _fixed_zone := ""
 var _last_x := INF
 var _last_frame_b := false
+var _p4_applied := false
 var _presets: Array[Dictionary] = []
 var _effects: Node3D
 var _fireflies: CPUParticles3D
@@ -236,6 +237,12 @@ func _process(delta: float) -> void:
 	if not Game.part2 or _sky_material == null or not is_instance_valid(Game.player):
 		if _effects != null:
 			_effects.visible = false
+		return
+	if Part4Story.active:      # inside the saucer: one fixed look, no route lighting (Part4Story.env_preset)
+		_effects.visible = false
+		if not _p4_applied:
+			_p4_applied = true
+			_apply(Part4Story.env_preset())
 		return
 	_effects.visible = true
 	if _last_frame_b != Part2.frame_b:

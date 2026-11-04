@@ -186,9 +186,9 @@ Rizikové věci dopředu, levné až nakonec. Každý krok končí hratelnou uk�
 | 2 | Boženka + minuta na Zetoru + bláto + `Part3` kostra + `--start=` (hotovo 2026-10-31) | levné, dá páteř | scéna, zóny v šedém boxu |
 | 3 | Letiště, věž, operátor, klíče, hangár (hotovo 2026-10-31, šedý box) | pozemní hratelnost na známém enginu | hratelné od Boženky po vzlet |
 | 4 | Let naplno (3 úseky, talířky, paprsky, přistání) | navazuje na prototyp | hratelný let až po dosednutí |
-| 5 | Interiér talíře + paprskomet | nová sada grafiky | šedý box, pak kit |
-| 6 | Sklad + můstek + boss | závisí na paprskometu | souboj ve fázích |
-| 7 | Přistání v JZD, krávy do ohrady, zakončení | uzavírá příběh | konec hry |
+| 5 | ~~Interiér talíře + paprskomet~~ (hotovo 2026-11-04, šedý box) | nová sada grafiky | šedý box, pak kit |
+| 6 | ~~Sklad + můstek + boss~~ (hotovo 2026-11-04) | závisí na paprskometu | souboj ve fázích |
+| 7 | ~~Přistání v JZD, krávy do ohrady~~ (hotovo 2026-11-04), zakončení **dočasné** | uzavírá příběh | konec hry, finální podoba čeká na Richovo rozhodnutí (§6) |
 | 8 | Grafika: Tripo dávka + procedurální díly | až když se nic nebourá | viz §7 |
 
 Druhé rozpracované vlákno upravuje pole a JZD: milníky 1 a 2 do nich nesahají (let je samostatná scéna,
@@ -207,6 +207,26 @@ Druhé rozpracované vlákno upravuje pole a JZD: milníky 1 a 2 do nich nesahaj
 - Spuštění: `godot --path . -- --start=<místo>`, místa `bozenka`, `zetor`, `les3`, `pole3`, `letiste`, `vez`, `hangar`, `let` (rovnou let).
   F5 pokračuje i za JZD (zetor, les3, pole3, letiste). Test: `godot --headless --path . -- --skipintro --part3test`.
 - Odpočívadla: hájovna (2408), kůlna (2578), dílna u hangáru (2718).
+
+### Stav ve hře (2026-11-04): 4. část „Talíř" od přistání po konec
+
+Hratelné od přistání Čmeláka po dočasný konec: `godot --path . -- --start=talir` (nebo let z 3. části). Uvnitř hlavní scény, žádný nový režim enginu.
+- **Svět:** `scripts/part4/saucer_kit.gd` (`Part4Build`) staví loď pod `Part4World` v trase x 5000–5540 (v rámu B: lokální x = trasa), boční řez bez stropu.
+  Místnosti: paluba (otevřená obloha, Čmelák) → chodba A → laboratoř → chodba B → hala dobytka → chodba k můstku → můstek (okno na Zemi, stůl velitele, kormidlo).
+- **Příběh a boje:** `scripts/part4/part4_story.gd` (`Part4Story`). Boje běží přes `Part2Director` s vlastním seznamem (`ENCS`), oživení přes `Part2Checkpoints`.
+  Ošetřovny (E, 3 s) jsou odpočívadla (uloží místo). Světlo lodi: `Part4Story.env_preset()` v `Part2EnvController`.
+- **UFO zbraň „Paprskomet"** (`Player.WEAPONS.beam`, 6 ran, bezmezné přebíjení): zásah **zvedne** vetřelce (`Enemy.beam_hit`, 1,1 s ve vzduchu) a upustí ho za 1,5× poškození;
+  drony dostanou rovnou poškození; štít velitele sundá jen on. Ve vitríně v laboratoři (E). Q / kolečko přepíná zbraň.
+- **Sklad krav:** panel „Bubliny" zvedne zkušební krávu (scénka „Takhle je nosit nebudu"), panel „Můstek" spustí obranu (3 vlny) a otevře dveře na můstek.
+- **Boss:** `scripts/part4/part4_boss.gd`. Fáze 1 se kryje za stolem a posílá drony/běžce, fáze 2 má štít („ZAMÍTNUTO") a padá jen na zásah paprskometem,
+  fáze 3 běží na hráče, razítko a vějíře střel. Odpověď „proč krávy" = varianta A (nejvýkonnější obyvatelé), pointa „řízení jako traktor".
+- **Přistání:** `scenes/part4_landing.tscn` / `scripts/part4/part4_landing.gd`: talíř nad dvorem JZD, řízení **se zpožděním 0,45 s jako Zetor**, paprsek spustí krávu (držet Mezerník / levé tlačítko / E),
+  pustit = upustí. Pět krav v ohradě, pak spadne zbytek stáda. Mimo ohradu = pole nebo hnůj (Boženka komentuje).
+- **Dočasný konec:** karta „KONEC – Stav dobytka odpovídá evidenci", Enter = nová hra. Finální zakončení = Richovo rozhodnutí (návrhy níže).
+- **Testy:** `godot --headless --path . -- --skipintro --part4test` (celá cesta od paluby po kormidlo včetně fází bosse) a
+  `godot --headless --path . res://scenes/part4_landing.tscn -- --landingtest` (autopilot s tím zpožděním).
+  `--start=` místa: `talir`, `chodba`, `laborator`, `sklad`, `mustek`, `pristani`; `--p4x=<x>` posune hrdinu pro snímky.
+- **Zástupné modely** (kvádry, vše v seznamu Tripo, `docs/tripo_status.md` §9): velitel, paprskomet, Čmelák na palubě, talíř při přistání, kráva ve skafandru.
 
 ## 6. Zakončení a „proč krávy" – návrhy
 

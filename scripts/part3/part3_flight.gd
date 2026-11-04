@@ -1,6 +1,6 @@
 extends Node
 # Part 3 "Čmelák", the flight in the game (scenes/part3_flight.tscn): Part3Story switches here after boarding in the hangar.
-# The flight is FlightLevel (scripts/part3/flight/); landing on the saucer's deck ends part 3 (part 4 "Talíř" is not built yet).
+# The flight is FlightLevel (scripts/part3/flight/); landing on the saucer's deck ends part 3 and goes on into part 4 "Talíř" (Part4Story, in Main).
 # Dev: `godot --path . -- --start=let` (Main forwards it here), or run this scene directly.
 
 var level: FlightLevel
@@ -40,12 +40,16 @@ func _ready() -> void:
 	level.say("Operátor (vysílačka): Věž Čmelákovi, máte volno. Teda… nemáte, ale leťte.", 4.0)
 
 func _on_landed() -> void:
-	await get_tree().create_timer(3.0).timeout
-	_done = true
-	_over.text = "KONEC 3. ČÁSTI\n\nČmelák dosedl na hřbet talíře.\nKrávy jsou někde uvnitř.\n\nPokračování příště: 4. část – Talíř\n\nEnter – zpět na začátek hry"
+	await get_tree().create_timer(2.5).timeout
+	_over.text = "KONEC 3. ČÁSTI\n\nČmelák dosedl na hřbet talíře.\nKrávy jsou někde uvnitř."
 	var tw := create_tween()
-	tw.tween_property(_dim, "color:a", 0.75, 1.0)
+	tw.tween_property(_dim, "color:a", 1.0, 1.0)
 	tw.parallel().tween_property(_over, "modulate:a", 1.0, 1.0)
+	await tw.finished
+	await get_tree().create_timer(2.6).timeout
+	_done = true
+	Part4Story.pending = "talir"      # Main starts part 4 (the ship) on the landing deck
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _done and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):

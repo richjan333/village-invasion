@@ -31,8 +31,10 @@ const WEAPONS := {
 	"e58": {"ammo": 8, "pellets": 1, "damage": 14, "interval": 0.28, "reload": 1.65, "spread": 0.012, "range": 40.0, "muzzle": 0.96, "kick": 0.45, "semi": true, "pitch": 1.55, "db": -5.0},
 	# the Public Security (VB) patrol car's service pistol: 7 rounds, no cooldown (as fast as the mouse button is clicked), weaker and shorter-ranged than the carbine
 	"pistol": {"ammo": 7, "pellets": 1, "damage": 7, "interval": 0.0, "reload": 1.15, "spread": 0.03, "range": 30.0, "muzzle": 0.52, "kick": 0.7, "semi": true, "pitch": 1.3, "db": -4.0},
+	# part 4: the saucer's lifting beam gun. A hit lifts an alien off the floor and drops it (target.beam_hit(damage)); targets without beam_hit take plain damage.
+	"beam": {"ammo": 6, "pellets": 1, "damage": 22, "interval": 0.45, "reload": 1.7, "spread": 0.0, "range": 32.0, "muzzle": 0.8, "kick": 0.15, "semi": true, "pitch": 0.6, "db": -3.0, "beam": true},
 }
-const WEAPON_NAMES := {"flintlock": "BROKOVNICE", "e58": "KARABINA", "pistol": "PISTOLE"}
+const WEAPON_NAMES := {"flintlock": "BROKOVNICE", "e58": "KARABINA", "pistol": "PISTOLE", "beam": "PAPRSKOMET"}
 const COVER_DASH_SPEED := 9.5
 const PEEK_TIME := 0.5       # how long the hero stays popped up after firing from cover
 const STAND_HEIGHT := 1.5
@@ -386,14 +388,21 @@ func shoot() -> Dictionary:
 			tr_end.z = muzzle.z + minf(absf(end.x - muzzle.x), 14.0) * TRACER_SLOPE      # everyone fires slightly toward the road
 			if r and r.collider is Enemy:
 				tr_end.z = (r.collider as Enemy).visual_point().z
-			Fx.tracer(muzzle, tr_end)
+			if bool(_w.get("beam", false)):
+				Fx.tracer(muzzle, tr_end, Color(0.35, 1.0, 0.95), 0.14, 0.35)
+			else:
+				Fx.tracer(muzzle, tr_end)
 	for t in hits:
 		if is_instance_valid(t):
-			(t as Object).take_damage(int(hits[t]) * int(_w.damage))
-	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
-	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
+			if bool(_w.get("beam", false)) and (t as Object).has_method("beam_hit"):
+				(t as Object).beam_hit(int(hits[t]) * int(_w.damage))
+			else:
+				(t as Object).take_damage(int(hits[t]) * int(_w.damage))
+	var beam_shot := bool(_w.get("beam", false))
+	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
+	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Fx.burst(muzzle + Vector3(aim_dir.x, aim_dir.y, 0) * 0.3, Color(0.75, 0.75, 0.78), 5, 0.7, 0.14, 1.2, -0.9)      # a wisp of powder smoke
-	Sfx.play("shot", float(_w.db), float(_w.pitch))
+	Sfx.play("zap" if beam_shot else "shot", float(_w.db), float(_w.pitch))
 	Game.add_shake(0.16)
 	_kick_gun()
 	velocity.x -= aim_dir.x * float(_w.kick)
@@ -509,8 +518,9 @@ func _arena_shoot() -> Dictionary:
 	for t in hits:
 		if is_instance_valid(t):
 			(t as Object).take_damage(int(hits[t]) * int(_w.damage))
-	Fx.flash(muzzle, Color(1.0, 0.7, 0.35), 4.0, 0.07)
-	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
+	var beam_shot := bool(_w.get("beam", false))
+	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
+	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Sfx.play("shot", float(_w.db), float(_w.pitch))
 	Game.add_shake(0.16)
 	velocity -= base * 2.0
@@ -795,6 +805,12 @@ func _equip(id: String) -> void:
 			socket.add_child(pistol)
 		if pistol:
 			pistol.visible = id == "pistol"
+		var beam_gun := socket.get_node_or_null("BeamGun") as Node3D
+		if beam_gun == null and id == "beam":
+			beam_gun = _build_beam_gun()
+			socket.add_child(beam_gun)
+		if beam_gun:
+			beam_gun.visible = id == "beam"
 	weapon_changed.emit(id)
 	ammo_changed.emit(ammo, max_ammo, false)
 
@@ -815,6 +831,39 @@ func _build_pistol() -> Node3D:
 			["Frame", Vector3(0.24, 0.035, 0.045), Vector3(0.27, -0.05, 0.0), 0.0, steel],
 			["Grip", Vector3(0.085, 0.17, 0.05), Vector3(0.2, -0.125, 0.0), 0.2, grip_m],
 			["Guard", Vector3(0.1, 0.02, 0.04), Vector3(0.31, -0.085, 0.0), 0.0, steel]]:
+		var box := BoxMesh.new()
+		box.size = part[1]
+		var mi := MeshInstance3D.new()
+		mi.name = part[0]
+		mi.mesh = box
+		mi.position = part[2]
+		mi.rotation.z = part[3]
+		mi.material_override = part[4]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	return root
+
+# The saucer's lifting beam gun (part 4): a fat grey-and-teal toy blaster with a glowing emitter ring, same socket space as the pistol.
+func _build_beam_gun() -> Node3D:
+	var root := Node3D.new()
+	root.name = "BeamGun"
+	var hull := StandardMaterial3D.new()
+	hull.albedo_color = Color(0.72, 0.76, 0.82)
+	hull.metallic = 0.4
+	hull.roughness = 0.45
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.35, 1.0, 0.95)
+	glow.emission_enabled = true
+	glow.emission = Color(0.35, 1.0, 0.95)
+	glow.emission_energy_multiplier = 2.0
+	var grip_m := StandardMaterial3D.new()
+	grip_m.albedo_color = Color(0.2, 0.24, 0.3)
+	for part in [
+			["Body", Vector3(0.46, 0.13, 0.09), Vector3(0.34, 0.0, 0.0), 0.0, hull],
+			["Emitter", Vector3(0.1, 0.17, 0.12), Vector3(0.62, 0.0, 0.0), 0.0, glow],
+			["Ring", Vector3(0.04, 0.2, 0.15), Vector3(0.52, 0.0, 0.0), 0.0, glow],
+			["Cell", Vector3(0.16, 0.05, 0.1), Vector3(0.3, 0.085, 0.0), 0.0, glow],
+			["Grip", Vector3(0.09, 0.19, 0.06), Vector3(0.2, -0.14, 0.0), 0.2, grip_m]]:
 		var box := BoxMesh.new()
 		box.size = part[1]
 		var mi := MeshInstance3D.new()

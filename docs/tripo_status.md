@@ -125,6 +125,12 @@ Nový objekt pro 3./4. část se zapisuje sem (sloupec **Stav**: PLÁN → ANO).
 | Kráva ve skafandru | 4. část: sklad krav | PLÁN | Gag; alternativa = Tripo kráva + procedurální helma. Priorita 3. |
 | Boženka (vlastní model zblízka) | 3. část: rozhovor | PLÁN | Dnes recyklace; generovat jen pokud scéna bude zblízka. Priorita 3. |
 | Sudy s chemií, větrný rukáv, vysílačka | 3. část: letiště | PLÁN | Malé rekvizity; nejdřív procedurálně, Tripo jen když zbydou kredity. Priorita 4. |
+| Velitel lodi: stůl s razítkem | 4. část: můstek | PLÁN | Dnes kvádry v `part4_boss.gd` / `saucer_kit.gd`; razítko je hlavní útočná rekvizita bosse. Priorita 2. |
+| Paprskomet ve vitríně (a v ruce) | 4. část: laboratoř | ZÁSTUP | Dnes kvádry (`Player._build_beam_gun`, vitrína v `saucer_kit.gd`); hotový model = jen výměna uzlu `BeamGun`. Priorita 2. |
+| Čmelák na přistávací palubě | 4. část: paluba | ZÁSTUP | Kvádry a válec; stejný Tripo model jako v hangáru a v letu. Priorita 1 (už výš). |
+| Kráva ve skafandru | 4. část: sklad | ZÁSTUP | Dnes Tripo kráva + kvádr jako helma (`_bubble(... suit)`); skutečná kráva ve skafandru = nový model. Priorita 3. |
+| Velký talíř zblízka (přistání v JZD) | 4. část: přistání | ZÁSTUP | Procedurální válce + kopule (`part4_landing.gd`); po Tripo mateřské lodi nahradit jejím zmenšeným modelem. Priorita 2. |
+| Ošetřovna lodi (panel s křížem) | 4. část: chodby | PLÁN | Dnes kvádry, 3 kusy. Priorita 4. |
 
 Bez Tripa (procedurálně / Blender): řídící věž zevnitř, hangár s vraty, buňka, dráha, interiér talíře (`saucer_kit.gd`),
 bubliny na krávy, dlaždice krajiny pro let, bláto pro Zetor. Zetor = dnešní Tripo `tractor.glb`.

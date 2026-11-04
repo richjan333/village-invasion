@@ -42,8 +42,11 @@ func _apply_start() -> void:
 	if part == "let":      # part 3: the flight is its own scene
 		get_tree().change_scene_to_file.call_deferred(Part3Story.FLIGHT_SCENE)
 		return
-	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"] or Part3Story.SPOTS.has(part)):
-		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd | ", " | ".join(Part3Story.SPOTS.keys()), " | let")
+	if part == "pristani":      # part 4: the landing at the farm is its own scene
+		get_tree().change_scene_to_file.call_deferred(Part4Story.LANDING_SCENE)
+		return
+	if part == "list" or not (START_PARTS.has(part) or part == "uv" or p2 in ["estate", "industry", "fields", "forest", "jzd"] or Part3Story.SPOTS.has(part) or Part4Story.SPOTS.has(part)):
+		print("--start= dum | ", " | ".join(START_PARTS.keys()), " | uv | za-uv | prumysl | pole | les | jzd | ", " | ".join(Part3Story.SPOTS.keys()), " | let | ", " | ".join(Part4Story.SPOTS.keys()), " | pristani")
 		if part != "list":
 			push_error("unknown --start=%s" % part)
 		get_tree().quit(0 if part == "list" else 1)
@@ -55,6 +58,8 @@ func _apply_start() -> void:
 		_args.append("--clip-win")
 	elif Part3Story.SPOTS.has(part):
 		_args.append("--part3=%s" % part)
+	elif Part4Story.SPOTS.has(part):
+		_args.append("--part4=%s" % part)
 	else:
 		_args.append("--part2=%s" % p2)
 
@@ -315,10 +320,16 @@ func _ready() -> void:
 		tests.run.call_deferred(self, "rider" if _flag("--ridertest") else "burrower")
 	if _opt("--part3=") != "":      # dev: part 3 at a spot, e.g. --part3=vez (see Part3Story.SPOTS); --start= sets it
 		_dev_part3.call_deferred()
+	if _opt("--part4=") != "" or Part4Story.pending != "":      # dev / the flight's landing: part 4 inside the ship at a spot (see Part4Story.SPOTS)
+		_dev_part4.call_deferred()
 	if _flag("--part3test"):
 		var p3: Node = load("res://scripts/part3/part3_tests.gd").new()
 		add_child(p3)
 		p3.run.call_deferred(self)
+	if _flag("--part4test"):
+		var p4t: Node = load("res://scripts/part4/part4_tests.gd").new()
+		add_child(p4t)
+		p4t.run.call_deferred(self)
 	if _flag("--skiptest"):
 		_skiptest.call_deferred()
 	if _flag("--turntest"):
@@ -509,6 +520,8 @@ func _process(delta: float) -> void:
 		var near := level.nearest_interactable()
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
+		elif Part4Story.active and part4 != null and part4.interact(near):
+			pass
 		elif Game.part3 and part3 != null and part3.interact(near):
 			pass
 		elif Game.part2 and checkpoints != null and checkpoints.interact(near):
@@ -534,6 +547,7 @@ var director: Part2Director
 var evidence: Part2Evidence
 var checkpoints: Part2Checkpoints
 var part3: Part3Story
+var part4: Part4Story
 
 func _win() -> void:
 	Game.set_state(Game.State.WIN)
@@ -596,6 +610,31 @@ func begin_part3(spot := "bozenka") -> void:
 		add_child(part3)
 		part3.setup(self)
 	part3.begin(spot)
+
+# Part 4 "Talíř": the ship is built under Part4World far from the route; the hero comes from the flight's landing (Part4Story.pending) or a dev flag.
+func begin_part4(spot := "talir") -> void:
+	if part4 == null:
+		part4 = Part4Story.new()
+		add_child(part4)
+		part4.setup(self)
+	part4.begin(spot)
+
+func _dev_part4() -> void:
+	var spot := Part4Story.pending if Part4Story.pending != "" else _opt("--part4=")
+	Part4Story.pending = ""
+	await get_tree().create_timer(0.3).timeout
+	if Game.state != Game.State.PLAY:
+		story.skip()
+	player.locked = false
+	player.set_gun(true)
+	spawner.active = false
+	begin_part2()
+	begin_part4(spot)
+	if _opt("--p4x=") != "":      # screenshots: a route x inside the ship
+		player.global_position = Vector3(Part2.world_x(float(_opt("--p4x="))), 0.05, 0.0)
+		while director._next < director._encs.size() and float(director._encs[director._next].x) < float(_opt("--p4x=")) + 30.0:
+			director._next += 1
+		cam.snap()
 
 func _dev_part3() -> void:
 	await get_tree().create_timer(0.3).timeout
