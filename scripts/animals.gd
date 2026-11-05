@@ -589,6 +589,17 @@ func _build_p2() -> void:
 		var c := _spawn(Sp.DEER, true, Vector3(Part2.world_x(dd[0]), _ground(dd[0], dd[1], true), dd[1]), [dm[0] if buck else dm[1]], deer_mat, 1.5 if buck else 1.0)
 		c.yaw = 0.0 if buck else 0.4
 		c.tag = "buck" if buck else "fawn"
+	# part 3 (the morning after): hares on the field road and by the airfield, a doe with a fawn at the far edge, a squirrel in the dawn forest
+	for hs in [[1996.0, -9.8], [2061.0, -10.6], [2138.0, -9.6], [2452.0, -10.2], [2547.0, -10.8]]:
+		var c := _spawn(Sp.HARE, true, Vector3(Part2.world_x(hs[0]), _ground(hs[0], hs[1], true), hs[1]), hm, hare_mat, 1.6)
+		c.yaw = 0.0 if int(hs[0]) % 2 == 0 else PI
+	for dd in [[2100.0, -26.0, true], [2104.2, -27.4, false], [2492.0, -27.0, false], [2495.5, -28.0, false]]:
+		var buck: bool = dd[2]
+		var c := _spawn(Sp.DEER, true, Vector3(Part2.world_x(dd[0]), _ground(dd[0], dd[1], true), dd[1]), [dm[0] if buck else dm[1]], deer_mat, 1.5 if buck else 1.0)
+		c.yaw = 0.0 if buck else 0.4
+		c.tag = "buck" if buck else "fawn"
+	_trunk_prop(2336.0, -5.2, 14.0, 0.3, 0.16, [[6.4, 1.1, 1.0], [8.4, 0.9, -1.0]])
+	_spawn(Sp.SQUIRREL, true, Vector3(Part2.world_x(2336.0) - 0.31, _ground(2336.0, -5.2, false) + 0.9, -5.2), [_mesh("sq", func(): return squirrel())], _material(0, 0.0, 0.35, 4.0, 0.0, 0.008), 1.7)
 	# the night forest: a deer crossing between the trees, a squirrel's tree, an owl's tree
 	var cross := _spawn(Sp.DEER_X, true, Vector3(Part2.world_x(1627.0), 0.0, -5.0), [dm[0]], night_deer_mat, 1.1)
 	cross.p0 = Vector3(Part2.world_x(1612.0), 0.0, -5.4)

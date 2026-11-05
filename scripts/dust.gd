@@ -246,6 +246,8 @@ func _pick_zone(hx: float, hero: Node3D) -> int:
 			"fields": return Z.FIELDS
 			"forest": return Z.FOREST
 			"jzd": return Z.JZD
+			"zetor", "pole3", "letiste": return Z.FIELDS      # part 3: seed fluff over the morning fields
+			"les3": return Z.FOREST
 		return Z.NONE
 	if hx < 0.5 or hx >= Level.SQ_X0 - 8.0:
 		return Z.NONE

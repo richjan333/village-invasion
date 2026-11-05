@@ -23,6 +23,8 @@ func _ready() -> void:
 		elif a.begins_with("--flight-x="):
 			var fx := float(a.trim_prefix("--flight-x="))
 			level.reset_to(fx, FlightRoute.floor_y(fx) + 12.0)
+		elif a.begins_with("--shot="):      # dev: a screenshot after --shot-delay= seconds (default 6, past the take-off card)
+			_shot.call_deferred(a.trim_prefix("--shot="))
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	add_child(layer)
@@ -47,6 +49,24 @@ func _ready() -> void:
 	tw.tween_property(_dim, "color:a", 0.0, 1.2)
 	tw.parallel().tween_property(_over, "modulate:a", 0.0, 1.2)
 	level.say("Operátor (vysílačka): Věž Čmelákovi, máte volno. Teda… nemáte, ale leťte.", 4.0)
+
+func _shot(path: String) -> void:
+	var delay := 6.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot-delay="):
+			delay = float(a.trim_prefix("--shot-delay="))
+	await get_tree().create_timer(delay).timeout
+	var xs := []
+	for a in OS.get_cmdline_user_args():      # --flight-shots=300,1900 takes one picture per route x (path with %x)
+		if a.begins_with("--flight-shots="):
+			xs = Array(a.trim_prefix("--flight-shots=").split(","))
+	if xs.is_empty():
+		get_viewport().get_texture().get_image().save_png(path)
+	for sx in xs:
+		level.reset_to(float(sx), FlightRoute.floor_y(float(sx)) + 12.0)
+		await get_tree().create_timer(2.5).timeout
+		get_viewport().get_texture().get_image().save_png(path.replace("%x", String(sx)))
+	get_tree().quit()
 
 func _physics_process(_delta: float) -> void:
 	if _bot != null and level.plane.bot:

@@ -14,6 +14,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.prop("tractor", Vector3(2486, 0, -9.0), 1.0, 160, false, false)      # an abandoned tractor in the furrows
 	P3Build.hut(k, SHED_X, "KŮLNA")
 	P3Build.signpost(k, 2430, -4.2, "AGROLETIŠTĚ JZD  500 m →")
+	P3Details.pole3(k, SHED_X)
 
 static func encounters() -> Array:
 	return [

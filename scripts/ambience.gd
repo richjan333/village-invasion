@@ -109,6 +109,31 @@ const PROFILES := {
 		["dog", 30.0, 70.0, -13.0, 0.85, 1.15],
 		["sparrow", 8.0, 20.0, -25.0, 0.9, 1.12],
 	]},
+	# Part 3, the morning after: the dawn chorus over the field road, the forest waking up, larks over the airfield fields.
+	"POLNÍ CESTA": {"beds": {"field": -20.0, "crickets": -31.0, "wind": -28.0}, "accents": [
+		["lark", 5.0, 13.0, -20.0, 0.92, 1.08],
+		["blackbird", 9.0, 20.0, -23.0, 0.92, 1.08],
+		["rooster", 30.0, 70.0, -22.0, 0.93, 1.07],
+		["crow", 25.0, 60.0, -18.0, 0.9, 1.1],
+		["moo", 45.0, 100.0, -25.0, 0.92, 1.0],
+	]},
+	"LES ZA DRUŽSTVEM": {"beds": {"forest": -18.0, "wind": -32.0}, "accents": [
+		["fbird", 2.0, 6.0, -21.0, 0.92, 1.1],
+		["blackbird", 7.0, 18.0, -22.0, 0.92, 1.08],
+		["woodpecker", 12.0, 30.0, -13.0, 0.95, 1.05],
+		["cuckoo", 15.0, 40.0, -23.0, 0.97, 1.03],
+	]},
+	"POLE U LETIŠTĚ": {"beds": {"field": -19.0, "wind": -25.0}, "accents": [
+		["lark", 4.0, 11.0, -19.0, 0.92, 1.08],
+		["crow", 30.0, 70.0, -18.0, 0.9, 1.1],
+		["sparrow", 10.0, 24.0, -25.0, 0.9, 1.12],
+	]},
+	"AGROLETIŠTĚ": {"beds": {"wind": -19.0, "field": -27.0}, "accents": [
+		["lark", 7.0, 16.0, -22.0, 0.92, 1.08],
+		["clank", 14.0, 32.0, -21.0, 0.85, 1.1],
+		["crow", 35.0, 80.0, -19.0, 0.9, 1.1],
+		["sparrow", 10.0, 24.0, -25.0, 0.9, 1.12],
+	]},
 }
 const INDOOR := "DOMEK"
 

@@ -66,9 +66,10 @@ static func _puff() -> Texture2D:
 	return _puff_tex
 
 # A column of soft puffs. kind "smoke": a steady factory plume bending away with the breeze;
-# kind "steam": short white bursts every few seconds (a valve letting off pressure).
+# kind "steam": short white bursts every few seconds (a valve letting off pressure); kind "chimney": a thin pale wood-smoke column (part 3 huts).
 func plume(pos: Vector3, kind := "smoke", size := 1.0) -> CPUParticles3D:
 	var steam := kind == "steam"
+	var chimney := kind == "chimney"
 	var p := CPUParticles3D.new()
 	p.name = "Para" if steam else "Kour"
 	p.position = pos
@@ -107,6 +108,8 @@ func plume(pos: Vector3, kind := "smoke", size := 1.0) -> CPUParticles3D:
 	ramp.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
 	if steam:
 		ramp.colors = PackedColorArray([Color(0.95, 0.96, 0.97, 0.0), Color(0.95, 0.96, 0.97, 0.55), Color(0.9, 0.92, 0.94, 0.0)])
+	elif chimney:
+		ramp.colors = PackedColorArray([Color(0.62, 0.6, 0.6, 0.0), Color(0.7, 0.68, 0.68, 0.3), Color(0.86, 0.84, 0.84, 0.0)])
 	else:
 		ramp.colors = PackedColorArray([Color(0.2, 0.19, 0.2, 0.0), Color(0.24, 0.23, 0.24, 0.95), Color(0.5, 0.47, 0.5, 0.0)])
 	p.color_ramp = ramp

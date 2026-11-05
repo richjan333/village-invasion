@@ -104,7 +104,7 @@ var _walk_at := 3.0
 var _noise_at := NAN               # dev: --birds-noise=seconds fires a shot-sized Game.noise at the hero then
 var _stats := false
 var _fa := 70.0                    # part 2: world offset of the flock's centre from the hero (anchored at FLOCK_AT)
-const FLOCK_AT := [1395.0, 1505.0]   # route x the field starlings wheel over, one each side of the junction
+const FLOCK_AT := [1395.0, 1505.0, 2085.0, 2500.0]   # route x the field starlings wheel over: each side of the junction, then part 3's field road and the fields by the airfield
 var _flock: Array = []
 var _swallows: Array = []
 var _finches: Array = []
@@ -728,14 +728,17 @@ func _flee_step(b: Bird, dt: float) -> void:
 func _step_p2(dt: float, hp: Vector3) -> void:
 	_p2_t += dt
 	var rx := Part2.route_x(hp.x)
-	var in_fields := rx > 1338.0 and rx < 1558.0
+	var in_fields := (rx > 1338.0 and rx < 1558.0) or (rx > 1948.0 and rx < 2215.0) or (rx > 2420.0 and rx < 2600.0)
 	var in_forest := rx > 1538.0 and rx < 1738.0
 	if _flock.is_empty():
 		_init_p2()
 	# The flock wheels over fixed spots of the fields (route x FLOCK_AT), it never homes in on the hero: an earlier
 	# version kept station ahead of him and slid in from the horizon, which read as "something is always coming".
 	# The swallows that darted along the road are gone for the same reason.
-	var anchor_r: float = FLOCK_AT[0] if absf(rx - FLOCK_AT[0]) < absf(rx - FLOCK_AT[1]) else FLOCK_AT[1]
+	var anchor_r: float = FLOCK_AT[0]
+	for a: float in FLOCK_AT:
+		if absf(rx - a) < absf(rx - anchor_r):
+			anchor_r = a
 	_fa = anchor_r - rx      # world offset of the flock's centre from the hero
 	var show_f := in_fields
 	for i in _flock.size():

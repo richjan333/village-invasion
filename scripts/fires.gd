@@ -73,10 +73,15 @@ const P2 := [
 	[1590.0, -10.0, "car", "car_teal", -30.0, 1.0, 12.0],
 	[1660.0, -12.0, "crater", "", 0.0, 1.0, 0.0],
 	[1790.0, -12.0, "shed", "", 0.0, 1.0, 0.0],
+	# part 3, the morning after: a downed drone on the field road, a crater in the forest, a burnt-out haystack by the airfield, a drum at the gate
+	[2118.0, -12.0, "drone", "drone", -20.0, 1.5, 16.0],
+	[2326.0, -10.5, "crater", "", 0.0, 1.0, 0.0],
+	[2488.0, -14.0, "hay", "", 0.0, 1.0, 0.0],
+	[2593.0, -9.0, "drum", "", 0.0, 1.0, 0.0],
 ]
 # Haze patches [x, z, bands, length m, height m, y]. Part 1, then part 2.
 const H1 := [[85.0, -9.0], [250.0, -9.0], [440.0, -10.0], [600.0, -10.0], [845.0, -9.0]]
-const H2 := [[1065.0, -9.0], [1230.0, -9.0], [1420.0, -9.0], [1560.0, -9.0], [1780.0, -9.0]]
+const H2 := [[1065.0, -9.0], [1230.0, -9.0], [1420.0, -9.0], [1560.0, -9.0], [1780.0, -9.0], [2120.0, -10.0], [2330.0, -9.0]]
 
 class Fire:
 	var kind := ""
@@ -498,6 +503,7 @@ func _tone(x: float) -> float:
 		"forest": return 0.4
 		"jzd": return 0.45
 		"fields": return 0.8
+		"zetor", "les3": return 0.85      # part 3 at dawn
 	return 1.0
 
 # ------------------------------------------------------------------ haze
@@ -643,7 +649,7 @@ func _dev_tour() -> void:
 		if Game.part2:
 			Part2.set_frame_b(float(sx) >= Part2.JUNCTION_X)
 			cam.turn_finished = Part2.frame_b
-		player.global_position = Vector3(Part2.world_x(float(sx)) if Game.part2 else float(sx), 0.05, 0.0)
+		player.global_position = Vector3(Part2.world_x(float(sx)) if Game.part2 else float(sx), 0.05 + (ZoneLetiste.height_at(float(sx)) if Game.part2 else 0.0), 0.0)
 		player.velocity = Vector3.ZERO
 		cam.snap()
 		await get_tree().create_timer(delay).timeout
