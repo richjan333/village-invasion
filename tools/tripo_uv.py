@@ -14,6 +14,8 @@ OFFICIALS = {
                 "dark charcoal blue double-breasted suit, white shirt, dark red tie, black polished shoes",
     "uv_secretary": "a thin tall middle-aged office bureaucrat, committee secretary: narrow face, dark brown slicked hair with a sharp side parting, thin pencil moustache, small round wire glasses, "
                     "boxy medium gray suit, white shirt, dark red tie, brown shoes",
+    "uv_commander": "a tall slim alien ship commander bureaucrat: lilac pale violet skin, a big smooth head with two huge glossy black almond eyes with a faint cyan glint, tiny nose, thin mouth, "
+                    "a navy blue peaked officer cap with a small gold badge, a long dark purple-plum knee-length officer coat with a row of gold buttons and wide gold epaulettes, dark indigo trousers, black boots",
     "uv_writer": "a strict middle-aged female minute-taker: auburn red-brown hair pulled up into a tight bun, no glasses, pearl necklace, red lipstick, "
                  "burgundy two-piece skirt suit jacket over a cream white blouse with a bow collar, knee-length burgundy skirt, beige stockings, dark brown low-heeled shoes",
 }

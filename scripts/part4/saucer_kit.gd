@@ -175,17 +175,18 @@ static func _deck(k: Part2Kit) -> void:
 	k.box(Vector3(X0 + 29.0, 2.3, -9.0), Vector3(DECK_X1 - X0 + 4.0, 0.1, 0.16), TEAL, TEAL, 1.6)
 	k.box(Vector3(DECK_X1 - 4.0, 5.0, -6.0), Vector3(10.0, 10.0, 6.0), HULL)                 # the dome's base that holds the airlock
 	k.box(Vector3(DECK_X1 + 4.0, 5.0, -6.0), Vector3(8.0, 10.0, 6.0), HULL)
-	# the Čmelák: a yellow fuselage, wings, tail, propeller (placeholder for the Tripo plane, docs/tripo_status.md §9)
+	# the Čmelák: the Tripo plane (assets/tripo/story/cmelak.glb); the grey boxes below are the fallback
 	var px := X0 + 20.0
-	k.cyl(Vector3(px, 1.0, -4.2), 0.62, 6.0, Color("e6c53a"), true)
-	k.box(Vector3(px + 0.4, 1.7, -4.2), Vector3(1.6, 0.7, 1.0), Color("efd96a"))
-	k.box(Vector3(px + 0.2, 1.45, -4.2), Vector3(1.6, 0.09, 9.0), Color("e6c53a"))
-	k.box(Vector3(px - 3.2, 1.55, -4.2), Vector3(0.8, 1.2, 0.09), Color("d9533a"))
-	k.box(Vector3(px - 3.1, 1.15, -4.2), Vector3(0.9, 0.08, 2.6), Color("e6c53a"))
-	k.box(Vector3(px + 3.2, 1.0, -4.2), Vector3(0.08, 1.4, 0.16), Color("42464c"))
-	k.label("ČMELÁK", Vector3(px - 0.4, 1.05, -3.55), 56, 0.005, Color("2a2a2a"), Color("f4e8a0"))
-	for wx in [px - 0.6, px + 0.6]:
-		k.cyl(Vector3(wx, 0.28, -3.0), 0.28, 0.1, Color("1c1c1e"), false)
+	if k.prop("cmelak", Vector3(px, 0.0, -4.2), 1.2, 0.0, false, true) == null:
+		k.cyl(Vector3(px, 1.0, -4.2), 0.62, 6.0, Color("e6c53a"), true)
+		k.box(Vector3(px + 0.4, 1.7, -4.2), Vector3(1.6, 0.7, 1.0), Color("efd96a"))
+		k.box(Vector3(px + 0.2, 1.45, -4.2), Vector3(1.6, 0.09, 9.0), Color("e6c53a"))
+		k.box(Vector3(px - 3.2, 1.55, -4.2), Vector3(0.8, 1.2, 0.09), Color("d9533a"))
+		k.box(Vector3(px - 3.1, 1.15, -4.2), Vector3(0.9, 0.08, 2.6), Color("e6c53a"))
+		k.box(Vector3(px + 3.2, 1.0, -4.2), Vector3(0.08, 1.4, 0.16), Color("42464c"))
+		k.label("ČMELÁK", Vector3(px - 0.4, 1.05, -3.55), 56, 0.005, Color("2a2a2a"), Color("f4e8a0"))
+		for wx in [px - 0.6, px + 0.6]:
+			k.cyl(Vector3(wx, 0.28, -3.0), 0.28, 0.1, Color("1c1c1e"), false)
 	_cover(k, X0 + 38.0)
 	_cover(k, X0 + 48.0)
 	airlock_solid = _door(k, AIRLOCK_X, 5.0, Color("8a94a4"), airlock_doors)

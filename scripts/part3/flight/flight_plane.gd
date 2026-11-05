@@ -37,6 +37,7 @@ var _reload_left := 0.0
 var _immune := 0.0
 var _model: Node3D
 var _prop: Node3D
+var _nose_x := 2.4           # the Tripo plane is longer than the grey box
 
 func _ready() -> void:
 	_build_model()
@@ -91,7 +92,7 @@ func try_fire() -> bool:
 	return true
 
 func muzzle() -> Vector3:
-	return global_position + Vector3(2.4, 0.15, 0.0)
+	return global_position + Vector3(_nose_x, 0.15, 0.0)
 
 func nozzle() -> Vector3:
 	return global_position + Vector3(-0.8, -0.7, 0.0)
@@ -140,6 +141,17 @@ func _build_model() -> void:
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
+	var tripo := Art.model("cmelak", false)       # assets/tripo/story/cmelak.glb (no propeller: the blade below spins in code)
+	if tripo:
+		tripo.scale = Vector3.ONE * 0.95
+		tripo.position = Vector3(0.0, -1.55, 0.0)
+		_model.add_child(tripo)
+		_nose_x = 3.0
+		_prop = Node3D.new()
+		_prop.position = Vector3(2.9, 0.15, 0.0)
+		_model.add_child(_prop)
+		_box(_prop, Vector3.ZERO, Vector3(0.06, 2.2, 0.16), _mat(Color(0.18, 0.19, 0.2)))
+		return
 	var yellow := _mat(Color(0.93, 0.74, 0.18))
 	var dark := _mat(Color(0.22, 0.24, 0.26))
 	var white := _mat(Color(0.9, 0.9, 0.86))

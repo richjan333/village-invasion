@@ -9,7 +9,12 @@ const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.gl
 	"uv_table": "res://assets/tripo/uv/uv_table.glb", "uv_chairseat": "res://assets/tripo/uv/uv_chairseat.glb", "uv_projector": "res://assets/tripo/uv/uv_projector.glb", "uv_typewriter": "res://assets/tripo/uv/uv_typewriter.glb",
 	"uv_chandelier": "res://assets/tripo/uv/uv_chandelier.glb", "uv_loudspeaker": "res://assets/tripo/uv/uv_loudspeaker.glb", "uv_door": "res://assets/tripo/uv/uv_door.glb", "uv_clock": "res://assets/tripo/uv/uv_clock.glb",
 	"uv_crt": "res://assets/tripo/uv/uv_crt.glb", "uv_phone": "res://assets/tripo/uv/uv_phone.glb", "uv_radio": "res://assets/tripo/uv/uv_radio.glb", "uv_bookshelf": "res://assets/tripo/uv/uv_bookshelf.glb",
-	"uv_coatrack": "res://assets/tripo/uv/uv_coatrack.glb", "uv_plant": "res://assets/tripo/uv/uv_plant.glb", "uv_floorlamp": "res://assets/tripo/uv/uv_floorlamp.glb", "uv_trashbin": "res://assets/tripo/uv/uv_trashbin.glb"}
+	"uv_coatrack": "res://assets/tripo/uv/uv_coatrack.glb", "uv_plant": "res://assets/tripo/uv/uv_plant.glb", "uv_floorlamp": "res://assets/tripo/uv/uv_floorlamp.glb", "uv_trashbin": "res://assets/tripo/uv/uv_trashbin.glb",
+	# Story props (tools/tripo_props.py): they replace the procedural models of the same name (--legacy-uv restores those).
+	"mothership": "res://assets/tripo/story/mothership.glb", "raketa": "res://assets/tripo/story/raketa.glb",
+	"oak": "res://assets/tripo/story/oak.glb", "oak2": "res://assets/tripo/story/oak2.glb", "oak3": "res://assets/tripo/story/oak.glb",
+	"pine": "res://assets/tripo/story/pine.glb", "pine2": "res://assets/tripo/story/pine2.glb",
+	"uv_official_commander": "res://assets/tripo/story/uv_official_commander.glb", "cmelak": "res://assets/tripo/story/cmelak.glb", "scarecrow": "res://assets/tripo/story/scarecrow.glb", "hen": "res://assets/tripo/story/hen.glb", "rooster": "res://assets/tripo/story/rooster.glb"}
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/props/tractor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",

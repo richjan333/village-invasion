@@ -1,5 +1,5 @@
 """Normalize a Tripo prop for the Committee room: non-uniform fit to the given size, origin at the bottom centre (or the hinge edge), optional yaw.
-blender -b --factory-startup --python tools/prepare_uv_prop.py -- IN.glb OUT.glb SX SY SZ [YAW_DEG=0] [ORIGIN=bottom|hinge]
+blender -b --factory-startup --python tools/prepare_uv_prop.py -- IN.glb OUT.glb SX SY SZ [YAW_DEG=0] [ORIGIN=bottom|hinge|center]
 SX/SY/SZ are the final glTF (Godot) sizes in metres; a size of 0 keeps the proportion of the largest-given axis (uniform).
 YAW (degrees about Godot +Y) is applied BEFORE the fit: Tripo's front looks to +X, yaw -90 turns it to +Z. hinge: origin at the bottom of the min-Z edge (the door's hinge)."""
 import math, os, sys
@@ -33,6 +33,8 @@ ctr = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
 for o in meshes:
     o.data.transform(Matrix.Translation(-ctr))
     o.data.transform(S)
+if origin == 'center':
+    for o in meshes: o.data.transform(Matrix.Translation((0, 0, -(hi.z - lo.z) * S[2][2] / 2)))      # origin at the centre of the bounding box (motherships)
 if origin == 'hinge':
     off = Vector((0, max(Vector(v.co).y for o in meshes for v in o.data.vertices), 0))       # Blender +Y == glTF -Z; the min glTF z edge
     for o in meshes: o.data.transform(Matrix.Translation(-off))

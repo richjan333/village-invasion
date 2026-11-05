@@ -86,6 +86,45 @@ func setup(p: Player, s: Spawner) -> void:
 	visible = false
 
 func _build_body() -> void:
+	var official := Art.model("uv_official_commander", false)      # assets/tripo/story: rigid Body / Head / ArmL / ArmR like the Committee officials
+	if official != null:
+		_build_tripo(official)
+	else:
+		_build_boxes()
+
+	_shield = MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 2.3
+	sph.height = 4.6
+	sph.radial_segments = 24
+	sph.rings = 12
+	_shield.mesh = sph
+	_shield_mat = StandardMaterial3D.new()
+	_shield_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shield_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_shield_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shield_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shield_mat.albedo_color = Color(1.0, 0.45, 0.8, 0.16)
+	_shield.material_override = _shield_mat
+	_shield.position.y = 1.9
+	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield.visible = false
+	_visual.add_child(_shield)
+
+# The Tripo commander; the stamp (right hand) and the clipboard (left hand) are added to his hand markers.
+func _build_tripo(official: Node3D) -> void:
+	_visual.add_child(official)
+	_stamp_arm = official.get_node("ArmR") as Node3D
+	var sk := Part2Kit.new(_stamp_arm)
+	var hand := (_stamp_arm.get_node("HandR") as Node3D).position
+	sk.box(hand + Vector3(0.0, -0.28, 0.0), Vector3(0.16, 0.5, 0.16), Color("7a5a3a"))
+	sk.box(hand + Vector3(0.0, -0.62, 0.0), Vector3(0.6, 0.18, 0.6), Color("c0392b"), Color("c0392b"), 0.5)
+	var ck := Part2Kit.new(official.get_node("ArmL") as Node3D)
+	var lhand := (official.get_node("ArmL/HandL") as Node3D).position
+	ck.box(lhand + Vector3(0.0, 0.05, 0.2), Vector3(0.5, 0.7, 0.05), Color("d7d2c0"))
+	ck.box(lhand + Vector3(0.0, 0.28, 0.23), Vector3(0.3, 0.06, 0.02), Color("c0392b"))
+
+func _build_boxes() -> void:
 	var k := Part2Kit.new(_visual)
 	var coat := Color("4a3a6a")
 	var gold := Color("d6a93c")
@@ -114,24 +153,6 @@ func _build_body() -> void:
 	sk.box(Vector3(0.0, -0.5, 0), Vector3(0.28, 1.0, 0.3), coat)
 	sk.box(Vector3(0.0, -1.15, 0), Vector3(0.18, 0.5, 0.18), Color("7a5a3a"))
 	sk.box(Vector3(0.0, -1.5, 0), Vector3(0.7, 0.2, 0.7), Color("c0392b"), Color("c0392b"), 0.5)
-	_shield = MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 2.3
-	sph.height = 4.6
-	sph.radial_segments = 24
-	sph.rings = 12
-	_shield.mesh = sph
-	_shield_mat = StandardMaterial3D.new()
-	_shield_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_shield_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_shield_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_shield_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_shield_mat.albedo_color = Color(1.0, 0.45, 0.8, 0.16)
-	_shield.material_override = _shield_mat
-	_shield.position.y = 1.9
-	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shield.visible = false
-	_visual.add_child(_shield)
 
 # ------------------------------------------------------------------------------------------------ the fight
 

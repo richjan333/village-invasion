@@ -42,8 +42,8 @@ Legenda: **ANO** = ve hře se skutečně používá Tripo model · **ANO (nepou�
 | Trabant (`car_pink`) | ulice | `car_trabant.glb` | **ANO** | |
 | Wartburg (`car_wartburg`) | ulice | `car_wartburg.glb` | **ANO** | |
 | Traktor | pole, JZD | `tractor.glb` | **ANO** | |
-| Mateřská loď (`mothership`, 13 použití) | obloha, okno, finále | `assets/models/mothership.glb` | **NE** | Viditelná v nebi i oknech. **Priorita 1.** |
-| Raketa (`raketa`) | náměstí | `assets/models/raketa.glb` | **NE** | Dominanta náměstí. **Priorita 1.** |
+| Mateřská loď (`mothership`, 13 použití) | obloha, okno, finále | `assets/tripo/story/mothership.glb` | **ANO** (2026-11-05) | Tripo model přes `Art.UV_PROPS`; ve vzdušném přeletu (`Ambient.bake`) a v paprscích zůstává zatím původní tvar. |
+| Raketa (`raketa`) | náměstí | `assets/tripo/story/raketa.glb` | **ANO** (2026-11-05) | Na soklu, scale 0,6 (~8 m); štítek MÍR přesunut na sokl. Ve hře ještě nevidět zblízka, ověřit. |
 | Vlek / přívěs, kombajn, kamion, další stroje JZD | pole, JZD | – (procedurálně v `zones/*.gd`) | **NE** | Vyžaduje projít `jzd_props.gd`. **Priorita 2.** |
 
 ## 3. Příroda (část 2: pole / les / JZD)
@@ -54,8 +54,8 @@ Legenda: **ANO** = ve hře se skutečně používá Tripo model · **ANO (nepou�
 | Mrtvý strom | `tree_dead.glb` | **ANO** | |
 | Keř | `bush.glb` | **ANO** | |
 | Trs trávy | `grass.glb` | **ANO** | |
-| Vesnické stromy `oak`, `oak2`, `oak3` (155/43/27 použití) | `assets/models/oak*.glb` | **NE** | Procedurální koruny, nejviditelnější věc v dosahu kamery v části 1. **Priorita 1.** |
-| Borovice `pine`, `pine2` (133/62) | `assets/models/pine*.glb` | **NE** | **Priorita 1.** |
+| Vesnické stromy `oak`, `oak2`, `oak3` (155/43/27 použití) | `assets/tripo/story/oak.glb`, `oak2.glb` (`oak3` = `oak`) | **ANO** (2026-11-05) | Dva modely na tři jména. |
+| Borovice `pine`, `pine2` (133/62) | `assets/tripo/story/pine.glb`, `pine2.glb` | **ANO** (2026-11-05) | `pine` borovice, `pine2` smrk. |
 | Ovocný strom `fruit_tree` (63), `bush_round` (44) | `assets/models/` | **NE** | Priorita 2. |
 | Živé ploty `hedge`, `hedge2`, `hedge3` (212/67/64) | `assets/models/hedge*.glb` | **NE** | Hodně instancí, vhodné jako jedna Tripo textura. Priorita 2. |
 | Květinový záhon `flowerbed` (128), `flower_box`, `plant` | `assets/models/` | **NE** | Priorita 3. |
@@ -115,9 +115,9 @@ Nový objekt pro 3./4. část se zapisuje sem (sloupec **Stav**: PLÁN → ANO).
 
 | Objekt | Část / použití | Stav | Poznámka / priorita |
 |---|---|---|---|
-| Práškovací letadlo Čmelák | 3. část: hangár, celý let, přistání na talíři | PLÁN | Hrdinský objekt, pořád na obrazovce. Vrtule a klapky jako samostatné uzly (točí se / hýbou v kódu). **Priorita 1.** |
+| Práškovací letadlo Čmelák | 3. část: hangár, celý let, přistání na talíři | **ANO** (`assets/tripo/story/cmelak.glb`; vrtule se točí v kódu jako zvláštní lopatka, hangár, let i paluba) | Hrdinský objekt, pořád na obrazovce. Vrtule a klapky jako samostatné uzly (točí se / hýbou v kódu). **Priorita 1.** |
 | Mateřská loď / velký talíř zvenku | obloha 2. části, let, přistání, 4. část | PLÁN | Nahradí `assets/models/mothership.glb` (už výš jako priorita 1). Potřebuje přistávací plochu na hřbetu. **Priorita 1.** |
-| Velitel lodi (boss) | 4. část: můstek | PLÁN | Postava, tuhé pivoty Body/Head/ArmL/ArmR jako úředníci ÚV; razítko v ruce. **Priorita 1.** |
+| Velitel lodi (boss) | 4. část: můstek | **ANO** (`uv_official_commander.glb`, pivoty Body/Head/ArmL/ArmR, razítko a podložka přidány v kódu) | Postava, tuhé pivoty Body/Head/ArmL/ArmR jako úředníci ÚV; razítko v ruce. **Priorita 1.** |
 | Operátor letového provozu | 3. část: řídící věž | PLÁN | Postava se sluchátky, čepicí a zbraní; alternativa zdarma = soused + doplňky. Priorita 2. |
 | Stíhací talířek | 3. část: let | PLÁN | Malý rychlý nepřítel; alternativa = zmenšená mateřská loď. Priorita 2. |
 | Paprskomet (UFO zbraň) | 4. část: interiér, sklad, boss | PLÁN | Rekvizita do ruky (WeaponSocket jako karabina). Priorita 2. |
@@ -143,8 +143,8 @@ houby, slepice, konve, cedule). Vše je zatím procedurální z kvádrů a válc
 
 | Objekt | Kde | Stav | Poznámka / priorita |
 |---|---|---|---|
-| Strašák | pole | PLÁN | Dnes kvádry v modrém kabátě a klobouku. Stojí v popředí, dobře čitelný. **Priorita 1.** |
-| Slepice a kohout | JZD, dvorek | PLÁN | Dnes kvádry; potřebují 2 pózy (klove, stojí). **Priorita 1.** |
+| Strašák | pole | **ANO** (`assets/tripo/story/scarecrow.glb`) | Dnes kvádry v modrém kabátě a klobouku. Stojí v popředí, dobře čitelný. **Priorita 1.** |
+| Slepice a kohout | JZD, dvorek | **ANO** (`hen.glb`, `rooster.glb`, jedna póza stojící) | Dnes kvádry; potřebují 2 pózy (klove, stojí). **Priorita 1.** |
 | Boží muka / kaplička u cesty | pole | PLÁN | Dnes čtyři kvádry. Priorita 2. |
 | Včelí úly (3 barevné) | pole | PLÁN | Dnes kvádry. Priorita 3. |
 | Trepák s přehozeným kobercem | sídliště | PLÁN | Dnes trubky a plocha. Priorita 2. |
@@ -157,3 +157,9 @@ houby, slepice, konve, cedule). Vše je zatím procedurální z kvádrů a válc
 | Houby (3 druhy, svítící) | les | PLÁN | Dnes válce; zvážit i jako MultiMesh. Priorita 3. |
 | Kabelový buben, palety s pytli | průmysl, JZD | PLÁN | Priorita 4. |
 | Kulaté balíky sena | pole, JZD | PLÁN | Dnes válec s kruhy; stačí procedurálně. Priorita 4. |
+
+## 11. Dávka 2026-11-05 (priorita 1)
+
+Vygenerováno skriptem `tools/tripo_props.py` (statické rekvizity: text → obrázek 5 kr, obrázek → model v3.1 30 kr, normalizace `tools/prepare_uv_prop.py`)
+a `tools/tripo_uv.py uv_commander` (postava s rigem). Zapojení: `Art.UV_PROPS` (přepisuje model stejného jména, `--legacy-uv` vrací původní).
+Výstupy v `assets/tripo/story/`. Zbývá z priority 1: zbraně (brokovnice, karabina) a první várka priority 2 (viz výše).

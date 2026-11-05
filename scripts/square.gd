@@ -226,10 +226,10 @@ static func _sides(L: Level) -> void:
 		L._solid(Vector3(X1 + 2.75, 7.5, zc), Vector3(5.5, 15.0, 12.0))
 
 static func _rocket(L: Level) -> void:
-	var sc := 0.62          # a 10 m rocket: a taller one hides the hero behind it from the tilted camera
+	var sc := 0.6           # a ~8 m rocket (Tripo model, 13 m at scale 1): a taller one hides the hero behind it from the tilted camera
 	L._prop("raketa", ROCKET, sc, true, true)
 	L._solid(ROCKET + Vector3(0, 1.5, 0), Vector3(3.2, 3.0, 3.2))
-	L._label("MÍR", Vector3(ROCKET.x, 1.7, ROCKET.z + 1.2), 90, 0.007, Color(1, 1, 1), Color(0.5, 0.02, 0.04))
+	L._label("MÍR", Vector3(ROCKET.x, 0.5, ROCKET.z + 1.8), 90, 0.007, Color(1, 1, 1), Color(0.5, 0.02, 0.04))
 
 # Cover: sandbag walls, concrete planters, a kiosk and car wrecks. All of them stop bolts and bodies.
 static func _cover(L: Level) -> void:

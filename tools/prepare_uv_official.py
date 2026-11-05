@@ -19,6 +19,8 @@ def bw(b): return arm.matrix_world @ b.head_local
 head0 = next(b for b in bones if b.name.endswith('Head_0'))
 spine0 = next(b for b in bones if b.name.endswith('Spine_0'))
 clav = [c for c in head0.children if not c.name.endswith('Head_1')]
+if len(clav) != 2:      # some rigs hang the shoulder bones next to the head under the top spine bone instead of under Head_0
+    clav = [c for c in head0.parent.children if c is not head0 and c.children and 'Limb' in c.children[0].name]
 assert len(clav) == 2, [c.name for c in head0.children]
 uppers = {}
 for c in clav:

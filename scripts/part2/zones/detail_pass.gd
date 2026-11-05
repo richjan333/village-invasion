@@ -109,11 +109,14 @@ static func milk_can(d: Part2Kit, p: Vector3, color := Color("a9aeab")) -> void:
 	d.cyl(p + Vector3(0, 0.56, 0), 0.1, 0.08, color.darkened(0.15), false)
 	d.cyl(p + Vector3(0, 0.62, 0), 0.13, 0.04, color.darkened(0.25), false)
 
-static func hen(d: Part2Kit, p: Vector3, rng: RandomNumberGenerator, color := Color("b58a4a")) -> void:
+static func hen(d: Part2Kit, p: Vector3, rng: RandomNumberGenerator, color := Color("b58a4a"), rooster := false) -> void:
+	var yaw := 0.0 if rng.randf() < 0.5 else 180.0
+	if d.prop("rooster" if rooster else "hen", p, 1.0, yaw, false, false) != null:
+		return
 	var g := Node3D.new()
 	d.root.add_child(g)
 	g.position = p
-	g.rotation_degrees.y = 0.0 if rng.randf() < 0.5 else 180.0
+	g.rotation_degrees.y = yaw
 	var k := Part2Kit.new(g)
 	k.box(Vector3(0, 0.17, 0), Vector3(0.3, 0.2, 0.18), color)
 	k.box(Vector3(0.17, 0.3, 0), Vector3(0.1, 0.17, 0.09), color)
@@ -375,13 +378,14 @@ static func fields(k: Part2Kit) -> void:
 					d.cyl(Vector3(x, by + 0.5, bz), 0.06, 1.0, Color("e4e0d0"), false)
 					d.cyl(Vector3(x, by + 0.85, bz), 0.065, 0.2, RED, false)
 				1:
-					# scarecrow
-					d.cyl(Vector3(x, by + 0.9, bz), 0.04, 1.8, WOOD, false)
-					d.cyl(Vector3(x, by + 1.35, bz), 0.035, 1.5, WOOD)
-					d.box(Vector3(x, by + 1.2, bz + 0.03), Vector3(0.4, 0.6, 0.06), Color("5f7ea6"))
-					d.box(Vector3(x, by + 1.72, bz), Vector3(0.2, 0.2, 0.2), Color("d9c38a"))
-					d.cyl(Vector3(x, by + 1.85, bz), 0.17, 0.05, Color("3a3a32"), false)
-					d.cyl(Vector3(x, by + 1.95, bz), 0.1, 0.18, Color("3a3a32"), false)
+					# scarecrow (Tripo model; the boxes are the fallback)
+					if d.prop("scarecrow", Vector3(x, by, bz), 1.0, -90.0, false, false) == null:
+						d.cyl(Vector3(x, by + 0.9, bz), 0.04, 1.8, WOOD, false)
+						d.cyl(Vector3(x, by + 1.35, bz), 0.035, 1.5, WOOD)
+						d.box(Vector3(x, by + 1.2, bz + 0.03), Vector3(0.4, 0.6, 0.06), Color("5f7ea6"))
+						d.box(Vector3(x, by + 1.72, bz), Vector3(0.2, 0.2, 0.2), Color("d9c38a"))
+						d.cyl(Vector3(x, by + 1.85, bz), 0.17, 0.05, Color("3a3a32"), false)
+						d.cyl(Vector3(x, by + 1.95, bz), 0.1, 0.18, Color("3a3a32"), false)
 				2:
 					# wayside shrine (boží muka)
 					d.box(Vector3(x, by + 0.6, bz), Vector3(0.5, 1.2, 0.5), Color("a9a79e"))
@@ -511,7 +515,7 @@ static func jzd(k: Part2Kit) -> void:
 				2:
 					# a hen family: three hens and a rooster scratching
 					for j in 4:
-						hen(d, Vector3(x + j * 0.45, 0, fg + (j % 2) * 0.25), rng, [Color("b58a4a"), Color("d8d2bd"), Color("8a4a3a"), Color("c98a4a")][j])
+						hen(d, Vector3(x + j * 0.45, 0, fg + (j % 2) * 0.25), rng, [Color("b58a4a"), Color("d8d2bd"), Color("8a4a3a"), Color("c98a4a")][j], j == 3)
 				3:
 					puddle(d, Vector3(x, 0, fg), _rx(rng, 0.9, 1.6), Color("3e3a32"))
 					litter(d, rng, x, fg, 3, 1.4)
