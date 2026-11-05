@@ -90,6 +90,8 @@ static func bale(d: Part2Kit, p: Vector3, r := 0.62, color := STRAW) -> void:
 	d.cyl(p + Vector3(0, r, 0.505), r * 0.28, 0.02, color.lightened(0.1), false).rotation_degrees.x = 90
 
 static func bench(d: Part2Kit, p: Vector3, wood := WOOD, yaw := 0.0) -> void:
+	if d.prop("bench", p, 1.0, yaw, false, false) != null:      # assets/tripo/story/bench.glb
+		return
 	var g := Node3D.new()
 	d.root.add_child(g)
 	g.position = p
@@ -167,12 +169,13 @@ static func estate(k: Part2Kit) -> void:
 					prop(d, "junk_bike", Vector3(x, 0, fg), 0.9, _rx(rng, -25, 25))
 					prop(d, "junk_bucket", Vector3(x + 1.4, 0, fg + 0.2), 0.8, _rx(rng, 0, 360))
 				5:
-					# carpet-beating frame (trepák) and a rolled carpet
-					for dx in [-1.2, 1.2]:
-						d.cyl(Vector3(x + dx, 1.2, fg - 0.2), 0.05, 2.4, IRON, false)
-					d.cyl(Vector3(x, 2.35, fg - 0.2), 0.04, 2.4, IRON)
-					d.box(Vector3(x, 1.55, fg - 0.2), Vector3(1.5, 1.5, 0.05), Color("8c4a44"))
-					d.box(Vector3(x, 1.55, fg - 0.17), Vector3(1.2, 1.2, 0.03), Color("c9a64a"))
+					# carpet-beating frame (trepák) and a rolled carpet (Tripo model; the boxes are the fallback)
+					if d.prop("carpet_rack", Vector3(x, 0, fg - 0.2), 1.0, 0.0, false, false) == null:
+						for dx in [-1.2, 1.2]:
+							d.cyl(Vector3(x + dx, 1.2, fg - 0.2), 0.05, 2.4, IRON, false)
+						d.cyl(Vector3(x, 2.35, fg - 0.2), 0.04, 2.4, IRON)
+						d.box(Vector3(x, 1.55, fg - 0.2), Vector3(1.5, 1.5, 0.05), Color("8c4a44"))
+						d.box(Vector3(x, 1.55, fg - 0.17), Vector3(1.2, 1.2, 0.03), Color("c9a64a"))
 				6:
 					# puddle with a few leaves and cigarette ends
 					puddle(d, Vector3(x, 0, fg), _rx(rng, 0.7, 1.3))
@@ -293,11 +296,12 @@ static func industry(k: Part2Kit) -> void:
 					d.box(Vector3(x, 0.9, bz), Vector3(0.5, 0.9, 0.22), RED)
 					d.box(Vector3(x, 0.9, bz + 0.12), Vector3(0.36, 0.7, 0.02), Color("e4e0d0"))
 				2:
-					# dog kennel with a chain
-					d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
-					d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
-					d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
-					d.cyl(Vector3(x + 0.8, 0.15, bz + 0.5), 0.14, 0.05, Color("b7b9b4"), false)
+					# dog kennel with a chain (Tripo model; the boxes are the fallback)
+					if d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
+						d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
+						d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
+						d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
+						d.cyl(Vector3(x + 0.8, 0.15, bz + 0.5), 0.14, 0.05, Color("b7b9b4"), false)
 				3:
 					prop(d, "crate", Vector3(x, 0, bz), 0.65, _rx(rng, 0, 360))
 					prop(d, "crate", Vector3(x + 0.7, 0, bz), 0.65, _rx(rng, 0, 360))
@@ -393,16 +397,18 @@ static func fields_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 					d.cyl(Vector3(x, by + 1.85, bz), 0.17, 0.05, Color("3a3a32"), false)
 					d.cyl(Vector3(x, by + 1.95, bz), 0.1, 0.18, Color("3a3a32"), false)
 			2:
-				# wayside shrine (boží muka)
-				d.box(Vector3(x, by + 0.6, bz), Vector3(0.5, 1.2, 0.5), Color("a9a79e"))
-				d.box(Vector3(x, by + 1.45, bz), Vector3(0.7, 0.55, 0.7), Color("a9a79e"))
-				d.box(Vector3(x, by + 1.75, bz), Vector3(0.9, 0.12, 0.9), RUST)
-				d.box(Vector3(x, by + 1.46, bz + 0.36), Vector3(0.3, 0.3, 0.02), Color("d4a53c"), Color("d4a53c"), 0.3)
+				# wayside shrine (boží muka) (Tripo model; the boxes are the fallback)
+				if d.prop("shrine", Vector3(x, by, bz), 1.0, 0.0, false, false) == null:
+					d.box(Vector3(x, by + 0.6, bz), Vector3(0.5, 1.2, 0.5), Color("a9a79e"))
+					d.box(Vector3(x, by + 1.45, bz), Vector3(0.7, 0.55, 0.7), Color("a9a79e"))
+					d.box(Vector3(x, by + 1.75, bz), Vector3(0.9, 0.12, 0.9), RUST)
+					d.box(Vector3(x, by + 1.46, bz + 0.36), Vector3(0.3, 0.3, 0.02), Color("d4a53c"), Color("d4a53c"), 0.3)
 			3:
-				# beehives
-				for j in 3:
-					d.box(Vector3(x + j * 0.75, by + 0.3, bz), Vector3(0.6, 0.45, 0.5), [Color("d9d4bf"), Color("a8c0cf"), Color("e4c46a")][j])
-					d.box(Vector3(x + j * 0.75, by + 0.56, bz), Vector3(0.68, 0.08, 0.58), Color("6f7a7e"))
+				# beehives (Tripo model; the boxes are the fallback)
+				if d.prop("beehives", Vector3(x + 0.75, by, bz), 1.0, 0.0, false, false) == null:
+					for j in 3:
+						d.box(Vector3(x + j * 0.75, by + 0.3, bz), Vector3(0.6, 0.45, 0.5), [Color("d9d4bf"), Color("a8c0cf"), Color("e4c46a")][j])
+						d.box(Vector3(x + j * 0.75, by + 0.56, bz), Vector3(0.68, 0.08, 0.58), Color("6f7a7e"))
 			4:
 				bale(d, Vector3(x, by, bz), 0.7)
 				bale(d, Vector3(x + 1.5, by, bz + 0.3), 0.65)
@@ -569,10 +575,11 @@ static func jzd(k: Part2Kit) -> void:
 					bale(d, Vector3(x + 1.4, 0, bz), 0.65)
 					bale(d, Vector3(x + 0.7, 0.9, bz), 0.6)
 				4:
-					# dog kennel
-					d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
-					d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
-					d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
+					# dog kennel (Tripo model; the boxes are the fallback)
+					if d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
+						d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
+						d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
+						d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
 				_:
 					# water pump with a bucket
 					d.cyl(Vector3(x, 0.55, bz), 0.07, 1.1, IRON, false)

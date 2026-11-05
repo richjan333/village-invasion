@@ -860,6 +860,12 @@ func _build_pistol() -> Node3D:
 func _build_beam_gun() -> Node3D:
 	var root := Node3D.new()
 	root.name = "BeamGun"
+	var tripo := Art.model("beamgun", false)      # assets/tripo/story/beamgun.glb, centred, muzzle +X; the boxes below are the fallback
+	if tripo:
+		tripo.scale = Vector3.ONE * 0.85
+		tripo.position = Vector3(0.38, -0.12, 0.0)      # the grip sits at x ~ 0.2 like the pistol's
+		root.add_child(tripo)
+		return root
 	var hull := StandardMaterial3D.new()
 	hull.albedo_color = Color(0.72, 0.76, 0.82)
 	hull.metallic = 0.4

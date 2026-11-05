@@ -105,6 +105,8 @@ func begin(spot := "talir") -> void:
 	if has_beam:
 		player.give_weapon("beam")
 		player.switch_weapon()      # the beam gun was picked up after the carbine: the carbine stays in hand
+		if "--p4beam" in OS.get_cmdline_user_args():      # dev shots: keep the beam gun in hand
+			player.equip_weapon("beam")
 	_setup_director(x)
 	_add_interactables(x)
 	player.global_position = Vector3(Part2.world_x(x), 0.05, 0.0)

@@ -25,6 +25,15 @@ PROPS = {
     "hen": ("a plump farmyard hen standing, brown-red feathers, small red comb, orange beak and feet", SIDE, 8000),
     "rooster": ("a proud farmyard rooster standing, glossy red-brown feathers with a long curved green-black tail, big red comb, yellow beak and feet", SIDE, 8000),
     "cmelak": ("small vintage crop duster monoplane, the whole airplane complete in view with generous margins: a fat round bumblebee-yellow fuselage with black stripes, ONE single straight wing on top of the fuselage (a monoplane, NO second wing, NO struts between wings), a chemical hopper behind the open cockpit, a glass bubble canopy, a tail with a fin, fixed landing gear with two wheels, and a smooth round black nose cowling ending in a plain rounded yellow nose cap, NO propeller, NO propeller blades", SIDE, 15000),
+    "saucer_fighter": ("small alien fighter flying saucer: a flat dark gunmetal disc with a ring of glowing teal lights on the rim, a small glossy teal dome on top and two short stubby gun barrels at the front, no beam", "Seen from slightly above and the side.", 10000),
+    "beamgun": ("chunky toy-like sci-fi lifting beam blaster pistol in light silver-gray metal with a dark slate grip, a glowing cyan emitter ring at the muzzle and a glowing cyan energy cell on top, "
+                "the muzzle pointing to the right", SIDE, 8000),
+    "cow_suit": ("a black-and-white spotted cartoon cow standing on four legs wearing a round transparent glass space helmet over its head and a small silver oxygen tank with a hose on its back, funny and cute", SIDE, 12000),
+    "bench": ("a park bench with a wooden slatted seat and back and cast iron side legs, weathered green-brown wood", "Seen from a front three-quarter view slightly from above, the whole bench in view.", 8000),
+    "shrine": ("a Czech wayside shrine (boží muka): a tall slim plastered stone column with a small roofed niche on top holding a tiny painted picture, a little red tiled gable roof and a tiny iron cross on the roof", VIEW, 8000),
+    "beehives": ("three small painted wooden beehives standing side by side in a row on short legs, one cream, one light blue and one yellow, with gray lids", VIEW, 8000),
+    "carpet_rack": ("a village carpet beating rack (trepak): a tall frame of rusty iron pipes with a crossbar and a colourful striped rug thrown over the crossbar", "Seen from the front, the whole rack in view.", 8000),
+    "doghouse": ("a small wooden dog house with a pitched roof of dark tar paper, a round entrance hole, weathered boards painted faded red", VIEW, 8000),
 }
 
 def main():

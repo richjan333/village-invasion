@@ -112,6 +112,10 @@ func _build() -> void:
 			var eye := FlightPlane._box(_body, Vector3(-0.6, 0.0, 0.0), Vector3(0.1, 0.3, 0.3), _glow(Color(1.0, 0.2, 0.15)))
 			eye.name = "Eye"
 		"saucer":
+			var fighter := Art.model("saucer_fighter", false)      # assets/tripo/story: guns to -X, the boxes below are the fallback
+			if fighter:
+				_body.add_child(fighter)
+				return
 			var disc := MeshInstance3D.new()
 			var c := CylinderMesh.new()
 			c.top_radius = 1.3

@@ -163,3 +163,9 @@ houby, slepice, konve, cedule). Vše je zatím procedurální z kvádrů a válc
 Vygenerováno skriptem `tools/tripo_props.py` (statické rekvizity: text → obrázek 5 kr, obrázek → model v3.1 30 kr, normalizace `tools/prepare_uv_prop.py`)
 a `tools/tripo_uv.py uv_commander` (postava s rigem). Zapojení: `Art.UV_PROPS` (přepisuje model stejného jména, `--legacy-uv` vrací původní).
 Výstupy v `assets/tripo/story/`. Zbývá z priority 1: zbraně (brokovnice, karabina) a první várka priority 2 (viz výše).
+
+### Dávka 2 (2026-11-05, večer)
+Další statické rekvizity v `assets/tripo/story/`: `saucer_fighter` (nepřítel v letu, `FlightEnemy` kind saucer), `beamgun` (paprskomet v ruce, `Player._build_beam_gun`),
+`cow_suit` (kráva ve skafandru v bublinách, `Part4Build._bubble`), `bench` (`Detail.bench`), `shrine` (boží muka), `beehives` (3 úly), `carpet_rack` (trepák), `doghouse` (bouda; dvě místa v `detail_pass.gd`).
+Všechno má ve skriptech záložní kvádrovou verzi. Orientaci (kam míří „předek“ modelu) je u každého modelu potřeba ověřit Blenderem, Tripo ji nedrží stejně.
+Dev flag `--p4beam` drží paprskomet v ruce při `--start=mustek`. Zbraně hráče (brokovnice, karabina) zůstávají procedurální: jsou svázané s pěstmi a animací zásobníku/závěru.

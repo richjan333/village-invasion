@@ -312,7 +312,13 @@ static func _bubble(k: Part2Kit, pos: Vector3, r: float, suit: bool, cow_scale: 
 	holder.set_meta("y0", pos.y)
 	holder.set_meta("phase", randf() * TAU)
 	k.root.add_child(holder)
-	var cow := Part2Kit.new(holder).prop("cow" if int(pos.x) % 2 == 0 else "cow2", Vector3(0, -r * 0.62, 0), cow_scale, 90.0 + randf_range(-25.0, 25.0), false, false)
+	var suited := false
+	var cow: Node3D = null
+	if suit:      # assets/tripo/story/cow_suit.glb: the helmet and the tank are part of the model
+		cow = Part2Kit.new(holder).prop("cow_suit", Vector3(0, -r * 0.62, 0), cow_scale, 90.0 + randf_range(-25.0, 25.0), false, false)
+		suited = cow != null
+	if cow == null:
+		cow = Part2Kit.new(holder).prop("cow" if int(pos.x) % 2 == 0 else "cow2", Vector3(0, -r * 0.62, 0), cow_scale, 90.0 + randf_range(-25.0, 25.0), false, false)
 	if cow == null:
 		cow = Node3D.new()
 		holder.add_child(cow)
@@ -334,7 +340,7 @@ static func _bubble(k: Part2Kit, pos: Vector3, r: float, suit: bool, cow_scale: 
 	sphere.material_override = mat
 	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(sphere)
-	if suit:      # the cow in the space suit (gag): a helmet over the head end and an oxygen tank on its back
+	if suit and not suited:      # the cow in the space suit (gag): a helmet over the head end and an oxygen tank on its back
 		var hk := Part2Kit.new(holder)
 		var helmet := hk.box(Vector3(r * 0.45, -r * 0.1, 0), Vector3(0.55, 0.55, 0.55), Color("e4eef4"), Color("9fe8ff"), 0.4)
 		helmet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
