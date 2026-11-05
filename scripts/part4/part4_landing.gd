@@ -176,6 +176,86 @@ func _build_world() -> void:
 		bz.position = Vector3(PEN.x - 3.0, 0.0, 2.2)
 		bz.scale = Vector3.ONE * 1.3
 		add_child(bz)
+	_dress_farm()
+
+func _model(model: String, pos: Vector3, scale_f: float, yaw := 0.0) -> Node3D:
+	var m := Art.model(model, false)
+	if m:
+		m.position = pos
+		m.scale = Vector3.ONE * scale_f
+		m.rotation_degrees.y = yaw
+		add_child(m)
+	return m
+
+func _cyl(pos: Vector3, r: float, h: float, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	mi.mesh = cm
+	mi.material_override = _mat(color)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+# Detail pass (2026-11-05): the farm waits for its cows. Neighbours in the yard, a bed-sheet banner, hens, churns on the ramp, bales,
+# the silo and the old tractor, a trough in the pen and the telegraph line along the back.
+func _dress_farm() -> void:
+	for v in [["villager_old", Vector3(3.5, 0.0, 4.2), -70.0], ["villager_f2", Vector3(-1.8, 0.0, 5.2), -110.0], ["villager_cap", Vector3(23.6, 0.0, 3.4), -130.0],
+			["villager_m3", Vector3(-11.5, 0.0, 4.6), -60.0], ["villager_f3", Vector3(25.2, 0.0, 1.6), -150.0]]:
+		var name_v := String(v[0])
+		var m: Node3D = null
+		if name_v != "villager_old" and Art.has_tripo_carrier(name_v + "_tuck"):
+			m = _model(name_v + "_tuck", v[1], 1.3, float(v[2]))      # arms bent in front: holding their breath, not a shotgun
+		if m == null:
+			m = _model(name_v, v[1], 1.3, float(v[2]))
+		if m:
+			for gun in m.find_children("GunPivot", "Node3D", true, false):
+				(gun as Node3D).visible = false
+	# the banner, painted on a bed sheet between two poles
+	for bx in [-4.5, 3.5]:
+		_box(self, Vector3(bx, 2.0, -6.4), Vector3(0.14, 4.0, 0.14), Color("5a4a36"))
+	_box(self, Vector3(-0.5, 3.2, -6.4), Vector3(7.6, 1.4, 0.05), Color("f2efe6"))
+	var bl := Label3D.new()
+	bl.text = "VÍTEJTE DOMA, KRAVIČKY!"
+	bl.font_size = 64
+	bl.pixel_size = 0.0075
+	bl.modulate = Color("b0322a")
+	bl.position = Vector3(-0.5, 3.2, -6.35)
+	add_child(bl)
+	# hens by the barn, churns on the ramp of the cow shed, bales and a stack behind the pen
+	for i in 6:
+		_model("rooster" if i == 0 else "hen", Vector3(-14.0 + i * 1.1 + sin(i * 2.3) * 0.4, 0.0, -2.6 + cos(i * 1.7) * 0.8), 1.0, i * 67.0)
+	_box(self, Vector3(-1.6, 0.4, -8.2), Vector3(3.6, 0.8, 1.6), Color("8c8f86"))
+	for i in 6:
+		_cyl(Vector3(-3.0 + i * 0.55, 1.07, -8.2 + (i % 2) * 0.4), 0.17, 0.54, Color("a9aeab"))
+	for i in 4:
+		var b := _cyl(Vector3(24.5 + (i % 2) * 1.3, 0.62, -7.5 - (i / 2) * 1.4), 0.62, 1.0, Color("c9a95a"))
+		b.rotation_degrees.x = 90
+	var stack := _cyl(Vector3(29.0, 1.8, -12.0), 2.0, 3.6, Color("b59a52"))
+	(stack.mesh as CylinderMesh).top_radius = 0.6
+	# the silo and the farm's old tractor
+	_cyl(Vector3(-29.0, 7.0, -16.0), 2.6, 14.0, Color("b8b4a8"))
+	var dome := MeshInstance3D.new()
+	var ds := SphereMesh.new()
+	ds.radius = 2.7
+	ds.height = 2.6
+	dome.mesh = ds
+	dome.material_override = _mat(Color("8a8f96"))
+	dome.position = Vector3(-29.0, 14.0, -16.0)
+	add_child(dome)
+	_model("tractor", Vector3(-31.0, 0.0, -4.0), 1.0, 20.0)
+	# a water trough in the pen and the telegraph line at the back
+	_box(self, Vector3(PEN.y - 2.0, 0.35, -4.4), Vector3(2.4, 0.5, 0.7), Color("6a6f72"))
+	_box(self, Vector3(PEN.y - 2.0, 0.58, -4.4), Vector3(2.2, 0.04, 0.5), Color("4f6670"), Color("6f8a96"), 0.2)
+	for i in 7:
+		var px := -45.0 + i * 16.0
+		_box(self, Vector3(px, 3.6, -19.0), Vector3(0.22, 7.2, 0.22), Color("5b4a36"))
+		_box(self, Vector3(px, 6.9, -19.0), Vector3(0.12, 0.12, 1.6), Color("5b4a36"))
+		if i < 6:
+			for wz in [-19.6, -18.4]:
+				_box(self, Vector3(px + 8.0, 6.85, wz), Vector3(16.0, 0.03, 0.03), Color("2c2c2c"))
 
 func _build_saucer() -> void:
 	saucer = Node3D.new()

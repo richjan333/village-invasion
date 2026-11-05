@@ -90,6 +90,7 @@ static func build(k: Part2Kit) -> void:
 	_corridor(k, HALL_X1, BRIDGE_X0, "C")
 	_bridge(k)
 	_heal_panels(k)
+	ShipDetails.build(k)      # the clutter, steam and blinking lamps (scripts/part4/ship_details.gd)
 
 # ------------------------------------------------------------------------------------------------ helpers
 

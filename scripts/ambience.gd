@@ -134,6 +134,19 @@ const PROFILES := {
 		["crow", 35.0, 80.0, -19.0, 0.9, 1.1],
 		["sparrow", 10.0, 24.0, -25.0, 0.9, 1.12],
 	]},
+	# Part 4, the mother ship: wind on the open deck, machine hum and hissing valves inside, the cows in their hall.
+	"TALÍŘ – PALUBA": {"beds": {"wind": -16.0, "industry": -30.0}, "accents": [
+		["clank", 12.0, 30.0, -24.0, 0.6, 0.75],
+	]},
+	"TALÍŘ": {"beds": {"industry": -23.0, "room": -24.0}, "accents": [
+		["steam", 8.0, 18.0, -21.0, 0.8, 1.0],
+		["clank", 9.0, 22.0, -22.0, 0.55, 0.75],
+	]},
+	"TALÍŘ – HALA DOBYTKA": {"beds": {"industry": -25.0, "room": -23.0}, "accents": [
+		["moo", 6.0, 15.0, -17.0, 0.92, 1.08],
+		["steam", 12.0, 26.0, -22.0, 0.8, 1.0],
+		["clank", 14.0, 30.0, -24.0, 0.55, 0.75],
+	]},
 }
 const INDOOR := "DOMEK"
 
@@ -199,6 +212,10 @@ func _current_zone() -> String:
 	var x := p.global_position.x
 	if Game.part2:
 		x = Part2.route_x(x)
+	if Part4Story.active:      # part 4: inside the mother ship (its route x lies past the last zone, which would play the airfield's larks)
+		if x < Part4Build.DECK_X1:
+			return "TALÍŘ – PALUBA"
+		return "TALÍŘ – HALA DOBYTKA" if x >= Part4Build.HALL_X0 and x < Part4Build.HALL_X1 else "TALÍŘ"
 	if x >= _zone_x0 and x < _zone_x1:      # still inside the cached zone: no lookup
 		return _zone
 	var zones: Array = Level.ZONES
