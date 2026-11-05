@@ -68,6 +68,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		k.box(Vector3(END_X, 1.0, z), Vector3(0.12, 2.0, 0.12), Color("6e7470"))
 	k.box(Vector3(END_X, 1.6, -2.0), Vector3(0.05, 0.05, 12.0), Color("8c8c8c"))
 	k.solid(Vector3(END_X + 0.5, 4.0, 0.0), Vector3(1.0, 8.0, 6.0))
+	P3Details.letiste(k)
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
@@ -117,7 +118,7 @@ static func _tower(k: Part2Kit) -> void:
 	for i in 6:
 		c.box(Vector3(2659.5 + i * 1.4, 13.15, -1.66), Vector3(0.5, 0.12, 0.05), Color("ffb347") if i % 2 else Color("7cf0a8"), Color("ffb347") if i % 2 else Color("7cf0a8"), 1.6)
 	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(2663, 16.1, -0.9), 52, 0.0042, Color("ffe9a8"))
-	k.label("VĚŽ", Vector3(2663, 10.0, -1.55), 96, 0.006, Color("e8e4d8"))
+	k.label("VĚŽ", Vector3(2663, 8.0, -1.55), 96, 0.006, Color("e8e4d8"))      # between the window rows
 	# a beacon on the roof
 	c.box(Vector3(2663, 16.0, -1.6), Vector3(0.4, 0.5, 0.4), Color("ff5a3a"), Color("ff3a1a"), 2.5)
 	Life.finish(c)
@@ -175,9 +176,11 @@ static func _segment(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) ->
 
 static func _windsock(k: Part2Kit, at: Vector3) -> void:
 	k.cyl(at + Vector3(0, 3.5, 0), 0.08, 7.0, Color("9a9d98"), false)
+	var sock := P3Spin.make(k.root, at + Vector3(0, 6.85, 0), 0.9, 0.22)      # swings on its pole in the gusts
+	var sk := Part2Kit.new(sock)
+	sk.cyl(Vector3(0.05, 0, 0), 0.46, 0.06, Color("9a9d98"))
 	for i in 4:
-		var seg := k.cyl(at + Vector3(0.7 + i * 0.75, 6.8 - i * 0.08, 0), 0.42 - i * 0.07, 0.72, Color("f07a2a") if i % 2 == 0 else Color("f2efe6"))
-		seg.rotation.y = 0.0
+		sk.cyl(Vector3(0.7 + i * 0.75, -0.05 - i * 0.1, 0), 0.42 - i * 0.07, 0.72, Color("f07a2a") if i % 2 == 0 else Color("f2efe6"))
 
 # The hangar stands behind the apron with its big doors facing the camera; Part3Story slides them apart.
 static func _hangar(k: Part2Kit) -> void:

@@ -3,6 +3,9 @@ extends Node3D
 # What the plane flies over (grey box): recycled ground tiles with field strips and trees, cloud banks in the middle section,
 # the cloud sea and the mothership with its landing deck at the end, the beam columns, and a far silhouette of the ship
 # that grows as the flight goes on. Only TILES ground tiles exist at a time; they are rebuilt when the camera moves on.
+# Detail pass (2026-11-05): villages with a church, farmsteads, haystacks, power line poles, ponds and a smoking house on the
+# tiles; flocks of birds that the plane overtakes; far cloud layers in the middle; the Tripo mothership as the far silhouette and
+# over the grey hull, with patrol saucers circling it.
 
 const TILE := 160.0
 const TILES := 4
@@ -19,6 +22,16 @@ var _tree_mm: Array[MultiMeshInstance3D] = []
 var _ground_mat: StandardMaterial3D
 var _beams: Array[Dictionary] = []
 var _far_ship: Node3D
+var _house_mm: Array[MultiMeshInstance3D] = []
+var _stack_mm: Array[MultiMeshInstance3D] = []
+var _pole_mm: Array[MultiMeshInstance3D] = []
+var _church_mm: Array[MultiMeshInstance3D] = []
+var _smoke: Array[CPUParticles3D] = []
+var _birds: MultiMeshInstance3D
+var _patrol: Array[Node3D] = []
+const FLOCKS := [[260.0, -18.0, 12.0], [640.0, -28.0, 16.0], [1060.0, -15.0, 10.0], [1420.0, -32.0, 18.0], [1760.0, -20.0, 14.0],
+	[2350.0, -24.0, 6.0], [3000.0, -30.0, 10.0]]      # route x, z, height over the cruise line
+const FLOCK_N := 9
 
 func build() -> void:
 	_ground_mat = StandardMaterial3D.new()
@@ -39,6 +52,12 @@ func build() -> void:
 		mm.multimesh = m
 		add_child(mm)
 		_tree_mm.append(mm)
+		_house_mm.append(_slot_mm(_house_mesh()))
+		_stack_mm.append(_slot_mm(_stack_mesh()))
+		_pole_mm.append(_slot_mm(_pole_mesh()))
+		_church_mm.append(_slot_mm(_church_mesh()))
+		_smoke.append(_smoke_column())
+	_build_birds()
 	_build_cloud_banks()
 	_build_cloud_sea()
 	_build_ship()
@@ -53,6 +72,10 @@ func build() -> void:
 	disc.mesh = c
 	disc.material_override = _flat(Color(0.32, 0.34, 0.4), 0.0)
 	_far_ship.add_child(disc)
+	var far_model := _fit_model("mothership", 120.0)      # the Tripo ship over the grey disc; the disc stays as the fallback
+	if far_model:
+		disc.visible = false
+		_far_ship.add_child(far_model)
 
 func update(cam: Vector3, clock: float) -> void:
 	var first := int(floor((cam.x - TILE * 0.75) / TILE))
@@ -67,6 +90,10 @@ func update(cam: Vector3, clock: float) -> void:
 		_fill_tile(slot, k)
 	for b in _beams:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
+	_update_birds(cam, clock)
+	for i in _patrol.size():      # patrol saucers circle the mothership far behind the flight plane
+		var a := clock * 0.12 + i * TAU / _patrol.size()
+		_patrol[i].position = Vector3(SHIP_X - 260.0 + cos(a) * 420.0, FlightRoute.DECK_Y + 30.0 + 18.0 * sin(a * 2.0 + i), SHIP_Z + 180.0 + sin(a) * 140.0)
 	# Far silhouette: rides with the camera, closer and bigger with progress, gone once the real ship is in view.
 	var p := clampf(cam.x / FlightRoute.SECTIONS[2].x0, 0.0, 1.0)
 	_far_ship.visible = cam.x < FlightRoute.SECTIONS[2].x0 + 300.0
@@ -110,18 +137,26 @@ func _fill_tile(slot: int, k: int) -> void:
 		var x := x0 + rng.randf() * TILE
 		var z := rng.randf_range(-60.0, -14.0) if wood else (-16.0 if rng.randf() < 0.5 else -34.0) + rng.randf_range(-1.5, 1.5)
 		var s := rng.randf_range(0.8, 1.4)
+		if _wet(x, z):
+			continue
 		xs.append(Transform3D(Basis.from_scale(Vector3(s, s * rng.randf_range(0.9, 1.3), s)), Vector3(x, FlightRoute.ground(x) + _bump(x, z), z)))
 	var mm := _tree_mm[slot].multimesh
 	mm.instance_count = xs.size()
 	for i in xs.size():
 		mm.set_instance_transform(i, xs[i])
+	_fill_extras(slot, k, x0, rng)
 
 static func _bump(x: float, z: float) -> float:
 	return 0.0 if z > -3.0 else (0.8 * sin(x * 0.05 + z * 0.13) + 0.004 * -z * 6.0)
 
+static func _wet(x: float, z: float) -> bool:      # inside a fish pond (row 3 of the tile, see _field_color)
+	return z < -20.0 and z > -42.0 and posmod(int(floor(x / 44.0)), 11) == 4
+
 static func _field_color(x: float, row: int) -> Color:
 	var cols := [Color(0.42, 0.55, 0.24), Color(0.62, 0.6, 0.3), Color(0.35, 0.47, 0.2), Color(0.52, 0.4, 0.26), Color(0.48, 0.6, 0.3)]
 	var i := posmod(int(floor(x / 44.0)) * 3 + row * 2, cols.size())
+	if row == 3 and posmod(int(floor(x / 44.0)), 11) == 4:
+		return Color(0.32, 0.46, 0.55)      # a fish pond
 	return cols[i] if row > 0 else Color(0.5, 0.44, 0.32)   # the front strip is a field road
 
 static func _tree_mesh() -> Mesh:
@@ -157,6 +192,236 @@ static func _add_colored(st: SurfaceTool, mesh: PrimitiveMesh, at: Vector3, c: C
 	for i in idx:
 		st.add_vertex(verts[i] + at)
 
+# ------------------------------------------------------------ detail pass: villages, stacks, poles, smoke, birds, patrols
+
+func _slot_mm(mesh: Mesh) -> MultiMeshInstance3D:
+	var mi := MultiMeshInstance3D.new()
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	m.mesh = mesh
+	mi.multimesh = m
+	add_child(mi)
+	return mi
+
+static func _fill(mi: MultiMeshInstance3D, xs: Array[Transform3D]) -> void:
+	mi.multimesh.instance_count = xs.size()
+	for i in xs.size():
+		mi.multimesh.set_instance_transform(i, xs[i])
+
+static func _at(x: float, z: float, s: float, yaw := 0.0) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(x, FlightRoute.ground(x) + _bump(x, z), z))
+
+# Every fourth tile has a village (houses round a church), the others a farmstead or two; haystacks in the fields, a power line.
+func _fill_extras(slot: int, k: int, x0: float, rng: RandomNumberGenerator) -> void:
+	var houses: Array[Transform3D] = []
+	var stacks: Array[Transform3D] = []
+	var poles: Array[Transform3D] = []
+	var church: Array[Transform3D] = []
+	var village := posmod(k, 4) == 2
+	if village:
+		var vx := x0 + rng.randf_range(40.0, 110.0)
+		church.append(_at(vx, -44.0, 1.0))
+		for i in rng.randi_range(10, 15):
+			var hx := vx + rng.randf_range(-38.0, 38.0)
+			var hz := rng.randf_range(-58.0, -26.0)
+			if absf(hx - vx) < 6.0 and absf(hz + 44.0) < 6.0:
+				continue
+			if not _wet(hx, hz):
+				houses.append(_at(hx, hz, rng.randf_range(0.85, 1.2), [0.0, PI * 0.5][rng.randi() % 2]))
+	else:
+		for f in rng.randi_range(1, 2):
+			var fx := x0 + rng.randf_range(10.0, TILE - 10.0)
+			var fz := rng.randf_range(-55.0, -30.0)
+			for i in 3:
+				if not _wet(fx + i * 7.5, fz - (i % 2) * 5.0):
+					houses.append(_at(fx + i * 7.5, fz - (i % 2) * 5.0, rng.randf_range(0.9, 1.3), PI * 0.5 * (i % 2)))
+	for i in 10:
+		var sx := x0 + rng.randf() * TILE
+		var sz := rng.randf_range(-40.0, -10.0)
+		if not _wet(sx, sz):
+			stacks.append(_at(sx, sz, rng.randf_range(0.8, 1.2)))
+	var px := x0
+	while px < x0 + TILE:
+		poles.append(_at(px, -47.0, 1.0))
+		px += 40.0
+	_fill(_house_mm[slot], houses)
+	_fill(_stack_mm[slot], stacks)
+	_fill(_pole_mm[slot], poles)
+	_fill(_church_mm[slot], church)
+	# One house in the village burns after the night's raid: a smoke column leaning with the wind.
+	var sm := _smoke[slot]
+	sm.emitting = village and x0 < FlightRoute.SECTIONS[1].x1 and not houses.is_empty()
+	if sm.emitting:
+		sm.position = houses[0].origin + Vector3(0, 4.0, 0)
+		sm.restart()
+
+static func _house_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var walls := BoxMesh.new()
+	walls.size = Vector3(6.0, 3.4, 5.0)
+	_add_colored(st, walls, Vector3(0, 1.7, 0), Color(0.9, 0.86, 0.76))
+	var roof := PrismMesh.new()
+	roof.size = Vector3(6.8, 2.4, 5.6)
+	_add_colored(st, roof, Vector3(0, 4.6, 0), Color(0.62, 0.26, 0.18))
+	var door := BoxMesh.new()
+	door.size = Vector3(1.0, 1.9, 0.1)
+	_add_colored(st, door, Vector3(-1.4, 0.95, 2.52), Color(0.36, 0.26, 0.18))
+	var win := BoxMesh.new()
+	win.size = Vector3(1.0, 0.9, 0.1)
+	_add_colored(st, win, Vector3(1.3, 1.9, 2.52), Color(0.25, 0.32, 0.38))
+	return _commit(st)
+
+static func _church_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nave := BoxMesh.new()
+	nave.size = Vector3(14.0, 6.0, 7.0)
+	_add_colored(st, nave, Vector3(4.0, 3.0, 0), Color(0.93, 0.9, 0.8))
+	var roof := PrismMesh.new()
+	roof.size = Vector3(14.6, 3.6, 7.6)
+	_add_colored(st, roof, Vector3(4.0, 7.8, 0), Color(0.45, 0.24, 0.18))
+	var tower := BoxMesh.new()
+	tower.size = Vector3(3.6, 15.0, 3.6)
+	_add_colored(st, tower, Vector3(-4.6, 7.5, 0), Color(0.95, 0.92, 0.82))
+	var spire := CylinderMesh.new()
+	spire.top_radius = 0.0
+	spire.bottom_radius = 2.4
+	spire.height = 7.0
+	spire.radial_segments = 8
+	_add_colored(st, spire, Vector3(-4.6, 18.5, 0), Color(0.3, 0.42, 0.36))
+	return _commit(st)
+
+static func _stack_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c := CylinderMesh.new()
+	c.top_radius = 0.5
+	c.bottom_radius = 1.7
+	c.height = 2.8
+	c.radial_segments = 8
+	_add_colored(st, c, Vector3(0, 1.4, 0), Color(0.78, 0.66, 0.36))
+	return _commit(st)
+
+static func _pole_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var p := BoxMesh.new()
+	p.size = Vector3(0.35, 10.0, 0.35)
+	_add_colored(st, p, Vector3(0, 5.0, 0), Color(0.42, 0.34, 0.26))
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.25, 0.25, 3.2)
+	_add_colored(st, bar, Vector3(0, 9.4, 0), Color(0.42, 0.34, 0.26))
+	var wire := BoxMesh.new()      # the wire to the next pole (40 m)
+	wire.size = Vector3(40.0, 0.06, 0.06)
+	for z in [-1.3, 1.3]:
+		_add_colored(st, wire, Vector3(20.0, 9.1, z), Color(0.2, 0.2, 0.2))
+	return _commit(st)
+
+static func _commit(st: SurfaceTool) -> Mesh:
+	st.generate_normals()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 1.0
+	var mesh := st.commit()
+	mesh.surface_set_material(0, m)
+	return mesh
+
+func _smoke_column() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 70
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.local_coords = false
+	p.direction = Vector3(0.15, 1, 0)
+	p.spread = 14.0
+	p.initial_velocity_min = 2.6
+	p.initial_velocity_max = 3.6
+	p.gravity = Vector3(0.55, -0.05, 0)
+	p.damping_min = 0.1
+	p.damping_max = 0.2
+	p.angle_min = -180
+	p.angle_max = 180
+	p.scale_amount_min = 2.2
+	p.scale_amount_max = 3.6
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 2.4))
+	p.scale_amount_curve = curve
+	var quad := QuadMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = RouteLife._puff()
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	quad.material = mat
+	p.mesh = quad
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.1, 1.0])
+	ramp.colors = PackedColorArray([Color(0.22, 0.21, 0.22, 0.0), Color(0.26, 0.25, 0.26, 0.55), Color(0.55, 0.55, 0.58, 0.0)])
+	p.color_ramp = ramp
+	p.emitting = false
+	add_child(p)
+	return p
+
+# Flocks the plane overtakes: each flies on slowly from its own spot, wings beating; only the near ones are drawn.
+func _build_birds() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := BoxMesh.new()
+	body.size = Vector3(0.5, 0.14, 0.14)
+	_add_colored(st, body, Vector3.ZERO, Color(0.12, 0.12, 0.13))
+	var wing := BoxMesh.new()
+	wing.size = Vector3(0.22, 0.03, 0.55)
+	for z in [-0.3, 0.3]:
+		_add_colored(st, wing, Vector3(-0.02, 0.04, z), Color(0.15, 0.15, 0.16))
+	_birds = _slot_mm(_commit(st))
+	_birds.multimesh.instance_count = FLOCKS.size() * FLOCK_N
+
+func _update_birds(cam: Vector3, clock: float) -> void:
+	var mm := _birds.multimesh
+	for f in FLOCKS.size():
+		var fl: Array = FLOCKS[f]
+		var head := Vector3(float(fl[0]) + clock * 9.0, FlightRoute.cruise_y(float(fl[0])) + float(fl[2]), float(fl[1]))
+		var near := absf(head.x - cam.x) < 160.0
+		for i in FLOCK_N:
+			var j := f * FLOCK_N + i
+			if not near:
+				mm.set_instance_transform(j, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+				continue
+			var side := 1.0 if i % 2 else -1.0
+			var rank := float((i + 1) / 2)
+			var p := head + Vector3(-rank * 1.6, sin(clock * 1.3 + i) * 0.3, side * rank * 1.3)
+			var beat := 0.35 + 0.65 * absf(sin(clock * 9.0 + i * 0.7))
+			mm.set_instance_transform(j, Transform3D(Basis.from_scale(Vector3(1.4, 1.4 * beat, 1.4 + 0.6 * beat)), p))
+
+# A model from Art, scaled to `width` metres across (its widest horizontal extent), centred on its own origin.
+static func _fit_model(model: String, width: float) -> Node3D:
+	var n := Art.model(model, false)
+	if n == null:
+		return null
+	var box := AABB()
+	var first := true
+	var meshes: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		meshes.append(n)      # a single-mesh model is unwrapped down to the mesh itself
+	for mi: MeshInstance3D in meshes:
+		var b := mi.get_aabb() if mi == n else mi.transform * mi.get_aabb()
+		var p := mi.get_parent()
+		while mi != n and p != n and p is Node3D:
+			b = (p as Node3D).transform * b
+			p = p.get_parent()
+		box = b if first else box.merge(b)
+		first = false
+	var w := maxf(box.size.x, box.size.z)
+	if w > 0.0:
+		n.scale = Vector3.ONE * (width / w)
+		n.position = -box.get_center() * n.scale.x
+	return n
+
 # Middle section: big soft cloud banks, some in the flight plane (they hide what is behind them).
 func _build_cloud_banks() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -178,6 +443,23 @@ func _build_cloud_banks() -> void:
 		c.scale = Vector3(r * 2.2, r * 0.7, r)
 		add_child(c)
 		x += rng.randf_range(18.0, 45.0)
+	# far layers behind, paler: the sky has depth instead of one row of puffs
+	var far := _flat(Color(0.96, 0.96, 0.98, 0.35), 0.0)
+	far.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	far.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	x = 1650.0
+	while x < 3900.0:
+		var c := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 1.0
+		sph.height = 2.0
+		c.mesh = sph
+		c.material_override = far
+		var r := rng.randf_range(30.0, 60.0)
+		c.position = Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-30.0, 25.0), rng.randf_range(-260.0, -140.0))
+		c.scale = Vector3(r * 2.6, r * 0.5, r)
+		add_child(c)
+		x += rng.randf_range(60.0, 120.0)
 
 func _build_cloud_sea() -> void:
 	var sea := MeshInstance3D.new()
@@ -231,6 +513,18 @@ func _build_ship() -> void:
 	dome.position.y = 15.0
 	dome.material_override = _flat(Color(0.36, 0.5, 0.56), 0.0)
 	ship.add_child(dome)
+	var tripo := _fit_model("mothership", SHIP_R * 2.0)      # the Tripo ship dresses the grey hull (the hull keeps the shape the flight needs)
+	if tripo:
+		tripo.position.y += 8.0
+		ship.add_child(tripo)
+		dome.visible = false
+	for i in 6:
+		var sau := Art.model("drone", false)
+		if sau == null:
+			break
+		sau.scale = Vector3.ONE * 6.0
+		add_child(sau)
+		_patrol.append(sau)
 	var lights := _flat(Color(0.3, 1.0, 0.85), 3.0)
 	for i in 48:
 		var a := TAU * i / 48.0

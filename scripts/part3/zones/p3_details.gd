@@ -166,7 +166,173 @@ static func pole3(k: Part2Kit, shed_x: float) -> void:
 	Life.finish(d)
 	_mist(k, 2426.0, 2580.0, 9901, Color(0.95, 0.94, 0.9, 0.1), -8.0, 0.7)
 
+# ------------------------------------------------------------ the airfield (round 2)
+# A working crop-dusting strip the morning after: the second Čmelák on blocks, the fuel bowser, chemical tanks and sacks on pallets,
+# runway edge lights and a landing T, a turning radar and anemometer on the tower, crows on the fence, a workbench in the hangar,
+# and the small things in front of the apron (chocks, a hand pump on a drum, a hose, a wheelbarrow, an extinguisher).
+static func letiste(k: Part2Kit) -> void:
+	D.set_amp(0.0)
+	D._run(k, "P3AirfieldFront", 2600.0, 2796.0, 26330, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+		_apron_front(d, rng, xa, xb))
+	var d := Life.chunk(k, "P3AirfieldSpots")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8841
+	# the second Čmelák, on blocks with its cowling open and no propeller
+	var wreck := k.prop("cmelak", Vector3(2622.0, 0.0, -17.0), 1.3, 200.0, false, false)
+	if wreck:
+		wreck.position.y = 0.3 - _lowest(wreck)      # its wheels on the blocks
+	else:
+		d.box(Vector3(2622.0, 1.2, -17.0), Vector3(5.5, 1.1, 1.1), Color("e2b23a"))
+	for dx in [-1.0, 1.2]:
+		d.box(Vector3(2622.0 + dx, 0.18, -17.0), Vector3(0.6, 0.36, 2.6), WOOD)
+	D.sign_post(d, Vector3(2617.0, 0, -14.0), "MIMO PROVOZ\nČEKÁ NA DÍLY", 1.5, 0.6, Color("e8e4d8"), Color("8a2a24"))
+	# the fuel bowser
+	var bx := 2688.0
+	d.cyl(Vector3(bx, 1.5, -13.0), 1.0, 4.8, Color("c8423a"))
+	for e in [-2.4, 2.4]:
+		d.cyl(Vector3(bx + e, 1.5, -13.0), 1.02, 0.08, Color("8a2a24"))
+	d.box(Vector3(bx, 0.5, -13.0), Vector3(5.2, 0.25, 1.4), IRON)
+	for wx in [-1.6, 1.6]:
+		for wz in [-0.9, 0.9]:
+			d.cyl(Vector3(bx + wx, 0.45, -13.0 + wz), 0.45, 0.25, Color("26282a"), false).rotation_degrees.x = 90
+	d.box(Vector3(bx + 3.2, 0.5, -13.0), Vector3(1.6, 0.08, 0.08), IRON)
+	d.label("PHM  HOŘLAVÉ", Vector3(bx, 1.5, -11.96), 44, 0.0035, Color("f2efe6"), Color("8a2a24"))
+	# chemical tanks in their cages and sacks on pallets by the hangar
+	for i in 3:
+		var tx := 2700.0 + i * 1.4
+		d.box(Vector3(tx, 0.62, -8.2), Vector3(1.1, 1.0, 1.1), Color("e8e8e0"))
+		d.box(Vector3(tx, 0.1, -8.2), Vector3(1.2, 0.2, 1.2), WOOD)
+		for c in [-0.56, 0.56]:
+			d.box(Vector3(tx + c, 0.65, -7.64), Vector3(0.04, 1.05, 0.04), IRON)
+		d.box(Vector3(tx, 0.4, -7.64), Vector3(0.45, 0.25, 0.02), Color("3f6f8f"))
+	for p in 2:      # in front: the opened hangar doors slide over everything just behind the apron
+		var px := 2782.0 + p * 1.6
+		d.box(Vector3(px, 0.08, 4.0), Vector3(1.2, 0.16, 1.0), WOOD)
+		for j in 6:
+			d.box(Vector3(px + (j % 2) * 0.5 - 0.25, 0.3 + (j / 2) * 0.24, 4.0), Vector3(0.48, 0.22, 0.85), Color("e6e2d6"))
+	# the loading conveyor that fills the hopper, past the end of the hangar
+	var conv := d.box(Vector3(2792.0, 1.6, -11.0), Vector3(6.0, 0.3, 0.8), Color("c2a158"))
+	conv.rotation_degrees.z = 22
+	for cx in [-2.0, 2.0]:
+		d.box(Vector3(2792.0 + cx, 0.4 + (cx + 2.0) * 0.55, -11.0), Vector3(0.12, 0.8 + (cx + 2.0) * 1.1, 0.12), IRON)
+	# runway edge lights and the landing T
+	var x := 2580.0
+	while x < 2830.0:
+		for z: float in [-26.4, -41.6]:
+			d.box(Vector3(x + 9.0, 0.25, z), Vector3(0.25, 0.3, 0.25), Color("ffd060"), Color("ffc040"), 1.4)
+		x += 18.0
+	d.box(Vector3(2645.0, 0.04, -33.0), Vector3(8.0, 0.05, 1.2), Color("f2efe6"))
+	d.box(Vector3(2648.5, 0.04, -33.0), Vector3(1.2, 0.05, 6.0), Color("f2efe6"))
+	# crows on the fence
+	for i in 5:
+		var cx := 2602.0 + i * 37.0 + rng.randf_range(-3.0, 3.0)
+		d.box(Vector3(cx, 1.6, -6.6), Vector3(0.28, 0.16, 0.14), Color("1b1d20"))
+		d.box(Vector3(cx + 0.15, 1.7, -6.6), Vector3(0.1, 0.1, 0.09), Color("1b1d20"))
+	# inside the hangar: a workbench with tools on the back wall, a spare propeller, drums
+	d.box(Vector3(2735.0, 0.5, -19.6), Vector3(3.0, 1.0, 0.8), WOOD)
+	d.box(Vector3(2735.0, 1.8, -20.25), Vector3(3.0, 1.4, 0.05), Color("8a8d84"))
+	for i in 7:
+		d.box(Vector3(2733.8 + i * 0.4, 1.8 + (i % 3) * 0.2, -20.2), Vector3(0.06, 0.4, 0.04), Color("3a3f44"))
+	var prop_spare := d.box(Vector3(2768.0, 1.4, -19.9), Vector3(0.18, 2.6, 0.08), Color("3a2c22"))
+	prop_spare.rotation_degrees.z = 12
+	for i in 3:
+		D.barrel(d, Vector3(2766.0 + i * 0.7, 0, -18.4), [Color("3f6f8f"), D.RUST, Color("c8423a")][i])
+	for i in 4:      # a stack of tyres, crates, a ladder against the wall
+		d.cyl(Vector3(2741.0, 0.17 + i * 0.32, -18.8), 0.45, 0.3, Color("26282a"), false)
+	for i in 3:
+		d.box(Vector3(2769.5 + (i % 2) * 0.9, 0.35 + (i / 2) * 0.7, -15.0), Vector3(0.85, 0.7, 0.85), WOOD.lightened(0.1 * i))
+	for dx in [-0.25, 0.25]:
+		d.box(Vector3(2760.0 + dx, 2.0, -19.9), Vector3(0.07, 4.0, 0.07), Color("b8bcb6")).rotation_degrees.x = -8
+	for i in 9:
+		d.box(Vector3(2760.0, 0.3 + i * 0.42, -19.75 + i * 0.058), Vector3(0.5, 0.05, 0.05), Color("b8bcb6"))
+	# on the back wall: strip lights, no-smoking sign, a safety poster, a hose reel; oil stains on the floor
+	for i in 4:
+		d.box(Vector3(2736.0 + i * 10.0, 5.6, -20.2), Vector3(2.0, 0.12, 0.12), Color("f2f0e6"), Color("f2f0e6"), 1.2)
+	d.box(Vector3(2746.0, 3.0, -20.22), Vector3(2.4, 0.7, 0.04), Color("f2efe6"))
+	d.label("KOUŘENÍ ZAKÁZÁNO", Vector3(2746.0, 3.0, -20.18), 44, 0.0035, Color("b0322a"), Color("f2efe6"))
+	d.box(Vector3(2756.0, 2.4, -20.22), Vector3(1.4, 1.9, 0.04), Color("e0c050"))
+	d.label("LETECKÁ CHEMIE\nNEVDECHUJ!\nPOUŽIJ MASKU", Vector3(2756.0, 2.45, -20.18), 36, 0.003, Color("2a2210"), Color("e0c050"))
+	d.cyl(Vector3(2751.0, 1.6, -20.1), 0.4, 0.2, Color("c8423a"), false).rotation_degrees.x = 90
+	for i in 3:
+		D.puddle(d, Vector3(2744.0 + i * 9.0, 0.03, -10.0 - (i % 2) * 4.0), 0.9, Color("4f524c"))
+	Life.finish(d)
+	# a radar dish and an anemometer that turn on the tower roof
+	var radar := P3Spin.make(k.root, Vector3(2667.5, 15.7, -4.0), 0.9)
+	var rk := Part2Kit.new(radar)
+	rk.box(Vector3(0, 0.2, 0), Vector3(0.2, 0.4, 0.2), IRON)
+	rk.box(Vector3(0, 0.55, 0), Vector3(0.12, 0.5, 2.6), Color("d9dcd6"))
+	k.cyl(Vector3(2667.5, 13.85, -4.0), 0.1, 3.7, IRON, false)
+	var ane := P3Spin.make(k.root, Vector3(2658.5, 17.0, -2.0), 6.0)
+	var ak := Part2Kit.new(ane)
+	for i in 3:
+		var a := i * TAU / 3.0
+		ak.box(Vector3(cos(a) * 0.3, 0, sin(a) * 0.3), Vector3(0.6, 0.03, 0.03), IRON).rotation.y = -a
+		ak.cyl(Vector3(cos(a) * 0.6, 0, sin(a) * 0.6), 0.09, 0.12, Color("d9dcd6"), false)
+	k.cyl(Vector3(2658.5, 16.2, -2.0), 0.04, 1.6, IRON, false)
+	for i in 3:      # radio aerials
+		k.cyl(Vector3(2661.0 + i * 1.6, 17.0, -1.4), 0.03, 2.6 - i * 0.5, IRON, false)
+
+static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+	var x := xa + 1.0
+	while x < xb:
+		var fg := 3.4 + _rx(rng, 0.0, 1.8)
+		if x > 2622.0 and x < 2700.0 and fg < 4.2:      # the tower's stair foot stands here: keep it clear
+			fg = 4.4
+		match rng.randi() % 8:
+			0:
+				for j in 2:      # wheel chocks
+					d.box(Vector3(x + j * 0.5, 0.1, fg), Vector3(0.35, 0.2, 0.25), Color("e0c050"))
+			1:
+				D.barrel(d, Vector3(x, 0, fg), Color("3f6f8f"))
+				d.cyl(Vector3(x, 1.05, fg), 0.05, 0.4, IRON, false)
+				d.box(Vector3(x + 0.15, 1.25, fg), Vector3(0.35, 0.05, 0.05), IRON)
+			2:
+				for j in 10:      # a coiled hose
+					var a := j * TAU / 10.0
+					d.box(Vector3(x + cos(a) * 0.4, 0.05, fg + sin(a) * 0.3), Vector3(0.26, 0.06, 0.06), Color("2f6a3a")).rotation.y = -a + PI * 0.5
+			3:
+				# a wheelbarrow
+				d.box(Vector3(x, 0.5, fg), Vector3(0.9, 0.3, 0.6), Color("4f7a8a"))
+				d.cyl(Vector3(x + 0.55, 0.2, fg), 0.2, 0.08, Color("26282a"), false).rotation_degrees.x = 90
+				for z in [-0.25, 0.25]:
+					d.box(Vector3(x - 0.6, 0.45, fg + z), Vector3(0.8, 0.05, 0.05), WOOD).rotation_degrees.z = 15
+			4:
+				# a fire extinguisher on a stand with a sand bucket
+				d.box(Vector3(x, 0.6, fg), Vector3(0.5, 1.2, 0.08), Color("c8423a"))
+				d.cyl(Vector3(x, 0.45, fg + 0.15), 0.1, 0.55, Color("c8423a"), false)
+				d.cyl(Vector3(x + 0.5, 0.15, fg + 0.1), 0.16, 0.3, Color("c8423a"), false)
+			5:
+				# dandelions and tufts in the cracks
+				for j in 8:
+					var px := x + _rx(rng, -1.0, 1.0)
+					var pz := fg + _rx(rng, -0.5, 0.5)
+					d.cyl(Vector3(px, 0.1, pz), 0.01, 0.2, Color("62754c"), false)
+					d.box(Vector3(px, 0.21, pz), Vector3(0.06, 0.04, 0.06), Color("e4d24a") if j % 3 else Color("f0efe8"))
+			6:
+				# an oil stain and a dropped spanner
+				D.puddle(d, Vector3(x, 0.0, fg), _rx(rng, 0.5, 0.9), Color("23272a"))
+				d.box(Vector3(x + 0.3, 0.02, fg + 0.2), Vector3(0.3, 0.02, 0.05), IRON).rotation_degrees.y = _rx(rng, 0, 180)
+			_:
+				D.litter(d, rng, x, fg, 3, 1.4)
+		x += _rx(rng, 4.5, 7.5)
+
 # ------------------------------------------------------------ pieces
+# Height of a placed model's lowest point above its own origin (world units, with the model's scale).
+static func _lowest(n: Node3D) -> float:
+	var low := INF
+	var meshes: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		meshes.append(n)      # a single-mesh model is unwrapped down to the mesh itself
+	for mi: MeshInstance3D in meshes:
+		var xf := Transform3D.IDENTITY
+		var p: Node = mi
+		while p != n:
+			xf = (p as Node3D).transform * xf
+			p = p.get_parent()
+		var b: AABB = xf * mi.get_aabb()
+		low = minf(low, b.position.y)
+	return 0.0 if low == INF else low * n.scale.y
+
 # The meliorated stretch where the Zetor sinks: overlapping wet blobs that lie on the bumpy road, deep ruts and glossy puddles.
 static func _mud(k: Part2Kit, x0: float, x1: float) -> void:
 	var d := Life.chunk(k, "P3Mud")
