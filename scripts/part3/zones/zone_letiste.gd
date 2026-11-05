@@ -1,7 +1,8 @@
 class_name ZoneLetiste
 extends RefCounted
-# Part 3: the farm's crop-dusting airfield. Gate → office container → the control tower (steel stairs up the front, the glass cab on top with
-# the operator, stairs down the other side) → the workshop (rest) → the hangar with the Čmelák. Part3Story runs the operator, the drawer
+# Part 3: the farm's crop-dusting airfield. Gate → office container → the control tower (a cut-away building: three floors inside with steel
+# flights between them like the stairs in Kája's house, the glass cab on top with the operator, steel stairs down the far outside) → the
+# workshop (rest) → the hangar with the Čmelák. Part3Story runs the operator, the drawer
 # with the hangar key, the hangar doors and boarding; this file only builds them and keeps the nodes it needs in static vars.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const CONCRETE := Color("8d8f88")
@@ -9,21 +10,27 @@ const STEEL := Color("56616f")
 const YELLOW := Color("c2a158")
 const GLASS := Color("6f9fb3")
 
-# Walkway of the tower: [x_start, y_start, x_end, y_end] (route x). Up the front, across the cab, down the far side.
+# The tower is cut open towards the camera. Inside: floors at FLOOR_Y, one steel flight per storey in the back of the room (z = STAIR_Z), each
+# [x of the foot, y of the foot, x of the top, y of the top]. They are walked by a scripted climb (Part3Story), not by physics, because in the
+# hero's single plane two flights above each other cannot be walked. Out of the cab a walkway goes down the far outside: [x_start, y_start, x_end, y_end].
+const XL := 2653.0
+const XR := 2673.0
+const FLOOR_Y := [0.0, 4.0, 8.0, 12.0]
+const FLIGHTS := [[2657.0, 0.0, 2664.0, 4.0], [2668.0, 4.0, 2661.0, 8.0], [2657.0, 8.0, 2664.0, 12.0]]
+const STAIR_Z := -1.15
+const STEPS := 22
 const TOWER := [
-	[2626.0, 0.0, 2634.0, 4.0], [2634.0, 4.0, 2638.0, 4.0], [2638.0, 4.0, 2646.0, 8.0], [2646.0, 8.0, 2650.0, 8.0],
-	[2650.0, 8.0, 2658.0, 12.0], [2658.0, 12.0, 2668.0, 12.0],
-	[2668.0, 12.0, 2676.0, 8.0], [2676.0, 8.0, 2678.0, 8.0], [2678.0, 8.0, 2686.0, 4.0], [2686.0, 4.0, 2688.0, 4.0], [2688.0, 4.0, 2696.0, 0.0],
+	[2673.5, 12.0, 2681.5, 8.0], [2681.5, 8.0, 2685.5, 8.0], [2685.5, 8.0, 2693.5, 4.0], [2693.5, 4.0, 2697.5, 4.0], [2697.5, 4.0, 2705.5, 0.0],
 ]
-const TOWER_X0 := 2626.0
-const TOWER_X1 := 2696.0
-const CAB_X0 := 2658.0
-const CAB_X1 := 2668.0
+const TOWER_X0 := 2653.0
+const TOWER_X1 := 2705.5
+const CAB_X0 := 2662.0
+const CAB_X1 := 2673.0
 const CAB_Y := 12.0
-const OPERATOR_X := 2666.0
-const DRAWER_X := 2660.6
-const CAB_DOOR_X := 2668.4
-const LANDINGS := [2636.0, 2648.0]
+const OPERATOR_X := 2669.6
+const DRAWER_X := 2656.8
+const CAB_DOOR_X := 2673.25
+const LANDINGS := [2683.5, 2695.5]
 const WORKSHOP_X := 2718.0
 const HANGAR_X0 := 2730.0
 const HANGAR_X1 := 2772.0
@@ -97,30 +104,62 @@ static func _office(k: Part2Kit) -> void:
 	k.box(Vector3(2607.6, 1.5, -7.68), Vector3(1.6, 0.9, 0.04), Color("2f3e46"), Color("ffd99a"), 0.6)
 	k.label("PROVOZNÍ BUŇKA", Vector3(2609, 2.3, -7.66), 40, 0.0035, Color("2a2a2a"), Color("d8d2b8"))
 
-# The tower: a concrete shaft behind, steel stairs in the hero's plane, a glass cab on top. Under the stairs everything is closed off
-# (the walkway's low ends meet the ground), so the hero and the aliens can only go over it.
+# The tower: a cut-open building (the front towards the camera is missing, like Kája's house) on a concrete shaft. Four levels: the hall, the
+# dispatch room, the radio room and the glass cab on top; a steel flight between each two. Out of the cab a walkway leads down the far outside.
 static func _tower(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "AirfieldTower")
-	Enemy.flat_ranges.append(Vector2(Part2.world_x(TOWER_X0), Part2.world_x(TOWER_X1)))      # enemies on the stairs walk in the hero plane
+	Enemy.flat_ranges.append(Vector2(Part2.world_x(TOWER_X0), Part2.world_x(TOWER_X1)))      # fights inside and on the far stairs are drawn in the hero plane
 	for s in TOWER:
 		_segment(c, s[0], s[1], s[2], s[3])
-	# the shaft: four storeys, windows on every floor
-	c.box(Vector3(2663, 6.0, -4.6), Vector3(12.0, 12.0, 6.0), CONCRETE)
-	for floor_i in 3:
-		for wx in [2659.5, 2663.0, 2666.5]:
-			c.box(Vector3(wx, 2.0 + floor_i * 4.0, -1.58), Vector3(1.4, 1.1, 0.06), Color("23313a"), Color("ffcf8a") if floor_i == 1 else Color.BLACK, 0.5 if floor_i == 1 else 0.0)
-	# the cab: glass back wall leaning out, posts, flat roof, a console and the drawer desk
-	c.box(Vector3(2663, 13.6, -2.4), Vector3(11.0, 3.0, 0.08), GLASS, Color("9fd0e0"), 0.25)
-	for px in [2658.2, 2660.8, 2663.4, 2666.0, 2667.8]:
+	var mid := (XL + XR) * 0.5
+	var w := XR - XL
+	c.box(Vector3(mid, 6.0, -5.2), Vector3(w + 1.0, 12.0, 5.4), CONCRETE)                       # the shaft behind the rooms
+	c.box(Vector3(mid, 6.0, -2.5), Vector3(w, 12.0, 0.2), Color("b7b19d"))                      # the back wall of the rooms
+	for lvl in 3:
+		var y: float = FLOOR_Y[lvl]
+		c.box(Vector3(mid, y + 0.55, -2.38), Vector3(w, 1.1, 0.06), Color("6f7c7a"))
+		for wx in [2655.8, 2659.4, 2663.0, 2666.6, 2670.2]:      # daylight windows in the back wall
+			c.box(Vector3(wx, y + 2.4, -2.38), Vector3(1.5, 1.3, 0.05), Color("9fcde0"), Color("b9dff0"), 0.35)
+			c.box(Vector3(wx, y + 2.4, -2.35), Vector3(0.07, 1.3, 0.05), STEEL)
+	# floors: a slab through the whole depth, with the stairwell opening in the back strip where the flight below comes up through it
+	c.box(Vector3(mid, 0.04, -0.4), Vector3(w, 0.07, 4.2), Color("5c6468"))
+	for lvl in range(1, 4):
+		var y: float = FLOOR_Y[lvl]
+		var fl: Array = FLIGHTS[lvl - 1]
+		var reach: float = absf(fl[2] - fl[0]) * 2.4 / (fl[3] - fl[1])      # the stretch of the flight with less than 2.4 m of headroom
+		var hole0: float = fl[2] - reach if fl[2] > fl[0] else fl[2]
+		var hole1: float = fl[2] if fl[2] > fl[0] else fl[2] + reach
+		c.box(Vector3(mid, y - 0.2, 0.5), Vector3(w + 1.0, 0.4, 2.2), Color("8a8c86"))          # the front strip: the hero walks on it, its cut face looks at the camera
+		c.solid(Vector3(mid, y - 0.2, 0.5), Vector3(w + 1.0, 0.4, 2.2))
+		for seg in [[XL - 0.5, hole0], [hole1, XR + 0.5]]:
+			if seg[1] > seg[0]:
+				c.box(Vector3((seg[0] + seg[1]) * 0.5, y - 0.2, -1.55), Vector3(seg[1] - seg[0], 0.4, 1.9), Color("8a8c86"))
+		c.box(Vector3(mid, y + 0.015, 0.5), Vector3(w, 0.03, 2.1), Color("4a5256"))      # linoleum
+	# side walls of the three storeys: the hall has a doorway on the left, the cab has glass and posts instead
+	for lvl in 3:
+		for sx in [XL - 0.25, XR + 0.25]:
+			var bottom: float = FLOOR_Y[lvl] + (2.7 if lvl == 0 and sx < mid else 0.0)
+			var h: float = FLOOR_Y[lvl + 1] - 0.4 - bottom
+			c.box(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 4.1), CONCRETE)
+			c.solid(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 3.0))
+	for f in FLIGHTS:
+		_flight(c, f)
+	_rooms(k, c)
+	# the cab: glass back wall leaning out, posts, flat roof, consoles on both sides of the stairwell and the drawer desk
+	c.box(Vector3(mid, 13.7, -2.5), Vector3(w + 0.4, 3.3, 0.08), GLASS, Color("9fd0e0"), 0.25)
+	for px in [XL - 0.2, 2658.0, 2668.0, XR + 0.2]:
 		c.box(Vector3(px, 13.7, -1.0), Vector3(0.12, 3.4, 0.12), STEEL)
-	c.box(Vector3(2663, 15.5, -1.0), Vector3(11.4, 0.3, 3.4), Color("39424a"))
-	c.box(Vector3(2663, 12.55, -1.9), Vector3(9.6, 1.1, 0.6), Color("4d5a5f"))      # radio console along the glass
+	c.box(Vector3(mid, 15.5, -0.9), Vector3(w + 1.4, 0.3, 4.4), Color("39424a"))
+	c.box(Vector3(2668.6, 12.55, -1.95), Vector3(7.4, 1.1, 0.6), Color("4d5a5f"))
+	c.box(Vector3(2656.2, 12.55, -1.95), Vector3(5.2, 1.1, 0.6), Color("4d5a5f"))
 	for i in 6:
-		c.box(Vector3(2659.5 + i * 1.4, 13.15, -1.66), Vector3(0.5, 0.12, 0.05), Color("ffb347") if i % 2 else Color("7cf0a8"), Color("ffb347") if i % 2 else Color("7cf0a8"), 1.6)
-	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(2663, 16.1, -0.9), 52, 0.0042, Color("ffe9a8"))
-	k.label("VĚŽ", Vector3(2663, 8.0, -1.55), 96, 0.006, Color("e8e4d8"))      # between the window rows
-	# a beacon on the roof
-	c.box(Vector3(2663, 16.0, -1.6), Vector3(0.4, 0.5, 0.4), Color("ff5a3a"), Color("ff3a1a"), 2.5)
+		c.box(Vector3(2665.6 + i * 1.1, 13.15, -1.66), Vector3(0.5, 0.12, 0.05), Color("ffb347") if i % 2 else Color("7cf0a8"), Color("ffb347") if i % 2 else Color("7cf0a8"), 1.6)
+	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(mid, 16.1, 1.3), 52, 0.0042, Color("ffe9a8"))
+	for px in [XL - 4.6, XL - 1.4]:
+		c.box(Vector3(px, 1.15, 1.2), Vector3(0.1, 2.3, 0.1), STEEL)
+	c.box(Vector3(XL - 3.0, 2.3, 1.2), Vector3(3.6, 1.0, 0.1), Color("2f4a3a"))
+	k.label("VĚŽ – VSTUP", Vector3(XL - 3.0, 2.3, 1.27), 64, 0.0052, Color("e8e4d8"))
+	c.box(Vector3(mid, 16.0, -1.6), Vector3(0.4, 0.5, 0.4), Color("ff5a3a"), Color("ff3a1a"), 2.5)      # a beacon on the roof
 	Life.finish(c)
 	# The drawer desk (Part3Story makes it interactive) and the cab door on the far side (closed until the operator lets Kája go).
 	drawer = Node3D.new()
@@ -138,11 +177,71 @@ static func _tower(k: Part2Kit) -> void:
 	Part2Kit.new(cab_door).box(Vector3(0, 1.15, 0), Vector3(0.18, 2.3, 1.4), Color("6d7a80"))
 	Part2Kit.new(cab_door).box(Vector3(-0.1, 1.1, 0.35), Vector3(0.05, 0.08, 0.2), Color("c8c0a8"))
 	cab_door_solid = k.solid(Vector3(CAB_DOOR_X, CAB_Y + 2.0, 0.0), Vector3(0.3, 4.0, 3.0))
-	for x in LANDINGS:
-		k.box(Vector3(x, height_at(x) + 0.5, 0.75), Vector3(2.4, 1.0, 0.2), Color("7f8a8c"))      # a steel parapet on the landing: crouch behind it
+	# steel parapets to crouch behind: on the far landings, and in the radio room (the operator fires down the stairwell at anyone climbing)
+	for x in LANDINGS + [2659.0]:
+		var y: float = height_at(x) if x > XR else FLOOR_Y[2]
+		k.box(Vector3(x, y + 0.5, 0.75 if x > XR else 1.0), Vector3(2.4, 1.0, 0.2), Color("7f8a8c"))
 		var span := Vector2(Part2.world_x(x - 1.2), Part2.world_x(x + 1.2))
 		if not Game.covers.has(span):
 			Game.covers.append(span)
+	for lvl in 3:      # a ceiling lamp in every storey
+		var lamp := OmniLight3D.new()
+		lamp.name = "TowerLamp%d" % lvl
+		lamp.position = Vector3(mid, FLOOR_Y[lvl] + 3.0, 0.8)
+		lamp.omni_range = 12.0
+		lamp.light_energy = 0.9
+		lamp.light_color = Color(1.0, 0.9, 0.72)
+		k.root.add_child(lamp)
+
+# One steel flight in the back of a storey: treads, risers, two stringers and a rail on the open side.
+static func _flight(c: Part2Kit, f: Array) -> void:
+	var xa: float = f[0]
+	var xb: float = f[2]
+	var ya: float = f[1]
+	var yb: float = f[3]
+	var dir := signf(xb - xa)
+	var tread := absf(xb - xa) / STEPS
+	var rise := (yb - ya) / STEPS
+	for i in STEPS:
+		var x := xa + dir * (i + 0.5) * tread
+		var y := ya + (i + 1) * rise
+		c.box(Vector3(x, y - 0.03, STAIR_Z), Vector3(tread + 0.03, 0.06, 1.1), Color("8a949a"))
+		c.box(Vector3(x - dir * tread * 0.5, y - rise * 0.5, STAIR_Z), Vector3(0.03, rise, 1.04), Color("3a444b"))
+	var ang := atan2(yb - ya, xb - xa)
+	var length := Vector2(xb - xa, yb - ya).length()
+	for zo in [-0.55, 0.55]:
+		var stringer := c.box(Vector3((xa + xb) * 0.5, (ya + yb) * 0.5 - 0.17, STAIR_Z + zo), Vector3(length, 0.3, 0.07), STEEL)
+		stringer.rotation.z = ang
+	Life.beam(c, Vector3(xa, ya + 1.0, STAIR_Z + 0.58), Vector3(xb, yb + 1.0, STAIR_Z + 0.58), 0.06, YELLOW)
+	for i in range(0, STEPS, 4):
+		var t := (i + 0.5) / STEPS
+		c.box(Vector3(lerpf(xa, xb, t), lerpf(ya, yb, t) + 0.5, STAIR_Z + 0.58), Vector3(0.05, 1.0, 0.05), YELLOW)
+
+# Furniture and signs of the three storeys.
+static func _rooms(k: Part2Kit, c: Part2Kit) -> void:
+	var desk := Color("6b5a44")
+	k.label("PŘÍZEMÍ", Vector3(2656.2, 3.3, -2.27), 64, 0.0065, Color("2a2a2a"), Color("d8d2b8"))
+	k.label("DISPEČINK", Vector3(2656.2, 7.3, -2.27), 64, 0.0065, Color("2a2a2a"), Color("d8d2b8"))
+	k.label("RADIOVÁ MÍSTNOST", Vector3(2657.4, 11.3, -2.27), 64, 0.0065, Color("2a2a2a"), Color("d8d2b8"))
+	for i in 4:      # hall: lockers, a bench, an extinguisher, a notice board
+		c.box(Vector3(2669.5 + i * 0.5, 1.0, -2.0), Vector3(0.46, 2.0, 0.5), Color("56707a") if i % 2 else Color("4a6670"))
+	c.box(Vector3(2655.4, 0.3, -1.9), Vector3(0.12, 0.6, 0.6), STEEL)
+	c.box(Vector3(2655.4, 0.62, -1.9), Vector3(2.0, 0.1, 0.6), Color("976b52"))
+	c.box(Vector3(2667.6, 1.2, -2.2), Vector3(0.22, 0.5, 0.2), Color("c2372b"))
+	c.box(Vector3(2661.0, 1.8, -2.33), Vector3(1.5, 1.0, 0.04), Color("a58a5f"))
+	for dx in [2655.6, 2671.0]:      # dispatch room: desks with radio sets, a wall map
+		c.box(Vector3(dx, 4.45, -1.5), Vector3(2.0, 0.9, 0.8), desk)
+		c.box(Vector3(dx, 5.05, -1.5), Vector3(0.6, 0.3, 0.4), STEEL)
+		c.box(Vector3(dx + 0.12, 5.12, -1.3), Vector3(0.1, 0.1, 0.04), Color("7cf0a8"), Color("7cf0a8"), 1.6)
+	c.box(Vector3(2663.0, 6.1, -2.33), Vector3(2.8, 1.5, 0.04), Color("d8d2b8"))
+	c.box(Vector3(2662.4, 6.0, -2.3), Vector3(0.9, 0.6, 0.02), Color("6f9f6a"))
+	for i in 3:      # radio room: racks of blinking sets and a desk
+		c.box(Vector3(2668.4 + i * 1.3, 9.0, -2.0), Vector3(1.1, 2.0, 0.6), STEEL)
+		for j in 4:
+			var lit := Color("ffb347") if (i + j) % 2 else Color("7cf0a8")
+			c.box(Vector3(2668.4 + i * 1.3, 8.4 + j * 0.45, -1.69), Vector3(0.85, 0.05, 0.03), lit, lit, 1.2)
+	c.box(Vector3(2654.8, 8.45, -1.5), Vector3(1.6, 0.9, 0.8), desk)
+	c.box(Vector3(2654.8, 9.05, -1.5), Vector3(0.7, 0.35, 0.45), STEEL)
 
 static func _segment(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) -> void:
 	var run := xb - xa
@@ -220,11 +319,18 @@ static func _hangar(k: Part2Kit) -> void:
 	k.root.add_child(plane)
 	plane.set_physics_process(false)
 
+# "room" fights happen inside the tower: {"y": floor, "x0", "x1"} (the aliens beam in at the far end of the room), "y_min": the hero must be on that floor.
 static func encounters() -> Array:
 	return [
 		{"x": 2600.0, "waves": [[["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Letiště obsadili. Hledají letadla!"},
 		{"x": 2640.0, "waves": [[["drone", 3, "both"]]], "label": "Drony kolem věže!"},
-		{"x": 2700.0, "waves": [[["runner", 2, "both"], ["heavy", 1, "R"], ["drone", 1, "R"]]], "label": "Hlídají hangár!"},
+		{"x": 2655.0, "y_min": -1.0, "room": {"y": 0.0, "x0": XL + 1.0, "x1": XR - 1.0},
+			"waves": [[["runner", 2, "both"]], [["runner", 1, "R"], ["heavy", 1, "R"]]], "label": "Vetřelci v hale věže!"},
+		{"x": 2656.0, "y_min": 3.5, "room": {"y": 4.0, "x0": XL + 1.0, "x1": XR - 1.0},
+			"waves": [[["runner", 2, "both"], ["heavy", 1, "R"]]], "label": "Dispečink je obsazený!"},
+		{"x": 2657.0, "y_min": 7.5, "room": {"y": 8.0, "x0": XL + 1.0, "x1": XR - 1.0},
+			"waves": [[["runner", 2, "both"]], [["runner", 1, "L"], ["heavy", 1, "R"]]], "label": "Radiová místnost. Operátor je těsně nad tebou!"},
+		{"x": 2712.0, "waves": [[["runner", 2, "both"], ["heavy", 1, "R"], ["drone", 1, "R"]]], "label": "Hlídají hangár!"},
 	]
 
 static func evidence() -> Dictionary:

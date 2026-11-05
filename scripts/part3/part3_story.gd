@@ -9,8 +9,8 @@ signal boarded
 
 const ZETOR_X := 1956.0       # the Zetor waits just outside the farm's back gate
 const FLIGHT_SCENE := "res://scenes/part3_flight.tscn"
-# Places for --start= / F5 (route x on the ground; "vez" and "hangar" are at the foot of the tower and in front of the hangar).
-const SPOTS := {"bozenka": 1820.0, "zetor": 1952.0, "les3": 2244.0, "pole3": 2424.0, "letiste": 2594.0, "vez": 2620.0, "hangar": 2726.0}
+# Places for --start= / F5 (route x on the ground; "vez" and "hangar" are in front of the tower's doorway and in front of the hangar).
+const SPOTS := {"bozenka": 1820.0, "zetor": 1952.0, "les3": 2244.0, "pole3": 2424.0, "letiste": 2594.0, "vez": 2646.0, "hangar": 2726.0}
 
 var main: Node
 var player: Player
@@ -64,6 +64,7 @@ func begin(spot := "bozenka") -> void:
 	_make_zetor(spot)
 	if not has_key:
 		level.add_interactable("p3_hangar", Part2.world_x(ZoneLetiste.HANGAR_DOOR_X), 0.0, 1.8, "Hangár")
+	_make_tower_stairs()
 	var x := float(SPOTS.get(spot, SPOTS.bozenka))
 	player.global_position = Vector3(Part2.world_x(x), 0.05 + (ZoneLetiste.height_at(x) if spot == "vez" else 0.0), 0.0)
 	player.velocity = Vector3.ZERO
@@ -173,12 +174,13 @@ func _physics_process(delta: float) -> void:
 	if not Game.part3 or Game.state != Game.State.PLAY or player.dead:
 		return
 	var x := Part2.route_x(player.global_position.x)
-	# On the way up the operator fires warning shots at anything that climbs, Kája included: crouch behind the parapets.
-	if not talked and x > ZoneLetiste.TOWER_X0 and x < ZoneLetiste.CAB_X0 and player.global_position.y > 1.0 and not player.locked:
+	# In the radio room, under the cab, the operator fires warning shots down the stairwell at anything that climbs, Kája included: crouch behind the cabinet.
+	var y := player.global_position.y
+	if not talked and x > ZoneLetiste.TOWER_X0 and x < ZoneLetiste.XR and y > ZoneLetiste.FLOOR_Y[2] - 0.5 and y < ZoneLetiste.CAB_Y - 0.5 and not player.locked:
 		_warn_t -= delta
 		if _warn_t <= 0.0 and not _aiming:
 			_warning_shot()
-	if not talked and not _busy and x >= ZoneLetiste.CAB_X0 + 0.8 and player.global_position.y > ZoneLetiste.CAB_Y - 0.5:
+	if not talked and not _busy and x >= ZoneLetiste.CAB_X0 and y > ZoneLetiste.CAB_Y - 0.5:
 		_talk_operator()
 
 func _warning_shot() -> void:
@@ -282,6 +284,37 @@ func _open_cab_door() -> void:
 	if door and absf(door.rotation.y) < 0.1:
 		door.create_tween().tween_property(door, "rotation:y", -1.4, 0.6).set_trans(Tween.TRANS_SINE)
 
+# The flights inside the tower (ZoneLetiste.FLIGHTS) are climbed like the stairs of Kája's house: [E] at the foot, a scripted walk with the stepping gait
+# into the back of the room, up the flight and out again. Not while aliens are on the floor (they would be left behind).
+func _make_tower_stairs() -> void:
+	for i in ZoneLetiste.FLIGHTS.size():
+		var f: Array = ZoneLetiste.FLIGHTS[i]
+		level.add_interactable("p3_up%d" % i, Part2.world_x(f[0]), f[1], 0.9, "Jít nahoru")
+		level.add_interactable("p3_down%d" % i, Part2.world_x(f[2]), f[3], 0.9, "Jít dolů")
+
+func _climb_tower(i: int, up: bool) -> void:
+	if _busy or player.locked:
+		return
+	if director.is_fighting():
+		Game.say("Kája: Nejdřív vyčistit patro!", 1.8)
+		return
+	_busy = true
+	var f: Array = ZoneLetiste.FLIGHTS[i]
+	var foot := Vector3(Part2.world_x(f[0]), f[1] + 0.05, 0.0)
+	var top := Vector3(Part2.world_x(f[2]), f[3] + 0.05, 0.0)
+	var a := foot if up else top
+	var b := top if up else foot
+	var za := Vector3(a.x, a.y, ZoneLetiste.STAIR_Z)
+	var zb := Vector3(b.x, b.y, ZoneLetiste.STAIR_Z)
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.script_speed = 3.0
+	await main.story._walk_route([a, za, zb, b], {2: ZoneLetiste.STEPS}, 3.6)
+	player.script_speed = 0.0
+	player.velocity = Vector3.ZERO
+	player.locked = false
+	_busy = false
+
 # ------------------------------------------------------------------------------------------------ the hangar
 
 func _open_hangar() -> void:
@@ -343,4 +376,8 @@ func interact(it: Dictionary) -> bool:
 			if hangar_open and not _busy:
 				_board()
 			return true
+	var id := String(it.get("id", ""))
+	if id.begins_with("p3_up") or id.begins_with("p3_down"):
+		_climb_tower(int(id.right(1)), id.begins_with("p3_up"))
+		return true
 	return false

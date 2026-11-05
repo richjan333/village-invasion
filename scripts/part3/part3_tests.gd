@@ -80,10 +80,36 @@ func run(m: Node3D) -> void:
 	p.god = true
 	check(absf(Part2.route_x(p.global_position.x) - ZonePole3.SHED_X) < 0.5 and not p.dead, "death in part 3 respawns at the shed (x %.0f)" % Part2.route_x(p.global_position.x))
 
-	# --- the tower: up the stairs (warning shots), the talk, the drawer, down the far side
-	if await walk_to(ZoneLetiste.CAB_X0 + 1.5, false):
-		check(p.global_position.y > ZoneLetiste.CAB_Y - 0.3, "climbed the tower stairs (y %.1f)" % p.global_position.y)
-	check(_p3.warning_shots >= 1, "the operator fired warning shots on the way up (%d)" % _p3.warning_shots)
+	# --- the tower: a fight in every room, the flights climbed by the scripted walk, warning shots in the radio room
+	await walk_to(ZoneLetiste.XL + 1.0)      # the drones round the tower are fought on the way
+	await clear_fight()
+	var fights_before: int = main.director.done_ids.size()
+	for i in ZoneLetiste.FLIGHTS.size():
+		var f: Array = ZoneLetiste.FLIGHTS[i]
+		await walk_to(float(f[0]))
+		var room_fought := false
+		var wait := 0.0
+		while wait < 6.0 and not room_fought:      # the alien wave of this storey beams in
+			room_fought = main.director.is_fighting()
+			await get_tree().physics_frame
+			wait += 8.0 / 480.0
+		check(room_fought or main.director.done_ids.size() > fights_before + i, "fight inside the tower, storey %d" % i)
+		await clear_fight()
+		check(p.global_position.y > float(f[1]) - 0.3 and p.global_position.y < float(f[1]) + 0.6, "on storey %d (y %.1f)" % [i, p.global_position.y])
+		_p3.interact({"id": "p3_up%d" % i})
+		await get_tree().physics_frame
+		var climb := 0.0
+		while p.locked and climb < 30.0:
+			await get_tree().physics_frame
+			climb += 8.0 / 480.0
+		check(absf(p.global_position.y - float(f[3])) < 0.3, "climbed flight %d (y %.1f)" % [i, p.global_position.y])
+		if i == 1:      # the radio room: the operator shoots down the stairwell
+			await _sec(7.0)
+			check(_p3.warning_shots >= 1, "the operator fired warning shots in the radio room (%d)" % _p3.warning_shots)
+			await clear_fight()
+		if i + 1 < ZoneLetiste.FLIGHTS.size():
+			await walk_to(float(ZoneLetiste.FLIGHTS[i + 1][0]))
+	check(main.director.done_ids.size() >= fights_before + 3, "three fights inside the tower (%d)" % (main.director.done_ids.size() - fights_before))
 	var t := 0.0
 	while not _p3.talked and t < 60.0:
 		kill_enemies()
@@ -93,7 +119,7 @@ func run(m: Node3D) -> void:
 	await walk_to(ZoneLetiste.DRAWER_X)
 	_p3.interact(main.level.nearest_interactable())
 	check(_p3.has_key, "broke the drawer: hangar key")
-	if await walk_to(2700.0):
+	if await walk_to(2708.0):
 		check(p.global_position.y < 0.5, "came down the far stairs")
 	await clear_fight()
 

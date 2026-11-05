@@ -3,6 +3,8 @@ extends Node
 # Runs the fights of part 2. Every zone lists its encounters (Zone*.encounters()): {"x", "waves": [[kind, count, side], ...], "label"}. When the hero
 # crosses x the fight starts: the waves are spawned one after another just off screen, and when the last alien is down the fight is cleared
 # (the clue of the zone can then be examined, see Part2Evidence). Kinds: runner, heavy, drone, rider, burrower. side: "R" (ahead), "L" (behind), "both".
+# An encounter may also carry "y_min" (the hero must be at least that high) and "room" {"y", "x0", "x1"}: a fight inside a building floor, where the
+# aliens beam in at the far end of the room instead of walking in from off screen.
 
 signal started(enc: Dictionary)
 signal cleared(enc: Dictionary)
@@ -40,7 +42,8 @@ func _physics_process(delta: float) -> void:
 	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead or player.locked:
 		return
 	if active.is_empty():
-		if _next < _encs.size() and Part2.route_x(player.global_position.x) >= float(_encs[_next].x):
+		if _next < _encs.size() and Part2.route_x(player.global_position.x) >= float(_encs[_next].x) \
+				and player.global_position.y >= float(_encs[_next].get("y_min", -99.0)):
 			_start(_encs[_next])
 			_next += 1
 		return
@@ -95,9 +98,26 @@ const FALLBACK := {"rider": "runner", "burrower": "drone"}
 func _spawn(kind: String, side: String) -> void:
 	if not Enemy.KINDS.has(kind):
 		kind = FALLBACK.get(kind, "runner")
+	if active.has("room"):
+		_spawn_in_room(kind, side, active.room)
+		return
 	var cam := spawner.camera
 	var cx := cam.global_position.x if cam else player.global_position.x
 	var hw := spawner._half_w()
 	var dir := 1.0 if side == "R" else -1.0
 	var x := cx + dir * (hw + randf_range(2.0, 6.0))
 	spawner._spawn_at(kind, x)
+
+# Inside a building floor: the alien beams in at the end of the room on `side` of the hero (the other end when the hero stands there).
+func _spawn_in_room(kind: String, side: String, room: Dictionary) -> void:
+	var hx := Part2.route_x(player.global_position.x)
+	var x: float = float(room.x1) if side == "R" else float(room.x0)
+	if absf(x - hx) < 5.0:
+		x = float(room.x0) if x > hx else float(room.x1)
+	var y: float = float(room.y) + 0.05
+	var e := Enemy.new()
+	e.setup(kind)
+	e.position = Vector3(Part2.world_x(x), y, 0.0)
+	spawner.get_parent().add_child(e)
+	Fx.burst(e.position + Vector3(0, 1.0, 0), Color(0.35, 1.0, 0.95), 14, 3.0, 0.07, 0.6, -1.0)
+	Sfx.play("zap", -8.0, 1.2)

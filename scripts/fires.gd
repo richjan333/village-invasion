@@ -643,18 +643,20 @@ func _dev_tour() -> void:
 	var sp = scene.get("spawner")
 	if sp != null:
 		sp.active = false
-	for sx in xs.split(","):
+	for entry in xs.split(","):
+		var sx := entry.get_slice("@", 0)      # "x" or "x@y": the floor to stand on (the inside of the tower)
+		var sy := float(entry.get_slice("@", 1)) if "@" in entry else (ZoneLetiste.height_at(float(sx)) if Game.part2 else 0.0)
 		for e in get_tree().get_nodes_in_group("enemy"):
 			e.queue_free()
 		if Game.part2:
 			Part2.set_frame_b(float(sx) >= Part2.JUNCTION_X)
 			cam.turn_finished = Part2.frame_b
-		player.global_position = Vector3(Part2.world_x(float(sx)) if Game.part2 else float(sx), 0.05 + (ZoneLetiste.height_at(float(sx)) if Game.part2 else 0.0), 0.0)
+		player.global_position = Vector3(Part2.world_x(float(sx)) if Game.part2 else float(sx), 0.05 + sy, 0.0)
 		player.velocity = Vector3.ZERO
 		cam.snap()
 		await get_tree().create_timer(delay).timeout
-		get_viewport().get_texture().get_image().save_png(shot.replace("%x", sx))
-		print("FIRESHOT %s draws=%d objects=%d lights_on=%d fps=%d" % [sx,
+		get_viewport().get_texture().get_image().save_png(shot.replace("%x", entry.replace("@", "_")))
+		print("FIRESHOT %s draws=%d objects=%d lights_on=%d fps=%d" % [entry,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
 			_fires.filter(func(f: Fire) -> bool: return f.fx.visible).size(), int(Performance.get_monitor(Performance.TIME_FPS))])
