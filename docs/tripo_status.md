@@ -174,3 +174,10 @@ Dev flag `--p4beam` drží paprskomet v ruce při `--start=mustek`. Zbraně hrá
 `tools/tripo_props.py` + `tools/prepare_uv_prop.py`, 5 × 35 kr (zbývá ~3060 kr): `high_seat` (posed v lese, `P3Details._high_seat`), `fuel_bowser` (cisterna PHM na letišti),
 `alien_crate` (bedny v lodi a na palubě, `ShipDetails._crates`), `milk_churn` (všechny konve přes `Detail.milk_can` v části 2, 3, v lodi i u přistání), `feeding_rack` (krmelec v lesích části 2 i 3).
 Všechny mají záložní kvádrovou verzi a jsou v `Art.MATTE_TRIPO` (matný materiál: Tripo bake byl lesklý, Rich 2026-11-06 „stromy z tripa byly lesklé“).
+
+### Dávka 3 (2026-11-06)
+Schváleno bez rodinných domů a paneláků (skupina C z `docs/tripo_plan.md`). Nové v `assets/tripo/story/`:
+- `zetor.glb` (otevřená kabina, nahrazuje `tractor` v `Art.TRIPO_PROPS`; `ZetorRide.CAB_OPEN` vypíná výřez okna, `SEAT_F` přeladěno), `jzd_saucer.glb` (finále JZD), `combine.glb` (kombajn v hale JZD),
+- `uv_official_operator.glb` (operátor věže, tuhé pivoty jako úředníci; Tripo textura se u prvního pokusu nevygenerovala šedá, `model texture` 20 kr + nový rig 25 kr to opravily),
+- `fruit_tree`, `bush_round`, `lamp`, `lamp2`, `trash_bin`, `flowerbed`, `phonebooth`.
+Nezavedeno: živé ploty a drátěný plot (musí na sebe navazovat v řadě), `hay`, zbraně hráče, údržbář, domy a paneláky.

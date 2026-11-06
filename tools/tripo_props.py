@@ -46,6 +46,13 @@ PROPS = {
                    "a ring of small teal lights around the rim, flatter and wider than a usual saucer, empty dome with NO cow inside, NO light beam and NO glow below", "Seen from slightly below and the side.", 15000),
     "combine": ("a red 1970s grain combine harvester: a boxy red body with a small glass operator cabin on top at the front, a wide yellow cutting header with a reel at the front, big black front wheels and small rear wheels, "
                 "a tall unloading auger folded on top", SIDE, 15000),
+    "fruit_tree": ("a small village apple tree: a thick short brown trunk with a few branches and a round crown of chunky green leaf clumps dotted with red apples", VIEW, 12000),
+    "bush_round": ("a round clipped garden bush shaped like a ball, dense chunky green leaves with a few small pink flowers", VIEW, 6000),
+    "lamp2": ("an old-fashioned village street lamp: a slim dark green cast-iron pole with a short curved arm and a cone-shaped metal shade over a round warm white opal bulb", "Seen from the front, the whole lamp in view.", 8000),
+    "lamp": ("a grey concrete utility pole with a steel arm carrying a street lamp head, a loudspeaker horn bracket and a wooden crossarm with two white insulators", "Seen from the front, the whole pole in view.", 8000),
+    "trash_bin": ("a round grey metal street litter bin on a short post with a domed lid and a ring of small holes", VIEW, 5000),
+    "flowerbed": ("a rectangular low flowerbed with a stone kerb, full of red, yellow and purple flowers and green leaves", VIEW, 8000),
+    "phonebooth": ("a Czechoslovak 1980s public telephone booth: a box with rounded corners in grey and orange with large glass panes on all sides, a small flat roof and a black phone inside", VIEW, 8000),
 }
 
 def main():
