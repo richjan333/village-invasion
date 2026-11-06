@@ -81,7 +81,8 @@ static func rails(d: Batch, a: float, b: float, z: float) -> void:
 		d.box(Vector3((a + b) * 0.5, y, z), Vector3(b - a, 0.1, 0.07), WOOD)
 
 static func _landmarks(k: Part2Kit) -> void:
-	_piece(k, "JzdMachineShed", func(d: Batch, g: Batch): _machine_shed(d, g, 1752.0, -34.0))
+	var tripo_combine := k.prop("combine", Vector3(1746.0, 0.0, -34.0), 1.0, 0.0, false, false) != null      # assets/tripo/story/combine.glb
+	_piece(k, "JzdMachineShed", func(d: Batch, g: Batch): _machine_shed(d, g, 1752.0, -34.0, not tripo_combine))
 	_piece(k, "JzdCowshedRow", func(d: Batch, g: Batch): _cowshed(d, g, 1800.0, -42.0))
 	_piece(k, "JzdBarn", func(d: Batch, g: Batch): _barn(d, g, 1905.0, -34.0))
 	_piece(k, "JzdWaterTower", func(d: Batch, g: Batch): _water_tower(d, g, 1940.0, -40.0))
@@ -105,14 +106,15 @@ static func _piece(k: Part2Kit, title: String, fill: Callable) -> void:
 	d.commit(root, "Solid")
 	g.commit(root, "Lamps", "glow")
 
-static func _machine_shed(d: Batch, g: Batch, x: float, z: float) -> void:
+static func _machine_shed(d: Batch, g: Batch, x: float, z: float, combine := true) -> void:
 	# Open-front shed: concrete pillars, tin roof, back wall, a combine and a seeder inside.
 	for i in 6:
 		d.box(Vector3(x - 15 + i * 6, 2.6, z + 4), Vector3(0.45, 5.2, 0.45), CONCRETE)
 	d.box(Vector3(x, 2.6, z - 4), Vector3(31, 5.2, 0.3), Color("6d736e"))
 	d.box(Vector3(x, 5.35, z), Vector3(32, 0.3, 9.4), TIN, 0.0, Basis(Vector3.RIGHT, deg_to_rad(-4)))
 	d.box(Vector3(x, 0.02, z), Vector3(30, 0.04, 8), Color("4d524f"))
-	_combine(d, g, Vector3(x - 6, 0, z))
+	if combine:
+		_combine(d, g, Vector3(x - 6, 0, z))
 	# Seeder: frame, hopper and discs.
 	d.box(Vector3(x + 8, 1.2, z), Vector3(5, 0.9, 1.6), Color("4b6b8a"))
 	d.box(Vector3(x + 8, 0.4, z), Vector3(5.4, 0.15, 2.2), Color("3a3f45"))

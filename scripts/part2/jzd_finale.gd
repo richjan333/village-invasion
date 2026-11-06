@@ -70,14 +70,18 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	saucer = Node3D.new()
 	saucer.position = Vector3(1850, 10.5, -1.0)
 	add_child(saucer)
-	var sk := Part2Kit.new(saucer)
-	sk.cyl(Vector3.ZERO, 5.3, 0.65, Color("526979"), false)
-	var dome := sk.cyl(Vector3(0, 0.7, 0), 2.7, 1.1, Color("88aaa9"), false)
-	(dome.mesh as CylinderMesh).top_radius = 1.2
-	sk.cyl(Vector3(0, -0.45, 0), 2, 0.22, Color("81ffe0"), false, Color("50e8d5"), 1.5)
-	for x in [-4, -2, 0, 2, 4]:
-		sk.box(Vector3(x, 0, 4.1), Vector3(0.5, 0.14, 0.15), Color("b6ffde"), Color("72ffd8"), 1.5)
-	Art.merge_static(saucer, [])
+	var ship := Art.model("jzd_saucer", false)      # assets/tripo/story/jzd_saucer.glb; the boxes below are the fallback
+	if ship:
+		saucer.add_child(ship)
+	else:
+		var sk := Part2Kit.new(saucer)
+		sk.cyl(Vector3.ZERO, 5.3, 0.65, Color("526979"), false)
+		var dome := sk.cyl(Vector3(0, 0.7, 0), 2.7, 1.1, Color("88aaa9"), false)
+		(dome.mesh as CylinderMesh).top_radius = 1.2
+		sk.cyl(Vector3(0, -0.45, 0), 2, 0.22, Color("81ffe0"), false, Color("50e8d5"), 1.5)
+		for x in [-4, -2, 0, 2, 4]:
+			sk.box(Vector3(x, 0, 4.1), Vector3(0.5, 0.14, 0.15), Color("b6ffde"), Color("72ffd8"), 1.5)
+		Art.merge_static(saucer, [])
 	_hull = Hull.new()
 	_hull.finale = self
 	_hull.collision_layer = 4

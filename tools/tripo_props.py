@@ -40,10 +40,17 @@ PROPS = {
     "milk_churn": ("a single old aluminium milk churn (milk can) from a farm: a tall dented metal can with a narrower neck, a round lid with a handle and two side handles, dull matte grey aluminium", "Seen from the front, slightly from above.", 5000),
     "feeding_rack": ("a forest deer feeding rack (krmelec): a small wooden hay manger on four posts under a little pitched shingle roof, filled with hay, a salt lick block on one post", VIEW, 8000),
     "doghouse": ("a small wooden dog house with a pitched roof of dark tar paper, a round entrance hole, weathered boards painted faded red", VIEW, 8000),
+    "zetor": ("Czechoslovak Zetor 1970s farm tractor with an OPEN driver's cab: bright blue body and hood with a light grey grille and round headlights, big black rear wheels and small front wheels with orange hubs, "
+              "a vertical exhaust pipe, and above the rear axle an open driver's platform with a seat and a steering wheel, only four thin blue pillars holding a flat roof, NO walls and NO glass, the seat clearly visible from the side", SIDE, 20000),
+    "jzd_saucer": ("a flat wide cargo flying saucer for abducting cows: a very low wide gunmetal disc, only a small low glossy teal dome on top, a wide round cargo hatch with a glowing teal tractor-beam emitter on the underside, "
+                   "a ring of small teal lights around the rim, flatter and wider than a usual saucer, empty dome with NO cow inside, NO light beam and NO glow below", "Seen from slightly below and the side.", 15000),
+    "combine": ("a red 1970s grain combine harvester: a boxy red body with a small glass operator cabin on top at the front, a wide yellow cutting header with a reel at the front, big black front wheels and small rear wheels, "
+                "a tall unloading auger folded on top", SIDE, 15000),
 }
 
 def main():
     name = sys.argv[1]; stage = sys.argv[2] if len(sys.argv) > 2 else "all"
+    hq = "hq" in sys.argv[3:]      # P1 detailed texture model (60 cr) instead of v3.1 (30 cr)
     out = Path(f"work/tripo-props/{name}"); out.mkdir(parents=True, exist_ok=True)
     sp = out / "result.json"; state = json.loads(sp.read_text()) if sp.exists() else {}
     desc, view, faces = PROPS[name]
@@ -55,7 +62,7 @@ def main():
         tid = state["image"]["task_id"]       # the newest image (a redrawn one leaves the older folders behind)
         src = sorted(glob.glob(str(out / f"img/tripo-out/*{tid[:8]}*/generated_image.png")) + glob.glob(str(out / f"img/*{tid[:8]}*/generated_image.png")))
         assert src, f"{name}: no image yet"
-        md = run(name, "generate", "image-to-model", src[-1], "--name", f"{name}-model", "-p", "model_version=v3.1-20260211",
+        md = run(name, "generate", "image-to-model", src[-1], "--name", f"{name}-model", *(["-p", "model_version=P1-20260311", "-p", "texture_quality=detailed"] if hq else ["-p", "model_version=v3.1-20260211"]),
                  "-p", f"face_limit={faces}", "-p", "texture=true", "-p", "pbr=true", "-p", "export_uv=true", "--timeout", "900", "-o", str(out / "model"))
         state["model"] = md; sp.write_text(json.dumps(state, indent=1))
         print(name, "model", md["task_id"], md["credits_consumed"], md.get("model_file"), flush=True)

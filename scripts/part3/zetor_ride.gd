@@ -17,8 +17,9 @@ const COAST := 0.35
 const MAX_SPEED := 7.5
 # Kája sits in the cab. SEAT_F (his feet) and CAB_WINDOW_F (the side window cut into the solid Tripo cab so he shows) are fractions of the tractor model's
 # bounding box (x forward, y up, z towards the camera), so a replacement Zetor mesh only needs these retuned, not the code.
-const SEAT_F := Vector3(0.31, 0.335, 0.5)
+const SEAT_F := Vector3(0.40, 0.22, 0.5)
 const CAB_WINDOW_F := AABB(Vector3(0.15, 0.575, 0.663), Vector3(0.323, 0.378, 0.45))
+const CAB_OPEN := true       # the open-cab Zetor (assets/tripo/story/zetor.glb) needs no window cut into the cab
 const CAB_SHADER: Shader = preload("res://shaders/visual/tripo_cutaway.gdshader")
 const MUD_DRAG := 4.5
 const SPIN_TRIES := 2.6       # s of throttle in the mud before Kája gives up
@@ -64,6 +65,8 @@ func _fit_seat() -> void:
 		box = (local * mi.get_aabb()) if first else box.merge(local * mi.get_aabb())
 		first = false
 	_seat = box.position + box.size * SEAT_F
+	if CAB_OPEN:
+		return
 	var window := AABB(box.position + box.size * CAB_WINDOW_F.position, box.size * CAB_WINDOW_F.size)
 	for mi: MeshInstance3D in meshes:
 		for surface in mi.mesh.get_surface_count():
