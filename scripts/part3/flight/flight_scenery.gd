@@ -29,6 +29,7 @@ var _church_mm: Array[MultiMeshInstance3D] = []
 var _smoke: Array[CPUParticles3D] = []
 var _birds: MultiMeshInstance3D
 var _patrol: Array[Node3D] = []
+var _details: FlightDetails
 var _lifts: Array[Dictionary] = []      # far abduction beams over the fields: {"x", "cows": [Node3D], "top": float}
 const LIFTS := [[620.0, -190.0], [1240.0, -230.0], [1660.0, -170.0]]      # route x, z: saucers pulling cows up, far behind the flight plane
 const FLOCKS := [[260.0, -18.0, 12.0], [640.0, -28.0, 16.0], [1060.0, -15.0, 10.0], [1420.0, -32.0, 18.0], [1760.0, -20.0, 14.0],
@@ -59,6 +60,10 @@ func build() -> void:
 		_pole_mm.append(_slot_mm(_pole_mesh()))
 		_church_mm.append(_slot_mm(_church_mesh()))
 		_smoke.append(_smoke_column())
+	_details = FlightDetails.new()
+	_details.name = "FlightDetails"
+	add_child(_details)
+	_details.build(TILES)
 	_build_birds()
 	_build_cloud_banks()
 	_build_cloud_sea()
@@ -94,6 +99,7 @@ func update(cam: Vector3, clock: float) -> void:
 	for b in _beams:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
 	_update_birds(cam, clock)
+	_details.update(cam, clock)
 	for l in _lifts:
 		var near := absf(float(l.x) - cam.x) < 520.0
 		(l.root as Node3D).visible = near
@@ -126,18 +132,28 @@ func _fill_tile(slot: int, k: int) -> void:
 		for r in rows.size() - 1:
 			var za: float = rows[r]
 			var zb: float = rows[r + 1]
-			var col := _field_color(xa, r)
-			st.set_color(col)
-			var a := Vector3(xa, FlightRoute.ground(xa) + _bump(xa, za), za)
-			var b := Vector3(xb, FlightRoute.ground(xb) + _bump(xb, za), za)
-			var c := Vector3(xb, FlightRoute.ground(xb) + _bump(xb, zb), zb)
-			var d := Vector3(xa, FlightRoute.ground(xa) + _bump(xa, zb), zb)
-			st.add_vertex(a)      # clockwise seen from above = Godot's front face
-			st.add_vertex(c)
-			st.add_vertex(b)
-			st.add_vertex(a)
-			st.add_vertex(d)
-			st.add_vertex(c)
+			# Crop rows: every field strip is cut into 2-4 m bands that alternate in tone; every other field has its rows across the flight.
+			var field := int(floor(xa / 44.0))
+			var across := r > 0 and posmod(field, 2) == 1
+			var sub := 1 if r == 0 or across else maxi(1, int(round((za - zb) / (2.2 + 0.4 * r))))
+			for s in sub:
+				var z0 := lerpf(za, zb, float(s) / sub)
+				var z1 := lerpf(za, zb, float(s + 1) / sub)
+				var col := _field_color(xa, r)
+				if r > 0:
+					var odd := (posmod(int(floor(xa / STEP)), 2) if across else s % 2) == 1
+					col = col.darkened(0.07) if odd else col.lightened(0.04)
+				st.set_color(col)
+				var a := Vector3(xa, FlightRoute.ground(xa) + _bump(xa, z0), z0)
+				var b := Vector3(xb, FlightRoute.ground(xb) + _bump(xb, z0), z0)
+				var c := Vector3(xb, FlightRoute.ground(xb) + _bump(xb, z1), z1)
+				var d := Vector3(xa, FlightRoute.ground(xa) + _bump(xa, z1), z1)
+				st.add_vertex(a)      # clockwise seen from above = Godot's front face
+				st.add_vertex(c)
+				st.add_vertex(b)
+				st.add_vertex(a)
+				st.add_vertex(d)
+				st.add_vertex(c)
 	st.generate_normals()
 	_tiles[slot].mesh = st.commit()
 	# Trees: tree lines along field edges and a wood in every third tile (seeded by the tile index, same every time).
@@ -158,6 +174,7 @@ func _fill_tile(slot: int, k: int) -> void:
 	for i in xs.size():
 		mm.set_instance_transform(i, xs[i])
 	_fill_extras(slot, k, x0, rng)
+	_details.fill_tile(slot, k, x0)
 
 static func _bump(x: float, z: float) -> float:
 	return 0.0 if z > -3.0 else (0.8 * sin(x * 0.05 + z * 0.13) + 0.004 * -z * 6.0)
