@@ -9,6 +9,7 @@ from tripo_uv import run, STYLE as _S
 STYLE = ("Cute polished rounded 3D animated movie style, matte vinyl collectible toy look, chunky readable forms, saturated but slightly dusty colours. "
          "Plain light gray background, even studio lighting, no text, no letters, no logos, nothing else in the picture, centered with generous margins, suitable for 3D reconstruction.")
 VIEW = "Seen from a front three-quarter view slightly from above."
+FR = "Seen from the front, the whole object in view."
 SIDE = "Seen exactly from the side (a profile view), the nose pointing to the right of the picture."
 # name -> (prompt, view, face_limit)
 PROPS = {
@@ -53,6 +54,15 @@ PROPS = {
     "trash_bin": ("a round grey metal street litter bin on a short post with a domed lid and a ring of small holes", VIEW, 5000),
     "flowerbed": ("a rectangular low flowerbed with a stone kerb, full of red, yellow and purple flowers and green leaves", VIEW, 8000),
     "phonebooth": ("a Czechoslovak 1980s public telephone booth: a box with rounded corners in grey and orange with large glass panes on all sides, a small flat roof and a black phone inside", VIEW, 8000),
+    "command_desk": ("a large heavy alien ship commander's desk: dark plum-purple body with a gold trim top, a front panel with a glowing teal strip, two small drawers, a blank gold plate and an ink stamp pad with a red stamp on the top", "Seen from the front, slightly from above.", 10000),
+    "console_bank": ("a very long low sci-fi bridge control console: a dark navy body with a sloped top covered in rows of glowing teal and amber buttons, small screens and sliders, built to be seen from the front", "Seen from the front, slightly from above.", 10000),
+    "specimen_tube": ("a tall glass cylindrical laboratory specimen tank with a dark metal base and cap, filled with teal liquid and a small floating pink alien organism inside", FR, 8000),
+    "heal_station": ("a wall-mounted alien first-aid station: a pale grey-white cabinet with a rounded top, a glowing screen with a big red cross, a small drawer and a green status light", FR, 8000),
+    "helm": ("the captain's helm of a sci-fi flying saucer: a dark purple high-back seat on a pedestal, next to it a short pedestal with a silver flight lever with a magenta ball on top and an amber glowing control pad", "Seen from the front three-quarter view slightly from above.", 8000),
+    "farmhouse": ("a small Czech village farmhouse: cream plastered walls, a steep red tiled gable roof, a brown wooden door, one small window with shutters and a small chimney", "Seen from a front three-quarter view slightly from above.", 3000),
+    "church": ("a village church: a long white nave with a steep red tiled roof, at one end a tall square bell tower with a green copper spire and a small gold cross", "Seen from a front three-quarter view slightly from above, the whole church in view.", 4000),
+    "haystack": ("a round field haystack: a tall golden hay cone on a round base with a wooden pole sticking out of the top", VIEW, 1500),
+    "parachute_barrel": ("a green chemical barrel hanging by thin strings under a big white round parachute canopy", "Seen from the front, the whole object in view.", 4000),
 }
 
 def main():

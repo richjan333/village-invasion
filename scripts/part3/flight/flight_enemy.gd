@@ -126,6 +126,11 @@ func _build() -> void:
 			_body.add_child(disc)
 			FlightPlane._box(_body, Vector3(0, 0.3, 0), Vector3(0.7, 0.35, 0.7), _glow(Color(0.3, 1.0, 0.85)))
 		"pickup":
+			var chute_model := Art.model("parachute_barrel", false)      # assets/tripo/story/parachute_barrel.glb, centred; boxes below as the fallback
+			if chute_model:
+				chute_model.position.y = 1.45
+				_body.add_child(chute_model)
+				return
 			var barrel := MeshInstance3D.new()
 			var b := CylinderMesh.new()
 			b.top_radius = 0.4

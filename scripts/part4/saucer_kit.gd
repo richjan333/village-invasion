@@ -231,6 +231,8 @@ static func _lab(k: Part2Kit) -> void:
 		var tx := x0 + 12.0 + i * 8.5
 		if absf(tx - WEAPON_X) < 6.0:
 			continue
+		if k.prop("specimen_tube", Vector3(tx, 0.0, -4.2), 1.0, 0.0, false, false) != null:      # assets/tripo/story/specimen_tube.glb
+			continue
 		k.cyl(Vector3(tx, 2.2, -4.2), 0.9, 4.4, Color("25303f"), false)
 		var liquid := k.cyl(Vector3(tx, 2.2, -4.2), 0.78, 3.8, Color("1a4a58"), false, TEAL, 0.7)
 		liquid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -352,10 +354,11 @@ static func _bubble(k: Part2Kit, pos: Vector3, r: float, suit: bool, cow_scale: 
 # Heal panels: a first-aid-like alien panel that Part4Story turns into a rest point.
 static func _heal_panels(k: Part2Kit) -> void:
 	for x in HEAL_XS:
-		k.box(Vector3(x, 0.9, -1.3), Vector3(1.1, 1.8, 0.6), Color("d6dce6"))
-		k.box(Vector3(x, 1.2, -0.98), Vector3(0.5, 0.5, 0.06), Color("e04a4a"), Color("ff6a6a"), 1.0)
-		k.box(Vector3(x, 1.2, -0.97), Vector3(0.14, 0.5, 0.07), Color("f4f4f4"))
-		k.box(Vector3(x, 1.2, -0.97), Vector3(0.5, 0.14, 0.07), Color("f4f4f4"))
+		if k.prop("heal_station", Vector3(x, 0.0, -1.3), 1.0, 0.0, false, false) == null:      # assets/tripo/story/heal_station.glb; boxes as the fallback
+			k.box(Vector3(x, 0.9, -1.3), Vector3(1.1, 1.8, 0.6), Color("d6dce6"))
+			k.box(Vector3(x, 1.2, -0.98), Vector3(0.5, 0.5, 0.06), Color("e04a4a"), Color("ff6a6a"), 1.0)
+			k.box(Vector3(x, 1.2, -0.97), Vector3(0.14, 0.5, 0.07), Color("f4f4f4"))
+			k.box(Vector3(x, 1.2, -0.97), Vector3(0.5, 0.14, 0.07), Color("f4f4f4"))
 		k.label("OŠETŘOVNA", Vector3(x, 2.15, -0.95), 44, 0.004, Color("f4efe0"))
 		k.light(Vector3(x, 2.2, 0.6), Color("ffd8d8"), 0.9, 6.0)
 
@@ -389,11 +392,14 @@ static func _bridge(k: Part2Kit) -> void:
 	for lx in [x0 + 12.0, x0 + 36.0, x0 + 60.0, x0 + 84.0]:
 		_light(k, lx, 8.0, Color("ffd2f0"), 1.0, 16.0)
 	# the commander's desk and control consoles (the desk is the boss's cover in phase 1)
-	k.box(Vector3(BOSS_X - 1.2, 0.7, -0.6), Vector3(3.6, 1.4, 1.4), Color("55425a"))
-	k.box(Vector3(BOSS_X - 1.2, 1.46, -0.6), Vector3(3.7, 0.12, 1.5), Color("c8a65a"))
-	k.label("VELITEL", Vector3(BOSS_X - 1.2, 0.8, 0.12), 48, 0.0045, Color("f4e0a0"))
+	if k.prop("command_desk", Vector3(BOSS_X - 1.2, 0.0, -0.6), 1.0, 0.0, false, false) == null:      # assets/tripo/story/command_desk.glb; boxes as the fallback
+		k.box(Vector3(BOSS_X - 1.2, 0.7, -0.6), Vector3(3.6, 1.4, 1.4), Color("55425a"))
+		k.box(Vector3(BOSS_X - 1.2, 1.46, -0.6), Vector3(3.7, 0.12, 1.5), Color("c8a65a"))
+		k.label("VELITEL", Vector3(BOSS_X - 1.2, 0.8, 0.12), 48, 0.0045, Color("f4e0a0"))
 	k.solid(Vector3(BOSS_X - 1.2, 0.7, 0.0), Vector3(3.6, 1.4, 1.4))      # the desk is a real cover for his shots too
 	for cx in [x0 + 20.0, x0 + 50.0]:
+		if k.prop("console_bank", Vector3(cx, 0.0, -3.4), 1.0, 0.0, false, false) != null:      # assets/tripo/story/console_bank.glb
+			continue
 		k.box(Vector3(cx, 0.7, -3.4), Vector3(8.0, 1.4, 1.4), DARK)
 		for i in 5:
 			k.box(Vector3(cx - 3.0 + i * 1.5, 1.45, -3.4), Vector3(0.9, 0.08, 0.5), TEAL if i % 2 else AMBER, TEAL if i % 2 else AMBER, 1.4)
@@ -405,10 +411,11 @@ static func _bridge(k: Part2Kit) -> void:
 	helm.position = Vector3(HELM_X, 0.0, -1.2)
 	k.root.add_child(helm)
 	var hk := Part2Kit.new(helm)
-	hk.box(Vector3(0, 0.45, 0), Vector3(1.2, 0.9, 1.2), Color("3a2f45"))
-	hk.box(Vector3(-0.5, 1.2, 0), Vector3(0.2, 1.6, 1.2), Color("3a2f45"))
-	hk.box(Vector3(0.5, 1.15, 0.3), Vector3(0.7, 0.1, 0.4), AMBER, AMBER, 1.6)
-	hk.cyl(Vector3(0.85, 1.4, 0.3), 0.07, 0.7, Color("c9d0da"), false)
-	hk.box(Vector3(0.85, 1.8, 0.3), Vector3(0.22, 0.22, 0.22), MAGENTA, MAGENTA, 1.4)
+	if hk.prop("helm", Vector3(0.2, 0.0, 0.0), 1.0, 0.0, false, false) == null:      # assets/tripo/story/helm.glb; boxes as the fallback
+		hk.box(Vector3(0, 0.45, 0), Vector3(1.2, 0.9, 1.2), Color("3a2f45"))
+		hk.box(Vector3(-0.5, 1.2, 0), Vector3(0.2, 1.6, 1.2), Color("3a2f45"))
+		hk.box(Vector3(0.5, 1.15, 0.3), Vector3(0.7, 0.1, 0.4), AMBER, AMBER, 1.6)
+		hk.cyl(Vector3(0.85, 1.4, 0.3), 0.07, 0.7, Color("c9d0da"), false)
+		hk.box(Vector3(0.85, 1.8, 0.3), Vector3(0.22, 0.22, 0.22), MAGENTA, MAGENTA, 1.4)
 	bridge_solid = _door(k, BRIDGE_DOOR_X, 5.0, Color("8a3a58"), bridge_doors)
 	set_door(bridge_doors, bridge_solid, true, false)      # open: it closes behind the hero when the commander's fight starts

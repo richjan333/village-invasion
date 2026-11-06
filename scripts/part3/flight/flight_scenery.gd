@@ -268,7 +268,27 @@ func _fill_extras(slot: int, k: int, x0: float, rng: RandomNumberGenerator) -> v
 		sm.position = houses[0].origin + Vector3(0, 4.0, 0)
 		sm.restart()
 
+static var _glb_cache := {}
+
+# The first mesh of a Tripo GLB (textured, origin at its base) for a MultiMesh; null when the file is missing (the grey-box meshes below stay as the fallback).
+static func _glb_mesh(path: String) -> Mesh:
+	if _glb_cache.has(path):
+		return _glb_cache[path]
+	var mesh: Mesh = null
+	if ResourceLoader.exists(path):
+		var inst := (load(path) as PackedScene).instantiate()
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh != null:
+				mesh = mi.mesh
+				break
+		inst.free()
+	_glb_cache[path] = mesh
+	return mesh
+
 static func _house_mesh() -> Mesh:
+	var tripo := _glb_mesh("res://assets/tripo/story/farmhouse.glb")
+	if tripo:
+		return tripo
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var walls := BoxMesh.new()
@@ -286,6 +306,9 @@ static func _house_mesh() -> Mesh:
 	return _commit(st)
 
 static func _church_mesh() -> Mesh:
+	var tripo := _glb_mesh("res://assets/tripo/story/church.glb")
+	if tripo:
+		return tripo
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nave := BoxMesh.new()
@@ -306,6 +329,9 @@ static func _church_mesh() -> Mesh:
 	return _commit(st)
 
 static func _stack_mesh() -> Mesh:
+	var tripo := _glb_mesh("res://assets/tripo/story/haystack.glb")
+	if tripo:
+		return tripo
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := CylinderMesh.new()

@@ -181,3 +181,8 @@ Schváleno bez rodinných domů a paneláků (skupina C z `docs/tripo_plan.md`).
 - `uv_official_operator.glb` (operátor věže, tuhé pivoty jako úředníci; Tripo textura se u prvního pokusu nevygenerovala šedá, `model texture` 20 kr + nový rig 25 kr to opravily),
 - `fruit_tree`, `bush_round`, `lamp`, `lamp2`, `trash_bin`, `flowerbed`, `phonebooth`.
 Nezavedeno: živé ploty a drátěný plot (musí na sebe navazovat v řadě), `hay`, zbraně hráče, údržbář, domy a paneláky.
+
+### Dávka 4 (2026-11-06): let Čmelákem a interiér lodi
+Nové v `assets/tripo/story/`: `farmhouse`, `church`, `haystack` (krajina pod letadlem, `FlightScenery._glb_mesh` je bere jako meshe pro MultiMesh), `parachute_barrel` (sud na padáku v letu),
+`command_desk` (stůl velitele), `console_bank` (pult můstku, 2×), `helm` (kormidlo), `specimen_tube` (zkumavky v laboratoři), `heal_station` (3 ošetřovací stanice). Všude je záložní verze z kvádrů.
+Velikosti jsou přefitované na původní rozměry (stůl 3,6×1,6, pult 8×1,5, kostel 16 m na délku, dům 6,4×5,8×5,2).
