@@ -141,16 +141,24 @@ func _build_model() -> void:
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
-	var tripo := Art.model("cmelak", false)       # assets/tripo/story/cmelak.glb (no propeller: the blade below spins in code)
+	var tripo := Art.model("cmelak", false)       # assets/tripo/story/cmelak.glb: a Z-37 Čmelák (no propeller: the blade below spins in code)
 	if tripo:
-		tripo.scale = Vector3.ONE * 0.95
-		tripo.position = Vector3(0.0, -1.55, 0.0)
+		tripo.scale = Vector3.ONE * 1.3      # a hero: 8.6 m long, as big as the farmhouses allow
+		tripo.position = Vector3(0.0, -1.55, 0.0)      # the Z-37 (tools/prepare_cmelak.py): origin at the belly, the propeller axis 2.05 m above it, 3.33 m ahead
 		_model.add_child(tripo)
-		_nose_x = 3.0
+		_nose_x = 4.5
 		_prop = Node3D.new()
-		_prop.position = Vector3(2.9, 0.15, 0.0)
+		_prop.position = Vector3(4.37, 1.1, 0.0)
 		_model.add_child(_prop)
-		_box(_prop, Vector3.ZERO, Vector3(0.06, 2.2, 0.16), _mat(Color(0.18, 0.19, 0.2)))
+		_box(_prop, Vector3.ZERO, Vector3(0.05, 2.5, 0.16), _mat(Color(0.14, 0.15, 0.16)))
+		var hub := MeshInstance3D.new()
+		var hm := SphereMesh.new()
+		hm.radius = 0.26
+		hm.height = 0.46
+		hub.mesh = hm
+		hub.material_override = _mat(Color(0.7, 0.2, 0.14))
+		hub.position = Vector3(0.1, 0.0, 0.0)
+		_prop.add_child(hub)
 		return
 	var yellow := _mat(Color(0.93, 0.74, 0.18))
 	var dark := _mat(Color(0.22, 0.24, 0.26))

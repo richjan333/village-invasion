@@ -115,7 +115,7 @@ Nový objekt pro 3./4. část se zapisuje sem (sloupec **Stav**: PLÁN → ANO).
 
 | Objekt | Část / použití | Stav | Poznámka / priorita |
 |---|---|---|---|
-| Práškovací letadlo Čmelák | 3. část: hangár, celý let, přistání na talíři | **ANO** (`assets/tripo/story/cmelak.glb`; vrtule se točí v kódu jako zvláštní lopatka, hangár, let i paluba) | Hrdinský objekt, pořád na obrazovce. Vrtule a klapky jako samostatné uzly (točí se / hýbou v kódu). **Priorita 1.** |
+| Práškovací letadlo Čmelák (Z-37A, žlutý OK-AIX) | 3. část: hangár, celý let, přistání na talíři | **ANO** (`assets/tripo/story/cmelak.glb`, od 2026-11-06 podle fotky skutečného Z-37A přes `tools/prepare_cmelak.py`, Tripo P1 image-to-model, vrtule useknutá; vrtule se točí v kódu jako zvláštní lopatka, hangár, let i paluba) | Hrdinský objekt, pořád na obrazovce. Vrtule a klapky jako samostatné uzly (točí se / hýbou v kódu). **Priorita 1.** |
 | Mateřská loď / velký talíř zvenku | obloha 2. části, let, přistání, 4. část | PLÁN | Nahradí `assets/models/mothership.glb` (už výš jako priorita 1). Potřebuje přistávací plochu na hřbetu. **Priorita 1.** |
 | Velitel lodi (boss) | 4. část: můstek | **ANO** (`uv_official_commander.glb`, pivoty Body/Head/ArmL/ArmR, razítko a podložka přidány v kódu) | Postava, tuhé pivoty Body/Head/ArmL/ArmR jako úředníci ÚV; razítko v ruce. **Priorita 1.** |
 | Operátor letového provozu | 3. část: řídící věž | PLÁN | Postava se sluchátky, čepicí a zbraní; alternativa zdarma = soused + doplňky. Priorita 2. |
