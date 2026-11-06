@@ -169,3 +169,8 @@ Další statické rekvizity v `assets/tripo/story/`: `saucer_fighter` (nepříte
 `cow_suit` (kráva ve skafandru v bublinách, `Part4Build._bubble`), `bench` (`Detail.bench`), `shrine` (boží muka), `beehives` (3 úly), `carpet_rack` (trepák), `doghouse` (bouda; dvě místa v `detail_pass.gd`).
 Všechno má ve skriptech záložní kvádrovou verzi. Orientaci (kam míří „předek“ modelu) je u každého modelu potřeba ověřit Blenderem, Tripo ji nedrží stejně.
 Dev flag `--p4beam` drží paprskomet v ruce při `--start=mustek`. Zbraně hráče (brokovnice, karabina) zůstávají procedurální: jsou svázané s pěstmi a animací zásobníku/závěru.
+
+### Dávka 3 (2026-11-06, kola detailů za JZD)
+`tools/tripo_props.py` + `tools/prepare_uv_prop.py`, 5 × 35 kr (zbývá ~3060 kr): `high_seat` (posed v lese, `P3Details._high_seat`), `fuel_bowser` (cisterna PHM na letišti),
+`alien_crate` (bedny v lodi a na palubě, `ShipDetails._crates`), `milk_churn` (všechny konve přes `Detail.milk_can` v části 2, 3, v lodi i u přistání), `feeding_rack` (krmelec v lesích části 2 i 3).
+Všechny mají záložní kvádrovou verzi a jsou v `Art.MATTE_TRIPO` (matný materiál: Tripo bake byl lesklý, Rich 2026-11-06 „stromy z tripa byly lesklé“).

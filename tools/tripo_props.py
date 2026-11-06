@@ -33,6 +33,12 @@ PROPS = {
     "shrine": ("a Czech wayside shrine (boží muka): a tall slim plastered stone column with a small roofed niche on top holding a tiny painted picture, a little red tiled gable roof and a tiny iron cross on the roof", VIEW, 8000),
     "beehives": ("three small painted wooden beehives standing side by side in a row on short legs, one cream, one light blue and one yellow, with gray lids", VIEW, 8000),
     "carpet_rack": ("a village carpet beating rack (trepak): a tall frame of rusty iron pipes with a crossbar and a colourful striped rug thrown over the crossbar", "Seen from the front, the whole rack in view.", 8000),
+    # Batch 3 (2026-11-06): the most repeated placeholders behind the JZD (part 3/4 detail rounds)
+    "high_seat": ("a Czech forest hunting high seat (posed): a small wooden hunter's cabin with a slanted tar paper roof and an open window slit, standing high on four long slanted log legs braced with crossed beams, a wooden ladder leaning up to the door", "Seen from a front three-quarter view, the whole structure in view.", 10000),
+    "fuel_bowser": ("an old 1980s socialist airfield fuel bowser trailer: a fat red cylindrical tank lying on a two-axle trailer chassis with four black tyres, a hose reel and a small pump box at the back, a towing bar in front, faded white letters band", SIDE, 12000),
+    "alien_crate": ("a chunky alien cargo crate: a rounded dark gunmetal box with bevelled edges, thick ribbed corner bumpers, a glowing teal stripe around the middle and a small glowing teal symbol panel on the front", VIEW, 6000),
+    "milk_churn": ("a single old aluminium milk churn (milk can) from a farm: a tall dented metal can with a narrower neck, a round lid with a handle and two side handles, dull matte grey aluminium", "Seen from the front, slightly from above.", 5000),
+    "feeding_rack": ("a forest deer feeding rack (krmelec): a small wooden hay manger on four posts under a little pitched shingle roof, filled with hay, a salt lick block on one post", VIEW, 8000),
     "doghouse": ("a small wooden dog house with a pitched roof of dark tar paper, a round entrance hole, weathered boards painted faded red", VIEW, 8000),
 }
 

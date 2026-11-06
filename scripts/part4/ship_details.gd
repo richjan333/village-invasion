@@ -84,8 +84,9 @@ static func _crates(d: Part2Kit, x: float, z: float, n: int, text: String) -> vo
 	for i in n:
 		var cx := x + (i % 3) * 1.15
 		var cy := 0.5 + (i / 3) * 1.0
-		d.box(Vector3(cx, cy, z), Vector3(1.1, 1.0, 1.1), CRATE.lightened(0.05 * (i % 2)))
-		d.box(Vector3(cx, cy, z + 0.56), Vector3(0.9, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 0.8)
+		if d.prop("alien_crate", Vector3(cx, cy - 0.5, z), 1.0, 90.0 * (i % 4), false, false) == null:      # the Tripo crate; boxes as the fallback
+			d.box(Vector3(cx, cy, z), Vector3(1.1, 1.0, 1.1), CRATE.lightened(0.05 * (i % 2)))
+			d.box(Vector3(cx, cy, z + 0.56), Vector3(0.9, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 0.8)
 	d.label(text, Vector3(x + 1.15, 0.75, z + 0.58), 30, 0.0028, Color("f4efe0"), Color("1a1220"))
 
 static func _vent(k: Part2Kit, d: Part2Kit, x: float, z: float) -> void:

@@ -188,16 +188,17 @@ static func letiste(k: Part2Kit) -> void:
 		d.box(Vector3(2622.0 + dx, 0.18, -17.0), Vector3(0.6, 0.36, 2.6), WOOD)
 	D.sign_post(d, Vector3(2617.0, 0, -14.0), "MIMO PROVOZ\nČEKÁ NA DÍLY", 1.5, 0.6, Color("e8e4d8"), Color("8a2a24"))
 	# the fuel bowser
-	var bx := 2688.0
-	d.cyl(Vector3(bx, 1.5, -13.0), 1.0, 4.8, Color("c8423a"))
-	for e in [-2.4, 2.4]:
-		d.cyl(Vector3(bx + e, 1.5, -13.0), 1.02, 0.08, Color("8a2a24"))
-	d.box(Vector3(bx, 0.5, -13.0), Vector3(5.2, 0.25, 1.4), IRON)
-	for wx in [-1.6, 1.6]:
-		for wz in [-0.9, 0.9]:
-			d.cyl(Vector3(bx + wx, 0.45, -13.0 + wz), 0.45, 0.25, Color("26282a"), false).rotation_degrees.x = 90
-	d.box(Vector3(bx + 3.2, 0.5, -13.0), Vector3(1.6, 0.08, 0.08), IRON)
-	d.label("PHM  HOŘLAVÉ", Vector3(bx, 1.5, -11.96), 44, 0.0035, Color("f2efe6"), Color("8a2a24"))
+	var bx := 2640.0      # between the gate and the tower (the new tower stairs hid it at 2688)
+	if d.prop("fuel_bowser", Vector3(bx, 0.0, -13.0), 1.0, 0.0, false, false) == null:      # the Tripo bowser; the cylinder below is the fallback
+		d.cyl(Vector3(bx, 1.5, -13.0), 1.0, 4.8, Color("c8423a"))
+		for e in [-2.4, 2.4]:
+			d.cyl(Vector3(bx + e, 1.5, -13.0), 1.02, 0.08, Color("8a2a24"))
+		d.box(Vector3(bx, 0.5, -13.0), Vector3(5.2, 0.25, 1.4), IRON)
+		for wx in [-1.6, 1.6]:
+			for wz in [-0.9, 0.9]:
+				d.cyl(Vector3(bx + wx, 0.45, -13.0 + wz), 0.45, 0.25, Color("26282a"), false).rotation_degrees.x = 90
+		d.box(Vector3(bx + 3.2, 0.5, -13.0), Vector3(1.6, 0.08, 0.08), IRON)
+		d.label("PHM  HOŘLAVÉ", Vector3(bx, 1.5, -11.96), 44, 0.0035, Color("f2efe6"), Color("8a2a24"))
 	# chemical tanks in their cages and sacks on pallets by the hangar
 	for i in 3:
 		var tx := 2700.0 + i * 1.4
@@ -322,7 +323,7 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 # driver, the airfield watchman and the mechanic. The aliens of the zone's fights go for them as for anyone (Enemy._pick_target), they
 # shoot back from behind a log, a bale or a crate (Npc "cover") and they can be hit. Called by Part3 zones' build.
 const NEIGHBOURS := [
-	[2401.5, "villager_m3", true, "log"], [2331.0, "villager_cap", true, "log"],
+	[2396.5, "villager_m3", true, "log"], [2331.0, "villager_cap", true, "log"],
 	[2447.6, "villager_old", false, "bale"], [2449.4, "villager_cap", true, "bale"], [2534.0, "villager_m3", true, "bale"],
 	[2602.5, "villager_cap", true, "crate"], [2713.0, "villager_m3", true, "crate"],
 ]
@@ -539,6 +540,8 @@ static func _reeds(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) 
 			d.cyl(Vector3(px, _y(px, pz) + h - 0.1, pz), 0.035, 0.22, Color("5a3e26"), false)
 
 static func _high_seat(d: Part2Kit, p: Vector3) -> void:
+	if d.prop("high_seat", p, 1.0, -90.0, false, false) != null:      # the Tripo posed; the boxes below are the fallback
+		return
 	for dx in [-0.8, 0.8]:
 		for dz in [-0.7, 0.7]:
 			var leg := d.cyl(p + Vector3(dx * 1.1, 2.1, dz * 1.1), 0.08, 4.3, Color("6d5638"), false)

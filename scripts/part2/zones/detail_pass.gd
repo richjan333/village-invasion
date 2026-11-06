@@ -111,6 +111,8 @@ static func mushroom(d: Part2Kit, p: Vector3, s := 1.0, cap := Color("8a443c")) 
 	(c.mesh as CylinderMesh).top_radius = 0.045 * s
 
 static func milk_can(d: Part2Kit, p: Vector3, color := Color("a9aeab")) -> void:
+	if d.prop("milk_churn", p, 1.0, fmod(p.x * 97.0, 360.0), false, false) != null:      # the Tripo churn; the cylinders are the fallback
+		return
 	d.cyl(p + Vector3(0, 0.27, 0), 0.17, 0.54, color, false)
 	d.cyl(p + Vector3(0, 0.56, 0), 0.1, 0.08, color.darkened(0.15), false)
 	d.cyl(p + Vector3(0, 0.62, 0), 0.13, 0.04, color.darkened(0.25), false)
@@ -486,11 +488,12 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 				d.cyl(Vector3(x, by + 1.2, bz), 0.15, 2.4, Color("4a4034"), false)
 				d.box(Vector3(x, by + 1.5, bz + 0.15), Vector3(0.24, 0.12, 0.03), Color("c9a64a"), Color("c9a64a"), 0.2)
 			1:
-				# deer feeding rack with hay
-				for dx in [-0.9, 0.9]:
-					d.cyl(Vector3(x + dx, by + 0.65, bz), 0.05, 1.3, WOOD, false)
-				d.box(Vector3(x, by + 1.2, bz), Vector3(2.0, 0.1, 0.4), WOOD)
-				d.box(Vector3(x, by + 0.95, bz), Vector3(1.7, 0.35, 0.3), STRAW)
+				# deer feeding rack with hay (the Tripo krmelec; the boxes are the fallback)
+				if d.prop("feeding_rack", Vector3(x, by, bz), 1.0, 90.0, false, false) == null:
+					for dx in [-0.9, 0.9]:
+						d.cyl(Vector3(x + dx, by + 0.65, bz), 0.05, 1.3, WOOD, false)
+					d.box(Vector3(x, by + 1.2, bz), Vector3(2.0, 0.1, 0.4), WOOD)
+					d.box(Vector3(x, by + 0.95, bz), Vector3(1.7, 0.35, 0.3), STRAW)
 			2:
 				# birdhouse on a pole
 				d.cyl(Vector3(x, by + 1.0, bz), 0.04, 2.0, WOOD, false)

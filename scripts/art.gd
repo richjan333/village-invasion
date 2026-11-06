@@ -16,6 +16,8 @@ const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.gl
 	"pine": "res://assets/tripo/story/pine.glb", "pine2": "res://assets/tripo/story/pine2.glb",
 	"uv_official_commander": "res://assets/tripo/story/uv_official_commander.glb", "cmelak": "res://assets/tripo/story/cmelak.glb", "saucer_fighter": "res://assets/tripo/story/saucer_fighter.glb", "beamgun": "res://assets/tripo/story/beamgun.glb",
 	"cow_suit": "res://assets/tripo/story/cow_suit.glb", "bench": "res://assets/tripo/story/bench.glb", "shrine": "res://assets/tripo/story/shrine.glb", "beehives": "res://assets/tripo/story/beehives.glb",
+	"high_seat": "res://assets/tripo/story/high_seat.glb", "fuel_bowser": "res://assets/tripo/story/fuel_bowser.glb", "alien_crate": "res://assets/tripo/story/alien_crate.glb",
+	"milk_churn": "res://assets/tripo/story/milk_churn.glb", "feeding_rack": "res://assets/tripo/story/feeding_rack.glb",
 	"carpet_rack": "res://assets/tripo/story/carpet_rack.glb", "doghouse": "res://assets/tripo/story/doghouse.glb", "scarecrow": "res://assets/tripo/story/scarecrow.glb", "hen": "res://assets/tripo/story/hen.glb", "rooster": "res://assets/tripo/story/rooster.glb"}
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
@@ -268,7 +270,8 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 	return inst
 
 # Tripo bakes come with glossy ORM maps; leaves, bark, straw, feathers and old wood must stay matte (Rich, 2026-11-06: "stromy z tripa byly lesklé").
-const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2"]
+const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2",
+	"high_seat", "fuel_bowser", "alien_crate", "milk_churn", "feeding_rack"]
 
 static var _matte_cache := {}      # source material id -> shared matte ShaderMaterial (every oak shares one: the tree rows still merge)
 

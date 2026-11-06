@@ -229,7 +229,8 @@ func _dress_farm() -> void:
 		_model("rooster" if i == 0 else "hen", Vector3(-14.0 + i * 1.1 + sin(i * 2.3) * 0.4, 0.0, -2.6 + cos(i * 1.7) * 0.8), 1.0, i * 67.0)
 	_box(self, Vector3(-1.6, 0.4, -8.2), Vector3(3.6, 0.8, 1.6), Color("8c8f86"))
 	for i in 6:
-		_cyl(Vector3(-3.0 + i * 0.55, 1.07, -8.2 + (i % 2) * 0.4), 0.17, 0.54, Color("a9aeab"))
+		if _model("milk_churn", Vector3(-3.0 + i * 0.55, 0.8, -8.2 + (i % 2) * 0.4), 1.0, i * 61.0) == null:
+			_cyl(Vector3(-3.0 + i * 0.55, 1.07, -8.2 + (i % 2) * 0.4), 0.17, 0.54, Color("a9aeab"))
 	for i in 4:
 		var b := _cyl(Vector3(24.5 + (i % 2) * 1.3, 0.62, -7.5 - (i / 2) * 1.4), 0.62, 1.0, Color("c9a95a"))
 		b.rotation_degrees.x = 90
