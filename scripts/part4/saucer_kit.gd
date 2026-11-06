@@ -91,6 +91,7 @@ static func build(k: Part2Kit) -> void:
 	_bridge(k)
 	_heal_panels(k)
 	ShipDetails.build(k)      # the clutter, steam and blinking lamps (scripts/part4/ship_details.gd)
+	ShipDensity.build(k)      # textured plates, floor tiles, girders, catwalks and fittings as instanced batches (scripts/part4/ship_density.gd)
 
 # ------------------------------------------------------------------------------------------------ helpers
 
