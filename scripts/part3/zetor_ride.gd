@@ -15,7 +15,11 @@ const ACCEL := 1.6
 const BRAKE := 3.2
 const COAST := 0.35
 const MAX_SPEED := 7.5
-const SEAT := Vector3(-0.35, 0.5, 1.0)       # Kája rides on the side step (camera side), holding on: the cab would hide him
+# Kája sits in the cab. SEAT_F (his feet) and CAB_WINDOW_F (the side window cut into the solid Tripo cab so he shows) are fractions of the tractor model's
+# bounding box (x forward, y up, z towards the camera), so a replacement Zetor mesh only needs these retuned, not the code.
+const SEAT_F := Vector3(0.31, 0.335, 0.5)
+const CAB_WINDOW_F := AABB(Vector3(0.15, 0.575, 0.663), Vector3(0.323, 0.378, 0.45))
+const CAB_SHADER: Shader = preload("res://shaders/visual/tripo_cutaway.gdshader")
 const MUD_DRAG := 4.5
 const SPIN_TRIES := 2.6       # s of throttle in the mud before Kája gives up
 const Nature = preload("res://scripts/part2/zones/nature.gd")
@@ -31,6 +35,7 @@ var _clock := 0.0
 var _spin := 0.0
 var _said := {}
 var _model: Node3D
+var _seat := Vector3.ZERO       # Kája's feet in the tractor's local space
 var _mud: CPUParticles3D
 var _smoke: CPUParticles3D
 
@@ -39,10 +44,34 @@ func setup(p: Player, at_x: float) -> void:
 	name = "ZetorRide"
 	position = Vector3(at_x, 0.0, 0.3)
 	_model = Part2Kit.new(self).prop("tractor", Vector3.ZERO, 1.0, YAW, true, true)
+	_fit_seat()
 	_mud = _particles(Color("4a3a2a"), Vector3(-1.4, 0.4, 0.0), Vector3(-1.0, 1.4, 0.0), 0.12)
 	_smoke = _particles(Color(0.25, 0.25, 0.25, 0.6), Vector3(0.9, 2.6, 0.2), Vector3(-0.3, 1.0, 0.0), 0.25)
 	_smoke.emitting = true
 	_smoke.amount = 10
+
+# Seat and cab window from the model's bounds; the window is cut out of every mesh with the skin material.
+func _fit_seat() -> void:
+	if _model == null:
+		return
+	var meshes: Array = _model.find_children("*", "MeshInstance3D", true, false)
+	if _model is MeshInstance3D:
+		meshes.append(_model)
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in meshes:
+		var local := _model.global_transform.affine_inverse() * mi.global_transform if mi != _model else Transform3D.IDENTITY
+		box = (local * mi.get_aabb()) if first else box.merge(local * mi.get_aabb())
+		first = false
+	_seat = box.position + box.size * SEAT_F
+	var window := AABB(box.position + box.size * CAB_WINDOW_F.position, box.size * CAB_WINDOW_F.size)
+	for mi: MeshInstance3D in meshes:
+		for surface in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(surface) as ShaderMaterial
+			if m:
+				m.shader = CAB_SHADER
+				m.set_shader_parameter("hole_min", window.position)
+				m.set_shader_parameter("hole_max", window.end)
 
 func mount() -> void:
 	if state != State.PARKED:
@@ -106,8 +135,8 @@ var _last := 0.0
 
 func _place_player() -> void:
 	if state == State.RIDING or state == State.SINKING:
-		var p := Part2.world_x(position.x) + SEAT.x
-		player.global_position = Vector3(p, position.y + SEAT.y + (_model.position.y if _model else 0.0), SEAT.z)
+		var p := Part2.world_x(position.x) + _seat.x
+		player.global_position = Vector3(p, position.y + _seat.y + (_model.position.y if _model else 0.0), position.z + _seat.z)
 		player.velocity = Vector3.ZERO
 
 # What Kája says on the way; once each, by distance.
