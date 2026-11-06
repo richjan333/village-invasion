@@ -241,6 +241,8 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		TRIPO_HERO.attach(inst)
 	if is_prop:
 		TRIPO_VILLAGER.apply_skin(inst)
+		if model_name in MATTE_TRIPO:
+			_matte(inst)
 		if is_carrier and not model_name.ends_with("_panic"):
 			TRIPO_VILLAGER.measure_carry(inst, model_name.ends_with("_tuck"))
 		if (model_name in CHAR_MODELS or (is_carrier and not model_name.ends_with("_panic"))) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
@@ -265,6 +267,31 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		Rig.split_legs(inst)
 	return inst
 
+# Tripo bakes come with glossy ORM maps; leaves, bark, straw, feathers and old wood must stay matte (Rich, 2026-11-06: "stromy z tripa byly lesklé").
+const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2"]
+
+static var _matte_cache := {}      # source material id -> shared matte ShaderMaterial (every oak shares one: the tree rows still merge)
+
+static func _matte(root: Node3D) -> void:
+	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		nodes.append(root)
+	for mi: MeshInstance3D in nodes:
+		for surface in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(surface) as ShaderMaterial
+			var src := mi.mesh.surface_get_material(surface)
+			if m == null or src == null:
+				continue
+			var key := src.get_instance_id()
+			if not _matte_cache.has(key):
+				m.set_shader_parameter("min_roughness", 0.9)
+				m.set_shader_parameter("metallic_value", 0.0)
+				m.set_shader_parameter("use_metallic", false)
+				m.set_shader_parameter("specular_amount", 0.12)
+				m.set_shader_parameter("rim_amount", 0.05)
+				_matte_cache[key] = m
+			mi.set_surface_override_material(surface, _matte_cache[key])
+
 # Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
 static func _uv_prop(model_name: String) -> Node3D:
 	var inst := (load(UV_PROPS[model_name]) as PackedScene).instantiate() as Node3D
@@ -274,6 +301,8 @@ static func _uv_prop(model_name: String) -> Node3D:
 		inst.free()
 		inst = inner
 	TRIPO_VILLAGER.apply_skin(inst)
+	if model_name in MATTE_TRIPO:
+		_matte(inst)
 	return inst
 
 # True when a Tripo model exists for this name (e.g. the carrying pose of a neighbour).

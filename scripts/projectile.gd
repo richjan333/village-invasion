@@ -70,6 +70,8 @@ func _physics_process(delta: float) -> void:
 				HitMarks.add(hit.position, hit.normal, true)
 		elif not broke and hit.normal.z > 0.5 and hit.position.y > 0.2 and EstateDamage.in_estate(hit.position.x):
 			EstateDamage.strike(hit.position, damage)
+		elif not broke and Game.part2 and hit.normal.y < 0.5 and hit.position.y > 0.2:
+			HitMarks.add(hit.position, hit.normal, true)      # behind the JZD and in the ship walls, covers and stairs keep the scorch of every hit
 		queue_free()
 		return
 	global_position = to
@@ -78,6 +80,10 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if not arena and EstateDamage.hit(to, velocity, damage):      # a miss flies on into the facade of an estate block
+		LightFx.impact(to, color, 0.8)
+		queue_free()
+		return
+	if not arena and Game.part2 and FacadeDamage.hit(to, velocity, damage):      # ... or into a hut, the tower, the hangar or the ship's wall
 		LightFx.impact(to, color, 0.8)
 		queue_free()
 		return

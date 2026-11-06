@@ -76,6 +76,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3(END_X, 1.6, -2.0), Vector3(0.05, 0.05, 12.0), Color("8c8c8c"))
 	k.solid(Vector3(END_X + 0.5, 4.0, 0.0), Vector3(1.0, 8.0, 6.0))
 	P3Details.letiste(k)
+	P3Details.neighbours(k, x0, x1)
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
@@ -103,6 +104,7 @@ static func _office(k: Part2Kit) -> void:
 	k.box(Vector3(2609, 2.75, -9.0), Vector3(6.2, 0.12, 2.8), Color("5f655f"))
 	k.box(Vector3(2607.6, 1.5, -7.68), Vector3(1.6, 0.9, 0.04), Color("2f3e46"), Color("ffd99a"), 0.6)
 	k.label("PROVOZNÍ BUŇKA", Vector3(2609, 2.3, -7.66), 40, 0.0035, Color("2a2a2a"), Color("d8d2b8"))
+	FacadeDamage.add(2606.0, 2612.0, 0.0, 2.7, -7.7)
 
 # The tower: a cut-open building (the front towards the camera is missing, like Kája's house) on a concrete shaft. Four levels: the hall, the
 # dispatch room, the radio room and the glass cab on top; a steel flight between each two. Out of the cab a walkway leads down the far outside.
@@ -115,6 +117,7 @@ static func _tower(k: Part2Kit) -> void:
 	var w := XR - XL
 	c.box(Vector3(mid, 6.0, -5.2), Vector3(w + 1.0, 12.0, 5.4), CONCRETE)                       # the shaft behind the rooms
 	c.box(Vector3(mid, 6.0, -2.5), Vector3(w, 12.0, 0.2), Color("b7b19d"))                      # the back wall of the rooms
+	FacadeDamage.add(XL, XR, 0.0, 12.0, -2.38)
 	for lvl in 3:
 		var y: float = FLOOR_Y[lvl]
 		c.box(Vector3(mid, y + 0.55, -2.38), Vector3(w, 1.1, 0.06), Color("6f7c7a"))
@@ -296,6 +299,7 @@ static func _hangar(k: Part2Kit) -> void:
 	c.box(Vector3(mid, 8.2, HANGAR_Z), Vector3(w, 1.6, 0.3), shell)                         # lintel over the doors
 	c.box(Vector3(mid, 0.02, -12.0), Vector3(w, 0.04, 17.0), Color("777a74"))               # concrete floor inside
 	c.label("HANGÁR 1", Vector3(mid, 8.2, HANGAR_Z + 0.2), 110, 0.006, Color("f2efe6"))
+	FacadeDamage.add(HANGAR_X0, HANGAR_X1, 0.0, 9.0, HANGAR_Z + 0.14)
 	for i in 3:
 		c.box(Vector3(HANGAR_X0 + 6 + i * 14, 7.2, -12.0), Vector3(0.4, 0.2, 0.4), Color("ffe6b0"), Color("ffe6b0"), 1.2)
 	Life.finish(c)

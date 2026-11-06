@@ -16,6 +16,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	P3Build.signpost(k, 2252, -4.0, "LESNÍ CESTA – LETIŠTĚ →")
 	k.prop("hay", Vector3(2398, 0, -6.2), 0.9, 30, false, false)      # a feeding rack's hay next to the gamekeeper's hut
 	P3Details.les3(k, HUT_X)
+	P3Details.neighbours(k, x0, x1)
 
 static func _shaft(k: Part2Kit, at: Vector3) -> void:
 	var m := MeshInstance3D.new()

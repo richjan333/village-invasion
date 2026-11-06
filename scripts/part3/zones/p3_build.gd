@@ -58,6 +58,7 @@ static func hut(k: Part2Kit, x: float, title: String, lamp := true) -> void:
 	if lamp:
 		k.box(Vector3(x, 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)
 	k.solid(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5))
+	FacadeDamage.add(x - 2.25, x + 2.25, 0.0, 2.8, -3.15)      # stray bolts leave marks on its front
 
 # Low covers in front of the lane (z = +1.5), registered with Game.covers (world x) like the fields' sandbags.
 static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:

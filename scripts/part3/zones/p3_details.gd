@@ -172,6 +172,7 @@ static func pole3(k: Part2Kit, shed_x: float) -> void:
 # and the small things in front of the apron (chocks, a hand pump on a drum, a hose, a wheelbarrow, an extinguisher).
 static func letiste(k: Part2Kit) -> void:
 	D.set_amp(0.0)
+	_tower_rooms(k)
 	D._run(k, "P3AirfieldFront", 2600.0, 2796.0, 26330, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		_apron_front(d, rng, xa, xb))
 	var d := Life.chunk(k, "P3AirfieldSpots")
@@ -315,6 +316,98 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 			_:
 				D.litter(d, rng, x, fg, 3, 1.4)
 		x += _rx(rng, 4.5, 7.5)
+
+# ------------------------------------------------------------ round 4: the neighbours who stayed, and the tower's rooms
+# Neighbours who did not leave: the gamekeeper at his hut, a forest worker, a farmer and his old father by the field shed, a tractor
+# driver, the airfield watchman and the mechanic. The aliens of the zone's fights go for them as for anyone (Enemy._pick_target), they
+# shoot back from behind a log, a bale or a crate (Npc "cover") and they can be hit. Called by Part3 zones' build.
+const NEIGHBOURS := [
+	[2401.5, "villager_m3", true, "log"], [2331.0, "villager_cap", true, "log"],
+	[2447.6, "villager_old", false, "bale"], [2449.4, "villager_cap", true, "bale"], [2534.0, "villager_m3", true, "bale"],
+	[2602.5, "villager_cap", true, "crate"], [2713.0, "villager_m3", true, "crate"],
+]
+
+static func neighbours(k: Part2Kit, x0: float, x1: float) -> void:
+	var d := Life.chunk(k, "P3NeighbourCovers%d" % int(x0))
+	for n in NEIGHBOURS:
+		var x: float = n[0]
+		if x < x0 or x >= x1:
+			continue
+		match String(n[3]):
+			"log":
+				for i in 2:
+					d.cyl(Vector3(x, _y(x, -1.75) + 0.24 + i * 0.4, -1.75), 0.24, 1.8, Color("6d5338"))
+			"bale":
+				D.bale(d, Vector3(x - 0.5, _y(x, -1.6), -1.6), 0.55)
+			_:
+				d.box(Vector3(x, 0.35, -1.75), Vector3(1.4, 0.7, 0.6), WOOD)
+				d.box(Vector3(x, 0.72, -1.75), Vector3(1.5, 0.05, 0.65), WOOD.darkened(0.2))
+		var npc := Npc.new()
+		npc.setup(String(n[1]), bool(n[2]), "cover", 1)
+		npc.position = Vector3(x, _y(x, -2.4), -2.4)
+		k.root.add_child(npc)
+	Life.finish(d)
+
+# The tower's three storeys were bare rooms: coats and boots in the hall, a fan, filing cabinets, a chalk weather board and a kettle in the
+# dispatch room, a cot, headphones and a portrait in the radio room, a thermos and binoculars in the cab.
+static func _tower_rooms(k: Part2Kit) -> void:
+	var d := Life.chunk(k, "P3TowerRooms")
+	var bz := -2.05
+	# hall (floor 0): coat hooks with jackets, rubber boots, a crate of soda bottles, a calendar and a wall clock, a plant
+	d.box(Vector3(2666.0, 2.05, -2.33), Vector3(2.2, 0.08, 0.06), D.IRON)
+	for i in 4:
+		d.box(Vector3(2665.2 + i * 0.55, 1.6, -2.25), Vector3(0.42, 0.8, 0.12), [Color("3f6f8f"), Color("6a7a3a"), Color("8a443c"), Color("c9a64a")][i])
+	for i in 2:
+		d.box(Vector3(2665.4 + i * 0.3, 0.2, bz), Vector3(0.14, 0.4, 0.28), Color("2f4a2a"))
+	d.box(Vector3(2667.6, 0.25, -1.8), Vector3(0.6, 0.5, 0.4), Color("c9a64a"))
+	for i in 6:
+		d.cyl(Vector3(2667.4 + (i % 3) * 0.18, 0.62, -1.9 + (i / 3) * 0.2), 0.04, 0.25, Color("4e7a52") if i % 2 else Color("8a6a3a"), false)
+	d.box(Vector3(2672.2, 1.8, -2.33), Vector3(0.7, 0.9, 0.03), Color("e8e4d8"))
+	d.label("JZD\n1987", Vector3(2672.2, 1.9, -2.3), 28, 0.003, Color("8a2a24"), Color("e8e4d8"))
+	d.cyl(Vector3(2664.5, 3.25, -2.33), 0.22, 0.05, Color("f2efe6"), false).rotation_degrees.x = 90
+	d.cyl(Vector3(2672.6, 0.25, -1.9), 0.22, 0.5, Color("8a5a3a"), false)
+	for j in 5:
+		var leaf := d.box(Vector3(2672.6, 0.75, -1.9), Vector3(0.08, 0.6, 0.3), Color("4f7a4a"))
+		leaf.rotation_degrees = Vector3(0, j * 36.0, 18.0)
+	# dispatch (floor 1): filing cabinets, a chalk weather board, a kettle and mugs, papers, a fan that turns
+	var y1: float = ZoneLetiste.FLOOR_Y[1]
+	for i in 2:
+		d.box(Vector3(2653.8 + i * 0.6, y1 + 0.65, bz), Vector3(0.55, 1.3, 0.55), Color("7d8a86"))
+		for j in 3:
+			d.box(Vector3(2653.8 + i * 0.6, y1 + 0.3 + j * 0.42, -1.76), Vector3(0.3, 0.04, 0.02), Color("c8c0a8"))
+	d.box(Vector3(2670.4, y1 + 2.3, -2.33), Vector3(1.6, 1.0, 0.04), Color("2f3a32"))
+	d.label("POČASÍ\nVÍTR 3 m/s Z\nDOHLEDNOST 10 km", Vector3(2670.4, y1 + 2.3, -2.3), 26, 0.003, Color("e8e4d8"), Color("2f3a32"))
+	d.box(Vector3(2671.5, y1 + 0.95, -1.5), Vector3(0.18, 0.22, 0.18), Color("c8423a"))      # kettle on the desk
+	for i in 3:
+		d.cyl(Vector3(2670.4 + i * 0.25, y1 + 0.95, -1.35), 0.05, 0.12, Color("f2efe6"), false)
+	for i in 4:
+		d.box(Vector3(2655.2 + i * 0.2, y1 + 0.91, -1.4), Vector3(0.21, 0.01, 0.3), Color("e4e8ee")).rotation.y = i * 0.3
+	Life.finish(d)
+	var fan := P3Spin.make(k.root, Vector3(2672.4, y1 + 2.9, -1.0), 5.0, 0.0, Vector3.UP)
+	var fk := Part2Kit.new(fan)
+	for i in 3:
+		fk.box(Vector3(0, 0, 0), Vector3(0.9, 0.02, 0.18), Color("c8c0a8")).rotation.y = i * TAU / 3.0
+	k.cyl(Vector3(2672.4, y1 + 3.3, -1.0), 0.03, 0.7, D.IRON, false)
+	# radio room (floor 2): a cot with a blanket, headphones on a hook, a portrait, a tea glass and a jar
+	var d2 := Life.chunk(k, "P3TowerRadio")
+	var y2: float = ZoneLetiste.FLOOR_Y[2]
+	d2.box(Vector3(2666.0, y2 + 0.3, -1.95), Vector3(1.9, 0.12, 0.7), Color("5a6a5a"))
+	d2.box(Vector3(2666.0, y2 + 0.4, -1.95), Vector3(1.6, 0.1, 0.62), Color("8a443c"))
+	d2.box(Vector3(2665.2, y2 + 0.46, -1.95), Vector3(0.4, 0.12, 0.4), Color("e8e4d8"))
+	for dx in [-0.9, 0.9]:
+		d2.box(Vector3(2666.0 + dx, y2 + 0.15, -1.95), Vector3(0.05, 0.3, 0.6), D.IRON)
+	d2.box(Vector3(2672.4, y2 + 1.8, -2.3), Vector3(0.36, 0.3, 0.1), Color("2a2a2a"))      # headphones
+	d2.box(Vector3(2667.0, y2 + 2.5, -2.33), Vector3(0.7, 0.85, 0.04), Color("c8a65a"))
+	d2.box(Vector3(2667.0, y2 + 2.5, -2.3), Vector3(0.58, 0.72, 0.02), Color("6f7a8a"))
+	d2.cyl(Vector3(2654.4, y2 + 0.98, -1.4), 0.05, 0.14, Color("c9a24a"), false)
+	d2.cyl(Vector3(2655.2, y2 + 1.0, -1.4), 0.08, 0.18, Color("7a9a5a"), false)
+	# the cab: a thermos and binoculars on the console, the logbook
+	var yc: float = ZoneLetiste.FLOOR_Y[3]
+	d2.cyl(Vector3(2667.0, yc + 1.25, -1.9), 0.07, 0.32, Color("3f6f8f"), false)
+	for dz in [-0.06, 0.06]:
+		d2.cyl(Vector3(2669.2, yc + 1.16, -1.85 + dz), 0.05, 0.16, Color("2a2a2a"))
+	d2.box(Vector3(2670.6, yc + 1.12, -1.9), Vector3(0.4, 0.04, 0.3), Color("2f4a7a"))
+	Life.finish(d2)
 
 # ------------------------------------------------------------ pieces
 # Height of a placed model's lowest point above its own origin (world units, with the model's scale).

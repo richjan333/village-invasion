@@ -11,7 +11,10 @@ var gun: Node3D
 
 # PBR skin shader on every mesh (also used for Tripo props such as cars).
 static func apply_skin(root: Node3D) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
+	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		nodes.append(root)      # single-mesh props (trees, the ship) are unwrapped down to the mesh itself
+	for node in nodes:
 		var mesh := node as MeshInstance3D
 		mesh.set_meta("tripo_body", true)
 		for surface in mesh.mesh.get_surface_count():

@@ -102,6 +102,7 @@ static func _wall(k: Part2Kit, x0: float, x1: float, h: float, color: Color, str
 	var w := x1 - x0
 	var mid := (x0 + x1) * 0.5
 	k.box(Vector3(mid, h * 0.5, -6.0), Vector3(w, h, 0.3), color)
+	FacadeDamage.add(x0, x1, 0.0, h, -5.84)
 	var x := x0 + 3.0
 	while x < x1 - 1.0:
 		k.box(Vector3(x, h * 0.5, -5.8), Vector3(0.5, h, 0.35), DARK)      # ribs
