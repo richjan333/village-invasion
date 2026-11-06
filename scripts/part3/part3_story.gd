@@ -164,7 +164,7 @@ func _make_operator() -> void:
 	if operator:
 		return
 	var fb := Part2.root.get_node("FrameB")
-	operator = StageActor.create(fb, "villager_m3", Vector3(ZoneLetiste.OPERATOR_X, ZoneLetiste.CAB_Y, -0.6), 0.0, "operator")
+	operator = StageActor.create(fb, "uv_official_operator", Vector3(ZoneLetiste.OPERATOR_X, ZoneLetiste.CAB_Y, -0.6), 0.0, "operator")
 	operator.face(-1.0)
 	operator.give_rifle("carbine_e58", 1.1)
 	operator_fire = StageShooter.attach(operator, {"range_x": 30.0, "range_y": 16.0, "damage": 10, "accuracy": 0.7, "interval": 2.3,

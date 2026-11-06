@@ -56,6 +56,8 @@ func _ready() -> void:
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	loco = Locomotion.new(model, "villager")
 	_head = model.get_node_or_null("Head") as Node3D
+	if _head == null:      # rigid Tripo figures (assets/tripo/story/uv_official_*) keep the head under Body
+		_head = model.find_child("Head", true, false) as Node3D
 	var gp := model.get_node_or_null("GunPivot") as Node3D
 	if gp:
 		_near = gp

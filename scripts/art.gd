@@ -14,7 +14,7 @@ const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.gl
 	"mothership": "res://assets/tripo/story/mothership.glb", "raketa": "res://assets/tripo/story/raketa.glb",
 	"oak": "res://assets/tripo/story/oak.glb", "oak2": "res://assets/tripo/story/oak2.glb", "oak3": "res://assets/tripo/story/oak.glb",
 	"pine": "res://assets/tripo/story/pine.glb", "pine2": "res://assets/tripo/story/pine2.glb",
-	"uv_official_commander": "res://assets/tripo/story/uv_official_commander.glb", "cmelak": "res://assets/tripo/story/cmelak.glb", "combine": "res://assets/tripo/story/combine.glb", "jzd_saucer": "res://assets/tripo/story/jzd_saucer.glb", "saucer_fighter": "res://assets/tripo/story/saucer_fighter.glb", "beamgun": "res://assets/tripo/story/beamgun.glb",
+	"uv_official_commander": "res://assets/tripo/story/uv_official_commander.glb", "uv_official_operator": "res://assets/tripo/story/uv_official_operator.glb", "cmelak": "res://assets/tripo/story/cmelak.glb", "combine": "res://assets/tripo/story/combine.glb", "jzd_saucer": "res://assets/tripo/story/jzd_saucer.glb", "saucer_fighter": "res://assets/tripo/story/saucer_fighter.glb", "beamgun": "res://assets/tripo/story/beamgun.glb",
 	"cow_suit": "res://assets/tripo/story/cow_suit.glb", "bench": "res://assets/tripo/story/bench.glb", "shrine": "res://assets/tripo/story/shrine.glb", "beehives": "res://assets/tripo/story/beehives.glb",
 	"high_seat": "res://assets/tripo/story/high_seat.glb", "fuel_bowser": "res://assets/tripo/story/fuel_bowser.glb", "alien_crate": "res://assets/tripo/story/alien_crate.glb",
 	"milk_churn": "res://assets/tripo/story/milk_churn.glb", "feeding_rack": "res://assets/tripo/story/feeding_rack.glb",
