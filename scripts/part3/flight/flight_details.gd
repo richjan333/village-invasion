@@ -2,26 +2,26 @@ class_name FlightDetails
 extends Node3D
 # Detail pass for the flight (2026-11-06, rounds 7-9 of the part 3/4 density work), a child of FlightScenery.
 # Fields: hedgerows between the strips, fences, poplar alleys, blossoming orchards, barns with silos, grazing cows, birds on the power
-# wire, a far plain with hills, forests and a distant village behind every tile, ridges on the horizon, wind turbines, hot air balloons,
-# tractors / a combine / a car on the field road. The tile slots are the ones of FlightScenery: fill_tile() runs when a tile is rebuilt.
+# wire, a far plain with hills, forests and a distant village behind every tile, ridges on the horizon, the landmarks of socialist Czechoslovakia
+# (high-voltage pylon lines, a transmitter mast, a brickworks chimney with smoke, long cooperative cowsheds), tractors / a combine / a car on the field road. The tile slots are the ones of FlightScenery: fill_tile() runs when a tile is rebuilt.
 # Decoration only: no colliders, nothing near the flight plane (z = 0).
 
 const FAR_ROWS := [-70.0, -105.0, -160.0, -240.0, -340.0]
 const FAR_STEP := 16.0
 const COWS_PER_TILE := 5
-const TURBINES := [[150.0, -190.0], [470.0, -240.0], [820.0, -170.0], [1160.0, -260.0], [1450.0, -200.0], [1730.0, -230.0], [-60.0, -220.0]]
-const BALLOONS := [[700.0, 62.0, -110.0], [1580.0, 70.0, -150.0]]
+const PYLONS := [-60.0, 270.0, 600.0, 930.0, 1260.0, 1590.0, 1920.0]      # route x of the high-voltage pylons (z = -190)
+const MASTS := [[420.0, -250.0], [1380.0, -280.0]]      # transmitter masts
+const CHIMNEYS := [[760.0, -200.0], [1650.0, -230.0]]      # brickworks chimneys with smoke
 const VEHICLES := [      # base x, kind, row z, half swing (m), speed (m/s)
 	[200.0, "tractor", -15.0, 55.0, 4.0], [520.0, "combine", -31.0, 60.0, 3.2], [760.0, "car_wartburg", 6.0, 70.0, 9.0],
 	[980.0, "tractor", -14.0, 50.0, 4.5], [1260.0, "combine", -30.0, 60.0, 3.0], [1500.0, "car_teal", 6.0, 70.0, 10.0],
 	[1700.0, "tractor", -16.0, 45.0, 4.0]]
-const MM_NAMES := ["bush", "poplar", "blossom", "fence", "farmstead", "far_house", "far_church", "far_tree", "wire_bird"]
+const MM_NAMES := ["kravin", "bush", "poplar", "blossom", "fence", "farmstead", "far_house", "far_church", "far_tree", "wire_bird"]
 const MM_TINTED := ["bush", "blossom", "far_tree"]
 const CLR_HAY := Color(0.8, 0.68, 0.36)
 
 var _slots: Array[Dictionary] = []      # per tile slot: {"mm": {name: MultiMeshInstance3D}, "far": MeshInstance3D, "herd": Node3D, "cows": [Node3D]}
-var _rotors: Array[Dictionary] = []      # {"node": Node3D, "rate": float}
-var _balloons: Array[Dictionary] = []
+var _blinkers: Array[StandardMaterial3D] = []      # red warning lamps of the masts
 var _vehicles: Array[Dictionary] = []
 var _vmat: StandardMaterial3D
 
@@ -31,7 +31,7 @@ func build(tiles: int) -> void:
 	_vmat.vertex_color_is_srgb = true
 	_vmat.roughness = 1.0
 	var meshes := {"bush": _bush_mesh(), "poplar": _poplar_mesh(), "blossom": _blossom_mesh(), "fence": _fence_mesh(),
-		"farmstead": _farmstead_mesh(), "far_house": FlightScenery._house_mesh(), "far_church": FlightScenery._church_mesh(),
+		"farmstead": _farmstead_mesh(), "kravin": _kravin_mesh(), "far_house": FlightScenery._house_mesh(), "far_church": FlightScenery._church_mesh(),
 		"far_tree": FlightScenery._tree_mesh(), "wire_bird": _wire_bird_mesh()}
 	for i in tiles:
 		var mms := {}
@@ -61,17 +61,12 @@ func build(tiles: int) -> void:
 			cows.append(cow)
 		_slots.append({"mm": mms, "far": far, "herd": herd, "cows": cows})
 	_build_ridges()
-	_build_turbines()
-	_build_balloons()
+	_build_landmarks()
 	_build_vehicles()
 
 func update(cam: Vector3, clock: float) -> void:
-	for r in _rotors:
-		(r.node as Node3D).rotation.z = clock * float(r.rate) + float(r.phase)
-	for b in _balloons:
-		var n: Node3D = b.node
-		n.position = Vector3(float(b.x) + clock * 1.2, float(b.y) + sin(clock * 0.25 + float(b.phase)) * 2.5, float(b.z))
-		n.visible = absf(n.position.x - cam.x) < 700.0
+	for i in _blinkers.size():
+		_blinkers[i].emission_energy_multiplier = 4.0 if sin(clock * 2.2 + i * 1.5) > 0.0 else 0.2
 	for v in _vehicles:
 		var n: Node3D = v.node
 		var s := float(v.speed) / float(v.swing)
@@ -137,6 +132,13 @@ func fill_tile(slot: int, k: int, x0: float) -> void:
 	if posmod(k, 4) != 2:
 		farms.append(FlightScenery._at(x0 + rng.randf_range(24.0, FlightScenery.TILE - 24.0), -61.0, 1.0, PI * 0.5 * (rng.randi() % 2)))
 	_fill_plain(mm.farmstead, farms)
+	# the cooperative's long cowsheds behind the fields (every third tile)
+	var sheds: Array[Transform3D] = []
+	if posmod(k, 3) == 2:
+		var sx := x0 + rng.randf_range(20.0, 80.0)
+		for i in 3:
+			sheds.append(FlightScenery._at(sx + i * 4.0, -78.0 - i * 14.0, 1.0))
+	_fill_plain(mm.kravin, sheds)
 	# birds sitting on the power wire (z -47, wire 9 m above the pole foot)
 	var birds: Array[Transform3D] = []
 	var wx := x0
@@ -238,7 +240,7 @@ func _fill_far(s: Dictionary, k: int, x0: float, rng: RandomNumberGenerator) -> 
 	_fill_plain(mm.far_house, houses)
 	_fill_plain(mm.far_church, church)
 
-# ------------------------------------------------------------ horizon: ridges, turbines, balloons, vehicles
+# ------------------------------------------------------------ horizon: ridges, pylons, masts, chimneys, vehicles
 func _build_ridges() -> void:
 	for layer in 3:
 		var z := -620.0 - layer * 330.0
@@ -248,10 +250,10 @@ func _build_ridges() -> void:
 		var x := -600.0
 		var col_top: Color = [Color(0.38, 0.5, 0.36), Color(0.45, 0.56, 0.5), Color(0.55, 0.64, 0.64)][layer]
 		var col_foot: Color = [Color(0.3, 0.44, 0.22), Color(0.4, 0.5, 0.36), Color(0.5, 0.6, 0.56)][layer]
-		while x < 2800.0:
+		while x < 3400.0:
 			var xb := x + 30.0
-			var ha := _ridge_h(x, layer) + base_h
-			var hb := _ridge_h(xb, layer) + base_h
+			var ha := lerpf(_ridge_h(x, layer) + base_h, -60.0, smoothstep(2600.0, 3300.0, x))      # sinks away behind the cloud sea
+			var hb := lerpf(_ridge_h(xb, layer) + base_h, -60.0, smoothstep(2600.0, 3300.0, xb))
 			st.set_color(col_foot)
 			st.add_vertex(Vector3(x, -60.0, z))
 			st.set_color(col_top)
@@ -276,114 +278,155 @@ func _build_ridges() -> void:
 static func _ridge_h(x: float, layer: int) -> float:
 	return 20.0 * sin(x * 0.0037 + layer * 2.1) + 11.0 * sin(x * 0.0113 + layer) + 5.0 * sin(x * 0.029 + layer * 0.7)
 
-func _build_turbines() -> void:
-	var white := Color(0.93, 0.94, 0.95)
-	for i in TURBINES.size():
-		var tx: float = TURBINES[i][0]
-		var tz: float = TURBINES[i][1]
+func _build_landmarks() -> void:
+	var steel := FlightScenery._flat(Color(0.42, 0.45, 0.48), 0.0)
+	var wire := FlightScenery._flat(Color(0.12, 0.12, 0.13), 0.0)
+	for i in PYLONS.size():
+		var px: float = PYLONS[i]
 		var root := Node3D.new()
-		root.position = Vector3(tx, far_y(tx, tz), tz)
-		root.rotation.y = 0.35 * sin(i * 1.7)
+		root.position = Vector3(px, far_y(px, -190.0), -190.0)
 		add_child(root)
-		var tower := MeshInstance3D.new()
+		_pylon(root, steel)
+		if i + 1 < PYLONS.size():      # three wires to the next pylon (straight: the ground between is a few metres off)
+			var nx: float = PYLONS[i + 1]
+			var ny := far_y(nx, -190.0)
+			for arm in 3:
+				for side in [-1.0, 1.0]:
+					var a := Vector3(px, root.position.y + 30.0 + arm * 4.0, -190.0 + side * (3.0 + arm * 0.8))
+					var b := Vector3(nx, ny + 30.0 + arm * 4.0, -190.0 + side * (3.0 + arm * 0.8))
+					var w := MeshInstance3D.new()
+					var bm := BoxMesh.new()
+					bm.size = Vector3(a.distance_to(b), 0.14, 0.14)
+					w.mesh = bm
+					w.material_override = wire
+					w.position = (a + b) * 0.5 - Vector3(0, 3.0, 0)
+					w.rotation.z = atan2(b.y - a.y, b.x - a.x)
+					w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					add_child(w)
+	for m in MASTS:
+		_mast(Vector3(m[0], far_y(m[0], m[1]), m[1]))
+	for c in CHIMNEYS:
+		_chimney(Vector3(c[0], far_y(c[0], c[1]), c[1]))
+
+# A lattice pylon of a 110 kV line: four tapering legs, cross braces, three arms with insulators.
+func _pylon(root: Node3D, steel: Material) -> void:
+	for dx in [-1.0, 1.0]:
+		for dz in [-1.0, 1.0]:
+			var leg := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.5, 40.0, 0.5)
+			leg.mesh = bm
+			leg.material_override = steel
+			leg.position = Vector3(dx * 1.6, 20.0, dz * 1.6)
+			leg.rotation = Vector3(dz * -0.03, 0.0, dx * 0.03)
+			leg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(leg)
+	for lv in 6:
+		var y := 4.0 + lv * 6.0
+		var w := 1.5 - lv * 0.18
+		for rot in [0.0, PI * 0.5]:
+			var bar := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(w * 2.2, 0.25, 0.25)
+			bar.mesh = bm
+			bar.material_override = steel
+			bar.position = Vector3(0, y, 0)
+			bar.rotation.y = rot
+			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(bar)
+	for arm in 3:
+		var a := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.3, 0.3, 7.0 + arm * 1.6)
+		a.mesh = bm
+		a.material_override = steel
+		a.position = Vector3(0, 30.0 + arm * 4.0, 0)
+		a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(a)
+
+# A transmitter mast with red-and-white bands, guy wires and a blinking lamp on top (a Czechoslovak Radio relay).
+func _mast(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	for i in 8:
+		var seg := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = 0.9
-		cm.bottom_radius = 1.6
-		cm.height = 62.0
-		cm.radial_segments = 8
-		tower.mesh = cm
-		tower.material_override = FlightScenery._flat(white, 0.0)
-		tower.position.y = 31.0
-		root.add_child(tower)
-		var nacelle := MeshInstance3D.new()
+		cm.top_radius = 0.7 - i * 0.05
+		cm.bottom_radius = 0.75 - i * 0.05
+		cm.height = 12.0
+		cm.radial_segments = 6
+		seg.mesh = cm
+		seg.material_override = FlightScenery._flat(Color(0.85, 0.15, 0.12) if i % 2 == 0 else Color(0.95, 0.95, 0.93), 0.0)
+		seg.position.y = 6.0 + i * 12.0
+		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(seg)
+	for g in 4:
+		var a := g * PI * 0.5 + 0.4
+		var wire := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(3.2, 2.2, 6.0)
-		nacelle.mesh = bm
-		nacelle.material_override = FlightScenery._flat(white, 0.0)
-		nacelle.position = Vector3(0, 62.5, 0.5)
-		root.add_child(nacelle)
-		var rotor := Node3D.new()
-		rotor.position = Vector3(0, 62.5, 3.8)
-		root.add_child(rotor)
-		var hub := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 1.5
-		sm.height = 3.0
-		hub.mesh = sm
-		hub.material_override = FlightScenery._flat(white, 0.0)
-		rotor.add_child(hub)
-		for b in 3:
-			var blade := MeshInstance3D.new()
-			var bb := BoxMesh.new()
-			bb.size = Vector3(1.3, 26.0, 0.35)
-			blade.mesh = bb
-			blade.material_override = FlightScenery._flat(white.darkened(0.04), 0.0)
-			var arm := Node3D.new()
-			arm.rotation.z = b * TAU / 3.0
-			blade.position.y = 14.0
-			arm.add_child(blade)
-			rotor.add_child(arm)
-		_rotors.append({"node": rotor, "rate": 0.9 + 0.15 * (i % 3), "phase": i * 1.3})
+		bm.size = Vector3(0.1, 78.0, 0.1)
+		wire.mesh = bm
+		wire.material_override = FlightScenery._flat(Color(0.2, 0.2, 0.2), 0.0)
+		wire.position = Vector3(cos(a) * 14.0, 36.0, sin(a) * 14.0)
+		wire.rotation = Vector3(sin(a) * 0.34, 0.0, -cos(a) * 0.34)
+		wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(wire)
+	var lamp := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.2
+	sm.height = 2.4
+	lamp.mesh = sm
+	var mat := FlightScenery._flat(Color(1.0, 0.15, 0.1), 4.0)
+	lamp.material_override = mat
+	lamp.position.y = 100.0
+	root.add_child(lamp)
+	_blinkers.append(mat)
 
-func _build_balloons() -> void:
-	for i in BALLOONS.size():
-		var root := Node3D.new()
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var lon := 14
-		var lat := 8
-		var cols := [Color(0.85, 0.22, 0.2), Color(0.96, 0.82, 0.25), Color(0.95, 0.94, 0.9), Color(0.2, 0.45, 0.75)]
-		for a in lon:
-			st.set_color(cols[(a + i) % cols.size()])
-			for b in lat:
-				var pa := _balloon_pt(a, b, lat, lon)
-				var pb := _balloon_pt(a + 1, b, lat, lon)
-				var pc := _balloon_pt(a + 1, b + 1, lat, lon)
-				var pd := _balloon_pt(a, b + 1, lat, lon)
-				st.add_vertex(pa)
-				st.add_vertex(pb)
-				st.add_vertex(pc)
-				st.add_vertex(pa)
-				st.add_vertex(pc)
-				st.add_vertex(pd)
-		st.generate_normals()
-		var env := MeshInstance3D.new()
-		env.mesh = st.commit()
-		var m := _vmat.duplicate() as StandardMaterial3D
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		env.material_override = m
-		root.add_child(env)
-		var basket := MeshInstance3D.new()
+# A brick chimney (45 m) with a low brick hall and a plume of smoke that leans with the wind.
+func _chimney(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	var brick := FlightScenery._flat(Color(0.6, 0.3, 0.2), 0.0)
+	var ch := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 1.5
+	cm.bottom_radius = 2.4
+	cm.height = 46.0
+	cm.radial_segments = 10
+	ch.mesh = cm
+	ch.material_override = brick
+	ch.position.y = 23.0
+	root.add_child(ch)
+	var band := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 1.9
+	tm.bottom_radius = 1.9
+	tm.height = 1.2
+	band.mesh = tm
+	band.material_override = FlightScenery._flat(Color(0.9, 0.9, 0.85), 0.0)
+	band.position.y = 44.0
+	root.add_child(band)
+	for i in 3:
+		var hall := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(2.4, 1.8, 2.4)
-		basket.mesh = bm
-		basket.material_override = FlightScenery._flat(Color(0.5, 0.36, 0.22), 0.0)
-		basket.position.y = -17.0
-		root.add_child(basket)
-		for dx in [-1.0, 1.0]:
-			for dz in [-1.0, 1.0]:
-				var rope := MeshInstance3D.new()
-				var rm := CylinderMesh.new()
-				rm.top_radius = 0.04
-				rm.bottom_radius = 0.04
-				rm.height = 8.0
-				rope.mesh = rm
-				rope.material_override = FlightScenery._flat(Color(0.25, 0.2, 0.15), 0.0)
-				rope.position = Vector3(dx * 1.1, -13.0, dz * 1.1)
-				rope.rotation = Vector3(dz * 0.14, 0.0, -dx * 0.14)
-				root.add_child(rope)
-		add_child(root)
-		_balloons.append({"node": root, "x": BALLOONS[i][0], "y": BALLOONS[i][1], "z": BALLOONS[i][2], "phase": i * 2.0})
-
-# A balloon envelope: pear shape, 11 m wide, the throat at the bottom (y = -10), the crown at y = +10.
-static func _balloon_pt(a: int, b: int, lat: int, lon: int) -> Vector3:
-	var t := float(b) / lat
-	var ang := TAU * a / lon
-	var y := lerpf(-10.0, 10.0, t)
-	var r := 5.6 * sin(t * PI) * (0.55 + 0.45 * t) if t > 0.0 else 0.0
-	if t < 0.12:
-		r = maxf(r, 0.9 * (1.0 - t / 0.12))      # the open throat
-	return Vector3(cos(ang) * r, y, sin(ang) * r)
+		bm.size = Vector3(26.0, 8.0, 14.0)
+		hall.mesh = bm
+		hall.material_override = FlightScenery._flat(Color(0.66, 0.34, 0.24).lightened(0.05 * i), 0.0)
+		hall.position = Vector3(-18.0 - i * 24.0, 4.0, 4.0 - i * 3.0)
+		root.add_child(hall)
+		var roof := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(27.0, 4.0, 15.0)
+		roof.mesh = pm
+		roof.material_override = FlightScenery._flat(Color(0.35, 0.18, 0.15), 0.0)
+		roof.position = Vector3(-18.0 - i * 24.0, 10.0, 4.0 - i * 3.0)
+		root.add_child(roof)
+	var smoke := (get_parent() as FlightScenery)._smoke_column()
+	smoke.position = at + Vector3(0, 47.0, 0)
+	smoke.scale = Vector3.ONE * 3.0
+	smoke.emitting = true
 
 func _build_vehicles() -> void:
 	for v in VEHICLES:
@@ -513,6 +556,28 @@ static func _farmstead_mesh() -> Mesh:
 	stack.size = Vector3(1.6, 1.4, 1.6)
 	for i in 3:
 		FlightScenery._add_colored(st, stack, Vector3(-8.0 + i * 1.9, 0.7, 2.0), CLR_HAY)
+	return FlightScenery._commit(st)
+
+static func _kravin_mesh() -> Mesh:      # a long cooperative cowshed: concrete walls, a low gabled roof of asbestos sheets, a ventilation ridge
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wall := BoxMesh.new()
+	wall.size = Vector3(46.0, 3.8, 10.0)
+	FlightScenery._add_colored(st, wall, Vector3(0, 1.9, 0), Color(0.78, 0.77, 0.72))
+	var roof := PrismMesh.new()
+	roof.size = Vector3(47.0, 2.6, 11.0)
+	FlightScenery._add_colored(st, roof, Vector3(0, 5.1, 0), Color(0.55, 0.55, 0.56))
+	var vent := BoxMesh.new()
+	vent.size = Vector3(40.0, 0.7, 1.4)
+	FlightScenery._add_colored(st, vent, Vector3(0, 6.6, 0), Color(0.4, 0.4, 0.42))
+	var gate := BoxMesh.new()
+	gate.size = Vector3(3.4, 3.0, 0.12)
+	for i in 3:
+		FlightScenery._add_colored(st, gate, Vector3(-14.0 + i * 14.0, 1.5, 5.05), Color(0.42, 0.32, 0.22))
+	var strip := BoxMesh.new()
+	strip.size = Vector3(1.6, 0.5, 0.1)
+	for i in 14:
+		FlightScenery._add_colored(st, strip, Vector3(-20.0 + i * 3.1, 3.0, 5.05), Color(0.3, 0.38, 0.45))
 	return FlightScenery._commit(st)
 
 static func _wire_bird_mesh() -> Mesh:

@@ -1,0 +1,383 @@
+class_name FlightSky
+extends Node3D
+# The sky of the flight (2026-11-06, round 8 of the part 3/4 density work), a child of FlightScenery. The middle section used to be a few flat
+# translucent ellipsoids (about 5 objects per 100 m against ~2500 in part 1). Now: fluffy cloud masses made of soft puff sprites (chunked by
+# route x so they cull), thin wisps that rush past the camera, high cirrus streaks, sun shafts, a rainbow, a thunderstorm cell with lightning
+# and rain, an airliner with a contrail high above. The far cloud walls are fogged white on purpose (the section's fog is the cloud itself).
+# Decoration only: the near banks are thin (alpha) so the plane and the enemies in them stay readable.
+
+const X0 := 1500.0
+const X1 := 3950.0
+const CHUNK := 300.0
+const STORM := Vector3(3050.0, 0.0, -210.0)
+const RAINBOW_X := 2450.0
+
+var _chunks: Dictionary = {}      # chunk index -> {"pos": Array[Transform3D], "col": Array[Color]}
+var _chunk_nodes: Array[MultiMeshInstance3D] = []
+var _wisps: MultiMeshInstance3D
+var _wisp_base: Array[Vector3] = []
+var _shafts: Array[MeshInstance3D] = []
+var _rainbow: MeshInstance3D
+var _storm_light: OmniLight3D
+var _bolt: Node3D
+var _rain: MeshInstance3D
+var _liner: Node3D
+var _next_flash := 3.0
+var _flash := 0.0
+var _puff_mat: StandardMaterial3D
+
+func build() -> void:
+	_puff_mat = StandardMaterial3D.new()
+	_puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_puff_mat.billboard_keep_scale = true
+	_puff_mat.vertex_color_use_as_albedo = true
+	_puff_mat.albedo_texture = _cloud_tex()
+	_puff_mat.disable_fog = true      # sky objects keep their colour (the storm stays dark); the fog is for the ground
+	_puff_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2026
+	_build_masses(rng)
+	_build_cirrus(rng)
+	_flush_chunks()
+	_build_wisps(rng)
+	_build_shafts()
+	_build_rainbow()
+	_build_storm()
+	_build_liner()
+
+func update(cam: Vector3, clock: float) -> void:
+	var inside := cam.x > X0 - 300.0 and cam.x < X1 + 300.0
+	visible = inside
+	if not inside:
+		return
+	for i in _chunk_nodes.size():
+		_chunk_nodes[i].visible = absf(X0 + (i + 0.5) * CHUNK - cam.x) < 900.0
+	# wisps: slow drift so they pass the camera quickly (the camera is fast, the wisps are not)
+	var mm := _wisps.multimesh
+	for i in mm.instance_count:
+		var b := _wisp_base[i]
+		var x := b.x + sin(clock * 0.2 + i) * 4.0
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (4.0 + 5.0 * fposmod(b.z * 3.7, 1.0))), Vector3(x, b.y + sin(clock * 0.3 + i * 1.7) * 1.2, 10.0 + 12.0 * fposmod(b.z * 1.9, 1.0))))
+	for i in _shafts.size():
+		var m := _shafts[i].material_override as StandardMaterial3D
+		m.albedo_color.a = 0.10 + 0.07 * sin(clock * 0.4 + i * 2.0)
+	_rainbow.visible = absf(cam.x - RAINBOW_X) < 900.0
+	_liner.visible = cam.x > 1700.0 and cam.x < 3700.0
+	_liner.position = Vector3(cam.x + lerpf(-420.0, 420.0, fposmod(clock / 70.0, 1.0)), FlightRoute.cruise_y(cam.x) + 120.0, -380.0)
+	_flash_tick(cam, clock)
+
+# ------------------------------------------------------------ cloud masses
+# A cumulus puff: a few overlapping blobs cut with a soft threshold (lumpy edge), shaded light on top and blue-grey underneath.
+static func _cloud_tex() -> Texture2D:
+	var n := 128
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var blobs: Array[Vector3] = []
+	for i in 9:
+		var a := rng.randf() * TAU
+		var r := 0.28 * sqrt(rng.randf())
+		blobs.append(Vector3(0.5 + cos(a) * r, 0.5 + sin(a) * r * 0.8, rng.randf_range(0.14, 0.24)))
+	for y in n:
+		for x in n:
+			var u := Vector2(float(x) / n, float(y) / n)
+			var f := 0.0
+			for b in blobs:
+				f += exp(-pow(u.distance_to(Vector2(b.x, b.y)) / b.z, 2.0))
+			var a := smoothstep(0.35, 0.95, f)
+			var shade := lerpf(1.0, 0.72, smoothstep(0.35, 0.85, u.y))
+			img.set_pixel(x, y, Color(shade, shade, lerpf(shade, 1.0, 0.15), a))
+	return ImageTexture.create_from_image(img)
+
+func _build_masses(rng: RandomNumberGenerator) -> void:
+	var x := X0
+	while x < X1:
+		var layer := rng.randf()
+		var cy := FlightRoute.cruise_y(x)
+		if layer < 0.45:      # the near banks: thin, in and around the flight plane
+			_mass(x, cy + rng.randf_range(-18.0, 12.0), rng.randf_range(-30.0, 4.0), rng.randf_range(8.0, 15.0), 14, 0.3, rng)
+		elif layer < 0.8:      # mid distance
+			_mass(x, cy + rng.randf_range(-40.0, 40.0), rng.randf_range(-130.0, -50.0), rng.randf_range(22.0, 40.0), 22, 0.65, rng)
+		else:      # big towers far back
+			_mass(x, cy + rng.randf_range(-60.0, 70.0), rng.randf_range(-320.0, -190.0), rng.randf_range(50.0, 90.0), 30, 0.9, rng)
+		x += rng.randf_range(20.0, 46.0)
+
+# One cloud: puffs scattered in a flat ellipsoid, shaded dark underneath and white on top.
+func _mass(cx: float, cy: float, cz: float, size: float, n: int, alpha: float, rng: RandomNumberGenerator) -> void:
+	for i in n:
+		var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.5, 0.7), rng.randfn(0.0, 0.35)).limit_length(1.0)
+		var p := Vector3(cx + u.x * size * 1.7, cy + u.y * size * 0.55, cz + u.z * size * 0.8)
+		var s := size * rng.randf_range(0.55, 1.0) * (1.0 - 0.35 * absf(u.x))
+		var shade := clampf(0.5 + u.y * 0.7, 0.0, 1.0)
+		var c := Color(0.7, 0.74, 0.86).lerp(Color(1.0, 0.99, 0.96), shade)
+		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0)
+		var k := clampi(int(floor((p.x - X0) / CHUNK)), 0, int((X1 - X0) / CHUNK))
+		if not _chunks.has(k):
+			_chunks[k] = {"pos": [] as Array[Transform3D], "col": [] as Array[Color]}
+		_chunks[k].pos.append(Transform3D(Basis.from_scale(Vector3.ONE * s), p))
+		_chunks[k].col.append(c)
+
+func _build_cirrus(rng: RandomNumberGenerator) -> void:
+	var x := X0 - 200.0
+	while x < X1 + 200.0:
+		var cy := FlightRoute.cruise_y(x) + rng.randf_range(110.0, 220.0)
+		for i in 7:
+			var p := Vector3(x + i * rng.randf_range(10.0, 26.0), cy + rng.randf_range(-4.0, 4.0), rng.randf_range(-520.0, -300.0))
+			var k := clampi(int(floor((p.x - X0) / CHUNK)), 0, int((X1 - X0) / CHUNK))
+			if not _chunks.has(k):
+				_chunks[k] = {"pos": [] as Array[Transform3D], "col": [] as Array[Color]}
+			_chunks[k].pos.append(Transform3D(Basis.from_scale(Vector3(rng.randf_range(40.0, 70.0), rng.randf_range(5.0, 9.0), 1.0)), p))
+			_chunks[k].col.append(Color(1, 1, 1, rng.randf_range(0.18, 0.32)))
+		x += rng.randf_range(80.0, 160.0)
+
+func _flush_chunks() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	for k in _chunks.keys():
+		var d: Dictionary = _chunks[k]
+		var mi := MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = quad
+		mm.instance_count = d.pos.size()
+		for i in d.pos.size():
+			mm.set_instance_transform(i, d.pos[i])
+			mm.set_instance_color(i, d.col[i])
+		mi.multimesh = mm
+		mi.material_override = _puff_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.name = "Clouds%d" % k
+		add_child(mi)
+		while _chunk_nodes.size() <= k:
+			_chunk_nodes.append(null)
+		_chunk_nodes[k] = mi
+	for i in range(_chunk_nodes.size() - 1, -1, -1):
+		if _chunk_nodes[i] == null:
+			_chunk_nodes.remove_at(i)      # (every chunk of the section has clouds, this only guards a hole)
+
+func _build_wisps(rng: RandomNumberGenerator) -> void:
+	_wisps = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = 70
+	for i in mm.instance_count:
+		var x := rng.randf_range(X0 + 300.0, X1 - 200.0)
+		_wisp_base.append(Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-12.0, 10.0), rng.randf()))
+		mm.set_instance_color(i, Color(1, 1, 1, rng.randf_range(0.1, 0.2)))
+	_wisps.multimesh = mm
+	_wisps.material_override = _puff_mat
+	_wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wisps.custom_aabb = AABB(Vector3(X0, 0, -50), Vector3(X1 - X0, 300, 100))
+	add_child(_wisps)
+
+# ------------------------------------------------------------ light shafts, rainbow, storm, airliner
+func _build_shafts() -> void:
+	var tex := RouteLife._puff()
+	for i in 6:
+		var x := 1900.0 + i * 340.0
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(60.0 + 20.0 * (i % 3), 190.0)
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_texture = tex
+		m.albedo_color = Color(1.0, 0.93, 0.7, 0.12)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_fog = true
+		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		mi.material_override = m
+		mi.position = Vector3(x, FlightRoute.cruise_y(x) + 40.0, -90.0 - 30.0 * (i % 2))
+		mi.rotation_degrees = Vector3(0, 0, 18.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_shafts.append(mi)
+
+func _build_rainbow() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := [Color(0.9, 0.2, 0.2), Color(0.95, 0.55, 0.15), Color(0.97, 0.9, 0.25), Color(0.35, 0.75, 0.3), Color(0.3, 0.55, 0.9), Color(0.4, 0.3, 0.75)]
+	var r0 := 300.0
+	var w := 7.0
+	var seg := 40
+	for b in cols.size():
+		st.set_color(cols[b])
+		var ra := r0 + b * w
+		var rb := ra + w
+		for i in seg:
+			var a := PI * i / seg
+			var a2 := PI * (i + 1) / seg
+			var p1 := Vector3(cos(a) * ra, sin(a) * ra, 0)
+			var p2 := Vector3(cos(a2) * ra, sin(a2) * ra, 0)
+			var p3 := Vector3(cos(a2) * rb, sin(a2) * rb, 0)
+			var p4 := Vector3(cos(a) * rb, sin(a) * rb, 0)
+			for p in [p1, p3, p2, p1, p4, p3]:
+				st.add_vertex(p)
+	_rainbow = MeshInstance3D.new()
+	_rainbow.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1, 1, 1, 0.3)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.disable_fog = true
+	_rainbow.material_override = m
+	_rainbow.position = Vector3(RAINBOW_X, FlightRoute.cruise_y(RAINBOW_X) - 150.0, -620.0)
+	_rainbow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rainbow)
+
+func _build_storm() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var cy := FlightRoute.cruise_y(STORM.x)
+	var pos: Array[Transform3D] = []
+	var col: Array[Color] = []
+	for i in 60:
+		var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.6, 0.8), rng.randfn(0.0, 0.35)).limit_length(1.0)
+		var p := Vector3(STORM.x + u.x * 150.0, cy + 10.0 + u.y * 70.0, STORM.z + u.z * 50.0)
+		pos.append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(35.0, 70.0)), p))
+		var c := Color(0.32, 0.33, 0.4).lerp(Color(0.6, 0.62, 0.68), clampf(0.3 + u.y * 0.8, 0.0, 1.0))
+		c.a = 0.85
+		col.append(c)
+	var mi := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = pos.size()
+	for i in pos.size():
+		mm.set_instance_transform(i, pos[i])
+		mm.set_instance_color(i, col[i])
+	mi.multimesh = mm
+	mi.material_override = _puff_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# rain under it: a soft curtain
+	_rain = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(190.0, 90.0)
+	_rain.mesh = q
+	var rm := StandardMaterial3D.new()
+	rm.albedo_texture = RouteLife._puff()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rm.albedo_color = Color(0.7, 0.75, 0.85, 0.5)
+	rm.disable_fog = true
+	rm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_rain.material_override = rm
+	_rain.position = Vector3(STORM.x, cy - 35.0, STORM.z + 40.0)
+	add_child(_rain)
+	# lightning
+	_storm_light = OmniLight3D.new()
+	_storm_light.omni_range = 500.0
+	_storm_light.light_energy = 0.0
+	_storm_light.light_color = Color(0.8, 0.85, 1.0)
+	_storm_light.position = Vector3(STORM.x, cy + 20.0, STORM.z + 60.0)
+	add_child(_storm_light)
+	_bolt = Node3D.new()
+	_bolt.visible = false
+	add_child(_bolt)
+	var bm := StandardMaterial3D.new()
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.albedo_color = Color(0.95, 0.97, 1.0)
+	bm.disable_fog = true
+	var p := Vector3(STORM.x - 20.0, cy + 40.0, STORM.z + 55.0)
+	for i in 9:
+		var seg := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(1.0, 14.0, 0.5)
+		seg.mesh = b
+		seg.material_override = bm
+		seg.position = p + Vector3(0, -i * 11.0, 0)
+		seg.rotation.z = (-0.5 if i % 2 == 0 else 0.5)
+		p.x += (3.0 if i % 2 == 0 else -2.0) + rng.randf_range(-1.0, 3.0)
+		_bolt.add_child(seg)
+
+func _flash_tick(cam: Vector3, clock: float) -> void:
+	var near := absf(cam.x - STORM.x) < 800.0
+	_rain.visible = near
+	if not near:
+		_storm_light.light_energy = 0.0
+		_bolt.visible = false
+		return
+	if clock > _next_flash and _flash <= 0.0:
+		_flash = 0.35
+		_next_flash = clock + randf_range(3.0, 8.0)
+	if _flash > 0.0:
+		_flash -= get_process_delta_time()
+		var on := fposmod(_flash * 14.0, 1.0) > 0.35 or _flash > 0.25
+		_storm_light.light_energy = 3.0 if on else 0.4
+		_bolt.visible = on
+	else:
+		_storm_light.light_energy = 0.0
+		_bolt.visible = false
+
+func _build_liner() -> void:
+	_liner = Node3D.new()
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.95, 0.96, 0.98)
+	white.disable_fog = true
+	var blue := StandardMaterial3D.new()
+	blue.albedo_color = Color(0.15, 0.3, 0.6)
+	blue.disable_fog = true
+	var body := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = 2.6
+	cm.height = 48.0
+	body.mesh = cm
+	body.rotation_degrees.z = 90.0
+	body.material_override = white
+	_liner.add_child(body)
+	var stripe := MeshInstance3D.new()
+	var sb := BoxMesh.new()
+	sb.size = Vector3(30.0, 0.5, 5.4)
+	stripe.mesh = sb
+	stripe.position = Vector3(2.0, 0.3, 0)
+	stripe.material_override = blue
+	_liner.add_child(stripe)
+	var wing := MeshInstance3D.new()
+	var wb := BoxMesh.new()
+	wb.size = Vector3(9.0, 0.4, 44.0)
+	wing.mesh = wb
+	wing.position = Vector3(2.0, -0.8, 0)
+	wing.material_override = white
+	_liner.add_child(wing)
+	var tail := MeshInstance3D.new()
+	var tb := BoxMesh.new()
+	tb.size = Vector3(6.0, 8.0, 0.5)
+	tail.mesh = tb
+	tail.position = Vector3(-21.0, 4.0, 0)
+	tail.material_override = blue
+	_liner.add_child(tail)
+	var tailplane := MeshInstance3D.new()
+	var tpb := BoxMesh.new()
+	tpb.size = Vector3(4.0, 0.3, 14.0)
+	tailplane.mesh = tpb
+	tailplane.position = Vector3(-22.0, 1.0, 0)
+	tailplane.material_override = white
+	_liner.add_child(tailplane)
+	var trail := MeshInstance3D.new()
+	var trb := BoxMesh.new()
+	trb.size = Vector3(500.0, 1.4, 1.4)
+	trail.mesh = trb
+	trail.position = Vector3(-275.0, 0, 0)
+	var tm := StandardMaterial3D.new()
+	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.albedo_color = Color(1, 1, 1, 0.45)
+	tm.disable_fog = true
+	trail.material_override = tm
+	_liner.add_child(trail)
+	add_child(_liner)

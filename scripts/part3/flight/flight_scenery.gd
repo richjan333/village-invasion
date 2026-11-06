@@ -30,6 +30,7 @@ var _smoke: Array[CPUParticles3D] = []
 var _birds: MultiMeshInstance3D
 var _patrol: Array[Node3D] = []
 var _details: FlightDetails
+var _sky: FlightSky
 var _lifts: Array[Dictionary] = []      # far abduction beams over the fields: {"x", "cows": [Node3D], "top": float}
 const LIFTS := [[620.0, -190.0], [1240.0, -230.0], [1660.0, -170.0]]      # route x, z: saucers pulling cows up, far behind the flight plane
 const FLOCKS := [[260.0, -18.0, 12.0], [640.0, -28.0, 16.0], [1060.0, -15.0, 10.0], [1420.0, -32.0, 18.0], [1760.0, -20.0, 14.0],
@@ -65,7 +66,10 @@ func build() -> void:
 	add_child(_details)
 	_details.build(TILES)
 	_build_birds()
-	_build_cloud_banks()
+	_sky = FlightSky.new()
+	_sky.name = "FlightSky"
+	add_child(_sky)
+	_sky.build()
 	_build_cloud_sea()
 	_build_ship()
 	_build_beams()
@@ -100,6 +104,7 @@ func update(cam: Vector3, clock: float) -> void:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
 	_update_birds(cam, clock)
 	_details.update(cam, clock)
+	_sky.update(cam, clock)
 	for l in _lifts:
 		var near := absf(float(l.x) - cam.x) < 520.0
 		(l.root as Node3D).visible = near
@@ -515,45 +520,6 @@ func _build_lifts() -> void:
 			root.add_child(cow)
 			cows.append(cow)
 		_lifts.append({"x": x, "root": root, "cows": cows, "top": top})
-
-# Middle section: big soft cloud banks, some in the flight plane (they hide what is behind them).
-func _build_cloud_banks() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var mat := _flat(Color(0.93, 0.94, 0.96, 0.55), 0.0)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var x := 1750.0
-	while x < 3700.0:
-		var c := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 2.0
-		c.mesh = s
-		c.material_override = mat
-		var r := rng.randf_range(7.0, 16.0)
-		var z := rng.randf_range(-40.0, 4.0) if rng.randf() < 0.7 else rng.randf_range(-6.0, 6.0)
-		c.position = Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-16.0, 16.0), z)
-		c.scale = Vector3(r * 2.2, r * 0.7, r)
-		add_child(c)
-		x += rng.randf_range(18.0, 45.0)
-	# far layers behind, paler: the sky has depth instead of one row of puffs
-	var far := _flat(Color(0.96, 0.96, 0.98, 0.35), 0.0)
-	far.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	far.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	x = 1650.0
-	while x < 3900.0:
-		var c := MeshInstance3D.new()
-		var sph := SphereMesh.new()
-		sph.radius = 1.0
-		sph.height = 2.0
-		c.mesh = sph
-		c.material_override = far
-		var r := rng.randf_range(30.0, 60.0)
-		c.position = Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-30.0, 25.0), rng.randf_range(-260.0, -140.0))
-		c.scale = Vector3(r * 2.6, r * 0.5, r)
-		add_child(c)
-		x += rng.randf_range(60.0, 120.0)
 
 func _build_cloud_sea() -> void:
 	var sea := MeshInstance3D.new()

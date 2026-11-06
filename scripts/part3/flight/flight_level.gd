@@ -294,7 +294,7 @@ func _update_section() -> void:
 			env.fog_density = 0.0015
 			env.fog_light_color = Color(0.75, 0.82, 0.9)
 		"clouds":
-			env.fog_density = 0.009
+			env.fog_density = 0.0055
 			env.fog_light_color = Color(0.86, 0.88, 0.9)
 		"ship":
 			env.fog_density = 0.0008
