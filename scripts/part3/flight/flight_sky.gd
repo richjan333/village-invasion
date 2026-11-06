@@ -7,7 +7,8 @@ extends Node3D
 # Decoration only: the near banks are thin (alpha) so the plane and the enemies in them stay readable.
 
 const X0 := 1500.0
-const X1 := 3950.0
+const X1 := 6500.0      # the chunks reach over the cloud sea to the mother ship
+const CLOUDS_END := 3950.0
 const CHUNK := 300.0
 const STORM := Vector3(3050.0, 0.0, -210.0)
 const RAINBOW_X := 2450.0
@@ -22,6 +23,7 @@ var _storm_light: OmniLight3D
 var _bolt: Node3D
 var _rain: MeshInstance3D
 var _liner: Node3D
+var _sun: Node3D
 var _next_flash := 3.0
 var _flash := 0.0
 var _puff_mat: StandardMaterial3D
@@ -36,10 +38,14 @@ func build() -> void:
 	_puff_mat.albedo_texture = _cloud_tex()
 	_puff_mat.disable_fog = true      # sky objects keep their colour (the storm stays dark); the fog is for the ground
 	_puff_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_puff_mat.proximity_fade_enabled = true      # soft where a puff meets the sea sheet, the ship or the plane
+	_puff_mat.proximity_fade_distance = 9.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	_build_masses(rng)
 	_build_cirrus(rng)
+	_build_sea(rng)
+	_build_sun()
 	_flush_chunks()
 	_build_wisps(rng)
 	_build_shafts()
@@ -48,10 +54,10 @@ func build() -> void:
 	_build_liner()
 
 func update(cam: Vector3, clock: float) -> void:
-	var inside := cam.x > X0 - 300.0 and cam.x < X1 + 300.0
-	visible = inside
-	if not inside:
+	visible = cam.x > X0 - 300.0 and cam.x < X1 + 300.0
+	if not visible:
 		return
+	_sun_tick(cam)
 	for i in _chunk_nodes.size():
 		_chunk_nodes[i].visible = absf(X0 + (i + 0.5) * CHUNK - cam.x) < 900.0
 	# wisps: slow drift so they pass the camera quickly (the camera is fast, the wisps are not)
@@ -93,7 +99,7 @@ static func _cloud_tex() -> Texture2D:
 
 func _build_masses(rng: RandomNumberGenerator) -> void:
 	var x := X0
-	while x < X1:
+	while x < CLOUDS_END:
 		var layer := rng.randf()
 		var cy := FlightRoute.cruise_y(x)
 		if layer < 0.45:      # the near banks: thin, in and around the flight plane
@@ -113,11 +119,7 @@ func _mass(cx: float, cy: float, cz: float, size: float, n: int, alpha: float, r
 		var shade := clampf(0.5 + u.y * 0.7, 0.0, 1.0)
 		var c := Color(0.7, 0.74, 0.86).lerp(Color(1.0, 0.99, 0.96), shade)
 		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0)
-		var k := clampi(int(floor((p.x - X0) / CHUNK)), 0, int((X1 - X0) / CHUNK))
-		if not _chunks.has(k):
-			_chunks[k] = {"pos": [] as Array[Transform3D], "col": [] as Array[Color]}
-		_chunks[k].pos.append(Transform3D(Basis.from_scale(Vector3.ONE * s), p))
-		_chunks[k].col.append(c)
+		_add_puff(p, s, c)
 
 func _build_cirrus(rng: RandomNumberGenerator) -> void:
 	var x := X0 - 200.0
@@ -168,7 +170,7 @@ func _build_wisps(rng: RandomNumberGenerator) -> void:
 	mm.mesh = quad
 	mm.instance_count = 70
 	for i in mm.instance_count:
-		var x := rng.randf_range(X0 + 300.0, X1 - 200.0)
+		var x := rng.randf_range(X0 + 300.0, CLOUDS_END - 200.0)
 		_wisp_base.append(Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-12.0, 10.0), rng.randf()))
 		mm.set_instance_color(i, Color(1, 1, 1, rng.randf_range(0.1, 0.2)))
 	_wisps.multimesh = mm
@@ -176,6 +178,70 @@ func _build_wisps(rng: RandomNumberGenerator) -> void:
 	_wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_wisps.custom_aabb = AABB(Vector3(X0, 0, -50), Vector3(X1 - X0, 300, 100))
 	add_child(_wisps)
+
+# The cloud sea of the last section: a carpet of lumpy cumulus tops that rise from the soft floor, towers on the horizon, all warming into dusk.
+func _build_sea(rng: RandomNumberGenerator) -> void:
+	var x := 3250.0
+	var base := FlightRoute.CLOUD_DECK_Y
+	while x < X1 - 100.0:
+		var dusk := smoothstep(3800.0, 5400.0, x)
+		for i in 7:      # the carpet: 7 mounds per step, in rows from the flight plane to the far horizon
+			var z: float = [rng.randf_range(-30.0, 6.0), rng.randf_range(-60.0, -25.0), rng.randf_range(-110.0, -55.0), rng.randf_range(-190.0, -100.0), rng.randf_range(-300.0, -180.0), rng.randf_range(-450.0, -280.0), rng.randf_range(-600.0, -420.0)][i]
+			var size := rng.randf_range(10.0, 18.0) * (1.0 + 0.9 * i)
+			_sea_mass(x + rng.randf_range(-25.0, 25.0), base + rng.randf_range(-4.0, 2.0), z, size, 8 + i, dusk, rng)
+		if rng.randf() < 0.3:      # a tower standing out of the sea
+			_sea_mass(x, base + rng.randf_range(10.0, 40.0), rng.randf_range(-400.0, -150.0), rng.randf_range(60.0, 110.0), 26, dusk, rng)
+		x += rng.randf_range(14.0, 26.0)
+
+func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float, rng: RandomNumberGenerator) -> void:
+	for i in n:
+		var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.2, 0.8), rng.randfn(0.0, 0.35)).limit_length(1.0)
+		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
+		var s := size * rng.randf_range(0.5, 0.95)
+		var shade := clampf(0.4 + u.y * 0.9, 0.0, 1.0)
+		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.76, 0.58), dusk)
+		var dark := Color(0.72, 0.76, 0.88).lerp(Color(0.62, 0.52, 0.72), dusk)
+		var c := dark.lerp(lit, shade)
+		c.a = rng.randf_range(0.85, 1.0)
+		if Vector2(p.x - FlightScenery.SHIP_X, p.z - FlightScenery.SHIP_Z).length() < FlightScenery.SHIP_R + s * 0.6:
+			continue      # inside the hull of the ship
+		if p.x > FlightRoute.DECK_X0 - 60.0 and p.x < FlightRoute.DECK_X1 + 60.0 and p.z > -80.0 and p.y > FlightRoute.CLOUD_DECK_Y - 2.0 + s * 0.2:
+			continue      # nothing grows through the landing deck
+		_add_puff(p, s, c)
+
+func _add_puff(p: Vector3, s: float, c: Color) -> void:
+	var k := clampi(int(floor((p.x - X0) / CHUNK)), 0, int((X1 - X0) / CHUNK))
+	if not _chunks.has(k):
+		_chunks[k] = {"pos": [] as Array[Transform3D], "col": [] as Array[Color]}
+	_chunks[k].pos.append(Transform3D(Basis.from_scale(Vector3.ONE * s), p))
+	_chunks[k].col.append(c)
+
+# The low sun ahead of the ship: a hard core and a big warm halo, visible over the sea of clouds.
+func _build_sun() -> void:
+	_sun = Node3D.new()
+	add_child(_sun)
+	for p in [[140.0, Color(1.0, 0.97, 0.85, 1.0), 0.0], [900.0, Color(1.0, 0.55, 0.25, 0.35), -1.0], [380.0, Color(1.0, 0.8, 0.5, 0.45), -0.5]]:
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(float(p[0]), float(p[0]))
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_texture = RouteLife._puff()
+		m.albedo_color = p[1]
+		m.disable_fog = true
+		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		mi.material_override = m
+		mi.position.z = float(p[2])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_sun.add_child(mi)
+
+func _sun_tick(cam: Vector3) -> void:
+	_sun.visible = cam.x > 3300.0
+	_sun.position = Vector3(cam.x + 700.0, 90.0 + 30.0, -1700.0)
 
 # ------------------------------------------------------------ light shafts, rainbow, storm, airliner
 func _build_shafts() -> void:

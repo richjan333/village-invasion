@@ -29,6 +29,8 @@ var hud_text: Label
 var hud_msg: Label
 var hud_section: Label
 var env: Environment
+var _sky_mat: ProceduralSkyMaterial
+var _sun_light: DirectionalLight3D
 var enemies: Array[FlightEnemy] = []
 var auto_spawn := true
 var clock := 0.0              # drives the beam rhythm; tests may set it
@@ -139,6 +141,7 @@ func _physics_process(delta: float) -> void:
 		say("Čmelák to schytal!", RESPAWN_DELAY)
 	_place_camera(delta)
 	scenery.update(cam.global_position, clock)
+	_dusk_tick()
 	_update_hud(delta)
 
 # Floor, ceiling, crashes, the deck and the go-around.
@@ -301,6 +304,16 @@ func _update_section() -> void:
 			env.fog_light_color = Color(0.95, 0.85, 0.75)
 	section_changed.emit(i)
 
+# The flight runs from morning into dusk: from the clouds on the sky warms, the sun light goes orange and the fog follows.
+func _dusk_tick() -> void:
+	var d := smoothstep(3000.0, 5200.0, plane.position.x)
+	_sky_mat.sky_top_color = Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d)
+	_sky_mat.sky_horizon_color = Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d)
+	_sky_mat.ground_horizon_color = _sky_mat.sky_horizon_color
+	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.7, 0.45), d)
+	if d > 0.0:
+		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(1.0, 0.72, 0.55), d)
+
 func _place_camera(delta: float) -> void:
 	var p := plane.position
 	var t := 1.0 - exp(-4.0 * delta)
@@ -379,6 +392,7 @@ func _build_world() -> void:
 	sm.ground_horizon_color = Color(0.7, 0.68, 0.6)
 	sm.ground_bottom_color = Color(0.4, 0.42, 0.36)
 	sky.sky_material = sm
+	_sky_mat = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.8
@@ -395,6 +409,7 @@ func _build_world() -> void:
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.shadow_enabled = true
 	add_child(sun)
+	_sun_light = sun
 	scenery = FlightScenery.new()
 	scenery.name = "Scenery"
 	add_child(scenery)

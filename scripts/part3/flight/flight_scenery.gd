@@ -31,6 +31,7 @@ var _birds: MultiMeshInstance3D
 var _patrol: Array[Node3D] = []
 var _details: FlightDetails
 var _sky: FlightSky
+var _ship_dressing: FlightShip
 var _lifts: Array[Dictionary] = []      # far abduction beams over the fields: {"x", "cows": [Node3D], "top": float}
 const LIFTS := [[620.0, -190.0], [1240.0, -230.0], [1660.0, -170.0]]      # route x, z: saucers pulling cows up, far behind the flight plane
 const FLOCKS := [[260.0, -18.0, 12.0], [640.0, -28.0, 16.0], [1060.0, -15.0, 10.0], [1420.0, -32.0, 18.0], [1760.0, -20.0, 14.0],
@@ -72,6 +73,10 @@ func build() -> void:
 	_sky.build()
 	_build_cloud_sea()
 	_build_ship()
+	_ship_dressing = FlightShip.new()
+	_ship_dressing.name = "ShipDressing"
+	add_child(_ship_dressing)
+	_ship_dressing.build()
 	_build_beams()
 	_build_lifts()
 	_far_ship = Node3D.new()
@@ -105,6 +110,7 @@ func update(cam: Vector3, clock: float) -> void:
 	_update_birds(cam, clock)
 	_details.update(cam, clock)
 	_sky.update(cam, clock)
+	_ship_dressing.update(cam, clock)
 	for l in _lifts:
 		var near := absf(float(l.x) - cam.x) < 520.0
 		(l.root as Node3D).visible = near
@@ -529,26 +535,6 @@ func _build_cloud_sea() -> void:
 	sea.material_override = _flat(Color(0.95, 0.95, 0.97), 0.0)
 	sea.position = Vector3(4750.0, FlightRoute.CLOUD_DECK_Y - 1.0, -600.0)
 	add_child(sea)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var puffs := MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var s := SphereMesh.new()
-	s.radius = 1.0
-	s.height = 2.0
-	s.radial_segments = 10
-	s.rings = 5
-	mm.mesh = s
-	mm.instance_count = 420
-	for i in mm.instance_count:
-		var x := rng.randf_range(3250.0, 6300.0)
-		var z := rng.randf_range(-260.0, 6.0)
-		var r := rng.randf_range(5.0, 14.0)
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r * 1.8, r * 0.45, r)), Vector3(x, FlightRoute.CLOUD_DECK_Y - r * 0.2, z)))
-	puffs.multimesh = mm
-	puffs.material_override = _flat(Color(0.97, 0.97, 0.99), 0.0)
-	add_child(puffs)
 
 # The mothership: a huge disc in the cloud sea, a dome, rim lights, and a landing deck that reaches the flight plane.
 func _build_ship() -> void:
