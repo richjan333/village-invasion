@@ -29,6 +29,8 @@ var _church_mm: Array[MultiMeshInstance3D] = []
 var _smoke: Array[CPUParticles3D] = []
 var _birds: MultiMeshInstance3D
 var _patrol: Array[Node3D] = []
+var _lifts: Array[Dictionary] = []      # far abduction beams over the fields: {"x", "cows": [Node3D], "top": float}
+const LIFTS := [[620.0, -190.0], [1240.0, -230.0], [1660.0, -170.0]]      # route x, z: saucers pulling cows up, far behind the flight plane
 const FLOCKS := [[260.0, -18.0, 12.0], [640.0, -28.0, 16.0], [1060.0, -15.0, 10.0], [1420.0, -32.0, 18.0], [1760.0, -20.0, 14.0],
 	[2350.0, -24.0, 6.0], [3000.0, -30.0, 10.0]]      # route x, z, height over the cruise line
 const FLOCK_N := 9
@@ -62,6 +64,7 @@ func build() -> void:
 	_build_cloud_sea()
 	_build_ship()
 	_build_beams()
+	_build_lifts()
 	_far_ship = Node3D.new()
 	add_child(_far_ship)
 	var disc := MeshInstance3D.new()
@@ -91,6 +94,16 @@ func update(cam: Vector3, clock: float) -> void:
 	for b in _beams:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
 	_update_birds(cam, clock)
+	for l in _lifts:
+		var near := absf(float(l.x) - cam.x) < 520.0
+		(l.root as Node3D).visible = near
+		if near:
+			for i in (l.cows as Array).size():
+				var c: Node3D = l.cows[i]
+				var t := fposmod(clock * 0.07 + i / 3.0, 1.0)
+				c.position.y = lerpf(0.0, float(l.top) - 6.0, t)
+				c.rotation.y = clock * 0.6 + i
+				c.scale = Vector3.ONE * 4.0 * (1.0 - 0.6 * t)
 	for i in _patrol.size():      # patrol saucers circle the mothership far behind the flight plane
 		var a := clock * 0.12 + i * TAU / _patrol.size()
 		_patrol[i].position = Vector3(SHIP_X - 260.0 + cos(a) * 420.0, FlightRoute.DECK_Y + 30.0 + 18.0 * sin(a * 2.0 + i), SHIP_Z + 180.0 + sin(a) * 140.0)
@@ -421,6 +434,44 @@ static func _fit_model(model: String, width: float) -> Node3D:
 		n.scale = Vector3.ONE * (width / w)
 		n.position = -box.get_center() * n.scale.x
 	return n
+
+# Far behind the fields the story goes on: saucers hang over the farmland and pull the last cows up their beams.
+func _build_lifts() -> void:
+	for lf in LIFTS:
+		var x: float = lf[0]
+		var z: float = lf[1]
+		var root := Node3D.new()
+		root.position = Vector3(x, FlightRoute.ground(x), z)
+		add_child(root)
+		var top := 95.0
+		var col := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 6.0
+		cm.bottom_radius = 13.0
+		cm.height = top
+		col.mesh = cm
+		var mat := _flat(Color(0.45, 1.0, 0.9, 0.22), 1.2)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		col.material_override = mat
+		col.position.y = top * 0.5
+		root.add_child(col)
+		var ship := Art.model("saucer_fighter", false)
+		if ship == null:
+			ship = Art.model("drone", false)
+		if ship:
+			ship.scale = Vector3.ONE * 9.0
+			ship.position.y = top + 4.0
+			root.add_child(ship)
+		var cows: Array = []
+		for i in 3:
+			var cow := Art.model("cow" if i % 2 == 0 else "cow2", false)
+			if cow == null:
+				break
+			root.add_child(cow)
+			cows.append(cow)
+		_lifts.append({"x": x, "root": root, "cows": cows, "top": top})
 
 # Middle section: big soft cloud banks, some in the flight plane (they hide what is behind them).
 func _build_cloud_banks() -> void:

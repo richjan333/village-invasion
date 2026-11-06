@@ -173,6 +173,7 @@ static func pole3(k: Part2Kit, shed_x: float) -> void:
 static func letiste(k: Part2Kit) -> void:
 	D.set_amp(0.0)
 	_tower_rooms(k)
+	_airfield_backdrop(k)
 	D._run(k, "P3AirfieldFront", 2600.0, 2796.0, 26330, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		_apron_front(d, rng, xa, xb))
 	var d := Life.chunk(k, "P3AirfieldSpots")
@@ -409,6 +410,45 @@ static func _tower_rooms(k: Part2Kit) -> void:
 		d2.cyl(Vector3(2669.2, yc + 1.16, -1.85 + dz), 0.05, 0.16, Color("2a2a2a"))
 	d2.box(Vector3(2670.6, yc + 1.12, -1.9), Vector3(0.4, 0.04, 0.3), Color("2f4a7a"))
 	Life.finish(d2)
+
+# ------------------------------------------------------------ round 6: the airfield's far side
+# The strip ended in an empty mown plain up to the hills. Now a tree line closes it, with the farm's barns and silo, a water tower,
+# a power line and two old Čmeláks parked at the far end of the runway.
+static func _airfield_backdrop(k: Part2Kit) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2790
+	var d := Life.chunk(k, "P3AirfieldBackdrop")
+	var x := 2548.0
+	while x < 2850.0:
+		var z := -58.0 - rng.randf_range(0.0, 9.0)
+		d.prop(["oak", "pine", "oak2", "pine2"][rng.randi() % 4], Vector3(x, 0.0, z), rng.randf_range(2.4, 3.3), rng.randf_range(0.0, 360.0), false, false)
+		x += rng.randf_range(6.0, 11.0)
+	# the farm's barns and silo behind the runway
+	for b in [[2612.0, 14.0, Color("a8483a")], [2632.0, 10.0, Color("b9a07a")]]:
+		d.box(Vector3(float(b[0]), 3.0, -50.0), Vector3(float(b[1]), 6.0, 8.0), b[2])
+		var roof := d.box(Vector3(float(b[0]), 6.6, -50.0), Vector3(float(b[1]) + 0.8, 0.4, 8.8), Color("5a5f68"))
+		roof.rotation_degrees.x = 0.0
+	d.cyl(Vector3(2645.0, 6.0, -52.0), 2.4, 12.0, Color("b8b4a8"), false)
+	d.cyl(Vector3(2645.0, 12.4, -52.0), 2.5, 0.8, Color("8a8f96"), false)
+	# the water tower
+	for dx in [-1.6, 1.6]:
+		for dz in [-1.6, 1.6]:
+			d.box(Vector3(2760.0 + dx, 6.0, -54.0 + dz), Vector3(0.3, 12.0, 0.3), Color("6e7470"))
+	d.cyl(Vector3(2760.0, 14.0, -54.0), 3.0, 4.0, Color("c9c4b4"), false)
+	d.label("JZD", Vector3(2760.0, 14.2, -50.95), 120, 0.01, Color("8a2a24"), Color("c9c4b4"))
+	# the power line along the back fence
+	var px := 2560.0
+	while px < 2840.0:
+		d.cyl(Vector3(px, 4.5, -46.0), 0.14, 9.0, Color("5b4a36"), false)
+		d.box(Vector3(px, 8.6, -46.0), Vector3(0.12, 0.12, 2.0), Color("5b4a36"))
+		Life.beam(d, Vector3(px, 8.5, -46.8), Vector3(px + 36.0, 8.5, -46.8), 0.03, Color("2c2c2c"))
+		Life.beam(d, Vector3(px, 8.5, -45.2), Vector3(px + 36.0, 8.5, -45.2), 0.03, Color("2c2c2c"))
+		px += 36.0
+	Life.finish(d)
+	for i in 2:      # two retired Čmeláks parked at the far end of the runway
+		var pl := k.prop("cmelak", Vector3(2700.0 + i * 16.0, 0.0, -36.0 - i * 2.0), 1.3, 160.0 + i * 30.0, false, false)
+		if pl:
+			pl.position.y = -_lowest(pl)
 
 # ------------------------------------------------------------ pieces
 # Height of a placed model's lowest point above its own origin (world units, with the model's scale).
