@@ -634,7 +634,7 @@ func _dev_part4() -> void:
 	begin_part2()
 	begin_part4(spot)
 	if _opt("--p4x=") != "":      # screenshots: a route x inside the ship
-		player.global_position = Vector3(Part2.world_x(float(_opt("--p4x="))), 0.05, 0.0)
+		player.global_position = Vector3(Part2.world_x(float(_opt("--p4x="))), 0.05 + (float(_opt("--p4y=")) if _opt("--p4y=") != "" else 0.0), 0.0)      # --p4y=: a floor of the reactor tower
 		while director._next < director._encs.size() and float(director._encs[director._next].x) < float(_opt("--p4x=")) + 30.0:
 			director._next += 1
 		cam.snap()

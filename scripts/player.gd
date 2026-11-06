@@ -53,6 +53,7 @@ var aim_dir := Vector2.RIGHT
 var facing := 1
 var dead := false
 var locked := false        # intro / cutscenes
+var riding := false        # on a vehicle that places him (Zetor ride): locked in place, but he still aims and shoots
 var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
 var stair_gait := false     # cutscene: lifted knees on a flight of stairs
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
@@ -180,6 +181,15 @@ func _read_input() -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	_hurt_cd -= delta
+	if riding and locked and not dead:
+		Game.cover_prompt = ""
+		_read_input()
+		velocity = Vector3.ZERO
+		_update_aim()
+		_weapon(delta)
+		_animate(delta)
+		_flash_check()
+		return
 	if locked or dead:
 		Game.cover_prompt = ""      # _cover() does not run while locked: a stale "C – krýt se" would hang over a cutscene
 		_animate(delta)
@@ -347,6 +357,14 @@ func _start_reload() -> void:
 		t.tween_interval(0.55)
 		t.tween_property(_carbine_mag, "position:y", y0, 0.25)
 	ammo_changed.emit(ammo, max_ammo, reloading)
+
+func gun_pivot_position() -> Vector3:
+	return _gun_pivot.global_position
+
+# The pivot of the carbine as drawn: its +X runs along the barrel, its +Y is up (the torch is strapped to it).
+func gun_pivot_transform() -> Transform3D:
+	var socket := _gun_pivot.get_node_or_null("WeaponSocket") as Node3D
+	return socket.global_transform if socket else _gun_pivot.global_transform
 
 func muzzle_position() -> Vector3:
 	return _gun_pivot.global_position + Vector3(aim_dir.x, aim_dir.y, 0.0) * float(_w.muzzle)
@@ -996,7 +1014,7 @@ func _animate(delta: float) -> void:
 	_civilian_pose()
 	var crouch_f := 1.0 if crouching else 0.0
 	var face := _turn_facing(delta)
-	if locked:
+	if locked and not riding:
 		if script_speed > 0.3 or not _lying:
 			_loco.update(delta, script_speed, true, 0.0, 0.0)
 			_loco.apply(signf(face), 1.0, not _lying and not _standing)

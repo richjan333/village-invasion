@@ -1,7 +1,7 @@
 class_name ZoneLetiste
 extends RefCounted
 # Part 3: the farm's crop-dusting airfield. Gate → office container → the control tower (a cut-away building: three floors inside with steel
-# flights between them like the stairs in Kája's house, the glass cab on top with the operator, steel stairs down the far outside) → the
+# flights between them like the stairs in Kája's house, the glass cab on top with the operator; the way out is the way in) → the
 # workshop (rest) → the hangar with the Čmelák. Part3Story runs the operator, the drawer
 # with the hangar key, the hangar doors and boarding; this file only builds them and keeps the nodes it needs in static vars.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
@@ -12,25 +12,23 @@ const GLASS := Color("6f9fb3")
 
 # The tower is cut open towards the camera. Inside: floors at FLOOR_Y, one steel flight per storey in the back of the room (z = STAIR_Z), each
 # [x of the foot, y of the foot, x of the top, y of the top]. They are walked by a scripted climb (Part3Story), not by physics, because in the
-# hero's single plane two flights above each other cannot be walked. Out of the cab a walkway goes down the far outside: [x_start, y_start, x_end, y_end].
+# hero's single plane two flights above each other cannot be walked. The hall has a doorway on each side: in on the left, out on the right.
 const XL := 2653.0
 const XR := 2673.0
 const FLOOR_Y := [0.0, 4.0, 8.0, 12.0]
 const FLIGHTS := [[2657.0, 0.0, 2664.0, 4.0], [2668.0, 4.0, 2661.0, 8.0], [2657.0, 8.0, 2664.0, 12.0]]
 const STAIR_Z := -1.15
 const STEPS := 22
-const TOWER := [
-	[2673.5, 12.0, 2681.5, 8.0], [2681.5, 8.0, 2685.5, 8.0], [2685.5, 8.0, 2693.5, 4.0], [2693.5, 4.0, 2697.5, 4.0], [2697.5, 4.0, 2705.5, 0.0],
-]
+const TOWER := []      # (the outside walkway down the far side is gone: Kája leaves the way he came, through the hall)
 const TOWER_X0 := 2653.0
-const TOWER_X1 := 2705.5
+const TOWER_X1 := 2674.0
 const CAB_X0 := 2662.0
 const CAB_X1 := 2673.0
 const CAB_Y := 12.0
 const OPERATOR_X := 2669.6
 const DRAWER_X := 2656.8
 const CAB_DOOR_X := 2673.25
-const LANDINGS := [2683.5, 2695.5]
+const LANDINGS := []
 const WORKSHOP_X := 2718.0
 const HANGAR_X0 := 2730.0
 const HANGAR_X1 := 2772.0
@@ -77,6 +75,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.solid(Vector3(END_X + 0.5, 4.0, 0.0), Vector3(1.0, 8.0, 6.0))
 	P3Details.letiste(k)
 	P3Details.neighbours(k, x0, x1)
+	Art.matte_all(k.root)
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
@@ -87,17 +86,88 @@ static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 		x += 18.0
 
 static func _gate(k: Part2Kit) -> void:
-	for z in [-3.8, 3.0]:
-		k.box(Vector3(2596, 1.3, z), Vector3(0.35, 2.6, 0.35), Color("6e7470"))
-	var bar := k.box(Vector3(2597.6, 2.6, -4.4), Vector3(3.6, 0.14, 0.14), Color("d8463a"))
-	bar.rotation.z = 1.1      # the barrier arm sticks up, broken
-	P3Build.signpost(k, 2600, -5.6, "AGROLETIŠTĚ JZD RUDÝ ŘÍJEN\nNEPOVOLANÝM VSTUP ZAKÁZÁN")
+	var gx := 2596.0
+	var wall := Color("a9a69a")
+	var cap := Color("7d7b72")
+	# two masonry pillars with caps and lamps, a steel sign beam between them
+	for side in [-1.0, 1.0]:
+		var px: float = gx + side * 3.6
+		k.box(Vector3(px, 1.7, -6.3), Vector3(0.9, 3.4, 0.9), wall)
+		k.box(Vector3(px, 3.5, -6.3), Vector3(1.15, 0.22, 1.15), cap)
+		k.box(Vector3(px, 3.9, -6.3), Vector3(0.5, 0.6, 0.5), Color("ffe0a0"), Color("ffd48a"), 1.2)
+		k.box(Vector3(px, 4.25, -6.3), Vector3(0.7, 0.1, 0.7), cap)
+		k.box(Vector3(px, 0.15, -5.7), Vector3(1.1, 0.3, 0.3), cap)
+	k.box(Vector3(gx, 4.5, -6.3), Vector3(7.6, 0.4, 0.25), STEEL)
+	k.box(Vector3(gx, 5.6, -6.3), Vector3(7.0, 1.6, 0.14), Color("2f4a3a"))
+	k.box(Vector3(gx, 5.6, -6.2), Vector3(7.2, 1.8, 0.06), Color("d8d2b8"))
+	k.box(Vector3(gx, 5.6, -6.18), Vector3(6.9, 1.5, 0.05), Color("2f4a3a"))
+	for tx in [gx - 3.0, gx + 3.0]:
+		k.box(Vector3(tx, 5.0, -6.3), Vector3(0.1, 1.0, 0.1), STEEL)
+	k.label("AGROLETIŠTĚ JZD\nRUDÝ ŘÍJEN", Vector3(gx, 5.6, -6.12), 64, 0.0058, Color("f1ecd2"), Color("1d2c22"))
+	k.box(Vector3(gx - 2.7, 5.6, -6.12), Vector3(0.9, 0.9, 0.04), Color("c0392b"))      # the cooperative's star
+	k.box(Vector3(gx - 2.7, 5.6, -6.1), Vector3(0.55, 0.55, 0.04), Color("f2c94c")).rotation_degrees.z = 45.0
+	k.box(Vector3(gx + 2.7, 5.6, -6.12), Vector3(0.9, 0.9, 0.04), Color("d8d2b8"))
+	k.box(Vector3(gx + 2.7, 5.6, -6.1), Vector3(0.12, 0.7, 0.04), Color("c9a23a"))      # an ear of wheat
+	for dy in [-0.28, 0.0, 0.28]:
+		k.box(Vector3(gx + 2.7, 5.6 + dy, -6.1), Vector3(0.5, 0.05, 0.04), Color("c9a23a")).rotation_degrees.z = 25.0 * signf(dy + 0.001)
+	# the barrier: a red-and-white pole on a post with a counterweight, raised
+	var post_x := gx - 2.4
+	k.box(Vector3(post_x, 0.6, -4.5), Vector3(0.5, 1.2, 0.5), Color("6e7470"))
+	k.box(Vector3(post_x, 1.25, -4.5), Vector3(0.62, 0.1, 0.62), STEEL)
+	var arm := Node3D.new()
+	arm.position = Vector3(post_x, 1.4, -4.5)
+	arm.rotation.z = 1.2
+	k.root.add_child(arm)
+	var ak := Part2Kit.new(arm)
+	for i in 8:
+		ak.box(Vector3(0.45 + i * 0.5, 0.0, 0.0), Vector3(0.5, 0.16, 0.16), Color("d8463a") if i % 2 == 0 else Color("f1eee4"))
+	ak.box(Vector3(-0.35, 0.0, 0.0), Vector3(0.7, 0.28, 0.24), Color("3a3d40"))      # the counterweight
+	k.box(Vector3(post_x + 4.4, 0.45, -4.5), Vector3(0.14, 0.9, 0.14), Color("6e7470"))      # the rest on the far side
+	k.box(Vector3(post_x + 4.4, 0.95, -4.5), Vector3(0.24, 0.14, 0.24), Color("d8463a"))
+	# the sliding gate leaf, standing open, and the fence it runs on
+	var leaf_x := gx + 6.4
+	for i in 6:
+		k.box(Vector3(leaf_x + i * 0.75, 1.0, -6.0), Vector3(0.08, 2.0, 0.08), Color("7c7f7a"))
+	for yy in [0.1, 1.0, 1.95]:
+		k.box(Vector3(leaf_x + 1.9, yy, -6.0), Vector3(4.0, 0.08, 0.08), Color("7c7f7a"))
+	var mesh := k.box(Vector3(leaf_x + 1.9, 1.0, -6.02), Vector3(3.9, 1.8, 0.015), Color("aeb2ac"))
+	mesh.material_override = _wire_mat()
+	# the guard booth with a window, a door, a lamp and a roof that overhangs
+	var bx := gx - 7.6
+	k.box(Vector3(bx, 1.3, -5.4), Vector3(2.4, 2.6, 2.2), Color("b8b19a"))
+	k.box(Vector3(bx, 2.72, -5.4), Vector3(2.9, 0.16, 2.7), Color("4b5258"))
+	k.box(Vector3(bx - 0.3, 1.55, -4.28), Vector3(1.3, 1.0, 0.05), Color("2f3e46"), Color("ffd99a"), 0.6)
+	k.box(Vector3(bx - 0.3, 1.05, -4.2), Vector3(1.5, 0.08, 0.2), Color("7c7f7a"))
+	k.box(Vector3(bx + 0.9, 1.0, -4.28), Vector3(0.65, 2.0, 0.05), Color("5f4b36"))
+	k.label("VRÁTNICE", Vector3(bx, 2.35, -4.26), 40, 0.0036, Color("2a2a2a"), Color("d8d2b8"))
+	k.box(Vector3(bx - 1.0, 2.1, -4.1), Vector3(0.14, 0.2, 0.14), Color("ffd99a"), Color("ffc46a"), 1.6)
+	# a flag on its pole, a stop line and bollards on the road, a notice board
+	k.cyl(Vector3(gx + 4.9, 3.6, -4.0), 0.06, 7.2, Color("9a9d98"), false)
+	k.box(Vector3(gx + 5.9, 6.93, -4.0), Vector3(2.0, 0.34, 0.03), Color("f1eee4"))      # the Czechoslovak flag: white over red, a blue wedge at the pole
+	k.box(Vector3(gx + 5.9, 6.6, -4.0), Vector3(2.0, 0.33, 0.04), Color("c0392b"))
+	k.box(Vector3(gx + 5.45, 6.77, -3.98), Vector3(0.9, 0.67, 0.04), Color("2c4f9a")).rotation_degrees.z = 0.0
+	k.box(Vector3(gx, 0.035, -1.1), Vector3(0.4, 0.02, 3.0), Color("f1eee4"))
+	for bz in [-2.6, 0.9]:
+		for bxx in [gx - 1.6, gx + 1.6]:
+			k.cyl(Vector3(bxx, 0.45, bz), 0.13, 0.9, Color("c0392b"), false)
+			k.cyl(Vector3(bxx, 0.62, bz), 0.135, 0.18, Color("f1eee4"), false)
+	P3Build.signpost(k, gx + 9.4, -5.4, "STOP – KONTROLA\nPRŮKAZ NA POŽÁDÁNÍ", Color("e0c050"), Color("2a2210"))
+	# the fence: concrete posts with slanted arms, three strands of barbed wire
 	var fx := 2560.0
 	while fx < 2800.0:
-		if absf(fx - 2596.0) > 4.0:
-			k.box(Vector3(fx, 0.9, -6.6), Vector3(0.1, 1.8, 0.1), Color("7c7f7a"))
-		fx += 6.0
-	k.box(Vector3(2680.0, 1.5, -6.6), Vector3(240.0, 0.04, 0.04), Color("9a9d98"))
+		if absf(fx - gx) > 8.5:
+			k.box(Vector3(fx, 1.0, -6.6), Vector3(0.12, 2.0, 0.12), Color("8a8d86"))
+			k.box(Vector3(fx + 0.14, 2.05, -6.6), Vector3(0.4, 0.06, 0.06), Color("8a8d86")).rotation_degrees.z = 35.0
+		fx += 4.0
+	for wy in [0.5, 1.2, 1.95]:
+		k.box(Vector3(2680.0, wy, -6.6), Vector3(240.0, 0.025, 0.025), Color("9a9d98"))
+
+static func _wire_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.7, 0.72, 0.7, 0.35)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
 
 static func _office(k: Part2Kit) -> void:
 	k.box(Vector3(2609, 1.35, -9.0), Vector3(6.0, 2.7, 2.6), Color("b9b39b"))
@@ -141,7 +211,7 @@ static func _tower(k: Part2Kit) -> void:
 	# side walls of the three storeys: the hall has a doorway on the left, the cab has glass and posts instead
 	for lvl in 3:
 		for sx in [XL - 0.25, XR + 0.25]:
-			var bottom: float = FLOOR_Y[lvl] + (2.7 if lvl == 0 and sx < mid else 0.0)
+			var bottom: float = FLOOR_Y[lvl] + (2.7 if lvl == 0 else 0.0)
 			var h: float = FLOOR_Y[lvl + 1] - 0.4 - bottom
 			c.box(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 4.1), CONCRETE)
 			c.solid(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 3.0))
@@ -323,17 +393,11 @@ static func _hangar(k: Part2Kit) -> void:
 	k.root.add_child(plane)
 	plane.set_physics_process(false)
 
-# "room" fights happen inside the tower: {"y": floor, "x0", "x1"} (the aliens beam in at the far end of the room), "y_min": the hero must be on that floor.
+# No fights are spawned inside the tower: the aliens of the apron may follow Kája up the stairs (Part3Story, runners only).
 static func encounters() -> Array:
 	return [
 		{"x": 2600.0, "waves": [[["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Letiště obsadili. Hledají letadla!"},
 		{"x": 2640.0, "waves": [[["drone", 3, "both"]]], "label": "Drony kolem věže!"},
-		{"x": 2655.0, "y_min": -1.0, "room": {"y": 0.0, "x0": XL + 1.0, "x1": XR - 1.0},
-			"waves": [[["runner", 2, "both"]], [["runner", 1, "R"], ["heavy", 1, "R"]]], "label": "Vetřelci v hale věže!"},
-		{"x": 2656.0, "y_min": 3.5, "room": {"y": 4.0, "x0": XL + 1.0, "x1": XR - 1.0},
-			"waves": [[["runner", 2, "both"], ["heavy", 1, "R"]]], "label": "Dispečink je obsazený!"},
-		{"x": 2657.0, "y_min": 7.5, "room": {"y": 8.0, "x0": XL + 1.0, "x1": XR - 1.0},
-			"waves": [[["runner", 2, "both"]], [["runner", 1, "L"], ["heavy", 1, "R"]]], "label": "Radiová místnost. Operátor je těsně nad tebou!"},
 		{"x": 2712.0, "waves": [[["runner", 2, "both"], ["heavy", 1, "R"], ["drone", 1, "R"]]], "label": "Hlídají hangár!"},
 	]
 

@@ -16,6 +16,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	P3Build.signpost(k, 2430, -4.2, "AGROLETIŠTĚ JZD  500 m →")
 	P3Details.pole3(k, SHED_X)
 	P3Details.neighbours(k, x0, x1)
+	Art.matte_all(k.root)
 
 static func encounters() -> Array:
 	return [

@@ -1,26 +1,27 @@
 class_name Part4Story
 extends Node
 # Part 4 "Talíř" (docs/DESIGN_part3_talir.md §3.7–3.10) inside the main scene: after the flight lands on the saucer's back Main starts here.
-# Deck → corridors (fights through Part2Director with this part's own encounter list) → laboratory (the beam gun "Paprskomet") → cow hall
-# (a test lift, a panel that holds off a wave to unlock the bridge door) → bridge (the commander, Part4Boss) → the helm, which hands over to
+# Deck → corridors (fights through Part2Director with this part's own encounter list) → laboratory (the beam gun "Paprskomet") → the reactor tower
+# (three floors, the way leads over the top: stairs climbed with [E] like the airfield's tower, runners follow, nothing spawns on the floors) → cow hall
+# (a test lift, the panel that unlocks the bridge door) → bridge (the commander, Part4Boss) → the helm, which hands over to
 # the landing scene (scenes/part4_landing.tscn: the saucer sets the cows down in the farm's pen; there is a temporary ending, see Part4Landing).
-# The ship is built under Part4World at the route-x offset of frame B (local x = route x, 5000..5540). Dev: `--start=talir|chodba|laborator|sklad|mustek|pristani`.
+# The ship is built under Part4World at the route-x offset of frame B (local x = route x, 5000..5640). Dev: `--start=talir|chodba|laborator|sklad|mustek|pristani`.
 
 signal landing_started
 
 const LANDING_SCENE := "res://scenes/part4_landing.tscn"
 const MAIN_SCENE := "res://scenes/main.tscn"
 # Places for --start= (route x). "pristani" skips the ship and plays the landing minigame.
-const SPOTS := {"talir": 5004.0, "chodba": 5070.0, "laborator": 5156.0, "sklad": 5306.0, "mustek": 5430.0}
+const SPOTS := {"talir": 5004.0, "chodba": 5070.0, "laborator": 5156.0, "reaktor": 5304.0, "sklad": 5406.0, "mustek": 5530.0}
 const ENCS := [
 	{"x": 5026.0, "label": "Vetřelci hlídají palubu!", "tag": "deck", "waves": [[["runner", 2, "R"]], [["runner", 1, "R"], ["drone", 1, "R"]]]},
 	{"x": 5088.0, "tag": "cor_a1", "waves": [[["runner", 2, "R"], ["drone", 1, "R"]], [["heavy", 1, "R"]]]},
 	{"x": 5122.0, "tag": "cor_a2", "waves": [[["runner", 3, "both"]], [["drone", 2, "R"], ["runner", 1, "R"]]]},
 	{"x": 5192.0, "label": "Poplach! Paprskomet zmizel z držáku.", "tag": "lab", "waves": [[["runner", 2, "both"], ["heavy", 1, "R"]], [["runner", 2, "R"], ["drone", 2, "R"]]]},
 	{"x": 5256.0, "tag": "cor_b", "waves": [[["drone", 2, "R"], ["runner", 2, "R"]], [["heavy", 2, "R"]]]},
+	{"x": 5400.0, "tag": "hall_a", "label": "Hala dobytka je hlídaná!", "waves": [[["runner", 2, "both"], ["drone", 2, "R"]], [["heavy", 1, "R"], ["runner", 2, "both"]]]},
+	{"x": 5470.0, "tag": "hall_b", "waves": [[["drone", 3, "both"], ["runner", 1, "R"]]]},
 ]
-const HALL_ENC := {"x": 0.0, "label": "Panel se prolamuje… vetřelci ho brání!", "tag": "hall",
-	"waves": [[["runner", 2, "both"], ["drone", 2, "R"]], [["heavy", 1, "R"], ["runner", 2, "both"]], [["drone", 3, "both"], ["runner", 1, "R"]]]}
 
 static var pending := ""      # set by the flight scene: the next Main starts part 4 at this spot
 static var active := false    # part 4 is running: Part2EnvController paints the ship's light
@@ -38,6 +39,7 @@ var boss: Part4Boss
 var has_beam := false
 var cow_tested := false
 var hall_open := false
+var airlock_open := false
 var boss_started := false
 var boss_done := false
 var landing := false
@@ -46,8 +48,8 @@ var _busy := false
 var _intro_seen := false
 var _clock := 0.0
 var _room := -1
-const ROOMS := [[5000.0, "MATEŘSKÁ LOĎ – PŘISTÁVACÍ PALUBA"], [5060.0, "CHODBA A"], [5150.0, "LABORATOŘ"], [5232.0, "CHODBA B"], [5300.0, "HALA DOBYTKA"],
-	[5402.0, "CHODBA K MŮSTKU"], [5440.0, "MŮSTEK"]]
+const ROOMS := [[5000.0, "MATEŘSKÁ LOĎ – PŘISTÁVACÍ PALUBA"], [5060.0, "CHODBA A"], [5150.0, "LABORATOŘ"], [5232.0, "CHODBA B"], [5300.0, "REAKTOROVÁ VĚŽ"],
+	[5400.0, "HALA DOBYTKA"], [5502.0, "CHODBA K MŮSTKU"], [5540.0, "MŮSTEK"]]
 
 static func env_preset() -> Dictionary:
 	var p := Part2EnvController.preset("letiste")
@@ -109,6 +111,9 @@ func begin(spot := "talir") -> void:
 			player.equip_weapon("beam")
 	_setup_director(x)
 	_add_interactables(x)
+	if x > Part4Build.AIRLOCK_X:
+		airlock_open = true
+		Part4Build.set_door(Part4Build.airlock_doors, Part4Build.airlock_solid, true, false)
 	player.global_position = Vector3(Part2.world_x(x), 0.05, 0.0)
 	player.velocity = Vector3.ZERO
 	checkpoints.last_position = player.global_position
@@ -123,12 +128,14 @@ func begin(spot := "talir") -> void:
 			hud.set_objective("Probij se lodí ke skladu krav.")
 		"laborator":
 			hud.set_objective("V laboratoři je zbraň z lodi. Vezmi si ji (E).")
+		"reaktor":
+			hud.set_objective("Reaktorová věž: dole je to zapečetěné, cesta vede přes patra (E u schodů).")
 		"sklad":
 			hud.set_objective("Najdi cestu z haly krav na můstek.")
 		"mustek":
 			_open_hall(false)
 			hud.set_objective("Na můstek!")
-			checkpoints.last_position = Vector3(Part2.world_x(5424.0), 0.05, 0.0)
+			checkpoints.last_position = Vector3(Part2.world_x(5524.0), 0.05, 0.0)
 
 # The farm's finale would start by itself (the hero is "past" its trigger in route x): close it like Part3Story does.
 func _close_finale() -> void:
@@ -179,6 +186,10 @@ func _add_interactables(x: float) -> void:
 		level.add_interactable("p4_weapon", Part2.world_x(Part4Build.WEAPON_X), 0.0, 2.2, "Vzít zbraň z vitríny")
 	for i in Part4Build.HEAL_XS.size():
 		level.add_interactable("p4_heal%d" % i, Part2.world_x(Part4Build.HEAL_XS[i]), 0.0, 1.6, "Ošetřovna – 3 s")
+	for i in ShipTower.FLIGHTS.size():
+		var f: Array = ShipTower.FLIGHTS[i]
+		level.add_interactable("p4_up%d" % i, Part2.world_x(f[0]), f[1], 0.9, "Jít nahoru")
+		level.add_interactable("p4_down%d" % i, Part2.world_x(f[2]), f[3], 0.9, "Jít dolů")
 	level.add_interactable("p4_cow", Part2.world_x(Part4Build.COW_PANEL_X), 0.0, 1.6, "Panel bublin")
 	level.add_interactable("p4_door", Part2.world_x(Part4Build.DOOR_PANEL_X), 0.0, 1.6, "Panel můstku")
 	if x > Part4Build.COW_PANEL_X + 6.0:
@@ -207,18 +218,16 @@ func _arrival() -> void:
 func _on_cleared(enc: Dictionary) -> void:
 	match String(enc.get("tag", "")):
 		"deck":
-			Sfx.play("door", -4.0, 0.7)
-			Part4Build.set_door(Part4Build.airlock_doors, Part4Build.airlock_solid, true)
-			Game.say("Vstup do lodi se otevřel.", 2.4)
 			hud.set_objective("Dovnitř. Někde je sklad krav.")
 		"lab":
 			if not has_beam:
 				hud.set_objective("V laboratoři se válí zbraň z lodi. Vezmi si ji (E).")
 		"cor_b":
-			hud.set_objective("Hala dobytka. Najdi cestu z ní na můstek.")
+			hud.set_objective("Reaktorová věž: dole je to zapečetěné, cesta vede přes patra (E u schodů).")
+			checkpoints.last_position = Vector3(Part2.world_x(Part4Build.TOWER_X0 + 2.0), 0.05, 0.0)
+		"hall_a":
+			hud.set_objective("Najdi cestu z haly krav na můstek (panel na konci haly).")
 			checkpoints.last_position = Vector3(Part2.world_x(Part4Build.HALL_X0 + 2.0), 0.05, 0.0)
-		"hall":
-			_open_hall(true)
 
 func _open_hall(animate: bool) -> void:
 	hall_open = true
@@ -301,7 +310,7 @@ func _cow_panel() -> void:
 	var more := [
 		["Kája: Zvedla se. A hned zase spadla. Bublina se nerozbila, dveře ven zůstaly zamčené.", 4.2],
 		["Kája: Takhle je nosit nebudu. Osmdesát krav po jedné? To je na týden.", 3.4],
-		["Kája: Dveře se otevírají z můstku. Nebo přes panel na konci haly, pokud ho někdo ubrání.", 4.2],
+		["Kája: Dveře na můstek jde odemknout panelem na konci haly.", 3.4],
 	]
 	for l in more:
 		Game.say(String(l[0]), float(l[1]))
@@ -313,18 +322,57 @@ func _cow_panel() -> void:
 	hud.set_objective("Odemkni panelem dveře na můstek (E u růžového panelu na konci haly).")
 
 func _door_panel() -> void:
-	if _busy or director.is_fighting():
+	if _busy:
 		return
-	if not has_beam:
-		Game.say("Kája: Napřed se vrátím do laboratoře pro tu zbraň.", 2.6)
+	# the panel opens at once, whoever is in the hall: the doors never wait for the aliens
+	Game.say("Kája: Panel odemkl dveře na můstek.", 2.4)
+	_open_hall(true)
+
+# The flights of the reactor tower, climbed like the stairs of the airfield's tower: [E] at the foot, a scripted walk into the back of the room,
+# up the flight and out again. Aliens do not stop him; the runners near the foot run up (or down) after him.
+func _climb_flight(i: int, up: bool) -> void:
+	if _busy or player.locked:
 		return
-	Game.say("Kája: Panel to zkouší prolomit. Chvíli to potrvá a vetřelci to nepřipustí.", 3.2)
-	level.remove_interactable("p4_door")
-	checkpoints.last_position = Vector3(Part2.world_x(Part4Build.DOOR_PANEL_X - 6.0), 0.05, 0.0)
-	var enc := HALL_ENC.duplicate(true)
-	enc["id"] = "p4_hall"
-	director._start(enc)
-	hud.set_objective("Ubraň panel proti vlnám vetřelců.")
+	_busy = true
+	var f: Array = ShipTower.FLIGHTS[i]
+	var foot := Vector3(Part2.world_x(f[0]), f[1] + 0.05, 0.0)
+	var top := Vector3(Part2.world_x(f[2]), f[3] + 0.05, 0.0)
+	var a := foot if up else top
+	var b := top if up else foot
+	var za := Vector3(a.x, a.y, ShipTower.STAIR_Z)
+	var zb := Vector3(b.x, b.y, ShipTower.STAIR_Z)
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.script_speed = 3.0
+	var chasers := _runners_near(a)
+	await main.story._walk_route([a, za, zb, b], {2: ShipTower.STEPS}, 3.6)
+	player.script_speed = 0.0
+	player.velocity = Vector3.ZERO
+	player.locked = false
+	_busy = false
+	for n in chasers.size():
+		get_tree().create_timer(0.6 + 0.5 * n).timeout.connect(_send_runner.bind(chasers[n], a, b))
+
+func _runners_near(at: Vector3) -> Array:
+	var out: Array = []
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e and not e.dead and e.kind == "runner" and absf(e.global_position.x - at.x) < 9.0 and absf(e.global_position.y - at.y) < 2.2 and out.size() < 3:
+			out.append(e)
+	return out
+
+func _send_runner(e: Enemy, from: Vector3, to: Vector3) -> void:
+	if not is_instance_valid(e) or e.dead:
+		return
+	e.set_physics_process(false)
+	e.velocity = Vector3.ZERO
+	var tw := e.create_tween()
+	tw.tween_property(e, "global_position", Vector3(from.x, from.y + 0.1, 0.0), 0.15)
+	tw.tween_property(e, "global_position", Vector3(to.x - signf(to.x - from.x) * 0.8, to.y + 0.3, 0.0), maxf(0.9, from.distance_to(to) / 6.0))
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(e):
+			e.velocity = Vector3.ZERO
+			e.set_physics_process(true))
 
 # ------------------------------------------------------------------------------------------------ the bridge
 
@@ -346,6 +394,10 @@ func _physics_process(delta: float) -> void:
 	if room != _room:
 		_room = room
 		Game.zone_changed.emit(String(ROOMS[room][1]))
+	if not airlock_open and x >= Part4Build.AIRLOCK_X - 6.0:      # the airlock opens when Kája walks up to it, aliens or not
+		airlock_open = true
+		Sfx.play("door", -4.0, 0.7)
+		Part4Build.set_door(Part4Build.airlock_doors, Part4Build.airlock_solid, true)
 	if not boss_started and not boss_done and hall_open and x >= Part4Build.BRIDGE_X0 + 6.0 and not player.locked:
 		_start_boss()
 
@@ -457,4 +509,6 @@ func interact(it: Dictionary) -> bool:
 		_:
 			if id.begins_with("p4_heal"):
 				_heal(int(id.trim_prefix("p4_heal")))
+			elif id.begins_with("p4_up") or id.begins_with("p4_down"):
+				_climb_flight(int(id.right(1)), id.begins_with("p4_up"))
 	return true

@@ -9,7 +9,7 @@ extends Node3D
 const CENTER := Vector3(FlightScenery.SHIP_X, FlightRoute.DECK_Y - 16.0, FlightScenery.SHIP_Z)
 const HULL_TOP := FlightRoute.DECK_Y - 1.0
 const FIGHTERS := 8
-const BEAMS := [[4720.0, -170.0], [5000.0, -230.0], [5900.0, -200.0], [6150.0, -150.0], [5450.0, -280.0]]
+const BEAMS := []      # (the cyan tractor-beam columns with cows are gone: Rich, 2026-11-06, columns nobody understood)
 
 var _dishes: Array[Node3D] = []
 var _rabbit: Array[StandardMaterial3D] = []
@@ -200,14 +200,12 @@ func _deck_dressing() -> void:
 
 # The approach: a line of lamps on posts in the cloud sea ahead of the deck, flashing in sequence towards the touchdown zone.
 func _rabbit_lamps() -> void:
-	var steel := FlightScenery._flat(Color(0.5, 0.53, 0.58), 0.0)
 	for i in 18:
 		var x := FlightRoute.DECK_X0 - 420.0 + i * 22.0
 		var y := FlightRoute.CLOUD_DECK_Y
 		var h := 3.0 + i * 0.35
-		FlightPlane._box(self, Vector3(x, y + h * 0.5, -6.0), Vector3(0.3, h, 0.3), steel)
 		var m := FlightScenery._flat(Color(1.0, 0.95, 0.8), 5.0)
-		FlightPlane._box(self, Vector3(x, y + h + 0.3, -6.0), Vector3(0.9, 0.5, 0.9), m)
+		FlightPlane._box(self, Vector3(x, y + h + 0.3, -6.0), Vector3(0.9, 0.5, 0.9), m)      # a floating beacon: nothing stands in space
 		_rabbit.append(m)
 
 func _beams() -> void:

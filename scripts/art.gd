@@ -273,6 +273,29 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2",
 	"high_seat", "fuel_bowser", "alien_crate", "milk_churn", "feeding_rack"]
 
+# Everything Tripo below `root` loses its gloss (Rich: shiny trees again on the Zetor ride): every skin material is flattened, whatever the model.
+static func matte_all(root: Node) -> void:
+	var seen := {}
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var mats: Array = [mi.material_override]
+		if mi.mesh:
+			for surface in mi.mesh.get_surface_count():
+				mats.append(mi.get_surface_override_material(surface))
+		for m in mats:
+			var sm := m as ShaderMaterial
+			if sm == null or sm.shader == null or seen.has(sm):
+				continue
+			seen[sm] = true
+			var names := []
+			for u in sm.shader.get_shader_uniform_list():
+				names.append(u.name)
+			if "min_roughness" in names:
+				sm.set_shader_parameter("min_roughness", 0.9)
+				sm.set_shader_parameter("metallic_value", 0.0)
+				sm.set_shader_parameter("use_metallic", false)
+				sm.set_shader_parameter("specular_amount", 0.12)
+				sm.set_shader_parameter("rim_amount", 0.05)
+
 static var _matte_cache := {}      # source material id -> shared matte ShaderMaterial (every oak shares one: the tree rows still merge)
 
 static func _matte(root: Node3D) -> void:
@@ -306,7 +329,55 @@ static func _uv_prop(model_name: String) -> Node3D:
 	TRIPO_VILLAGER.apply_skin(inst)
 	if model_name in MATTE_TRIPO:
 		_matte(inst)
+	if model_name == "cmelak":
+		cmelak_nose(inst)
 	return inst
+
+# The Tripo Čmelák's nose is an open ring (the baked propeller was cut away and the pilot shows through it): a dark engine face and a spinner close it.
+# Coordinates are the model's own (tools/prepare_cmelak.py: the propeller axis is 3.33 m ahead of the origin and 2.05 m up).
+static func cmelak_nose(model: Node3D) -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.17, 0.16, 0.16)
+	dark.roughness = 0.9
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.72, 0.2, 0.14)
+	red.roughness = 0.85
+	var disc := MeshInstance3D.new()
+	disc.name = "EngineFace"
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.55
+	cm.bottom_radius = 0.55
+	cm.height = 0.5
+	disc.mesh = cm
+	disc.material_override = dark
+	disc.rotation_degrees = Vector3(0, 0, 90)      # the cylinder's axis along the flight direction
+	disc.position = Vector3(3.08, 2.0, 0.0)
+	model.add_child(disc)
+	var spinner := MeshInstance3D.new()
+	spinner.name = "Spinner"
+	var sm := SphereMesh.new()
+	sm.radius = 0.27
+	sm.height = 0.54
+	spinner.mesh = sm
+	spinner.material_override = red
+	spinner.scale = Vector3(1.5, 1.0, 1.0)
+	spinner.position = Vector3(3.34, 2.0, 0.0)
+	model.add_child(spinner)
+
+# A parked Čmelák stands with its propeller stopped at a slant.
+static func cmelak_blade(model: Node3D) -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.12, 0.12, 0.13)
+	dark.roughness = 0.9
+	var blade := MeshInstance3D.new()
+	blade.name = "ParkedBlade"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.05, 1.95, 0.15)
+	blade.mesh = bm
+	blade.material_override = dark
+	blade.position = Vector3(3.42, 2.0, 0.0)
+	blade.rotation_degrees = Vector3(35, 0, 0)
+	model.add_child(blade)
 
 # True when a Tripo model exists for this name (e.g. the carrying pose of a neighbour).
 static func has_tripo_carrier(model_name: String) -> bool:

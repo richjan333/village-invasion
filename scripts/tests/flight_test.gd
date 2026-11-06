@@ -116,19 +116,12 @@ func _run_tests() -> void:
 	await _sec(2.0)
 	_check(is_equal_approx(p.tank, FlightPlane.TANK), "barrel refills the tank (%.0f)" % p.tank)
 
-	# 8. Beams: a warning beam does nothing, an active one hurts.
-	var b: Dictionary = FlightRoute.BEAMS[0]
-	_place(float(b.x) - 6.0, 90.0)
-	level.clock = 0.05 - float(b.phase)
-	_hold(-1.0, 0.0)
-	p.speed = FlightRoute.MIN_SPEED
-	await _sec(0.7)
-	_check(p.health == 100, "warning beam is harmless (health %d)" % p.health)
-	_place(float(b.x) - 6.0, 90.0)
-	level.clock = FlightRoute.BEAM_WARN + 0.1 - float(b.phase)
-	p.speed = FlightRoute.MIN_SPEED
-	await _sec(0.7)
-	_check(p.health < 100, "active beam hurts (health %d)" % p.health)
+	# 8. Aim: the carbine follows the aim vector in every direction (the mouse is not available in the test, so aim_dir is set).
+	_place(1000.0, 30.0)
+	p.aim_dir = Vector2(-1.0, 0.5).normalized()
+	_check(p.aim().x < -0.8 and p.aim().y > 0.3, "the aim points backwards and up (%s)" % p.aim())
+	_check(p.muzzle().x < p.global_position.x, "the muzzle is behind the cockpit when aiming back")
+	p.aim_dir = Vector2.ZERO
 
 	# 9. Landing too fast bounces off the deck.
 	_place(FlightRoute.DECK_X0 + 10.0, FlightRoute.DECK_Y + 3.0)

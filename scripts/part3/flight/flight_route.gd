@@ -65,15 +65,7 @@ const SPAWNS := [
 const BEAM_WARN := 1.2
 const BEAM_ACTIVE := 2.5
 const BEAM_CALM := 3.5
-const BEAMS := [
-	{"x": 3800.0, "phase": 0.0},
-	{"x": 4050.0, "phase": 2.4},
-	{"x": 4250.0, "phase": 4.8},
-	{"x": 4480.0, "phase": 1.2},
-	{"x": 4700.0, "phase": 3.6},
-	{"x": 4900.0, "phase": 6.0},
-	{"x": 5080.0, "phase": 2.0},
-]
+const BEAMS := []      # (the cyan columns of the mother ship were removed: they stood in the clouds and nobody understood them)
 const BEAM_WIDTH := 6.0
 const BEAM_DMG := 10
 

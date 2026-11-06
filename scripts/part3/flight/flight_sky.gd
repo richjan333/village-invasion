@@ -2,7 +2,7 @@ class_name FlightSky
 extends Node3D
 # The sky of the flight (2026-11-06, round 8 of the part 3/4 density work), a child of FlightScenery. The middle section used to be a few flat
 # translucent ellipsoids (about 5 objects per 100 m against ~2500 in part 1). Now: fluffy cloud masses made of soft puff sprites (chunked by
-# route x so they cull), thin wisps that rush past the camera, high cirrus streaks, sun shafts, a rainbow, a thunderstorm cell with lightning
+# route x so they cull), thin wisps that rush past the camera, high cirrus streaks, a rainbow, a thunderstorm cell with lightning
 # and rain, an airliner with a contrail high above. The far cloud walls are fogged white on purpose (the section's fog is the cloud itself).
 # Decoration only: the near banks are thin (alpha) so the plane and the enemies in them stay readable.
 
@@ -17,7 +17,6 @@ var _chunks: Dictionary = {}      # chunk index -> {"pos": Array[Transform3D], "
 var _chunk_nodes: Array[MultiMeshInstance3D] = []
 var _wisps: MultiMeshInstance3D
 var _wisp_base: Array[Vector3] = []
-var _shafts: Array[MeshInstance3D] = []
 var _rainbow: MeshInstance3D
 var _storm_light: OmniLight3D
 var _bolt: Node3D
@@ -48,7 +47,6 @@ func build() -> void:
 	_build_sun()
 	_flush_chunks()
 	_build_wisps(rng)
-	_build_shafts()
 	_build_rainbow()
 	_build_storm()
 	_build_liner()
@@ -66,9 +64,6 @@ func update(cam: Vector3, clock: float) -> void:
 		var b := _wisp_base[i]
 		var x := b.x + sin(clock * 0.2 + i) * 4.0
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (4.0 + 5.0 * fposmod(b.z * 3.7, 1.0))), Vector3(x, b.y + sin(clock * 0.3 + i * 1.7) * 1.2, 10.0 + 12.0 * fposmod(b.z * 1.9, 1.0))))
-	for i in _shafts.size():
-		var m := _shafts[i].material_override as StandardMaterial3D
-		m.albedo_color.a = 0.10 + 0.07 * sin(clock * 0.4 + i * 2.0)
 	_rainbow.visible = absf(cam.x - RAINBOW_X) < 900.0
 	_liner.visible = cam.x > 1700.0 and cam.x < 3700.0
 	_liner.position = Vector3(cam.x + lerpf(-420.0, 420.0, fposmod(clock / 70.0, 1.0)), FlightRoute.cruise_y(cam.x) + 120.0, -380.0)
@@ -118,12 +113,14 @@ func _mass(cx: float, cy: float, cz: float, size: float, n: int, alpha: float, r
 		var s := size * rng.randf_range(0.55, 1.0) * (1.0 - 0.35 * absf(u.x))
 		var shade := clampf(0.5 + u.y * 0.7, 0.0, 1.0)
 		var c := Color(0.7, 0.74, 0.86).lerp(Color(1.0, 0.99, 0.96), shade)
-		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0)
+		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0) * (1.0 - smoothstep(3500.0, 3950.0, cx))      # the clouds thin out into space
+		if c.a < 0.03:
+			continue
 		_add_puff(p, s, c)
 
 func _build_cirrus(rng: RandomNumberGenerator) -> void:
 	var x := X0 - 200.0
-	while x < X1 + 200.0:
+	while x < 3700.0:      # no high cirrus in space
 		var cy := FlightRoute.cruise_y(x) + rng.randf_range(110.0, 220.0)
 		for i in 7:
 			var p := Vector3(x + i * rng.randf_range(10.0, 26.0), cy + rng.randf_range(-4.0, 4.0), rng.randf_range(-520.0, -300.0))
@@ -183,14 +180,14 @@ func _build_wisps(rng: RandomNumberGenerator) -> void:
 func _build_sea(rng: RandomNumberGenerator) -> void:
 	var x := 3250.0
 	var base := FlightRoute.CLOUD_DECK_Y
-	while x < X1 - 100.0:
+	while x < 3950.0:      # the carpet thins out and ends as the sky turns to space
 		var dusk := smoothstep(3800.0, 5400.0, x)
 		for i in 7:      # the carpet: 7 mounds per step, in rows from the flight plane to the far horizon
 			var z: float = [rng.randf_range(-30.0, 6.0), rng.randf_range(-60.0, -25.0), rng.randf_range(-110.0, -55.0), rng.randf_range(-190.0, -100.0), rng.randf_range(-300.0, -180.0), rng.randf_range(-450.0, -280.0), rng.randf_range(-600.0, -420.0)][i]
 			var size := rng.randf_range(10.0, 18.0) * (1.0 + 0.9 * i)
 			_sea_mass(x + rng.randf_range(-25.0, 25.0), base + rng.randf_range(-4.0, 2.0), z, size, 8 + i, dusk, rng)
-		if rng.randf() < 0.3:      # a tower standing out of the sea
-			_sea_mass(x, base + rng.randf_range(10.0, 40.0), rng.randf_range(-400.0, -150.0), rng.randf_range(60.0, 110.0), 26, dusk, rng)
+		if rng.randf() < 0.25:      # a broad hump standing out of the sea (wide, never a column)
+			_sea_mass(x, base + rng.randf_range(4.0, 14.0), rng.randf_range(-400.0, -150.0), rng.randf_range(45.0, 80.0), 24, dusk, rng)
 		x += rng.randf_range(14.0, 26.0)
 
 func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float, rng: RandomNumberGenerator) -> void:
@@ -202,7 +199,9 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.76, 0.58), dusk)
 		var dark := Color(0.72, 0.76, 0.88).lerp(Color(0.62, 0.52, 0.72), dusk)
 		var c := dark.lerp(lit, shade)
-		c.a = rng.randf_range(0.85, 1.0)
+		c.a = rng.randf_range(0.85, 1.0) * (1.0 - smoothstep(3500.0, 3950.0, cx))
+		if c.a < 0.03:
+			continue
 		if Vector2(p.x - FlightScenery.SHIP_X, p.z - FlightScenery.SHIP_Z).length() < FlightScenery.SHIP_R + s * 0.6:
 			continue      # inside the hull of the ship
 		if p.x > FlightRoute.DECK_X0 - 60.0 and p.x < FlightRoute.DECK_X1 + 60.0 and p.z > -80.0 and p.y > FlightRoute.CLOUD_DECK_Y - 2.0 + s * 0.2:
@@ -243,31 +242,7 @@ func _sun_tick(cam: Vector3) -> void:
 	_sun.visible = cam.x > 3300.0
 	_sun.position = Vector3(cam.x + 700.0, 90.0 + 30.0, -1700.0)
 
-# ------------------------------------------------------------ light shafts, rainbow, storm, airliner
-func _build_shafts() -> void:
-	var tex := RouteLife._puff()
-	for i in 6:
-		var x := 1900.0 + i * 340.0
-		var mi := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(60.0 + 20.0 * (i % 3), 190.0)
-		mi.mesh = q
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.albedo_texture = tex
-		m.albedo_color = Color(1.0, 0.93, 0.7, 0.12)
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.disable_fog = true
-		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		mi.material_override = m
-		mi.position = Vector3(x, FlightRoute.cruise_y(x) + 40.0, -90.0 - 30.0 * (i % 2))
-		mi.rotation_degrees = Vector3(0, 0, 18.0)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-		_shafts.append(mi)
-
+# ------------------------------------------------------------ rainbow, storm, airliner
 func _build_rainbow() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

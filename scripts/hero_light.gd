@@ -34,6 +34,9 @@ func _ready() -> void:
 	_torch.spot_angle_attenuation = 0.8
 	_torch.spot_attenuation = 0.9
 	_torch.shadow_enabled = true
+	_torch.shadow_bias = 0.08      # the beam starts a hand from the gun and the body: no self-shadow acne that flickers while running
+	_torch.shadow_normal_bias = 1.5
+	_torch.shadow_blur = 2.5
 	_torch.light_volumetric_fog_energy = 1.4      # the beam shows in the night mist
 	add_child(_torch)
 	_glow = OmniLight3D.new()      # a faint spill so Kája himself is not a silhouette
@@ -101,11 +104,16 @@ func _apply(delta: float) -> void:
 	if aim.length() < 0.1:
 		aim = Vector2(_player.facing, 0.0)
 	aim = aim.normalized()
-	var want := Vector3(aim.x, aim.y - 0.08, -0.5).normalized()      # a little away from the camera: the faces turned to the screen get lit
-	_dir = _dir.slerp(want, minf(delta * 14.0, 1.0)) if delta > 0.0 else want
 	var base := _player.global_position
-	var hand := base + Vector3(float(_player.facing) * 0.3, 1.0 if not _player.crouching else 0.7, 0.28)
-	var muzzle := hand + Vector3(aim.x, aim.y, 0.0) * 0.55
+	# strapped under the real barrel (the carbine's pivot follows the running bob and the gun's own pose), not floating at a fixed offset from the feet
+	var gun_dir := Vector3(aim.x, aim.y, 0.0)
+	var muzzle := base + Vector3(float(_player.facing) * 0.3, 1.0, 0.28)
+	if _player.has_gun:
+		var gt := _player.gun_pivot_transform()
+		gun_dir = gt.basis.x.normalized()
+		muzzle = gt.origin + gun_dir * 0.72 + gt.basis.y.normalized() * 0.15      # the carbine's barrel runs ~0.24 above the socket, the torch hangs just under it
+	var want := Vector3(gun_dir.x, gun_dir.y - 0.08, -0.5).normalized()      # a little away from the camera: the faces turned to the screen get lit
+	_dir = _dir.slerp(want, minf(delta * 14.0, 1.0)) if delta > 0.0 else want
 	var torch_on := mode == Mode.TORCH
 	_torch.visible = torch_on
 	_glow.visible = torch_on
@@ -113,13 +121,13 @@ func _apply(delta: float) -> void:
 	_flame.visible = not torch_on
 	_flame_mesh.visible = not torch_on
 	if torch_on:
-		_torch.global_position = muzzle
-		_torch.look_at(muzzle + _dir, Vector3.UP)
+		_torch.global_position = muzzle + gun_dir * 0.12      # the lens sits just ahead of the body, so the barrel does not shade it
+		_torch.look_at(_torch.global_position + _dir, Vector3.UP)
 		_torch.light_energy = 12.0 * _level
 		_glow.global_position = base + Vector3(0, 1.2, 0.8)
 		_glow.light_energy = 0.45 * _level
-		_torch_body.global_position = muzzle - Vector3(aim.x, aim.y, 0.0) * 0.07
-		_torch_body.look_at(muzzle + Vector3(aim.x, aim.y, 0.0), Vector3.UP)
+		_torch_body.global_position = muzzle + gun_dir * 0.05
+		_torch_body.look_at(muzzle + gun_dir, Vector3.UP)
 	else:
 		var wob := 0.88 + 0.12 * sin(_t * 23.0) + 0.06 * sin(_t * 41.0 + 1.3)
 		var fp := base + Vector3(float(_player.facing) * 0.5, 1.12 if not _player.crouching else 0.8, 0.3)

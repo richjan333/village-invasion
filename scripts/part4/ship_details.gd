@@ -26,7 +26,7 @@ static func build(k: Part2Kit) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5000
 	_deck(k, life, lamps)
-	for c in [[Part4Build.DECK_X1 + 1.0, Part4Build.LAB_X0, "A"], [Part4Build.LAB_X1, Part4Build.HALL_X0, "B"], [Part4Build.HALL_X1, Part4Build.BRIDGE_X0, "C"]]:
+	for c in [[Part4Build.DECK_X1 + 1.0, Part4Build.LAB_X0, "A"], [Part4Build.LAB_X1, Part4Build.TOWER_X0, "B"], [Part4Build.HALL_X1, Part4Build.BRIDGE_X0, "C"]]:
 		_corridor(k, life, lamps, rng, float(c[0]), float(c[1]), String(c[2]))
 	_lab(k, life, lamps, rng)
 	_hall(k, life, lamps, rng)

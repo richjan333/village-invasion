@@ -33,9 +33,14 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	# The forest begins at the end of the road.
 	P3Build.tree_rows(k, 2215.0, x1, 2240, ["oak", "pine", "oak2"], 2)
 	P3Details.zetor(k)
+	Art.matte_all(k.root)      # Tripo trees and props are never shiny
 
+# Kája may shoot from the seat (Player.riding): two small raids to shoot at on the way.
 static func encounters() -> Array:
-	return []
+	return [
+		{"x": 2034.0, "waves": [[["drone", 2, "R"]]], "label": "Drony nad polem! Střílej ze sedla!"},
+		{"x": 2112.0, "waves": [[["drone", 1, "both"], ["runner", 2, "L"]]], "label": "Co jim vadí na traktoru?!"},
+	]
 
 static func evidence() -> Dictionary:
 	return {}

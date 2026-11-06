@@ -1,27 +1,30 @@
 class_name Part4Build
 extends RefCounted
 # Part 4 "Talíř" (docs/DESIGN_part3_talir.md §3.7–3.9): the inside of the mother ship as a grey-box with emissive panels, built from Part2Kit boxes.
-# Route x 5000..5540, hero plane z = 0, scenery in negative z, the near side is open (cutaway) so the camera sees into every room.
-# Rooms from the landing deck to the bridge: deck (open sky) → corridor A → laboratory (the beam gun) → corridor B → cow hall → bridge.
+# Route x 5000..5640, hero plane z = 0, scenery in negative z, the near side is open (cutaway) so the camera sees into every room.
+# Rooms from the landing deck to the bridge: deck (open sky) → corridor A → laboratory (the beam gun) → corridor B → reactor tower (three floors,
+# the way leads over the top) → cow hall → corridor C → bridge.
 # Part4Story owns the logic; this file only builds things and keeps the nodes it has to move in static vars.
 
 const X0 := 5000.0
-const X1 := 5540.0
+const X1 := 5640.0
 const DECK_X1 := 5060.0
 const AIRLOCK_X := 5057.0
 const LAB_X0 := 5150.0
 const LAB_X1 := 5232.0
 const WEAPON_X := 5176.0
-const HALL_X0 := 5300.0
-const HALL_X1 := 5402.0
-const COW_PANEL_X := 5324.0
-const DOOR_PANEL_X := 5384.0
-const HALL_DOOR_X := 5402.0
-const BRIDGE_X0 := 5440.0
-const BRIDGE_DOOR_X := 5441.0
-const BOSS_X := 5518.0      # the commander's desk (its centre is BOSS_X - 1.2)
-const HELM_X := 5498.0
-const HEAL_XS := [5142.0, 5290.0, 5436.0]
+const TOWER_X0 := 5300.0
+const TOWER_X1 := 5400.0
+const HALL_X0 := 5400.0
+const HALL_X1 := 5502.0
+const COW_PANEL_X := 5424.0
+const DOOR_PANEL_X := 5484.0
+const HALL_DOOR_X := 5502.0
+const BRIDGE_X0 := 5540.0
+const BRIDGE_DOOR_X := 5541.0
+const BOSS_X := 5618.0      # the commander's desk (its centre is BOSS_X - 1.2)
+const HELM_X := 5598.0
+const HEAL_XS := [5142.0, 5290.0, 5536.0]
 const WALL_H := 11.0
 
 const HULL := Color("aeb6c2")
@@ -85,7 +88,8 @@ static func build(k: Part2Kit) -> void:
 	_deck(k)
 	_corridor(k, 5060.0, 5150.0, "A")
 	_lab(k)
-	_corridor(k, LAB_X1, HALL_X0, "B")
+	_corridor(k, LAB_X1, TOWER_X0, "B")
+	ShipTower.build(k)
 	_hall(k)
 	_corridor(k, HALL_X1, BRIDGE_X0, "C")
 	_bridge(k)
@@ -135,35 +139,43 @@ static func _cover(k: Part2Kit, x: float) -> void:
 	if not Game.covers.has(span):
 		Game.covers.append(span)
 
-# A sliding two-leaf door in the lane: the leaves are returned so the story can slide them apart. Closed it blocks the lane (a Solid).
+# A door across the lane. It is seen edge-on from the camera (the lane runs left-right, the door stands across it), so it is a bulkhead: two leaves
+# of 3.2 m that fill the corridor's depth and rise into the block above when it opens. Closed it blocks the lane (a Solid).
 static func _door(k: Part2Kit, x: float, h: float, color: Color, doors: Array[Node3D]) -> Solid:
 	for side in [-1, 1]:
 		var leaf := Node3D.new()
-		leaf.position = Vector3(x + side * 0.5, 0.0, -0.4)
-		leaf.set_meta("closed_x", leaf.position.x)
-		leaf.set_meta("side", float(side))
+		leaf.position = Vector3(x, 0.0, side * 1.6)
+		leaf.set_meta("closed_y", 0.0)
+		leaf.set_meta("lift", h - 0.1)
 		k.root.add_child(leaf)
 		var lk := Part2Kit.new(leaf)
-		lk.box(Vector3(0, h * 0.5, 0), Vector3(1.0, h, 0.4), color)
-		lk.box(Vector3(-side * 0.38, h * 0.5, 0.22), Vector3(0.06, h * 0.9, 0.04), AMBER, AMBER, 1.2)
+		lk.box(Vector3(0, h * 0.5, 0), Vector3(0.7, h, 3.2), color)
+		for face in [-1, 1]:      # the glowing seam and the hazard stripes on both faces
+			lk.box(Vector3(face * 0.36, h * 0.5, -side * 1.5), Vector3(0.04, h * 0.92, 0.08), AMBER, AMBER, 1.4)
+			for i in 5:
+				lk.box(Vector3(face * 0.36, 0.4 + i * 0.5, 0.0), Vector3(0.03, 0.22, 2.8), STRIPE if i % 2 == 0 else DARK)
+		lk.box(Vector3(0, h * 0.5, side * 1.6), Vector3(0.74, h * 0.96, 0.05), AMBER, AMBER, 0.5)      # the face towards the camera / the wall
 		doors.append(leaf)
-	k.box(Vector3(x, h + 0.5, -0.4), Vector3(3.2, 1.0, 1.2), DARK)      # the lintel
+	var block_h := WALL_H - h
+	k.box(Vector3(x, h + block_h * 0.5, 0.0), Vector3(1.1, block_h, 7.6), DARK)      # the block the leaves rise into
+	k.box(Vector3(x, h + 0.12, 3.85), Vector3(1.1, 0.24, 0.3), AMBER, AMBER, 1.2)
+	k.box(Vector3(x, h + 0.9, 3.86), Vector3(0.9, 0.5, 0.1), MAGENTA, MAGENTA, 2.0)      # a status lamp facing the camera
 	for side in [-1, 1]:
-		k.box(Vector3(x + side * 1.5, h * 0.5 + 0.5, -0.4), Vector3(0.4, h + 1.0, 1.2), DARK)
-	return k.solid(Vector3(x, h * 0.5, 0.0), Vector3(1.4, h, 6.0))
+		k.box(Vector3(x, h * 0.5, side * 3.5), Vector3(1.1, h, 0.4), DARK)      # the posts
+	return k.solid(Vector3(x, h * 0.5, 0.0), Vector3(1.0, h, 6.4))
 
-# Slides the two leaves apart (open) or together (closed) and switches the lane blocker.
+# Raises the two leaves into the block (open) or lowers them (closed) and switches the lane blocker.
 static func set_door(doors: Array[Node3D], solid: Solid, open: bool, animate := true) -> void:
 	if is_instance_valid(solid):
 		solid.collision_layer = 0 if open else 1
 	for leaf in doors:
 		if not is_instance_valid(leaf):
 			continue
-		var to := float(leaf.get_meta("closed_x")) + (float(leaf.get_meta("side")) * 1.05 if open else 0.0)
+		var to := float(leaf.get_meta("lift")) if open else 0.0
 		if animate:
-			leaf.create_tween().tween_property(leaf, "position:x", to, 0.9).set_trans(Tween.TRANS_SINE)
+			leaf.create_tween().tween_property(leaf, "position:y", to, 0.9).set_trans(Tween.TRANS_SINE)
 		else:
-			leaf.position.x = to
+			leaf.position.y = to
 
 # ------------------------------------------------------------------------------------------------ rooms
 
@@ -181,7 +193,10 @@ static func _deck(k: Part2Kit) -> void:
 	k.box(Vector3(DECK_X1 + 4.0, 5.0, -6.0), Vector3(8.0, 10.0, 6.0), HULL)
 	# the Čmelák: the Tripo plane (assets/tripo/story/cmelak.glb); the grey boxes below are the fallback
 	var px := X0 + 20.0
-	if k.prop("cmelak", Vector3(px, 0.0, -4.2), 1.2, 0.0, false, true) == null:
+	var parked := k.prop("cmelak", Vector3(px, 0.0, -4.2), 1.2, 0.0, false, true)
+	if parked:
+		Art.cmelak_blade(parked)
+	if parked == null:
 		k.cyl(Vector3(px, 1.0, -4.2), 0.62, 6.0, Color("e6c53a"), true)
 		k.box(Vector3(px + 0.4, 1.7, -4.2), Vector3(1.6, 0.7, 1.0), Color("efd96a"))
 		k.box(Vector3(px + 0.2, 1.45, -4.2), Vector3(1.6, 0.09, 9.0), Color("e6c53a"))

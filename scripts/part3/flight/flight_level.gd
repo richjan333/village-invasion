@@ -29,7 +29,7 @@ var hud_text: Label
 var hud_msg: Label
 var hud_section: Label
 var env: Environment
-var _sky_mat: ProceduralSkyMaterial
+var _sky_mat: ShaderMaterial
 var _sun_light: DirectionalLight3D
 var enemies: Array[FlightEnemy] = []
 var auto_spawn := true
@@ -54,6 +54,10 @@ var _section_left := 0.0
 var _down_left := 0.0
 var _cam_y := 0.0
 
+func _exit_tree() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func _ready() -> void:
 	_ensure_actions()
 	_build_world()
@@ -68,6 +72,7 @@ func _ready() -> void:
 	cam.current = true
 	_build_hud()
 	reset_to(0.0, FlightRoute.ground(0.0) + 8.0)
+	say("Míř myší, karabina střílí do všech stran. Shift = postřik.", 5.0)
 
 # Puts the plane at route x / height with a clean sky: no enemies or shots, spawns continue from here.
 func reset_to(x: float, y: float) -> void:
@@ -120,6 +125,10 @@ func _physics_process(delta: float) -> void:
 		_update_hud(delta)
 		return
 	plane.read_player_input()
+	if _reticle and not plane.bot and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		_reticle.position = get_viewport().get_mouse_position()
+		_reticle.visible = true
 	plane.step(delta)
 	_apply_bounds()
 	if plane.try_fire():
@@ -222,7 +231,8 @@ func _add_bullet() -> void:
 	var n := _take(_bullet_pool, _bullet_mesh)
 	var at := plane.muzzle()
 	n.position = at
-	_bullets.append({"node": n, "pos": at, "vel": plane.aim() * (BULLET_SPEED + plane.speed), "age": 0.0})
+	var inherit := Vector3(plane.speed, plane.vy, 0.0)      # the bullet keeps the plane's own motion, whichever way Kája shoots
+	_bullets.append({"node": n, "pos": at, "vel": plane.aim() * BULLET_SPEED + inherit, "age": 0.0})
 
 func _step_shots(delta: float) -> void:
 	for i in range(_bullets.size() - 1, -1, -1):
@@ -300,19 +310,24 @@ func _update_section() -> void:
 			env.fog_density = 0.0055
 			env.fog_light_color = Color(0.86, 0.88, 0.9)
 		"ship":
-			env.fog_density = 0.0008
-			env.fog_light_color = Color(0.95, 0.85, 0.75)
+			env.fog_density = 0.0
+			env.fog_light_color = Color(0.1, 0.14, 0.26)
 	section_changed.emit(i)
 
 # The flight runs from morning into dusk: from the clouds on the sky warms, the sun light goes orange and the fog follows.
 func _dusk_tick() -> void:
-	var d := smoothstep(3000.0, 5200.0, plane.position.x)
-	_sky_mat.sky_top_color = Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d)
-	_sky_mat.sky_horizon_color = Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d)
-	_sky_mat.ground_horizon_color = _sky_mat.sky_horizon_color
-	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.7, 0.45), d)
+	var d := smoothstep(3000.0, 4200.0, plane.position.x)
+	var space := smoothstep(3300.0, 4300.0, plane.position.x)      # up out of the clouds into space: the mother ship hangs above the planet
+	_sky_mat.set_shader_parameter("top_color", Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d))
+	_sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d))
+	_sky_mat.set_shader_parameter("ground_color", Color(0.7, 0.68, 0.6).lerp(Color(1.0, 0.6, 0.38), d))
+	_sky_mat.set_shader_parameter("space", space)
+	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.92, 0.82), d)
+	_sun_light.light_energy = lerpf(1.2, 1.7, space)      # hard sunlight, no air to soften it
+	env.ambient_light_energy = lerpf(0.8, 0.35, space)
 	if d > 0.0:
-		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(1.0, 0.72, 0.55), d)
+		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(0.1, 0.14, 0.26), space)
+		env.fog_density = lerpf(env.fog_density, 0.0, space * 0.05)
 
 func _place_camera(delta: float) -> void:
 	var p := plane.position
@@ -386,11 +401,8 @@ func _build_world() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.36, 0.55, 0.82)
-	sm.sky_horizon_color = Color(0.86, 0.8, 0.72)
-	sm.ground_horizon_color = Color(0.7, 0.68, 0.6)
-	sm.ground_bottom_color = Color(0.4, 0.42, 0.36)
+	var sm := ShaderMaterial.new()      # shaders/flight_sky.gdshader: the day gradient, then space with stars and the planet's limb
+	sm.shader = load("res://shaders/flight_sky.gdshader")
 	sky.sky_material = sm
 	_sky_mat = sm
 	env.sky = sky
@@ -415,9 +427,29 @@ func _build_world() -> void:
 	add_child(scenery)
 	scenery.build()
 
+# The same yellow reticle as on foot (Hud._draw_reticle), because the carbine now follows the mouse.
+class Reticle extends Control:
+	func _draw() -> void:
+		var c := Color(1.0, 0.9, 0.15, 1.0)
+		var d := Color(0.0, 0.0, 0.0, 0.9)
+		for pass_i in 2:
+			var col := d if pass_i == 0 else c
+			var w := 7.0 if pass_i == 0 else 3.5
+			draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 36, col, w, true)
+			for a in 4:
+				var v := Vector2.RIGHT.rotated(a * PI * 0.5)
+				draw_line(v * 25.0, v * 38.0, col, w, true)
+		draw_circle(Vector2.ZERO, 6.0, d)
+		draw_circle(Vector2.ZERO, 3.8, c)
+
+var _reticle: Reticle
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_reticle = Reticle.new()
+	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_reticle)
 	hud_text = _hud_label(30, Vector2(36, 30))
 	layer.add_child(hud_text)
 	hud_msg = _hud_label(44, Vector2(0, 0))

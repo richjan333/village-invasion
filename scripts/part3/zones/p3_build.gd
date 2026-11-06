@@ -24,9 +24,9 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_base + chunk
 		for row in rows:
-			var count := 8 if row == 0 else 6
+			var count := 10 if row == 0 else 8
 			for i in count:
-				var tx := x + i * (3.8 if row == 0 else 5.0) + rng.randf_range(-1.3, 1.3)
+				var tx := x + i * (3.0 if row == 0 else 3.9) + rng.randf_range(-1.3, 1.3)
 				if tx > x1:
 					continue
 				var skip := false
@@ -35,9 +35,9 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 						skip = true
 				if skip:
 					continue
-				var tz := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
+				var tz := -6.5 - row * 6.0 + rng.randf_range(-2.2, 2.2)
 				var model: String = models[(i + row + chunk) % models.size()]
-				var tree := t.prop(model, Vector3(tx, 0, tz), rng.randf_range(1.9, 2.8), rng.randf_range(0, 360), false, false)
+				var tree := t.prop(model, Vector3(tx, Nature.height(tx, tz, Dressing.AMP_W) - 0.05, tz), rng.randf_range(1.9, 2.8) + row * 0.14, rng.randf_range(0, 360), false, false)
 				if tree:
 					tree.scale.x *= rng.randf_range(0.85, 1.2)
 		Art.merge_static(holder, [])

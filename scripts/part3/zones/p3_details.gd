@@ -109,27 +109,15 @@ static func _forest_morning(d: Part2Kit, rng: RandomNumberGenerator, xa: float, 
 		var pz: float = [-1.85, 0.8][rng.randi() % 2] + _rx(rng, -0.15, 0.15)
 		D.wet_puddle(d, Vector3(x, _y(x, pz) - 0.04, pz), _rx(rng, 0.8, 2.2), _rx(rng, 0.18, 0.35))
 		x += _rx(rng, 5.0, 9.0)
-	# birches among the trunks, big ferns in front and behind
-	for i in 2:
-		var bx := xa + _rx(rng, 1.0, 23.0)
-		if absf(bx - hut_x) > 5.0 and bx < hut_x - 8.0:      # not at the forest's open end, where a crownless birch reads as a pipe
-			D.birch(d, rng, bx, -4.2 - _rx(rng, 0.0, 2.4))
+	# big ferns in front and behind (no birches: their crowns are out of the frame and they read as poles)
 	for i in 3:
 		var fx := xa + _rx(rng, 1.0, 23.0)
 		D.fern(d, rng, Vector3(fx, _y(fx, 3.9), 3.9 + _rx(rng, 0.0, 1.8)), _rx(rng, 1.0, 1.6), Color("86b56e"))
-	# cobwebs with dew between the ferns, low in front
-	for i in 2:
-		var wx := xa + _rx(rng, 2.0, 22.0)
-		var wz := 3.4 + _rx(rng, 0.0, 1.0)
-		_web(d, Vector3(wx, _y(wx, wz) + _rx(rng, 0.45, 0.7), wz), _rx(rng, 0.22, 0.34))
 	# tourist marks on a trunk by the track (white - red - white)
 	if rng.randf() < 0.6:
 		var tx := xa + _rx(rng, 3.0, 20.0)
 		if absf(tx - hut_x) > 5.0:
-			var tz := -3.3
-			d.cyl(Vector3(tx, _y(tx, tz) + 1.6, tz), 0.2, 3.2, Color("5a4a3a"), false)
-			for j in 3:
-				d.box(Vector3(tx, _y(tx, tz) + 1.42 + j * 0.07, tz + 0.2), Vector3(0.2, 0.07, 0.02), Color("c8423a") if j == 1 else Color("f0eee6"))
+			pass      # (the tourist-marked trunk was a bare pole in the lane's edge: gone)
 
 # ------------------------------------------------------------ the fields by the airfield (morning sun)
 static func pole3(k: Part2Kit, shed_x: float) -> void:
@@ -179,8 +167,10 @@ static func letiste(k: Part2Kit) -> void:
 	var d := Life.chunk(k, "P3AirfieldSpots")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8841
-	# the second Čmelák, on blocks with its cowling open and no propeller
+	# the second Čmelák, on blocks, out of service
 	var wreck := k.prop("cmelak", Vector3(2622.0, 0.0, -17.0), 1.3, 200.0, false, false)
+	if wreck:
+		Art.cmelak_blade(wreck)
 	if wreck:
 		wreck.position.y = 0.3 - _lowest(wreck)      # its wheels on the blocks
 	else:
@@ -323,9 +313,8 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 # Neighbours who did not leave: the gamekeeper at his hut, a forest worker, a farmer and his old father by the field shed, a tractor
 # driver, the airfield watchman and the mechanic. The aliens of the zone's fights go for them as for anyone (Enemy._pick_target), they
 # shoot back from behind a log, a bale or a crate (Npc "cover") and they can be hit. Called by Part3 zones' build.
+# (No neighbours in the forest and the fields any more: Rich, 2026-11-06, "v lese na louce jsou lidé, ty tam nemají být".)
 const NEIGHBOURS := [
-	[2396.5, "villager_m3", true, "log"], [2331.0, "villager_cap", true, "log"],
-	[2447.6, "villager_old", false, "bale"], [2449.4, "villager_cap", true, "bale"], [2534.0, "villager_m3", true, "bale"],
 	[2602.5, "villager_cap", true, "crate"], [2713.0, "villager_m3", true, "crate"],
 ]
 
@@ -447,6 +436,8 @@ static func _airfield_backdrop(k: Part2Kit) -> void:
 	Life.finish(d)
 	for i in 2:      # two retired Čmeláks parked at the far end of the runway
 		var pl := k.prop("cmelak", Vector3(2700.0 + i * 16.0, 0.0, -36.0 - i * 2.0), 1.3, 160.0 + i * 30.0, false, false)
+		if pl:
+			Art.cmelak_blade(pl)
 		if pl:
 			pl.position.y = -_lowest(pl)
 

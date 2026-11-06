@@ -482,7 +482,10 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 	while x < xb:
 		var bz := -3.6 - _rx(rng, 0.0, 2.8)
 		var by := _y(x, bz)
-		match rng.randi() % 6:
+		var pick := rng.randi() % 6
+		if dawn and (pick == 0 or pick == 2):
+			pick = 4      # the morning forest (part 3) has no bare marker posts and bird-house poles: they read as stray pillars under the trees
+		match pick:
 			0:
 				# trail marker: painted band on a tree
 				d.cyl(Vector3(x, by + 1.2, bz), 0.15, 2.4, Color("4a4034"), false)

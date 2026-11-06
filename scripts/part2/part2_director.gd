@@ -39,7 +39,7 @@ func fight_ahead(distance := 14.0) -> bool:
 	return _next < _encs.size() and absf(_encs[_next].x - Part2.route_x(player.global_position.x)) < distance and false
 
 func _physics_process(delta: float) -> void:
-	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead or player.locked:
+	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead or (player.locked and not player.riding):
 		return
 	if active.is_empty():
 		if _next < _encs.size() and Part2.route_x(player.global_position.x) >= float(_encs[_next].x) \

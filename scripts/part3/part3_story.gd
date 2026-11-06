@@ -20,6 +20,7 @@ var level: Level
 var director: Part2Director
 var checkpoints: Part2Checkpoints
 var zetor: ZetorRide
+var dogs: P3Dogs
 var operator: StageActor
 var operator_fire: StageShooter
 var talked := false            # the operator has let Kája through
@@ -62,6 +63,9 @@ func begin(spot := "bozenka") -> void:
 	main.spawner.active = false
 	_make_operator()
 	_make_zetor(spot)
+	if spot == "bozenka" and dogs == null:
+		dogs = P3Dogs.new()
+		Part2.root.get_node("FrameB").add_child(dogs)
 	if not has_key:
 		level.add_interactable("p3_hangar", Part2.world_x(ZoneLetiste.HANGAR_DOOR_X), 0.0, 1.8, "Hangár")
 	_make_tower_stairs()
@@ -135,6 +139,8 @@ func _talk_bozenka() -> void:
 	player.locked = false
 	_busy = false
 	hud.set_objective("Nasedni na Zetor (E) za zadní bránou dvora a jeď k letišti za lesem.")
+	if dogs:
+		dogs.start()
 
 # ------------------------------------------------------------------------------------------------ Zetor
 
@@ -149,7 +155,8 @@ func _make_zetor(spot: String) -> void:
 	else:
 		zetor.setup(player, ZoneZetor.MUD_X0 + 9.0)      # already stuck where it gave up
 		zetor.state = ZetorRide.State.DONE
-		zetor._model.position.y = -0.35
+		zetor._sink = -0.35
+		zetor._suspend(0.0)
 	zetor.stuck_for_good.connect(_after_mud)
 
 func _after_mud() -> void:
@@ -278,14 +285,10 @@ func _give_key(with_scene := true) -> void:
 	hud.set_objective("Klíč od hangáru mám. Dolů k hangáru!")
 
 func _open_cab_door() -> void:
-	if is_instance_valid(ZoneLetiste.cab_door_solid):
-		ZoneLetiste.cab_door_solid.queue_free()
-	var door := ZoneLetiste.cab_door
-	if door and absf(door.rotation.y) < 0.1:
-		door.create_tween().tween_property(door, "rotation:y", -1.4, 0.6).set_trans(Tween.TRANS_SINE)
+	pass      # the cab's side door stays shut: there is nothing outside it any more, Kája goes back down the stairs
 
 # The flights inside the tower (ZoneLetiste.FLIGHTS) are climbed like the stairs of Kája's house: [E] at the foot, a scripted walk with the stepping gait
-# into the back of the room, up the flight and out again. Not while aliens are on the floor (they would be left behind).
+# into the back of the room, up the flight and out again. Aliens do not stop him: the runners of the apron run up after him (_runners_follow).
 func _make_tower_stairs() -> void:
 	for i in ZoneLetiste.FLIGHTS.size():
 		var f: Array = ZoneLetiste.FLIGHTS[i]
@@ -294,9 +297,6 @@ func _make_tower_stairs() -> void:
 
 func _climb_tower(i: int, up: bool) -> void:
 	if _busy or player.locked:
-		return
-	if director.is_fighting():
-		Game.say("Kája: Nejdřív vyčistit patro!", 1.8)
 		return
 	_busy = true
 	var f: Array = ZoneLetiste.FLIGHTS[i]
@@ -309,11 +309,43 @@ func _climb_tower(i: int, up: bool) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
 	player.script_speed = 3.0
+	var chasers := _runners_near(a)
 	await main.story._walk_route([a, za, zb, b], {2: ZoneLetiste.STEPS}, 3.6)
 	player.script_speed = 0.0
 	player.velocity = Vector3.ZERO
 	player.locked = false
 	_busy = false
+	_runners_follow(chasers, a, b)
+
+# Runners close to the foot of a flight chase Kája up (or down) it; heavies and drones stay where they are.
+func _runners_near(at: Vector3) -> Array:
+	var out: Array = []
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e and not e.dead and e.kind == "runner" and absf(e.global_position.x - at.x) < 9.0 and absf(e.global_position.y - at.y) < 2.2 and out.size() < 3:
+			out.append(e)
+	return out
+
+func _runners_follow(runners: Array, from: Vector3, to: Vector3) -> void:
+	var i := 0
+	for e: Enemy in runners:
+		if not is_instance_valid(e) or e.dead:
+			continue
+		get_tree().create_timer(0.6 + 0.5 * i).timeout.connect(_send_up.bind(e, from, to))
+		i += 1
+
+func _send_up(e: Enemy, from: Vector3, to: Vector3) -> void:
+	if not is_instance_valid(e) or e.dead:
+		return
+	e.set_physics_process(false)
+	e.velocity = Vector3.ZERO
+	var tw := e.create_tween()
+	tw.tween_property(e, "global_position", Vector3(from.x, from.y + 0.1, 0.0), 0.15)
+	tw.tween_property(e, "global_position", Vector3(to.x - signf(to.x - from.x) * 0.8, to.y + 0.3, 0.0), maxf(0.9, from.distance_to(to) / 6.0))
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(e):
+			e.velocity = Vector3.ZERO
+			e.set_physics_process(true))
 
 # ------------------------------------------------------------------------------------------------ the hangar
 

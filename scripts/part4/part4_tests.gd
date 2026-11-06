@@ -34,8 +34,8 @@ func run(m: Node3D) -> void:
 	await walk_to(5040.0)
 	await clear_fight()
 	check(main.director.done_ids.size() >= 1, "the deck fight was played and cleared")
-	check(Part4Build.airlock_solid.collision_layer == 0, "the airlock opened after the deck fight")
-	check(await walk_to(5100.0), "walked through the airlock into corridor A")
+	check(await walk_to(5100.0), "walked through the airlock into corridor A (it opens when Kája walks up to it)")
+	check(Part4Build.airlock_solid.collision_layer == 0, "the airlock is open")
 	await clear_fight()
 
 	# --- the rest panel
@@ -57,6 +57,23 @@ func run(m: Node3D) -> void:
 	check(p.max_ammo == 6 and Player.WEAPON_NAMES.get("beam", "") == "PAPRSKOMET", "the beam gun has its magazine and name")
 	await walk_to(Part4Build.LAB_X1 - 4.0)
 	await clear_fight()
+
+	# --- the reactor tower: sealed on the ground, over the top by four scripted flights (nothing is spawned on the floors)
+	await walk_to(ShipTower.X0 + 2.0)
+	await clear_fight()
+	var sealed := await walk_to(ShipTower.SEAL_X + 4.0, true, true)
+	check(not sealed, "the ground floor of the tower is sealed")
+	for step in [[0, true, 5306.0], [1, true, 5336.0], [2, false, 5364.0], [3, false, 5380.0]]:
+		await walk_to(float(step[2]))
+		var fid := "p4_%s%d" % ["up" if step[1] else "down", int(step[0])]
+		_p4.interact({"id": fid})
+		var wait := 0.0
+		while _p4._busy and wait < 60.0:
+			await get_tree().physics_frame
+			wait += 8.0 / 480.0
+		var f: Array = ShipTower.FLIGHTS[int(step[0])]
+		var want_y: float = float(f[3]) if step[1] else float(f[1])
+		check(absf(p.global_position.y - want_y) < 0.4, "flight %d done: Kája is at y %.1f" % [int(step[0]), p.global_position.y])
 	await walk_to(Part4Build.HALL_X0 + 6.0)
 	await clear_fight()
 
@@ -84,9 +101,7 @@ func run(m: Node3D) -> void:
 	await walk_to(Part4Build.DOOR_PANEL_X)
 	check(is_instance_valid(Part4Build.hall_solid) and Part4Build.hall_solid.collision_layer == 1, "the bridge door is locked")
 	main.part4.interact(main.level.nearest_interactable())
-	check(main.director.is_fighting(), "the panel started the defence fight")
-	await clear_fight()
-	check(_p4.hall_open and Part4Build.hall_solid.collision_layer == 0, "the bridge door opened after the fight")
+	check(_p4.hall_open and Part4Build.hall_solid.collision_layer == 0, "the panel opened the bridge door at once (no fight needed)")
 
 	# --- the bridge and the commander
 	check(await walk_to(Part4Build.BRIDGE_X0 + 8.0), "walked to the bridge")
@@ -152,7 +167,7 @@ func kill_enemies() -> void:
 		if not enemy.dead:
 			enemy.take_damage(9999)
 
-func walk_to(x: float, exact := true) -> bool:
+func walk_to(x: float, exact := true, expect_block := false) -> bool:
 	var wx := Part2.world_x(x)
 	var p: Player = main.player
 	var elapsed := 0.0
@@ -177,6 +192,8 @@ func walk_to(x: float, exact := true) -> bool:
 		stuck = stuck + dt if absf(p.global_position.x - previous) < 0.001 else 0.0
 		previous = p.global_position.x
 		if stuck > 3.0:
+			if expect_block:
+				return false
 			check(false, "blocked at route x %.1f y %.1f" % [Part2.route_x(p.global_position.x), p.global_position.y])
 			return false
 	p.inp.move = 0.0

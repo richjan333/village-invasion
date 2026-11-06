@@ -15,6 +15,7 @@ const Z_NEAR := 10.0
 const SHIP_X := 5450.0
 const SHIP_Z := -300.0
 const SHIP_R := 285.0
+const SPACE_X := 4300.0      # beyond this the sky is space (see FlightLevel._dusk_tick)
 
 var _tiles: Array[MeshInstance3D] = []
 var _tile_index: Array[int] = []
@@ -107,6 +108,11 @@ func update(cam: Vector3, clock: float) -> void:
 		_fill_tile(slot, k)
 	for b in _beams:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
+	var in_space := cam.x > SPACE_X      # the last section is in space: no fields, villages or birds below, only the planet in the sky shader
+	for n: Node3D in _tiles + _tree_mm + _house_mm + _stack_mm + _pole_mm + _church_mm + _smoke:
+		n.visible = not in_space
+	_details.visible = not in_space
+	_birds.visible = not in_space
 	_update_birds(cam, clock)
 	_details.update(cam, clock)
 	_sky.update(cam, clock)
@@ -534,7 +540,7 @@ func _build_cloud_sea() -> void:
 	sea.mesh = p
 	sea.material_override = _flat(Color(0.95, 0.95, 0.97), 0.0)
 	sea.position = Vector3(4750.0, FlightRoute.CLOUD_DECK_Y - 1.0, -600.0)
-	add_child(sea)
+	sea.queue_free()      # the last section is space now: no cloud sheet under the ship, the planet is in the sky shader
 
 # The mothership: a huge disc in the cloud sea, a dome, rim lights, and a landing deck that reaches the flight plane.
 func _build_ship() -> void:
@@ -581,7 +587,16 @@ func _build_ship() -> void:
 	add_child(deck)
 	var deck_len := FlightRoute.DECK_X1 - FlightRoute.DECK_X0
 	var top := FlightRoute.DECK_Y
-	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 2.0, -12.0), Vector3(deck_len, 4.0, 36.0), _flat(Color(0.42, 0.45, 0.5), 0.0))
+	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 2.0, -12.0), Vector3(deck_len, 4.0, 36.0), _flat(Color(0.23, 0.25, 0.3), 0.0))
+	var rib := _flat(Color(0.12, 0.13, 0.16), 0.0)
+	var glow := _flat(Color(0.3, 1.0, 0.85), 2.2)
+	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 0.25, 6.05), Vector3(deck_len, 0.25, 0.12), glow)      # a lit edge along the deck's front
+	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 3.6, 6.05), Vector3(deck_len, 0.2, 0.12), glow)
+	var rx := FlightRoute.DECK_X0
+	while rx <= FlightRoute.DECK_X1:      # ribs and hatch frames on the deck's face
+		FlightPlane._box(deck, Vector3(rx, top - 2.0, 6.05), Vector3(0.7, 3.8, 0.2), rib)
+		FlightPlane._box(deck, Vector3(rx + 10.0, top - 2.0, 6.04), Vector3(7.0, 2.2, 0.08), rib)
+		rx += 20.0
 	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + 60.0, top + 0.02, 0.0), Vector3(90.0, 0.05, 6.0), _flat(Color(0.95, 0.85, 0.2), 0.6))
 	var edge := _flat(Color(1.0, 0.55, 0.15), 3.0)
 	var x := FlightRoute.DECK_X0

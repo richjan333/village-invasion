@@ -11,9 +11,9 @@ signal defeated
 signal phase_changed(phase: int)
 
 const MAX_HP := 300
-const ARENA_X0 := 5452.0
-const ARENA_X1 := 5536.0
-const DESK_X := 5516.8
+const ARENA_X0 := 5552.0
+const ARENA_X1 := 5636.0
+const DESK_X := 5616.8
 const HIDE_TIME := 3.6
 const EXPOSE_TIME := 4.0
 const STUN_TIME := 6.0

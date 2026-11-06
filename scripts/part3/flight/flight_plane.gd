@@ -31,7 +31,9 @@ var damage_taken := 0         # counted even in god mode (tests and tuning)
 var crashes := 0
 var inp := {"throttle": 0.0, "climb": 0.0, "shoot": false, "spray": false, "reload": false}
 var bot := false              # inp is written by a test / autopilot instead of the player
+var aim_dir := Vector2.ZERO   # where Kája's carbine points (mouse / right stick, any direction, like on foot); zero = along the flight path
 
+var _last_mouse := Vector2.ZERO
 var _fire_cd := 0.0
 var _reload_left := 0.0
 var _immune := 0.0
@@ -50,6 +52,27 @@ func read_player_input() -> void:
 	inp.shoot = Input.is_action_pressed("shoot")
 	inp.spray = Input.is_action_pressed("spray")
 	inp.reload = Input.is_action_just_pressed("reload")
+	_read_aim()
+
+# Kája shoots out of the cockpit wherever the reticle is: ahead, up, down, behind.
+func _read_aim() -> void:
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_down", "aim_up")
+	if stick.length() > 0.35:
+		aim_dir = stick.normalized()
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp else null
+	if cam == null or DisplayServer.get_name() == "headless":
+		return
+	var mp := vp.get_mouse_position()
+	if mp == _last_mouse and not bool(inp.shoot):      # an untouched mouse sits in the corner: keep shooting ahead until it moves
+		return
+	_last_mouse = mp
+	var hit: Variant = Plane(Vector3.BACK, global_position.z).intersects_ray(cam.project_ray_origin(mp), cam.project_ray_normal(mp))
+	if hit != null:
+		var d := Vector2(hit.x - gun_pivot().x, hit.y - gun_pivot().y)
+		if d.length() > 0.8:
+			aim_dir = d.normalized()
 
 # Moves the plane one step; the floor/ceiling are applied by the level afterwards (it knows the deck and the clouds).
 func step(delta: float) -> void:
@@ -91,13 +114,20 @@ func try_fire() -> bool:
 	_fire_cd = FIRE_CD
 	return true
 
+func gun_pivot() -> Vector3:
+	return global_position + Vector3(0.7, 0.3, 0.0)      # Kája's shoulder in the cockpit
+
 func muzzle() -> Vector3:
+	if aim_dir != Vector2.ZERO:
+		return gun_pivot() + aim() * 1.8
 	return global_position + Vector3(_nose_x, 0.15, 0.0)
 
 func nozzle() -> Vector3:
 	return global_position + Vector3(-0.8, -0.7, 0.0)
 
 func aim() -> Vector3:
+	if aim_dir != Vector2.ZERO:
+		return Vector3(aim_dir.x, aim_dir.y, 0.0)
 	return Vector3(speed, vy, 0.0).normalized()
 
 func take_damage(amount: int, why: String, ignore_immunity := false) -> void:
