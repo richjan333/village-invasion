@@ -294,6 +294,10 @@ func _ready() -> void:
 		player.bot = true
 	if _opt("--shot=") != "":
 		_shot.call_deferred()
+	if _opt("--audit=") != "":
+		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"))
+	if _opt("--audit-ray=") != "":
+		AuditScene.ray(get_tree(), _opt("--audit-ray="))
 	if _flag("--selftest"):
 		_selftest.call_deferred()
 	if _flag("--uvtest"):

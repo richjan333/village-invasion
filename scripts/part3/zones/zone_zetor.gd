@@ -18,7 +18,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	leaf.rotation.y = 0.3
 	P3Build.signpost(k, 1957, -4.2, "ZADNÍ VÝJEZD JZD\nVJEZD JEN S TRAKTOREM")
 	P3Build.signpost(k, 2105, -4.4, "LETIŠTĚ JZD  2 km →")
-	P3Build.poles(k, 1960, 2230)
+	P3Build.poles(k, 1960, 2210)      # ends before the forest: a pole standing among the trunks reads as a column holding a tree up
 	# hay stacks and a field shed on the side
 	for x in [1990, 2034, 2140]:
 		k.prop("hay", Vector3(x, 0, -6.5), 1.1, x * 7, false, false)

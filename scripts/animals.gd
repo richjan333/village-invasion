@@ -346,7 +346,7 @@ static func owl() -> ArrayMesh:
 	return m.mesh()
 
 # A tapering trunk with a few branch stubs (the squirrel's and the owl's tree); branch = [y, length, direction (+1 right, -1 left)]
-static func trunk(h: float, r0: float, r1: float, col: Color, branches: Array) -> ArrayMesh:
+static func trunk(h: float, r0: float, r1: float, col: Color, branches: Array, crown := Color(0, 0, 0, 0)) -> ArrayMesh:
 	var m := Ambient._MB.new()
 	var cm := CylinderMesh.new()
 	cm.bottom_radius = r0
@@ -369,6 +369,9 @@ static func trunk(h: float, r0: float, r1: float, col: Color, branches: Array) -
 	for i in 3:
 		var a := float(i) * 2.1
 		Ambient._ball(m, Vector3(sin(a) * r0 * 0.85, 0.12, cos(a) * r0 * 0.85), r0 * 0.55, col, 0, Vector3.ZERO, Vector3(0.8, 1.3, 0.8))
+	if crown.a > 0.0:      # a bare 14 m trunk standing among crowned trees read as a pole holding the canopy up: it gets a crown of lumps like its neighbours
+		for blob: Array in [[0.0, -1.2, 0.0, 2.7], [-1.8, -2.6, 0.5, 2.1], [1.9, -2.4, -0.4, 2.2], [0.4, 0.6, 0.2, 2.0], [-0.9, -0.6, -0.9, 1.9]]:
+			Ambient._ball(m, Vector3(blob[0], h + blob[1], blob[2]), blob[3], crown.lightened(0.05 * (blob[1] + 3.0)), 0, Vector3.ZERO, Vector3(1.0, 0.72, 1.0))
 	return m.mesh()
 
 # ------------------------------------------------------------------ materials / critters
@@ -598,26 +601,26 @@ func _build_p2() -> void:
 		var c := _spawn(Sp.DEER, true, Vector3(Part2.world_x(dd[0]), _ground(dd[0], dd[1], true), dd[1]), [dm[0] if buck else dm[1]], deer_mat, 1.5 if buck else 1.0)
 		c.yaw = 0.0 if buck else 0.4
 		c.tag = "buck" if buck else "fawn"
-	_trunk_prop(2336.0, -5.2, 14.0, 0.3, 0.16, [[6.4, 1.1, 1.0], [8.4, 0.9, -1.0]])
+	_trunk_prop(2336.0, -5.2, 14.0, 0.3, 0.16, [[6.4, 1.1, 1.0], [8.4, 0.9, -1.0]], Color(0.035, 0.09, 0.03))
 	_spawn(Sp.SQUIRREL, true, Vector3(Part2.world_x(2336.0) - 0.31, _ground(2336.0, -5.2, false) + 0.9, -5.2), [_mesh("sq", func(): return squirrel())], _material(0, 0.0, 0.35, 4.0, 0.0, 0.008), 1.7)
 	# the night forest: a deer crossing between the trees, a squirrel's tree, an owl's tree
 	var cross := _spawn(Sp.DEER_X, true, Vector3(Part2.world_x(1627.0), 0.0, -5.0), [dm[0]], night_deer_mat, 1.1)
 	cross.p0 = Vector3(Part2.world_x(1612.0), 0.0, -5.4)
 	cross.p1 = Vector3(Part2.world_x(1642.0), 0.0, -4.7)
-	_trunk_prop(1618.0, -5.4, 14.0, 0.3, 0.16, [[6.4, 1.1, 1.0], [8.4, 0.9, -1.0]])
+	_trunk_prop(1618.0, -5.4, 14.0, 0.3, 0.16, [[6.4, 1.1, 1.0], [8.4, 0.9, -1.0]], Color(0.01, 0.035, 0.03))
 	var sq_x := Part2.world_x(1618.0)
 	_spawn(Sp.SQUIRREL, true, Vector3(sq_x - 0.31, _ground(1618.0, -5.4, false) + 0.9, -5.4), [_mesh("sq", func(): return squirrel())], sq_mat, 1.7)
 	var ox := 1640.0
-	_trunk_prop(ox, -5.9, 14.0, 0.34, 0.16, [[3.3, 2.0, 1.0], [5.6, 1.2, -1.0]])
+	_trunk_prop(ox, -5.9, 14.0, 0.34, 0.16, [[3.3, 2.0, 1.0], [5.6, 1.2, -1.0]], Color(0.01, 0.035, 0.03))
 	var oy := _ground(ox, -5.9, false) + 3.3 + 1.2 * tan(0.18) + 0.05
 	var owl_c := _spawn(Sp.OWL, true, Vector3(Part2.world_x(ox) + 1.2, oy, -5.9), [_mesh("ow", func(): return owl())], owl_mat, 1.7)
 	owl_c.yaw = -PI / 2.0
 	if _log:
 		print("ANIMALS part 2 built: %d critters" % _crit.size())
 
-func _trunk_prop(rx: float, z: float, h: float, r0: float, r1: float, branches: Array) -> void:
+func _trunk_prop(rx: float, z: float, h: float, r0: float, r1: float, branches: Array, crown := Color(0, 0, 0, 0)) -> void:
 	var mi := MeshInstance3D.new()
-	mi.mesh = trunk(h, r0, r1, Color(0.3, 0.25, 0.21), branches)
+	mi.mesh = trunk(h, r0, r1, Color(0.09, 0.06, 0.04), branches, crown)      # vertex colours are linear in this shader: these values read as dark brown bark
 	mi.material_override = _material(9, 0.0, 0.0, 1.0, 0.0, 0.02, 0.05)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3(Part2.world_x(rx), _ground(rx, z, false), z)

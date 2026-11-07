@@ -6,7 +6,7 @@ const HUT_X := 2408.0
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.ground(x0, x1, Color("30443a"), -36.0, 12.0, Dressing.AMP_W).visible = false
-	Dressing.forest(k, x0, x1, Dressing.road_path(Color("8a8070")))
+	Dressing.forest(k, x0, x1, Dressing.road_path(Color("8a8070")), true)
 	P3Build.tree_rows(k, x0, x1, 3100, ["pine", "oak", "pine2", "oak3"], 6, [HUT_X])
 	P3Build.hut(k, HUT_X, "HÁJOVNA")
 	P3Build.covers(k, [2262.0, 2290.0, 2330.0, 2364.0, 2392.0], "logs")

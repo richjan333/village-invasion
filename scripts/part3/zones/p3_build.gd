@@ -51,7 +51,15 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 # A small wooden hut whose door faces the lane (z ≈ -3.1): the rest spots of Part2Checkpoints walk the hero in here.
 static func hut(k: Part2Kit, x: float, title: String, lamp := true) -> void:
 	k.box(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("6b5d45"))
-	k.box(Vector3(x, 2.9, -4.4), Vector3(5.0, 0.2, 3.0), ROOF)
+	# a gabled roof (ridge along the lane) with eaves, a chimney and a lit window: it used to be a flat slab on a plain box
+	var front := k.box(Vector3(x, 3.18, -3.55), Vector3(5.2, 0.16, 1.85), ROOF)
+	front.rotation_degrees.x = 17.0
+	var back := k.box(Vector3(x, 3.18, -5.25), Vector3(5.2, 0.16, 1.85), ROOF)
+	back.rotation_degrees.x = -17.0
+	k.box(Vector3(x + 1.5, 3.7, -4.9), Vector3(0.5, 1.1, 0.5), Color("5a4e40"))
+	k.box(Vector3(x + 1.5, 1.55, -3.14), Vector3(0.95, 0.75, 0.05), Color("2a2118"))
+	k.box(Vector3(x + 1.5, 1.55, -3.11), Vector3(0.8, 0.6, 0.04), Color("f2c978"), Color("e8b25a"), 0.9)
+	k.box(Vector3(x + 1.5, 1.55, -3.1), Vector3(0.06, 0.62, 0.05), Color("2a2118"))
 	k.box(Vector3(x, 1.1, -3.13), Vector3(1.1, 2.2, 0.04), Color("141a1a"))
 	k.box(Vector3(x - 0.55, 1.1, -3.08), Vector3(0.1, 2.2, 0.08), Color("293a3c"))
 	k.label(title, Vector3(x, 2.5, -3.08), 48, 0.0035)

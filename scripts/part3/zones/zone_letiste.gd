@@ -227,7 +227,8 @@ static func _tower(k: Part2Kit) -> void:
 	c.box(Vector3(2656.2, 12.55, -1.95), Vector3(5.2, 1.1, 0.6), Color("4d5a5f"))
 	for i in 6:
 		c.box(Vector3(2665.6 + i * 1.1, 13.15, -1.66), Vector3(0.5, 0.12, 0.05), Color("ffb347") if i % 2 else Color("7cf0a8"), Color("ffb347") if i % 2 else Color("7cf0a8"), 1.6)
-	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(mid, 16.1, 1.3), 52, 0.0042, Color("ffe9a8"))
+	c.box(Vector3(mid, 16.15, 0.9), Vector3(9.4, 1.0, 0.1), Color("2f3b34"))      # a sign board standing on the roof (the lettering used to hang in the air over its edge)
+	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(mid, 16.15, 0.97), 52, 0.0042, Color("ffe9a8"))
 	for px in [XL - 4.6, XL - 1.4]:
 		c.box(Vector3(px, 1.15, 1.2), Vector3(0.1, 2.3, 0.1), STEEL)
 	c.box(Vector3(XL - 3.0, 2.3, 1.2), Vector3(3.6, 1.0, 0.1), Color("2f4a3a"))

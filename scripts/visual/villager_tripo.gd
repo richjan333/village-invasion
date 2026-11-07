@@ -29,9 +29,12 @@ static func apply_skin(root: Node3D) -> void:
 				material.set_shader_parameter("roughness_tex", source.roughness_texture)
 				material.set_shader_parameter("use_roughness", source.roughness_texture != null)
 				material.set_shader_parameter("roughness_value", source.roughness)
-				material.set_shader_parameter("metallic_value", source.metallic)
-				material.set_shader_parameter("metallic_tex", source.metallic_texture)
-				material.set_shader_parameter("use_metallic", source.metallic_texture != null)
+				# Tripo bakes come with glossy ORM maps (Rich: Tripo models must be matte): no metal, high floor roughness, a dull highlight.
+				material.set_shader_parameter("metallic_value", 0.0)
+				material.set_shader_parameter("use_metallic", false)
+				material.set_shader_parameter("min_roughness", 0.8)
+				material.set_shader_parameter("specular_amount", 0.18)
+				material.set_shader_parameter("rim_amount", 0.08)
 				mesh.set_surface_override_material(surface, material)
 
 # Prepare a freshly instantiated pre-posed Tripo neighbour: PBR skin shader, measured window points, driver node.

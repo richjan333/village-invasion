@@ -348,11 +348,11 @@ static func fields_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 					d.cyl(Vector3(px, _y(px, pz) + 0.2, pz), 0.012, 0.4, LEAF, false)
 					d.box(Vector3(px, _y(px, pz) + 0.42, pz), Vector3(0.07, 0.05, 0.07), c)
 			3:
-				# two fence posts and a sagging wire
-				for dx in [-1.4, 1.4]:
+				# a run of fence posts with two wires (two lone posts read as a goal, so it is a proper stretch of fence)
+				for dx in [-4.5, -3.0, -1.5, 0.0, 1.5, 3.0, 4.5]:
 					d.cyl(Vector3(x + dx, _y(x + dx, fg) + 0.55, fg), 0.05, 1.1, Color("65563f"), false)
 				for wy in [0.5, 0.85]:
-					d.cyl(Vector3(x, _y(x, fg) + wy - 0.04, fg), 0.008, 2.8, Color("5a5f5c"))
+					d.cyl(Vector3(x, _y(x, fg) + wy - 0.04, fg), 0.008, 9.0, Color("5a5f5c"))
 			4:
 				# wayside rut with a puddle
 				puddle(d, Vector3(x, y, fg), _rx(rng, 0.8, 1.6), Color("46483a"))
@@ -483,8 +483,8 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 		var bz := -3.6 - _rx(rng, 0.0, 2.8)
 		var by := _y(x, bz)
 		var pick := rng.randi() % 6
-		if dawn and (pick == 0 or pick == 2):
-			pick = 4      # the morning forest (part 3) has no bare marker posts and bird-house poles: they read as stray pillars under the trees
+		if pick == 0 or pick == 2:
+			pick = 4      # no bare marker posts and bird-house poles in any forest: they read as stray pillars under the trees (the crowns are out of the frame)
 		match pick:
 			0:
 				# trail marker: painted band on a tree
@@ -825,9 +825,7 @@ static func round3_forest(k: Part2Kit) -> void:
 			var pz: float = [-1.85, 0.8, -0.5][rng.randi() % 3] + _rx(rng, -0.2, 0.2)
 			wet_puddle(d, Vector3(x, _y(x, pz) - 0.04, pz), _rx(rng, 0.9, 2.6), _rx(rng, 0.18, 0.4))      # the track is bumpy: the puddle lies on it
 			x += _rx(rng, 3.0, 7.0)
-		# pale birches among the spruces, and big lighter ferns in front
-		for i in 2:
-			birch(d, rng, xa + _rx(rng, 1.0, 23.0), -4.4 - _rx(rng, 0.0, 2.6))
+		# big lighter ferns in front (no birches: a 10 m pale trunk with its crown out of the frame reads as a pole)
 		for i in 4:
 			var fx := xa + _rx(rng, 1.0, 23.0)
 			fern(d, rng, Vector3(fx, _y(fx, 3.8), 3.8 + _rx(rng, 0.0, 2.0)), _rx(rng, 1.1, 1.8))

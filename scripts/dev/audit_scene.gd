@@ -1,0 +1,99 @@
+class_name AuditScene
+extends RefCounted
+# Dev: `-- --audit=2300,2340` prints tall thin meshes (posts, poles, columns) whose centre lies in that world-x range, so a pole standing in the middle of a forest can be
+# traced back to the node that made it. Add `--audit-mats` to also list shiny materials (low roughness / metallic) under the tree.
+
+static func run(tree: SceneTree, spec: String, mats: bool) -> void:
+	await tree.create_timer(6.0).timeout
+	var parts := spec.split(",")
+	var x0 := float(parts[0])
+	var x1 := float(parts[1]) if parts.size() > 1 else x0 + 40.0
+	var found := 0
+	for mi: MeshInstance3D in tree.current_scene.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var bb := mi.global_transform * mi.get_aabb()
+		var c := bb.get_center()
+		if c.x < x0 or c.x > x1:
+			continue
+		var w := maxf(bb.size.x, bb.size.z)
+		if bb.size.y >= 8.0 and w <= 3.0 and w * 3.0 < bb.size.y:
+			found += 1
+			print("TALL %s %s pos=(%.1f,%.1f,%.1f) size=(%.2f,%.2f,%.2f) parent=%s mat=%s" % [mi.name, mi.mesh.get_class(), c.x, c.y, c.z, bb.size.x, bb.size.y, bb.size.z, mi.get_parent().name, _mat_name(mi)])
+	print("AUDIT tall meshes in %.0f..%.0f: %d" % [x0, x1, found])
+	if mats:
+		var seen := {}
+		for mi: MeshInstance3D in tree.current_scene.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var m: Material = mi.get_surface_override_material(s)
+				if m == null:
+					m = mi.material_override
+				if m == null:
+					m = mi.mesh.surface_get_material(s)
+				if m == null or seen.has(m):
+					continue
+				seen[m] = true
+				var shiny := ""
+				if m is StandardMaterial3D:
+					var sm := m as StandardMaterial3D
+					if sm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and sm.emission_enabled == false and (sm.metallic > 0.35 or sm.roughness < 0.4):
+						shiny = "metal=%.2f rough=%.2f" % [sm.metallic, sm.roughness]
+				elif m is ShaderMaterial:
+					var sh := m as ShaderMaterial
+					if sh.shader != null and sh.shader.resource_path.contains("tripo"):
+						var mr := float(sh.get_shader_parameter("min_roughness")) if sh.get_shader_parameter("min_roughness") != null else 0.35
+						var met := float(sh.get_shader_parameter("metallic_value")) if sh.get_shader_parameter("metallic_value") != null else 0.0
+						if mr < 0.7 or met > 0.1:
+							shiny = "tripo min_rough=%.2f metal=%.2f" % [mr, met]
+				if shiny != "":
+					print("SHINY %s on %s (%s)" % [shiny, mi.get_path(), m.resource_name])
+	tree.quit()
+
+static func _mat_name(mi: MeshInstance3D) -> String:
+	var m: Material = mi.material_override
+	if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
+		m = mi.mesh.surface_get_material(0)
+	if m is StandardMaterial3D:
+		return "col=%s" % (m as StandardMaterial3D).albedo_color.to_html(false)
+	return str(m)
+
+# Dev: `-- --audit-ray=2320,1655,500` puts the hero at route x 2320, waits, then lists every visual node whose box the camera ray through that pixel (of a 1920 px wide
+# screenshot) crosses, tallest first: finds what a mystery column in a screenshot really is.
+static func ray(tree: SceneTree, spec: String) -> void:
+	var p := spec.split(",")
+	await tree.create_timer(6.0).timeout
+	var scene := tree.current_scene
+	var player = scene.get("player")
+	var cam: Camera3D = scene.get("cam")
+	if player == null or cam == null:
+		print("AUDIT-RAY: no player/cam")
+		tree.quit()
+		return
+	player.global_position = Vector3(Part2.world_x(float(p[0])) if Game.part2 else float(p[0]), 0.05, 0.0)
+	cam.snap()
+	await tree.create_timer(3.0).timeout
+	var vp := scene.get_viewport()
+	var size := vp.get_visible_rect().size
+	var px := Vector2(float(p[1]) / 1920.0 * size.x, float(p[2]) / 1011.0 * size.y)
+	var cam3: Camera3D = vp.get_camera_3d()
+	var from := cam3.project_ray_origin(px)
+	var dir := cam3.project_ray_normal(px)
+	var hits := []
+	for vi: VisualInstance3D in scene.find_children("*", "VisualInstance3D", true, false):
+		if not vi.is_visible_in_tree():
+			continue
+		var bb := vi.global_transform * vi.get_aabb()
+		var inv := Vector3(1.0 / (dir.x if dir.x != 0.0 else 1e-9), 1.0 / (dir.y if dir.y != 0.0 else 1e-9), 1.0 / (dir.z if dir.z != 0.0 else 1e-9))
+		var t1 := (bb.position - from) * inv
+		var t2 := (bb.position + bb.size - from) * inv
+		var tmin := maxf(maxf(minf(t1.x, t2.x), minf(t1.y, t2.y)), minf(t1.z, t2.z))
+		var tmax := minf(minf(maxf(t1.x, t2.x), maxf(t1.y, t2.y)), maxf(t1.z, t2.z))
+		if tmax >= maxf(tmin, 0.0) and bb.size.y < 200.0:
+			hits.append([bb.size.y, "%s [%s] path=%s size=(%.1f,%.1f,%.1f) at=(%.1f,%.1f,%.1f)" % [vi.name, vi.get_class(), vi.get_path(), bb.size.x, bb.size.y, bb.size.z, bb.get_center().x, bb.get_center().y, bb.get_center().z]])
+	hits.sort_custom(func(a, b): return a[0] > b[0])
+	for h in hits.slice(0, 25):
+		print("RAYHIT ", h[1])
+	print("AUDIT-RAY done: ", hits.size(), " boxes")
+	tree.quit()
