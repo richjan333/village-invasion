@@ -183,7 +183,7 @@ func _bridge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	fk.box(Vector3(fx, 5.0, -5.72), Vector3(2.2, 0.8, 0.04), Color("f2f2f2"))
 	fk.box(Vector3(fx, 4.2, -5.72), Vector3(2.2, 0.8, 0.04), Color("c8352a"))
 	fk.box(Vector3(fx - 0.5, 4.6, -5.7), Vector3(1.1, 1.6, 0.05), Color("2a4a9a"))
-	fk.label("ZEMĚ – ÚSEK 3", Vector3(fx, 3.5, -5.6), 40, 0.0036, Color("f4efe0"))
+	AlienScript.apply(fk.label("ZEMĚ – ÚSEK 3", Vector3(fx, 3.5, -5.6), 40, 0.0036, Color("f4efe0")))
 
 # ------------------------------------------------------------ lab
 func _lab(k: Part2Kit, rng: RandomNumberGenerator) -> void:

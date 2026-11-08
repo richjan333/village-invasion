@@ -80,6 +80,7 @@ func setup(p: Player, s: Spawner) -> void:
 	_tag.outline_modulate = Color(0.1, 0.05, 0.1)
 	_tag.outline_size = 10
 	_tag.no_depth_test = true
+	AlienScript.apply(_tag)
 	add_child(_tag)
 	_tag.visible = false
 	_update_tag()
