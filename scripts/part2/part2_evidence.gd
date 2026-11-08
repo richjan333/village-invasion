@@ -74,19 +74,13 @@ func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
 	_guide.cam = cam
 	_guide.visible = false
 	_layer.add_child(_guide)
-	_folder = Label.new()
-	_folder.add_theme_font_size_override("font_size", 26)
-	_folder.add_theme_color_override("font_color", Color("ffe9a8"))
-	_folder.add_theme_color_override("font_outline_color", Color("252c33"))
-	_folder.add_theme_constant_override("outline_size", 7)
-	_folder.position = Vector2(30, 258)
+	var amber_box := Color(0.1, 0.07, 0.02, 0.8)      # the folder is a note of the case: amber like the objective strip, not teal
+	var amber_rim := Color(1.0, 0.75, 0.3, 0.9)
+	_folder = HudStyle.strip(Label.new(), 24, Color("ffe9a8"), amber_box, amber_rim)
+	_folder.position = Vector2(24, 196)
 	_layer.add_child(_folder)
-	_journal = Label.new()
-	_journal.add_theme_font_size_override("font_size", 25)
-	_journal.add_theme_color_override("font_color", Color("ffe9a8"))
-	_journal.add_theme_color_override("font_outline_color", Color("252c33"))
-	_journal.add_theme_constant_override("outline_size", 7)
-	_journal.position = Vector2(30, 298)
+	_journal = HudStyle.strip(Label.new(), 22, Color("ffe9a8"), amber_box, amber_rim)
+	_journal.position = Vector2(24, 262)
 	_journal.visible = false
 	_layer.add_child(_journal)
 	_refresh_folder()
@@ -122,6 +116,7 @@ func _process(delta: float) -> void:
 	_journal.visible = Game.state == Game.State.PLAY and Input.is_key_pressed(KEY_TAB)
 	if _journal.visible:
 		_journal.text = _journal_text()
+		_journal.position.y = _folder.position.y + _folder.size.y + 8.0
 
 # The arrow points at the nearest clue ahead not yet examined (clues are optional: skipped ones are forgotten, nothing blocks the road), but not during fights, deaths or cutscenes.
 func _update_guide(delta: float) -> void:

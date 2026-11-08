@@ -95,8 +95,8 @@ static func _tuzex(level: Level, root: Node3D, x: float) -> void:
 	_b(level, root, Vector3(x + 0.55, 1.1, z0 + 0.04), Vector3(1.2, 2.2, 0.06), Color("2f4650"))
 	_b(level, root, Vector3(x + 0.3, 1.1, z0 + 0.1), Vector3(0.05, 0.8, 0.05), Color("d8d8d8"))
 	_b(level, root, Vector3(x + 0.8, 1.1, z0 + 0.1), Vector3(0.05, 0.8, 0.05), Color("d8d8d8"))
-	_b(level, root, Vector3(x + 0.55, 1.5, z0 + 0.09), Vector3(0.55, 0.35, 0.02), Color("f2f1e6"))
-	_text(level, root, "ZAVŘENO", Vector3(x + 0.55, 1.5, z0 + 0.11), 0.0022, 70, Color("a02020"), Color("f2f1e6"))
+	_b(level, root, Vector3(x + 0.55, 1.5, z0 + 0.09), Vector3(0.9, 0.42, 0.02), Color("f2f1e6"))
+	_text(level, root, "ZAVŘENO", Vector3(x + 0.55, 1.5, z0 + 0.11), 0.0029, 70, Color("a02020"), Color("f2f1e6"))
 	# the big sign board over the window: deep blue, gold rim, the Tuzex "T" disc
 	_b(level, root, Vector3(x, 3.75, z0 + 0.22), Vector3(6.2, 1.1, 0.16), Color("c8a232"))
 	_b(level, root, Vector3(x, 3.75, z0 + 0.31), Vector3(6.0, 0.92, 0.1), Color("1c3b6b"), Color("1c3b6b"), 0.3)
@@ -105,7 +105,7 @@ static func _tuzex(level: Level, root: Node3D, x: float) -> void:
 	disc.rotation_degrees.x = 90.0
 	disc.reparent(root, false)
 	_text(level, root, "T", Vector3(x - 2.3, 3.75, z0 + 0.44), 0.0055, 110, Color("fff4e6"), Color("7a1010"))
-	_text(level, root, "DEVIZOVÝ PRODEJ – BONY", Vector3(x, 3.28, z0 + 0.3), 0.0028, 90, Color("f2dca0"), Color("1c2a45"))
+	_text(level, root, "DEVIZOVÝ PRODEJ – BONY", Vector3(x, 3.02, z0 + 0.33), 0.0034, 90, Color("f2dca0"), Color("1c2a45"))
 	# the lit sign lamps and a rooftop cooling unit
 	for sx in [-2.6, 2.6]:
 		_b(level, root, Vector3(x + sx, 4.45, z0 + 0.55), Vector3(0.5, 0.14, 0.3), Color("3d3d40"))
@@ -152,8 +152,8 @@ static func _butcher(level: Level, root: Node3D, x: float) -> void:
 		_b(level, root, Vector3(x - 2.2 + ex, 4.02, z0 + 0.26), Vector3(0.12, 0.14, 0.04), Color("e2837d"))
 	_b(level, root, Vector3(x - 2.2, 3.72, z0 + 0.3), Vector3(0.2, 0.14, 0.04), Color("d46d68"))
 	# a blackboard menu and a crate of pickled cabbage by the door
-	_b(level, root, Vector3(x + 1.2, 0.55, z0 + 0.55), Vector3(0.7, 0.9, 0.06), Color("23292b"))
-	_text(level, root, "DNES: ŽEBRA", Vector3(x + 1.2, 0.7, z0 + 0.6), 0.0018, 70, Color("f2f0e6"), Color("23292b"))
+	_b(level, root, Vector3(x + 1.2, 0.55, z0 + 0.55), Vector3(0.95, 0.9, 0.06), Color("23292b"))
+	_text(level, root, "DNES:\nŽEBRA", Vector3(x + 1.2, 0.7, z0 + 0.6), 0.0034, 70, Color("f2f0e6"), Color("23292b"))
 	_b(level, root, Vector3(x + 3.0, 0.25, z0 + 0.6), Vector3(0.7, 0.5, 0.5), Color("a47b4a"))
 
 static func _kiosk(level: Level, root: Node3D, x: float, z: float) -> void:
@@ -175,8 +175,8 @@ static func _kiosk(level: Level, root: Node3D, x: float, z: float) -> void:
 	_b(level, root, Vector3(x + 0.95, 1.5, fz + 0.02), Vector3(0.38, 0.9, 0.03), Color("e8d8a0"), Color("e8d8a0") * 0.3, 0.4)      # a cigarette ad on the side of the window
 	_b(level, root, Vector3(x + 0.95, 1.2, fz + 0.04), Vector3(0.2, 0.2, 0.02), Color("c43a30"))
 	# lettered header and the hanging projecting sign
-	_b(level, root, Vector3(x, 2.3, fz + 0.03), Vector3(2.4, 0.3, 0.06), Color("f2c230"))
-	_text(level, root, "TRAFIKA", Vector3(x, 2.3, fz + 0.08), 0.0042, 100, Color("3a1d10"), Color("f2c230"))
+	_b(level, root, Vector3(x, 2.25, fz + 0.03), Vector3(2.4, 0.44, 0.06), Color("f2c230"))
+	_text(level, root, "TRAFIKA", Vector3(x, 2.25, fz + 0.08), 0.0038, 100, Color("3a1d10"), Color("f2c230"))
 	_b(level, root, Vector3(x + 1.5, 2.1, fz - 0.4), Vector3(0.05, 0.05, 0.7), Color("2b2f33"))
 	_b(level, root, Vector3(x + 1.5, 1.8, fz - 0.65), Vector3(0.04, 0.55, 0.45), Color("f2c230"))
 	# a paper rack, a bin and a phone-card machine beside the kiosk

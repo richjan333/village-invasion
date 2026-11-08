@@ -151,7 +151,7 @@ static func _gate(k: Part2Kit) -> void:
 		for bxx in [gx - 1.6, gx + 1.6]:
 			k.cyl(Vector3(bxx, 0.45, bz), 0.13, 0.9, Color("c0392b"), false)
 			k.cyl(Vector3(bxx, 0.62, bz), 0.135, 0.18, Color("f1eee4"), false)
-	P3Build.signpost(k, gx + 9.4, -5.4, "STOP – KONTROLA\nPRŮKAZ NA POŽÁDÁNÍ", Color("e0c050"), Color("2a2210"))
+	P3Build.signpost(k, gx + 7.6, -5.4, "STOP – KONTROLA\nPRŮKAZ NA POŽÁDÁNÍ", Color("e0c050"), Color("2a2210"))
 	# the fence: concrete posts with slanted arms, three strands of barbed wire
 	var fx := 2560.0
 	while fx < 2800.0:

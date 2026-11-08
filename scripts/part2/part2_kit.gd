@@ -61,7 +61,8 @@ func prop(model: String, pos: Vector3, scale_f := 1.0, yaw_deg := 0.0, outline :
 	root.add_child(m)
 	return m
 
-func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1)) -> Label3D:
+# `board` = size of a board already drawn behind the text; without one SignFit gives small texts a plate (see scripts/sign_fit.gd).
+func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1), board := Vector2.ZERO) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
 	l.position = pos
@@ -73,6 +74,7 @@ func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color :
 	l.shaded = false
 	l.double_sided = false
 	root.add_child(l)
+	SignFit.fit(l, root, board)
 	return l
 
 # A light for a lamp, a window or a fire. Keep these few: the shadowless omnis still cost on a busy scene (max ~4 near the hero).

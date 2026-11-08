@@ -298,6 +298,8 @@ func _ready() -> void:
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
+	if _flag("--audit-texts") or _opt("--audit-texts=") != "":
+		AuditScene.texts(get_tree(), float(_opt("--audit-texts=")) if _opt("--audit-texts=") != "" else 0.3)
 	if _flag("--selftest"):
 		_selftest.call_deferred()
 	if _flag("--uvtest"):

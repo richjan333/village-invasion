@@ -131,11 +131,11 @@ func _build_world() -> void:
 	sign_root.position = Vector3(PEN.x - 0.6, 0.0, 3.4)
 	add_child(sign_root)
 	_box(sign_root, Vector3(0, 1.0, 0), Vector3(0.12, 2.0, 0.12), Color("5a4a36"))
-	_box(sign_root, Vector3(0, 2.1, 0), Vector3(3.6, 0.9, 0.12), Color("e8dfc0"))
+	_box(sign_root, Vector3(0, 2.1, 0), Vector3(5.0, 1.15, 0.12), Color("e8dfc0"))
 	var sl := Label3D.new()
 	sl.text = "OHRADA\nSTAV DOBYTKA ODPOVÍDÁ EVIDENCI"
 	sl.font_size = 40
-	sl.pixel_size = 0.0045
+	sl.pixel_size = 0.0062
 	sl.modulate = Color("2a2a2a")
 	sl.position = Vector3(0, 2.1, 0.08)
 	sign_root.add_child(sl)
@@ -331,7 +331,7 @@ func _build_saucer() -> void:
 	var tag := Label3D.new()
 	tag.text = "ZEMĚDĚLSKÝ STROJ, 1 KS"
 	tag.font_size = 44
-	tag.pixel_size = 0.005
+	tag.pixel_size = 0.0078
 	tag.modulate = Color("f4efe0")
 	tag.position = Vector3(0, 0.3, 5.8)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -340,16 +340,12 @@ func _build_saucer() -> void:
 # ------------------------------------------------------------------------------------------------ HUD
 
 func _label(size: int, anchor_top: bool) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", Color(0.97, 0.95, 0.88))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	l.add_theme_constant_override("outline_size", 8)
+	var l := HudStyle.strip(Label.new(), size, Color(0.97, 0.95, 0.88))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.set_anchors_preset(Control.PRESET_TOP_WIDE if anchor_top else Control.PRESET_BOTTOM_WIDE)
-	l.offset_left = 120.0
-	l.offset_right = -120.0
+	l.set_anchors_preset(Control.PRESET_CENTER_TOP if anchor_top else Control.PRESET_CENTER_BOTTOM)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN if not anchor_top else Control.GROW_DIRECTION_END
+	l.visible = false
 	return l
 
 func _build_hud() -> void:
@@ -358,12 +354,14 @@ func _build_hud() -> void:
 	add_child(layer)
 	_hud_count = _label(34, true)
 	_hud_count.offset_top = 22.0
+	_hud_count.offset_bottom = 22.0
 	layer.add_child(_hud_count)
 	_hud_hint = _label(24, true)
-	_hud_hint.offset_top = 70.0
+	_hud_hint.offset_top = 84.0
+	_hud_hint.offset_bottom = 84.0
 	layer.add_child(_hud_hint)
 	_hud_line = _label(30, false)
-	_hud_line.offset_top = -190.0
+	_hud_line.offset_top = -60.0
 	_hud_line.offset_bottom = -60.0
 	layer.add_child(_hud_line)
 	_card = ColorRect.new()
@@ -385,9 +383,11 @@ func _build_hud() -> void:
 
 func _update_counter() -> void:
 	_hud_count.text = "Krávy v ohradě: %d / %d" % [mini(in_pen, NEED), NEED]
+	HudStyle.fit(_hud_count, 1200.0)
 
 func _say(text: String, seconds := 3.6) -> void:
 	_hud_line.text = text
+	HudStyle.fit(_hud_line, 1200.0)
 	_hud_line.modulate.a = 1.0
 	_line_t = seconds
 
@@ -399,7 +399,8 @@ func _start_intro() -> void:
 	tw.tween_property(_card, "color:a", 0.0, 1.2)
 	tw.parallel().tween_property(_card_label, "modulate:a", 0.0, 1.2)
 	tw.tween_callback(func():
-		_hud_hint.text = "A / D: talíř (reaguje s půlvteřinovým zpožděním)   ·   držet Mezerník / levé tlačítko / E: paprsek spustí krávu, pustit = upustí ji   ·   cíl: ohrada vpravo"
+		_hud_hint.text = "A / D: talíř (reaguje s půlvteřinovým zpožděním)   ·   cíl: ohrada vpravo\nMezerník / levé tlačítko / E (držet): paprsek spustí krávu, pustit = upustí ji"
+		HudStyle.fit(_hud_hint, 1500.0)
 		_say("Boženka: Pozor, ať mi je nezašlápneš! Ohrada je tady vpravo.", 5.0))
 
 # ------------------------------------------------------------------------------------------------ play

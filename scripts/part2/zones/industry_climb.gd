@@ -99,7 +99,7 @@ static func _supports(c: Part2Kit, xa: float, ya: float, xb: float, yb: float) -
 static func _deck_cover(c: Part2Kit, life: Node3D, x: float, y: float) -> void:
 	c.prop("crate", Vector3(x, y, -0.3), 0.9, 8, false, false)
 	life.cover_ranges.append(Vector2(x - 1.15, x + 1.15))
-	c.label("[C]", Vector3(x, y + 1.34, 0.3), 48, 0.004, Color("93c7ba"))
+	c.label("[C]", Vector3(x, y + 1.34, 0.3), 64, 0.006, Color("93c7ba"))
 
 # Steam from a leaky pipe on the high deck and welding sparks glow under the first ramp.
 static func _steam_and_sparks(k: Part2Kit) -> void:

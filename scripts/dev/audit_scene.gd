@@ -97,3 +97,18 @@ static func ray(tree: SceneTree, spec: String) -> void:
 		print("RAYHIT ", h[1])
 	print("AUDIT-RAY done: ", hits.size(), " boxes")
 	tree.quit()
+
+# Dev: `-- --audit-texts[=min_height_m]` lists every Label3D under the scene with its text, world position, letter height (font_size * pixel_size * scale, in metres),
+# whether it is a billboard / drawn over everything, and how much material sits behind it. Texts lower than the limit (default 0.30 m) are marked SMALL.
+static func texts(tree: SceneTree, limit: float) -> void:
+	await tree.create_timer(6.0).timeout
+	var rows: Array = []
+	for l: Label3D in tree.current_scene.find_children("*", "Label3D", true, false):
+		var sc := l.global_transform.basis.get_scale()
+		var h := float(l.font_size) * l.pixel_size * maxf(sc.y, 0.0001)
+		var p := l.global_position
+		rows.append([p.x, "%s %s pos=(%.1f,%.1f,%.1f) h=%.2fm %s%s%s vis=%s parent=%s" % ["SMALL" if h < limit else "     ", String(l.text).replace("\n", " / ").left(48), p.x, p.y, p.z, h, "B" if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED else "-", "N" if l.no_depth_test else "-", "S" if l.shaded else "-", l.is_visible_in_tree(), l.get_parent().name]])
+	rows.sort_custom(func(a, b): return a[0] < b[0])
+	for r in rows:
+		print("TEXT ", r[1])
+	print("AUDIT-TEXTS %d labels" % rows.size())
