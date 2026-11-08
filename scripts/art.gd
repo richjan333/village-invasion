@@ -248,7 +248,9 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		TRIPO_HERO.attach(inst)
 	if is_prop:
 		TRIPO_VILLAGER.apply_skin(inst)
-		if model_name in MATTE_TRIPO:
+		if model_name in METAL_TRIPO:
+			TRIPO_VILLAGER.shine(inst)
+		elif model_name in MATTE_TRIPO:
 			_matte(inst)
 		if is_carrier and not model_name.ends_with("_panic"):
 			TRIPO_VILLAGER.measure_carry(inst, model_name.ends_with("_tuck"))
@@ -274,6 +276,8 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 		Rig.split_legs(inst)
 	return inst
 
+# Metal props keep their shine where the baked metal map says metal (Rich, 2026-11-08: non-metal matte, metal glossy); they are not flattened by _matte().
+const METAL_TRIPO := ["car_teal", "car_pink", "car_wartburg", "tractor", "car_vb", "combine", "fuel_bowser", "cmelak", "raketa", "barrel", "milk_churn", "alien_crate", "saucer_fighter", "jzd_saucer", "mothership", "beamgun", "cargo_robot", "cleaning_robot", "camera_drone", "centrifuge", "holo_table", "terminal", "stasis_pod", "command_desk", "console_bank", "helm", "heal_station", "specimen_tube", "silo", "lamp", "lamp2", "trash_bin", "phonebooth", "uv_projector", "uv_typewriter", "uv_phone", "uv_clock", "uv_loudspeaker"]
 # Tripo bakes come with glossy ORM maps; leaves, bark, straw, feathers and old wood must stay matte (Rich, 2026-11-06: "stromy z tripa byly lesklé").
 const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2",
 	"high_seat", "fuel_bowser", "alien_crate", "milk_churn", "feeding_rack",
@@ -334,7 +338,9 @@ static func _uv_prop(model_name: String) -> Node3D:
 		inst.free()
 		inst = inner
 	TRIPO_VILLAGER.apply_skin(inst)
-	if model_name in MATTE_TRIPO:
+	if model_name in METAL_TRIPO:
+		TRIPO_VILLAGER.shine(inst)
+	elif model_name in MATTE_TRIPO:
 		_matte(inst)
 	if model_name == "cmelak":
 		cmelak_nose(inst)

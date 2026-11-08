@@ -37,6 +37,24 @@ static func apply_skin(root: Node3D) -> void:
 				material.set_shader_parameter("rim_amount", 0.08)
 				mesh.set_surface_override_material(surface, material)
 
+# Metal props (Art.METAL_TRIPO: vehicles, robots, machines, steel drums): the baked metal map decides per texel, metal keeps its shine, the rest of the skin stays matte.
+static func shine(root: Node3D) -> void:
+	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		nodes.append(root)
+	for node in nodes:
+		var mesh := node as MeshInstance3D
+		for surface in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+			var material := mesh.get_surface_override_material(surface) as ShaderMaterial
+			if source == null or material == null or source.metallic_texture == null:
+				continue
+			material.set_shader_parameter("metallic_tex", source.metallic_texture)
+			material.set_shader_parameter("use_metallic", true)
+			material.set_shader_parameter("metallic_value", 1.0)
+			material.set_shader_parameter("metal_min_roughness", 0.28)
+			material.set_shader_parameter("specular_amount", 0.5)
+
 # Prepare a freshly instantiated pre-posed Tripo neighbour: PBR skin shader, measured window points, driver node.
 static func prepare(root: Node3D) -> void:
 	apply_skin(root)
