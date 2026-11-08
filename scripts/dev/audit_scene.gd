@@ -3,7 +3,7 @@ extends RefCounted
 # Dev: `-- --audit=2300,2340` prints tall thin meshes (posts, poles, columns) whose centre lies in that world-x range, so a pole standing in the middle of a forest can be
 # traced back to the node that made it. Add `--audit-mats` to also list shiny materials (low roughness / metallic) under the tree.
 
-static func run(tree: SceneTree, spec: String, mats: bool) -> void:
+static func run(tree: SceneTree, spec: String, mats: bool, look := false) -> void:
 	await tree.create_timer(6.0).timeout
 	var parts := spec.split(",")
 	var x0 := float(parts[0])
@@ -21,6 +21,8 @@ static func run(tree: SceneTree, spec: String, mats: bool) -> void:
 			found += 1
 			print("TALL %s %s pos=(%.1f,%.1f,%.1f) size=(%.2f,%.2f,%.2f) parent=%s mat=%s" % [mi.name, mi.mesh.get_class(), c.x, c.y, c.z, bb.size.x, bb.size.y, bb.size.z, mi.get_parent().name, _mat_name(mi)])
 	print("AUDIT tall meshes in %.0f..%.0f: %d" % [x0, x1, found])
+	if look:
+		_look(tree, x0, x1)
 	if mats:
 		var seen := {}
 		for mi: MeshInstance3D in tree.current_scene.find_children("*", "MeshInstance3D", true, false):
@@ -50,6 +52,55 @@ static func run(tree: SceneTree, spec: String, mats: bool) -> void:
 				if shiny != "":
 					print("SHINY %s on %s (%s)" % [shiny, mi.get_path(), m.resource_name])
 	tree.quit()
+
+# `--audit-look`: how much of the visible surface in x0..x1 has structure (tile texture, own albedo texture, Tripo) and how much is flat colour.
+# Triangles per surface are the weight; the classes: tiled / textured (StandardMaterial with a map, or a shader with use_texture) / flat shader colour / other.
+static func _look(tree: SceneTree, x0: float, x1: float) -> void:
+	var tri := {"tiled": 0, "textured": 0, "flat": 0, "tripo": 0, "other": 0}
+	var flat_cols := {}
+	for mi: MeshInstance3D in tree.current_scene.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var c := (mi.global_transform * mi.get_aabb()).get_center()
+		if c.x < x0 or c.x > x1:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(s)
+			if m == null:
+				m = mi.material_override
+			if m == null:
+				m = mi.mesh.surface_get_material(s)
+			var n: int = (mi.mesh as ArrayMesh).surface_get_array_len(s) / 3 if mi.mesh is ArrayMesh else 12
+			var cls := "other"
+			if m is ShaderMaterial:
+				var sh := m as ShaderMaterial
+				var path := sh.shader.resource_path if sh.shader != null else ""
+				if path.contains("tripo"):
+					cls = "tripo"
+				elif sh.get_shader_parameter("tile_amount") != null and float(sh.get_shader_parameter("tile_amount")) > 0.0:
+					cls = "tiled"
+				elif sh.get_shader_parameter("use_texture") == true:
+					cls = "textured"
+				elif path.contains("surface"):
+					cls = "flat"
+					var bc: Variant = sh.get_shader_parameter("base_color")
+					if bc is Color:
+						var k := "#" + (bc as Color).to_html(false)
+						flat_cols[k] = int(flat_cols.get(k, 0)) + n
+			elif m is StandardMaterial3D:
+				cls = "textured" if (m as StandardMaterial3D).albedo_texture != null else "flat"
+			tri[cls] += n
+	var total := 0
+	for k in tri:
+		total += int(tri[k])
+	var parts := []
+	for k in tri:
+		parts.append("%s %d (%.0f%%)" % [k, tri[k], 100.0 * float(tri[k]) / maxf(total, 1.0)])
+	print("AUDIT-LOOK %.0f..%.0f triangles: %s" % [x0, x1, ", ".join(parts)])
+	var keys := flat_cols.keys()
+	keys.sort_custom(func(a, b): return flat_cols[a] > flat_cols[b])
+	for i in mini(8, keys.size()):
+		print("AUDIT-LOOK flat colour %s: %d triangles" % [keys[i], flat_cols[keys[i]]])
 
 static func _mat_name(mi: MeshInstance3D) -> String:
 	var m: Material = mi.material_override

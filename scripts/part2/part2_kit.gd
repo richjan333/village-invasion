@@ -30,7 +30,12 @@ func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, ene
 			var neutral := maxf(color.r,maxf(color.g,color.b))-minf(color.r,minf(color.g,color.b)) < .055
 			kind = (3 if color.r < .42 else 0) if neutral else 4
 			rough = .94
-		b.material_override = Art.visual.material(color, rough, metal, kind)
+		var mat := Art.visual.material(color, rough, metal, kind)
+		if kind in [0, 1]:      # flat painted / timber boxes get the same matte tile grain as the part-1 surfaces
+			var pick: Dictionary = TileClassify.classify(color, size, pos.x)
+			if pick.preset != "":
+				mat = Art.visual.tiled(mat, pick.preset, pick.scale)
+		b.material_override = mat
 	# Slučování čte materiály povrchů, Block používá override.
 	# Po sestavení meshe v _ready zpřístupníme materiál i slučování Part 2.
 	b.set_surface_override_material(0, b.material_override)

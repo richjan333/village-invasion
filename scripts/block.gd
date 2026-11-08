@@ -102,7 +102,12 @@ func _rebuild() -> void:
 			if energy <= 0.0 and shape == Shape.BOX:
 				if kind == 4: tile = "grass"
 				elif kind == 3: tile = "asphalt"
-			material_override = Art.visual.tiled(base, tile) if tile != "" else base
+			var tile_scale := 1.0
+			if tile == "" and energy <= 0.0 and shape == Shape.BOX and is_inside_tree():
+				var pick: Dictionary = TileClassify.classify(color, size, global_position.x)
+				tile = pick.preset
+				tile_scale = pick.scale
+			material_override = Art.visual.tiled(base, tile, tile_scale) if tile != "" else base
 	VisualWorld.register_block(self)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
