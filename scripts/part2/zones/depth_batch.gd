@@ -180,10 +180,17 @@ static func material(kind: String) -> Material:
 		return _mats[kind]
 	var m: Material
 	if kind == "solid":
-		m = Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true)
+		if TileArray.enabled:      # same flat colours, plus matte tile grain chosen from the colour (shaders/visual/batch_detail.gdshader)
+			var sm := ShaderMaterial.new()
+			sm.shader = preload("res://shaders/visual/batch_detail.gdshader")
+			m = TileArray.apply(sm, 1.7)
+		else:
+			m = Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, true)
 	elif kind == "plant":      # grass blades and reeds: the solid look, swaying in the shared breeze (shaders/wind.gdshaderinc)
 		m = (material("solid") as ShaderMaterial).duplicate()
 		(m as ShaderMaterial).set_shader_parameter("wind_flex", 1.0)
+		if TileArray.enabled:
+			(m as ShaderMaterial).set_shader_parameter("tile_amount", 0.0)      # blades and reeds stay clean
 	else:
 		var s := StandardMaterial3D.new()
 		s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

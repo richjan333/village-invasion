@@ -69,3 +69,9 @@ Sledovat měřením (`--audit-look`, §3), ne dojmem.
 ### Tripo dávka 6 (viz `docs/tripo_status.md`)
 Rich dal všechny zbylé kredity. Dávka 6 má 18 modelů (≈ 635 kr, zbývá ≈ 1175). Nasazeno: lesní kameny, pařezy a klády, sila a vodárny (JZD, letiště), vlek, nakladač, uklízecí robot a dron na lodi, terminály na můstku
 a létající dron při letu (dřív šedá krabice s červeným okem, teď stejný Tripo dron jako na zemi). Zbylé přehledně v tripo_status.
+
+### Pozadí: textury pro dávkové meshe (2026-11-08)
+Vzdálené budovy (stodoly, kůlny, hangár, dvůr, pole) jsou meshe z jedné barvy na vrchol (`depth_batch.gd`). Nový `batch_detail.gdshader` + `TileArray` je otexturují bez jediného polygonu navíc:
+z barvy vrcholu pozná povrch (šedá = beton / vlnitý plech / ocel, červená = cihla/taška, hnědá = dřevo, zlatá = sláma, zelená = tráva, tmavá hnědá = hlína) a položí na něj odpovídající zrno ve světových souřadnicích.
+Textury `corrugated_metal`, `rust_metal`, `straw`, `gravel` vygeneroval Codex (`codex exec`, surové obrázky v `/mnt/project-files/textures_raw`, seamless úprava `tools/make_tiles.py`). Vypnutí: `-- --no-tiles`. Snímek: `docs/unify_look/hangar_pred_po.jpg` (nahoře před, dole po).
+Lesk: `Art.METAL_TRIPO` + `villager_tripo.shine()` — kovové modely (auta, traktor, kombajn, roboti, sudy…) mají lesk tam, kde to říká vypálená mapa kovu, vše ostatní zůstává matné; galerie `scenes/gallery.tscn --row=16..19`.

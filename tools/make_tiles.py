@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.environ.get("TILES_RAW", os.path.join(HERE, "tiles_raw"))
 OUT = os.path.join(HERE, "..", "assets", "textures", "world")
 SIZE = 512
-STRUCTURED = {"roof_tiles", "brick", "fence_wood", "paving_slabs"}
+STRUCTURED = {"roof_tiles", "brick", "fence_wood", "paving_slabs", "corrugated_metal"}
 
 
 def seam_score(a):
