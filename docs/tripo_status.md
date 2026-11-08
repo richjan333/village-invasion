@@ -192,3 +192,11 @@ Podle screenshotů části 1 (ulice, sídliště, stará obec) zbývaly z kvádr
 `sandbags` (3,4×1,35×0,95), `hay` (3,2×1,5×1,3), `panels` (3,0×1,7×1,0), `crate` a `crate_small` (jeden model, dvě velikosti), `barrel`, `car_vb` (policejní auto VB, „detailed“ 60 kr, nápis „VB SNB“ dál přidává `vb_car.gd`),
 `hedge`, `hedge2`, `hedge3` (`hedge3` = `hedge` zploštělý). Cena ≈ 310 kr (zůstává ≈ 1820). Živé ploty jsou po osách natažené, aby navazovaly jako původní segmenty.
 Nezavedeno: `fence_wire` (průhledná síť, Tripo ji udělá plnou), zbraně hráče (pěsti a zpětný ráz jsou děti uzlu zbraně), domy a paneláky, veřejné budovy (kino, pošta, samoška), interiér domu.
+
+### Dávka 6 (2026-11-08): sjednocení vzhledu, části 2–4
+Rich uvolnil zbytek kreditů; 18 modelů za ≈ 635 kr (zůstává ≈ 1175). `tools/tripo_props.py` (prompty), `tools/fit_batch6.sh` (velikosti přes `prepare_uv_prop.py`), zápis do `Art.UV_PROPS` + `MATTE_TRIPO`.
+Nasazeno ve hře (vždy se záložní verzí z kvádrů, když model chybí):
+`rock_a`, `rock_b`, `rock_moss`, `stump`, `log` (lesní podlaha, `forest_foreground.gd`), `silo` (JZD x 1832, letiště x 2645), `water_tower` (JZD x 1940, letiště x 2760), `trailer` (vlek na seno na JZD),
+`cargo_robot`, `cleaning_robot`, `camera_drone` (loď, `ship_density2.gd`), `terminal` (každá druhá pracovní stanice na můstku), `drone` v letu (`flight_enemy.gd` bere stejný Tripo dron jako na zemi).
+Vygenerováno, zatím nepoužito: `fern`, `round_bale`, `windsock` (stávající je animovaný), `stasis_pod`, `centrifuge` (stávající se točí), `holo_table` (stávající má točící se mrak hvězd). Dají se zapojit, až se rozhodne, jak je spojit s animací.
+Silo je při fitu zúžené (Tripo ho postavilo moc tlusté, 6,5 × 13 × 5,8 m).

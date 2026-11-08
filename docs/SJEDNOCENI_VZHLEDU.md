@@ -65,3 +65,7 @@ Sledovat měřením (`--audit-look`, §3), ne dojmem.
   snímků po zónách a srovnat je k části 1 jen tam, kde je rozdíl větší než dramaturgie vyžaduje (část 3 pole je zjevně světlejší než část 2).
 * Tripo (§2B): po dokončení dávky z vlákna „nejviditelnější objekty“ doplnit rekvizity z části 3 (strážní budka, sudy, balíky, kameny, sloupy brány); žádné kredity zde zatím nebyly utraceny.
 * Zbytek plochých kvádrů v `zone_*` skriptech, které nejdou přes `Part2Kit.box` (`depth_batch.gd` kmeny, kameny a kříže ze sloučených vrcholových barev), vyžaduje buď Tripo nebo úpravu `surface.gdshader` pro vertex-color meshe.
+
+### Tripo dávka 6 (viz `docs/tripo_status.md`)
+Rich dal všechny zbylé kredity. Dávka 6 má 18 modelů (≈ 635 kr, zbývá ≈ 1175). Nasazeno: lesní kameny, pařezy a klády, sila a vodárny (JZD, letiště), vlek, nakladač, uklízecí robot a dron na lodi, terminály na můstku
+a létající dron při letu (dřív šedá krabice s červeným okem, teď stejný Tripo dron jako na zemi). Zbylé přehledně v tripo_status.

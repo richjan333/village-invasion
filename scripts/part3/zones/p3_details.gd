@@ -419,14 +419,16 @@ static func _airfield_backdrop(k: Part2Kit) -> void:
 		d.box(Vector3(float(b[0]), 3.0, -50.0), Vector3(float(b[1]), 6.0, 8.0), b[2])
 		var roof := d.box(Vector3(float(b[0]), 6.6, -50.0), Vector3(float(b[1]) + 0.8, 0.4, 8.8), Color("5a5f68"))
 		roof.rotation_degrees.x = 0.0
-	d.cyl(Vector3(2645.0, 6.0, -52.0), 2.4, 12.0, Color("b8b4a8"), false)
-	d.cyl(Vector3(2645.0, 12.4, -52.0), 2.5, 0.8, Color("8a8f96"), false)
+	if k.prop("silo", Vector3(2645.0, 0.0, -52.0), 0.95, 0.0, false, true) == null:
+		d.cyl(Vector3(2645.0, 6.0, -52.0), 2.4, 12.0, Color("b8b4a8"), false)
+		d.cyl(Vector3(2645.0, 12.4, -52.0), 2.5, 0.8, Color("8a8f96"), false)
 	# the water tower
-	for dx in [-1.6, 1.6]:
-		for dz in [-1.6, 1.6]:
-			d.box(Vector3(2760.0 + dx, 6.0, -54.0 + dz), Vector3(0.3, 12.0, 0.3), Color("6e7470"))
-	d.cyl(Vector3(2760.0, 14.0, -54.0), 3.0, 4.0, Color("c9c4b4"), false)
-	d.label("JZD", Vector3(2760.0, 14.2, -50.95), 120, 0.01, Color("8a2a24"), Color("c9c4b4"))
+	if k.prop("water_tower", Vector3(2760.0, 0.0, -54.0), 0.8, 0.0, false, true) == null:
+		for dx in [-1.6, 1.6]:
+			for dz in [-1.6, 1.6]:
+				d.box(Vector3(2760.0 + dx, 6.0, -54.0 + dz), Vector3(0.3, 12.0, 0.3), Color("6e7470"))
+		d.cyl(Vector3(2760.0, 14.0, -54.0), 3.0, 4.0, Color("c9c4b4"), false)
+		d.label("JZD", Vector3(2760.0, 14.2, -50.95), 120, 0.01, Color("8a2a24"), Color("c9c4b4"))
 	# the power line along the back fence
 	var px := 2560.0
 	while px < 2840.0:

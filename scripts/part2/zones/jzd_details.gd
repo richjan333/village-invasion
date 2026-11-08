@@ -113,14 +113,15 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 		drain(k, x + 3)
 	if x0 == 1832:
 		# Tall silo establishes the farm silhouette beside the future arena.
-		k.cyl(Vector3(1832, 6, -16), 2.5, 12, Color("647b7a"), false)
-		for y in range(1, 13, 2):
-			k.cyl(Vector3(1832, y, -16), 2.58, 0.1, DARK, false)
-		k.cyl(Vector3(1832, 12.2, -16), 2.7, 0.35, EDGE, false)
-		for y in range(1, 12):
-			k.box(Vector3(1832, y, -13.38), Vector3(0.85, 0.07, 0.1), EDGE)
-		for dx in [-0.48, 0.48]:
-			k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
+		if k.prop("silo", Vector3(1832, 0, -16), 0.95, 90.0, false, true) == null:
+			k.cyl(Vector3(1832, 6, -16), 2.5, 12, Color("647b7a"), false)
+			for y in range(1, 13, 2):
+				k.cyl(Vector3(1832, y, -16), 2.58, 0.1, DARK, false)
+			k.cyl(Vector3(1832, 12.2, -16), 2.7, 0.35, EDGE, false)
+			for y in range(1, 12):
+				k.box(Vector3(1832, y, -13.38), Vector3(0.85, 0.07, 0.1), EDGE)
+			for dx in [-0.48, 0.48]:
+				k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
 		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.0075, EDGE)
 		tractor(k, Vector3(1834, 0, -12), 10)
 		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1846, 1.25, -9.6), 64, 0.0053, EDGE)

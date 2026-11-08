@@ -98,12 +98,13 @@ func _deck(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	robot.position = Vector3(x0 + 6.0, 0.0, -6.8)
 	k.root.add_child(robot)
 	var rk := Part2Kit.new(robot)
-	rk.box(Vector3(0, 0.45, 0), Vector3(1.8, 0.6, 1.1), Color("c8a65a"))
-	rk.box(Vector3(0, 0.95, 0), Vector3(1.2, 0.5, 0.9), Color("5c6778"))
-	rk.box(Vector3(0.5, 0.95, 0.46), Vector3(0.7, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 1.5)
-	for wx in [-0.6, 0.6]:
-		for wz in [-0.5, 0.5]:
-			rk.cyl(Vector3(wx, 0.18, wz), 0.18, 0.12, Color("1c1c1e"), false).rotation_degrees.x = 90
+	if rk.prop("cargo_robot", Vector3.ZERO, 1.0, 0.0, false, true) == null:
+		rk.box(Vector3(0, 0.45, 0), Vector3(1.8, 0.6, 1.1), Color("c8a65a"))
+		rk.box(Vector3(0, 0.95, 0), Vector3(1.2, 0.5, 0.9), Color("5c6778"))
+		rk.box(Vector3(0.5, 0.95, 0.46), Vector3(0.7, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 1.5)
+		for wx in [-0.6, 0.6]:
+			for wz in [-0.5, 0.5]:
+				rk.cyl(Vector3(wx, 0.18, wz), 0.18, 0.12, Color("1c1c1e"), false).rotation_degrees.x = 90
 	_mover(robot, 0, 16.0, 0.12, 0.3)
 
 # ------------------------------------------------------------ bridge
@@ -135,8 +136,14 @@ func _bridge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	var mag := ShipDensity.Batch.new(BoxMesh.new(), ShipDensity._solid(Color("e8338f"), 2.0))
 	var stools := ShipDensity.Batch.new(CylinderMesh.new(), ShipDensity._solid(Color(0.5, 0.3, 0.4)))
 	var dx := x0 + 6.0
+	var station := 0
 	while dx < x1 - 5.0:
 		if absf(dx - (x0 + 20.0)) > 6.0 and absf(dx - (x0 + 50.0)) > 6.0 and absf(dx - (x0 + 35.0)) > 4.0:
+			station += 1
+			if Art.UV_PROPS.has("terminal") and ResourceLoader.exists(Art.UV_PROPS["terminal"]) and station % 2 == 1:      # every other station is the Tripo terminal
+				Part2Kit.new(p).prop("terminal", Vector3(dx, 0.0, -4.7), 1.3, -90.0, false, false)
+				dx += 4.2
+				continue
 			desks.add(Transform3D(Basis.from_scale(Vector3(2.0, 0.8, 0.9)), Vector3(dx, 0.4, -4.9)), Color.WHITE)
 			var sc: ShipDensity.Batch = [teal, amber, mag][rng.randi() % 3]
 			sc.add(Transform3D(Basis.from_scale(Vector3(0.9, 0.55, 0.05)).rotated(Vector3.RIGHT, -0.35), Vector3(dx - 0.4, 1.15, -5.15)), Color.WHITE)
@@ -294,17 +301,19 @@ func _patrols(k: Part2Kit) -> void:
 		bot.position = Vector3((x0 + x1) * 0.5, 0.0, -3.1)
 		k.root.add_child(bot)
 		var bk := Part2Kit.new(bot)
-		bk.cyl(Vector3(0, 0.22, 0), 0.5, 0.36, Color("7da0b8"), false)
-		bk.box(Vector3(0.55, 0.12, 0), Vector3(0.18, 0.06, 0.8), Color("2a2f36"))
-		bk.cyl(Vector3(0, 0.46, 0), 0.12, 0.12, Color("ffb347"), false, Color("ffb347"), 2.0)
+		if bk.prop("cleaning_robot", Vector3.ZERO, 1.6, 0.0, false, false) == null:
+			bk.cyl(Vector3(0, 0.22, 0), 0.5, 0.36, Color("7da0b8"), false)
+			bk.box(Vector3(0.55, 0.12, 0), Vector3(0.18, 0.06, 0.8), Color("2a2f36"))
+			bk.cyl(Vector3(0, 0.46, 0), 0.12, 0.12, Color("ffb347"), false, Color("ffb347"), 2.0)
 		_mover(bot, 0, (x1 - x0) * 0.45, float(c[3]) * 0.012)
 		# a camera drone hovering under the ceiling
 		var drone := Node3D.new()
 		drone.position = Vector3((x0 + x1) * 0.5, 8.4, -2.4)
 		k.root.add_child(drone)
 		var dk := Part2Kit.new(drone)
-		dk.cyl(Vector3(0, 0, 0), 0.4, 0.28, Color("3a4252"), false)
-		dk.box(Vector3(0, -0.2, 0.3), Vector3(0.2, 0.2, 0.3), Color("e83a3a"), Color("e83a3a"), 3.0)
-		var rotor := P3Spin.make(drone, Vector3(0, 0.25, 0), 14.0)
-		Part2Kit.new(rotor).box(Vector3(0, 0, 0), Vector3(1.0, 0.03, 0.1), Color("1c1c1e"))
+		if dk.prop("camera_drone", Vector3(0, -0.4, 0), 1.0, 0.0, false, false) == null:
+			dk.cyl(Vector3(0, 0, 0), 0.4, 0.28, Color("3a4252"), false)
+			dk.box(Vector3(0, -0.2, 0.3), Vector3(0.2, 0.2, 0.3), Color("e83a3a"), Color("e83a3a"), 3.0)
+			var rotor := P3Spin.make(drone, Vector3(0, 0.25, 0), 14.0)
+			Part2Kit.new(rotor).box(Vector3(0, 0, 0), Vector3(1.0, 0.03, 0.1), Color("1c1c1e"))
 		_mover(drone, 2, 0.0, 1.0, x0 * 0.1)

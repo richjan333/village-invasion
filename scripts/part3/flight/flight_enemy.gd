@@ -108,6 +108,10 @@ func _build() -> void:
 	add_child(_body)
 	match kind:
 		"drone":
+			var drone_model := FlightScenery._fit_model("drone", 2.2)      # the same Tripo alien drone as on the ground; the box below is the fallback
+			if drone_model:
+				_body.add_child(drone_model)
+				return
 			FlightPlane._box(_body, Vector3.ZERO, Vector3(1.2, 0.7, 1.2), FlightPlane._mat(Color(0.25, 0.27, 0.32)))
 			var eye := FlightPlane._box(_body, Vector3(-0.6, 0.0, 0.0), Vector3(0.1, 0.3, 0.3), _glow(Color(1.0, 0.2, 0.15)))
 			eye.name = "Eye"

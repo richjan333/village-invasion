@@ -85,8 +85,10 @@ static func _landmarks(k: Part2Kit) -> void:
 	_piece(k, "JzdMachineShed", func(d: Batch, g: Batch): _machine_shed(d, g, 1752.0, -34.0, not tripo_combine))
 	_piece(k, "JzdCowshedRow", func(d: Batch, g: Batch): _cowshed(d, g, 1800.0, -42.0))
 	_piece(k, "JzdBarn", func(d: Batch, g: Batch): _barn(d, g, 1905.0, -34.0))
-	_piece(k, "JzdWaterTower", func(d: Batch, g: Batch): _water_tower(d, g, 1940.0, -40.0))
-	_piece(k, "JzdYardStacks", func(d: Batch, g: Batch): _stacks(d, g))
+	if k.prop("water_tower", Vector3(1940.0, 0.0, -40.0), 1.05, 0.0, false, true) == null:
+		_piece(k, "JzdWaterTower", func(d: Batch, g: Batch): _water_tower(d, g, 1940.0, -40.0))
+	var tripo_trailer := k.prop("trailer", Vector3(1862.0, 0.0, -19.5), 1.0, 0.0, false, true) != null      # assets/tripo/story/trailer.glb
+	_piece(k, "JzdYardStacks", func(d: Batch, g: Batch): _stacks(d, g, not tripo_trailer))
 	_piece(k, "JzdPaddocks", func(d: Batch, _g: Batch): _paddocks(d))
 	var sign := k.label("HNOJIŠTĚ\nPLÁN SPLNĚN NA 126 %", Vector3(1874, 2.4, -20.6), 48, 0.0045, Color("e3d7bb"))
 	sign.name = "JzdMuckSign"
@@ -175,7 +177,7 @@ static func _water_tower(d: Batch, g: Batch, x: float, z: float) -> void:
 	d.box(Vector3(x, 19.4, z + 4.75), Vector3(4.6, 0.5, 0.08), RED)
 	g.box(Vector3(x + 1.0, 21.0, z), Vector3(0.3, 0.3, 0.3), Color("ff5a4a"))
 
-static func _stacks(d: Batch, g: Batch) -> void:
+static func _stacks(d: Batch, g: Batch, old_trailer := true) -> void:
 	# Round bale pyramids, square bale stacks, hay racks, a hay trailer and the muck heap.
 	for p in [Vector3(1786, 0, -21), Vector3(1884, 0, -23), Vector3(1924, 0, -24)]:
 		for row in 3:
@@ -188,13 +190,14 @@ static func _stacks(d: Batch, g: Batch) -> void:
 	for p in [Vector3(1764, 0, -19), Vector3(1906, 0, -19)]:
 		_hay_rack(d, p)
 	# Hay trailer.
-	var t := Vector3(1862, 0, -19.5)
-	d.box(t + Vector3(0, 1.1, 0), Vector3(5.5, 0.3, 2.3), RED)
-	d.box(t + Vector3(0, 1.9, 0), Vector3(5.3, 1.3, 2.1), STRAW[1])
-	d.box(t + Vector3(3.6, 0.9, 0), Vector3(1.8, 0.12, 0.12), Color("3a3f45"))
-	for dx in [-1.6, 1.6]:
-		for side in [-1.0, 1.0]:
-			d.frustum(t + Vector3(dx, 0.5, side * 1.2 - (0.15 if side > 0 else 0.0)), 0.5, 0.5, 0.3, Color("232527"), 8, Vector3.BACK, true, Color("777266"))
+	if old_trailer:
+		var t := Vector3(1862, 0, -19.5)
+		d.box(t + Vector3(0, 1.1, 0), Vector3(5.5, 0.3, 2.3), RED)
+		d.box(t + Vector3(0, 1.9, 0), Vector3(5.3, 1.3, 2.1), STRAW[1])
+		d.box(t + Vector3(3.6, 0.9, 0), Vector3(1.8, 0.12, 0.12), Color("3a3f45"))
+		for dx in [-1.6, 1.6]:
+			for side in [-1.0, 1.0]:
+				d.frustum(t + Vector3(dx, 0.5, side * 1.2 - (0.15 if side > 0 else 0.0)), 0.5, 0.5, 0.3, Color("232527"), 8, Vector3.BACK, true, Color("777266"))
 	# Muck heap with a pitchfork (the sign is a label in _landmarks).
 	d.blob(Vector3(1874, 0.2, -23.5), Vector3(4.5, 1.6, 2.6), Color("3b2f26"), 8, 0.25)
 	d.box(Vector3(1875.2, 2.0, -22.6), Vector3(0.06, 2.4, 0.06), WOOD, 0.0, Basis(Vector3.BACK, deg_to_rad(18)))

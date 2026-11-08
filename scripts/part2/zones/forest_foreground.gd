@@ -33,9 +33,15 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		for i in 4:
 			Depth.bush(d, Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(4.5, 9)), d.rng.randf_range(0.45, 0.75))
 		for i in 5:
-			Depth.stone(d, Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(3, 8.5)), d.rng.randf_range(0.25, 0.5))
+			var sp := Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(3, 8.5))
+			var sr := d.rng.randf_range(0.25, 0.5)
+			if not _prop(k, root, ["rock_a", "rock_b", "rock_moss"][i % 3], sp, sr * (1.6 if i % 3 < 2 else 0.8), d.rng.randf_range(0, 360)):
+				Depth.stone(d, sp, sr)
 		for i in 2:
-			Depth.stump(d, Vector3(a + 6 + i * 14 + d.rng.randf_range(-2, 2), 0, d.rng.randf_range(4, 6.5)), d.rng.randf_range(0.32, 0.42))
+			var tp := Vector3(a + 6 + i * 14 + d.rng.randf_range(-2, 2), 0, d.rng.randf_range(4, 6.5))
+			var tr := d.rng.randf_range(0.32, 0.42)
+			if not _prop(k, root, "stump", tp, tr * 1.5, d.rng.randf_range(0, 360)):
+				Depth.stump(d, tp, tr)
 		# A thin fallen branch and grass tufts break the soil line.
 		var bx := d.rng.randf_range(a + 3, b - 3)
 		d.frustum(Vector3(bx, 0.1, 3.4), 0.08, 0.03, 2.6, Depth.BARK[0], 5, Vector3(1, 0.05, 0.4).normalized(), false)
@@ -46,7 +52,11 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		for i in 12:
 			Depth.fern(d, Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(2.8, 7)), d.rng.randf_range(0.35, 0.6))
 		# One low mossy log lying along the lane, well below cover height.
-		Depth.fallen_log(d, Vector3(d.rng.randf_range(a + 4, b - 4), -0.12, d.rng.randf_range(5.5, 7.5)), d.rng.randf_range(3, 4.5), d.rng.randf_range(-15, 15))
+		var lp := Vector3(d.rng.randf_range(a + 4, b - 4), -0.12, d.rng.randf_range(5.5, 7.5))
+		var ll := d.rng.randf_range(3, 4.5)
+		var lyaw := d.rng.randf_range(-15, 15)
+		if not _prop(k, root, "log", lp + Vector3(0, 0.12, 0), ll / 4.0, lyaw):
+			Depth.fallen_log(d, lp, ll, lyaw)
 		# Near silhouettes: dark, DOF-blurred undergrowth right in front of the lens. Only its
 		# tops enter the bottom ~15 % of the picture, never the hero or the lane.
 		var near := Batch.new(911 + section)
@@ -65,3 +75,14 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		# Two faint moonlit wisps, both low and wholly in front of the lane.
 		k.ground_haze(Vector3(a + 9, 0.13, 4.2), Vector2(12, 3.2), Color(0.40, 0.52, 0.53, 0.075))
 		k.ground_haze(Vector3(a + 23, 0.19, 6), Vector2(10, 2.8), Color(0.40, 0.52, 0.53, 0.06))
+
+# A Tripo model of the forest floor (stone, stump, log) at p, `scale` times its authored size; false when the model is not there (the batch version is drawn instead).
+static func _prop(k: Part2Kit, root: Node3D, model: String, p: Vector3, scale: float, yaw: float) -> bool:
+	var m := Art.model(model, false)
+	if m == null:
+		return false
+	m.position = p
+	m.scale = Vector3.ONE * scale
+	m.rotation_degrees.y = yaw
+	root.add_child(m)
+	return true
