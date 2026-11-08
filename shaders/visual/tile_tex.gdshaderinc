@@ -4,6 +4,7 @@
 uniform sampler2D tile_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile_metres = 1.5;
 uniform float tile_amount = 0.0;
+uniform vec3 tile_mean = vec3(0.5);
 varying vec3 tile_nrm;
 
 vec3 tile_sample(vec3 wp, vec3 wn) {
@@ -19,7 +20,7 @@ vec3 tile_sample(vec3 wp, vec3 wn) {
 // multiplier for the base colour (1.0 where the texture is average)
 vec3 tile_detail(vec3 wp, vec3 wn) {
     if (tile_amount <= 0.0) return vec3(1.0);
-    vec3 mean = max(textureLod(tile_tex, vec2(0.5), 12.0).rgb, vec3(0.05));
+    vec3 mean = max(tile_mean, vec3(0.05));
     vec3 d = clamp(tile_sample(wp, wn) / mean, vec3(0.35), vec3(2.0));
     return max(mix(vec3(1.0), d, tile_amount), vec3(0.3));
 }

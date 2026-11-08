@@ -18,11 +18,22 @@ const PRESETS := {
 }
 static var enabled := not OS.get_cmdline_user_args().has("--no-tiles")
 static var _tex := {}
+static var _mean := {}
 
 static func texture(preset: String) -> Texture2D:
 	if not _tex.has(preset):
 		var path: String = DIR + String(PRESETS[preset].file) + ".png"
-		_tex[preset] = load(path) if ResourceLoader.exists(path) else null
+		_tex[preset] = null
+		if ResourceLoader.exists(path):
+			# mipmaps and the mean colour are made here, so the texture does not depend on its (git-ignored) .import settings
+			var img := (load(path) as Texture2D).get_image()
+			if img.is_compressed(): img.decompress()
+			var small := img.duplicate() as Image
+			small.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+			var c := small.get_pixel(0, 0).srgb_to_linear()      # the shader samples the texture as linear (source_color)
+			_mean[preset] = Vector3(c.r, c.g, c.b)
+			img.generate_mipmaps()
+			_tex[preset] = ImageTexture.create_from_image(img)
 	return _tex[preset]
 
 # Puts the preset on a ShaderMaterial whose shader includes tile_tex.gdshaderinc; returns the same material.
@@ -34,6 +45,7 @@ static func apply(mat: ShaderMaterial, preset: String, amount_scale := 1.0) -> S
 		return mat
 	var p: Dictionary = PRESETS[preset]
 	mat.set_shader_parameter("tile_tex", tex)
+	mat.set_shader_parameter("tile_mean", _mean[preset])
 	mat.set_shader_parameter("tile_metres", float(p.metres))
 	mat.set_shader_parameter("tile_amount", float(p.amount) * amount_scale)
 	return mat
