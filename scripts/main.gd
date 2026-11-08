@@ -295,7 +295,7 @@ func _ready() -> void:
 	if _opt("--shot=") != "":
 		_shot.call_deferred()
 	if _opt("--audit=") != "":
-		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"))
+		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
 	if _flag("--selftest"):
