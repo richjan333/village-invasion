@@ -63,6 +63,15 @@ PROPS = {
     "church": ("a village church: a long white nave with a steep red tiled roof, at one end a tall square bell tower with a green copper spire and a small gold cross", "Seen from a front three-quarter view slightly from above, the whole church in view.", 4000),
     "haystack": ("a round field haystack: a tall golden hay cone on a round base with a wooden pole sticking out of the top", VIEW, 1500),
     "parachute_barrel": ("a green chemical barrel hanging by thin strings under a big white round parachute canopy", "Seen from the front, the whole object in view.", 4000),
+    # Batch 5 (2026-11-08): the cover and street props that stay on screen all through part 1 (barricades, hedges, the abandoned VB car)
+    "sandbags": ("a low wall of stacked burlap sandbags: three staggered tiers of plump tan sandbags like bricks, long and low, a little worn", "Seen from the front, the whole wall in view.", 6000),
+    "hay": ("a barricade of rectangular straw bales stacked two high in a staggered row, golden yellow bales tied with orange twine, a few loose straws", "Seen from the front, the whole stack in view.", 6000),
+    "panels": ("a barricade made of three big rough weathered wooden board panels standing side by side and propped with slanted beams, grey-brown planks with dark nails", "Seen from the front, the whole barricade in view.", 6000),
+    "crate": ("a single sturdy wooden shipping crate made of light planks with a darker frame and diagonal brace on every side, a little weathered", VIEW, 4000),
+    "barrel": ("a single old steel oil barrel standing upright: dull dark blue-green painted metal with two raised rolling rings and a flat lid, a bit rusty", "Seen from the front, slightly from above.", 4000),
+    "car_vb": ("a 1980s Czechoslovak police patrol car (VB, Veřejná bezpečnost): a small boxy white sedan with a wide blue stripe along the sides, a small blue light bar on the roof, black bumpers, round headlights, small hubcaps, completely plain smooth body sides with NO writing, NO letters and NO numbers anywhere", SIDE, 15000),
+    "hedge": ("a straight low trimmed garden hedge segment seen from the front: a wide bar of dense chunky dark green rounded leaf clumps with a flat top, standing on a thin soil strip", "Seen from the front, the whole hedge in view.", 5000),
+    "hedge2": ("a long horizontal privet hedge segment, much longer than it is tall, seen from the front: a wide low thick bar of dense chunky medium-green rounded leaf clumps with a slightly wavy top and a few tiny white flowers, standing on a thin soil strip", "Seen from the front, the whole hedge in view.", 5000),
 }
 
 def main():

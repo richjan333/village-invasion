@@ -186,3 +186,9 @@ Nezavedeno: živé ploty a drátěný plot (musí na sebe navazovat v řadě), `
 Nové v `assets/tripo/story/`: `farmhouse`, `church`, `haystack` (krajina pod letadlem, `FlightScenery._glb_mesh` je bere jako meshe pro MultiMesh), `parachute_barrel` (sud na padáku v letu),
 `command_desk` (stůl velitele), `console_bank` (pult můstku, 2×), `helm` (kormidlo), `specimen_tube` (zkumavky v laboratoři), `heal_station` (3 ošetřovací stanice). Všude je záložní verze z kvádrů.
 Velikosti jsou přefitované na původní rozměry (stůl 3,6×1,6, pult 8×1,5, kostel 16 m na délku, dům 6,4×5,8×5,2).
+
+### Dávka 5 (2026-11-08): kryty a ulice v části 1
+Podle screenshotů části 1 (ulice, sídliště, stará obec) zbývaly z kvádrů/procedurálně nejčastější a nejviditelnější věci. Nové v `assets/tripo/story/` (`tools/tripo_props.py`, `tools/prepare_uv_prop.py` na rozměry původních modelů, `Art.UV_PROPS` + `Art.MATTE_TRIPO`):
+`sandbags` (3,4×1,35×0,95), `hay` (3,2×1,5×1,3), `panels` (3,0×1,7×1,0), `crate` a `crate_small` (jeden model, dvě velikosti), `barrel`, `car_vb` (policejní auto VB, „detailed“ 60 kr, nápis „VB SNB“ dál přidává `vb_car.gd`),
+`hedge`, `hedge2`, `hedge3` (`hedge3` = `hedge` zploštělý). Cena ≈ 310 kr (zůstává ≈ 1820). Živé ploty jsou po osách natažené, aby navazovaly jako původní segmenty.
+Nezavedeno: `fence_wire` (průhledná síť, Tripo ji udělá plnou), zbraně hráče (pěsti a zpětný ráz jsou děti uzlu zbraně), domy a paneláky, veřejné budovy (kino, pošta, samoška), interiér domu.

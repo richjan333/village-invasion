@@ -18,7 +18,9 @@ const UV_PROPS := {"uv_official_chair": "res://assets/tripo/uv/official_chair.gl
 	"cow_suit": "res://assets/tripo/story/cow_suit.glb", "bench": "res://assets/tripo/story/bench.glb", "shrine": "res://assets/tripo/story/shrine.glb", "beehives": "res://assets/tripo/story/beehives.glb",
 	"high_seat": "res://assets/tripo/story/high_seat.glb", "fuel_bowser": "res://assets/tripo/story/fuel_bowser.glb", "alien_crate": "res://assets/tripo/story/alien_crate.glb",
 	"milk_churn": "res://assets/tripo/story/milk_churn.glb", "feeding_rack": "res://assets/tripo/story/feeding_rack.glb",
-	"carpet_rack": "res://assets/tripo/story/carpet_rack.glb", "doghouse": "res://assets/tripo/story/doghouse.glb", "scarecrow": "res://assets/tripo/story/scarecrow.glb", "hen": "res://assets/tripo/story/hen.glb", "rooster": "res://assets/tripo/story/rooster.glb"}
+	# Batch 5 (2026-11-08): barricade cover, crates, barrels, hedges.
+	"sandbags": "res://assets/tripo/story/sandbags.glb", "hay": "res://assets/tripo/story/hay.glb", "panels": "res://assets/tripo/story/panels.glb", "crate": "res://assets/tripo/story/crate.glb", "crate_small": "res://assets/tripo/story/crate_small.glb", "barrel": "res://assets/tripo/story/barrel.glb", "hedge": "res://assets/tripo/story/hedge.glb", "hedge3": "res://assets/tripo/story/hedge3.glb",
+	"hedge2": "res://assets/tripo/story/hedge2.glb", "car_vb": "res://assets/tripo/story/car_vb.glb", "carpet_rack": "res://assets/tripo/story/carpet_rack.glb", "doghouse": "res://assets/tripo/story/doghouse.glb", "scarecrow": "res://assets/tripo/story/scarecrow.glb", "hen": "res://assets/tripo/story/hen.glb", "rooster": "res://assets/tripo/story/rooster.glb"}
 # Tripo props replace whole models everywhere (static GLBs; --legacy-props restores the old ones).
 const TRIPO_PROPS := {"car_teal": "res://assets/tripo/props/car_skoda.glb", "car_pink": "res://assets/tripo/props/car_trabant.glb", "car_wartburg": "res://assets/tripo/props/car_wartburg.glb",
 	"tractor": "res://assets/tripo/story/zetor.glb", "cow": "res://assets/tripo/props/cow.glb", "cow2": "res://assets/tripo/props/cow2.glb",
@@ -272,7 +274,8 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 
 # Tripo bakes come with glossy ORM maps; leaves, bark, straw, feathers and old wood must stay matte (Rich, 2026-11-06: "stromy z tripa byly lesklé").
 const MATTE_TRIPO := ["oak", "oak2", "oak3", "pine", "pine2", "scarecrow", "hen", "rooster", "bench", "shrine", "beehives", "doghouse", "carpet_rack", "cow_suit", "cmelak", "raketa", "cow", "cow2",
-	"high_seat", "fuel_bowser", "alien_crate", "milk_churn", "feeding_rack"]
+	"high_seat", "fuel_bowser", "alien_crate", "milk_churn", "feeding_rack",
+	"sandbags", "hay", "panels", "crate", "crate_small", "barrel", "hedge", "hedge2", "hedge3", "car_vb"]
 
 # Everything Tripo below `root` loses its gloss (Rich: shiny trees again on the Zetor ride): every skin material is flattened, whatever the model.
 static func matte_all(root: Node) -> void:
