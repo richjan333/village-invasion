@@ -1,0 +1,39 @@
+class_name TileTex
+extends RefCounted
+# Tileable matte textures (assets/textures/world/*.png, generated with Codex, made seamless by tools/make_tiles.py)
+# for the surfaces that are built from boxes in part 1. They are laid on in world space (shaders/visual/tile_tex.gdshaderinc),
+# `metres` is the real size of one repeat, `amount` how strongly the texture modulates the colour the level asked for.
+# Dev: `-- --no-tiles` renders without them (before/after pictures from the same build).
+const DIR := "res://assets/textures/world/"
+const PRESETS := {
+	"plaster": {"file": "plaster_facade", "metres": 1.7, "amount": 1.7},
+	"concrete": {"file": "panel_concrete", "metres": 1.9, "amount": 1.8},
+	"roof": {"file": "roof_tiles", "metres": 1.6, "amount": 0.9},
+	"brick": {"file": "brick", "metres": 1.2, "amount": 0.9},
+	"wood": {"file": "fence_wood", "metres": 1.2, "amount": 0.9},
+	"paving": {"file": "paving_slabs", "metres": 1.7, "amount": 0.95},
+	"asphalt": {"file": "asphalt", "metres": 2.4, "amount": 1.2},
+	"grass": {"file": "grass", "metres": 2.0, "amount": 1.2},
+	"soil": {"file": "soil", "metres": 1.6, "amount": 1.2},
+}
+static var enabled := not OS.get_cmdline_user_args().has("--no-tiles")
+static var _tex := {}
+
+static func texture(preset: String) -> Texture2D:
+	if not _tex.has(preset):
+		var path: String = DIR + String(PRESETS[preset].file) + ".png"
+		_tex[preset] = load(path) if ResourceLoader.exists(path) else null
+	return _tex[preset]
+
+# Puts the preset on a ShaderMaterial whose shader includes tile_tex.gdshaderinc; returns the same material.
+static func apply(mat: ShaderMaterial, preset: String, amount_scale := 1.0) -> ShaderMaterial:
+	if not enabled or not PRESETS.has(preset):
+		return mat
+	var tex := texture(preset)
+	if tex == null:
+		return mat
+	var p: Dictionary = PRESETS[preset]
+	mat.set_shader_parameter("tile_tex", tex)
+	mat.set_shader_parameter("tile_metres", float(p.metres))
+	mat.set_shader_parameter("tile_amount", float(p.amount) * amount_scale)
+	return mat

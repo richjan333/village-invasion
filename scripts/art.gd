@@ -171,6 +171,7 @@ static func pattern(a: Color, b: Color, mode: int, cell: float, use_xz := false,
 			var paving := ShaderMaterial.new()
 			paving.shader = preload("res://shaders/visual/paving.gdshader")
 			paving.set_shader_parameter("base_color",a.lerp(b,0.5))
+			TileTex.apply(paving,"paving")
 			_cache[tile_key]=paving
 		return _cache[tile_key]
 	var key := "PAT%s|%s|%d|%s|%s|%s|%s|%s" % [a.to_html(), b.to_html(), mode, cell, use_xz, origin, extent, seed_v]

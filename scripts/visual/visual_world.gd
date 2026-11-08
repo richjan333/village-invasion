@@ -115,6 +115,7 @@ func _lawn_material(block:Block,level:Level) -> void:
 	mat.set_shader_parameter("path_count",path_count)
 	mat.set_shader_parameter("roots",root_positions)
 	mat.set_shader_parameter("root_count",root_count)
+	TileTex.apply(mat,"grass")
 	block.material_override=mat
 
 func _process(delta: float) -> void:

@@ -15,6 +15,7 @@ uniform float bump_strength = 0.12;
 uniform float wetness = 0.0;
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform float emission_power = 0.0;
+#include "res://shaders/visual/tile_tex.gdshaderinc"
 varying vec3 world_pos;
 
 float hash(vec3 p) { return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
@@ -22,7 +23,7 @@ float noise3(vec3 p) {
     vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
-void vertex() { world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
+void vertex() { world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; tile_nrm=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz); }
 void fragment() {
     vec3 p=world_pos;
     float broad=noise3(p*1.3);
@@ -38,7 +39,8 @@ void fragment() {
     if(kind==8) detail=.5+.3*sin(p.y*145.0+noise3(p*3.0)*6.0)+.2*grain;
     vec3 vc=vertex_color ? COLOR.rgb : vec3(1.0);
     if(vertex_linearize) vc=pow(vc,vec3(2.2));
-    vec3 col=base_color.rgb*vc*(use_texture ? texture(albedo_tex,UV).rgb : vec3(1.0))*(1.0+variation*(broad-0.5)*2.0+variation*(detail-0.5));
+    vec3 tile=tile_detail(p,normalize(tile_nrm));
+    vec3 col=base_color.rgb*vc*(use_texture ? texture(albedo_tex,UV).rgb : vec3(1.0))*tile*(1.0+variation*(broad-0.5)*2.0+variation*(detail-0.5));
     // Subtle rain staining near the foot of masonry, at world scale.
     if(kind==0) col*=1.0-0.12*(1.0-smoothstep(0.2,0.65,p.y))*broad;
     float puddle=wetness*smoothstep(0.50,0.66,noise3(p*vec3(0.43,0.0,0.8)));
@@ -48,7 +50,7 @@ void fragment() {
     SPECULAR=0.5;
     ALBEDO=mix(ALBEDO,vec3(1.0),flash);
     EMISSION=emission_color*emission_power+vec3(flash);
-    float height=detail*0.006;
+    float height=detail*0.006+(tile_amount>0.0 ? dot(tile,vec3(0.333))*0.012 : 0.0);
     vec3 dx=dFdx(VERTEX), dy=dFdy(VERTEX);
     vec3 r1=cross(dy,NORMAL), r2=cross(NORMAL,dx);
     float determinant=dot(dx,r1);

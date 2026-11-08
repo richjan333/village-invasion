@@ -97,7 +97,12 @@ func _rebuild() -> void:
 			elif size.y<0.15 and color.r<0.42 and size.x>4 and size.z>1:
 				kind=3
 				roughness=0.94
-			material_override = Art.visual.material(color.lerp(Color("596c42"),0.65) if kind==4 else color,roughness,0.0,kind,false,false,emission,energy)
+			var base := Art.visual.material(color.lerp(Color("596c42"),0.65) if kind==4 else color,roughness,0.0,kind,false,false,emission,energy)
+			var tile := ""
+			if energy <= 0.0 and shape == Shape.BOX:
+				if kind == 4: tile = "grass"
+				elif kind == 3: tile = "asphalt"
+			material_override = Art.visual.tiled(base, tile) if tile != "" else base
 	VisualWorld.register_block(self)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

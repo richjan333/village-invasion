@@ -6,6 +6,9 @@ var night_amount := 0.0
 var material_cache := {}
 var concrete_cache := {}
 var texture_cache := {}
+var tiled_cache := {}
+# part 1 box buildings: their wall / roof / brick / wood / stone surfaces get the tileable matte textures (TileTex)
+const TILED_ASSETS := ["house_", "panelak", "posta", "kaple", "shop_a", "samoska", "kulturak", "hasicarna", "trafo", "fence", "under_brick_wall", "kiosk"]
 var surface_shader = preload("res://shaders/visual/surface.gdshader")
 func material(col: Color, r := 0.85, m := 0.0, kind := 0, vcol := false, linearize := false, emit := Color.BLACK, power := 0.0, foliage := false) -> ShaderMaterial:
 	var key := str([col,r,m,kind,vcol,linearize,emit,power,foliage])
@@ -25,6 +28,28 @@ func material(col: Color, r := 0.85, m := 0.0, kind := 0, vcol := false, lineari
 	mat.set_shader_parameter("wetness", night_amount * 0.65 if kind == 3 else 0.0)
 	material_cache[key] = mat
 	return mat
+
+func tiled(mat: ShaderMaterial, preset: String, amount_scale := 1.0) -> ShaderMaterial:
+	if not TileTex.enabled or mat.shader != surface_shader: return mat
+	var key := str([mat.get_instance_id(), preset, amount_scale])
+	if not tiled_cache.has(key):
+		tiled_cache[key] = TileTex.apply(mat.duplicate() as ShaderMaterial, preset, amount_scale)
+	return tiled_cache[key]
+
+func _tile_preset(label: String, asset: String) -> String:
+	var ok := false
+	for a: String in TILED_ASSETS:
+		if asset.begins_with(a):
+			ok = true
+			break
+	if not ok or "mortar" in label: return ""
+	if "wall" in label and "wallpaper" not in label: return "plaster"
+	if "roof" in label: return "roof"
+	if "brick" in label: return "brick"
+	if "stone" in label: return "concrete"
+	if "wood" in label and "dwood" not in label: return "wood"
+	if label == "dwood" or label.begins_with("dwood_"): return "wood"
+	return ""
 
 func restyle(node: Node, asset: String) -> void:
 	if node is MeshInstance3D:
@@ -135,6 +160,8 @@ func restyle(node: Node, asset: String) -> void:
 				mat.set_shader_parameter("use_texture",false)
 				mat.set_shader_parameter("alpha_leaves",true)
 				mat.set_shader_parameter("foliage_tex",src.albedo_texture)
+			var preset := _tile_preset(label, asset)
+			if preset != "" and mat.shader == surface_shader and not mat.get_shader_parameter("use_texture"): mat = tiled(mat, preset)
 			mi.set_surface_override_material(surface,mat)
 	for child in node.get_children(): restyle(child,asset)
 func grass_mesh(height: float, variant: int) -> ArrayMesh:
@@ -186,6 +213,7 @@ func concrete(mi: MeshInstance3D, col: Color, weathered := false) -> ShaderMater
 	mat.set_shader_parameter("base_color",col)
 	mat.set_shader_parameter("bounds_min",mi.get_aabb().position)
 	mat.set_shader_parameter("bounds_size",mi.get_aabb().size)
+	if not weathered: TileTex.apply(mat,"concrete")
 	concrete_cache[key]=mat
 	return mat
 
