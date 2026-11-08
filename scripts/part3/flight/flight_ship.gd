@@ -174,6 +174,7 @@ func _deck_dressing() -> void:
 	lbl.outline_size = 0
 	lbl.rotation_degrees = Vector3(-90, 0, 0)
 	lbl.position = Vector3(x0 + 215.0, top + 0.06, -17.0)
+	AlienScript.apply(lbl)
 	add_child(lbl)
 	# PAPI: four lamps at the near edge, red-white-white-white the pilot reads the glide slope from
 	for i in 4:

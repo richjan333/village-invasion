@@ -59,7 +59,7 @@ static func _core(k: Part2Kit, c: Part2Kit) -> void:
 	k.light(Vector3(cx, 14.0, 1.0), Color("bfe9ff"), 1.0, 16.0)
 	k.light(Vector3(5318.0, 3.0, 1.0), Color("bfe9ff"), 0.9, 14.0)
 	k.light(Vector3(5390.0, 3.0, 1.0), Color("bfe9ff"), 0.9, 14.0)
-	Part4Build._sign(k, 5322.0, 13.4, "ΩΩ-9 REAKTOR", "NEVSTUPOVAT – ZÁŘÍ")
+	Part4Build._sign(k, 5322.0, 13.4, "OO-9 REAKTOR", "NEVSTUPOVAT – ZÁŘÍ")
 
 # A walkable floor: a solid front strip the hero walks on (its cut face looks at the camera), a lighter strip behind it where the stairs are not,
 # a short guard wall at each end so nobody walks off the edge.
@@ -141,8 +141,8 @@ static func _seal(k: Part2Kit, c: Part2Kit) -> void:
 	c.solid(Vector3(SEAL_X, 4.0, 0.0), Vector3(0.9, 8.0, 7.0))
 	c.box(Vector3(SEAL_X, 4.6, 3.3), Vector3(0.5, 5.2, 0.4), STEEL)
 	c.box(Vector3(SEAL_X - 1.2, 2.4, 2.4), Vector3(2.4, 1.0, 0.1), Color("2f2a1a"))
-	k.label("ZAPLOMBOVÁNO", Vector3(SEAL_X - 1.2, 2.65, 2.47), 52, 0.0045, Color("ffd060"))
-	k.label("OBCHÁZKA PŘES PATRA", Vector3(SEAL_X - 1.2, 2.2, 2.47), 40, 0.0036, Color("f4efe0"))
+	AlienScript.apply(k.label("ZAPLOMBOVÁNO", Vector3(SEAL_X - 1.2, 2.65, 2.47), 52, 0.0045, Color("ffd060")))
+	AlienScript.apply(k.label("OBCHÁZKA PŘES PATRA", Vector3(SEAL_X - 1.2, 2.2, 2.47), 40, 0.0036, Color("f4efe0")))
 	k.box(Vector3(SEAL_X, 5.4, 3.55), Vector3(0.5, 0.3, 0.1), Color("ff3a3a"), Color("ff3a3a"), 2.2)
 
 # Consoles, crates and signs on the floors.
@@ -173,7 +173,7 @@ static func _dressing(k: Part2Kit, c: Part2Kit) -> void:
 	c.box(Vector3(5302.5, 0.5, -1.2), Vector3(2.4, 1.0, 0.9), Color("5c6778"))
 	c.box(Vector3(5302.5, 1.05, -1.2), Vector3(2.5, 0.1, 1.0), DARK)
 	c.box(Vector3(5380.0, 0.4, -1.4), Vector3(1.6, 0.8, 1.0), Color("5c6778"))
-	Part4Build._sign(k, 5340.0, 9.4, "KZZRT ÆÐ-14", "PATRA 2 A 3 – NEKOUŘIT")
-	Part4Build._sign(k, 5390.0, 9.0, "ΩΩ-7 VÝTAH", "NEFUNGUJE – POUŽÍT SCHODY")
-	k.label("PATRO 1", Vector3(5316.0, 8.8, -2.2), 52, 0.0045, Color("f4efe0"), Color("1a1220"))
-	k.label("PATRO 2", Vector3(5352.0, 14.4, -2.2), 52, 0.0045, Color("f4efe0"), Color("1a1220"))
+	Part4Build._sign(k, 5340.0, 9.4, "KZZRT AD-14", "PATRA 2 A 3 – NEKOUŘIT")
+	Part4Build._sign(k, 5390.0, 9.0, "OO-7 VÝTAH", "NEFUNGUJE – POUŽÍT SCHODY")
+	AlienScript.apply(k.label("PATRO 1", Vector3(5316.0, 8.8, -2.2), 52, 0.0045, Color("f4efe0"), Color("1a1220")))
+	AlienScript.apply(k.label("PATRO 2", Vector3(5352.0, 14.4, -2.2), 52, 0.0045, Color("f4efe0"), Color("1a1220")))

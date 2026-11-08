@@ -78,7 +78,7 @@ static func _screen(d: Part2Kit, x: float, y: float, title: String, w := 2.6, h 
 	d.box(Vector3(x, y, z + 0.06), Vector3(w, h, 0.04), Color("0c1a22"), ink, 0.25)
 	for i in 4:      # bar chart lines
 		d.box(Vector3(x - w * 0.3 + i * w * 0.2, y - h * 0.25 + i * 0.08, z + 0.09), Vector3(w * 0.12, h * 0.2 + i * 0.16, 0.02), ink, ink, 1.0)
-	d.label(title, Vector3(x, y + h * 0.32, z + 0.1), 32, 0.003, ink, Color("0c1a22"))
+	AlienScript.apply(d.label(title, Vector3(x, y + h * 0.32, z + 0.1), 32, 0.003, ink, Color("0c1a22")))
 
 static func _crates(d: Part2Kit, x: float, z: float, n: int, text: String) -> void:
 	for i in n:
@@ -87,7 +87,7 @@ static func _crates(d: Part2Kit, x: float, z: float, n: int, text: String) -> vo
 		if d.prop("alien_crate", Vector3(cx, cy - 0.5, z), 1.0, 90.0 * (i % 4), false, false) == null:      # the Tripo crate; boxes as the fallback
 			d.box(Vector3(cx, cy, z), Vector3(1.1, 1.0, 1.1), CRATE.lightened(0.05 * (i % 2)))
 			d.box(Vector3(cx, cy, z + 0.56), Vector3(0.9, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 0.8)
-	d.label(text, Vector3(x + 1.15, 0.75, z + 0.58), 30, 0.0028, Color("f4efe0"), Color("1a1220"))
+	AlienScript.apply(d.label(text, Vector3(x + 1.15, 0.75, z + 0.58), 30, 0.0028, Color("f4efe0"), Color("1a1220")))
 
 static func _vent(k: Part2Kit, d: Part2Kit, x: float, z: float) -> void:
 	d.box(Vector3(x, 0.02, z), Vector3(1.4, 0.04, 0.9), Part4Build.DARK)
@@ -177,7 +177,7 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 	if tag == "A":
 		# the notice board of the crew
 		d.box(Vector3(x0 + 44.0, 2.6, -5.5), Vector3(3.2, 2.0, 0.08), Color("8a6a46"))
-		d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0"))
+		AlienScript.apply(d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0")))
 	Life.finish(d)
 
 static func _lab(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumberGenerator) -> void:
@@ -201,10 +201,10 @@ static func _lab(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumber
 	d.box(Vector3(gx, 1.38, -4.28), Vector3(0.3, 0.22, 0.04), Color("f2efe6"))      # beard
 	var hat := d.cyl(Vector3(gx, 1.75, -4.5), 0.22, 0.45, GNOME_RED, false)
 	(hat.mesh as CylinderMesh).top_radius = 0.0
-	d.label("VZOREK Č. 4\nTRPASLÍK ZAHRADNÍ", Vector3(gx, 3.5, -4.1), 30, 0.003, Part4Build.TEAL, Color("0c1a22"))
+	AlienScript.apply(d.label("VZOREK Č. 4\nTRPASLÍK ZAHRADNÍ", Vector3(gx, 3.5, -4.1), 30, 0.003, Part4Build.TEAL, Color("0c1a22")))
 	d.box(Vector3(x0 + 74.6, 1.07, -3.4), Vector3(0.1, 0.5, 0.1), Part4Build.DARK)      # on the work table
 	d.cyl(Vector3(x0 + 74.6, 1.5, -3.4), 0.32, 0.06, Color("c9d0da"), false, Color.BLACK, 0.0, true).rotation_degrees.x = 80
-	d.label("VZOREK Č. 9: TRABANT (ČÁST)", Vector3(x0 + 74.6, 2.05, -3.3), 28, 0.0028, Part4Build.TEAL, Color("0c1a22"))
+	AlienScript.apply(d.label("VZOREK Č. 9: TRABANT (ČÁST)", Vector3(x0 + 74.6, 2.05, -3.3), 28, 0.0028, Part4Build.TEAL, Color("0c1a22")))
 	_screen(d, x0 + 20.0, 6.0, "ROZBOR: KRÁVA\nDOJIVOST VYSOKÁ", 3.0, 1.8, Part4Build.MAGENTA)
 	_screen(d, x0 + 44.0, 6.0, "ZEMĚ – OBEC\nCÍL: JZD", 3.0, 1.8)
 	for i in 3:
@@ -230,11 +230,11 @@ static func _hall(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumbe
 			D.bale(d, Vector3(hx + 2.2, 0.0, -2.2), 0.55)
 	d.box(Vector3(x0 + 14.0, 0.45, -2.6), Vector3(6.0, 0.6, 0.9), Color("6a5a44"))
 	d.box(Vector3(x0 + 14.0, 0.78, -2.6), Vector3(5.6, 0.08, 0.7), HAY)
-	d.label("SENO Z JZD (ZABAVENO)", Vector3(x0 + 14.0, 0.5, -2.13), 32, 0.003, Color("f4efe0"), Color("1a1220"))
+	AlienScript.apply(d.label("SENO Z JZD (ZABAVENO)", Vector3(x0 + 14.0, 0.5, -2.13), 32, 0.003, Color("f4efe0"), Color("1a1220")))
 	# the milk tank fed by pipes from the racks
 	var tx := x0 + 48.0
 	d.cyl(Vector3(tx, 1.6, -2.4), 0.85, 3.2, Color("c9d0da"), false, Color.BLACK, 0.0, true)
-	d.label("MLÉKO – ZÁSOBA", Vector3(tx, 1.9, -1.53), 32, 0.003, Color("2a3a5a"), Color("c9d0da"))
+	AlienScript.apply(d.label("MLÉKO – ZÁSOBA", Vector3(tx, 1.9, -1.53), 32, 0.003, Color("2a3a5a"), Color("c9d0da")))
 	for j in 3:
 		d.cyl(Vector3(tx, 3.4 + j * 3.6, -3.9), 0.07, 1.4, PIPE, false)
 		d.cyl(Vector3(tx + 6.0, 3.0 + j * 3.6, -4.0), 0.06, 12.0, PIPE)
@@ -249,7 +249,7 @@ static func _hall(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumbe
 		var bell := d.cyl(Vector3(bx - 1.1 + j * 0.44, 2.65, -2.2), 0.13, 0.26, Color("c9a24a"), false, Color.BLACK, 0.0, true)
 		(bell.mesh as CylinderMesh).top_radius = 0.08
 		d.box(Vector3(bx - 1.1 + j * 0.44, 2.88, -2.2), Vector3(0.04, 0.2, 0.04), Color("5a3a24"))
-	d.label("NALEZENO NA ZEMI – 6 KS", Vector3(bx, 3.35, -2.1), 30, 0.003, Part4Build.AMBER, Color("1a1220"))
+	AlienScript.apply(d.label("NALEZENO NA ZEMI – 6 KS", Vector3(bx, 3.35, -2.1), 30, 0.003, Part4Build.AMBER, Color("1a1220")))
 	for i in 10:
 		life.lamp(lk, Vector3(x0 + 4.0 + i * 10.0, 0.95 + (i % 3) * 3.6, -3.18), Part4Build.TEAL if i % 3 else Part4Build.AMBER, 0.9 + (i % 4) * 0.6)
 	for i in 2:
@@ -264,7 +264,7 @@ static func _bridge(k: Part2Kit, life: ShipDetails, lk: Part2Kit) -> void:
 	d.box(Vector3(px, 3.6, -5.7), Vector3(0.95, 0.75, 0.06), Color("c8a65a"))
 	d.box(Vector3(px, 3.62, -5.65), Vector3(0.82, 0.6, 0.03), Color("a8483a"))
 	d.box(Vector3(px, 3.4, -5.63), Vector3(0.82, 0.2, 0.02), Color("6d9a4f"))
-	d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220"))
+	AlienScript.apply(d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220")))
 	d.box(Vector3(Part4Build.BOSS_X + 3.0, 0.4, -4.6), Vector3(0.6, 0.8, 0.6), Color("8a6a46"))
 	for j in 5:
 		var leaf := d.box(Vector3(Part4Build.BOSS_X + 3.0, 1.2, -4.6), Vector3(0.12, 1.0, 0.4), Color("4f7a4a"))
