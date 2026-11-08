@@ -273,8 +273,9 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 			fg = 4.4
 		match rng.randi() % 8:
 			0:
-				for j in 2:      # wheel chocks
-					d.box(Vector3(x + j * 0.5, 0.1, fg), Vector3(0.35, 0.2, 0.25), Color("e0c050"))
+				for j in 3:      # a stack of old tyres (the loose yellow blocks that stood here had no context)
+					d.cyl(Vector3(x, 0.13 + j * 0.24, fg), 0.38, 0.22, Color("232527"), false)
+					d.cyl(Vector3(x, 0.13 + j * 0.24, fg), 0.15, 0.24, Color("3a3d3f"), false)
 			1:
 				D.barrel(d, Vector3(x, 0, fg), Color("3f6f8f"))
 				d.cyl(Vector3(x, 1.05, fg), 0.05, 0.4, IRON, false)
@@ -292,6 +293,7 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 			4:
 				# a fire extinguisher on a stand with a sand bucket
 				d.box(Vector3(x, 0.6, fg), Vector3(0.5, 1.2, 0.08), Color("c8423a"))
+				d.box(Vector3(x, 0.05, fg), Vector3(0.7, 0.1, 0.4), Color("7a7a72"))      # a concrete foot, so the red board does not stand loose in the grass
 				d.cyl(Vector3(x, 0.45, fg + 0.15), 0.1, 0.55, Color("c8423a"), false)
 				d.cyl(Vector3(x + 0.5, 0.15, fg + 0.1), 0.16, 0.3, Color("c8423a"), false)
 			5:

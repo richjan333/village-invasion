@@ -197,18 +197,25 @@ func add_spot(x: float, y: float, z: float) -> void:
 	spots.append({"node": node, "x": x, "y": y, "z": z, "next": _rng.randf_range(0.2, 3.0), "left": 0.0})
 
 func smoke(x: float, z: float, height: float) -> void:
-	var b := Batch.new(int(x) + 11)
-	for i in 8:
-		var y := 1.0 + i * height / 8.0
-		var r := 1.4 + i * 0.4
-		b.blob(Vector3(sin(i * 1.7) * 0.8, y, 0), Vector3(r, height / 8.0 * 1.1, r * 0.9), Color("3d3633").lightened(i * 0.02), 8, 0.05)
-	var tmp := Node3D.new()
-	var mi := b.commit(tmp, "Smoke")
-	tmp.remove_child(mi)
-	mi.position = Vector3(x, 0, z)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	tmp.free()
+	# a column of soft translucent puffs (the old opaque 8-segment blobs read as piles of grey rocks over the halls)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.albedo_texture = RouteLife._puff()
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.albedo_color = Color(0.2, 0.19, 0.2, 0.5)
+	var quad := QuadMesh.new()
+	quad.material = mat
+	for i in 12:
+		var t := float(i) / 11.0
+		var mi := MeshInstance3D.new()
+		mi.mesh = quad
+		var r := 3.0 + t * 7.0
+		mi.scale = Vector3(r, r, r)
+		mi.position = Vector3(x + sin(i * 1.7) * 0.8 + t * 3.0, 1.0 + t * height, z)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 func _flash() -> StandardMaterial3D:
 	if _flash_mat == null:

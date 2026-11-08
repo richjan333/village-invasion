@@ -162,6 +162,17 @@ static func _dressing(k: Part2Kit, c: Part2Kit) -> void:
 	for lamp in [[5324.0, 5.2], [5356.0, 11.2], [5376.0, 5.2]]:
 		var y: float = lamp[1]
 		c.box(Vector3(float(lamp[0]), y + 0.4, -1.4), Vector3(2.4, 0.12, 0.5), Color("bfe9ff"), Color("bfe9ff"), 2.0)
+	# ground floor: the lower wall was a bare blue slab; transformers and a pipe run in front of it, a console and cargo near the foot of the first flight
+	for sx in [5320.0, 5332.0, 5366.0]:
+		c.box(Vector3(sx, 1.4, -2.2), Vector3(2.2, 2.8, 1.0), Color("3c4756"))
+		c.box(Vector3(sx, 2.95, -2.2), Vector3(2.4, 0.15, 1.1), DARK)
+		for j in 3:
+			var lit: Color = TEAL if j % 2 == 0 else AMBER
+			c.box(Vector3(sx, 0.9 + j * 0.6, -1.68), Vector3(1.5, 0.08, 0.03), lit, lit, 1.3)
+	c.cyl(Vector3(5340.0, 3.4, -2.6), 0.25, 60.0, STEEL, true)
+	c.box(Vector3(5302.5, 0.5, -1.2), Vector3(2.4, 1.0, 0.9), Color("5c6778"))
+	c.box(Vector3(5302.5, 1.05, -1.2), Vector3(2.5, 0.1, 1.0), DARK)
+	c.box(Vector3(5380.0, 0.4, -1.4), Vector3(1.6, 0.8, 1.0), Color("5c6778"))
 	Part4Build._sign(k, 5340.0, 9.4, "KZZRT ÆÐ-14", "PATRA 2 A 3 – NEKOUŘIT")
 	Part4Build._sign(k, 5390.0, 9.0, "ΩΩ-7 VÝTAH", "NEFUNGUJE – POUŽÍT SCHODY")
 	k.label("PATRO 1", Vector3(5316.0, 8.8, -2.2), 52, 0.0045, Color("f4efe0"), Color("1a1220"))

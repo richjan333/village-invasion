@@ -89,6 +89,17 @@ static func _add_mesh(level: Node3D, name: String, mesh: ArrayMesh) -> void:
 static func _labels(level: Node3D) -> void:
 	_label(level, "OBCHODNÍ DŮM LHOTA", Vector3(737.0, 3.84, -5.16), 0.0072, 14.0)
 	var names := ["POTRAVINY", "TEXTIL", "OBUV", "ELEKTRO", "HRAČKY", "SPORT", "KNIHY"]
+	var band := MeshInstance3D.new()      # the department names used to float on the bare wall: they get a cream sign band
+	var bm := BoxMesh.new()
+	bm.size = Vector3(30.0, 0.95, 0.04)
+	band.mesh = bm
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color(0.86, 0.82, 0.7)
+	bmat.roughness = 1.0
+	band.material_override = bmat
+	band.position = Vector3(737.0, 4.7, -5.17)
+	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	level.add_child(band)
 	for i in names.size():
 		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.7, -5.12), 0.0042, 3.0, Color(0.16, 0.13, 0.12))
 

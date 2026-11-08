@@ -23,18 +23,23 @@ Snímky „před“ a „po“ u oprav jsou v `docs/audit_pruchodu/` (horní pů
 | 6 | Hájovna / kůlna / dílna (část 3) | Holá tmavá kostka s plochou deskou místo střechy (`hut_2400.jpg`) | Sedlová střecha s okapy, komín, osvětlené okno |
 | 7 | Všechny modely z Tripa | **Lesk.** Měření v běžící hře: 1054 materiálů se spodní drsností 0.35, 441 s kovovostí 1.0 (auta, rekvizity, sousedé, mimozemšťané, sám hrdina). Matné byl jen seznam `MATTE_TRIPO` | Každý Tripo skin (`villager_tripo.apply_skin`, `kaja_tripo`) má kovovost 0, spodní drsnost 0.75–0.8 a matný odlesk. Po opravě měření (`--audit-mats`) ukazuje 0 lesklých Tripo materiálů (zbývá jen kovová pochodeň a plamen zapalovače hrdiny, což nejsou Tripo modely, a dvě terénní záplaty křižovatky) |
 
-### Neopraveno (nízká priorita / potřebuje rozhodnutí)
+### Nízká priorita (opraveno 2026-11-08)
+
+| # | Kde | Nález | Oprava |
+|---|-----|-------|--------|
+| 8 | Průmyslová zóna, vzdálené komíny | Kouř vypadal jako hromady šedých faset (neprůhledné osmiúhelníkové koule v `CivilDefense.smoke`) | Sloupec měkkých průsvitných obláčků (billboardy s texturou kouře z `RouteLife`) |
+| 9 | Přechod průmysl → pole (1340) | Velké šikmé betonové desky přes koleje a trávu | Desky menší, tenčí a téměř ploché (`zone_border.gd`) |
+| 10 | Hangár 1 | Čelo byla holá stěna | Rohové pilastry, sokl, klecové lampy nad vraty, hadicová skříňka, boční dveře, výstražný pruh |
+| 11 | Letiště, popředí | Osamělé žluté kvádry bez kontextu, červená deska volně v trávě | Žluté kvádry nahrazeny hromadou pneumatik, deska hasičáku má betonovou patku |
+| 12 | Obchodní dům Lhota | Názvy oddělení plavaly na holé stěně | Mají krémový nápisový pás |
+| 13 | Scéna ÚV, písařka | Psací stroj zakrýval obličej při nízké kameře | Stroj je nižší a blíž k ní (nezkoušeno ve snímku, záběr s ní se v dev startu nezachytil) |
+| 15 | Reaktorová věž, přízemí | Prázdná stěna a deska | Tři transformátory s kontrolkami, potrubí, bedny u paty schodů |
+
+### Neopraveno
 
 | # | Kde | Nález |
 |---|-----|-------|
-| 8 | Průmyslová zóna (1180–1300) | Kouř z komínů vypadá jako hromady šedých faset (kamení) nad střechou haly (`nalez_kour_1220.jpg`). Je to částicový kouř s hrubou texturou. |
-| 9 | Přechod průmysl → pole (1340) | Velké šikmé betonové desky leží přes koleje a trávu (`nalez_desky_1340.jpg`), v popředí působí jako plovoucí. |
-| 10 | Hangár 1 na letišti (2720–2760) | Z čelní strany jen prázdná šedá stěna s vodorovnými liniemi (`nalez_hangar_2720.jpg`), proti hustotě okolí chudé. |
-| 11 | Letiště, popředí trávy | Osamělé žluté a červené kvádry (kolové zarážky / hasičák) bez kontextu, trochu náhodné. |
-| 12 | Obchodní dům Lhota (735 m) | Nápisy OBUV / ELEKTRO / HRAČKY plují na holé šedé stěně nad červeným nápisem. |
-| 13 | Scéna ÚV, předseda a písařka | Tělo psacího stroje u písařky stojí v nízkém záběru přesně před jejím obličejem (`nalez_uv_psaci_stroj.jpg`). Záleží na dráze kamery při hraní. |
-| 14 | Děj v hlavičce (HUD) | Při přímém startu `--start=<část>` zůstává nápis „Sousedé staví barikády – hotovo za 60 s“, protože se přeskočí spouštěče. V běžné hře se přepíše; jen vývojová nesrovnalost. |
-| 15 | Reaktorová věž (5304) | Pohled zespodu je prázdný (stěna a deska), samotné jádro je vidět až od x≈5340. |
+| 14 | HUD | Při přímém startu `--start=<část>` zůstává nápis „Sousedé staví barikády – hotovo za 60 s“, protože se přeskočí spouštěče. V běžné hře se přepíše; jen vývojová nesrovnalost. |
 
 ### Co sedí
 

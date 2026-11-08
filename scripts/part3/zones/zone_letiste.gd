@@ -373,6 +373,20 @@ static func _hangar(k: Part2Kit) -> void:
 	FacadeDamage.add(HANGAR_X0, HANGAR_X1, 0.0, 9.0, HANGAR_Z + 0.14)
 	for i in 3:
 		c.box(Vector3(HANGAR_X0 + 6 + i * 14, 7.2, -12.0), Vector3(0.4, 0.2, 0.4), Color("ffe6b0"), Color("ffe6b0"), 1.2)
+	# the front used to be a bare slab: corner pilasters, a plinth, caged lamps over the doors, a hose cabinet and a side door
+	for x in [HANGAR_X0, HANGAR_X1]:
+		c.box(Vector3(x, 4.5, HANGAR_Z + 0.12), Vector3(0.9, 9.0, 0.3), Color("6d7774"))
+	c.box(Vector3(mid, 0.25, HANGAR_Z + 0.12), Vector3(w, 0.5, 0.3), Color("62695f"))
+	for side in [-1, 1]:
+		var lx: float = mid + side * w * 0.25
+		c.box(Vector3(lx, 7.1, HANGAR_Z + 0.35), Vector3(0.5, 0.3, 0.4), Color("3d4543"))
+		c.box(Vector3(lx, 6.9, HANGAR_Z + 0.4), Vector3(0.3, 0.12, 0.3), Color("ffe6b0"), Color("ffe6b0"), 1.4)
+	c.box(Vector3(HANGAR_X0 + 2.2, 1.3, HANGAR_Z + 0.2), Vector3(0.8, 1.1, 0.14), Color("c8423a"))
+	c.box(Vector3(HANGAR_X0 + 2.2, 1.35, HANGAR_Z + 0.28), Vector3(0.55, 0.7, 0.02), Color("e8e4d8"))
+	c.box(Vector3(HANGAR_X1 - 2.6, 1.15, HANGAR_Z + 0.2), Vector3(1.0, 2.3, 0.14), Color("4a5a56"))      # a side door
+	c.box(Vector3(HANGAR_X1 - 2.6, 2.45, HANGAR_Z + 0.22), Vector3(1.2, 0.15, 0.2), Color("6d7774"))
+	for i in 8:      # hazard stripe along the foot of the wall
+		c.box(Vector3(HANGAR_X0 + 3.0 + i * ((w - 6.0) / 8.0), 0.55, HANGAR_Z + 0.3), Vector3((w - 6.0) / 16.0, 0.12, 0.02), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
 	Life.finish(c)
 	hangar_doors.clear()
 	for side in [-1, 1]:

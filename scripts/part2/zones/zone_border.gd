@@ -23,8 +23,9 @@ static func build(k: Part2Kit) -> void:
 	for i in 7:
 		var x := SEAM - 8.0 + i * 2.6 + rng.randf_range(-0.8, 0.8)
 		var z := rng.randf_range(-9.0, 8.0)
-		var b := k.box(Vector3(x, 0.06, z), Vector3(rng.randf_range(1.4, 2.6), 0.14, rng.randf_range(1.0, 2.0)), Color("77766b"))
-		b.rotation_degrees = Vector3(rng.randf_range(-6, 6), rng.randf_range(0, 90), rng.randf_range(-6, 6))
+		# smaller, thinner and nearly flat: big tilted plates over the bumpy ground floated above it and over the rails
+		var b := k.box(Vector3(x, 0.0, z), Vector3(rng.randf_range(0.9, 1.6), 0.1, rng.randf_range(0.7, 1.3)), Color("77766b"))
+		b.rotation_degrees = Vector3(rng.randf_range(-2, 2), rng.randf_range(0, 90), rng.randf_range(-2, 2))
 	# a fence with a gap runs along the back, the industrial side of the hedge
 	for x in range(int(X0), int(X1), 4):
 		if absf(x - SEAM) < 5.0:
@@ -126,6 +127,6 @@ static func _town_edge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 					rod.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 	# broken slab plates in the near verge too, so the front edge is not a ruler line
 	for i in 6:
-		var b := e.box(Vector3(1343.0 + i * 2.4 + rng.randf_range(-0.6, 0.6), 0.05, rng.randf_range(4.2, 9.5)), Vector3(rng.randf_range(1.2, 2.2), 0.12, rng.randf_range(0.9, 1.6)), Color("6f6e66"))
-		b.rotation_degrees = Vector3(rng.randf_range(-5, 5), rng.randf_range(0, 90), rng.randf_range(-5, 5))
+		var b := e.box(Vector3(1343.0 + i * 2.4 + rng.randf_range(-0.6, 0.6), 0.0, rng.randf_range(4.2, 9.5)), Vector3(rng.randf_range(0.8, 1.4), 0.1, rng.randf_range(0.6, 1.1)), Color("6f6e66"))
+		b.rotation_degrees = Vector3(rng.randf_range(-2, 2), rng.randf_range(0, 90), rng.randf_range(-2, 2))
 	ZoneFields.Scenery._merge(e)
