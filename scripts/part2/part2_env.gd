@@ -4,6 +4,7 @@ extends Node
 ## smoothstep blends every numeric/color/vector value, including sky uniforms.
 
 const TRANSITION_METERS := 65.0
+const APPLY_STEP := 0.75           # metres the hero walks before the blend between two zones is recomputed
 const SKY_SHADER := preload("res://shaders/sky_p2.gdshader")
 const SKY_KEYS := ["top_color", "mid_color", "horizon_color", "ground_color", "glow_color",
 	"sun_direction", "cloud_amount", "sun_amount", "sun_disc_color", "night_amount",
@@ -19,6 +20,7 @@ var _fill: DirectionalLight3D
 var _sky_material: ShaderMaterial
 var _fixed_zone := ""
 var _last_x := INF
+var _applied := {}                 # the look that is on the environment now; an unchanged look is not written again
 var _last_frame_b := false
 var _p4_applied := false
 var _presets: Array[Dictionary] = []
@@ -242,12 +244,14 @@ func _process(delta: float) -> void:
 		_effects.visible = false
 		if not _p4_applied:
 			_p4_applied = true
+			_last_x = INF
 			_apply(Part4Story.env_preset())
 		return
 	_effects.visible = true
 	if _last_frame_b != Part2.frame_b:
 		_last_frame_b = Part2.frame_b
 		_last_x = INF
+		_applied = {}
 	var x: float = Part2.route_x(Game.player.global_position.x)
 	if _fireflies != null:
 		_fireflies.position.x = Part2.world_x(clampf(x, 1568.0, 1708.0))
@@ -258,10 +262,15 @@ func _process(delta: float) -> void:
 			_apply(preset(_fixed_zone))
 		_last_x = x
 		return
-	if x == _last_x:
+	# Writing the sky shader's uniforms (even with the same values) makes the renderer regenerate the sky's radiance map, and every
+	# environment / light write dirties its state: doing that on every frame of walking (inside a zone the look is constant) cost frames
+	# that came back as soon as the hero stood still. So: only when he moved a bit, and only when the look really differs.
+	if absf(x - _last_x) < APPLY_STEP:
 		return
 	_last_x = x
-	_apply(sample_at(x, _presets))
+	var look := sample_at(x, _presets)
+	if look != _applied:
+		_apply(look)
 
 static func sample_at(x: float, presets: Array[Dictionary] = []) -> Dictionary:
 	var values: Array[Dictionary] = presets
@@ -281,6 +290,7 @@ static func sample_at(x: float, presets: Array[Dictionary] = []) -> Dictionary:
 	return values.back()
 
 func _apply(p: Dictionary) -> void:
+	_applied = p
 	for key in ENV_KEYS:
 		_env.set(key, p[key])
 	for key in SKY_KEYS:
