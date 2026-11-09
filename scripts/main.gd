@@ -954,7 +954,10 @@ func _shot() -> void:
 			Part2.set_frame_b(float(sx) >= Part2.JUNCTION_X)
 			cam.turn_finished = Part2.frame_b
 			player.global_position.x = Part2.world_x(float(sx))
-			player.global_position.y = maxf(player.global_position.y, preload("res://scripts/part2/zones/nature.gd").height(float(sx), 0.0) + 0.1)      # on the hills of the part-3 forest
+			var nat = preload("res://scripts/part2/zones/nature.gd")
+			nat.forest3 = true      # the hills of the part-3 forest are on only while it is built: switch them on for this one query
+			player.global_position.y = maxf(player.global_position.y, nat.height(Part2.phys_x(float(sx)), 0.0) + 0.1)
+			nat.forest3 = false
 			player.velocity = Vector3.ZERO
 			cam.snap()
 			while director._next < director._encs.size() and float(director._encs[director._next].x) < float(sx) + 40.0:

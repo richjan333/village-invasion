@@ -20,6 +20,12 @@ const ZONES := [
 	{"id": "letiste", "name": "AGROLETIŠTĚ", "x0": 2590.0, "x1": 2800.0, "part": 3},
 ]
 const MAX_X3 := 2804.0
+# The forest of part 3 is physically longer than its route numbers: route x 2240..2400 is stretched over 160 + P3_EXTRA metres of terrain, and everything
+# from route 2400 on (the hut, the fields, the airfield, part 4) is simply P3_EXTRA metres further on. Route numbers (zones, encounters, rests, constants
+# of the later zones) stay the old ones; world_x / route_x do the mapping and the forest is built in physical coordinates (`phys_x`).
+const P3_FOREST_X0 := 2240.0
+const P3_FOREST_SPLIT := 2400.0
+const P3_EXTRA := 320.0
 static var part3_open := false      # Part3Story opens the road behind the farm; part 2 still ends at MAX_X
 
 # Public data/API always uses route coordinates; physics uses world coordinates.
@@ -71,6 +77,14 @@ static func build(level: Level) -> void:
 			if z.id == "fields":
 				_build_fields(root, false)
 				_build_fields(b, true)
+			elif z.id == "les3":      # built in physical coordinates, the longer forest
+				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+			elif z.x0 >= P3_FOREST_SPLIT:      # the zones after the forest keep their coordinates, the whole zone sits P3_EXTRA metres further on
+				var shifted := Node3D.new()
+				shifted.name = "Shift_" + String(z.id)
+				shifted.position.x = P3_EXTRA
+				b.add_child(shifted)
+				s.build(Part2Kit.new(shifted), z.x0, z.x1)
 			else:
 				s.build(Part2Kit.new(b if z.x0 > JUNCTION_X else root), z.x0, z.x1)
 	preload("res://scripts/visual/route_polish.gd").apply(level, root)
@@ -113,16 +127,31 @@ static func evidence() -> Array:
 
 # Mapping is determined by the route/world position, so clues on either side can
 # be registered before the swap. The 1000 m gap cannot contain gameplay.
+# Route x -> the x the builders and physics use (before the frame-B offset), and back.
+static func phys_x(r: float) -> float:
+	if r < P3_FOREST_X0:
+		return r
+	if r < P3_FOREST_SPLIT:
+		return P3_FOREST_X0 + (r - P3_FOREST_X0) * (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return r + P3_EXTRA
+
+static func route_of(p: float) -> float:
+	if p < P3_FOREST_X0:
+		return p
+	if p < P3_FOREST_SPLIT + P3_EXTRA:
+		return P3_FOREST_X0 + (p - P3_FOREST_X0) / (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return p - P3_EXTRA
+
 static func world_x(x: float) -> float:
-	return x + FRAME_B_X if x >= JUNCTION_X else x
+	return phys_x(x) + FRAME_B_X if x >= JUNCTION_X else x
 
 static func route_x(x: float) -> float:
-	return x - FRAME_B_X if x >= JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS else x
+	return route_of(x - FRAME_B_X) if x >= JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS else x
 
 static func set_frame_b(on: bool) -> void:
 	frame_b = on
 	Game.level_min_x = JUNCTION_X + FRAME_B_X - 30.0 if on else MIN_X
-	Game.level_max_x = (MAX_X3 if part3_open else MAX_X) + FRAME_B_X if on else JUNCTION_X + 30.0
+	Game.level_max_x = world_x(MAX_X3 if part3_open else MAX_X) if on else JUNCTION_X + 30.0
 
 # ZoneFields remains owned by the zone author. Adapt its generated branches at
 # the frame boundary here, without changing its route-coordinate builder API.

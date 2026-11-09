@@ -56,7 +56,7 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 		chunk += 1
 
 # A small wooden hut whose door faces the lane (z ≈ -3.1): the rest spots of Part2Checkpoints walk the hero in here.
-static func hut(k: Part2Kit, x: float, title: String, lamp := true) -> void:
+static func hut(k: Part2Kit, x: float, title: String, lamp := true, phys := false) -> void:      # phys: x is a physical x of the longer forest, not a route x
 	k.box(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("6b5d45"))
 	# a gabled roof (ridge along the lane) with eaves, a chimney and a lit window: it used to be a flat slab on a plain box
 	var front := k.box(Vector3(x, 3.18, -3.55), Vector3(5.2, 0.16, 1.85), ROOF)
@@ -73,10 +73,10 @@ static func hut(k: Part2Kit, x: float, title: String, lamp := true) -> void:
 	if lamp:
 		k.box(Vector3(x, 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)
 	k.solid(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5))
-	FacadeDamage.add(x - 2.25, x + 2.25, 0.0, 2.8, -3.15)      # stray bolts leave marks on its front
+	FacadeDamage.add(Part2.route_of(x - 2.25) if phys else x - 2.25, Part2.route_of(x + 2.25) if phys else x + 2.25, 0.0, 2.8, -3.15)      # stray bolts leave marks on its front
 
 # Low covers in front of the lane (z = +1.5), registered with Game.covers (world x) like the fields' sandbags.
-static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:
+static func covers(k: Part2Kit, xs: Array, model := "sandbags", phys := false) -> void:
 	for x in xs:
 		if model == "logs":      # a pile of three logs (the forest has no sandbags)
 			for i in 3:
@@ -86,7 +86,7 @@ static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:
 			if prop:
 				Art.merge_static(prop, [])
 		k.solid(Vector3(float(x), 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
-		var span := Vector2(Part2.world_x(float(x) - 1.3), Part2.world_x(float(x) + 1.3))
+		var span := Vector2(Part2.world_x(Part2.route_of(float(x) - 1.3) if phys else float(x) - 1.3), Part2.world_x(Part2.route_of(float(x) + 1.3) if phys else float(x) + 1.3))
 		if not Game.covers.has(span):
 			Game.covers.append(span)
 
