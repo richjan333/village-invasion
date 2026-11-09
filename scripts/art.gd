@@ -256,6 +256,8 @@ static func _model(model_name: String, outline: bool, tripo: bool) -> Node3D:
 		TRIPO_VILLAGER.apply_skin(inst)
 		if model_name in MATTE_TRIPO:
 			_matte(inst)
+			if model_name in NEEDLE_TREES:
+				_needles(inst)
 		if is_carrier and not model_name.ends_with("_panic"):
 			TRIPO_VILLAGER.measure_carry(inst, model_name.ends_with("_tuck"))
 		if (model_name in CHAR_MODELS or (is_carrier and not model_name.ends_with("_panic"))) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
@@ -331,6 +333,22 @@ static func _matte(root: Node3D) -> void:
 				_matte_cache[key] = m
 			mi.set_surface_override_material(surface, _matte_cache[key])
 
+# Conifers get a needle texture over their green crown (tripo_character.gdshader: world-space bristles, the bark stays as baked).
+const NEEDLE_TREES := ["pine", "pine2"]
+const NEEDLE_AMOUNT := 0.8      # 0 = smooth crown as before (dev: --no-needles)
+
+static func _needles(root: Node3D) -> void:
+	if "--no-needles" in OS.get_cmdline_user_args():
+		return
+	var nodes: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		nodes.append(root)
+	for mi: MeshInstance3D in nodes:
+		for surface in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(surface) as ShaderMaterial
+			if m != null:
+				m.set_shader_parameter("needle_amount", NEEDLE_AMOUNT)
+
 # Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
 const LAMP_THIN := 0.5      # across the street (pole, crossbar, horn, insulators)
 const LAMP_LOW := 0.85      # height
@@ -344,6 +362,8 @@ static func _uv_prop(model_name: String) -> Node3D:
 	TRIPO_VILLAGER.apply_skin(inst)
 	if model_name in MATTE_TRIPO:
 		_matte(inst)
+		if model_name in NEEDLE_TREES:
+			_needles(inst)
 	if model_name == "cmelak":
 		cmelak_nose(inst)
 	if model_name == "lamp":
