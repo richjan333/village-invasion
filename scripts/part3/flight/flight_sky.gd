@@ -113,14 +113,14 @@ func _mass(cx: float, cy: float, cz: float, size: float, n: int, alpha: float, r
 		var s := size * rng.randf_range(0.55, 1.0) * (1.0 - 0.35 * absf(u.x))
 		var shade := clampf(0.5 + u.y * 0.7, 0.0, 1.0)
 		var c := Color(0.7, 0.74, 0.86).lerp(Color(1.0, 0.99, 0.96), shade)
-		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0) * (1.0 - smoothstep(3500.0, 3950.0, cx))      # the clouds thin out into space
+		c.a = minf(1.0, alpha * 1.25) * rng.randf_range(0.8, 1.0)
 		if c.a < 0.03:
 			continue
 		_add_puff(p, s, c)
 
 func _build_cirrus(rng: RandomNumberGenerator) -> void:
 	var x := X0 - 200.0
-	while x < 3700.0:      # no high cirrus in space
+	while x < X1 + 200.0:
 		var cy := FlightRoute.cruise_y(x) + rng.randf_range(110.0, 220.0)
 		for i in 7:
 			var p := Vector3(x + i * rng.randf_range(10.0, 26.0), cy + rng.randf_range(-4.0, 4.0), rng.randf_range(-520.0, -300.0))
@@ -176,11 +176,11 @@ func _build_wisps(rng: RandomNumberGenerator) -> void:
 	_wisps.custom_aabb = AABB(Vector3(X0, 0, -50), Vector3(X1 - X0, 300, 100))
 	add_child(_wisps)
 
-# The cloud sea of the last section: a carpet of lumpy cumulus tops that rise from the soft floor, towers on the horizon, all warming into dusk.
+# The cloud sea of the last section (it reaches the ship, which sits in it): a carpet of lumpy cumulus tops that rise from the soft floor, towers on the horizon, all warming into dusk.
 func _build_sea(rng: RandomNumberGenerator) -> void:
 	var x := 3250.0
 	var base := FlightRoute.CLOUD_DECK_Y
-	while x < 3950.0:      # the carpet thins out and ends as the sky turns to space
+	while x < X1 - 100.0:      # the carpet runs on under the mother ship
 		var dusk := smoothstep(3800.0, 5400.0, x)
 		for i in 7:      # the carpet: 7 mounds per step, in rows from the flight plane to the far horizon
 			var z: float = [rng.randf_range(-30.0, 6.0), rng.randf_range(-60.0, -25.0), rng.randf_range(-110.0, -55.0), rng.randf_range(-190.0, -100.0), rng.randf_range(-300.0, -180.0), rng.randf_range(-450.0, -280.0), rng.randf_range(-600.0, -420.0)][i]
@@ -199,7 +199,7 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.76, 0.58), dusk)
 		var dark := Color(0.72, 0.76, 0.88).lerp(Color(0.62, 0.52, 0.72), dusk)
 		var c := dark.lerp(lit, shade)
-		c.a = rng.randf_range(0.85, 1.0) * (1.0 - smoothstep(3500.0, 3950.0, cx))
+		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:
 			continue
 		if Vector2(p.x - FlightScenery.SHIP_X, p.z - FlightScenery.SHIP_Z).length() < FlightScenery.SHIP_R + s * 0.6:

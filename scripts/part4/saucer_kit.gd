@@ -36,28 +36,44 @@ const MAGENTA := Color("e8338f")
 const AMBER := Color("ffb347")
 const STRIPE := Color("d6a93c")
 
-# The Earth in the bridge window: an unshaded marble of oceans, land and clouds with a bright limb (no textures).
-const EARTH_SHADER := """
+# The cloud sea in the bridge window: an unshaded sheet of lumpy cumulus far below the ship, warm and lit on the sun's side, violet in the hollows and
+# fading into the horizon haze (the colours of the flight's dusk, no textures).
+const CLOUD_SEA_SHADER := """
 shader_type spatial;
-render_mode unshaded;
-varying vec3 lp;
-void vertex() { lp = VERTEX; }
-float h(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-float noise(vec3 p) {
-	vec3 i = floor(p);
-	vec3 f = fract(p);
+render_mode unshaded, depth_draw_never;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(h(i), h(i + vec3(1, 0, 0)), f.x), mix(h(i + vec3(0, 1, 0)), h(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(h(i + vec3(0, 0, 1)), h(i + vec3(1, 0, 1)), f.x), mix(h(i + vec3(0, 1, 1)), h(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 5; i++) {
+		v += a * noise(p);
+		p = p * 2.03 + vec2(7.3, 1.7);
+		a *= 0.5;
+	}
+	return v;
 }
 void fragment() {
-	vec3 p = normalize(lp) * 3.0;
-	float n = noise(p) * 0.6 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.1;
-	vec3 c = mix(vec3(0.05, 0.2, 0.52), vec3(0.2, 0.42, 0.2), smoothstep(0.5, 0.56, n));
-	float cl = noise(p * 2.6 + vec3(7.0)) * 0.7 + noise(p * 6.0) * 0.3;
-	c = mix(c, vec3(0.95), smoothstep(0.55, 0.78, cl) * 0.75);
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	ALBEDO = c * (1.0 - 0.45 * fres) + vec3(0.25, 0.55, 1.0) * fres * 0.55;
+	vec2 q = wp.xz * 0.012;
+	float c = fbm(q + vec2(TIME * 0.004, 0.0));
+	float c2 = fbm(q * 2.6 + vec2(3.1, TIME * 0.006));
+	float bump = clamp(c * 0.75 + c2 * 0.35, 0.0, 1.0);
+	// light from the low sun: the side of a mound that faces it is bright
+	float lit = clamp((fbm(q + vec2(0.35, -0.5)) - c) * 5.0 + 0.55, 0.0, 1.0);
+	vec3 hollow = vec3(0.55, 0.43, 0.66);
+	vec3 top = vec3(1.0, 0.9, 0.82);
+	vec3 warm = vec3(1.0, 0.66, 0.46);
+	vec3 col = mix(hollow, mix(warm, top, smoothstep(0.35, 0.75, bump)), clamp(bump * 0.8 + lit * 0.5, 0.0, 1.0));
+	float dist = length(wp.xz - CAMERA_POSITION_WORLD.xz);
+	vec3 haze = vec3(1.0, 0.62, 0.42);
+	ALBEDO = mix(col, haze, smoothstep(250.0, 1500.0, dist));
 }
 """
 
@@ -379,33 +395,81 @@ static func _heal_panels(k: Part2Kit) -> void:
 		AlienScript.apply(k.label("OŠETŘOVNA", Vector3(x, 2.15, -0.95), 44, 0.004, Color("f4efe0")))
 		k.light(Vector3(x, 2.2, 0.6), Color("ffd8d8"), 0.9, 6.0)
 
-# The bridge: a wide window on the Earth, the commander's desk, the helm, a door that closes behind the hero.
+# Cumulus mounds rising out of the cloud sea along the window's horizon: soft puff sprites (like the flight's sea), pink-lit on the sun's side,
+# violet in the shade, nearer and lower ones in front, towers in the far rows.
+static func _cloud_banks(k: Part2Kit, xa: float, xb: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var pos: Array[Transform3D] = []
+	var col: Array[Color] = []
+	var x := xa
+	while x < xb:
+		for row in 3:
+			var z := -120.0 - 170.0 * row - rng.randf_range(0.0, 70.0)
+			var size := rng.randf_range(26.0, 44.0) * (1.0 + 0.5 * row)
+			var base := -12.0 + rng.randf_range(-3.0, 5.0) + row * 3.0
+			var n := 10 + row * 3
+			for i in n:
+				var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.1, 0.9), rng.randfn(0.0, 0.3)).limit_length(1.0)
+				var p := Vector3(x + u.x * size * 1.4, base + u.y * size * 0.55, z + u.z * size * 0.5)
+				var s := size * rng.randf_range(0.45, 0.85)
+				var shade := smoothstep(0.1, 0.8, u.y + rng.randf_range(-0.15, 0.15))
+				var c := Color(0.5, 0.38, 0.62).lerp(Color(1.0, 0.8, 0.64), shade)
+				c.a = rng.randf_range(0.9, 1.0)
+				pos.append(Transform3D(Basis.from_scale(Vector3.ONE * s), p))
+				col.append(c)
+		x += rng.randf_range(70.0, 120.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = pos.size()
+	for i in pos.size():
+		mm.set_instance_transform(i, pos[i])
+		mm.set_instance_color(i, col[i])
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_keep_scale = true
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = RouteLife._puff()
+	mat.disable_fog = true
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(xa - 200.0, -50.0, -900.0), Vector3(xb - xa + 400.0, 300.0, 900.0))
+	mi.name = "WindowClouds"
+	k.root.add_child(mi)
+
+# The bridge: a wide window on the sea of clouds, the commander's desk, the helm, a door that closes behind the hero.
 static func _bridge(k: Part2Kit) -> void:
 	var x0 := BRIDGE_X0
 	var x1 := X1
 	_floor(k, x0, x1, Color("2f3646"))
-	# back wall with one huge window (no wall there: the sky behind is the starfield) and the Earth hanging in it
+	# back wall with one huge window (no wall there: the dusk sky behind, with the cloud sea under it)
 	k.box(Vector3((x0 + x1) * 0.5, 0.9, -6.0), Vector3(x1 - x0, 1.8, 0.4), PANEL)
 	k.box(Vector3((x0 + x1) * 0.5, 9.7, -6.0), Vector3(x1 - x0, 2.6, 0.4), PANEL)
 	for px in [x0 + 0.5, x0 + 28.0, x0 + 56.0, x1 - 0.5]:
 		k.box(Vector3(px, 5.5, -6.0), Vector3(1.0, 11.0, 0.5), DARK)
 	k.box(Vector3((x0 + x1) * 0.5, 8.6, -5.8), Vector3(x1 - x0, 0.12, 0.08), MAGENTA, MAGENTA, 1.8)
-	var earth := MeshInstance3D.new()
-	var es := SphereMesh.new()
-	es.radius = 46.0
-	es.height = 92.0
-	es.radial_segments = 48
-	es.rings = 24
-	earth.mesh = es
+	var sea := MeshInstance3D.new()      # the cloud sea far below the window (a big flat sheet; the shader makes the mounds)
+	var sm := PlaneMesh.new()
+	sm.size = Vector2(3600.0, 2400.0)
+	sea.mesh = sm
 	var shader := Shader.new()
-	shader.code = EARTH_SHADER
+	shader.code = CLOUD_SEA_SHADER
 	var em := ShaderMaterial.new()
 	em.shader = shader
-	earth.material_override = em
-	earth.position = Vector3(x0 + 62.0, -32.0, -90.0)
-	earth.rotation_degrees = Vector3(18, 35, 10)
-	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	k.root.add_child(earth)
+	sea.material_override = em
+	sea.position = Vector3(x0 + 62.0, -7.0, -1200.0)
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.root.add_child(sea)
+	_cloud_banks(k, x0 - 120.0, x1 + 120.0)
 	for lx in [x0 + 12.0, x0 + 36.0, x0 + 60.0, x0 + 84.0]:
 		_light(k, lx, 8.0, Color("ffd2f0"), 1.0, 16.0)
 	# the commander's desk and control consoles (the desk is the boss's cover in phase 1)

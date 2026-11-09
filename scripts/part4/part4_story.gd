@@ -54,13 +54,15 @@ const ROOMS := [[5000.0, "MATEŘSKÁ LOĎ – PŘISTÁVACÍ PALUBA"], [5060.0, "
 static func env_preset() -> Dictionary:
 	var p := Part2EnvController.preset("letiste")
 	p.merge({
-		"sun_rotation": Vector3(-42, -20, 0), "sun_color": Color("c4d6ff"), "sun_energy": 0.6,
+		# the ship floats in a sea of clouds under the dusk sky the flight ended in (FlightLevel._dusk_tick): low orange sun, no stars, thick cloud cover
+		"sun_rotation": Vector3(-24, -20, 0), "sun_color": Color("ffb27a"), "sun_energy": 0.85,
 		"fill_rotation": Vector3(-20, 150, 0), "fill_color": Color("b49cff"), "fill_energy": 0.3,
-		"shadow_opacity": 0.7, "ambient_light_color": Color("8f9cc0"), "ambient_light_energy": 0.9,
-		"fog_light_color": Color("0b1224"), "fog_density": 0.0004,
-		"top_color": Color("010208"), "mid_color": Color("04061a"), "horizon_color": Color("0a1230"), "ground_color": Color("010208"),
-		"glow_color": Color("1b2a58"), "sun_disc_color": Color("000000"), "sun_amount": 0.0, "night_amount": 1.0, "star_amount": 1.0,
-		"cloud_amount": 0.0, "hill_amount": 0.0, "glow_intensity": 0.4,
+		"shadow_opacity": 0.7, "ambient_light_color": Color("a39cc4"), "ambient_light_energy": 0.9,
+		"fog_light_color": Color("e3a58f"), "fog_density": 0.0004,
+		"top_color": Color(0.27, 0.3, 0.6), "mid_color": Color(0.82, 0.46, 0.52), "horizon_color": Color(1.0, 0.6, 0.38), "ground_color": Color(0.95, 0.66, 0.55),
+		"glow_color": Color(1.0, 0.72, 0.45), "sun_disc_color": Color(1.0, 0.92, 0.78), "sun_amount": 0.8, "sun_direction": Vector3(0.5, 0.1, -1.0),
+		"night_amount": 0.0, "star_amount": 0.0,
+		"cloud_amount": 0.9, "hill_amount": 0.0, "glow_intensity": 0.3,
 	}, true)
 	return p
 
@@ -205,7 +207,7 @@ func _arrival() -> void:
 	await hud.card_in("4. část – Talíř", "Hřbet mateřské lodi", "Čmelák stojí na přistávací ploše. Někde pod podlahou je osmdesát krav.", 0.6, 3.4)
 	await hud.card_out(0.9)
 	var lines := [
-		["Kája: Tak. Dole je Země, nahoře žádná obloha a přede mnou vchod. Normální úterý.", 3.6],
+		["Kája: Tak. Dole samé mraky, nahoře večerní obloha a přede mnou vchod. Normální úterý.", 3.6],
 		["Kája: Čmeláku, nikam nelétej. Vrátím se i s kravama.", 3.0],
 	]
 	for l in lines:
