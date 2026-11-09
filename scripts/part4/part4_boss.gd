@@ -308,7 +308,7 @@ func _fire_fan(n: int, spread: float) -> void:
 	var ang := atan2(base.y, base.x)
 	for i in n:
 		var a := ang + (float(i) - float(n - 1) * 0.5) * spread
-		var p := Projectile.new()
+		var p := Projectile.make()
 		p.damage = 7
 		p.velocity = Vector3(cos(a), sin(a), 0.0) * 8.0
 		p.color = Color(1.0, 0.35, 0.75)

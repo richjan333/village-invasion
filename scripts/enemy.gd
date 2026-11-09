@@ -409,7 +409,7 @@ func _fire_projectile() -> void:
 		ctw.tween_property(_cannon, "position:x", _cannon_x, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		if _loco:
 			_loco.recoil(0.7)
-	var p := Projectile.new()
+	var p := Projectile.make()
 	p.damage = cfg.dmg
 	p.arena = arena
 	p.velocity = dir * (9.0 if kind == "heavy" else 8.0)
