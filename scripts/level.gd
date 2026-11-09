@@ -1730,10 +1730,16 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		cr.rotation_degrees.y = -90.0
 	# the invasion in the side street: aliens dash across it (never toward the main street and the hero), neighbours flee, a heavy at the far end,
 	# a drone and a saucer with a beam
-	_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
-	_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
-	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx + 0.2, -30.0, 3.2, rng)
-	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx - 0.5, -36.0, 3.0, rng)
+	# every street plays its own scene on a loop (SideStreetLife: crossfire, abduction, chase, drone hunt); the plain dashing runners only run in the abduction and drone streets
+	var scene := SideStreetLife.variant_for(gx)
+	if scene == 1 or scene == 3:
+		_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
+		_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
+	else:
+		rng.randf()
+		rng.randf()
+	rng.randi()
+	rng.randi()
 	_street_actor("heavy", gx, -52.0, 0.9, rng)
 	var drone := _street_actor("drone", gx, -26.0, 1.0, rng)
 	if drone:
@@ -1756,6 +1762,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		beam.position = Vector3(ufo.position.x, 8.5, ufo.position.z)
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(beam)
+	SideStreetLife.attach(self, gx, Vector3(ufo.position.x, 0.0, ufo.position.z) if ufo else Vector3.ZERO)
 	# the end of the street: a wall of trees
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)

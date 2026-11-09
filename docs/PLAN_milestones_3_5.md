@@ -55,3 +55,7 @@ Nápady na příště: talíř jako bonus (zdraví/náboje), obchodní dům s vc
 
 ## Editace mapy v Godotu (hotovo 12. 10., větev `testing-tour`)
 Etapa 1: statická geometrie je ve scéně (`Block`, `Solid`, `Underground`: silnice, chodník, trávníky, dlažba, podzemí). Etapa 2: logika je v markerech (`NeighbourSpot`, `BarricadeSpot`, `ParkedCar`); `level.gd` je při startu přečte a vytvoří z nich sousedy, barikády a kryty. Popis a seznam toho, co v souboru není: `docs/EDIT_IN_GODOT.md`. Zbývá: nápisy a světla lamp jako uzly, aréna `Square` jako scéna, nástroj „přegeneruj jen jeden úsek“, případně editor přímo ve hře.
+
+## Boční ulice: živé scény (2026-11-09)
+Odložená položka z playtestu 22. 10. („animace v bočních ulicích trošičku zlepšit“). Každá odbočka přehrává vlastní smyčku (`scripts/side_street_life.gd`, `SideStreetLife`, volá ji `Level._side_street`): 1. přestřelka přes ulici (sousedé a ufon, střely oběma směry, záblesky, úhyb), 2. únos (paprsek zvedá souseda, střelec na chodníku pálí na talíř), 3. honička (soused prchá k brance, ufon ho dohání, přestřelí a vrací se), 4. dron s reflektorem a sousedé před ním. Pořadí podle polohy (`variant_for`). Scény leží kousek za ústím (z −6 až −30), protože dál je ulice schovaná za hořící zátarasem. Nic není v `scenery.tscn` a nic se nepočítá do `Game.npcs_*`; mimo dosah hrdiny (55 m) se nic nehýbe.
+
