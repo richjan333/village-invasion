@@ -624,46 +624,69 @@ func fade_black(to_alpha: float, seconds: float) -> void:
 
 var _card_label: Label
 
+var _card_gen := 0          # bumped by every card_in; a card_out / typing loop that was overtaken by a newer card leaves it alone
+
 func card_in(place: String, time: String, description: String, fade := 0.9, hold := 3.2) -> void:
-	_card = ColorRect.new()
-	_card.color = Color(0, 0, 0, 0)
-	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_card)
-	_card_label = Label.new()
-	_card_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_label.add_theme_font_size_override("font_size", int(30 * K_FULL))
-	_card_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
-	_card.add_child(_card_label)
-	var tw := create_tween()
-	tw.tween_property(_card, "color:a", 1.0, fade)
-	await tw.finished
+	_card_gen += 1
+	var gen := _card_gen
+	# A card that is still on screen (or on its way out) is taken over, not replaced: two stacked black cards, or the old card's
+	# card_out freeing the new one, made the hand-over (end of part 2 -> part 3) flicker.
+	if _card == null or not is_instance_valid(_card):
+		_card = ColorRect.new()
+		_card.color = Color(0, 0, 0, 0)
+		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_card)
+		_card_label = Label.new()
+		_card_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_card_label.add_theme_font_size_override("font_size", int(30 * K_FULL))
+		_card_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
+		_card.add_child(_card_label)
+	var card := _card
+	var label := _card_label
+	label.text = ""
+	if _card_tw != null and _card_tw.is_valid():
+		_card_tw.kill()
+	_card_tw = create_tween()
+	_card_tw.tween_property(card, "color:a", 1.0, fade)
+	await _card_tw.finished
+	if gen != _card_gen or not is_instance_valid(label):      # dismissed or taken over while it was fading in
+		return
 	var head := "%s\n%s\n\n" % [place.to_upper(), time]
 	var total := description.length()
 	var typed_time := minf(hold * 0.7, total * 0.045)
 	var t := 0.0
 	while t < hold:
-		if not is_instance_valid(_card_label):      # the card was dismissed (part 3 starts on Enter) while it was still typing
+		if gen != _card_gen or not is_instance_valid(label):      # the card was dismissed (part 3 starts on Enter) while it was still typing
 			return
 		var n := int(clampf(t / maxf(typed_time, 0.01), 0.0, 1.0) * total)
-		_card_label.text = head + description.substr(0, n)
+		label.text = head + description.substr(0, n)
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	if is_instance_valid(_card_label):
-		_card_label.text = head + description
+	if gen == _card_gen and is_instance_valid(label):
+		label.text = head + description
+
+var _card_tw: Tween
 
 func card_out(fade := 1.0) -> void:
-	if _card == null:
+	if _card == null or not is_instance_valid(_card):
 		return
+	var card := _card
+	var gen := _card_gen
 	_card_label.text = ""
-	var tw := create_tween()
-	tw.tween_property(_card, "color:a", 0.0, fade)
-	await tw.finished
-	_card.queue_free()
-	_card = null
+	if _card_tw != null and _card_tw.is_valid():
+		_card_tw.kill()
+	_card_tw = create_tween()
+	_card_tw.tween_property(card, "color:a", 0.0, fade)
+	await _card_tw.finished
+	if gen != _card_gen:      # a newer card took this one over while it faded: it is that card's now
+		return
+	card.queue_free()
+	if _card == card:
+		_card = null
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	_hint.text = text
