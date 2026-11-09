@@ -37,8 +37,11 @@ enum Look { TOON, PATTERN, SOIL, SHINY }
 		_rebuild()
 @export var energy := 0.0:
 	set(v):
+		var was := energy
 		energy = v
-		_rebuild()
+		# Pulsing glows set this every frame: when it only changes the strength (not on <-> off) just feed the shader, no rebuild.
+		if not _live_energy(was):
+			_rebuild()
 @export var outline := false:
 	set(v):
 		outline = v
@@ -57,6 +60,22 @@ enum Look { TOON, PATTERN, SOIL, SHINY }
 @export var cast_shadows := true
 
 var _suspend := false
+var _live_mat: ShaderMaterial          # private copy of the material, made on the first live energy change
+
+# Updates the glow strength in place. False = a full rebuild is needed (not built yet, glow switched on / off, other look).
+func _live_energy(was: float) -> bool:
+	if _suspend or not is_inside_tree() or mesh == null or (was > 0.0) != (energy > 0.0) or energy <= 0.0:
+		return false
+	if look != Look.TOON and look != Look.SHINY:
+		return false
+	if _live_mat == null:
+		var base := material_override as ShaderMaterial
+		if base == null:
+			return false
+		_live_mat = base.duplicate() as ShaderMaterial       # the cached material is shared by every block with the same look
+		material_override = _live_mat
+	_live_mat.set_shader_parameter("emission_energy" if look == Look.SHINY else "emission_power", energy)
+	return true
 
 func _validate_property(property: Dictionary) -> void:
 	# the generated mesh and materials are never stored in the scene
@@ -69,6 +88,7 @@ func _ready() -> void:
 func _rebuild() -> void:
 	if _suspend or not is_inside_tree():
 		return
+	_live_mat = null
 	if shape == Shape.BOX:
 		var bm := BoxMesh.new()
 		bm.size = size
