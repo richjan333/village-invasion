@@ -72,6 +72,7 @@ var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": fa
 var bot := false
 var god := false            # cheat (F1): no damage
 var inf_ammo := false       # cheat (F2): never runs dry
+var street_mode := false     # inside a side street (MilanRescue): the arena controls outside the square (Arena must not switch them off)
 var arena := false          # the square (milestone 6): the hero moves in X and Z, aims over the ground and fires level, the camera looks down
 var arena_aim := Vector3.RIGHT
 var arena_min := Vector2(-1e9, -1e9)     # x / z limits of the arena (set by Arena once the fight begins)
@@ -619,6 +620,12 @@ func _arena_step(delta: float) -> void:
 			mv.y = jy
 	if mv.length() > 1.0:
 		mv = mv.normalized()
+	var cam_yaw := 0.0
+	var vcam := get_viewport().get_camera_3d()
+	if vcam and "view_yaw" in vcam:
+		cam_yaw = float(vcam.get("view_yaw"))
+	if cam_yaw != 0.0:      # the controls follow the camera: D goes to the screen's right, W away from the camera
+		mv = Vector2(mv.x * cos(cam_yaw) + mv.y * sin(cam_yaw), -mv.x * sin(cam_yaw) + mv.y * cos(cam_yaw))
 	var hv0 := Vector2(velocity.x, velocity.z)
 	var hv := _approach(hv0, mv * SPEED, SPEED, is_on_floor(), delta)
 	velocity.x = hv.x
