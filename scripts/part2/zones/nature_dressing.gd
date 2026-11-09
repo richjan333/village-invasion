@@ -145,7 +145,7 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIE
 		Nature.scatter(root, "tree_dead", dead, PackedColorArray(), "Suche_%d" % start, 0.0)
 
 # ---------------------------------------------------------------- forest
-static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend_end := false) -> void:
+static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend_end := false, z_back := -36.0) -> void:
 	var root := _holder(k, "NatureForest")
 	Nature.ridge = 1.6
 	Nature.ridge_far = 34.0
@@ -157,6 +157,9 @@ static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend
 		c = c.lerp(Color("557a48"), clampf(Nature._n().get_noise_2d(x * 3.1, z * 3.1 + 40.0) * 2.0 - 0.3, 0.0, 0.6))   # moss
 		if h < -0.12:
 			c = c.darkened(0.2)
+		var pond := Nature.pond_mask(x, z)      # (only the part-3 forest has one) wet dark mud around and under the water
+		if pond > 0.0:
+			c = c.lerp(Color("26332c"), clampf(pond * 1.6, 0.0, 0.85))
 		# the floor fades into the field colour over the first (and, in part 3, the last) 16 m: no hard colour step across the lane where the zones meet
 		var t := 1.0 - (x - x0) / 16.0
 		if blend_end:
@@ -164,7 +167,7 @@ static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend
 		if t > 0.0:
 			c = c.lerp(field_c.call(x, z, h), smoothstep(0.0, 1.0, t))
 		return c
-	Nature.terrain(root, x0, x1, -36.0, 12.0, colorer, AMP_W, 1.0, -0.05, "ForestTerrain", 40.0, 0.0, path)
+	Nature.terrain(root, x0, x1, z_back, 12.0, colorer, AMP_W, 1.0, -0.05, "ForestTerrain", 40.0, 0.0, path)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7402
 	var dark := Color("c8f0d8") * 1.6

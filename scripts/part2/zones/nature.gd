@@ -53,11 +53,37 @@ static func lane_h(x: float, z: float) -> float:
 	var n := _noise.get_noise_2d(x * 1.6 + 700.0, z * 0.12) * 0.7 + _noise2.get_noise_2d(x * 0.9 + 300.0, z * 0.1) * 0.5 + _noise2.get_noise_2d(x * 1.4 + 90.0, z * 0.25 + 40.0) * 0.3
 	return e * LANE_BUMP * (n * 1.2 + 0.05)
 
+# The forest behind the farm (part 3) rolls in real hills: a long climb and descent, a pond in the valley between, a second smaller rise to the
+# gamekeeper's hut (flat again from HILL3_END, where the hut and the rest spot stand). It is the same at every z (a hill, not a bump of the lane),
+# and a bit higher towards the back so the woods climb into the haze. Route x; 0 outside HILL3_A..HILL3_END.
+const HILL3_A := 2250.0
+const HILL3_END := 2398.0
+const POND_X0 := 2328.0
+const POND_X1 := 2346.0
+const POND_Z := Vector2(-9.5, 4.5)      # the pond's extent in z (the hero walks across it at z = 0)
+const POND_DEPTH := 1.25
+static func hill3(x: float, z: float) -> float:
+	if x <= HILL3_A or x >= HILL3_END:
+		return 0.0
+	var hill_a := 3.4 * pow(sin(PI * clampf((x - 2252.0) / (2318.0 - 2252.0), 0.0, 1.0)), 2.0)
+	var hill_b := 2.3 * pow(sin(PI * clampf((x - 2352.0) / (HILL3_END - 2352.0), 0.0, 1.0)), 2.0)
+	var back := (1.0 + 0.7 * smoothstep(8.0, 34.0, -z)) * (1.0 - smoothstep(54.0, 70.0, -z))      # the woods climb into the haze and sink again at the far edge of the mesh
+	var h := (hill_a + hill_b) * back
+	h -= POND_DEPTH * pond_mask(x, z)      # the pond bowl cuts the valley floor
+	return h
+
+# 0..1: the pond bowl (steep banks at both ends, rounded in z).
+static func pond_mask(x: float, z: float) -> float:
+	var along := smoothstep(POND_X0 - 1.0, POND_X0 + 2.5, x) * (1.0 - smoothstep(POND_X1 - 2.5, POND_X1 + 1.0, x))
+	var zc := (POND_Z.x + POND_Z.y) * 0.5
+	var zh := (POND_Z.y - POND_Z.x) * 0.5
+	return along * (1.0 - smoothstep(zh * 0.55, zh, absf(z - zc)))
+
 # Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
 static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	var d := maxf(absf(z) - LANE, 0.0)
 	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
-	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d))
+	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d)) + hill3(x, z)
 	if w <= 0.0:
 		return lane
 	var n := _n()

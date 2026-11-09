@@ -13,7 +13,9 @@ const ROOF := Color("414e51")
 # (The dirt road and its two wheel ruts are painted into the bumpy terrain: Dressing.road_path, see Nature.ground_material.)
 
 # Rows of trees behind the lane, batched per 30 m chunk (like the night forest), with an opening around `gaps`.
-static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models: Array, rows := 3, gaps: Array = []) -> void:
+# `spread` > 1 thins the rows (trunks further apart along x); `row_step` is the depth between rows; `z_first` where the first row stands;
+# `keepouts` are Rect2 (x, z, width, depth) areas with no trunks (the pond).
+static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models: Array, rows := 3, gaps: Array = [], spread := 1.0, row_step := 6.0, z_first := -6.5, keepouts: Array = []) -> void:
 	var chunk := 0
 	var x := x0
 	while x < x1:
@@ -24,9 +26,9 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_base + chunk
 		for row in rows:
-			var count := 10 if row == 0 else 8
+			var count := int((10 if row == 0 else 8) / spread)
 			for i in count:
-				var tx := x + i * (3.0 if row == 0 else 3.9) + rng.randf_range(-1.3, 1.3)
+				var tx := x + i * (3.0 if row == 0 else 3.9) * spread + rng.randf_range(-1.3, 1.3) * spread
 				if tx > x1:
 					continue
 				var skip := false
@@ -35,7 +37,12 @@ static func tree_rows(k: Part2Kit, x0: float, x1: float, seed_base: int, models:
 						skip = true
 				if skip:
 					continue
-				var tz := -6.5 - row * 6.0 + rng.randf_range(-2.2, 2.2)
+				var tz := z_first - row * row_step + rng.randf_range(-2.2, 2.2)
+				for ko in keepouts:
+					if (ko as Rect2).has_point(Vector2(tx, tz)):
+						skip = true
+				if skip:
+					continue
 				var model: String = models[(i + row + chunk) % models.size()]
 				var tree := t.prop(model, Vector3(tx, Nature.height(tx, tz, Dressing.AMP_W) - 0.05, tz), rng.randf_range(1.9, 2.8) + row * 0.14, rng.randf_range(0, 360), false, false)
 				if tree:
@@ -73,7 +80,7 @@ static func covers(k: Part2Kit, xs: Array, model := "sandbags") -> void:
 	for x in xs:
 		if model == "logs":      # a pile of three logs (the forest has no sandbags)
 			for i in 3:
-				k.cyl(Vector3(float(x), 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338"))
+				k.cyl(Vector3(float(x), Nature.height(float(x), 1.5, Dressing.AMP_W) + 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338"))
 		else:
 			var prop := k.prop(model, Vector3(float(x), Nature.height(float(x), 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
 			if prop:
