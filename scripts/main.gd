@@ -272,6 +272,13 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(level, player, cam, hud)
+	if not _flag("--nomilan"):
+		milan_rescue = MilanRescue.new()
+		milan_rescue.name = "MilanRescue"
+		add_child(milan_rescue)
+		milan_rescue.setup(level, player, spawner, hud)
+		if _opt("--milan-test=") != "":
+			milan_rescue.dev_test.call_deferred(_opt("--milan-test="))
 	_vb_car = VbCar.new()
 	_vb_car.name = "VbCar"
 	add_child(_vb_car)
@@ -474,6 +481,7 @@ func _run_intro() -> void:
 	story.begin()
 
 var _vb_car: VbCar
+var milan_rescue: MilanRescue      # the optional side quest of part 1: save uncle Milan at the second side street
 const VB_CAR_X := 560.0      # the patrol car with the pistol: a good way into the housing estate, well before the Committee
 
 func _start_play() -> void:
@@ -532,6 +540,8 @@ func _process(delta: float) -> void:
 		var near := level.nearest_interactable()
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
+		elif milan_rescue != null and milan_rescue.interact(near):
+			pass
 		elif Part4Story.active and part4 != null and part4.interact(near):
 			pass
 		elif Game.part3 and part3 != null and part3.interact(near):
