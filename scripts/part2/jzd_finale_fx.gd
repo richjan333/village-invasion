@@ -239,6 +239,8 @@ func on_depart() -> void:
 func _process(delta: float) -> void:
 	if not Game.part2 or saucer == null or not saucer.visible:
 		return
+	if finale.state == JzdFinale.State.DONE:      # only the far silhouette is left; its lights stay as they were (part 3 runs for ages after this)
+		return
 	_t += delta
 	# Hover bob and a lean into the direction of travel.
 	var dx := saucer.position.x - _last_saucer_x

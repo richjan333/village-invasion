@@ -330,6 +330,10 @@ func _ready() -> void:
 		_democrowd.call_deferred()
 	if _flag("--perftest"):
 		_perftest.call_deferred()
+	if _flag("--cardtest"):
+		var ct: Node = load("res://scripts/dev/card_test.gd").new()
+		add_child(ct)
+		ct.run.call_deferred(self)
 	if _opt("--pondprobe") != "":
 		var pp: Node = load("res://scripts/dev/pond_probe.gd").new()
 		add_child(pp)

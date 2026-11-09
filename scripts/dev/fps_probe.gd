@@ -5,6 +5,11 @@ extends Node
 func run(main: Node) -> void:
 	await get_tree().create_timer(4.0).timeout
 	var secs := 60.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hitchab="):
+			await _hitch_ab(main, a.substr(10).split(","))
+			get_tree().quit()
+			return
 	if OS.get_cmdline_user_args().has("--bisect"):
 		await _bisect(main)
 		get_tree().quit()
@@ -70,6 +75,8 @@ func run(main: Node) -> void:
 		acc += d
 		n += 1
 		worst = maxf(worst, d)
+		if OS.get_cmdline_user_args().has("--hitches") and d > 0.03:
+			print("HITCH t=%.2f dt=%.0fms x=%.1f script=%.0f phys=%.0f draws=%d objs=%d" % [t, d * 1000.0, Part2.route_x(main.player.global_position.x), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		proc += Performance.get_monitor(Performance.TIME_PROCESS)
 		phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
@@ -167,3 +174,55 @@ func _bisect(main: Node) -> void:
 				base_sum = sum / maxi(cnt, 1)
 			else:
 				print("BISECT %-28s n=%3d  off: %.1f ms (worst %.0f)   base before: %.1f ms   x=%.0f" % [key, off.size(), sum / maxi(cnt, 1) * 1000.0, worst * 1000.0, base_sum * 1000.0, Part2.route_x(p.global_position.x)])
+
+
+# `--hitchab=a,b,c` (with --p3ride): 3 s windows, each with one thing switched off (env | shadow | a script file name); counts the frames over 30 ms.
+func _hitch_ab(main: Node, keys: PackedStringArray) -> void:
+	var env := main.get_node("Part2EnvController") as Part2EnvController
+	var sun_on: bool = env._sun.shadow_enabled
+	var all := {}
+	for d in main.find_children("*", "", true, false):
+		if d.is_processing() or d.is_physics_processing():
+			var sc: Script = d.get_script()
+			if sc and d != self:
+				var k := sc.resource_path.get_file()
+				if not all.has(k):
+					all[k] = []
+				all[k].append(d)
+	var list := ["base"]
+	list.append_array(keys)
+	list.append("base")
+	for key in list:
+		var saved := []
+		match key:
+			"env":
+				env.set_process(false)
+			"shadow":
+				env._sun.shadow_enabled = false
+			"base":
+				pass
+			_:
+				for n in all.get(key, []):
+					saved.append([n, n.is_processing(), n.is_physics_processing()])
+					n.set_process(false)
+					n.set_physics_process(false)
+		var t := 0.0
+		var hit := 0
+		var cnt := 0
+		var sum := 0.0
+		while t < 3.0:
+			await get_tree().process_frame
+			var d := get_process_delta_time()
+			t += d
+			if t > 0.4:
+				cnt += 1
+				sum += d
+				if d > 0.03:
+					hit += 1
+		env.set_process(true)
+		env._sun.shadow_enabled = sun_on
+		for e in saved:
+			if is_instance_valid(e[0]):
+				e[0].set_process(e[1])
+				e[0].set_physics_process(e[2])
+		print("HITCHAB %-22s hitches=%2d of %3d frames  avg %.1f ms  x=%.0f" % [key, hit, cnt, sum / maxi(cnt, 1) * 1000.0, Part2.route_x(main.player.global_position.x)])

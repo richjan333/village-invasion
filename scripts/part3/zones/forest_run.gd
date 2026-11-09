@@ -12,7 +12,7 @@ const WATER_Y := -0.42
 const HURDLES := [[2263.0, 0.45, 4.0], [2317.0, 0.45, -8.0], [2392.0, 0.47, 6.0], [2428.0, 0.45, -5.0], [2460.0, 0.47, 9.0], [2522.0, 0.45, 3.0],
 	[2572.0, 0.47, -7.0], [2616.0, 0.45, 5.0], [2662.0, 0.45, -4.0], [2694.0, 0.47, 8.0]]      # x, scale of the `log` model (4 m long at 1.0), yaw
 const TRAPS := [2301.0, 2412.0, 2446.0, 2566.0, 2604.0, 2702.0]
-const LEDGES := [2344.0, 2586.0]      # two steps of stone (the second needs a jump)
+const LEDGES := [2322.0, 2586.0]      # two steps of stone (the second needs a jump); the first one used to stand on the rim of the pond (2344), the hero had to jump over it onto the bank before the first stone
 # Stepping stones: model -> [width, height] of the model at scale 1 (rocks are scaled so their top is at the same height above the bowl floor)
 const KIT := {"rock_a": [1.11, 1.0], "rock_b": [1.02, 1.0], "log": [2.9, 1.61], "rock_moss": [1.93, 2.0]}
 static var falls := 0      # times the hero fell into the water (tests)
@@ -177,10 +177,11 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 		var rz := rng.randf_range(cz - zh * 0.9, -4.0) if i % 2 == 0 else rng.randf_range(2.0, minf(cz + zh, 5.0))
 		k.prop("fern", Vector3(rx, maxf(_h(rx, rz), WATER_Y - 0.1), rz), rng.randf_range(0.9, 1.5), rng.randf() * 360.0, false, false)
 	P3Details._mist(k, x0 - 2.0, x1 + 2.0, 8815 + int(x0), Color(0.9, 0.86, 0.78, 0.2), -2.5, 0.2)
-	var area := Area3D.new()
+	var area: Area3D = preload("res://scripts/part3/zones/water_hazard.gd").new()
 	area.name = "WaterHazard"
 	area.collision_layer = 0
 	area.collision_mask = 2
+	area.set("water_y", WATER_Y)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(x1 - x0 - 0.4, 1.0, zh * 2.0)
@@ -190,7 +191,7 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 	k.root.add_child(area)
 	var bank_w := x0 - 2.2
 	var bank_e := x1 + 2.2
-	area.body_entered.connect(func(body: Node3D) -> void:
+	var fish := func(body: Node3D) -> void:
 		if not (body is Player):
 			return
 		var p := body as Player
@@ -201,4 +202,6 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 		p.global_position = k.root.to_global(Vector3(bx, _h(bx) + 0.1, 0.0))
 		Fx.burst(area.global_position + Vector3(0, 0.9, 0), Color(0.6, 0.8, 0.9), 16, 3.5, 0.08, 0.6, 9.0)
 		Sfx.play("hurt", -6.0, 0.7)
-		p.take_damage(6, "water"))
+		p.take_damage(6, "water")
+	area.set("on_fish", fish)
+	area.body_entered.connect(fish)
