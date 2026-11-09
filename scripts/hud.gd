@@ -355,7 +355,7 @@ func _process(delta: float) -> void:
 		_fit(_cover_label, 520.0)
 		_cover_label.offset_right = _cover_label.offset_left + _cover_label.custom_minimum_size.x
 		_cover_label.offset_top = -34.0 - 40.0
-	var route_position := Part2.route_x(player.global_position.x) if player and Game.part2 else (player.global_position.x if player else 0.0)
+	var route_position := Part2.route_x(player.global_position.x) if player and Game.part2 else (MilanRescue.main_x(player.global_position.x) if player else 0.0)
 	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
 	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]

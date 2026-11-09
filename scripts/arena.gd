@@ -41,10 +41,12 @@ func _physics_process(delta: float) -> void:
 	if player == null or Game.state != Game.State.PLAY or Game.part2:      # part 2 walks east of the square in the side view
 		return
 	var x := player.global_position.x
+	if x > Level.MAX_X + 50.0:      # far behind the level: the side-street copy of the Milan quest (MilanRescue)
+		return
 	# entering and leaving the arena controls (the camera blends on its own)
 	if not player.arena and x > Level.SQ_X0 + 1.0:
 		player.set_arena(true)
-	elif player.arena and x < Level.SQ_X0 - 3.0 and state == State.OFF and not player.street_mode:
+	elif player.arena and x < Level.SQ_X0 - 3.0 and state == State.OFF:
 		player.set_arena(false)
 	if state == State.OFF:
 		if x > Level.SQ_X0 + 9.0:

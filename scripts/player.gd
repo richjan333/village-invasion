@@ -72,7 +72,6 @@ var inp := {"move": 0.0, "jump_pressed": false, "jump_held": false, "crouch": fa
 var bot := false
 var god := false            # cheat (F1): no damage
 var inf_ammo := false       # cheat (F2): never runs dry
-var street_mode := false     # the hero is in a side street (MilanRescue): the top-down arena controls outside the square, Arena must not switch them off
 var arena := false          # the square (milestone 6): the hero moves in X and Z, aims over the ground and fires level, the camera looks down
 var arena_aim := Vector3.RIGHT
 var arena_min := Vector2(-1e9, -1e9)     # x / z limits of the arena (set by Arena once the fight begins)

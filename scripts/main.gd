@@ -555,7 +555,7 @@ func _process(delta: float) -> void:
 			_nag = true
 			Game.say("KÁJA: Bez brokovnice ven nejdu. Kde je ta dědova flinta?!", 2.6)
 			get_tree().create_timer(5.0).timeout.connect(func(): _nag = false)
-	var z := level.zone_at(Part2.route_x(player.global_position.x) if Game.part2 else player.global_position.x)
+	var z := level.zone_at(Part2.route_x(player.global_position.x) if Game.part2 else MilanRescue.main_x(player.global_position.x))
 	if z != _zone:
 		_zone = z
 		Game.zone_changed.emit(Level.ZONES[z].name)
