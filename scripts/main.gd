@@ -729,6 +729,19 @@ func _dev_bolts_lane() -> void:
 		await get_tree().create_timer(0.2).timeout
 		t += 0.2
 
+func _dev_reload_seq(steps: PackedStringArray, out: String) -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.locked = false
+	for st in steps:
+		player.reloading = false
+		player._start_reload()
+		player.dev_reload_hold = float(st)
+		for i in 8:
+			await get_tree().process_frame
+		await get_tree().create_timer(0.35).timeout
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, st])
+	get_tree().quit()
+
 func _shot() -> void:
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
@@ -754,6 +767,23 @@ func _shot() -> void:
 	if _flag("--shot-pistol"):      # dev: the pistol in hand (with the flintlock holstered)
 		player.set_gun(true)
 		player.give_weapon("pistol")
+	if _opt("--shot-reload=") != "":      # dev: a reload frozen at a progress, e.g. --shot-reload=0.3 (add --shot-pistol / --shot-carbine / --shot-flintlock)
+		player.set_gun(true)
+		if _flag("--shot-carbine"):
+			player.give_weapon("e58")
+		if _flag("--shot-pistol"):
+			player.give_weapon("pistol")
+		if float(_opt("--shot-reload=")) >= 0.0:
+			player.ammo = 0
+			player._start_reload()
+			player.dev_reload_hold = float(_opt("--shot-reload="))
+		cam.focus_active = true      # close-up on the hero
+		cam.focus_pos = Vector2(player.global_position.x + 0.2, player.global_position.y + 1.0)
+		cam.focus_dist = 3.0
+		player.test_aim_enabled = true      # the gun points ahead and a little up, not at the mouse
+		player.test_aim = Vector2(1.0, 0.12)
+		if _opt("--reload-seq=") != "":      # dev: one frame per progress value, e.g. --reload-seq=0.1,0.3,0.5 --reload-out=/tmp/dir (then quits)
+			_dev_reload_seq.call_deferred(_opt("--reload-seq=").split(","), _opt("--reload-out=") if _opt("--reload-out=") != "" else "/tmp")
 	if _flag("--shot-loft"):      # dev: the loft stairs unfolded
 		level.ladder.visible = true
 		cam.focus_active = true

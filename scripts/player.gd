@@ -325,18 +325,22 @@ func _weapon(delta: float) -> void:
 	if inf_ammo and (ammo < max_ammo or reloading):
 		ammo = max_ammo
 		reloading = false
+		_end_reload()
 		ammo_changed.emit(ammo, max_ammo, false)
+	_upper.reload_p = reload_progress()      # the tipped gun and the lean come from HeroUpperBody, the hand path from KajaTripo
 	if not has_gun:
 		return
 	if bool(inp.get("switch", false)) and owned.size() > 1:
 		switch_weapon()
 		return
 	if reloading:
-		_reload_left -= delta
+		if dev_reload_hold >= 0.0:      # dev: freeze the reload at this progress for screenshots
+			_reload_left = float(_w.reload) * (1.0 - dev_reload_hold)
+		else:
+			_reload_left -= delta
+		_reload_events()
 		if _reload_left <= 0.0:
-			reloading = false
-			ammo = max_ammo
-			ammo_changed.emit(ammo, max_ammo, reloading)
+			_end_reload()
 		return
 	if inp.reload and ammo < max_ammo:
 		_start_reload()
@@ -349,14 +353,140 @@ func _weapon(delta: float) -> void:
 func _start_reload() -> void:
 	reloading = true
 	_reload_left = float(_w.reload)
-	Sfx.play("reload", -4.0, 1.2 if weapon_id == "e58" else 1.0)
-	if weapon_id == "e58" and _carbine_mag:      # the magazine drops out and slides back in
-		var y0 := _carbine_mag.position.y
-		var t := create_tween()
-		t.tween_property(_carbine_mag, "position:y", y0 - 0.13, 0.3)
-		t.tween_interval(0.55)
-		t.tween_property(_carbine_mag, "position:y", y0, 0.25)
+	_reload_ev = 0
 	ammo_changed.emit(ammo, max_ammo, reloading)
+
+# How far the reload has got, 0..1.
+func reload_progress() -> float:
+	return 1.0 - clampf(_reload_left / maxf(float(_w.reload), 0.01), 0.0, 1.0) if reloading else -1.0
+
+# A readable reload in beats (progress of the whole reload): the gun tips, the support hand pulls the old magazine and lets it fall,
+# fetches a fresh one from the belt, pushes it home with a slap, racks the bolt and goes back to the fore-end.
+# The same beat table drives the hand path in KajaTripo and HeroUpperBody (reload_p), the sounds and the props here.
+const RELOAD_BEATS := {
+	"mag": [{"p": 0.26, "e": "out"}, {"p": 0.46, "e": "fetch"}, {"p": 0.70, "e": "in"}, {"p": 0.84, "e": "rack"}],
+	"pistol": [{"p": 0.26, "e": "out"}, {"p": 0.46, "e": "fetch"}, {"p": 0.70, "e": "in"}, {"p": 0.84, "e": "rack"}],
+	"shells": [{"p": 0.2, "e": "out"}, {"p": 0.42, "e": "fetch"}, {"p": 0.64, "e": "in"}, {"p": 0.8, "e": "rack"}],
+}
+var _reload_ev := 0
+var dev_reload_hold := -1.0
+var _hand_mag: Node3D           # the fresh magazine / shells in the support hand (placed by KajaTripo each frame via reload_hand)
+var reload_hand := Vector3.ZERO     # where the support hand is, in model space; written by KajaTripo while reloading
+var reload_hand_basis := Basis.IDENTITY
+
+func _reload_kind() -> String:
+	return "pistol" if weapon_id == "pistol" else ("shells" if weapon_id == "flintlock" else "mag")
+
+func _reload_events() -> void:
+	var beats: Array = RELOAD_BEATS[_reload_kind()]
+	var p := reload_progress()
+	while _reload_ev < beats.size() and p >= float(beats[_reload_ev].p):
+		_reload_beat(String(beats[_reload_ev].e))
+		_reload_ev += 1
+
+func _reload_beat(e: String) -> void:
+	var kind := _reload_kind()
+	match e:
+		"out":
+			Sfx.play("reload_out", -3.0, 1.15 if kind == "pistol" else (0.9 if kind == "shells" else 1.0))
+			if kind == "mag" and _carbine_mag:
+				_drop_magazine(_carbine_mag)
+				_carbine_mag.visible = false
+		"fetch":
+			Sfx.play("reload", -9.0, 0.8)           # a rustle at the belt
+			_show_hand_prop(true)
+		"in":
+			_show_hand_prop(false)
+			Sfx.play("reload_in", -2.0, 1.25 if kind == "pistol" else (0.8 if kind == "shells" else 1.0))
+			if kind == "mag" and _carbine_mag:
+				_carbine_mag.visible = true
+				var y0 := _carbine_mag.position.y
+				_carbine_mag.position.y = y0 - 0.1
+				create_tween().tween_property(_carbine_mag, "position:y", y0, 0.07)
+			Game.add_shake(0.04)
+		"rack":
+			Sfx.play("reload_bolt", -3.0, 1.2 if kind == "pistol" else 1.0)
+			if kind == "mag" and _carbine_bolt:
+				var x0 := _carbine_bolt.position.x
+				var tb := create_tween()
+				tb.tween_property(_carbine_bolt, "position:x", x0 - 0.07, 0.12)
+				tb.tween_property(_carbine_bolt, "position:x", x0, 0.05)
+
+func _end_reload() -> void:
+	reloading = false
+	ammo = max_ammo
+	_show_hand_prop(false)
+	if _carbine_mag:
+		_carbine_mag.visible = weapon_id == "e58"
+	ammo_changed.emit(ammo, max_ammo, reloading)
+
+# The spent magazine falls to the floor and fades out.
+func _drop_magazine(mag: Node3D) -> void:
+	var drop := Node3D.new()
+	for mi in mag.find_children("*", "MeshInstance3D", true, false):
+		var c := (mi as MeshInstance3D).duplicate() as MeshInstance3D
+		c.global_transform = (mi as MeshInstance3D).global_transform
+		drop.add_child(c)
+	get_parent().add_child(drop)
+	drop.global_position = mag.global_position
+	drop.global_basis = mag.global_basis
+	var floor_y := global_position.y + 0.04
+	var t := create_tween()
+	t.tween_property(drop, "global_position:y", floor_y + 0.05, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(drop, "global_position:x", drop.global_position.x - float(facing) * 0.12, 0.28)
+	t.parallel().tween_property(drop, "rotation:z", drop.rotation.z + 1.2 * float(facing), 0.28)
+	t.tween_interval(0.5)
+	t.tween_callback(drop.queue_free)
+	Sfx.play("reload", -14.0, 0.7)      # it clinks on the ground
+
+func _show_hand_prop(on: bool) -> void:
+	if on and _hand_mag == null:
+		_hand_mag = _build_hand_mag()
+		_model.add_child(_hand_mag)
+	if _hand_mag:
+		_hand_mag.visible = on
+		_hand_mag.position = reload_hand
+		_hand_mag.basis = reload_hand_basis
+
+# A box magazine / a pair of shells, whatever the held weapon takes.
+func _build_hand_mag() -> Node3D:
+	var root := Node3D.new()
+	root.name = "ReloadProp"
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.5, 0.54, 0.6)
+	steel.roughness = 0.5
+	steel.metallic = 0.3
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.85, 0.62, 0.2)
+	brass.roughness = 0.35
+	if weapon_id == "flintlock":
+		for k in 2:
+			var m := MeshInstance3D.new()
+			var c := CylinderMesh.new()
+			c.top_radius = 0.016
+			c.bottom_radius = 0.016
+			c.height = 0.07
+			m.mesh = c
+			m.material_override = brass
+			m.position = Vector3(0.0, 0.0, -0.02 + 0.04 * k)
+			m.rotation.z = PI / 2.0
+			root.add_child(m)
+	else:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.05, 0.16, 0.034) if weapon_id != "pistol" else Vector3(0.036, 0.1, 0.026)
+		m.mesh = b
+		m.material_override = steel
+		m.position = Vector3(0.0, -0.06 if weapon_id != "pistol" else -0.035, 0.0)
+		root.add_child(m)
+		var cap := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(0.05, 0.012, 0.03)
+		cap.mesh = cb
+		cap.material_override = brass
+		cap.position = Vector3(0.0, 0.025 if weapon_id != "pistol" else 0.017, 0.0)
+		root.add_child(cap)
+	return root
 
 func gun_pivot_position() -> Vector3:
 	return _gun_pivot.global_position
@@ -811,6 +941,12 @@ func _equip(id: String) -> void:
 	max_ammo = int(_w.ammo)
 	ammo = max_ammo
 	reloading = false
+	_show_hand_prop(false)
+	if _hand_mag:
+		_hand_mag.queue_free()      # rebuilt for the new weapon's magazine / shells
+		_hand_mag = null
+	if _carbine_mag:
+		_carbine_mag.visible = true
 	_fire_cd = 0.0
 	var socket := _gun_pivot.get_node_or_null("WeaponSocket") as Node3D
 	if socket:
@@ -1027,10 +1163,9 @@ func _animate(delta: float) -> void:
 			if _loco.step_side >= 0 and script_speed > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
-	var reload_dip := 0.0
-	if reloading:
-		var prog := 1.0 - clampf(_reload_left / float(_w.reload), 0.0, 1.0)
-		reload_dip = -0.9 * sin(prog * PI)          # the gun tips down while the shells go in, then comes back up
+	if _hand_mag and _hand_mag.visible:
+		_hand_mag.position = reload_hand
+		_hand_mag.basis = reload_hand_basis
 	var aim_pitch := atan2(aim_dir.y, absf(aim_dir.x))
 	# speed and acceleration along the way he faces (he aims one way and may walk the other: then the feet step backwards)
 	var along := velocity.x * float(facing)
@@ -1041,7 +1176,7 @@ func _animate(delta: float) -> void:
 	# turning around: the body swings through the view toward the camera (a real yaw), then ends up mirrored - never squeezed edge-on into a flat sheet
 	_model.rotation.y = -signf(_face_s) * (1.0 - minf(absf(_face_s), 1.0)) * (PI / 2.0)
 	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())
-	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle + reload_dip
+	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle
 	if _loco.step_side >= 0 and absf(along) > 1.0 and not Dust.puff(global_position, signf(velocity.x), clampf(absf(along) / SPEED, 0.5, 1.2)):
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	_skid_dust(delta)

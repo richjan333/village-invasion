@@ -14,6 +14,7 @@ var neck: Array[int] = []       # Head_1 (neck), Head_2 (head)
 var clavicles: Array[int] = []
 var gun_base := Vector3.ZERO
 var _near_rest := Vector3.ZERO
+var reload_prop := false
 
 static func attach(root: Node3D) -> void:
 	var body := BODY_SCENE.instantiate() as Node3D
@@ -179,6 +180,9 @@ func pose() -> void:
 			if pistol != null and pistol.visible:      # held in both hands around the grip
 				grip = Vector3(0.2, -0.12, 0.05) if i == 0 else Vector3(0.23, -0.13, -0.055)
 			target = gun.transform * grip
+			if i == 1 and up and up.reload_p >= 0.0 and up.reload_k > 0.001:
+				target = target.lerp(_reload_hand(up.reload_p, gun, grip, carbine, pistol != null and pistol.visible), up.reload_k)
+				reload_prop = true
 		else:
 			var swing := civilian.rotation.z if i == 0 and civilian else (model.get_node("ArmB") as Node3D).rotation.z
 			var bend := up.elbow if up else 0.0
@@ -189,8 +193,45 @@ func pose() -> void:
 			target = shoulder + Basis(Vector3(0, 0, 1), swing - 0.12) * Vector3(0.12 * bend, -reach, 0) + Vector3(0, 0, 0.05 if i == 0 else -0.05)
 		arm["target"] = target
 		_solve_arm(arm, to_model.affine_inverse() * target, i == 0, not gun.visible)
+		if reload_prop and i == 1:      # the fresh magazine rides in the hand that was actually reached, not at the (maybe too far) goal
+			reload_prop = false
+			var pl := Game.player
+			if pl:
+				pl.reload_hand = to_model * skeleton.get_bone_global_pose(arm.hand).origin
+				pl.reload_hand_basis = gun.basis
 		if gun.visible:
 			_grip_hand(arm, i == 0, gun.basis)
+
+# The support hand while reloading, in model space: fore-end -> magazine well -> pulls the old magazine -> belt -> well (slap) -> bolt -> fore-end.
+# Keyframes in the gun's space (G) follow the tipped gun, the belt (M) is fixed on the hero's hip. Beats match Player.RELOAD_BEATS.
+func _reload_hand(p: float, gun: Node3D, grip: Vector3, carbine: bool, pistol: bool) -> Vector3:
+	var well := Vector3(0.36, -0.14, -0.1) if carbine else (Vector3(0.2, -0.17, -0.08) if pistol else Vector3(0.3, -0.07, -0.1))
+	var pulled := well + Vector3(0.03, -0.2, 0.0)
+	var bolt := Vector3(0.3, 0.05, -0.1) if carbine else (Vector3(0.12, 0.05, -0.08) if pistol else Vector3(0.34, 0.0, -0.1))
+	var belt := Vector3(0.27, 0.76, 0.1)      # the pouch on the hip (the arm is short and the hero chubby: the hand gets as far as the reach allows)
+	var gt := gun.transform
+	var key: Array = [
+		[0.00, gt * grip],
+		[0.14, gt * well],
+		[0.24, gt * well],
+		[0.34, gt * pulled],
+		[0.44, belt + Vector3(0.08, 0.16, 0.0)],
+		[0.54, belt],
+		[0.64, gt * pulled],
+		[0.70, gt * well],
+		[0.74, gt * (well + Vector3(0.0, 0.03, 0.0))],
+		[0.80, gt * bolt],
+		[0.86, gt * (bolt + Vector3(-0.08, 0.0, 0.0))],
+		[0.90, gt * bolt],
+		[1.00, gt * grip],
+	]
+	for k in range(1, key.size()):
+		if p <= float(key[k][0]):
+			var a: Array = key[k - 1]
+			var b: Array = key[k]
+			var u := (p - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001)
+			return (a[1] as Vector3).lerp(b[1], smoothstep(0.0, 1.0, u))
+	return gt * grip
 
 # Spine, chest, neck and head from HeroUpperBody; each joint takes its share of the bend so the back curves instead of hinging.
 func _pose_upper(up: HeroUpperBody) -> void:

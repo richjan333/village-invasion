@@ -30,6 +30,8 @@ var gun_slide := 0.0       # along the gun's own axis, - shoves it back into the
 var gun_angle := 0.0       # added to the gun pivot's aim rotation (muzzle climb, sway, step bob)
 var arm_swing := 1.0       # civilian arm swing gain (the Player multiplies its swing by this)
 var elbow := 0.0           # civilian elbow bend 0..1
+var reload_p := -1.0       # progress of the current reload 0..1 (-1 = not reloading), set by the Player
+var reload_k := 0.0        # how far into the reload pose the body is (smoothed 0..1)
 
 var _t := randf() * 10.0
 var _idle := 0.0           # seconds standing still
@@ -100,5 +102,15 @@ func update(delta: float, loco: Locomotion, speed: float, aim: float, armed: boo
 	# aiming high the gun is pushed forward a little, off the face
 	var high := smoothstep(0.5, 1.25, _aim_s)
 	gun_offset = Vector3(0.07 * high, 0.005 * breath * still + 0.25 * _step - 0.012 * gait * cos(phase * 2.0) + 0.03 * high, 0.0)
+	# reload: the gun tips muzzle-up so the magazine well faces the free hand, the chest leans in and the head looks at the work
+	var want := 0.0
+	if reload_p >= 0.0:
+		want = smoothstep(0.0, 0.12, reload_p) * (1.0 - smoothstep(0.88, 1.0, reload_p))
+	reload_k = lerpf(reload_k, want, minf(delta * 18.0, 1.0))
+	if reload_k > 0.001:
+		gun_angle += 0.32 * reload_k      # muzzle up: the magazine well turns down toward the free hand, nothing hides it
+		spine_pitch -= 0.25 * reload_k
+		head_pitch -= 0.1 * reload_k
+		gun_offset.y += 0.02 * reload_k
 	arm_swing = 1.0 + 0.6 * _run_s
 	elbow = clampf(gait * 0.6 + 0.4 * _run_s, 0.0, 1.0)

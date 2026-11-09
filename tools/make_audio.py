@@ -52,6 +52,44 @@ def reload():
         for i, v in enumerate(c): out[n(t0) + i] += v
     save("reload", out, 0.7)
 
+def reload_out():
+    # magazine release: a sharp button click, then the mag slides out and a soft rattle
+    out = [0.0] * n(0.35)
+    for i in range(n(0.03)):
+        t = i / SR
+        out[n(0.02) + i] += sq(1700 * t) * math.exp(-t * 160) * 0.5 + noise() * math.exp(-t * 200) * 0.3
+    for i in range(n(0.18)):
+        t = i / SR
+        out[n(0.07) + i] += noise() * math.exp(-t * 18) * 0.28 * (0.5 + 0.5 * sine(60 * t))
+    save("reload_out", lowpass(out, 0.5), 0.7)
+
+def reload_in():
+    # the fresh magazine slaps home: a dull knock and a metallic clack
+    out = [0.0] * n(0.3)
+    for i in range(n(0.12)):
+        t = i / SR
+        out[i] += sine(150 * t * math.exp(-t * 6)) * math.exp(-t * 40) * 0.9
+    for i in range(n(0.06)):
+        t = i / SR
+        out[n(0.015) + i] += (sq(2100 * t) * 0.35 + noise() * 0.5) * math.exp(-t * 90)
+    save("reload_in", lowpass(out, 0.6), 0.8)
+
+def reload_bolt():
+    # charging handle: a ratchet drag back, then the bolt snaps forward
+    out = [0.0] * n(0.38)
+    for k in range(6):
+        t0 = 0.02 + k * 0.02
+        for i in range(n(0.012)):
+            t = i / SR
+            out[n(t0) + i] += sq(2600 * t) * math.exp(-t * 400) * 0.35
+    for i in range(n(0.1)):
+        t = i / SR
+        out[n(0.21) + i] += (noise() * 0.6 + sine(900 * t) * 0.3) * math.exp(-t * 70)
+    for i in range(n(0.1)):
+        t = i / SR
+        out[n(0.21) + i] += sine(110 * t) * math.exp(-t * 35) * 0.7
+    save("reload_bolt", lowpass(out, 0.55), 0.8)
+
 def hit():
     out = []
     for i in range(n(0.18)):
@@ -312,7 +350,7 @@ def crowd_screams():
     for k in range(3): crowd_scream(k)
 
 import sys
-for f in (shot, npc_shot, reload, hit, explode, zap, hurt, jump, pickup, siren, phone, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
+for f in (shot, npc_shot, reload, reload_out, reload_in, reload_bolt, hit, explode, zap, hurt, jump, pickup, siren, phone, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
         continue
     f()
