@@ -298,6 +298,9 @@ func _ready() -> void:
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
+	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
+		CloseupShots.run(get_tree(), _opt("--closeups="), _opt("--closeup-out=") if _opt("--closeup-out=") != "" else "/tmp/closeups",
+			float(_opt("--closeup-dist=")) if _opt("--closeup-dist=") != "" else 1.7, float(_opt("--closeup-side=")) if _opt("--closeup-side=") != "" else 0.0, _flag("--closeup-hud"))
 	if _flag("--selftest"):
 		_selftest.call_deferred()
 	if _flag("--uvtest"):

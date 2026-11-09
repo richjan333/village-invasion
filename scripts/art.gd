@@ -221,8 +221,14 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 	_cache[key] = m
 	return m
 
-# Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
+# Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing. The instance carries meta "art_model" = <name> (dev close-ups find it by that).
 static func model(model_name: String, outline := true, tripo := false) -> Node3D:
+	var inst := _model(model_name, outline, tripo)
+	if inst != null:
+		inst.set_meta("art_model", model_name)
+	return inst
+
+static func _model(model_name: String, outline: bool, tripo: bool) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
 	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
 	if UV_PROPS.has(model_name) and not "--legacy-uv" in OS.get_cmdline_user_args() and ResourceLoader.exists(UV_PROPS[model_name]):
