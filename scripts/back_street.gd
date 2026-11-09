@@ -55,9 +55,9 @@ func _process(_delta: float) -> void:
 	var x := player.global_position.x
 	match state:
 		S.IDLE:
-			if x > CX - 90.0 and not built:
+			if x > CX - 90.0 and x < CX + 7.0 and not built:
 				_build()
-			if built and x > CX - 1.5 and absf(player.global_position.z) < 3.0 and not player.locked and not _busy:
+			if built and x > CX - 1.5 and x < CX + 7.0 and absf(player.global_position.z) < 3.0 and not player.locked and not _busy:      # (only when Kája really walks up to the barricade; tests and dev starts beyond it are left alone)
 				_enter_leg1()
 		S.LEG1:
 			if not _busy and player.global_position.z < -20.0 and not _waves_done.has("a"):
