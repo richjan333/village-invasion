@@ -208,3 +208,8 @@ Nové: `bed` (s květovanou peřinou, polštářem a dekou; hq), `wardrobe`, `ni
 Kovové (lesk podle mapy kovu): `chair`, `fridge`, `kitchen`, `boombox`, `amp`, `floorlamp`, `coatrack`, `chandelier`; ostatní matné.
 `wallunit` vyšel nízký a široký (po přefitování 3,71 × 1,9 × 0,55 m), druhé vygenerování bylo bokem, ponecháno první (`work/tripo-props/wallunit_v2` není použito). Tripo postel má vlastní peřinu: ve filmu probuzení (`story.gd`) se ruční peřina nestaví a Kája leží níž (`BED_HIP_TRIPO`).
 Nekontrolováno: druhé patro (patrová postel, dětský stůl, obývací stěna, TV stolek) ve hře.
+
+### Dávka 8 (2026-11-09): opravna, nástroje, mléčné auto, kontejner
+Osm modelů (≈ 315 kr, zůstává ≈ 75): `lathe`, `milling_machine`, `workbench`, `forklift`, `wheelbarrow`, `crane_trolley` (kočka s hákem, 2,4 m), `milk_truck` (8 m, nos vpravo = +X), `waste_container` (1,2 × 1,4 × 1 m). `tools/fit_batch8.sh`; všechny jsou v `METAL_TRIPO` (lesk jen tam, kde to říká mapa kovu).
+Napojeno: stroje podél zadní stěny hal opravny (`zone_industry.gd` `_machines`), převrácený vozík u Fandy je Tripo `trailer` (`fields_details.gd`, otočený o 152°). Tripo sloup (`lamp`) je teď 6 m (`Art.LAMP_LOW` 1,2, `LAMP_THIN` 0,6) místo 4,25 m.
+Zatím nenapojeno (čeká na vlákna zón): `milk_truck` v lese, `waste_container` na sídlišti, `crane_trolley` místo ručně stavěné kočky v `_gantry` (houpavý hák dělá `MechLife`, takže model s vlastním hákem je třeba spojit s ním).

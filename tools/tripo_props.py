@@ -111,6 +111,16 @@ PROPS = {
     "amp": ("a small guitar combo amplifier with black tolex covering, a silver speaker grille on the front, a control panel with chrome knobs on top and a carry handle", FR, 6000),
     "boombox": ("a 1980s boombox cassette radio: a silver and black plastic body with two big round speakers, a cassette door, a telescopic antenna and a carry handle", FR, 8000),
     "phonetable": ("a small narrow telephone table on three slim legs with a low shelf and on top a cream rotary dial telephone", "Seen from the front three-quarter view.", 5000),
+    # Batch 8 (2026-11-09): repair plant machines, hand tools, a milk truck and the 80s waste container
+    "lathe": ("a heavy 1960s metal-working lathe (soustruh) on a grey cast iron base: a long bed with a headstock gearbox and chuck on the left, a tailstock on the right, a carriage with a handwheel, a green-grey painted body with a few worn scratches and a small sump tray below", "Seen exactly from the front, the whole machine in view, headstock on the left.", 12000),
+    "milling_machine": ("a vertical milling machine from the 1970s: a tall green-grey cast iron column with a head and a spindle on top, a movable table with T-slots and two handwheels, standing on a solid base", "Seen from the front three-quarter view, the whole machine in view.", 10000),
+    "workbench": ("a sturdy workshop workbench: a thick wooden top with a heavy steel bench vice on the left, a metal frame below with a low shelf holding a toolbox, a few hand tools lying on top", FR, 8000),
+    "forklift": ("a 1980s yellow-orange electric forklift truck: a compact body on four black wheels, a driver's seat under a steel overhead guard cage, a vertical steel mast with two forks at the front, a counterweight at the back", "Seen exactly from the side, forks pointing to the right of the picture.", 12000),
+    "wheelbarrow": ("a construction wheelbarrow: a deep galvanized steel tray with a rolled edge on one rubber wheel, two red-painted tubular steel handles and two legs, slightly dented", "Seen from the side, handles on the left, the whole wheelbarrow in view.", 5000),
+    "crane_trolley": ("an overhead crane hoist trolley with a hanging hook block: a boxy yellow-grey trolley housing with four small wheels and a drum, a steel cable running down to a heavy hook block with a big hook, hazard stripes", "Seen from the front, the whole trolley and the hanging hook in view.", 8000),
+    "hand_cart": ("an old wooden two-wheel hand cart (ruční vozík): an open wooden box on two big spoked wheels with iron rims and two long wooden pull handles at the front, weathered grey-brown boards", "Seen from the side, handles on the right, the whole cart in view.", 6000),
+    "milk_truck": ("a 1980s Czechoslovak milk tank truck: a boxy blue cab, a long white-silver horizontal cylindrical stainless steel tank on the chassis with a small hatch on top and a rear valve cabinet, six black wheels, no text and no letters", "Seen exactly from the side, the cab on the left of the picture, the whole truck in view.", 15000),
+    "waste_container": ("a classic 1980s Czechoslovak steel waste container for apartment blocks: a rectangular dark green dented steel box on four small castors, a hinged flat lid slightly open at the back, a rust-streaked body with a few welded ribs, no text", VIEW, 6000),
 }
 
 def main():
