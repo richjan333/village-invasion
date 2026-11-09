@@ -28,6 +28,13 @@ static func _remove_old_walls(level: Level, gx: float) -> void:
 		if absf(absf(g.x - gx) - (Level.SIDE_OUT + 0.1)) < 0.06 and b.size.x < 0.4 and b.size.y > 0.4 and b.size.y < 0.8 and b.size.z > 20.0 and g.z < -20.0:
 			b.queue_free()
 
+# A mown lawn behind the fence (as along the main street): without it the front gardens show the dark grey field underneath, which reads as asphalt.
+static func lawn(level: Level, root: Node3D, gx: float, sgn: float, local: bool, z_from := Z_FROM, z_to := Z_TO, width := 9.0) -> void:
+	var col := Color(0.36, 0.52, 0.30)
+	var l: Block = level._box(Vector3(gx + sgn * (Level.SIDE_OUT + 0.15 + width / 2.0), 0.006, (z_from + z_to) / 2.0), Vector3(width, 0.012, z_from - z_to), col)
+	l.set_toon(col, Color.BLACK, 0.0, false)
+	_adopt(l, root, local)
+
 # Puts a freshly made prop under `root`: where it stands (global) for the level-wide polish, or with the same local numbers for a street wrapper (BackStreet).
 static func _adopt(n: Node, root: Node3D, local: bool) -> void:
 	if n:
@@ -68,6 +75,7 @@ static func _side(level: Level, root: Node3D, gx: float, sgn: float) -> void:
 static func _side_with(level: Level, root: Node3D, gx: float, sgn: float, houses: Array, seed_v: int, local: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v + (7 if sgn > 0.0 else 3)
+	lawn(level, root, gx, sgn, local)
 	var fx := gx + sgn * FENCE_X
 	var doors: Array = []
 	for h in houses:
@@ -117,6 +125,19 @@ static func _side_with(level: Level, root: Node3D, gx: float, sgn: float, houses
 					if he:
 						he.rotation_degrees.y = 90.0
 						_adopt(he, root, local)
+		for k in 3:      # more beds and bushes between the fence and the house
+			var ez: float = h.z + rng.randf_range(-h.w * 0.5, h.w * 0.5)
+			if absf(ez - dz) < 1.6:
+				continue
+			var ex: float = fx + sgn * rng.randf_range(1.0, 2.2)
+			var item: Node3D
+			if rng.randf() < 0.55:
+				item = level._prop("flowerbed", Vector3(ex, 0.0, ez), 1.0, false, false)
+				if item:
+					item.rotation_degrees.y = 90.0
+			else:
+				item = level._prop("bush_round", Vector3(ex, 0.0, ez), rng.randf_range(0.7, 1.0), false, false)
+			_adopt(item, root, local)
 		if rng.randf() < 0.6:
 			var tz: float = h.z + rng.randf_range(-2.4, 2.4)
 			if absf(tz - dz) > 1.8:

@@ -139,7 +139,7 @@ func _arena_step() -> void:
 		if d < best_d:
 			best_d = d
 			best = e
-	var move := Vector2.RIGHT
+	var move := Vector2.RIGHT if BackStreet.bot_dir == Vector2.ZERO else BackStreet.bot_dir      # (BackStreet shows the way through the streets behind the village)
 	if best:
 		var to := best.aim_point() - pivot
 		to.y = 0.0

@@ -13,7 +13,7 @@ const CX := 846.0             # the cross street's axis: the lawn between the se
 const PZ := -73.0             # the back street's axis (z)
 const LX := 940.75            # the lane to the square's rear alley between the culture house and the Committee building
 const LANE_END_Z := -46.0     # Kája fades into the square when he reaches this depth
-const SQ_ENTRY := Vector3(940.75, 0.05, -31.4)
+const SQ_ENTRY := Vector3(940.75, 0.05, -28.4)      # just in front of the rear alley, on the square (the buildings stand from z -30.6 back)
 const A_X := CX - 14.0        # the two wrappers of the back street (each is one 70 m street): their start, running +x
 const B_X := CX + 56.0
 const HIDE_X := Vector2(3.3, 17.0)
@@ -21,6 +21,9 @@ const HIDE_Z := Vector2(-70.0, 1.5)
 const TURN_S := 1.6
 
 enum S { IDLE, LEG1, LEG2, LEG3, DONE }
+
+static var bot_dir := Vector2.ZERO      # world direction (x, z) the autoplay bot walks in while no alien is near: along the route
+var _last_state := -1
 
 var level: Level
 var player: Player
@@ -53,6 +56,16 @@ func _process(_delta: float) -> void:
 	if player == null or player.dead or Game.state != Game.State.PLAY or Game.part2:
 		return
 	var x := player.global_position.x
+	bot_dir = Vector2.ZERO
+	if state == S.LEG1:
+		bot_dir = Vector2(0.0, -1.0)
+	elif state == S.LEG2:
+		bot_dir = Vector2(1.0, 0.0)
+	elif state == S.LEG3:      # first to the lane's axis, then up the lane
+		bot_dir = Vector2(clampf(LX - x, -1.0, 1.0), 1.0 if absf(x - LX) < 1.5 or player.global_position.z > PZ + 6.0 else 0.0)
+	if state != _last_state:
+		_last_state = state
+		printerr("BACKSTREET state ", state, " at x=", x, " z=", player.global_position.z)
 	match state:
 		S.IDLE:
 			if x > CX - 90.0 and x < CX + 7.0 and not built:
@@ -142,6 +155,7 @@ func _build() -> void:
 	level.add_child(_wa)
 	_wrap(_wa, rng, false, true)
 	SideStreetPolish.dress_local(level, _wa, [-1.0], 813)
+	SideStreetPolish.lawn(level, _wa, 0.0, 1.0, true)      # the near side (toward the camera) is left bare otherwise
 	_wb = Node3D.new()
 	_wb.name = "BackStreetB"
 	_wb.position = Vector3(B_X, 0.0, PZ)
@@ -149,6 +163,7 @@ func _build() -> void:
 	level.add_child(_wb)
 	_wrap(_wb, rng, false, true)
 	SideStreetPolish.dress_local(level, _wb, [-1.0], 814)
+	SideStreetPolish.lawn(level, _wb, 0.0, 1.0, true)
 	_wc = Node3D.new()
 	_wc.name = "BackStreetLane"
 	_wc.position = Vector3(LX, 0.0, PZ)
@@ -165,7 +180,6 @@ func _build() -> void:
 		if nd != null and PZ - nd.position.z * 1.0 > LANE_END_Z + 2.0:
 			nd.queue_free()
 	_connector()
-	_build_colliders()
 
 # the stretch between the cross street's end (z -70) and the back street's near pavement
 func _connector() -> void:
@@ -180,6 +194,7 @@ func _connector() -> void:
 func _build_colliders() -> void:
 	var zlo := PZ - 3.9
 	var zhi := PZ + 3.9
+	var lane_end := LANE_END_Z + 5.0      # the lane runs from the back street (z -69) north to here; Kája is taken into the square at LANE_END_Z
 	var add := func(c: Vector3, size: Vector3):
 		var s := Solid.make(c, size)
 		level.add_child(s)
@@ -187,7 +202,7 @@ func _build_colliders() -> void:
 	# floors: the cross street, the back street, the lane
 	add.call(Vector3(CX, -0.4, (2.6 + zlo) / 2.0), Vector3(7.6, 0.86, 2.6 - zlo))
 	add.call(Vector3((A_X + LX + 4.0) / 2.0, -0.4, PZ), Vector3(LX + 4.0 - A_X, 0.86, 7.8))
-	add.call(Vector3(LX, -0.4, (zhi + LANE_END_Z - 6.0) / 2.0), Vector3(7.6, 0.86, LANE_END_Z - 6.0 - zhi))
+	add.call(Vector3(LX, -0.4, (zhi + lane_end) / 2.0), Vector3(7.6, 0.86, lane_end - zhi))
 	# walls: cross street sides, back street far / near sides (with the openings), lane sides, west end, lane end
 	var wh := 4.0
 	for sgn in [-1.0, 1.0]:
@@ -198,8 +213,8 @@ func _build_colliders() -> void:
 	add.call(Vector3(LX + 4.4, 2.0, PZ), Vector3(0.8, wh, 8.0))
 	add.call(Vector3(A_X - 0.4, 2.0, PZ), Vector3(0.8, wh, 8.0))
 	for sgn in [-1.0, 1.0]:
-		add.call(Vector3(LX + sgn * 3.4, 2.0, (zhi + LANE_END_Z - 6.0) / 2.0), Vector3(0.8, wh, LANE_END_Z - 6.0 - zhi))
-	add.call(Vector3(LX, 2.0, LANE_END_Z - 6.0), Vector3(7.6, wh, 0.8))
+		add.call(Vector3(LX + sgn * 3.4, 2.0, (zhi + lane_end) / 2.0), Vector3(0.8, wh, lane_end - zhi))
+	add.call(Vector3(LX, 2.0, lane_end), Vector3(7.6, wh, 0.8))
 
 # ------------------------------------------------------------------ the walk
 
@@ -220,6 +235,7 @@ func _enter_leg1() -> void:
 		(n as Node).queue_free()
 	_hide_real(true)
 	_leg1_near(true)
+	_build_colliders()      # (only now: the walls of the cross street would stand across the main street, so the hero could not reach the barricade)
 	player.street_mode = true
 	player.locked = true
 	player.velocity = Vector3.ZERO
@@ -247,7 +263,7 @@ func _to_leg2() -> void:
 	_hide_real(false)
 	for n in _w1.get_children():      # the far end of the cross street would stand between the camera and the back street
 		var nd := n as Node3D
-		if nd != null and nd.position.z < -45.0:
+		if nd != null and nd.position.z < -45.0 and not (nd is Block and (nd as Block).size.y < 0.1):
 			nd.visible = false
 	_busy = false
 
@@ -311,7 +327,7 @@ func _leg1_near(on: bool) -> void:
 		return
 	for n in _w1.get_children():
 		var nd := n as Node3D
-		if nd != null and nd.position.x > Level.SIDE_OUT - 0.25 and nd.position.z < -8.0:
+		if nd != null and nd.position.x > Level.SIDE_OUT - 0.25 and nd.position.z < -8.0 and not (nd is Block and (nd as Block).size.y < 0.1):      # (the lawn stays)
 			nd.visible = not on
 
 func _hide_real(on: bool) -> void:

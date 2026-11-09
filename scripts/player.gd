@@ -624,7 +624,7 @@ func _arena_step(delta: float) -> void:
 	var vcam := get_viewport().get_camera_3d()
 	if vcam and "view_yaw" in vcam:
 		cam_yaw = float(vcam.get("view_yaw"))
-	if cam_yaw != 0.0:      # the controls follow the camera: D goes to the screen's right, W away from the camera
+	if cam_yaw != 0.0 and not bot:      # the controls follow the camera (the bot already thinks in world axes): D goes to the screen's right, W away from the camera
 		mv = Vector2(mv.x * cos(cam_yaw) + mv.y * sin(cam_yaw), -mv.x * sin(cam_yaw) + mv.y * cos(cam_yaw))
 	var hv0 := Vector2(velocity.x, velocity.z)
 	var hv := _approach(hv0, mv * SPEED, SPEED, is_on_floor(), delta)

@@ -307,7 +307,7 @@ func _hide_decor(on: bool) -> void:
 		var polish := level.get_node_or_null("SideStreetPolish")      # the fences, bushes and trees of the front gardens (plain model nodes, not Props)
 		if polish:
 			for n in polish.get_children():
-				if _in_hide_zone(n as Node3D):
+				if _in_hide_zone(n as Node3D) and not (n is Block and (n as Block).size.y < 0.1):      # (the lawn stays)
 					_hidden.append(n)
 		for n in get_tree().get_nodes_in_group("npc"):
 			if n != milan and _in_hide_zone(n as Node3D):
