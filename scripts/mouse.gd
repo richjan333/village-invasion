@@ -14,6 +14,7 @@ var _tail: Node3D
 var _body: Node3D
 
 func _ready() -> void:
+	add_to_group("far_critter")      # ProcessGate freezes it while the hero is far away (parts 2-4)
 	var fur := Color(0.42, 0.38, 0.40)
 	var pink := Color(0.85, 0.55, 0.60)
 	scale = Vector3.ONE * 1.3

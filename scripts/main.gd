@@ -330,6 +330,14 @@ func _ready() -> void:
 		_democrowd.call_deferred()
 	if _flag("--perftest"):
 		_perftest.call_deferred()
+	if _opt("--pondprobe") != "":
+		var pp: Node = load("res://scripts/dev/pond_probe.gd").new()
+		add_child(pp)
+		pp.run.call_deferred(self)
+	if _opt("--fpsprobe") != "" or _flag("--fpsprobe"):      # dev: frame time standing vs. walking (scripts/dev/fps_probe.gd)
+		var probe: Node = load("res://scripts/dev/fps_probe.gd").new()
+		add_child(probe)
+		probe.run.call_deferred(self)
 	if _opt("--part2=") != "" or _flag("--part2"):      # dev: jump straight into part 2, e.g. --part2=fields (estate | industry | fields | forest | jzd)
 		_dev_part2.call_deferred()
 	# Part-2 ground enemy tests live with their owned implementation.
@@ -619,6 +627,10 @@ func begin_part2() -> void:
 	player.velocity = Vector3.ZERO
 	cam.focus_active = false
 	cam.snap()
+	if not has_node("ProcessGate"):
+		var gate: Node = preload("res://scripts/process_gate.gd").new()
+		gate.name = "ProcessGate"
+		add_child(gate)
 	if not has_node("Part2EnvController"):
 		var p2_env := Part2EnvController.new()
 		p2_env.name = "Part2EnvController"
