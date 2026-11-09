@@ -11,9 +11,9 @@ signal defeated
 signal phase_changed(phase: int)
 
 const MAX_HP := 300
-const ARENA_X0 := 5552.0
-const ARENA_X1 := 5636.0
-const DESK_X := 5616.8
+const ARENA_X0 := Part4Build.BRIDGE_X0 + 12.0
+const ARENA_X1 := Part4Build.X1 - 4.0
+const DESK_X := Part4Build.BOSS_X - 1.2
 const HIDE_TIME := 3.6
 const EXPOSE_TIME := 4.0
 const STUN_TIME := 6.0
@@ -80,6 +80,7 @@ func setup(p: Player, s: Spawner) -> void:
 	_tag.outline_modulate = Color(0.1, 0.05, 0.1)
 	_tag.outline_size = 10
 	_tag.no_depth_test = true
+	AlienScript.apply(_tag)
 	add_child(_tag)
 	_tag.visible = false
 	_update_tag()
@@ -307,7 +308,7 @@ func _fire_fan(n: int, spread: float) -> void:
 	var ang := atan2(base.y, base.x)
 	for i in n:
 		var a := ang + (float(i) - float(n - 1) * 0.5) * spread
-		var p := Projectile.new()
+		var p := Projectile.make()
 		p.damage = 7
 		p.velocity = Vector3(cos(a), sin(a), 0.0) * 8.0
 		p.color = Color(1.0, 0.35, 0.75)

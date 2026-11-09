@@ -3,7 +3,7 @@ extends RefCounted
 # Short-lived dynamic lights for the alien bolts, their impacts, muzzle flashes and the embers of an explosion. Everything is shadowless
 # and counted: only a few lights of each kind exist at once, so a firefight in the dark zones costs a handful of cheap omnis.
 
-const MAX_BOLT_LIGHTS := 5          # bolts that carry their own light (the rest fly as plain glowing balls)
+const MAX_BOLT_LIGHTS := 3          # bolts that carry their own light (the rest fly as plain glowing balls)
 const MAX_FLASHES := 8              # flashes and embers alive at the same time
 
 static var _bolt_lights := 0

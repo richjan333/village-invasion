@@ -31,7 +31,7 @@ static func _n() -> FastNoiseLite:
 # edges (towns, the farm yard), at the junction patch and at set pieces whose floors are built flat. [x0, x1, fade-in, fade-out].
 const LANE_BUMP := 0.22
 const ROUGH := [[1348.0, 1728.0, 20.0, 20.0], [1960.0, 2590.0, 24.0, 20.0]]
-const CALM := [[1400.0, 1420.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2400.0, 2416.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
+const CALM := [[1400.0, 1420.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
 
 # 0..1: how bumpy the lane is at route x.
 static func lane_env(x: float) -> float:
@@ -53,11 +53,47 @@ static func lane_h(x: float, z: float) -> float:
 	var n := _noise.get_noise_2d(x * 1.6 + 700.0, z * 0.12) * 0.7 + _noise2.get_noise_2d(x * 0.9 + 300.0, z * 0.1) * 0.5 + _noise2.get_noise_2d(x * 1.4 + 90.0, z * 0.25 + 40.0) * 0.3
 	return e * LANE_BUMP * (n * 1.2 + 0.05)
 
+# The forest behind the farm (part 3) rolls in real hills: four rises with valleys between, a pond in the first valley and a brook after the second
+# hill, flat again from FOREST3_FLAT (the hut and the rest spot). They are built in the forest's physical coordinates (Part2.phys_x), which overlap the
+# route coordinates of the later zones, so they only exist while ZoneLes3 builds (`forest3`). The same at every z (a hill, not a bump of the lane),
+# a bit higher towards the back so the woods climb into the haze.
+static var forest3 := false
+const FOREST3_FLAT := 2716.0
+const HILLS3 := [[2252.0, 2336.0, 5.2], [2376.0, 2480.0, 6.4], [2506.0, 2630.0, 5.8], [2650.0, 2712.0, 3.2]]      # x from, x to, crest height (m)
+# water: x0, x1, centre z, half z, depth, ramp (m of bank at each end)
+const PONDS3 := [[2344.0, 2368.0, -2.5, 7.0, 1.4, 3.5], [2491.0, 2497.0, -17.0, 23.0, 1.1, 1.8]]
+static func hill3(x: float, z: float) -> float:
+	if not forest3 or x <= 2252.0 or x >= FOREST3_FLAT:
+		return 0.0
+	var h := 0.0
+	for hl in HILLS3:
+		if x > hl[0] and x < hl[1]:
+			h += hl[2] * pow(sin(PI * (x - hl[0]) / (hl[1] - hl[0])), 2.0)
+	var back := (1.0 + 0.6 * smoothstep(8.0, 34.0, -z)) * (1.0 - smoothstep(54.0, 70.0, -z))      # the woods climb into the haze and sink again at the far edge of the mesh
+	h *= back
+	for pd in PONDS3:
+		h -= pd[4] * _pond_i(pd, x, z)      # the bowls cut the valley floors
+	return h
+
+static func _pond_i(pd: Array, x: float, z: float) -> float:
+	var r: float = pd[5]
+	var along := smoothstep(pd[0] - r * 0.3, pd[0] + r * 0.7, x) * (1.0 - smoothstep(pd[1] - r * 0.7, pd[1] + r * 0.3, x))
+	return along * (1.0 - smoothstep(pd[3] * 0.55, pd[3], absf(z - pd[2])))
+
+# 0..1: how deep in any water bowl (steep banks at both ends, rounded in z).
+static func pond_mask(x: float, z: float) -> float:
+	if not forest3:
+		return 0.0
+	var m := 0.0
+	for pd in PONDS3:
+		m = maxf(m, _pond_i(pd, x, z))
+	return m
+
 # Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
 static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	var d := maxf(absf(z) - LANE, 0.0)
 	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
-	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d))
+	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d)) + hill3(x, z)
 	if w <= 0.0:
 		return lane
 	var n := _n()

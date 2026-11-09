@@ -86,8 +86,8 @@ static func build(level: Node3D, decks: Array) -> void:
 		if d[1] - d[0] > 8.0:
 			var cx: float = (d[0] + d[1]) / 2.0
 			var top: float = d[2]
-			_sign(level, "AKCE „Z“", Vector3(cx - 3.2, top + 1.25, Z_BACK + 0.06), Vector2(2.5, 0.75), HAZARD_Y, Color(0.12, 0.1, 0.12))
-			_sign(level, "VSTUP ZAKÁZÁN", Vector3(cx + 3.6, top + 1.25, Z_BACK + 0.06), Vector2(3.0, 0.75), Color(0.85, 0.15, 0.12), Color(1, 1, 1))
+			_sign(level, "AKCE „Z“", Vector3(cx - 3.2, top + 1.75, Z_BACK + 0.06), Vector2(2.5, 0.75), HAZARD_Y, Color(0.12, 0.1, 0.12))
+			_sign(level, "VSTUP ZAKÁZÁN", Vector3(cx + 3.6, top + 1.75, Z_BACK + 0.06), Vector2(3.0, 0.75), Color(0.85, 0.15, 0.12), Color(1, 1, 1))
 
 # A pallet of bricks 1.1 m high with lighter mortar courses: a visual stack (merged into the timber mesh) and a collider the hero can stand on.
 static func _bricks(level: Node3D, st: SurfaceTool, x: float) -> void:

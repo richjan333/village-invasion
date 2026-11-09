@@ -66,10 +66,10 @@ static func zetor(k: Part2Kit) -> void:
 	D.dawn = false
 
 # ------------------------------------------------------------ the forest behind the farm (first light)
-static func les3(k: Part2Kit, hut_x: float) -> void:
+static func les3(k: Part2Kit, hut_x: float, x_end: float) -> void:      # physical coordinates (the forest is longer than its route numbers, see Part2.phys_x)
 	D.dawn = true
 	D.set_amp(Dressing.AMP_W)
-	D._run(k, "P3ForestDensity", 2244.0, 2416.0, 23440, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+	D._run(k, "P3ForestDensity", 2244.0, x_end - 4.0, 23440, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		D.forest_fill(d, rng, xa, xb)
 		_forest_morning(d, rng, xa, xb, hut_x))
 	var d := Life.chunk(k, "P3ForestSpots")
@@ -77,7 +77,9 @@ static func les3(k: Part2Kit, hut_x: float) -> void:
 	rng.seed = 6611
 	_high_seat(d, Vector3(2318.0, _y(2318.0, -8.5), -8.5))
 	_timber_pile(d, Vector3(2280.0, _y(2280.0, -4.6), -4.6), "207")
-	_timber_pile(d, Vector3(2352.0, _y(2352.0, -4.8), -4.8), "211")
+	_timber_pile(d, Vector3(2404.0, _y(2404.0, -4.8), -4.8), "211")
+	_timber_pile(d, Vector3(2548.0, _y(2548.0, -4.7), -4.7), "214")
+	_high_seat(d, Vector3(2620.0, _y(2620.0, -8.8), -8.8))
 	D.sign_post(d, Vector3(2300.0, _y(2300.0, -3.6), -3.6), "NAUČNÁ STEZKA\nDUBOVÁ STRÁŇ 2 km", 1.7, 0.6, Color("e9e4d4"), Color("2f5a3a"))
 	# the gamekeeper's yard: firewood under the eaves, a chopping block with an axe, a kennel, antlers over the door
 	for j in 5:
@@ -99,7 +101,8 @@ static func les3(k: Part2Kit, hut_x: float) -> void:
 	d.box(Vector3(hut_x + 1.5, 3.45, -4.9), Vector3(0.5, 1.2, 0.5), Color("7d6b5a"))      # chimney on the roof
 	Life.finish(d)
 	RouteLife.ensure(k.root).plume(Vector3(hut_x + 1.5, 4.2, -4.9), "chimney", 0.4)
-	_mist(k, 2246.0, 2414.0, 8801, FOREST_MIST, -4.5, 1.2)
+	RouteLife.ensure(k.root)._plumes.back().x = Part2.route_of(hut_x + 1.5)      # the plume wakes up by the hero's route x
+	_mist(k, 2246.0, x_end - 6.0, 8801, FOREST_MIST, -4.5, 1.2)
 	D.dawn = false
 
 static func _forest_morning(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float, hut_x: float) -> void:

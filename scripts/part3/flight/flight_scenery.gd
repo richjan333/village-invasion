@@ -15,7 +15,6 @@ const Z_NEAR := 10.0
 const SHIP_X := 5450.0
 const SHIP_Z := -300.0
 const SHIP_R := 285.0
-const SPACE_X := 4300.0      # beyond this the sky is space (see FlightLevel._dusk_tick)
 
 var _tiles: Array[MeshInstance3D] = []
 var _tile_index: Array[int] = []
@@ -108,11 +107,6 @@ func update(cam: Vector3, clock: float) -> void:
 		_fill_tile(slot, k)
 	for b in _beams:
 		_show_beam(b, FlightRoute.beam_state(b.def, clock))
-	var in_space := cam.x > SPACE_X      # the last section is in space: no fields, villages or birds below, only the planet in the sky shader
-	for n: Node3D in _tiles + _tree_mm + _house_mm + _stack_mm + _pole_mm + _church_mm + _smoke:
-		n.visible = not in_space
-	_details.visible = not in_space
-	_birds.visible = not in_space
 	_update_birds(cam, clock)
 	_details.update(cam, clock)
 	_sky.update(cam, clock)
@@ -540,7 +534,7 @@ func _build_cloud_sea() -> void:
 	sea.mesh = p
 	sea.material_override = _flat(Color(0.95, 0.95, 0.97), 0.0)
 	sea.position = Vector3(4750.0, FlightRoute.CLOUD_DECK_Y - 1.0, -600.0)
-	sea.queue_free()      # the last section is space now: no cloud sheet under the ship, the planet is in the sky shader
+	add_child(sea)
 
 # The mothership: a huge disc in the cloud sea, a dome, rim lights, and a landing deck that reaches the flight plane.
 func _build_ship() -> void:

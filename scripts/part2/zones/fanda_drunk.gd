@@ -117,8 +117,8 @@ func _unroll_bubble() -> void:
 func _hiccup() -> void:
 	var l := Label3D.new()
 	l.text = "hic!"
-	l.font_size = 30
-	l.pixel_size = 0.005
+	l.font_size = 36
+	l.pixel_size = 0.0085
 	l.outline_size = 8
 	l.modulate = Color(1.0, 0.85, 0.7)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED

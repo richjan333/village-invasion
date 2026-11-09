@@ -634,7 +634,10 @@ func _ground(rx: float, z: float, in_fields: bool) -> float:
 	var f0: float = Nature.ridge_far
 	Nature.ridge = 2.2 if in_fields else 1.6
 	Nature.ridge_far = 47.0 if in_fields else 34.0
-	var h: float = Nature.height(rx, z, 0.85 if in_fields else 1.0) - 0.02
+	var forest3 := rx >= Part2.P3_FOREST_X0 and rx < 2420.0      # the part-3 forest is longer and hilly: route x -> its physical x, with the hills on
+	Nature.forest3 = forest3
+	var h: float = Nature.height(Part2.phys_x(rx) if forest3 else rx, z, 0.85 if in_fields else 1.0) - 0.02
+	Nature.forest3 = false
 	Nature.ridge = r0
 	Nature.ridge_far = f0
 	return h

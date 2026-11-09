@@ -63,8 +63,10 @@ func _rebuild() -> void:
 		if is_instance_valid(k):
 			k.queue_free()
 	_kids.clear()
+	var own: MeshInstance3D = null
 	if plate_size.x > 0.0 and plate_size.y > 0.0:
 		var mi := MeshInstance3D.new()
+		own = mi
 		var bm := BoxMesh.new()
 		bm.size = Vector3(plate_size.x, plate_size.y, 0.03)
 		mi.mesh = bm
@@ -87,6 +89,9 @@ func _rebuild() -> void:
 	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(l)
 	_kids.append(l)
+	var fitted := SignFit.fit(l, self, Vector2.ZERO, own)
+	if fitted:
+		_kids.append(fitted)
 	update_gizmos()      # editor: the click box follows the text
 
 # Turns a Label3D made by the level generator (and the plate behind it, if any) into a StreetSign with the same look.

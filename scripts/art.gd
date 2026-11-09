@@ -221,8 +221,14 @@ static func shiny(color: Color, metallic := 0.6, rough := 0.25, emission := Colo
 	_cache[key] = m
 	return m
 
-# Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing.
+# Returns an instance of assets/models/<name>.glb restyled as toon, or null if missing. The instance carries meta "art_model" = <name> (dev close-ups find it by that).
 static func model(model_name: String, outline := true, tripo := false) -> Node3D:
+	var inst := _model(model_name, outline, tripo)
+	if inst != null:
+		inst.set_meta("art_model", model_name)
+	return inst
+
+static func _model(model_name: String, outline: bool, tripo: bool) -> Node3D:
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
 	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
 	if UV_PROPS.has(model_name) and not "--legacy-uv" in OS.get_cmdline_user_args() and ResourceLoader.exists(UV_PROPS[model_name]):
@@ -330,6 +336,8 @@ static func _matte(root: Node3D) -> void:
 			mi.set_surface_override_material(surface, _matte_cache[key])
 
 # Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
+const LAMP_THIN := 0.5      # across the street (pole, crossbar, horn, insulators)
+const LAMP_LOW := 0.85      # height
 static func _uv_prop(model_name: String) -> Node3D:
 	var inst := (load(UV_PROPS[model_name]) as PackedScene).instantiate() as Node3D
 	if inst.get_child_count() == 1 and inst.get_child(0) is Node3D:
@@ -344,6 +352,13 @@ static func _uv_prop(model_name: String) -> Node3D:
 		_matte(inst)
 	if model_name == "cmelak":
 		cmelak_nose(inst)
+	if model_name == "lamp":
+		# the Tripo street lamp is a 5 m pole 0.4 m thick with a 2.6 m crossbar: slimmer and a bit lower. Callers set the scale of the returned root, so
+		# the thinning goes on a wrapper's child (the pole stays on the origin).
+		var wrap := Node3D.new()
+		wrap.add_child(inst)
+		inst.scale = Vector3(LAMP_THIN, LAMP_LOW, LAMP_THIN)
+		return wrap
 	return inst
 
 # The Tripo Čmelák's nose is an open ring (the baked propeller was cut away and the pilot shows through it): a dark engine face and a spinner close it.

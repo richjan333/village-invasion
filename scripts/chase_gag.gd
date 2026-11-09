@@ -239,7 +239,7 @@ func _shout(who: Node3D, text: String) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
-	l.pixel_size = 0.006
+	l.pixel_size = 0.0075
 	l.outline_size = 10
 	l.modulate = Color(1.0, 0.95, 0.8)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED

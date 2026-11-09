@@ -174,6 +174,7 @@ func _deck_dressing() -> void:
 	lbl.outline_size = 0
 	lbl.rotation_degrees = Vector3(-90, 0, 0)
 	lbl.position = Vector3(x0 + 215.0, top + 0.06, -17.0)
+	AlienScript.apply(lbl)
 	add_child(lbl)
 	# PAPI: four lamps at the near edge, red-white-white-white the pilot reads the glide slope from
 	for i in 4:
@@ -200,12 +201,14 @@ func _deck_dressing() -> void:
 
 # The approach: a line of lamps on posts in the cloud sea ahead of the deck, flashing in sequence towards the touchdown zone.
 func _rabbit_lamps() -> void:
+	var steel := FlightScenery._flat(Color(0.5, 0.53, 0.58), 0.0)
 	for i in 18:
 		var x := FlightRoute.DECK_X0 - 420.0 + i * 22.0
 		var y := FlightRoute.CLOUD_DECK_Y
 		var h := 3.0 + i * 0.35
+		FlightPlane._box(self, Vector3(x, y + h * 0.5, -6.0), Vector3(0.3, h, 0.3), steel)
 		var m := FlightScenery._flat(Color(1.0, 0.95, 0.8), 5.0)
-		FlightPlane._box(self, Vector3(x, y + h + 0.3, -6.0), Vector3(0.9, 0.5, 0.9), m)      # a floating beacon: nothing stands in space
+		FlightPlane._box(self, Vector3(x, y + h + 0.3, -6.0), Vector3(0.9, 0.5, 0.9), m)
 		_rabbit.append(m)
 
 func _beams() -> void:

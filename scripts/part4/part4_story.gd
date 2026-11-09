@@ -5,14 +5,14 @@ extends Node
 # (three floors, the way leads over the top: stairs climbed with [E] like the airfield's tower, runners follow, nothing spawns on the floors) → cow hall
 # (a test lift, the panel that unlocks the bridge door) → bridge (the commander, Part4Boss) → the helm, which hands over to
 # the landing scene (scenes/part4_landing.tscn: the saucer sets the cows down in the farm's pen; there is a temporary ending, see Part4Landing).
-# The ship is built under Part4World at the route-x offset of frame B (local x = route x, 5000..5640). Dev: `--start=talir|chodba|laborator|sklad|mustek|pristani`.
+# The ship is built under Part4World at the route-x offset of frame B (local x = route x, 5000..5770). Dev: `--start=talir|chodba|laborator|reaktor|sklad|strojovna|mustek|pristani`.
 
 signal landing_started
 
 const LANDING_SCENE := "res://scenes/part4_landing.tscn"
 const MAIN_SCENE := "res://scenes/main.tscn"
 # Places for --start= (route x). "pristani" skips the ship and plays the landing minigame.
-const SPOTS := {"talir": 5004.0, "chodba": 5070.0, "laborator": 5156.0, "reaktor": 5304.0, "sklad": 5406.0, "mustek": 5530.0}
+const SPOTS := {"talir": 5004.0, "chodba": 5070.0, "laborator": 5156.0, "reaktor": 5304.0, "sklad": 5406.0, "strojovna": 5510.0, "mustek": 5660.0}
 const ENCS := [
 	{"x": 5026.0, "label": "Vetřelci hlídají palubu!", "tag": "deck", "waves": [[["runner", 2, "R"]], [["runner", 1, "R"], ["drone", 1, "R"]]]},
 	{"x": 5088.0, "tag": "cor_a1", "waves": [[["runner", 2, "R"], ["drone", 1, "R"]], [["heavy", 1, "R"]]]},
@@ -21,6 +21,10 @@ const ENCS := [
 	{"x": 5256.0, "tag": "cor_b", "waves": [[["drone", 2, "R"], ["runner", 2, "R"]], [["heavy", 2, "R"]]]},
 	{"x": 5400.0, "tag": "hall_a", "label": "Hala dobytka je hlídaná!", "waves": [[["runner", 2, "both"], ["drone", 2, "R"]], [["heavy", 1, "R"], ["runner", 2, "both"]]]},
 	{"x": 5470.0, "tag": "hall_b", "waves": [[["drone", 3, "both"], ["runner", 1, "R"]]]},
+	# the engine room (corridor C, 2026-11-09): three fights between the cow hall and the bridge
+	{"x": 5530.0, "label": "Strojovna! Pohon je hlídaný.", "tag": "eng_a", "waves": [[["runner", 3, "both"], ["drone", 1, "R"]], [["heavy", 1, "R"], ["runner", 2, "R"]]]},
+	{"x": 5578.0, "tag": "eng_b", "waves": [[["drone", 2, "both"], ["runner", 1, "R"]], [["heavy", 1, "R"], ["drone", 1, "R"]]]},
+	{"x": 5624.0, "tag": "eng_c", "waves": [[["runner", 3, "both"], ["drone", 2, "R"]], [["heavy", 2, "R"]]]},
 ]
 
 static var pending := ""      # set by the flight scene: the next Main starts part 4 at this spot
@@ -49,18 +53,20 @@ var _intro_seen := false
 var _clock := 0.0
 var _room := -1
 const ROOMS := [[5000.0, "MATEŘSKÁ LOĎ – PŘISTÁVACÍ PALUBA"], [5060.0, "CHODBA A"], [5150.0, "LABORATOŘ"], [5232.0, "CHODBA B"], [5300.0, "REAKTOROVÁ VĚŽ"],
-	[5400.0, "HALA DOBYTKA"], [5502.0, "CHODBA K MŮSTKU"], [5540.0, "MŮSTEK"]]
+	[5400.0, "HALA DOBYTKA"], [5502.0, "STROJOVNA"], [5634.0, "CHODBA K MŮSTKU"], [5670.0, "MŮSTEK"]]
 
 static func env_preset() -> Dictionary:
 	var p := Part2EnvController.preset("letiste")
 	p.merge({
-		"sun_rotation": Vector3(-42, -20, 0), "sun_color": Color("c4d6ff"), "sun_energy": 0.6,
+		# the ship floats in a sea of clouds under the dusk sky the flight ended in (FlightLevel._dusk_tick): low orange sun, no stars, thick cloud cover
+		"sun_rotation": Vector3(-24, -20, 0), "sun_color": Color("ffb27a"), "sun_energy": 0.85,
 		"fill_rotation": Vector3(-20, 150, 0), "fill_color": Color("b49cff"), "fill_energy": 0.3,
-		"shadow_opacity": 0.7, "ambient_light_color": Color("8f9cc0"), "ambient_light_energy": 0.9,
-		"fog_light_color": Color("0b1224"), "fog_density": 0.0004,
-		"top_color": Color("010208"), "mid_color": Color("04061a"), "horizon_color": Color("0a1230"), "ground_color": Color("010208"),
-		"glow_color": Color("1b2a58"), "sun_disc_color": Color("000000"), "sun_amount": 0.0, "night_amount": 1.0, "star_amount": 1.0,
-		"cloud_amount": 0.0, "hill_amount": 0.0, "glow_intensity": 0.4,
+		"shadow_opacity": 0.7, "ambient_light_color": Color("a39cc4"), "ambient_light_energy": 0.9,
+		"fog_light_color": Color("e3a58f"), "fog_density": 0.0004,
+		"top_color": Color(0.27, 0.3, 0.6), "mid_color": Color(0.82, 0.46, 0.52), "horizon_color": Color(1.0, 0.6, 0.38), "ground_color": Color(0.95, 0.66, 0.55),
+		"glow_color": Color(1.0, 0.72, 0.45), "sun_disc_color": Color(1.0, 0.92, 0.78), "sun_amount": 0.8, "sun_direction": Vector3(0.5, 0.1, -1.0),
+		"night_amount": 0.0, "star_amount": 0.0,
+		"cloud_amount": 0.9, "hill_amount": 0.0, "glow_intensity": 0.3,
 	}, true)
 	return p
 
@@ -132,10 +138,14 @@ func begin(spot := "talir") -> void:
 			hud.set_objective("Reaktorová věž: dole je to zapečetěné, cesta vede přes patra (E u schodů).")
 		"sklad":
 			hud.set_objective("Najdi cestu z haly krav na můstek.")
+		"strojovna":
+			_open_hall(false)
+			hud.set_objective("Strojovna: prostřílej se k můstku.")
+			checkpoints.last_position = Vector3(Part2.world_x(Part4Build.HALL_X1 + 8.0), 0.05, 0.0)
 		"mustek":
 			_open_hall(false)
 			hud.set_objective("Na můstek!")
-			checkpoints.last_position = Vector3(Part2.world_x(5524.0), 0.05, 0.0)
+			checkpoints.last_position = Vector3(Part2.world_x(5654.0), 0.05, 0.0)
 
 # The farm's finale would start by itself (the hero is "past" its trigger in route x): close it like Part3Story does.
 func _close_finale() -> void:
@@ -153,7 +163,7 @@ func _build_world() -> void:
 		return
 	world = Node3D.new()
 	world.name = "Part4World"
-	world.position.x = Part2.FRAME_B_X
+	world.position.x = Part2.FRAME_B_X + Part2.P3_EXTRA      # route x >= 2400 is P3_EXTRA metres further on (Part2.world_x)
 	main.add_child(world)
 	Part4Build.build(Part2Kit.new(world))
 	boss = Part4Boss.new()
@@ -205,7 +215,7 @@ func _arrival() -> void:
 	await hud.card_in("4. část – Talíř", "Hřbet mateřské lodi", "Čmelák stojí na přistávací ploše. Někde pod podlahou je osmdesát krav.", 0.6, 3.4)
 	await hud.card_out(0.9)
 	var lines := [
-		["Kája: Tak. Dole je Země, nahoře žádná obloha a přede mnou vchod. Normální úterý.", 3.6],
+		["Kája: Tak. Dole samé mraky, nahoře večerní obloha a přede mnou vchod. Normální úterý.", 3.6],
 		["Kája: Čmeláku, nikam nelétej. Vrátím se i s kravama.", 3.0],
 	]
 	for l in lines:
@@ -228,6 +238,14 @@ func _on_cleared(enc: Dictionary) -> void:
 		"hall_a":
 			hud.set_objective("Najdi cestu z haly krav na můstek (panel na konci haly).")
 			checkpoints.last_position = Vector3(Part2.world_x(Part4Build.HALL_X0 + 2.0), 0.05, 0.0)
+		"eng_a":
+			hud.set_objective("Pokračuj strojovnou k můstku.")
+			checkpoints.last_position = Vector3(Part2.world_x(5540.0), 0.05, 0.0)
+		"eng_b":
+			checkpoints.last_position = Vector3(Part2.world_x(5588.0), 0.05, 0.0)
+		"eng_c":
+			hud.set_objective("Na můstek!")
+			checkpoints.last_position = Vector3(Part2.world_x(5636.0), 0.05, 0.0)
 
 func _open_hall(animate: bool) -> void:
 	hall_open = true

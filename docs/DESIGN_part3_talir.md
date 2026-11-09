@@ -212,7 +212,7 @@ Druhé rozpracované vlákno upravuje pole a JZD: milníky 1 a 2 do nich nesahaj
 
 Hratelné od přistání Čmeláka po dočasný konec: `godot --path . -- --start=talir` (nebo let z 3. části). Uvnitř hlavní scény, žádný nový režim enginu.
 - **Svět:** `scripts/part4/saucer_kit.gd` (`Part4Build`) staví loď pod `Part4World` v trase x 5000–5540 (v rámu B: lokální x = trasa), boční řez bez stropu.
-  Místnosti: paluba (otevřená obloha, Čmelák) → chodba A → laboratoř → chodba B → hala dobytka → chodba k můstku → můstek (okno na Zemi, stůl velitele, kormidlo).
+  Místnosti: paluba (otevřená obloha, Čmelák) → chodba A → laboratoř → chodba B → hala dobytka → chodba k můstku → můstek (okno na moře mraků v soumraku, stůl velitele, kormidlo).
 - **Příběh a boje:** `scripts/part4/part4_story.gd` (`Part4Story`). Boje běží přes `Part2Director` s vlastním seznamem (`ENCS`), oživení přes `Part2Checkpoints`.
   Ošetřovny (E, 3 s) jsou odpočívadla (uloží místo). Světlo lodi: `Part4Story.env_preset()` v `Part2EnvController`.
 - **UFO zbraň „Paprskomet"** (`Player.WEAPONS.beam`, 6 ran, bezmezné přebíjení): zásah **zvedne** vetřelce (`Enemy.beam_hit`, 1,1 s ve vzduchu) a upustí ho za 1,5× poškození;

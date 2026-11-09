@@ -81,7 +81,7 @@ static func cover(k: Part2Kit, life: Node3D, x: float, model := "sandbags") -> v
 	k.prop(model, Vector3(x, 0, 1.65), 0.8, 0, false, false)
 	k.solid(Vector3(x, 0.47, 1.65), Vector3(2.4, 0.94, 0.65))
 	life.cover_ranges.append(Vector2(x - 1.15, x + 1.15))
-	k.label("[C]", Vector3(x, 1.34, 1.7), 48, 0.004, Color("93c7ba"))
+	k.label("[C]", Vector3(x, 1.34, 1.7), 64, 0.006, Color("93c7ba"))
 
 func _ready() -> void:
 	call_deferred("_register_covers")

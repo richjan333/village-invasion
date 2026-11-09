@@ -136,6 +136,7 @@ func build() -> void:
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
 	# A separate post keeps the old-village sign out of the gate opening.
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
+	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
 	Destructible.setup(self)
 	Square.bake_nav(self)
 
@@ -1196,6 +1197,9 @@ func _ground() -> void:
 	_box(Vector3((x0 + x1) / 2.0, -0.15, zc), Vector3(x1 - x0, 0.3, depth), GROUND_DIRT)
 	_box(Vector3((MIN_X + MAX_X) / 2.0, -0.2, -48.0), Vector3(MAX_X - MIN_X + 200, 0.4, 93.0), GROUND_GRASS)
 	_solid(Vector3((MIN_X + MAX_X) / 2.0, -1.0, 0), Vector3(MAX_X - MIN_X + 20, 2.0, 6.0))
+	# a solid mass of dark earth behind the cut face, so that a camera swinging round (the turn into the side street, the step onto the square) sees earth and not
+	# the empty back of the soil tiles
+	_box(Vector3((x0 + x1) / 2.0, -7.7, (FACE_Z - 0.55 - 95.0) / 2.0), Vector3(x1 - x0, 14.8, FACE_Z - 0.55 + 95.0), Color(0.2, 0.14, 0.11))
 	# cross-section under the road (curb, brick wall, soil, pipes, sewers, relics) in strips of 120 m: each one is an Underground node you can edit or delete
 	var ux := x0
 	var ui := 0
@@ -1680,9 +1684,11 @@ func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
 # facing it, lamps, parked cars, an alien chase and a saucer. The hero never gets in, but it is a working street seen through the gap between two houses.
 const SIDE_HALF := 1.7         # half the road width; the pavements run from here to SIDE_OUT
 const SIDE_OUT := 3.3          # the front houses' side walls
+var side_streets: Array[float] = []      # x of every side street (SideStreetPolish dresses them after the scenery is loaded)
 var _street_actors: Array = []   # {node, legs, arms, z0, z1, speed, dir, phase}: aliens and neighbours moving along a side street
 
 func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
+	side_streets.append(gx)
 	var z0 := -0.5
 	var z1 := -70.0
 	var zc := (z0 + z1) / 2.0
@@ -1730,10 +1736,16 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		cr.rotation_degrees.y = -90.0
 	# the invasion in the side street: aliens dash across it (never toward the main street and the hero), neighbours flee, a heavy at the far end,
 	# a drone and a saucer with a beam
-	_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
-	_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
-	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx + 0.2, -30.0, 3.2, rng)
-	_street_actor(VILLAGERS[rng.randi() % VILLAGERS.size()], gx - 0.5, -36.0, 3.0, rng)
+	# every street plays its own scene on a loop (SideStreetLife: crossfire, abduction, chase, drone hunt); the plain dashing runners only run in the abduction and drone streets
+	var scene := SideStreetLife.variant_for(gx)
+	if scene == 1 or scene == 3:
+		_street_actor("runner", gx - 0.6, -10.0 - rng.randf() * 8.0, 3.4, rng)
+		_street_actor("runner", gx + 0.6, -22.0 - rng.randf() * 8.0, 3.0, rng)
+	else:
+		rng.randf()
+		rng.randf()
+	rng.randi()
+	rng.randi()
 	_street_actor("heavy", gx, -52.0, 0.9, rng)
 	var drone := _street_actor("drone", gx, -26.0, 1.0, rng)
 	if drone:
@@ -1756,6 +1768,7 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		beam.position = Vector3(ufo.position.x, 8.5, ufo.position.z)
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(beam)
+	SideStreetLife.attach(self, gx, Vector3(ufo.position.x, 0.0, ufo.position.z) if ufo else Vector3.ZERO)
 	# the end of the street: a wall of trees
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
@@ -2416,6 +2429,8 @@ func nearest_interactable() -> Dictionary:
 		if absf(pl.global_position.y - it.y) > 2.0:
 			continue
 		var d: float = absf(pl.global_position.x - it.x)
+		if it.has("z") and pl.arena and absf(pl.global_position.z - it.z) > 2.6:      # prompts inside a side street also need the right depth
+			continue
 		if d <= it.half and d < bd:
 			bd = d
 			best = it

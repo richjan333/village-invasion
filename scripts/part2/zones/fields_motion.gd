@@ -12,7 +12,7 @@ func register_cover(span: Vector2) -> void:
 	if not Game.covers.has(span):
 		Game.covers.append(span)
 	var k := Part2Kit.new(self)
-	var mark := k.label("[C]", Vector3((span.x + span.y) * 0.5, 1.65, 1.8), 48, 0.004, Color("a5ebc6"))
+	var mark := k.label("[C]", Vector3((span.x + span.y) * 0.5, 1.65, 1.8), 64, 0.006, Color("a5ebc6"))
 	mark.visible = false
 	_marks.append(mark)
 

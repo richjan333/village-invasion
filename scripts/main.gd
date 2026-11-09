@@ -272,6 +272,13 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(level, player, cam, hud)
+	if not _flag("--nomilan"):
+		milan_rescue = MilanRescue.new()
+		milan_rescue.name = "MilanRescue"
+		add_child(milan_rescue)
+		milan_rescue.setup(level, player, cam, spawner, hud)
+		if _opt("--milan-test=") != "":
+			milan_rescue.dev_test.call_deferred(_opt("--milan-test="))
 	_vb_car = VbCar.new()
 	_vb_car.name = "VbCar"
 	add_child(_vb_car)
@@ -298,6 +305,11 @@ func _ready() -> void:
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
+	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
+		CloseupShots.run(get_tree(), _opt("--closeups="), _opt("--closeup-out=") if _opt("--closeup-out=") != "" else "/tmp/closeups",
+			float(_opt("--closeup-dist=")) if _opt("--closeup-dist=") != "" else 1.7, float(_opt("--closeup-side=")) if _opt("--closeup-side=") != "" else 0.0, _flag("--closeup-hud"))
+	if _flag("--audit-texts") or _opt("--audit-texts=") != "":
+		AuditScene.texts(get_tree(), float(_opt("--audit-texts=")) if _opt("--audit-texts=") != "" else 0.3)
 	if _flag("--selftest"):
 		_selftest.call_deferred()
 	if _flag("--uvtest"):
@@ -469,6 +481,7 @@ func _run_intro() -> void:
 	story.begin()
 
 var _vb_car: VbCar
+var milan_rescue: MilanRescue      # the optional side quest of part 1: save uncle Milan at the second side street
 const VB_CAR_X := 560.0      # the patrol car with the pistol: a good way into the housing estate, well before the Committee
 
 func _start_play() -> void:
@@ -527,6 +540,8 @@ func _process(delta: float) -> void:
 		var near := level.nearest_interactable()
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
+		elif milan_rescue != null and milan_rescue.interact(near):
+			pass
 		elif Part4Story.active and part4 != null and part4.interact(near):
 			pass
 		elif Game.part3 and part3 != null and part3.interact(near):
@@ -724,6 +739,19 @@ func _dev_bolts_lane() -> void:
 		await get_tree().create_timer(0.2).timeout
 		t += 0.2
 
+func _dev_reload_seq(steps: PackedStringArray, out: String) -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.locked = false
+	for st in steps:
+		player.reloading = false
+		player._start_reload()
+		player.dev_reload_hold = float(st)
+		for i in 8:
+			await get_tree().process_frame
+		await get_tree().create_timer(0.35).timeout
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, st])
+	get_tree().quit()
+
 func _shot() -> void:
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
@@ -749,6 +777,23 @@ func _shot() -> void:
 	if _flag("--shot-pistol"):      # dev: the pistol in hand (with the flintlock holstered)
 		player.set_gun(true)
 		player.give_weapon("pistol")
+	if _opt("--shot-reload=") != "":      # dev: a reload frozen at a progress, e.g. --shot-reload=0.3 (add --shot-pistol / --shot-carbine / --shot-flintlock)
+		player.set_gun(true)
+		if _flag("--shot-carbine"):
+			player.give_weapon("e58")
+		if _flag("--shot-pistol"):
+			player.give_weapon("pistol")
+		if float(_opt("--shot-reload=")) >= 0.0:
+			player.ammo = 0
+			player._start_reload()
+			player.dev_reload_hold = float(_opt("--shot-reload="))
+		cam.focus_active = true      # close-up on the hero
+		cam.focus_pos = Vector2(player.global_position.x + 0.2, player.global_position.y + 1.0)
+		cam.focus_dist = 3.0
+		player.test_aim_enabled = true      # the gun points ahead and a little up, not at the mouse
+		player.test_aim = Vector2(1.0, 0.12)
+		if _opt("--reload-seq=") != "":      # dev: one frame per progress value, e.g. --reload-seq=0.1,0.3,0.5 --reload-out=/tmp/dir (then quits)
+			_dev_reload_seq.call_deferred(_opt("--reload-seq=").split(","), _opt("--reload-out=") if _opt("--reload-out=") != "" else "/tmp")
 	if _flag("--shot-loft"):      # dev: the loft stairs unfolded
 		level.ladder.visible = true
 		cam.focus_active = true
@@ -909,6 +954,10 @@ func _shot() -> void:
 			Part2.set_frame_b(float(sx) >= Part2.JUNCTION_X)
 			cam.turn_finished = Part2.frame_b
 			player.global_position.x = Part2.world_x(float(sx))
+			var nat = preload("res://scripts/part2/zones/nature.gd")
+			nat.forest3 = true      # the hills of the part-3 forest are on only while it is built: switch them on for this one query
+			player.global_position.y = maxf(player.global_position.y, nat.height(Part2.phys_x(float(sx)), 0.0) + 0.1)
+			nat.forest3 = false
 			player.velocity = Vector3.ZERO
 			cam.snap()
 			while director._next < director._encs.size() and float(director._encs[director._next].x) < float(sx) + 40.0:

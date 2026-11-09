@@ -310,24 +310,21 @@ func _update_section() -> void:
 			env.fog_density = 0.0055
 			env.fog_light_color = Color(0.86, 0.88, 0.9)
 		"ship":
-			env.fog_density = 0.0
-			env.fog_light_color = Color(0.1, 0.14, 0.26)
+			env.fog_density = 0.0008
+			env.fog_light_color = Color(0.95, 0.85, 0.75)
 	section_changed.emit(i)
 
-# The flight runs from morning into dusk: from the clouds on the sky warms, the sun light goes orange and the fog follows.
+# The flight runs from morning into dusk: from the clouds on the sky warms, the sun light goes orange and the fog follows. The mother ship floats
+# in the cloud sea under a dusk sky (the shader's `space` stays 0: no stars, no planet).
 func _dusk_tick() -> void:
-	var d := smoothstep(3000.0, 4200.0, plane.position.x)
-	var space := smoothstep(3300.0, 4300.0, plane.position.x)      # up out of the clouds into space: the mother ship hangs above the planet
+	var d := smoothstep(3000.0, 5200.0, plane.position.x)
 	_sky_mat.set_shader_parameter("top_color", Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d))
 	_sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d))
 	_sky_mat.set_shader_parameter("ground_color", Color(0.7, 0.68, 0.6).lerp(Color(1.0, 0.6, 0.38), d))
-	_sky_mat.set_shader_parameter("space", space)
-	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.92, 0.82), d)
-	_sun_light.light_energy = lerpf(1.2, 1.7, space)      # hard sunlight, no air to soften it
-	env.ambient_light_energy = lerpf(0.8, 0.35, space)
+	_sky_mat.set_shader_parameter("space", 0.0)
+	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.7, 0.45), d)
 	if d > 0.0:
-		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(0.1, 0.14, 0.26), space)
-		env.fog_density = lerpf(env.fog_density, 0.0, space * 0.05)
+		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(1.0, 0.72, 0.55), d)
 
 func _place_camera(delta: float) -> void:
 	var p := plane.position
@@ -339,6 +336,7 @@ func _place_camera(delta: float) -> void:
 func say(text: String, seconds: float) -> void:
 	hud_msg.text = text
 	_msg_left = seconds
+	HudStyle.fit(hud_msg, 1300.0)      # the strip shrinks round its text instead of spanning the screen
 
 func _on_hurt(_amount: int, _why: String) -> void:
 	pass
@@ -450,11 +448,12 @@ func _build_hud() -> void:
 	_reticle = Reticle.new()
 	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_reticle)
-	hud_text = _hud_label(30, Vector2(36, 30))
+	hud_text = HudStyle.strip(_hud_label(28, Vector2(24, 24)), 28, Color(0.8, 1.0, 0.9))
 	layer.add_child(hud_text)
-	hud_msg = _hud_label(44, Vector2(0, 0))
+	hud_msg = HudStyle.strip(_hud_label(32, Vector2(0, 0)), 32, Color(0.95, 0.98, 1.0))
+	hud_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	hud_msg.position.y = 210.0
+	hud_msg.position.y = 24.0
 	hud_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_msg.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(hud_msg)

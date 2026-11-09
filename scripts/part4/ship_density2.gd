@@ -190,7 +190,7 @@ func _bridge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	fk.box(Vector3(fx, 5.0, -5.72), Vector3(2.2, 0.8, 0.04), Color("f2f2f2"))
 	fk.box(Vector3(fx, 4.2, -5.72), Vector3(2.2, 0.8, 0.04), Color("c8352a"))
 	fk.box(Vector3(fx - 0.5, 4.6, -5.7), Vector3(1.1, 1.6, 0.05), Color("2a4a9a"))
-	fk.label("ZEMĚ – ÚSEK 3", Vector3(fx, 3.5, -5.6), 40, 0.0036, Color("f4efe0"))
+	AlienScript.apply(fk.label("ZEMĚ – ÚSEK 3", Vector3(fx, 3.5, -5.6), 40, 0.0036, Color("f4efe0")))
 
 # ------------------------------------------------------------ lab
 func _lab(k: Part2Kit, rng: RandomNumberGenerator) -> void:
@@ -293,7 +293,7 @@ func _hall(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 
 # ------------------------------------------------------------ patrols
 func _patrols(k: Part2Kit) -> void:
-	for c in [[Part4Build.DECK_X1 + 6.0, 5140.0, "A", 5.0], [Part4Build.LAB_X1 + 4.0, 5296.0, "B", 4.0], [Part4Build.HALL_X1 + 2.0, 5538.0, "C", 3.0]]:
+	for c in [[Part4Build.DECK_X1 + 6.0, 5140.0, "A", 5.0], [Part4Build.LAB_X1 + 4.0, 5296.0, "B", 4.0], [Part4Build.HALL_X1 + 2.0, Part4Build.BRIDGE_X0 - 2.0, "C", 5.0]]:
 		var x0: float = c[0]
 		var x1: float = c[1]
 		# a cleaning robot: a low disc with a brush and a blinking lamp, behind the lane

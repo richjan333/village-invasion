@@ -9,58 +9,95 @@ var life := 4.0
 var color := Color(1.0, 0.25, 0.75)
 var arena := false         # on the square: bolts fly in 3D, hit by distance, and the planters, sandbags and the rocket stop them
 
-var _light: OmniLight3D    # the bolt's own light (only the first few bolts on screen get one, see LightFx)
-var _halo: MeshInstance3D
+var _light: OmniLight3D    # the bolt's own light (only the first few bolts on screen get one, see LightFx), made once and switched on/off
+var _has_light := false
+var _vis: MeshInstance3D   # the plasma billboard (PlasmaFx), one shared mesh + material for every bolt
 var _t := randf() * TAU
+var _released := false
 
-func _ready() -> void:
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.16
-	sm.height = 0.32
-	sm.radial_segments = 10
-	sm.rings = 5
-	sm.material = Fx._glow_mat(color)
-	mi.mesh = sm
-	add_child(mi)
-	var halo := MeshInstance3D.new()
-	var hm := SphereMesh.new()
-	hm.radius = 0.3
-	hm.height = 0.6
-	hm.radial_segments = 10
-	hm.rings = 5
-	hm.material = Fx._glow_mat(color, 0.3)
-	halo.mesh = hm
-	add_child(halo)
-	_halo = halo
+const POOL_MAX := 24
+static var _pool: Array[Projectile] = []
+
+# A bolt from the pool (or a new one): set damage, velocity, colour and the rest, add it to the scene, then set its position.
+static func make() -> Projectile:
+	while not _pool.is_empty():
+		var p: Projectile = _pool.pop_back()
+		if is_instance_valid(p) and not p.is_inside_tree():
+			p._reset()
+			return p
+	return Projectile.new()
+
+func _init() -> void:
+	_vis = PlasmaFx.make_bolt_visual()
+	add_child(_vis)
+
+func _reset() -> void:
+	velocity = Vector3.ZERO
+	damage = 8
+	radius = 0.55
+	life = 4.0
+	color = Color(1.0, 0.25, 0.75)
+	arena = false
+
+func _enter_tree() -> void:
+	_released = false
+	_t = randf() * TAU
+	set_physics_process(true)
+	PlasmaFx.style_bolt(_vis, color, velocity, randf())
 	if LightFx.take_bolt_light():
-		_light = LightFx.bolt_light(color)
-		add_child(_light)
+		_has_light = true
+		if _light == null:
+			_light = LightFx.bolt_light(color)
+			add_child(_light)
+		_light.light_color = color
+		_light.visible = true
+	elif _light != null:
+		_light.visible = false
 	add_to_group("projectile")
 
 func _exit_tree() -> void:
-	if _light != null:
+	if _has_light:
 		LightFx.release_bolt_light()
-		_light = null
+		_has_light = false
 
-func _process(delta: float) -> void:
-	_t += delta
-	var pulse := 1.0 + 0.18 * sin(_t * 22.0) + 0.08 * sin(_t * 37.0 + 1.0)
-	_halo.scale = Vector3.ONE * pulse
+# Instead of queue_free: the bolt leaves the scene and waits in the pool for the next shot.
+func _release() -> void:
+	if _released:
+		return
+	_released = true
+	set_physics_process(false)
+	_vis.visible = false
 	if _light != null:
-		_light.light_energy = 2.8 * pulse * minf(1.0, life * 3.0)      # dies down as the bolt runs out of life
+		_light.visible = false
+	_detach.call_deferred()
+
+func _detach() -> void:
+	var par := get_parent()
+	if par != null:
+		par.remove_child(self)
+	_vis.visible = true
+	if _pool.size() < POOL_MAX:
+		_pool.append(self)
+	else:
+		queue_free()
 
 func _physics_process(delta: float) -> void:
 	life -= delta
 	if life <= 0.0:
-		queue_free()
+		_release()
 		return
+	_t += delta
+	if life < 0.35:
+		_vis.set_instance_shader_parameter("fade", life / 0.35)      # the bolt dies down as it runs out of life
+	if _has_light:
+		var pulse := 1.0 + 0.18 * sin(_t * 22.0) + 0.08 * sin(_t * 37.0 + 1.0)
+		_light.light_energy = 2.8 * pulse * minf(1.0, life * 3.0)
 	var from := global_position
 	var to := from + velocity * delta
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
-		Fx.burst(hit.position, color, 8, 3.0, 0.06, 0.3)
+		PlasmaFx.impact(hit.position + hit.normal * 0.05, hit.normal, color)
 		LightFx.impact(hit.position + hit.normal * 0.4, color)
 		if arena:
 			CrowdPerson.shock(get_tree(), hit.position, 4.5)
@@ -72,20 +109,23 @@ func _physics_process(delta: float) -> void:
 			EstateDamage.strike(hit.position, damage)
 		elif not broke and Game.part2 and hit.normal.y < 0.5 and hit.position.y > 0.2:
 			HitMarks.add(hit.position, hit.normal, true)      # behind the JZD and in the ship walls, covers and stairs keep the scorch of every hit
-		queue_free()
+		_release()
 		return
 	global_position = to
 	if not arena and to.z < 0.0 and to.z > -1.2 and FenceDamage.hit(get_tree(), to, damage):      # a miss flies on into the garden fence behind the hero
+		PlasmaFx.impact(to, -velocity, color, 0.7)
 		LightFx.impact(to, color, 0.7)
-		queue_free()
+		_release()
 		return
 	if not arena and EstateDamage.hit(to, velocity, damage):      # a miss flies on into the facade of an estate block
+		PlasmaFx.impact(to, -velocity, color, 0.8)
 		LightFx.impact(to, color, 0.8)
-		queue_free()
+		_release()
 		return
 	if not arena and Game.part2 and FacadeDamage.hit(to, velocity, damage):      # ... or into a hut, the tower, the hangar or the ship's wall
+		PlasmaFx.impact(to, -velocity, color, 0.8)
 		LightFx.impact(to, color, 0.8)
-		queue_free()
+		_release()
 		return
 	if not arena and _cover_absorbs(to):
 		for site in get_tree().get_nodes_in_group("barricade_site"):
@@ -93,23 +133,24 @@ func _physics_process(delta: float) -> void:
 				(site as BarricadeSite).take_hit(damage)
 		Fx.debris(Vector3(to.x, minf(to.y, 1.0), clampf(to.z, 0.95, Level.CAR_Z)), signf(velocity.x))
 		Game.add_shake(0.06)
+		PlasmaFx.impact(to, -velocity, color, 0.7)
 		LightFx.impact(to, color, 0.7)
-		queue_free()
+		_release()
 		return
 	var pl := Game.player as Player
 	if pl and not pl.dead and _near(pl.global_position + Vector3(0, 0.8 if not pl.crouching else 0.5, 0), radius):
 		pl.take_damage(damage, "proj")
-		Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+		PlasmaFx.impact(global_position, -velocity, color, 0.9)
 		LightFx.impact(global_position, color, 0.9)
-		queue_free()
+		_release()
 		return
 	for n in get_tree().get_nodes_in_group("npc"):
 		var npc := n as Npc
 		if npc and npc.can_be_hit() and _near(npc.global_position + Vector3(0, 0.8, 0), radius):
 			npc.take_damage(damage)
-			Fx.burst(global_position, color, 10, 3.5, 0.06, 0.3)
+			PlasmaFx.impact(global_position, -velocity, color, 0.9)
 			LightFx.impact(global_position, color, 0.9)
-			queue_free()
+			_release()
 			return
 
 func _near(p: Vector3, r: float) -> bool:

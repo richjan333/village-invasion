@@ -15,6 +15,9 @@ func check(ok: bool, message: String) -> void:
 
 func run(m: Node3D) -> void:
 	main = m
+	if OS.get_cmdline_user_args().has("--forestwalk"):      # only the forest: hills, hurdles, traps and the pond crossed on stones
+		await _forest_walk()
+		return
 	if Game.state != Game.State.PLAY:
 		main.story.skip()
 	main.player.locked = false
@@ -29,7 +32,7 @@ func run(m: Node3D) -> void:
 	await get_tree().physics_frame
 	var p: Player = main.player
 	check(Part2.part3_open and Game.part3, "part 3 opened")
-	check(is_equal_approx(Game.level_max_x, Part2.MAX_X3 + Part2.FRAME_B_X), "the route reaches the airfield (max x %.0f)" % Game.level_max_x)
+	check(is_equal_approx(Game.level_max_x, Part2.world_x(Part2.MAX_X3)), "the route reaches the airfield (max x %.0f)" % Game.level_max_x)
 	check(absf(Part2.route_x(p.global_position.x) - Part3Story.SPOTS.zetor) < 0.5, "hero starts by the Zetor")
 
 	# --- the Zetor: late response, then the mud
@@ -53,7 +56,7 @@ func run(m: Node3D) -> void:
 
 	# --- forest, fields, airfield gate on foot, resting in the new huts
 	var stops := [
-		{"x": ZoneLes3.HUT_X, "rest": "les3"}, {"x": ZonePole3.SHED_X, "rest": "pole3"}, {"x": 2610.0, "rest": ""},
+		{"x": ZoneLes3.HUT_ROUTE, "rest": "les3"}, {"x": ZonePole3.SHED_X, "rest": "pole3"}, {"x": 2610.0, "rest": ""},
 	]
 	for s in stops:
 		if not await walk_to(float(s.x)):
@@ -145,6 +148,38 @@ func run(m: Node3D) -> void:
 	print("PART3TEST ", "PASS" if fails.is_empty() else "FAIL: " + "; ".join(fails))
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+func _forest_walk() -> void:
+	if Game.state != Game.State.PLAY:
+		main.story.skip()
+	main.player.locked = false
+	main.player.bot = true
+	main.player.god = true
+	main.begin_part2()
+	main.begin_part3("les3")
+	_p3 = main.part3
+	_p3.stay_in_scene = true
+	Engine.physics_ticks_per_second = 480
+	Engine.time_scale = 8.0
+	await get_tree().physics_frame
+	var p: Player = main.player
+	var x_max := 0.0
+	var crest := 0.0
+	var ok := await walk_to(ZoneLes3.HUT_ROUTE)
+	check(ok, "walked the whole forest to the hut")
+	crest = maxf(crest, p.global_position.y)
+	check(absf(Part2.route_x(p.global_position.x) - ZoneLes3.HUT_ROUTE) < 0.5, "arrived at the hut (x %.1f)" % Part2.route_x(p.global_position.x))
+	check(p.global_position.y < 0.6, "the hut stands on level ground (y %.2f)" % p.global_position.y)
+	check(p.health >= 80 or p.god, "health after the walk %d" % p.health)
+	print("  pond falls: %d  highest point: %.2f m" % [P3ForestRun.falls, _highest])
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
+	print("FORESTWALK ", "PASS" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+	get_tree().quit(0 if fails.is_empty() else 1)
+
+var _highest := 0.0
+var _last_hop := -99.0
+var _jumps: Array = P3ForestRun.jump_points()
+
 func _sec(s: float) -> void:
 	var t := 0.0
 	while t < s:
@@ -172,6 +207,14 @@ func walk_to(x: float, exact := true) -> bool:
 			continue
 		p.inp.move = clampf((wx - p.global_position.x) * 2.0, -1.0, 1.0)
 		p.inp.jump_pressed = false
+		p.inp.jump_held = true      # a held jump is the full 1.3 m
+		var rx := p.global_position.x - Part2.FRAME_B_X      # physical x of the forest
+		_highest = maxf(_highest, p.global_position.y)
+		if p.is_on_floor() and p.inp.move > 0.5:      # the forest's hurdles, traps and stones are hopped at fixed takeoffs
+			for jx in _jumps:
+				if absf(rx - float(jx)) < 0.08 and absf(rx - _last_hop) > 0.5:
+					p.inp.jump_pressed = true
+					_last_hop = rx
 		await get_tree().physics_frame
 		var dt := 8.0 / 480.0
 		elapsed += dt
