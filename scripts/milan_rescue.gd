@@ -294,8 +294,13 @@ func _hide_decor(on: bool) -> void:
 				_hidden.append(n)
 		for n in level.find_children("*", "Block", true, false):
 			var b := n as Block
-			if _in_hide_zone(b) and b.global_position.y + b.size.y * 0.5 > 0.5:      # everything standing up (house parts, balconies, walls), not the pavement and the road
+			if _in_hide_zone(b) and b.global_position.y + b.size.y * 0.5 > 0.3:      # everything standing up (house parts, balconies, walls), not the pavement and the road
 				_hidden.append(b)
+		var polish := level.get_node_or_null("SideStreetPolish")      # the fences, bushes and trees of the front gardens (plain model nodes, not Props)
+		if polish:
+			for n in polish.get_children():
+				if _in_hide_zone(n as Node3D):
+					_hidden.append(n)
 		for n in get_tree().get_nodes_in_group("npc"):
 			if n != milan and _in_hide_zone(n as Node3D):
 				_hidden.append(n)

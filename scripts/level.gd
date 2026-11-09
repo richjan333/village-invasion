@@ -136,6 +136,7 @@ func build() -> void:
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
 	# A separate post keeps the old-village sign out of the gate opening.
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
+	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
 	Destructible.setup(self)
 	Square.bake_nav(self)
 
@@ -1683,9 +1684,11 @@ func _backyards(gx: float, rng: RandomNumberGenerator) -> void:
 # facing it, lamps, parked cars, an alien chase and a saucer. The hero never gets in, but it is a working street seen through the gap between two houses.
 const SIDE_HALF := 1.7         # half the road width; the pavements run from here to SIDE_OUT
 const SIDE_OUT := 3.3          # the front houses' side walls
+var side_streets: Array[float] = []      # x of every side street (SideStreetPolish dresses them after the scenery is loaded)
 var _street_actors: Array = []   # {node, legs, arms, z0, z1, speed, dir, phase}: aliens and neighbours moving along a side street
 
 func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
+	side_streets.append(gx)
 	var z0 := -0.5
 	var z1 := -70.0
 	var zc := (z0 + z1) / 2.0
