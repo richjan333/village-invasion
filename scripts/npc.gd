@@ -32,7 +32,7 @@ const LINES := [
 	"Sbal se do bezpečí, manželka ti už chystá oběd!",
 ]
 static var bubbles_open := 0
-const BUBBLE_PX := 0.0044      # world-space shout bubbles are ambient chatter: smaller than the HUD dialogue
+const BUBBLE_PX := 0.0068      # world-space shout bubbles are ambient chatter: smaller than the HUD dialogue
 
 var model_name := "villager_cap"
 var armed := true

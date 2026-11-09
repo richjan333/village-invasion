@@ -101,7 +101,7 @@ static func _labels(level: Node3D) -> void:
 	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(band)
 	for i in names.size():
-		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.7, -5.12), 0.0042, 3.0, Color(0.16, 0.13, 0.12))
+		_label(level, names[i], Vector3(724.5 + float(i) * 4.05, 4.7, -5.12), 0.0072, 3.6, Color(0.16, 0.13, 0.12))
 
 static func _label(level: Node3D, value: String, pos: Vector3, px: float, width: float, color := Color(0.94, 0.88, 0.72)) -> void:
 	var label := Label3D.new()

@@ -362,6 +362,7 @@ static func _wall_fittings(parent: Node3D, x0: float, x1: float, h: float, tag: 
 		lbl.outline_size = 0
 		lbl.position = Vector3(sx, 3.0 + (cnt % 3) * 2.0, -5.74)
 		lbl.shaded = false
+		AlienScript.apply(lbl)
 		parent.add_child(lbl)
 		sx += rng.randf_range(7.0, 12.0)
 		cnt += 1

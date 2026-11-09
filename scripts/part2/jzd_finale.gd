@@ -133,7 +133,7 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 		if cow:
 			Art.merge_static(cow, [])
 			cows.append(cow)
-	k.label("POSLEDNÍ SVOZ\nTalíř bere krávy z ohrady jednu po druhé.\nKdyž tahá, nemá štít – tehdy střílej. Tři zásahy.", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
+	k.label("POSLEDNÍ SVOZ\nTalíř bere krávy z ohrady.\nKdyž tahá, nemá štít –\ntehdy střílej (3 zásahy).", Vector3(1840, 4.2, -1), 58, 0.004, Color("c0ffdf"))
 	# Real cover in the hero's firing plane, with two approaches per node.
 	for x in [1841, 1858, 1872, 1888, 1902, 1918]:
 		k.box(Vector3(x, 0.55, 1.5), Vector3(3, 1.1, 0.8), Color("a3aaa0"))

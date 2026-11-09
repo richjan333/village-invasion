@@ -339,6 +339,7 @@ func _place_camera(delta: float) -> void:
 func say(text: String, seconds: float) -> void:
 	hud_msg.text = text
 	_msg_left = seconds
+	HudStyle.fit(hud_msg, 1300.0)      # the strip shrinks round its text instead of spanning the screen
 
 func _on_hurt(_amount: int, _why: String) -> void:
 	pass
@@ -450,11 +451,12 @@ func _build_hud() -> void:
 	_reticle = Reticle.new()
 	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_reticle)
-	hud_text = _hud_label(30, Vector2(36, 30))
+	hud_text = HudStyle.strip(_hud_label(28, Vector2(24, 24)), 28, Color(0.8, 1.0, 0.9))
 	layer.add_child(hud_text)
-	hud_msg = _hud_label(44, Vector2(0, 0))
+	hud_msg = HudStyle.strip(_hud_label(32, Vector2(0, 0)), 32, Color(0.95, 0.98, 1.0))
+	hud_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	hud_msg.position.y = 210.0
+	hud_msg.position.y = 24.0
 	hud_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_msg.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(hud_msg)

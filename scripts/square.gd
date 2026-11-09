@@ -340,9 +340,9 @@ static func _approach(L: Level, rng: RandomNumberGenerator) -> void:
 		L._box(Vector3(cx + sx, 0.55, -4.4), Vector3(0.1, 1.1, 0.1), Color(0.85, 0.85, 0.88))
 	L._box(Vector3(cx, 0.95, -4.4), Vector3(6.0, 0.08, 0.08), Color(0.85, 0.15, 0.15))
 	L._box(Vector3(cx, 2.7, -4.9), Vector3(0.12, 5.4, 0.12), Color(0.4, 0.4, 0.44))
-	L._box(Vector3(cx, 4.9, -4.85), Vector3(3.6, 1.0, 0.1), Color(0.14, 0.26, 0.55))
-	L._label("CIVILNÍ OBRANA", Vector3(cx, 5.1, -4.78), 56, 0.012, Color(1, 1, 1), Color(0.05, 0.1, 0.25))
-	L._label("NÁMĚSTÍ MÍRU →", Vector3(cx, 4.55, -4.78), 44, 0.012, Color(1, 0.9, 0.5), Color(0.05, 0.1, 0.25))
+	L._box(Vector3(cx, 4.85, -4.85), Vector3(5.0, 1.45, 0.1), Color(0.14, 0.26, 0.55))
+	L._label("CIVILNÍ OBRANA", Vector3(cx, 5.2, -4.78), 56, 0.0085, Color(1, 1, 1), Color(0.05, 0.1, 0.25))
+	L._label("NÁMĚSTÍ MÍRU →", Vector3(cx, 4.55, -4.78), 44, 0.0085, Color(1, 0.9, 0.5), Color(0.05, 0.1, 0.25))
 	# the wreck of a car and a few dropped things, so the way in looks fought over
 	var wreck := _keep_prop(L, "car_teal", Vector3(X0 - 5.0, 0, -9.0), 1.0)
 	if wreck:

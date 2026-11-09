@@ -318,7 +318,7 @@ func _float_text(text: String, color: Color) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 44
-	l.pixel_size = 0.006
+	l.pixel_size = 0.007
 	l.outline_size = 10
 	l.modulate = color
 	l.outline_modulate = Color(0.02, 0.1, 0.12)

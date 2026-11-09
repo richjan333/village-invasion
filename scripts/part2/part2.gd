@@ -145,7 +145,7 @@ static func _build_fields(parent: Node3D, second: bool) -> void:
 			var span := Vector2(world_x(x - 1.3), world_x(x + 1.3))
 			Game.covers.append(span)
 			motion._covers.append(span)
-			var mark := kit.label("[C]", Vector3(x, 1.65, 1.8), 48, 0.004, Color("a5ebc6"))
+			var mark := kit.label("[C]", Vector3(x, 1.65, 1.8), 64, 0.006, Color("a5ebc6"))
 			mark.visible = false
 			motion._marks.append(mark)
 	var junction := Node3D.new()

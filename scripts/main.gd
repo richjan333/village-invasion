@@ -301,6 +301,8 @@ func _ready() -> void:
 	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
 		CloseupShots.run(get_tree(), _opt("--closeups="), _opt("--closeup-out=") if _opt("--closeup-out=") != "" else "/tmp/closeups",
 			float(_opt("--closeup-dist=")) if _opt("--closeup-dist=") != "" else 1.7, float(_opt("--closeup-side=")) if _opt("--closeup-side=") != "" else 0.0, _flag("--closeup-hud"))
+	if _flag("--audit-texts") or _opt("--audit-texts=") != "":
+		AuditScene.texts(get_tree(), float(_opt("--audit-texts=")) if _opt("--audit-texts=") != "" else 0.3)
 	if _flag("--selftest"):
 		_selftest.call_deferred()
 	if _flag("--uvtest"):

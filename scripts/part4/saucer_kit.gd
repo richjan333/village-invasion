@@ -126,8 +126,8 @@ static func _light(k: Part2Kit, x: float, y := 5.6, color := Color("bfe9ff"), en
 	k.light(Vector3(x, y, 0.8), color, energy, range_m)
 
 static func _sign(k: Part2Kit, x: float, y: float, alien: String, czech: String) -> void:
-	k.label(alien, Vector3(x, y + 0.34, -5.6), 64, 0.0055, TEAL)
-	k.label(czech, Vector3(x, y - 0.16, -5.6), 48, 0.0042, Color("f4efe0"), Color("1a1220"))
+	AlienScript.apply(k.label(alien, Vector3(x, y + 0.34, -5.6), 64, 0.0055, TEAL))
+	AlienScript.apply(k.label(czech, Vector3(x, y - 0.16, -5.6), 48, 0.0042, Color("f4efe0"), Color("1a1220")))
 
 # A low alien crate in front of the lane (z = +1.5) that works as the hero's cover.
 static func _cover(k: Part2Kit, x: float) -> void:
@@ -209,7 +209,7 @@ static func _deck(k: Part2Kit) -> void:
 	_cover(k, X0 + 38.0)
 	_cover(k, X0 + 48.0)
 	airlock_solid = _door(k, AIRLOCK_X, 5.0, Color("8a94a4"), airlock_doors)
-	k.label("VSTUP DO LODI", Vector3(AIRLOCK_X, 6.2, 0.3), 60, 0.005, TEAL)
+	AlienScript.apply(k.label("VSTUP DO LODI", Vector3(AIRLOCK_X, 6.2, 0.3), 60, 0.005, TEAL))
 	_light(k, X0 + 12.0, 6.5, Color("9fc8ff"), 0.9, 16.0)
 	_light(k, X0 + 40.0, 6.5, Color("9fc8ff"), 0.9, 16.0)
 
@@ -227,8 +227,8 @@ static func _corridor(k: Part2Kit, x0: float, x1: float, tag: String) -> void:
 		i += 1
 	k.box(Vector3((x0 + x1) * 0.5, 0.02, 0.6), Vector3(x1 - x0, 0.03, 0.14), TEAL, TEAL, 1.4)      # a guide strip along the floor
 	if tag == "A":
-		_sign(k, x0 + 14.0, 7.6, "KZZRT ÆÐ-12", "NEKOUŘIT")
-		_sign(k, x1 - 20.0, 7.6, "ΩΩ-7 VÝTAH", "NEFUNGUJE – POUŽÍT SCHODY")
+		_sign(k, x0 + 14.0, 7.6, "KZZRT AD-12", "NEKOUŘIT")
+		_sign(k, x1 - 20.0, 7.6, "OO-7 VÝTAH", "NEFUNGUJE – POUŽÍT SCHODY")
 	elif tag == "B":
 		_sign(k, x0 + 20.0, 7.6, "ZZT-3 DOBYTEK", "SMĚR SKLAD – STAV ODPOVÍDÁ EVIDENCI")
 
@@ -318,12 +318,12 @@ static func _hall(k: Part2Kit) -> void:
 		k.box(Vector3(px, 1.35, -1.0), Vector3(1.2, 0.9, 0.12), Color("1a2230"))
 	cow_panel_lamp = k.box(Vector3(COW_PANEL_X, 1.4, -0.92), Vector3(0.9, 0.55, 0.06), AMBER, AMBER, 1.6)
 	door_panel_lamp = k.box(Vector3(DOOR_PANEL_X, 1.4, -0.92), Vector3(0.9, 0.55, 0.06), MAGENTA, MAGENTA, 1.6)
-	k.label("BUBLINY", Vector3(COW_PANEL_X, 2.1, -0.9), 48, 0.0042, AMBER)
-	k.label("MŮSTEK", Vector3(DOOR_PANEL_X, 2.1, -0.9), 48, 0.0042, MAGENTA)
+	AlienScript.apply(k.label("BUBLINY", Vector3(COW_PANEL_X, 2.1, -0.9), 48, 0.0042, AMBER))
+	AlienScript.apply(k.label("MŮSTEK", Vector3(DOOR_PANEL_X, 2.1, -0.9), 48, 0.0042, MAGENTA))
 	for cx in [x0 + 18.0, x0 + 40.0, x0 + 66.0, x0 + 82.0]:
 		_cover(k, cx)
 	hall_solid = _door(k, HALL_DOOR_X, 5.0, Color("8a3a58"), hall_doors)
-	k.label("MŮSTEK – VSTUP JEN PRO VELITELE", Vector3(HALL_DOOR_X - 1.0, 6.2, 0.3), 52, 0.0045, MAGENTA)
+	AlienScript.apply(k.label("MŮSTEK – VSTUP JEN PRO VELITELE", Vector3(HALL_DOOR_X - 1.0, 6.2, 0.3), 52, 0.0045, MAGENTA))
 
 # A transparent bubble with a cow inside (child 0 of the returned node). `suit` puts a little helmet on the cow.
 static func _bubble(k: Part2Kit, pos: Vector3, r: float, suit: bool, cow_scale: float) -> Node3D:
@@ -376,7 +376,7 @@ static func _heal_panels(k: Part2Kit) -> void:
 			k.box(Vector3(x, 1.2, -0.98), Vector3(0.5, 0.5, 0.06), Color("e04a4a"), Color("ff6a6a"), 1.0)
 			k.box(Vector3(x, 1.2, -0.97), Vector3(0.14, 0.5, 0.07), Color("f4f4f4"))
 			k.box(Vector3(x, 1.2, -0.97), Vector3(0.5, 0.14, 0.07), Color("f4f4f4"))
-		k.label("OŠETŘOVNA", Vector3(x, 2.15, -0.95), 44, 0.004, Color("f4efe0"))
+		AlienScript.apply(k.label("OŠETŘOVNA", Vector3(x, 2.15, -0.95), 44, 0.004, Color("f4efe0")))
 		k.light(Vector3(x, 2.2, 0.6), Color("ffd8d8"), 0.9, 6.0)
 
 # The bridge: a wide window on the Earth, the commander's desk, the helm, a door that closes behind the hero.
@@ -412,7 +412,7 @@ static func _bridge(k: Part2Kit) -> void:
 	if k.prop("command_desk", Vector3(BOSS_X - 1.2, 0.0, -0.6), 1.0, 0.0, false, false) == null:      # assets/tripo/story/command_desk.glb; boxes as the fallback
 		k.box(Vector3(BOSS_X - 1.2, 0.7, -0.6), Vector3(3.6, 1.4, 1.4), Color("55425a"))
 		k.box(Vector3(BOSS_X - 1.2, 1.46, -0.6), Vector3(3.7, 0.12, 1.5), Color("c8a65a"))
-		k.label("VELITEL", Vector3(BOSS_X - 1.2, 0.8, 0.12), 48, 0.0045, Color("f4e0a0"))
+		AlienScript.apply(k.label("VELITEL", Vector3(BOSS_X - 1.2, 0.8, 0.12), 48, 0.0045, Color("f4e0a0")))
 	k.solid(Vector3(BOSS_X - 1.2, 0.7, 0.0), Vector3(3.6, 1.4, 1.4))      # the desk is a real cover for his shots too
 	for cx in [x0 + 20.0, x0 + 50.0]:
 		if k.prop("console_bank", Vector3(cx, 0.0, -3.4), 1.0, 0.0, false, false) != null:      # assets/tripo/story/console_bank.glb
