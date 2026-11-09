@@ -146,6 +146,7 @@ func begin() -> void:
 # ------------------------------------------------------------------ the wake-up film: close on the bed, phone rings, Kája throws the duvet off and walks to it
 # Kája's hip joint rests at BED_HIP on the mattress; the body is turned about it from lying on his back to sitting up (the legs keep pointing along the bed).
 const BED_HIP := Vector2(-12.25, 0.93)
+const BED_HIP_TRIPO := Vector2(-12.25, 0.74)      # the Tripo bed (assets/tripo/story/bed.glb) has its own duvet and a lower mattress: Kája lies in it, the film's duvet is not built
 const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
 const PHONE_STAND := Vector3(-4.5, 0.05, 0.0)
 var _cine := false
@@ -196,7 +197,8 @@ func _cine_camera(on: bool) -> void:
 # body angle a: PI/2 = lying on the back (head to the left), 0 = sitting up with the legs stretched out along the bed
 func _bed_pose(a: float) -> void:
 	var off := HIP_LOCAL.rotated(a)
-	player.global_position = Vector3(BED_HIP.x - off.x, BED_HIP.y - off.y, 0.0)
+	var hip := BED_HIP_TRIPO if Art.has_tripo("bed") else BED_HIP
+	player.global_position = Vector3(hip.x - off.x, hip.y - off.y, 0.0)
 	player._model.rotation.z = a
 	player._leg_l.rotation.z = PI / 2.0 - a
 	player._leg_r.rotation.z = PI / 2.0 - a
@@ -263,6 +265,7 @@ func _make_duvet() -> void:
 	_duvet.scale = Vector3(1.0, 1.0, 1.0)
 	_duvet.position = Vector3(-12.0, 1.02, 0.0)
 	level.interior.add_child(_duvet)
+	_duvet.visible = not Art.has_tripo("bed")      # the Tripo bed carries its own duvet
 	_breath = create_tween().set_loops()
 	_breath.tween_property(_duvet, "scale:y", 1.06, 1.3).set_trans(Tween.TRANS_SINE)
 	_breath.tween_property(_duvet, "scale:y", 1.0, 1.5).set_trans(Tween.TRANS_SINE)

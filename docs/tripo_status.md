@@ -200,3 +200,11 @@ Nasazeno ve hře (vždy se záložní verzí z kvádrů, když model chybí):
 `cargo_robot`, `cleaning_robot`, `camera_drone` (loď, `ship_density2.gd`), `terminal` (každá druhá pracovní stanice na můstku), `drone` v letu (`flight_enemy.gd` bere stejný Tripo dron jako na zemi).
 Vygenerováno, zatím nepoužito: `fern`, `round_bale`, `windsock` (stávající je animovaný), `stasis_pod`, `centrifuge` (stávající se točí), `holo_table` (stávající má točící se mrak hvězd). Dají se zapojit, až se rozhodne, jak je spojit s animací.
 Silo je při fitu zúžené (Tripo ho postavilo moc tlusté, 6,5 × 13 × 5,8 m).
+
+### Dávka 7 (2026-11-09): interiér Kájova domu
+18 nových Tripo kusů + 6 převzatých z Committee roomu (televize, rádio, lampa, květina, věšák, lustr), vše pod stejnými jmény jako staré modely (`Art.UV_PROPS`, `--legacy-uv` vrací původní).
+Nové: `bed` (s květovanou peřinou, polštářem a dekou; hq), `wardrobe`, `nightstand`, `desk`, `chair`, `fridge`, `kitchen`, `sofa`, `sofa_cs`, `tvstand`, `coffeetable`, `wallunit`, `bunkbed`, `kidsdesk`, `wallshelf`, `guitar`, `amp`, `boombox`, `phonetable`.
+`tools/tripo_props.py` (prompty), `tools/fit_house.sh` (velikosti = rozměry starých modelů, yaw −90, ÚV kusy bez yaw). Cena ≈ 785 kr (zůstává ≈ 390).
+Kovové (lesk podle mapy kovu): `chair`, `fridge`, `kitchen`, `boombox`, `amp`, `floorlamp`, `coatrack`, `chandelier`; ostatní matné.
+`wallunit` vyšel nízký a široký (po přefitování 3,71 × 1,9 × 0,55 m), druhé vygenerování bylo bokem, ponecháno první (`work/tripo-props/wallunit_v2` není použito). Tripo postel má vlastní peřinu: ve filmu probuzení (`story.gd`) se ruční peřina nestaví a Kája leží níž (`BED_HIP_TRIPO`).
+Nekontrolováno: druhé patro (patrová postel, dětský stůl, obývací stěna, TV stolek) ve hře.

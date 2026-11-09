@@ -91,6 +91,26 @@ PROPS = {
     "centrifuge": ("a sci-fi laboratory centrifuge: a round dark gunmetal drum with a glass window showing a ring of small teal sample tubes, standing on a short thick base with a small control panel with glowing buttons", VIEW, 8000),
     "holo_table": ("a sci-fi hologram star map table: a round dark purple pedestal with gold trim and a glowing teal ring on top, above the ring a small floating translucent teal sphere of tiny stars", VIEW, 8000),
     "terminal": ("a sci-fi workstation terminal for aliens: a dark navy desk console with a tilted glowing teal screen showing bars and symbols, a keyboard-like panel with glowing amber buttons and a small swivel stool", VIEW, 8000),
+    # Batch 7 (2026-11-08/09): the furniture of Kája's house (level.gd _bedroom and friends) in a 1980s Czechoslovak panelák-style home
+    "bed": ("a 1980s Czechoslovak single bed seen from the long side, headboard on the left: a wooden frame with a tall headboard and a low footboard, a thick puffy white feather duvet (peřina) in a faded blue and pink floral cover, a fluffy pillow at the headboard, a knitted wool blanket folded at the foot", "Seen exactly from the front of its long side, the headboard on the left of the picture.", 15000),
+    "wardrobe": ("a tall 1980s two-door wooden wardrobe in walnut veneer with a long mirror strip on one door, a low plinth and small brass handles", FR, 8000),
+    "nightstand": ("a small bedside cabinet with one drawer and a small door below, dark walnut veneer, round brass knobs, a small white lace doily on top", FR, 6000),
+    "desk": ("a simple school desk of light beech wood with a drawer unit on the left and open leg space on the right, on top a small gooseneck desk lamp and a stack of books", FR, 8000),
+    "chair": ("a simple desk chair with a thin tubular steel frame and a padded orange vinyl seat and backrest", "Seen from the front three-quarter view, the whole chair in view.", 6000),
+    "fridge": ("a 1980s Czechoslovak two-door refrigerator, cream white enamel body with rounded corners, a vertical chrome handle on each door and a small chrome emblem", FR, 8000),
+    "kitchen": ("a 1980s Czechoslovak kitchen unit seen from the front: beige and brown lower cabinets with a worktop, a built-in steel sink with a tap and a four-burner stove, a tiled wall between, and two upper wall cabinets", FR, 12000),
+    "sofa": ("a 1980s three-seater sofa with a mustard-brown corduroy fabric, thick seat cushions, rounded wooden armrests and four short wooden legs", FR, 10000),
+    "sofa_cs": ("a 1980s Czechoslovak three-seater couch with an olive-green velour fabric, a high back with button tufting, two cushions and short wooden legs", FR, 10000),
+    "tvstand": ("a low teak veneer television cabinet on four slim slanted legs with two sliding doors and a flat top", FR, 6000),
+    "coffeetable": ("a low oval coffee table with a smoked glass top and four slanted wooden legs, a crocheted doily and a glass ashtray on top", "Seen from the front three-quarter view, slightly from above.", 6000),
+    "wallunit": ("the iconic Czechoslovak living-room wall unit (obývací stěna): a tall modular walnut veneer cabinet wall that is about one and a half times as wide as it is tall, standing from the floor almost up to the ceiling, with a row of glass-door display cabinets on top, closed cupboard doors below, open shelves with books and porcelain, and a small bar niche", "Seen exactly from the front, the whole unit in view, filling a tall rectangle.", 15000),
+    "bunkbed": ("a children's wooden bunk bed with a ladder at one end, two mattresses with colourful striped blankets and pillows, and a safety rail on the upper bunk", "Seen exactly from the front of its long side.", 10000),
+    "kidsdesk": ("a small child's desk of bright beech wood with a drawer unit and open leg space, with a few coloured crayons and a notebook on top", FR, 6000),
+    "wallshelf": ("a long narrow wall-mounted wooden shelf with a few books standing and a small potted plant", FR, 4000),
+    "guitar": ("an acoustic guitar standing upright, sunburst finish, six strings, a dark fretboard", "Seen from the front, the whole guitar upright.", 6000),
+    "amp": ("a small guitar combo amplifier with black tolex covering, a silver speaker grille on the front, a control panel with chrome knobs on top and a carry handle", FR, 6000),
+    "boombox": ("a 1980s boombox cassette radio: a silver and black plastic body with two big round speakers, a cassette door, a telescopic antenna and a carry handle", FR, 8000),
+    "phonetable": ("a small narrow telephone table on three slim legs with a low shelf and on top a cream rotary dial telephone", "Seen from the front three-quarter view.", 5000),
 }
 
 def main():
