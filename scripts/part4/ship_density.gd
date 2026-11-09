@@ -12,7 +12,7 @@ extends RefCounted
 # Rooms are listed in ROOMS; the bridge, the hall's racks and the deck are dressed by ShipDensity2 (the next round).
 
 const ROOMS := [      # x0, x1, wall height, tag
-	[5060.0, 5150.0, 11.0, "A"], [5150.0, 5232.0, 11.0, "LAB"], [5232.0, 5300.0, 11.0, "B"], [5400.0, 5502.0, 16.0, "HALL"], [5502.0, 5540.0, 11.0, "C"]]
+	[5060.0, 5150.0, 11.0, "A"], [5150.0, 5232.0, 11.0, "LAB"], [5232.0, 5300.0, 11.0, "B"], [5400.0, 5502.0, 16.0, "HALL"], [5502.0, Part4Build.BRIDGE_X0, 11.0, "C"]]
 
 static var _tex := {}
 

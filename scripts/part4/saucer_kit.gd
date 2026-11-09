@@ -7,7 +7,8 @@ extends RefCounted
 # Part4Story owns the logic; this file only builds things and keeps the nodes it has to move in static vars.
 
 const X0 := 5000.0
-const X1 := 5640.0
+const ENGINE_LEN := 130.0      # the engine room added in front of the bridge (2026-11-09): everything from the bridge on moved this far
+const X1 := 5640.0 + ENGINE_LEN
 const DECK_X1 := 5060.0
 const AIRLOCK_X := 5057.0
 const LAB_X0 := 5150.0
@@ -20,11 +21,13 @@ const HALL_X1 := 5502.0
 const COW_PANEL_X := 5424.0
 const DOOR_PANEL_X := 5484.0
 const HALL_DOOR_X := 5502.0
-const BRIDGE_X0 := 5540.0
-const BRIDGE_DOOR_X := 5541.0
-const BOSS_X := 5618.0      # the commander's desk (its centre is BOSS_X - 1.2)
-const HELM_X := 5598.0
-const HEAL_XS := [5142.0, 5290.0, 5536.0]
+const BRIDGE_X0 := 5540.0 + ENGINE_LEN
+const BRIDGE_DOOR_X := 5541.0 + ENGINE_LEN
+const BOSS_X := 5618.0 + ENGINE_LEN      # the commander's desk (its centre is BOSS_X - 1.2)
+const HELM_X := 5598.0 + ENGINE_LEN
+const HEAL_XS := [5142.0, 5290.0, 5600.0, 5536.0 + ENGINE_LEN]
+const ENG_X0 := HALL_X1 + 14.0      # the engine room's machinery (ShipEngine) fills this stretch of the long corridor C
+const ENG_X1 := BRIDGE_X0 - 36.0
 const WALL_H := 11.0
 
 const HULL := Color("aeb6c2")
@@ -108,6 +111,7 @@ static func build(k: Part2Kit) -> void:
 	ShipTower.build(k)
 	_hall(k)
 	_corridor(k, HALL_X1, BRIDGE_X0, "C")
+	ShipEngine.build(k)      # the engine room in corridor C (scripts/part4/ship_engine.gd)
 	_bridge(k)
 	_heal_panels(k)
 	ShipDetails.build(k)      # the clutter, steam and blinking lamps (scripts/part4/ship_details.gd)

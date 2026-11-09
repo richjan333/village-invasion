@@ -103,6 +103,16 @@ func run(m: Node3D) -> void:
 	main.part4.interact(main.level.nearest_interactable())
 	check(_p4.hall_open and Part4Build.hall_solid.collision_layer == 0, "the panel opened the bridge door at once (no fight needed)")
 
+	# --- the engine room: three fights on the way to the bridge
+	await walk_to(5540.0)
+	await clear_fight()
+	check(main.director.done_ids.has("p4_7"), "the first engine room fight was played")
+	await walk_to(5590.0)
+	await clear_fight()
+	await walk_to(5634.0)
+	await clear_fight()
+	check(main.director.done_ids.has("p4_9"), "all three engine room fights were played and cleared")
+
 	# --- the bridge and the commander
 	check(await walk_to(Part4Build.BRIDGE_X0 + 8.0), "walked to the bridge")
 	t = 0.0

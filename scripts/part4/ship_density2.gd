@@ -293,7 +293,7 @@ func _hall(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 
 # ------------------------------------------------------------ patrols
 func _patrols(k: Part2Kit) -> void:
-	for c in [[Part4Build.DECK_X1 + 6.0, 5140.0, "A", 5.0], [Part4Build.LAB_X1 + 4.0, 5296.0, "B", 4.0], [Part4Build.HALL_X1 + 2.0, 5538.0, "C", 3.0]]:
+	for c in [[Part4Build.DECK_X1 + 6.0, 5140.0, "A", 5.0], [Part4Build.LAB_X1 + 4.0, 5296.0, "B", 4.0], [Part4Build.HALL_X1 + 2.0, Part4Build.BRIDGE_X0 - 2.0, "C", 5.0]]:
 		var x0: float = c[0]
 		var x1: float = c[1]
 		# a cleaning robot: a low disc with a brush and a blinking lamp, behind the lane
