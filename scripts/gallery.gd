@@ -18,8 +18,12 @@ const ROWS := [
 	["kravin", "cow", "cow2"],
 	["hriste", "pitch", "hrbitov"],
 	["hero", "milan", "villager_cap", "villager_m3", "villager_old", "villager_scarf", "villager_f2", "villager_f3", "runner", "heavy", "drone"],
+	["rock_a", "rock_b", "rock_moss", "stump", "log", "fern", "trailer", "round_bale", "windsock", "crate", "hay", "sandbags"],
+	["car_teal", "car_vb", "tractor", "barrel", "milk_churn"],
+	["silo", "water_tower", "combine", "cmelak", "fuel_bowser"],
+	["cargo_robot", "cleaning_robot", "camera_drone", "centrifuge", "terminal", "holo_table", "stasis_pod"],
 ]
-const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0, 15: 1.7}
+const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0, 15: 1.7, 16: 3.0, 17: 5.0, 18: 14.0, 19: 2.6}
 
 func _ready() -> void:
 	Env.build(self)

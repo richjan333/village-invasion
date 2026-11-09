@@ -13,6 +13,7 @@ uniform sampler2D metallic_tex : filter_linear_mipmap_anisotropic;
 uniform bool use_metallic = false;
 uniform float flash = 0.0;
 uniform float min_roughness = 0.35;      // matte props (trees, animals, wood: Art.MATTE_TRIPO) raise this so they never shine
+uniform float metal_min_roughness = 0.3;      // roughness floor where the baked metal map says metal (Art.METAL_TRIPO); everything else keeps min_roughness
 uniform float specular_amount = 0.5;
 uniform float rim_amount = 0.15;
 // Conifer needles (Art.needles): fine bristles over the green crown of Tripo pines, in world space so every tree scale gets the same needle size.
@@ -57,9 +58,11 @@ void fragment() {
 		tex_col = mix(tex_col, needled, green * needle_amount);
 	}
 	ALBEDO = mix(tex_col, vec3(1.0), flash * 0.85);
-	ROUGHNESS = clamp(roughness_value * (texture(roughness_tex, UV).g * float(use_roughness) + float(!use_roughness)), min_roughness, 1.0);
+	float rough_raw = roughness_value * (texture(roughness_tex, UV).g * float(use_roughness) + float(!use_roughness));
+	float metal = metallic_value * (texture(metallic_tex, UV).b * float(use_metallic) + float(!use_metallic));
+	ROUGHNESS = clamp(rough_raw, mix(min_roughness, metal_min_roughness, metal), 1.0);
 	SPECULAR = specular_amount;
-	METALLIC = metallic_value * (texture(metallic_tex, UV).b * float(use_metallic) + float(!use_metallic));
+	METALLIC = metal;
 	if (use_normal) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 	}

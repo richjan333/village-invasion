@@ -121,6 +121,7 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 		_gantry(c, mid + 2)
 	_rack(c, a + 5, -6.7)
 	_rack(c, b - 4, -6.7)
+	_machines(c, a, b)
 	c.label(title, Vector3(mid, 4.3, -7.65), 72, 0.006, WARM)
 	c.box(Vector3(mid, 3.35, -7.64), Vector3(8, 0.55, 0.05), STEEL)
 	c.label("PROSTOJ: 0 MINUT", Vector3(mid, 3.35, -7.57), 48, 0.004, YELLOW)
@@ -134,6 +135,23 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	# Separate transparent cones from the opaque static batch.
 	c.down_lamp(Vector3(mid - 5, 7.91, -4.8), Color("a6c6c9"), 1.8, 3.0)
 	c.ground_haze(Vector3(mid - 4, 0.09, -0.8), Vector2(3, 5), Color(WARM, 0.15))
+
+# Tripo machines along the rear wall (assets/tripo/story, batch 8): lathe, drill-mill, workbenches, wheelbarrows and a forklift; no colliders, nothing near the lane.
+static func _machines(k: Part2Kit, a: float, b: float) -> void:
+	var z := -6.55
+	match int(a):
+		1172:      # 01 · machining
+			k.prop("lathe", Vector3(a + 10.0, 0.0, z), 1.0, 0.0, false, false)
+			k.prop("milling_machine", Vector3(a + 13.6, 0.0, z), 1.0, 0.0, false, false)
+			k.prop("workbench", Vector3(a + 17.2, 0.0, z), 1.0, 0.0, false, false)
+			k.prop("wheelbarrow", Vector3(a + 20.4, 0.0, z + 0.4), 1.0, 20.0, false, false)
+		1230:      # 02 · assembly
+			k.prop("workbench", Vector3(a + 10.0, 0.0, z), 1.0, 0.0, false, false)
+			k.prop("lathe", Vector3(a + 14.0, 0.0, z), 1.0, 0.0, false, false)
+			k.prop("wheelbarrow", Vector3(a + 18.0, 0.0, z + 0.3), 1.0, -25.0, false, false)
+			k.prop("wheelbarrow", Vector3(a + 19.2, 0.0, z + 0.2), 1.0, 160.0, false, false)
+		_:         # 03 · dispatch
+			k.prop("forklift", Vector3(a + 11.0, 0.0, z + 0.2), 1.0, 0.0, false, false)
 
 static func _gantry(k: Part2Kit, x: float) -> void:
 	# Two portal legs straddle the battle lane, linked by a crosswise Z bridge.

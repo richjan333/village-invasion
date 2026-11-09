@@ -33,18 +33,22 @@ static func _trailer_and_fanda(k: Part2Kit, x: float) -> void:
 	var tk := Scenery._chunk(k, "Fanda_a_prevraceny_prives")
 	var center := Vector3(x + 7.5, 0, -4.5)
 	# Overturned two-wheel farm trailer: tilted red bed, exposed axle, wheels up.
-	var bed := tk.box(center + Vector3(0, 1.3, 0), Vector3(4.6, 0.23, 2.0), Color("954b3d"))
-	bed.rotation_degrees.x = 24
-	for z in [-0.95, 0.95]:
-		var side := tk.box(center + Vector3(0, 1.62, z), Vector3(4.6, 0.6, 0.12), Color("b16b43"))
-		side.rotation_degrees.x = 24
-	for offset in [-1.5, 1.5]:
-		var wheel := tk.cyl(center + Vector3(offset, 2.05, 0.2), 0.52, 0.28, Color("303437"), false)
-		wheel.rotation_degrees.x = 90
-		var hub := tk.cyl(center + Vector3(offset, 2.05, 0.36), 0.18, 0.03, Color("b7a482"), false)
-		hub.rotation_degrees.x = 90
-	Scenery.line(tk, center + Vector3(-1.5, 2.05, 0.2), center + Vector3(1.5, 2.05, 0.2), 0.17, Color("484d4a"))
-	Scenery.line(tk, center + Vector3(-2, 1.2, 0), center + Vector3(-3.6, 0.5, 0), 0.18, Color("77735c"))
+	var tripo_trailer := tk.prop("trailer", center + Vector3(0, 1.25, 0.2), 0.9, 0.0, false, true) if Art.has_tripo("trailer") else null      # assets/tripo/story/trailer.glb rolled over
+	if tripo_trailer != null:
+		tripo_trailer.rotation_degrees.x = 152.0
+	else:
+		var bed := tk.box(center + Vector3(0, 1.3, 0), Vector3(4.6, 0.23, 2.0), Color("954b3d"))
+		bed.rotation_degrees.x = 24
+		for z in [-0.95, 0.95]:
+			var side := tk.box(center + Vector3(0, 1.62, z), Vector3(4.6, 0.6, 0.12), Color("b16b43"))
+			side.rotation_degrees.x = 24
+		for offset in [-1.5, 1.5]:
+			var wheel := tk.cyl(center + Vector3(offset, 2.05, 0.2), 0.52, 0.28, Color("303437"), false)
+			wheel.rotation_degrees.x = 90
+			var hub := tk.cyl(center + Vector3(offset, 2.05, 0.36), 0.18, 0.03, Color("b7a482"), false)
+			hub.rotation_degrees.x = 90
+		Scenery.line(tk, center + Vector3(-1.5, 2.05, 0.2), center + Vector3(1.5, 2.05, 0.2), 0.17, Color("484d4a"))
+		Scenery.line(tk, center + Vector3(-2, 1.2, 0), center + Vector3(-3.6, 0.5, 0), 0.18, Color("77735c"))
 	# straw under the high side of the bed, Fanda lies in it (live actor, drunk)
 	tk.box(center + Vector3(0.2, 0.05, -1.0), Vector3(3.0, 0.1, 1.2), Color("b59a52"))
 	Scenery._merge(tk)
