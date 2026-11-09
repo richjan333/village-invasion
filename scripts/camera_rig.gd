@@ -36,6 +36,8 @@ var _focus := 0.0
 const ARENA_PITCH := -54.0
 const ARENA_DIST := 31.0
 var _arena := 0.0
+var arena_dist := ARENA_DIST     # a side street (MilanRescue) comes closer than the square
+var street_arena := false      # a side street (MilanRescue): the top-down view, as on the square, wherever the hero stands
 var _ax := 0.0
 var _az := 0.0
 
@@ -66,6 +68,8 @@ func _house_blend() -> float:
 func _arena_blend() -> float:
 	if Game.part2:
 		return 0.0
+	if street_arena:
+		return 1.0
 	if focus_active:
 		return 0.0      # a scripted close-up (the house, the Committee room) always uses the side view, even on the square
 	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
@@ -73,7 +77,7 @@ func _arena_blend() -> float:
 func _arena_goal() -> Vector3:
 	var p := target.global_position
 	var pitch := deg_to_rad(ARENA_PITCH)
-	return Vector3(p.x, p.y + ARENA_DIST * sin(-pitch) + 0.8, p.z + ARENA_DIST * cos(pitch))
+	return Vector3(p.x, p.y + arena_dist * sin(-pitch) + 0.8, p.z + arena_dist * cos(pitch))
 
 func snap() -> void:
 	# Clear interpolation history as well as follow offsets at a frame swap.
@@ -146,7 +150,7 @@ func _physics_process(delta: float) -> void:
 func _apply() -> void:
 	var s := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.35
 	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
-	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
+	var arena_y := target.global_position.y + arena_dist * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
 	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
 	rotation_degrees = Vector3(lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena), 0, 0)
 	if view_yaw != 0.0 and target:

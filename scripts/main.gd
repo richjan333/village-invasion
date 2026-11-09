@@ -276,7 +276,7 @@ func _ready() -> void:
 		milan_rescue = MilanRescue.new()
 		milan_rescue.name = "MilanRescue"
 		add_child(milan_rescue)
-		milan_rescue.setup(level, player, spawner, hud)
+		milan_rescue.setup(level, player, cam, spawner, hud)
 		if _opt("--milan-test=") != "":
 			milan_rescue.dev_test.call_deferred(_opt("--milan-test="))
 	_vb_car = VbCar.new()

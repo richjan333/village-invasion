@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 	# entering and leaving the arena controls (the camera blends on its own)
 	if not player.arena and x > Level.SQ_X0 + 1.0:
 		player.set_arena(true)
-	elif player.arena and x < Level.SQ_X0 - 3.0 and state == State.OFF:
+	elif player.arena and x < Level.SQ_X0 - 3.0 and state == State.OFF and not player.street_mode:
 		player.set_arena(false)
 	if state == State.OFF:
 		if x > Level.SQ_X0 + 9.0:

@@ -2423,6 +2423,8 @@ func nearest_interactable() -> Dictionary:
 		if absf(pl.global_position.y - it.y) > 2.0:
 			continue
 		var d: float = absf(pl.global_position.x - it.x)
+		if it.has("z") and pl.arena and absf(pl.global_position.z - it.z) > 2.6:      # prompts inside a side street also need the right depth
+			continue
 		if d <= it.half and d < bd:
 			bd = d
 			best = it
