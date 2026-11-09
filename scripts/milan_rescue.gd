@@ -19,6 +19,10 @@ const END_D := 66.0
 const ENTRY_D := 3.0          # where Kája arrives in the copy
 const EXIT_D := 1.6           # walking left of this returns to the main street
 const TURN_S := 1.8
+const CAM_DIST := 12.0       # closer than the main street (15), a bit higher, looking down a little and turned slightly toward the street
+const CAM_HEIGHT := 5.0
+const CAM_PITCH := -7.0
+const CAM_YAW := -0.35        # radians: the camera stands a little behind Kája (toward the mouth) and looks up the street
 const WAVES := [["runner", "runner", "runner"], ["heavy", "runner", "runner"]]
 
 # x on the main street for display and zones: inside the street copy (far behind the level) Kája is still at the mouth of the street.
@@ -46,6 +50,7 @@ var _clock := 0.0
 var _flail_t := 0.0
 var _busy := false
 var _flat := Vector2(FX - 6.0, FX + 80.0)
+var _cam_saved := Vector2.ZERO
 
 func setup(level_: Level, player_: Player, cam_: Camera3D, spawner_: Spawner, hud_: Hud, x := GX) -> void:
 	level = level_
@@ -163,7 +168,11 @@ func _swap_in() -> void:
 	player.set_yaw(0.0)
 	milan.position = Vector3(FX + MILAN_D, 0.0, 0.3)
 	milan.facing = -1
-	cam.view_yaw = 0.0
+	_cam_saved = Vector2(cam.distance, cam.height)
+	cam.distance = CAM_DIST
+	cam.height = CAM_HEIGHT
+	cam.pitch_bias = CAM_PITCH
+	cam.view_yaw = CAM_YAW
 	cam.snap()
 	player.reset_physics_interpolation()
 	wave = 0
@@ -178,6 +187,9 @@ func _swap_out() -> void:
 	player.reset_physics_interpolation()
 	if is_instance_valid(milan) and state != S.DONE:
 		milan.position = _milan_home
+	cam.distance = _cam_saved.x
+	cam.height = _cam_saved.y
+	cam.pitch_bias = 0.0
 	cam.view_yaw = PI * 0.5
 	cam.snap()
 
@@ -321,14 +333,50 @@ func _build_frame() -> void:
 		if t:
 			level.remove_child(t)
 			street.add_child(t)
-	var lawn := Block.box(Vector3(FX + 40.0, -0.22, -20.0), Vector3(280.0, 0.4, 170.0), Color(0.36, 0.45, 0.28))
+	# the ground as on the main street: lawn on top, the cut face in front (layers of brick, gravel, earth with stones and pipes) over a solid mass of earth
+	var fz := Level.FACE_Z
+	var lawn := Block.box(Vector3(FX + 40.0, -0.22, (fz - 105.0) / 2.0), Vector3(280.0, 0.4, fz + 105.0), Color(0.36, 0.45, 0.28))
 	frame.add_child(lawn)
+	frame.add_child(Block.box(Vector3(FX + 40.0, -7.7, (fz - 0.55 - 95.0) / 2.0), Vector3(280.0, 14.8, fz - 0.55 + 95.0), Color(0.2, 0.14, 0.11)))
+	var ug := Underground.new()
+	ug.x0 = FX - 100.0
+	ug.x1 = FX + 180.0
+	ug.seed_v = 11
+	ug.face_z = fz
+	frame.add_child(ug)
+	_copy_backdrop()
 	var floor_c := Solid.make(Vector3(FX + 40.0, -0.4, 0.0), Vector3(96.0, 0.86, 12.0))
 	var wall_l := Solid.make(Vector3(FX - 2.0, 2.0, 0.0), Vector3(0.8, 4.0, 12.0))
 	var wall_r := Solid.make(Vector3(FX + END_D + 3.0, 2.0, 0.0), Vector3(0.8, 4.0, 12.0))
 	for c in [floor_c, wall_l, wall_r]:
 		frame.add_child(c)
 		_colliders.append(c)
+
+# The skyline, the hills and the far haze layers of the main street, copied behind the street so that the picture matches the level.
+func _copy_backdrop() -> void:
+	var shift := Vector3(FX - GX, 0.0, 0.0)
+	for n in level.find_children("*", "Prop", true, false):
+		var p := n as Prop
+		var g := p.global_position
+		if p.is_inside_tree() and g.z < -45.0 and g.z > -75.0 and absf(g.x - GX) < 110.0 and not frame.is_ancestor_of(p):
+			var np := Prop.new()
+			np.model = p.model
+			np.outline = p.outline
+			np.shadow = p.shadow
+			np.transform = Transform3D(p.global_transform.basis, g + shift)
+			frame.add_child(np)
+	for n in level.find_children("*", "Block", true, false):
+		var b := n as Block
+		var g := b.global_position
+		if b.is_inside_tree() and g.z < -45.0 and g.z > -75.0 and absf(g.x - GX) < 110.0 and not frame.is_ancestor_of(b):
+			var nb := b.duplicate() as Block
+			frame.add_child(nb)
+			nb.global_position = g + shift
+	for n in level.get_children():
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh is QuadMesh and ((n as MeshInstance3D).mesh as QuadMesh).size.x > 800.0:
+			var q := n.duplicate() as MeshInstance3D
+			frame.add_child(q)
+			q.position.x = FX
 
 # Dev: --milan-test=<dir> (with --skipintro --infammo): plays the whole quest by itself, screenshots into <dir>, prints MILANTEST and quits.
 func dev_test(out: String) -> void:

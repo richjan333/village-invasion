@@ -332,6 +332,8 @@ static func _matte(root: Node3D) -> void:
 			mi.set_surface_override_material(surface, _matte_cache[key])
 
 # Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
+const LAMP_THIN := 0.5      # across the street (pole, crossbar, horn, insulators)
+const LAMP_LOW := 0.85      # height
 static func _uv_prop(model_name: String) -> Node3D:
 	var inst := (load(UV_PROPS[model_name]) as PackedScene).instantiate() as Node3D
 	if inst.get_child_count() == 1 and inst.get_child(0) is Node3D:
@@ -344,6 +346,13 @@ static func _uv_prop(model_name: String) -> Node3D:
 		_matte(inst)
 	if model_name == "cmelak":
 		cmelak_nose(inst)
+	if model_name == "lamp":
+		# the Tripo street lamp is a 5 m pole 0.4 m thick with a 2.6 m crossbar: slimmer and a bit lower. Callers set the scale of the returned root, so
+		# the thinning goes on a wrapper's child (the pole stays on the origin).
+		var wrap := Node3D.new()
+		wrap.add_child(inst)
+		inst.scale = Vector3(LAMP_THIN, LAMP_LOW, LAMP_THIN)
+		return wrap
 	return inst
 
 # The Tripo Čmelák's nose is an open ring (the baked propeller was cut away and the pilot shows through it): a dark engine face and a spinner close it.

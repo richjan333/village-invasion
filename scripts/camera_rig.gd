@@ -6,6 +6,7 @@ const TURN_SECONDS := 3.0
 const TURN_FADE := true # Conservative fallback until rendered A/B matching is reviewed.
 const TURN_FADE_SECONDS := 0.3
 var view_yaw := 0.0
+var pitch_bias := 0.0      # degrees added to the camera pitch (the side-street copy of the Milan quest looks down a little)
 var turning := false
 var turn_elapsed := 0.0
 var turn_finished := false
@@ -150,7 +151,7 @@ func _apply() -> void:
 	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
 	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
 	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
-	rotation_degrees = Vector3(lerpf(_env_f("CAMPITCH", -3.0), ARENA_PITCH, _arena), 0, 0)
+	rotation_degrees = Vector3(lerpf(_env_f("CAMPITCH", -3.0) + pitch_bias, ARENA_PITCH, _arena), 0, 0)
 	if view_yaw != 0.0 and target:
 		var pivot := target.global_position
 		global_position = pivot + (global_position - pivot).rotated(Vector3.UP, view_yaw)

@@ -260,21 +260,15 @@ func _underground_tiles(x0: float, x1: float, rng: RandomNumberGenerator) -> voi
 	var fz := face_z
 	var curb: Array = []
 	var wall: Array = []
-	var soil := [[], [], []]
 	var x := x0 + 2.0
 	while x < x1:
 		curb.append(Transform3D(Basis(), Vector3(x, -0.15, fz - 0.15)))
 		wall.append(Transform3D(Basis(), Vector3(x, -0.6, fz - 0.28)))
-		# soil rows below the wall, each tile 2 m high: 7 rows reach the bottom of the cut
-		for row in 7:
-			(soil[rng.randi() % 3] as Array).append(Transform3D(Basis(), Vector3(x, -1.5 - row * 2.0, fz - 0.28)))
 		x += 4.0
 	_multi("under_curb", curb)
 	_multi("under_brick_wall", wall)
-	var dirt := Color(0.32, 0.28, 0.26)       # the clods are a bit too orange for the reference: deeper brown
-	_multi("under_soil", soil[0], dirt)
-	_multi("under_soil2", soil[1], dirt)
-	_multi("under_soil3", soil[2], dirt)
+	_strata(x0, x1)
+	_gravel_and_stones(x0, x1, rng)
 	# the long copper pipes of the reference, a few depths, joined end to end
 	for py in [-2.4, -4.6]:
 		var pipes: Array = []
@@ -285,6 +279,58 @@ func _underground_tiles(x0: float, x1: float, rng: RandomNumberGenerator) -> voi
 			if rng.randf() < 0.045:
 				px += rng.randf_range(10.0, 26.0)
 		_multi("under_pipe_copper", pipes)
+
+# Flat, calm layers instead of the old orange tiles: a band of gravel under the brick course, then three bands of dark brown earth (darker with depth) -
+# the stones and the pipes sit in them.
+func _strata(x0: float, x1: float) -> void:
+	var fz := face_z
+	var w := x1 - x0
+	var cx := (x0 + x1) / 2.0
+	var layers := [[-0.95, -1.55, Color(0.34, 0.31, 0.29)], [-1.55, -4.6, Color(0.27, 0.19, 0.14)], [-4.6, -9.2, Color(0.22, 0.15, 0.11)], [-9.2, -14.7, Color(0.17, 0.12, 0.09)]]
+	for l in layers:
+		var top: float = l[0]
+		var bot: float = l[1]
+		_box(Vector3(cx, (top + bot) / 2.0, fz - 0.43), Vector3(w, top - bot, 0.3), l[2])
+	# a darker seam where two layers meet
+	for y in [-1.55, -4.6, -9.2]:
+		_box(Vector3(cx, y, fz - 0.27), Vector3(w, 0.07, 0.04), Color(0.1, 0.07, 0.06))
+
+# Gravel (small pale stones) under the bricks and bigger, darker stones in the earth below; one MultiMesh per colour.
+func _gravel_and_stones(x0: float, x1: float, rng: RandomNumberGenerator) -> void:
+	var fz := face_z
+	var sm := SphereMesh.new()
+	sm.radial_segments = 6
+	sm.rings = 3
+	var cols := [Color(0.55, 0.52, 0.47), Color(0.43, 0.41, 0.38), Color(0.34, 0.31, 0.28), Color(0.27, 0.25, 0.23), Color(0.4, 0.34, 0.29)]
+	var lists := [[], [], [], [], []]      # per colour: [x, y, radius, roll]
+	var gx := x0
+	while gx < x1:
+		for row in 3:
+			(lists[rng.randi() % 2] as Array).append([gx + rng.randf_range(0.0, 0.22) + row * 0.07, -1.0 - row * 0.19 + rng.randf_range(-0.05, 0.05), rng.randf_range(0.06, 0.13), 0.0])
+		gx += 0.24
+	var sx := x0
+	while sx < x1:
+		sx += rng.randf_range(0.22, 0.8)
+		var sy := rng.randf_range(-14.0, -1.8)
+		var r := rng.randf_range(0.1, 0.4)
+		(lists[2 + rng.randi() % 3] as Array).append([sx, sy, r, rng.randf_range(-0.5, 0.5)])
+	for k in cols.size():
+		var items: Array = lists[k]
+		if items.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = sm
+		mm.instance_count = items.size()
+		for i in items.size():
+			var a: Array = items[i]
+			var r: float = a[2]
+			mm.set_instance_transform(i, Transform3D(Basis().rotated(Vector3.BACK, a[3]).scaled(Vector3(r * 1.35, r, r * 0.55)), Vector3(a[0], a[1], fz - 0.26)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = Art.toon(cols[k], Color.BLACK, 0.0, false)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
 
 func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 	var fz := face_z
@@ -301,7 +347,7 @@ func _underground(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 		x += rng.randf_range(2.5, 6.0)
 		var y := rng.randf_range(-12.0, -0.8)
 		var roll := rng.randf()
-		if roll < 0.45:
+		if roll < 0.0:      # (the stones are now made by _gravel_and_stones)
 			var sm := SphereMesh.new()
 			sm.radial_segments = 10
 			sm.rings = 6

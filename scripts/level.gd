@@ -1196,6 +1196,9 @@ func _ground() -> void:
 	_box(Vector3((x0 + x1) / 2.0, -0.15, zc), Vector3(x1 - x0, 0.3, depth), GROUND_DIRT)
 	_box(Vector3((MIN_X + MAX_X) / 2.0, -0.2, -48.0), Vector3(MAX_X - MIN_X + 200, 0.4, 93.0), GROUND_GRASS)
 	_solid(Vector3((MIN_X + MAX_X) / 2.0, -1.0, 0), Vector3(MAX_X - MIN_X + 20, 2.0, 6.0))
+	# a solid mass of dark earth behind the cut face, so that a camera swinging round (the turn into the side street, the step onto the square) sees earth and not
+	# the empty back of the soil tiles
+	_box(Vector3((x0 + x1) / 2.0, -7.7, (FACE_Z - 0.55 - 95.0) / 2.0), Vector3(x1 - x0, 14.8, FACE_Z - 0.55 + 95.0), Color(0.2, 0.14, 0.11))
 	# cross-section under the road (curb, brick wall, soil, pipes, sewers, relics) in strips of 120 m: each one is an Underground node you can edit or delete
 	var ux := x0
 	var ui := 0
