@@ -246,9 +246,11 @@ static func _mushroom_gag(k: Part2Kit) -> void:
 	if alien:
 		Art.merge_static(alien, [])
 		alien.reparent(life)
-	d.box(Vector3(1652, 1.2, -5.8), Vector3(1.8, 0.07, 0.08), RUST)
+	# the grandpa's rake (playtest 2026-11-09: a level rod through his body looked like a pole): the handle slopes from his hand down to the head on the ground
+	d.box(Vector3(1652.25, 0.62, -5.55), Vector3(1.55, 0.06, 0.06), RUST).rotation_degrees.z = -34.0
+	d.box(Vector3(1652.95, 0.1, -5.55), Vector3(0.08, 0.07, 0.62), RUST)
 	for i in 5:
-		d.box(Vector3(1652.85, 1.2 + (i - 2) * 0.12, -5.8), Vector3(0.12, 0.055, 0.08), IRON)
+		d.box(Vector3(1652.95, 0.04, -5.8 + i * 0.125), Vector3(0.03, 0.09, 0.03), IRON)
 	d.box(Vector3(1653, 0.25, -5.8), Vector3(0.55, 0.5, 0.45), RUST)
 	d.label("HOUBY JSOU MÍSTNÍ!", Vector3(1652, 2.5, -5.6), 40, 0.0035, PAPER)
 	Life.finish(d)

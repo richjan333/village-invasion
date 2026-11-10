@@ -70,7 +70,6 @@ const P2 := [
 	[1335.0, -12.0, "drum", "", 0.0, 1.0, 0.0],
 	[1372.0, -10.0, "crater", "", 0.0, 1.0, 0.0],
 	[1500.0, -12.0, "drone", "drone", 30.0, 1.6, 20.0],
-	[1590.0, -10.0, "car", "car_teal", -30.0, 1.0, 12.0],
 	[1660.0, -12.0, "crater", "", 0.0, 1.0, 0.0],
 	[1790.0, -12.0, "shed", "", 0.0, 1.0, 0.0],
 	# part 3, the morning after: a downed drone on the field road, a crater in the forest, a burnt-out haystack by the airfield, a drum at the gate
@@ -81,7 +80,7 @@ const P2 := [
 ]
 # Haze patches [x, z, bands, length m, height m, y]. Part 1, then part 2.
 const H1 := [[85.0, -9.0], [250.0, -9.0], [440.0, -10.0], [600.0, -10.0], [845.0, -9.0]]
-const H2 := [[1065.0, -9.0], [1230.0, -9.0], [1420.0, -9.0], [1560.0, -9.0], [1780.0, -9.0], [2120.0, -10.0], [2330.0, -9.0]]
+const H2 := [[1065.0, -9.0], [1230.0, -9.0], [1420.0, -9.0], [1780.0, -9.0], [2120.0, -10.0], [2330.0, -9.0]]
 
 class Fire:
 	var kind := ""

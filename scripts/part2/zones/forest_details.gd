@@ -73,24 +73,7 @@ static func build(k: Part2Kit) -> void:
 			if leg:
 				leg.rotation_degrees.z = 0
 	d.label("HAJNÝ / LESNÍ HLÍDKA", Vector3(1665.5, 2.3, -3.2), 48, 0.0035, Color("e3d7bb"))
-	# Camera on a stump, a loose film strip and the actual print.
-	stump(d, 1668, -1.5)
-	d.box(Vector3(1668, 0.93, -1.45), Vector3(0.55, 0.32, 0.24), Color("242b32"))
-	var lens := d.cyl(Vector3(1668, 0.94, -1.23), 0.13, 0.19, Color("98a6ad"), false)
-	lens.rotation_degrees.x = 90
-	d.box(Vector3(1668.5, 0.78, -1.3), Vector3(0.23, 0.025, 0.7), Color("473627"))
-	d.box(Vector3(1668, 1.34, -1.3), Vector3(1.15, 0.88, 0.045), Color("d6cfb5"))
-	d.box(Vector3(1668, 1.4, -1.265), Vector3(1.0, 0.64, 0.02), Color("34484e"))
-	d.box(Vector3(1668, 1.58, -1.24), Vector3(0.65, 0.09, 0.02), Color("141f2b"))
-	for i in range(4):
-		d.box(Vector3(1668, 1.18 + i * 0.08, -1.24), Vector3(0.6 - i * 0.12, 0.075, 0.02), Color("82b6ac"))
-	for x in [1667.85, 1668.12]:
-		d.box(Vector3(x, 1.3, -1.21), Vector3(0.17, 0.08, 0.02), Color("eee3cc"))
-		d.box(Vector3(x + 0.1, 1.33, -1.21), Vector3(0.06, 0.07, 0.02), Color("eee3cc"))
-		d.box(Vector3(x - 0.02, 1.31, -1.19), Vector3(0.05, 0.05, 0.02), Color("273036"))
-		for dx in [-0.055, 0.055]:
-			d.box(Vector3(x + dx, 1.24, -1.21), Vector3(0.025, 0.07, 0.02), Color("eee3cc"))
-	d.label("stádo č. 7 / nad pasekou / výška dva smrky", Vector3(1668, 0.38, -1.0), 40, 0.0028, CUT)
+	stump(d, 1668, -1.5)      # (the camera and the print are gone: the gamekeeper tells it in person, see ZoneForest.evidence)
 	shelter(d, 1708)
 	d.label("JZD RUDÝ ŘÍJEN →", Vector3(1720, 2.3, -2), 64, 0.004, CUT)
 	Art.merge_static(root, [hajny] if hajny != null else [])

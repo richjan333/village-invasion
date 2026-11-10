@@ -59,7 +59,7 @@ static func lane_h(x: float, z: float) -> float:
 # a bit higher towards the back so the woods climb into the haze.
 static var forest3 := false
 const FOREST3_FLAT := 2716.0
-const HILLS3 := [[2252.0, 2336.0, 5.2], [2376.0, 2480.0, 6.4], [2506.0, 2630.0, 5.8], [2650.0, 2712.0, 3.2]]      # x from, x to, crest height (m)
+const HILLS3 := [[2252.0, 2314.0, 6.0], [2376.0, 2480.0, 6.4], [2506.0, 2630.0, 5.8], [2650.0, 2712.0, 3.2]]      # x from, x to, crest height (m); the first rise is short and steep (playtest 2026-11-09)
 # water: x0, x1, centre z, half z, depth, ramp (m of bank at each end)
 const PONDS3 := [[2344.0, 2368.0, -2.5, 7.0, 1.4, 3.5], [2491.0, 2497.0, -17.0, 23.0, 1.1, 1.8]]
 static func hill3(x: float, z: float) -> float:
