@@ -25,6 +25,7 @@ var _last_frame_b := false
 var _p4_applied := false
 var _presets: Array[Dictionary] = []
 var _effects: Node3D
+const FOREST_FIREFLIES := false
 var _fireflies: CPUParticles3D
 var _fly_lights: Array[OmniLight3D] = []      # three faint green glows that drift near the hero in the forest, like fireflies lighting the ferns
 var _fly_t := 0.0
@@ -360,6 +361,8 @@ func _build_atmosphere() -> void:
 		mist.position = Vector3(Part2.world_x((span.x + span.y) * 0.5), 0.8, -5.5)
 		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_effects.add_child(mist)
+	if not FOREST_FIREFLIES:
+		return      # playtest 2026-11-09: the drifting particles and pulsing green lights read as odd flashes in the forest
 	_fireflies = CPUParticles3D.new()
 	_fireflies.name = "SparseFireflies"
 	_fireflies.amount = 12

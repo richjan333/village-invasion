@@ -44,6 +44,8 @@ static func create(parent: Node, name_of_model: String, at: Vector3, yaw_deg := 
 	a.rotation_degrees.y = yaw_deg
 	a.name = "Actor_" + (role_name if role_name != "" else name_of_model)
 	parent.add_child(a)
+	if parent is Node3D and not "--no-overlapfix" in OS.get_cmdline_user_args():
+		Part2Kit.note_actor(parent, at)      # trees and clutter placed on the same spot slide away
 	return a
 
 func _ready() -> void:

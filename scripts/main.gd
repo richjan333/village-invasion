@@ -303,6 +303,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _opt("--audit=") != "":
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
+	if _opt("--audit-overlap=") != "" or _flag("--audit-overlap"):
+		AuditOverlap.run(get_tree(), _opt("--audit-overlap="))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
 	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
@@ -385,6 +387,10 @@ func _ready() -> void:
 		_navtest.call_deferred()
 	if _flag("--deathtest"):
 		_deathtest.call_deferred()
+	if _flag("--emergetest"):
+		_emergetest.call_deferred()
+	if _flag("--bolttest"):
+		_bolttest.call_deferred()
 	if _opt("--tour=") != "":
 		_tour.call_deferred()
 	if _flag("--movementtest"):
@@ -1972,6 +1978,69 @@ func _deathtest() -> void:
 	else:
 		for reason in failures:
 			print("DEATHTEST FAIL: ", reason)
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+# Dev: aliens running out of a side street (Spawner._spawn_from_side_street / Enemy.emerge_from): out of reach on the way, on the lane afterwards.
+func _emergetest() -> void:
+	spawner.active = false
+	var failures: Array[String] = []
+	if level.side_streets.is_empty():
+		failures.append("the level has no side streets")
+	else:
+		var sx: float = level.side_streets[0]
+		player.global_position = Vector3(sx - 12.0, 0.5, 0.0)
+		await get_tree().create_timer(0.5).timeout
+		var found := spawner._side_street_x(sx - 12.0, 12.0)
+		if is_nan(found):
+			failures.append("Spawner finds no side street near the hero")
+		for kind in ["runner", "heavy"]:
+			var enemy := Enemy.new()
+			enemy.setup(kind)
+			enemy.position = Vector3(sx, 0.1, 0.0)
+			enemy.emerge_from(25.0)
+			add_child(enemy)
+			await get_tree().create_timer(0.3).timeout
+			enemy.take_damage(10)
+			if enemy.hp != int(enemy.cfg.hp):
+				failures.append("%s took damage while still in the side street" % kind)
+			if enemy.collision_layer != 0:
+				failures.append("%s is targetable in the side street" % kind)
+			var waited := 0.0
+			while enemy.is_emerging() and waited < 12.0:
+				await get_tree().process_frame
+				waited += get_process_delta_time()
+			if enemy.is_emerging():
+				failures.append("%s did not reach the street within 12 s (z %.1f)" % [kind, enemy._vz])
+			elif absf(enemy.position.x - sx) > 1.5 or enemy.collision_layer != 4:
+				failures.append("%s: bad state after emerging (x %.1f, layer %d)" % [kind, enemy.position.x, enemy.collision_layer])
+			enemy.queue_free()
+	print("EMERGETEST OK" if failures.is_empty() else "EMERGETEST FAIL: " + "; ".join(failures))
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+# Dev: alien bolts that miss the hero burn into the ground and the front of a family house (Projectile._scorch, HouseDamage).
+func _bolttest() -> void:
+	spawner.active = false
+	var failures: Array[String] = []
+	var hx := 0.0
+	for h in level._houses:
+		if Level.FAMILY.has(h[0]) and h[1] > 40.0:
+			hx = h[1]
+			break
+	player.global_position = Vector3(hx, 0.5, 0.0)
+	await get_tree().create_timer(0.5).timeout
+	var cases := {"ground": [Vector3(hx + 20.0, 1.0, 1.0), Vector3(0.0, -8.0, -1.0)], "house": [Vector3(hx, 1.6, 3.7), Vector3(0.0, 0.0, -8.0)]}
+	for name in cases:
+		var before := HitMarks._marks.size()
+		var p := Projectile.make()
+		p.velocity = cases[name][1]
+		get_tree().current_scene.add_child(p)
+		p.global_position = cases[name][0]
+		await get_tree().create_timer(1.6).timeout
+		if HitMarks._marks.size() <= before:
+			failures.append("no scorch left by the %s bolt" % name)
+		if p.is_inside_tree():
+			failures.append("the %s bolt flies on" % name)
+	print("BOLTTEST OK" if failures.is_empty() else "BOLTTEST FAIL: " + "; ".join(failures))
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _kill_test_enemy(enemy: Enemy) -> void:

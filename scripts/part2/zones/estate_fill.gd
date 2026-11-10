@@ -11,6 +11,7 @@ const Civil = preload("res://scripts/part2/zones/civil_defense.gd")
 const WARM := Color("e5af68")
 const CONCRETE := Color("8d8c84")
 const LAWN := Color("687564")
+const SCENE_X := [1047.0, 1087.0, 1127.0]      # the gap scenes: kiosk queue, garage, pensioners (see build below)
 const PATH := Color("a1a097")
 const WOOD := Color("976b52")
 const PAPER := Color("dfcfaa")
@@ -41,6 +42,9 @@ static func _yards(k: Part2Kit) -> void:
 			d.box(Vector3(gx + 6.5, 0.03, -16), Vector3(1.4, 0.03, 12), PATH)
 		for j in 5:
 			var tx := a + 4 + j * 8 + rng.randf_range(-1.5, 1.5)
+			for sx in SCENE_X:      # no crown behind the people of a gap scene (the pensioners stood "in the middle of a tree")
+				if absf(tx - sx) < 7.0:
+					tx = sx + (7.0 if tx >= sx else -7.0)
 			var model: String = ["oak", "oak2", "oak3", "pine", "oak2"][(i + j) % 5]
 			c.prop(model, Vector3(tx, 0, rng.randf_range(-29, -23)), rng.randf_range(1.15, 1.5), rng.randf_range(0, 360), false, false)
 		d.commit(c.root, "Boxes")

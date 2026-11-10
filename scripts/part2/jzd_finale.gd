@@ -422,7 +422,7 @@ func _spawn_next() -> void:
 
 # What Kája recognises when the light comes on: the latest clue he has found says what it is that he sees (the clues are the causal chain of the part).
 const RECOGNITION := {
-	"d4": "Kája: Tohle je ten stroj z Hajného fotky. Kužel a krávy v něm.",
+	"d4": "Kája: Tohle je ten stroj, co viděl Hajný z posedu. Kužel a krávy v něm.",
 	"d3": "Kája: Spálený kruh, stopy jen dovnitř… tohle ho vypálilo.",
 	"d2": "Kája: Tohle vysálo továrně proud ve tři dvanáct. Příčina: nad.",
 	"d1": "Kája: Tak takhle ta konev přistála. Pustili ji shora.",
@@ -432,7 +432,7 @@ const RECAP := {
 	"d1": "konev dopadla na střechu shora",
 	"d2": "elektroměr: špička ve tři dvanáct a pak nula, příčina nad",
 	"d3": "spálený kruh se stopami jen dovnitř",
-	"d4": "Hajného fotka s kuželem a krávami v něm",
+	"d4": "Hajného vyprávění o kuželu a krávách v něm",
 }
 # What the Committee makes of the report, by the number of clues in the folder (design doc § 4); 5/5 comes with the whole conversation.
 const REPORT_EDIT := {

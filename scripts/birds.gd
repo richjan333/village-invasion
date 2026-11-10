@@ -441,7 +441,10 @@ func _on_noise(at: Vector3, radius: float) -> void:
 				continue
 			var dx := b.pos.x - at.x
 			var dz := (b.pos.z - at.z) * 0.5
-			if dx * dx + dz * dz < radius * radius:
+			if b.kind == K_PIGEON:      # every pigeon takes off at a bang, however far: the further, the later (the flock rises like a wave)
+				b.alert = _rng.randf() * 0.2 + minf(absf(dx) * 0.006, 0.9)
+				b.from_x = at.x
+			elif dx * dx + dz * dz < radius * radius:
 				if b.spot != null:
 					_scare_spot(b.spot, at.x)
 				else:

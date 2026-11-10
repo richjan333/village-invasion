@@ -19,6 +19,9 @@ const LITTER := [Color("d8d2bd"), Color("6f8a58"), Color("a8483f"), Color("3f6f8
 
 static var _amp := 0.0      # terrain amplitude of the zone being dressed (0 = flat)
 static var dawn := false    # part 3 (morning): mushroom caps do not glow
+static var _feeders := 0    # part 2 forest (playtest 2026-11-09): at most three deer feeding racks, each in its own depth lane, and one wayside cross
+static var _crosses := 0
+const FEEDER_Z := [-3.9, -5.4, -6.9]
 
 static func set_amp(amp: float) -> void:      # part 3 (P3Details) reuses the fills over its own stretches
 	_amp = amp
@@ -107,7 +110,7 @@ static func bench(d: Part2Kit, p: Vector3, wood := WOOD, yaw := 0.0) -> void:
 static func mushroom(d: Part2Kit, p: Vector3, s := 1.0, cap := Color("8a443c")) -> void:
 	d.cyl(p + Vector3(0, 0.07 * s, 0), 0.03 * s, 0.14 * s, PAPER, false)
 	var glow := _amp >= 1.0 and not dawn      # forest: the caps glow faintly, like everything else at night around here
-	var c := d.cyl(p + Vector3(0, 0.16 * s, 0), 0.09 * s, 0.06 * s, cap, false, Color("6be7d1") if glow else Color.BLACK, 0.35 if glow else 0.0)
+	var c := d.cyl(p + Vector3(0, 0.16 * s, 0), 0.09 * s, 0.06 * s, cap, false, Color("6be7d1") if glow else Color.BLACK, 0.1 if glow else 0.0)
 	(c.mesh as CylinderMesh).top_radius = 0.045 * s
 
 static func milk_can(d: Part2Kit, p: Vector3, color := Color("a9aeab")) -> void:
@@ -224,7 +227,12 @@ static func estate(k: Part2Kit) -> void:
 		x = xa + 2.0
 		while x < xb:
 			var mz := -6.0 - _rx(rng, 0.0, 3.5)
-			match rng.randi() % 6:
+			var kind := rng.randi() % 6
+			if kind <= 1 and x > 1000.0 and x < 1170.0:      # no trunk or crown behind the people of the estate's gap scenes (the pensioners stood "in the middle of a tree")
+				for sx in [1047.0, 1087.0, 1127.0]:
+					if absf(x - sx) < 6.0:
+						x = sx + 6.0
+			match kind:
 				0:
 					prop(d, "oak2", Vector3(x, 0, mz), _rx(rng, 0.9, 1.25), _rx(rng, 0, 360))
 				1:
@@ -427,6 +435,8 @@ static func forest(k: Part2Kit) -> void:
 	round2_forest(k)
 	round3_forest(k)
 	_amp = 1.0
+	_feeders = 0
+	_crosses = 0
 	_run(k, "ForestDensity", 1550.0, 1726.0, 7440, forest_fill)
 
 static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
@@ -483,6 +493,11 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 		var bz := -3.6 - _rx(rng, 0.0, 2.8)
 		var by := _y(x, bz)
 		var pick := rng.randi() % 6
+		if not dawn:
+			if pick == 1 and _feeders >= FEEDER_Z.size():
+				pick = 3
+			elif pick == 5 and _crosses >= 1:
+				pick = 3
 		if pick == 0 or pick == 2:
 			pick = 4      # no bare marker posts and bird-house poles in any forest: they read as stray pillars under the trees (the crowns are out of the frame)
 		match pick:
@@ -492,6 +507,10 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 				d.box(Vector3(x, by + 1.5, bz + 0.15), Vector3(0.24, 0.12, 0.03), Color("c9a64a"), Color("c9a64a"), 0.2)
 			1:
 				# deer feeding rack with hay (the Tripo krmelec; the boxes are the fallback)
+				if not dawn:
+					bz = FEEDER_Z[_feeders]
+					by = _y(x, bz)
+					_feeders += 1
 				if d.prop("feeding_rack", Vector3(x, by, bz), 1.0, 90.0, false, false) == null:
 					for dx in [-0.9, 0.9]:
 						d.cyl(Vector3(x + dx, by + 0.65, bz), 0.05, 1.3, WOOD, false)
@@ -512,6 +531,10 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 					mushroom(d, Vector3(x + _rx(rng, -0.5, 0.5), by, bz + _rx(rng, -0.3, 0.3)), _rx(rng, 1.0, 2.0), [RED, Color("c9a64a")][j % 2])
 			_:
 				# wooden wayside cross
+				if not dawn:
+					_crosses += 1
+					bz = -3.6
+					by = _y(x, bz)
 				d.box(Vector3(x, by + 1.0, bz), Vector3(0.1, 2.0, 0.1), WOOD)
 				d.box(Vector3(x, by + 1.5, bz), Vector3(0.7, 0.1, 0.1), WOOD)
 				d.box(Vector3(x, by + 0.15, bz), Vector3(0.5, 0.3, 0.4), Color("7d7b72"))
@@ -713,14 +736,14 @@ static func round2_forest(k: Part2Kit) -> void:
 			glow_moss(d, rng, Vector3(xa + _rx(rng, 1.0, 23.0), 0, 3.6 + _rx(rng, 0.0, 2.2)), 7)
 		for i in 5:
 			glow_moss(d, rng, Vector3(xa + _rx(rng, 1.0, 23.0), 0, -3.4 - _rx(rng, 0.0, 2.8)), 6)
-		for i in 26:
+		for i in 6:
 			var fx := xa + _rx(rng, 0.0, 24.0)
 			var fz := _rx(rng, -6.0, 5.0)
 			d.box(Vector3(fx, _y(fx, fz) + _rx(rng, 0.4, 2.6), fz), Vector3(0.035, 0.035, 0.035), Color("e8f5a0"), Color("d5f070"), 2.2)
-		for i in 3:
+		for i in 1:      # playtest 2026-11-09: fewer luminous mushrooms (one small cluster per chunk)
 			var mx := xa + _rx(rng, 2.0, 22.0)
 			var mz := -3.5 - _rx(rng, 0.0, 2.5)
-			for j in 8:
+			for j in 5:
 				mushroom(d, Vector3(mx + _rx(rng, -0.6, 0.6), _y(mx, mz), mz + _rx(rng, -0.3, 0.3)), _rx(rng, 1.8, 3.4), [Color("c85a4a"), Color("d9a64a"), Color("e4e0d0")][j % 3])
 		# a big fallen trunk with a root plate, and a stacked log pile
 		var tx := xa + _rx(rng, 4.0, 18.0)

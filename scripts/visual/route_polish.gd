@@ -8,7 +8,7 @@ static func apply(level: Level, route: Node3D) -> void:
 	for i in 8:
 		var x := 1018.0 + i * 19.0
 		estate.box(Vector3(x, .025, -5.8), Vector3(13, .05, 4.2), Color("596c42"))
-		estate.box(Vector3(x, .026, 4.8), Vector3(13, .05, 3.5), Color("596c42"))
+		# (a second lawn slab at z 4.8 lay across the road and the pavement in front of the blocks: grass on grey, Rich 2026-11-09)
 		estate.prop("bush_round", Vector3(x - 4, 0, -6.5), .65, i * 27, false, false)
 		if i % 2 == 0:
 			var bench := (load("res://assets/visual/bench_slats.glb") as PackedScene).instantiate() as Node3D

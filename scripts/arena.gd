@@ -108,6 +108,7 @@ func _start_wave() -> void:
 	for k in w[2]:
 		_queue.append("drone")
 	_queue.shuffle()
+	_split_heavies()
 	state = State.FIGHT
 	_spawn_cd = 0.35
 	_next_entry = -1
@@ -118,6 +119,17 @@ func _start_wave() -> void:
 	Sfx.play("siren", -14.0, 1.4)
 	if hud:
 		hud.set_objective("Vlna %d/%d – udrž náměstí" % [wave, WAVES.size()])
+
+# The shuffled queue never sends three heavy aliens in a row (they would arrive side by side): the third is swapped for the next non-heavy.
+func _split_heavies() -> void:
+	for i in range(2, _queue.size()):
+		if _queue[i] == "heavy" and _queue[i - 1] == "heavy" and _queue[i - 2] == "heavy":
+			for j in range(i + 1, _queue.size()):
+				if _queue[j] != "heavy":
+					var t = _queue[i]
+					_queue[i] = _queue[j]
+					_queue[j] = t
+					break
 
 # Every wave an alien chases a citizen like a train; in the 2nd and 4th a granny with a rake chases an alien.
 func _start_gags() -> void:

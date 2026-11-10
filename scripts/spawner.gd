@@ -60,6 +60,15 @@ func _tuning_zone() -> int:
 		return 3        # the second half of the estates is tuned like the square
 	return z
 
+const MAX_HEAVIES := 2      # at most two heavy aliens alive at once (never three side by side)
+
+func _alive_heavies() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Enemy and (e as Enemy).kind == "heavy":
+			n += 1
+	return n
+
 func _cull() -> void:
 	for n in get_tree().get_nodes_in_group("enemy"):
 		var e := n as Enemy
@@ -97,17 +106,60 @@ func _wave() -> void:
 		return
 	Game.say("Rozhlas hlásí další vlnu!", 2.0)
 	var cx := camera.global_position.x if camera else player.global_position.x
+	var heavies := _alive_heavies()
+	var heavy_sides := {}      # side -> true once a heavy stands on it: never a row of heavies on one side
 	for i in n:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var x := cx + side * (_half_w() + 2.0 + (i / 2) * 1.8)
-		_spawn_at(_pick(tune.w), x)
+		var kind := _pick(tune.w)
+		if kind == "heavy" and (heavies >= MAX_HEAVIES or heavy_sides.has(side)):
+			kind = "runner"
+		if kind == "heavy":
+			heavies += 1
+			heavy_sides[side] = true
+		if kind != "drone" and randf() < 0.5:      # part of the ambush runs out of the side streets
+			var sx := _side_street_x(cx, _half_w())
+			if not is_nan(sx) and _spawn_from_side_street(kind, sx):
+				continue
+		_spawn_at(kind, x)
 
 func _spawn(tune: Dictionary) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x
 	var ahead := randf() < 0.68
 	var hw := _half_w()
 	var x := cx + (randf_range(hw + 2.0, hw + 7.0) if ahead else -randf_range(hw + 2.0, hw + 4.5))
-	_spawn_at(_pick(tune.w), x)
+	var kind := _pick(tune.w)
+	if kind == "heavy" and _alive_heavies() >= MAX_HEAVIES:
+		kind = "runner"
+	if kind != "drone" and randf() < 0.4:      # often from a side street instead of from the edge of the screen
+		var sx := _side_street_x(cx, hw)
+		if not is_nan(sx) and _spawn_from_side_street(kind, sx):
+			return
+	_spawn_at(kind, x)
+
+# x of a side street (a mouth between two family houses, see Level.side_streets) from which an alien can run out onto the main street, or NAN.
+func _side_street_x(cx: float, hw: float) -> float:
+	if level == null or "side_streets" not in level:
+		return NAN
+	var px := player.global_position.x
+	var found: Array[float] = []
+	for sx: float in level.side_streets:
+		if sx > cx - hw - 14.0 and sx < cx + hw + 26.0 and absf(sx - px) > 7.0:
+			found.append(sx)
+	return found[randi() % found.size()] if not found.is_empty() else NAN
+
+func _spawn_from_side_street(kind: String, sx: float) -> bool:
+	var space := player.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(sx, 14.0, 0), Vector3(sx, -2.0, 0), 1))
+	if hit.is_empty():
+		return false
+	var e := Enemy.new()
+	e.setup(kind)
+	e.position = Vector3(sx, hit.position.y + 0.05, 0)
+	e.emerge_from(randf_range(22.0, 30.0))
+	get_parent().add_child(e)
+	_spawned += 1
+	return true
 
 func _spawn_at(kind: String, x: float) -> void:
 	var cx := camera.global_position.x if camera else player.global_position.x

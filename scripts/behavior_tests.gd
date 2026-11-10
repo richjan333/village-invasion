@@ -616,14 +616,14 @@ func _t_ending() -> void:
 	check(f.recap_text().contains("Důkazy jsem minul"), "no clue: no honest admission ('%s')" % f.recap_text())
 	ev.found.assign(["d2", "d4"])
 	var r := f.recap_text()
-	check(r.contains("elektroměr") and r.contains("fotka") and not r.contains("konev") and not r.contains("spálený"), "recap does not match the folder: %s" % r)
+	check(r.contains("elektroměr") and r.contains("vyprávění") and not r.contains("konev") and not r.contains("spálený"), "recap does not match the folder: %s" % r)
 	# recognition at the reveal: the latest clue speaks
 	var said: Array[String] = []
 	var on_caption := func(text: String, _s: float): said.append(text)
 	Game.caption.connect(on_caption)
 	f.state = JzdFinale.State.REVEAL
 	f._recognition_line()
-	check(said.size() == 1 and said[0].contains("fotky"), "reveal recognition ignores the photo: %s" % [said])
+	check(said.size() == 1 and said[0].contains("Hajný"), "reveal recognition ignores the gamekeeper: %s" % [said])
 	said.clear()
 	ev.found.assign([])
 	f._recognition_line()

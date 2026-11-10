@@ -25,12 +25,12 @@ var _next_ping := 0.0
 
 # What the examine prompt says per clue, and what Kája notices when he first comes near it (one line, once): the oddity is pointed out
 # before the player has to guess that the glowing prop is something to examine with E.
-const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst elektroměr", "d3": "Prohlédnout spálený kruh", "d4": "Prohlédnout fotku", "d5": "Prozkoumat nakládací místo"}
+const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst elektroměr", "d3": "Prohlédnout spálený kruh", "d4": "Promluvit s hajným", "d5": "Prozkoumat nakládací místo"}
 const TEASERS := {
 	"d1": "Kája: Auto promáčknuté shora… a v něm plná konev? Tohle nespadlo z korby.",
 	"d2": "Kája: Elektroměr se záznamovým páskem. Zapsalo si to, co nikdo nechtěl vidět.",
 	"d3": "Kája: Spálený kruh a stopy jen dovnitř. Tohle chce prohlédnout.",
-	"d4": "Kája: Hajný tu nechal fotoaparát. Ještě je v něm film.",
+	"d4": "Kája: Hajný se na něco dívá nahoru. Ten tu něco viděl.",
 }
 
 func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:

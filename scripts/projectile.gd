@@ -107,14 +107,26 @@ func _physics_process(delta: float) -> void:
 				HitMarks.add(hit.position, hit.normal, true)
 		elif not broke and hit.normal.z > 0.5 and hit.position.y > 0.2 and EstateDamage.in_estate(hit.position.x):
 			EstateDamage.strike(hit.position, damage)
-		elif not broke and Game.part2 and hit.normal.y < 0.5 and hit.position.y > 0.2:
-			HitMarks.add(hit.position, hit.normal, true)      # behind the JZD and in the ship walls, covers and stairs keep the scorch of every hit
+		elif not broke:
+			_scorch(hit.position, hit.normal)      # the ground, a wall, cover or a stair: every hit leaves a scorch
 		_release()
 		return
 	global_position = to
+	if not arena and to.y < 0.0:      # no collider under the bolt (the ground beyond the hero's plane): it still burns into the ground
+		var gp := Vector3(to.x, 0.02, to.z)
+		PlasmaFx.impact(gp + Vector3.UP * 0.05, Vector3.UP, color)
+		LightFx.impact(gp + Vector3.UP * 0.4, color)
+		_scorch(gp, Vector3.UP)
+		_release()
+		return
 	if not arena and to.z < 0.0 and to.z > -1.2 and FenceDamage.hit(get_tree(), to, damage):      # a miss flies on into the garden fence behind the hero
 		PlasmaFx.impact(to, -velocity, color, 0.7)
 		LightFx.impact(to, color, 0.7)
+		_release()
+		return
+	if not arena and HouseDamage.hit(to, velocity, damage, color):      # ... or into the front of a family house
+		PlasmaFx.impact(to, -velocity, color, 0.8)
+		LightFx.impact(to, color, 0.8)
 		_release()
 		return
 	if not arena and EstateDamage.hit(to, velocity, damage):      # a miss flies on into the facade of an estate block
@@ -152,6 +164,11 @@ func _physics_process(delta: float) -> void:
 			LightFx.impact(global_position, color, 0.9)
 			_release()
 			return
+
+# A burnt patch where a bolt hit something solid: dark scorch with a faint plasma tint, bigger on the ground.
+func _scorch(pos: Vector3, normal: Vector3) -> void:
+	var dark := Color(0.07, 0.06, 0.06, 0.92).lerp(Color(color.r, color.g, color.b, 0.92), 0.12)
+	HitMarks.add(pos, normal, true, dark, 1.4 if normal.y > 0.5 else 1.0)
 
 func _near(p: Vector3, r: float) -> bool:
 	var d := global_position - p

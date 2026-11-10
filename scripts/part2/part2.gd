@@ -64,6 +64,7 @@ static func zone_script(id: String) -> GDScript:
 static func build(level: Level) -> void:
 	if built and is_instance_valid(root):
 		return
+	Part2Kit.reset_registry()
 	root = Node3D.new()
 	root.name = "Part2World"
 	level.add_child(root)

@@ -3,7 +3,7 @@ extends Node
 # The living cast of part 2: the witnesses and gags the zone builders only place as baked props. Built once per run by Main.begin_part2().
 #   - estate: the granny beats the alien like a carpet, then carries it home; the balcony witness (Hubáček) gestures when he talks;
 #   - industry: the alien without a pass paces in front of the barrier, the guard stops him, searches his pockets ...; the watchman stamps papers;
-#   - forest: the hunter Hajný on his stand covers the hero with a rifle and sends him to the photograph;
+#   - forest: the hunter Hajný on his stand covers the hero with a rifle and tells him what he saw from the stand;
 #   - farm: the milkmaid Boženka, Kája's aunt, shoots at the aliens from her window, greets him, worries about him and cheers him on.
 # Every witness who is quoted in a caption (the "Name: text" lines of the zones) talks and gestures at that moment.
 
@@ -269,14 +269,17 @@ func _on_caption(text: String, _seconds: float) -> void:
 func _on_clue(id: String, _count: int) -> void:
 	var h := actors.get("hunter") as StageActor
 	if id == "d4" and h:
-		h.say("Nahlásil jsem to. Razítko: Vzato na vědomí.", 3.4)
 		h.shrug(1.3)
+		get_tree().create_timer(4.2).timeout.connect(func() -> void:
+			if is_instance_valid(h):
+				Game.say("Hajný: Nahlásil jsem to. Dostal jsem razítko „Vzato na vědomí“.\nOd té doby je to hlášené a dál se nic neděje.", 4.2)
+			get_tree().create_timer(4.6).timeout.connect(func() -> void:
+				Game.say("Kája: Talíř. S kuželem. A krávy v něm…", 3.2)))
 
 func _on_cleared(enc: Dictionary) -> void:
 	var h := actors.get("hunter") as StageActor
 	if h and absf(float(enc.get("x", 0.0)) - 1688.0) < 30.0 and not "d4" in evidence.found:
-		h.say("Fotku mám u pařezu! Vezmi ji, Kájo!", 3.2)
-		h.point(-1.0, 0.0, 1.8)
+		h.say("Kájo, pojď pod posed! Něco ti musím říct!", 3.2)
 
 # ------------------------------------------------------------------ per-frame: greetings, ambient gestures
 

@@ -21,11 +21,11 @@ static func _clue(k: Part2Kit, x: float) -> void:
 			for cleft in [-0.045, 0.045]:
 				var hoof := ck.box(step + Vector3(cleft, 0, foot), Vector3(0.065, 0.018, 0.22), Color("171e1c"))
 				hoof.rotation_degrees.y = -14
-	# A broken fence panel hangs from a taut cable, well behind the path.
-	Scenery.line(ck, Vector3(x + 2.6, 5.8, -6.8), Vector3(x + 1.8, 2.6, -6.3), 0.045, Color("343d42"))
-	var fence := ck.prop("fence", Vector3(x + 1.0, 2.2, -6.3), 0.9, -12, false, false)
+	# A torn-out fence panel lies in the stubble, well behind the path (it used to hang in the air from a cable that ended in the sky: a levitating fence, Rich 2026-11-09).
+	var fence := ck.prop("fence", Vector3(x + 1.0, 0.0, -6.3), 0.9, -12, false, false)
 	if fence:
-		fence.rotation_degrees.z = -23
+		fence.rotation_degrees = Vector3(-84.0, -12.0, 5.0)      # lying face up
+		fence.position.y = 0.14
 	Scenery._merge(ck)
 	k.label("SPÁLENÝ KRUH", Vector3(x, 0.65, -1.9), 48, 0.004, Color("f1d59a"))
 

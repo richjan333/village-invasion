@@ -30,7 +30,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 					tree.scale.x *= rng.randf_range(0.8, 1.25)
 				# Visible warm bark in the midground separates trunks from blue fog.
 				if row == 0:
-					t.cyl(Vector3(x, 2.1, z + 0.25), 0.18 + (i % 3) * 0.07, 4.2, Color("70685a"), false)
+					t.cyl(Vector3(x, 4.2, z + 0.25), 0.18 + (i % 3) * 0.07, 8.4, Color("70685a"), false)      # taller trunks (playtest 2026-11-09)
 			for i in range(4):
 				t.prop("bush_round", Vector3(x0 + chunk * 30 + i * 8, 0, -4.4 - row * 7), 0.65, i * 71, false, false)
 		Art.merge_static(trees, [])
@@ -50,7 +50,8 @@ static func encounters() -> Array:
 	]
 
 static func evidence() -> Dictionary:
-	return {"id": "d4", "x": 1668.0, "y": 0.0, "prop": "Fotka lesníka",
-		"text": "D4 – Fotka. Kruhový stroj, světelný kužel, krávy stoupají.",
-		"line": "Talíř. S kuželem. A krávy v něm.",
+	# D4: the gamekeeper on his high seat tells what he saw (a conversation instead of a photograph, playtest 2026-11-09); the trace stands under the seat's ladder.
+	return {"id": "d4", "x": 1664.0, "y": 0.0, "prop": "Rozhovor s hajným",
+		"text": "D4 – Hajný z posedu. Kruhový stroj, světelný kužel, krávy stoupají.",
+		"line": "Hajný: Viděl jsem to z posedu. Nad pasekou visel talíř, z něj kužel světla a v něm krávy. Jedna za druhou, nahoru.",
 		"next": "Za lesem je JZD Rudý Říjen. Odtud šla poslední zpráva."}
