@@ -8187,7 +8187,7 @@ script = ExtResource("1_yph88")
 model = "lamp"
 
 [node name="phonebooth_580" type="Node3D" parent="03 RODINNÉ DOMKY (0–340 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=1911863569]
-transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 0.75, 78.2, 0, -0.5)
+transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 0.75, 78.2, 1.1, -0.5)
 script = ExtResource("1_yph88")
 model = "phonebooth"
 
@@ -20601,7 +20601,7 @@ script = ExtResource("1_yph88")
 model = "lamp"
 
 [node name="phonebooth_444" type="Node3D" parent="05 STARÁ OBEC (680–765 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=1293241054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 703, 0, -0.5)
+transform = Transform3D(0.75, 0, 0, 0, 1, 0, 0, 0, 0.75, 703, 1.1, -0.5)
 script = ExtResource("1_yph88")
 model = "phonebooth"
 

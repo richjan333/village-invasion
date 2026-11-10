@@ -789,6 +789,12 @@ func _shot() -> void:
 			cam.focus_active = true
 			cam.focus_pos = Vector2(-4.0, 1.2)
 			cam.focus_dist = 2.2
+	if _flag("--dump-near"):      # dev: after the shot delay print every visible Node3D within 3 m of the hero (who stands where)
+		get_tree().create_timer(maxf(delay - 1.0, 0.5)).timeout.connect(func():
+			for n in get_tree().root.find_children("*", "Node3D", true, false):
+				var nd := n as Node3D
+				if nd.is_visible_in_tree() and nd.global_position.distance_to(player.global_position + Vector3(-1.5, 1.0, 0.0)) < 3.0 and (nd.get_script() != null or nd.get_class() == "CharacterBody3D" or nd.has_meta("art_model") or nd is MultiMeshInstance3D):
+					print("NEAR ", nd.get_path(), " ", nd.get_class(), " ", nd.get_script().resource_path if nd.get_script() else "", " ", nd.global_position, " ", nd.get_meta("art_model", "")))
 	if _opt("--shot-dist=") != "":
 		cam.distance = float(_opt("--shot-dist="))
 	if _opt("--shot-height=") != "":

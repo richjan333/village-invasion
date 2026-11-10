@@ -25,6 +25,7 @@ var _fired: Dictionary = {}      # one-shot events of the current loop: key -> t
 var _prev_t := 0.0
 var _w := {}                      # named walkers of the scene
 var _flash_cd := 0.0
+var _activated := false           # the walkers are hidden until the hero first comes near (see _build)
 var _xt := 0.0                    # free-running clock of the crossing aliens and the people behind the fences (variant 0)
 
 # The streets are 82.8 m apart along the suburb: they play the scenes in route order (the first one a crossfire); the odd one in the town edge repeats one.
@@ -205,6 +206,12 @@ func _build() -> void:
 			_w["cone"] = _search_cone()
 			_w["a"] = _panic()
 			_w["b"] = _panic()
+	# Until the loop first runs (only while the hero is near) every walker would stand at the world origin - at the very start of the game, beside Kája's house,
+	# "merged" with whoever else stands there (Rich: Milan merged with an alien at the start). They stay hidden until the street is first active.
+	for k in _w:
+		var w: Dictionary = _w[k]
+		if not w.is_empty():
+			(w.holder as Node3D).visible = false
 
 func _search_cone() -> Dictionary:
 	var mi := MeshInstance3D.new()
@@ -230,6 +237,12 @@ func _process(delta: float) -> void:
 	var pl := Game.player as Node3D
 	if pl == null or absf(pl.global_position.x - gx) > ACTIVE_M:
 		return
+	if not _activated:
+		_activated = true
+		for k in _w:
+			var w: Dictionary = _w[k]
+			if not w.is_empty():
+				(w.holder as Node3D).visible = true
 	_prev_t = _t
 	_t += delta
 	_xt += delta
