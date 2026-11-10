@@ -9,13 +9,12 @@ signal finished
 enum State { OFF, WARMUP, FIGHT, BREAK, OPEN, DONE }
 
 # per wave: runners, heavies, drones
-const WAVES := [
+const WAVES := [      # three waves (four before): the square was too long a fight
 	[3, 0, 0],
 	[3, 1, 0],
-	[3, 0, 1],
-	[3, 1, 0],
+	[3, 1, 1],
 ]
-const BREAK_TIME := 7.0
+const BREAK_TIME := 5.0
 const SPAWN_GAP := 0.55
 const STRIKE_PERIOD := 8.0
 const STRIKE_WARNING := 1.2
@@ -131,13 +130,13 @@ func _split_heavies() -> void:
 					_queue[j] = t
 					break
 
-# Every wave an alien chases a citizen like a train; in the 2nd and 4th a granny with a rake chases an alien.
+# Every wave an alien chases a citizen like a train; in the 2nd and 3rd a granny with a rake chases an alien.
 func _start_gags() -> void:
 	if OS.get_environment("GAGDEBUG") != "":      # dev screenshots show a single hand-placed gag
 		return
 	get_tree().call_group("chase_gag", "finish")
 	ChaseGag.spawn(self, "train")
-	if wave == 2 or wave == 4:
+	if wave == 2 or wave == 3:
 		get_tree().create_timer(4.0).timeout.connect(func():
 			if state == State.FIGHT:
 				ChaseGag.spawn(self, "granny"))
