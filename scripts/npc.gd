@@ -26,7 +26,7 @@ const LINES := [
 	"Do baráku, než tě sundají!",
 	"Lehni si za ty pytle, ty troubo!",
 	"Neblbni, nestůj tam jak tvrdej Y!",
-	"Pozor, nahoře je ten dron!",
+	"Pozor, nahoře je ta létající potvora!",
 	"Zalez, já to tady jistím!",
 	"Za barikádu, honem, ať tě nemusím zachraňovat!",
 	"Sbal se do bezpečí, manželka ti už chystá oběd!",

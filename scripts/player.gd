@@ -58,6 +58,14 @@ var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
 var stair_gait := false     # cutscene: lifted knees on a flight of stairs
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
 var has_gun := true
+const SLING_ANGLE := 2.35      # the rifle over the shoulder: barrel up and behind (radians in the gun pivot's plane)
+var slung := false:      # the rifle hangs on the shoulder (walking through the house): no aiming, no shooting, both arms swing
+	set(v):
+		slung = v
+		if _civil_arm != null:
+			_civil_arm.visible = v or not has_gun
+		if v and _arm_b:
+			_arm_b.rotation.z = 0.0
 var crouching := false
 var covered := false
 var in_cover := false       # snapped to a barricade (C); hidden from projectiles until the hero pops up to shoot
@@ -505,7 +513,7 @@ const TRACER_SLOPE := 0.22
 func shoot() -> Dictionary:
 	if arena:
 		return _arena_shoot()
-	if not has_gun or ammo <= 0 or reloading or _fire_cd > 0.0:
+	if not has_gun or slung or ammo <= 0 or reloading or _fire_cd > 0.0:
 		return {}
 	ammo -= 1
 	_fire_cd = float(_w.interval)
@@ -1068,8 +1076,8 @@ func set_gun(on: bool) -> void:
 		_civil_arm.position.z = -_arm_b.position.z
 		_model.add_child(_civil_arm)
 	if _civil_arm != null:
-		_civil_arm.visible = not on
-	if not on and _arm_b:
+		_civil_arm.visible = not on or slung
+	if not on and _arm_b or slung and _arm_b:
 		_arm_b.rotation.z = 0
 	has_gun = on
 	_gun_pivot.visible = on
@@ -1141,7 +1149,7 @@ func turn_to(dir: int, dur := 0.32) -> void:
 	tw.tween_property(_model, "rotation:y", 0.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _civilian_pose() -> void:
-	if has_gun or _civil_arm == null or _arm_b == null: return
+	if (has_gun and not slung) or _civil_arm == null or _arm_b == null: return
 	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
 	var swing := sin(_loco.phase * TAU) * speed * .26 * _upper.arm_swing
 	_civil_arm.rotation.z = swing + cutscene_arms.x
@@ -1155,6 +1163,8 @@ func _animate(delta: float) -> void:
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
 	_cover_dip = lerpf(_cover_dip, -0.16 if (in_cover and not exposed and is_on_floor()) else 0.0, minf(delta * 12.0, 1.0))      # squats right down behind the pile
 	_civilian_pose()
+	if slung:
+		_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, SLING_ANGLE, minf(delta * 10.0, 1.0))
 	var crouch_f := 1.0 if crouching else 0.0
 	var face := _turn_facing(delta)
 	if locked and not riding:
@@ -1164,7 +1174,7 @@ func _animate(delta: float) -> void:
 			if stair_gait:
 				_stair_gait()
 			if not _lying and not _standing:
-				_upper.update(delta, _loco, script_speed, 0.0, has_gun and _gun_pivot.visible, true)
+				_upper.update(delta, _loco, script_speed, 0.0, has_gun and not slung and _gun_pivot.visible, true)
 				if stair_gait:
 					_upper.spine_pitch -= 0.2      # leaning into the slope
 			if _loco.step_side >= 0 and script_speed > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
@@ -1182,13 +1192,14 @@ func _animate(delta: float) -> void:
 	_model.position.y += _cover_dip
 	# turning around: the body swings through the view toward the camera (a real yaw), then ends up mirrored - never squeezed edge-on into a flat sheet
 	_model.rotation.y = -signf(_face_s) * (1.0 - minf(absf(_face_s), 1.0)) * (PI / 2.0)
-	_upper.update(delta, _loco, along, aim_pitch, has_gun and _gun_pivot.visible, is_on_floor())
-	_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle
+	_upper.update(delta, _loco, along, aim_pitch, has_gun and not slung and _gun_pivot.visible, is_on_floor())
+	if not slung:
+		_gun_pivot.rotation.z = aim_pitch + _upper.gun_angle
 	if _loco.step_side >= 0 and absf(along) > 1.0 and not Dust.puff(global_position, signf(velocity.x), clampf(absf(along) / SPEED, 0.5, 1.2)):
 		Fx.burst(global_position + Vector3(0.0, 0.04, 0), Color(0.8, 0.65, 0.5), 2, 1.0, 0.05, 0.25, 3.0)
 	_skid_dust(delta)
 	# aiming: the back arm supports the fore-end of the gun (rifle hold), following the aim angle
-	if has_gun and _gun_pivot.visible and _arm_b:
+	if has_gun and not slung and _gun_pivot.visible and _arm_b:
 		_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))
 
 # Checkpoint recovery after the death animation has finished.

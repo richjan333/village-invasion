@@ -1447,7 +1447,6 @@ func _upstairs() -> void:
 	_furnish("chair", -6.9, -0.45, 90.0, 1.0, fy)
 	_furnish("poster_misha", -6.9, -1.52, 0.0, 1.0, F2 + 2.55)
 	_furnish("poster_cs", -9.45, -1.52, 0.0, 0.9, F2 + 3.0)
-	_flag(Vector3(-8.0, F2 + 3.6, -1.5), 1.1, 0.74)
 	_furnish("wallshelf", -5.8, -1.4, 0.0, 1.0, F2 + 2.2)
 	_stick(Vector3(-5.35, fy, -1.3))
 	var kl := OmniLight3D.new()
@@ -1471,8 +1470,6 @@ func _upstairs() -> void:
 	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 0.95), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
 	for k in 5:
 		_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.24) / 4.0, F2 + 0.5, 0.95), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
-	# balcony flag and wall lamp outside on the street side
-	_flagpole(Vector3(0.2, F2 + 3.2, 2.7))
 
 func _flag(pos: Vector3, w: float, h: float) -> void:
 	_box(pos + Vector3(w / 2.0, h / 4.0, 0), Vector3(w, h / 2.0, 0.03), Color(0.95, 0.94, 0.9))
@@ -2533,24 +2530,35 @@ func _attic() -> void:
 	add_child(ml)
 	_pendant(Vector3(-12.0, CEIL3 - 1.4, -0.2), Color(1.0, 0.85, 0.55), 0.9, 8.0)
 	_pendant(Vector3(-4.0, CEIL3 - 1.4, -0.2), Color(1.0, 0.85, 0.55), 0.6, 6.0)
-	# --- grandad's trunk (the flintlock sleeps inside)
+	# --- the flintlock is not in a crate: grandad wrapped it in an old army blanket and tied it up with string, and it leans against the rafters
 	var tx := -13.0
-	var tcol := Color(0.42, 0.26, 0.16)
-	_box(Vector3(tx, F3 + 0.35, -0.5), Vector3(1.4, 0.7, 0.8), tcol, Color.BLACK, 0.0, true)
-	trunk_lid = Node3D.new()
-	trunk_lid.position = Vector3(tx, F3 + 0.7, -0.9)
+	trunk_lid = Node3D.new()      # (the bundle; the name is kept for the places that list the nodes the story moves)
+	trunk_lid.position = Vector3(tx, F3 + 0.05, -0.85)
+	trunk_lid.rotation_degrees.z = -7.0
 	add_child(trunk_lid)
-	var lid := MeshInstance3D.new()
-	var lm := BoxMesh.new()
-	lm.size = Vector3(1.44, 0.16, 0.84)
-	lid.mesh = lm
-	lid.material_override = Art.toon(tcol.lightened(0.1), Color.BLACK, 0.0, true)
-	lid.position = Vector3(0, 0.08, 0.4)
-	trunk_lid.add_child(lid)
-	for sx in [-0.45, 0.45]:
-		var strap := _box(Vector3(tx + sx, F3 + 0.4, -0.09), Vector3(0.1, 0.8, 0.04), Color(0.6, 0.62, 0.7))
-		strap.set_shiny(Color(0.6, 0.62, 0.7), 0.9, 0.3)
-	_box(Vector3(tx, F3 + 0.55, -0.09), Vector3(0.16, 0.2, 0.05), Color(0.85, 0.75, 0.3))
+	var blanket := Art.toon(Color(0.36, 0.4, 0.3), Color.BLACK, 0.0, true)
+	var wrap := CapsuleMesh.new()
+	wrap.radius = 0.13
+	wrap.height = 1.45
+	var wrap_mi := MeshInstance3D.new()
+	wrap_mi.mesh = wrap
+	wrap_mi.material_override = blanket
+	wrap_mi.position = Vector3(0, 0.75, 0)
+	trunk_lid.add_child(wrap_mi)
+	for by in [0.35, 0.8, 1.2]:
+		var band := CylinderMesh.new()
+		band.top_radius = 0.142
+		band.bottom_radius = 0.142
+		band.height = 0.035
+		var band_mi := MeshInstance3D.new()
+		band_mi.mesh = band
+		band_mi.material_override = Art.toon(Color(0.62, 0.5, 0.32), Color.BLACK, 0.0, false)
+		band_mi.position = Vector3(0, by, 0)
+		trunk_lid.add_child(band_mi)
+	var stock := _box(Vector3(0, 0, 0), Vector3(0.1, 0.22, 0.06), Color(0.4, 0.25, 0.14))      # the butt peeks out at the bottom
+	remove_child(stock)
+	stock.position = Vector3(0.01, 0.05, 0.02)
+	trunk_lid.add_child(stock)
 	# --- decoys: skis, a tailor's dummy, a bicycle, a rolled-up carpet, cardboard boxes
 	for k in 2:
 		var ski := _box(Vector3(-16.6 + k * 0.18, F3 + 1.0, -1.0), Vector3(0.08, 2.0, 0.04), Color(0.8, 0.5, 0.2))
@@ -2585,7 +2593,6 @@ func _attic() -> void:
 		_box(Vector3(-5.2 + k * 0.5, F3 + 0.3 + (k % 2) * 0.55, -1.0), Vector3(0.7, 0.6, 0.6), Color(0.62, 0.5, 0.35), Color.BLACK, 0.0, true)
 	# --- loft stairs (fold out once the hero has searched the flat): one straight flight from the kids' room up through a hole in the attic floor
 	ladder = Node3D.new()
-	ladder.visible = false
 	add_child(ladder)
 	var rise := (LOFT_TOP.y - LOFT_BASE.y) / float(LOFT_STEPS)
 	var tread := (LOFT_TOP.x - LOFT_BASE.x) / float(LOFT_STEPS)
@@ -2636,7 +2643,9 @@ func _attic() -> void:
 	add_interactable("mannequin", -10.3, F3, 0.6)
 	add_interactable("bike", -8.55, F3, 0.8)
 	add_interactable("carpet", -3.0, F3, 0.6)
-	add_interactable("trunk", -13.0, F3, 0.9)
+	add_interactable("bundle", -13.0, F3, 0.9)
+	add_interactable("hatch_up", LOFT_BASE.x - 0.2, F2, 0.7)
+	add_interactable("hatch_down", LOFT_TOP.x + 0.2, F3, 0.7)
 
 
 # ------------------------------------------------------------------ phases

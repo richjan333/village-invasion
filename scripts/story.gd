@@ -9,7 +9,7 @@ signal finished
 
 const YAW_TO_CAMERA := -90.0     # model yaw (degrees) that makes the hero face the camera (+X maps to +Z; +90 = back to the camera, walking into the scene)
 const NEED := 4        # searched spots before the loft stairs unfold
-const LOFT := ["skis", "mannequin", "bike", "carpet", "trunk"]
+const LOFT := ["skis", "mannequin", "bike", "carpet", "bundle"]
 
 const PROMPTS := {
 	"window": "Podívat se z okna", "stairs_up": "Jít nahoru", "stairs_down": "Jít dolů",
@@ -18,7 +18,7 @@ const PROMPTS := {
 	"wallunit": "Prohledat sektor", "sofa_cs": "Prohledat sedačku", "bunkbed": "Prohledat palandu",
 	"kidsdesk": "Prohledat stůl", "coatrack": "Prohledat kabáty", "phone": "Prozkoumat telefon",
 	"skis": "Prohlédnout lyže", "mannequin": "Prohlédnout pannu", "bike": "Prohlédnout kolo", "carpet": "Prohlédnout koberec",
-	"trunk": "Otevřít truhlu", "hatch_up": "Vyjít na půdu", "hatch_down": "Sejít dolů",
+	"bundle": "Rozbalit svazek", "hatch_up": "Vyjít na půdu", "hatch_down": "Sejít dolů",
 	"radio": "Zapnout rádio", "television": "Zapnout televizor", "calendar": "Prohlédnout kalendář",
 }
 
@@ -50,13 +50,16 @@ var stage := "ring"       # ring (the phone rings), wake (look out of the window
 var _ring_light: OmniLight3D
 var searched := {}
 var looked := false
+var thought := false      # after NEED searched spots Kája thinks of the loft (not earlier)
 var _busy := false
+var phone: Node3D         # PhoneProp: base, handset and cord on the hall table
 
 func setup(l: Level, p: Player, c: Camera3D, h: Hud) -> void:
 	level = l
 	player = p
 	cam = c
 	hud = h
+	phone = (load("res://scripts/phone_prop.gd") as GDScript).install(level, Vector3(-3.7, 0.0, -1.2))
 	for id in PROMPTS:
 		for it in level.interactables:
 			if it.id == id:
@@ -68,6 +71,7 @@ func skip() -> void:
 	stage = "done"
 	level.bed_solid.collision_layer = 1
 	player.set_pajamas(false)
+	player.slung = false
 	level.clear_interactables(["home"])
 	level.door_pivot.rotation_degrees.y = 80.0
 	level.milan.visible = false
@@ -125,6 +129,8 @@ func begin() -> void:
 	if _aborted:
 		return
 	Sfx.start_loop("phone", -3.0)
+	if phone != null:
+		phone.set_ringing(true)
 	_start_ring_light()
 	hud.card_out(1.2)
 	await _wake_up()
@@ -140,6 +146,8 @@ func begin() -> void:
 	await _answer_phone()
 	create_tween().tween_property(player, "cutscene_arms:x", 0.0, 0.4)
 	_drop_handset()
+	var step_back := create_tween()
+	step_back.tween_property(player, "global_position:z", 0.0, 0.5)      # off the table, back into the lane of the house
 	_cine_camera(false)
 	hud.show_hint("A/D – chůze   MEZERNÍK – skok   E – použít", 7.0)
 
@@ -148,7 +156,7 @@ func begin() -> void:
 const BED_HIP := Vector2(-12.25, 0.93)
 const BED_HIP_TRIPO := Vector2(-12.25, 0.74)      # the Tripo bed (assets/tripo/story/bed.glb) has its own duvet and a lower mattress: Kája lies in it, the film's duvet is not built
 const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
-const PHONE_STAND := Vector3(-4.5, 0.05, 0.0)
+const PHONE_STAND := Vector3(-4.35, 0.05, -0.55)      # beside the phone table (at x -3.7, z -1.2), a step off the lane
 var _cine := false
 var _skip_cine := false
 var _aborted := false         # a dev skip cut the wake-up film short: begin() must stop at its next step
@@ -270,36 +278,19 @@ func _make_duvet() -> void:
 	_breath.tween_property(_duvet, "scale:y", 1.06, 1.3).set_trans(Tween.TRANS_SINE)
 	_breath.tween_property(_duvet, "scale:y", 1.0, 1.5).set_trans(Tween.TRANS_SINE)
 
-# The receiver in Kája's raised hand while he talks (a bakelite handle with the ear and mouth cups).
+# The receiver in Kája's raised hand while he talks: the handset of the phone on the table (PhoneProp) goes up to his ear, the cord stretches after it.
 var _handset: Node3D
 
 func _make_handset() -> void:
-	_handset = Node3D.new()
-	var black := Art.toon(Color(0.08, 0.08, 0.09))
-	var bar := MeshInstance3D.new()
-	var bm := CapsuleMesh.new()
-	bm.radius = 0.028
-	bm.height = 0.24
-	bar.mesh = bm
-	bar.material_override = black
-	bar.rotation.x = PI / 2.0
-	_handset.add_child(bar)
-	for z in [-0.11, 0.11]:
-		var cup := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.05
-		cm.bottom_radius = 0.045
-		cm.height = 0.05
-		cup.mesh = cm
-		cup.material_override = black
-		cup.position = Vector3(0, 0.025, z)
-		_handset.add_child(cup)
-	player._model.add_child(_handset)
+	if phone == null:
+		return
+	phone.pick_up(player._model)
+	_handset = phone.handset
 
 func _drop_handset() -> void:
-	if is_instance_valid(_handset):
-		_handset.queue_free()
-
+	if phone != null:
+		phone.hang_up()
+	_handset = null
 
 func _make_zzz() -> void:
 	_zzz = Label3D.new()
@@ -384,7 +375,7 @@ func _walk_to_phone() -> void:
 	# along the bedroom and the kitchen straight to the phone on the ground floor
 	var floor_walk := _mk().set_parallel(true)
 	floor_walk.tween_property(player, "global_position:x", PHONE_STAND.x, 3.6)
-	floor_walk.tween_property(player, "global_position:z", 0.0, 1.2)
+	floor_walk.tween_property(player, "global_position:z", PHONE_STAND.z, 1.2)
 	await _ctween(floor_walk)
 	if _skip_cine:
 		_arrive_at_phone()
@@ -447,7 +438,7 @@ func _answer_phone() -> void:
 		_ring_light.queue_free()
 	Sfx.play("pickup", -6.0, 1.5)
 	hud.set_objective("")
-	stage = "wake"
+	stage = "search"      # the window is only an option now: the story goes on with the search for the flintlock
 	Game.say("KÁJA: Haló…? Kdo se opovažuje budit pracujícího člověka?", 3.0)
 	await _wait(3.2)
 	Game.say("STRÝC MILAN (telefon): Kájo! Konečně! Už deset minut ti to zvoním! Vstávej a podívej se z okna!", 4.2)
@@ -462,19 +453,21 @@ func _answer_phone() -> void:
 	create_tween().tween_property(level.siren_light, "light_energy", 1.1, 2.0)
 	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
 	await _wait(3.4)
-	Game.say("KÁJA: Tak to cvičení není… Musím se podívat z okna v kuchyni.", 3.2)
-	hud.set_objective("Podívej se z okna v kuchyni (E)")
+	Game.say("KÁJA: Tak to cvičení není… Potřebuju dědovu flintu. A z okna v kuchyni se můžu taky podívat.", 4.0)
 	_set_phone_prompt(PROMPTS["phone"])
 	player.locked = false
+	hud.show_hint("Najdi flintu – prohledej dům (E). Z okna v kuchyni se můžeš podívat, ale nemusíš.", 8.0)
+	_update_objective()
 
 # ------------------------------------------------------------------ [E]
 
 func _process(_delta: float) -> void:
-	if is_instance_valid(_handset):
+	if _handset != null and is_instance_valid(_handset):
 		var pose := player._model.get_node_or_null("TripoPose")
+		var at := Vector3(0.1, 1.25, 0.12)      # without the Tripo rig: beside the head
 		if pose and pose.arms[0].has("target"):
-			_handset.position = pose.arms[0].target + Vector3(0.05, 0.02, 0.0)      # the near hand, which the pose driver puts at the ear
-			_handset.rotation = Vector3(0.0, 0.0, -0.25)
+			at = pose.arms[0].target + Vector3(0.03, -0.08, 0.04)      # the near hand, which the pose driver puts at the ear; the cup on top sits at the ear
+		_handset.position = at
 	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
 		_skip_cine = true
 	if _follow:
@@ -503,7 +496,7 @@ func interact(it: Dictionary) -> void:
 		"stairs_down": await _climb(Vector3(-1.2, 0.05, 0), 1)
 		"hatch_up": await _climb_loft(true)
 		"hatch_down": await _climb_loft(false)
-		"trunk": await _open_trunk()
+		"bundle": await _open_bundle()
 		"home": await _enter_home(it)
 		_: await _search(it.id)
 	_busy = false
@@ -517,39 +510,63 @@ func _home_detail(line: String, quiet_siren := false) -> void:
 	await _wait(2.8)
 	player.locked = false
 
-# The feet land on discrete treads (13 per flight) instead of sliding up a ramp.
+# The feet land on discrete treads (`steps` per flight) instead of sliding up a ramp. Tread i covers the i-th n-th of the way and its top is (i + 1) risers above
+# the foot of the flight, so going up the height changes one tread ahead of the horizontal position (the feet stand ON the tread, not inside it); going down
+# the height changes when the feet pass the edge of the tread.
 func _stair_step(a: Vector3, b: Vector3, t: float, steps := 13) -> void:
 	var n := float(steps)
-	var stepped := floorf(t * n) / n if t < 1.0 else 1.0
+	var up := b.y > a.y
+	var stepped := 1.0
+	if t < 1.0:
+		stepped = (floorf(t * n) + 1.0) / n if up else floorf(t * n) / n
 	var p := a.lerp(b, t)
 	p.y = lerpf(a.y, b.y, stepped)
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 
-# Walks `route` (points with their own heights) with the stepping gait: flights lift the knees, a change of direction is a real turn on the spot.
-func _walk_route(route: Array, flights: Dictionary, dur: float) -> void:
+const WALK_SPEED := 3.0
+const STAIR_SPEED := 2.4      # horizontal metres per second on a flight
+
+# Walks `route` (points with their own heights) from where Kája stands: he first walks to the foot of the stairs at walking pace (turning the way he walks),
+# flights are climbed with the stepping gait at the pace of the stairs, a change of direction is a real turn - the body yaws toward / away from the camera
+# when the way leads into the depth of the house, as on the stair landing.
+func _walk_route(route: Array, flights: Dictionary, _dur := 0.0) -> void:
 	var tw := create_tween()
 	var face_now := player.facing
-	tw.tween_property(player, "global_position", route[0], 0.3)
-	for k in range(1, route.size()):
-		var a: Vector3 = route[k - 1]
-		var b: Vector3 = route[k]
+	var yawed := false
+	var pts: Array = [player.global_position]
+	pts.append_array(route)
+	for k in range(1, pts.size()):
+		var a: Vector3 = pts[k - 1]
+		var b: Vector3 = pts[k]
 		var dx := b.x - a.x
+		var dz := b.z - a.z
+		var is_flight: bool = flights.has(k - 1)      # (route index k-1 = pts index k)
 		if absf(dx) > 0.05:
 			var dir := 1 if dx > 0.0 else -1
 			if dir != face_now:
 				face_now = dir
 				tw.tween_callback(player.turn_to.bind(dir))
-		elif k > 1 and absf(b.z - a.z) > 0.05:
-			pass
-		if flights.has(k):
+				tw.tween_interval(0.3)
+				yawed = false
+		if absf(dz) > 0.05 and not is_flight:
+			var phi := atan2(absf(dz), absf(dx))      # 0 = along the lane, 90 degrees = straight into / out of the depth of the house
+			tw.tween_property(player._model, "rotation:y", -float(face_now) * signf(dz) * phi, 0.2).set_trans(Tween.TRANS_SINE)
+			yawed = true
+		elif yawed:
+			tw.tween_property(player._model, "rotation:y", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+			yawed = false
+		var horizontal := Vector2(dx, dz).length()
+		if is_flight:
+			var steps: int = flights[k - 1]
 			tw.tween_callback(func(): player.stair_gait = true)
-			var steps: int = flights[k]
-			tw.tween_method(func(t: float): _stair_step(a, b, t, steps), 0.0, 1.0, dur * 0.7)
+			tw.tween_method(func(t: float): _stair_step(a, b, t, steps), 0.0, 1.0, maxf(horizontal / STAIR_SPEED, 0.4))
 			tw.tween_callback(func(): player.stair_gait = false)
 		else:
-			tw.tween_property(player, "global_position", b, dur * 0.3)
+			tw.tween_property(player, "global_position", b, maxf(horizontal / WALK_SPEED, 0.15))
 	await tw.finished
+	if yawed:
+		player._model.rotation.y = 0.0
 	player.stair_gait = false
 
 func _climb(to: Vector3, face: int, dur := 1.6) -> void:
@@ -593,20 +610,13 @@ func _look_out() -> void:
 	if looked:
 		return
 	looked = true
-	stage = "search"
 	Game.say("KÁJA: Takhle teda ne! Žádní imperialističtí zřízenci nebudou útočit na NÁS!", 4.4)
-	_after_look()
-
-func _after_look() -> void:
-	await _wait(4.6)
-	hud.show_hint("Najdi flintu – prohledej dům (E). Nezapomeň na schody nahoru.", 7.0)
-	_update_objective()
 
 func _update_objective() -> void:
 	if stage != "search":
 		return
-	if level.ladder.visible:
-		hud.set_objective("Vyjdi po schodech na půdu – dědova truhla")
+	if thought:
+		hud.set_objective("Vyjdi po schodech na půdu – dědův svazek")
 	else:
 		hud.set_objective("Najdi dědovu flintu – prohledáno %d/%d" % [mini(searched.size(), NEED), NEED])
 
@@ -621,20 +631,16 @@ func _search(id: String) -> void:
 	if stage == "search" and not (id in LOFT) and not searched.has(id):
 		searched[id] = true
 		_update_objective()
-		if searched.size() >= NEED and not level.ladder.visible:
-			_unfold_ladder()
+		if searched.size() >= NEED and not thought:
+			_think_of_loft()
 
-func _unfold_ladder() -> void:
+# Only after NEED searched spots does Kája remember that the old things live in the loft (the stairs to it have been there all along).
+func _think_of_loft() -> void:
 	await _wait(4.4)
-	if level.ladder.visible:
+	if thought or stage != "search":
 		return
+	thought = true
 	Game.say("KÁJA: Zbývá už jen půda. Děda tam vždycky něco schovával!", 3.6)
-	level.ladder.visible = true
-	Sfx.play("door", -6.0, 1.2)
-	level.add_interactable("hatch_up", Level.LOFT_BASE.x - 0.2, Level.F2, 0.7)
-	level.add_interactable("hatch_down", Level.LOFT_TOP.x + 0.2, Level.F3, 0.7)
-	_set_prompt("hatch_up")
-	_set_prompt("hatch_down")
 	_update_objective()
 
 func _set_prompt(id: String) -> void:
@@ -642,20 +648,29 @@ func _set_prompt(id: String) -> void:
 		if it.id == id:
 			(it.label as Label3D).text = "[E] " + PROMPTS[id]
 
-func _open_trunk() -> void:
+func _open_bundle() -> void:
+	if not thought:
+		Game.say("KÁJA: Nějaký svazek zabalený v dece. Nejdřív projdu dům, tohle počká.", 3.6)
+		return
 	player.locked = true
 	player.velocity = Vector3.ZERO
+	Sfx.play("rummage", -4.0, 1.1)
+	await _wait(0.6)
 	Sfx.play("door", -4.0, 1.3)
 	var tw := create_tween()
-	tw.tween_property(level.trunk_lid, "rotation_degrees:x", -105.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var wrap_pos := level.trunk_lid.position
+	tw.tween_property(level.trunk_lid, "rotation_degrees:z", -92.0, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(level.trunk_lid, "position", wrap_pos + Vector3(0.8, 0.03, 0.25), 0.7)
 	await tw.finished
 	level.gun_node.position = level.gun_pos
 	level.gun_node.visible = true
 	await _wait(0.9)
 	Sfx.play("pickup")
 	level.gun_node.visible = false
-	level.remove_interactable("trunk")
+	level.trunk_lid.visible = false
+	level.remove_interactable("bundle")
 	stage = "gun"
+	player.slung = true      # the rifle hangs on his shoulder while he walks through the house
 	gun_found.emit()
 	Game.say("KÁJA: Dědova brokovnice! Snad ji děda dobře vyčistil…", 4.2)
 	player.locked = false
@@ -700,6 +715,7 @@ func _exit_house() -> void:
 	_forget_milan()
 	cam.focus_active = false
 	await _wait(0.4)
+	player.slung = false
 	player.locked = false
 	stage = "done"
 	finished.emit()

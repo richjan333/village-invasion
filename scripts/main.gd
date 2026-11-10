@@ -771,6 +771,24 @@ func _dev_reload_seq(steps: PackedStringArray, out: String) -> void:
 func _shot() -> void:
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
+	if _flag("--shot-house"):      # dev: the opening film is cut short, Kája walks about the cutaway house in his day clothes (use with --skipcard, --shot-x / --shot-y)
+		await get_tree().create_timer(0.6).timeout
+		story._abort_film()
+		story.stage = "search"
+		story.looked = true
+		level.bed_solid.collision_layer = 1
+		player.set_pajamas(false)
+		player.locked = false
+		if _flag("--shot-phone"):      # dev: Kája on the phone, the handset at his ear and the cord to the base (close-up)
+			player.global_position = Story.PHONE_STAND
+			player.facing = 1
+			player.locked = true
+			player.set_gun(false)
+			player.cutscene_arms = Vector2(2.9, 0.0)
+			story._make_handset()
+			cam.focus_active = true
+			cam.focus_pos = Vector2(-4.0, 1.2)
+			cam.focus_dist = 2.2
 	if _opt("--shot-dist=") != "":
 		cam.distance = float(_opt("--shot-dist="))
 	if _opt("--shot-height=") != "":
@@ -2053,44 +2071,48 @@ func _introtest() -> void:
 	if absf(player.global_position.y - 0.05) > 0.3 or player.global_position.x > -4.0:
 		fails.append("Kája is not at the phone after the film (x=%.1f y=%.1f)" % [player.global_position.x, player.global_position.y])
 	await get_tree().create_timer(25.0).timeout        # Milan's call
-	if story.stage != "wake" or player.locked:
+	if story.stage != "search" or player.locked:
 		fails.append("the phone call did not finish (stage=%s locked=%s)" % [story.stage, player.locked])
+	if absf(player.global_position.z) > 0.1:
+		fails.append("Kája did not step back into the lane after the call (z=%.2f)" % player.global_position.z)
+	if not level.ladder.visible:
+		fails.append("the loft stairs should be there from the start")
 	player.global_position = Vector3(-6.3, 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
-	story.interact(_it("window"))
+	story.interact(_it("window"))      # optional: it neither blocks nor advances anything
 	await get_tree().create_timer(10.5).timeout
-	if not story.looked or story.stage != "search":
-		fails.append("window look did not advance the story")
+	if not story.looked or story.stage != "search" or story.thought:
+		fails.append("window look changed the story (stage=%s thought=%s)" % [story.stage, story.thought])
 	for id in ["bed", "wardrobe", "fridge", "sofa"]:
 		story.interact(_it(id))
 		await get_tree().create_timer(1.5).timeout
 	if story.searched.size() != 4:
 		fails.append("searched count %d" % story.searched.size())
 	await get_tree().create_timer(5.0).timeout
-	if not level.ladder.visible:
-		fails.append("loft ladder did not unfold")
+	if not story.thought:
+		fails.append("Kája did not think of the loft after four searched spots")
 	player.global_position = Vector3(-1.5, 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("stairs_up"))
-	await get_tree().create_timer(4.0).timeout
+	await get_tree().create_timer(8.0).timeout
 	if absf(player.global_position.y - Level.F2) > 0.3 or not player.is_on_floor():
 		fails.append("not on the second floor (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("hatch_up"))
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(6.0).timeout
 	if absf(player.global_position.y - Level.F3) > 0.3 or not player.is_on_floor():
 		fails.append("not in the loft (y=%.2f floor=%s)" % [player.global_position.y, player.is_on_floor()])
 	player.global_position = Vector3(-13.0, Level.F3 + 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
-	story.interact(_it("trunk"))
+	story.interact(_it("bundle"))
 	await get_tree().create_timer(3.5).timeout
 	if not player.has_gun or story.stage != "gun":
 		fails.append("gun not found (stage=%s)" % story.stage)
 	player.global_position = Vector3(-1.5, Level.F3 + 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("hatch_down"))
-	await get_tree().create_timer(2.8).timeout
+	await get_tree().create_timer(6.5).timeout
 	player.global_position = Vector3(-1.5, Level.F2 + 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("stairs_down"))
