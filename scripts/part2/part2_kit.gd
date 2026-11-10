@@ -64,9 +64,102 @@ func prop(model: String, pos: Vector3, scale_f := 1.0, yaw_deg := 0.0, outline :
 	m.scale = Vector3.ONE * scale_f
 	m.rotation_degrees.y = yaw_deg
 	root.add_child(m)
+	var box := OverlapFix.local_aabb(m)
+	if box.size.y > 0.0 and not "--no-overlapfix" in OS.get_cmdline_user_args():
+		box = _nudge_clear(m, model, box)
 	if record:
-		placed.append({"model": model, "aabb": OverlapFix.local_aabb(m), "root": root})
+		placed.append({"model": model, "aabb": box, "root": root})
 	return m
+
+# ---- clutter never stands inside the big props (Rich's playtest 2026-11-09: a milk churn in the tractor, a tyre in the hay, a crate in a lamp post ...)
+# Every placed prop is remembered with its box in the part-2 frame (the chunk groups only carry translations). A small prop (OverlapFix.CLUTTER) that would share more
+# than a third of its box with another prop slides along x until it is clear (up to 2 m); a big prop placed after the clutter pushes the clutter out instead as long as
+# that chunk has not been merged yet.
+static func reset_registry() -> void:
+	_reg.clear()
+	placed.clear()
+static var _reg := {}      # x bucket (20 m) -> Array of {model, box, node}
+
+func _offset() -> Vector3:
+	var o := Vector3.ZERO
+	var n: Node = root
+	while n is Node3D:
+		o += (n as Node3D).position
+		n = n.get_parent()
+	return o
+
+func _nudge_clear(m: Node3D, model: String, box: AABB) -> AABB:
+	var off := _offset()
+	var tree: bool = model in OverlapFix.TREES
+	var wb := AABB(box.position + off, box.size)
+	if tree:      # a tree counts as its trunk: crowns may hang over people and props
+		wb = AABB(Vector3(m.position.x - 0.5, m.position.y, m.position.z - 0.5) + off, Vector3(1.0, 3.0, 1.0))
+	var movable: bool = tree or model in OverlapFix.CLUTTER
+	var big: bool = not movable and box.size.y >= 0.7 and box.size.x * box.size.z >= 1.2
+	if movable:
+		var reach := 8.0 if tree else 2.0
+		for attempt in int(reach / 0.2) * 2 + 1:      # 0, +0.2, -0.2, +0.4 ...
+			var d := 0.0 if attempt == 0 else ceilf(attempt / 2.0) * 0.2 * (1.0 if attempt % 2 == 1 else -1.0)
+			if _hit(AABB(wb.position + Vector3(d, 0, 0), wb.size), model) == null:
+				if d != 0.0:
+					m.position.x += d
+					box.position.x += d
+					wb.position.x += d
+				break
+	elif big:
+		_push_movables(wb)
+	_remember(model, wb, m)
+	return box
+
+# Something big (a prop, a person) now stands in `wb`: the clutter and trunks already there, if still alive, slide along x out of it.
+func _push_movables(wb: AABB) -> void:
+	for _i in 6:
+		var hit = _hit(wb, "")
+		if hit == null or not (hit["model"] in OverlapFix.CLUTTER or hit["model"] in OverlapFix.TREES):
+			break
+		var other: Node3D = hit["node"]
+		if not (is_instance_valid(other) and other.is_inside_tree() and not other.is_queued_for_deletion()):
+			break
+		var dx := _clearance(hit["box"], wb)
+		other.position.x += dx
+		hit["box"] = AABB((hit["box"] as AABB).position + Vector3(dx, 0, 0), (hit["box"] as AABB).size)
+
+func _remember(model: String, wb: AABB, m: Node3D) -> void:
+	var key := floori(wb.get_center().x / 20.0)
+	if not _reg.has(key):
+		_reg[key] = []
+	(_reg[key] as Array).append({"model": model, "box": wb, "node": m})
+
+# A staged person (StageActor.create) is a big prop for this purpose: clutter and trees placed on the spot slide away from it.
+static func note_actor(parent: Node, at: Vector3) -> void:
+	var k := Part2Kit.new(parent as Node3D)
+	var p := at + k._offset()
+	var wb := AABB(Vector3(p.x - 0.4, p.y, p.z - 0.4), Vector3(0.8, 1.8, 0.8))
+	k._push_movables(wb)
+	k._remember("actor", wb, null)
+
+# The first remembered prop whose box shares more than a third of the smaller box with `cand` (null when there is none).
+func _hit(cand: AABB, model: String):
+	var kx := floori(cand.get_center().x / 20.0)
+	for k in [kx - 1, kx, kx + 1]:
+		if not _reg.has(k):
+			continue
+		for e: Dictionary in _reg[k]:
+			var b: AABB = e["box"]
+			var inter := cand.intersection(b)
+			if inter.size.x <= 0.05 or inter.size.y <= 0.05 or inter.size.z <= 0.05:
+				continue
+			var small := minf(cand.size.x * cand.size.y * cand.size.z, b.size.x * b.size.y * b.size.z)
+			if inter.size.x * inter.size.y * inter.size.z > 0.35 * maxf(small, 0.001):
+				if e["model"] in ["sandbags", "hay"] and model == e["model"]:
+					continue      # stacks of the same bags / bales are built to touch
+				return e
+	return null
+
+func _clearance(old_box: AABB, other: AABB) -> float:      # how far the old box must slide along x to clear `other` (to whichever side is nearer)
+	var right := other.end.x - old_box.position.x + 0.15
+	var left := other.position.x - old_box.end.x - 0.15
+	return right if absf(right) < absf(left) else left
 
 # Dev (`--audit-overlap`): every prop placed through prop() with its box in the root's space, because Life.finish merges them into one mesh and the audit could not see them after that.
 static var record := _wants_record()

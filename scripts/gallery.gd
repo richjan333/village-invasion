@@ -22,8 +22,10 @@ const ROWS := [
 	["car_teal", "car_vb", "tractor", "barrel", "milk_churn"],
 	["silo", "water_tower", "combine", "cmelak", "fuel_bowser"],
 	["cargo_robot", "cleaning_robot", "camera_drone", "centrifuge", "terminal", "holo_table", "stasis_pod"],
+	["hedge", "hedge2", "hedge3", "fence_wire", "bush_round", "flowerbed", "gate_pillar", "trash_bin", "plant"],      # 20: hedges and fences (is one upside down?)
+	["oak", "oak2", "oak3", "pine", "pine2", "fruit_tree"],      # 21: the Tripo trees
 ]
-const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0, 15: 1.7, 16: 3.0, 17: 5.0, 18: 14.0, 19: 2.6}
+const GAPS := {2: 7.0, 9: 9.0, 10: 15.0, 11: 13.0, 12: 4.5, 13: 14.0, 14: 14.0, 15: 1.7, 16: 3.0, 17: 5.0, 18: 14.0, 19: 2.6, 20: 5.0, 21: 11.0}
 
 func _ready() -> void:
 	Env.build(self)

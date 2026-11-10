@@ -116,6 +116,7 @@ static func buildings(level: Node3D) -> void:
 
 # ------------------------------------------------------------------ small props
 
+const CLUTTER := ["milk_churn", "junk_tire", "junk_bike", "junk_bucket", "junk_barrow", "junk_planks", "junk_ladder", "junk_beam", "crate_small", "crate", "barrel", "trash_bin", "doghouse", "shrine"]      # small props that give way to big ones (Part2Kit.prop)
 const DECOR := ["trash_bin", "barrel", "crate_small", "crate", "lamp2", "sandbags"]      # street litter and furniture that may be nudged out of a car or a stack
 const BIG := ["car_teal", "car_pink", "car_wartburg", "car_vb", "trailer", "tractor", "milk_truck", "forklift", "waste_container"]
 

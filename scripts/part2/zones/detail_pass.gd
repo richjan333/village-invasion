@@ -227,7 +227,12 @@ static func estate(k: Part2Kit) -> void:
 		x = xa + 2.0
 		while x < xb:
 			var mz := -6.0 - _rx(rng, 0.0, 3.5)
-			match rng.randi() % 6:
+			var kind := rng.randi() % 6
+			if kind <= 1 and x > 1000.0 and x < 1170.0:      # no trunk or crown behind the people of the estate's gap scenes (the pensioners stood "in the middle of a tree")
+				for sx in [1047.0, 1087.0, 1127.0]:
+					if absf(x - sx) < 6.0:
+						x = sx + 6.0
+			match kind:
 				0:
 					prop(d, "oak2", Vector3(x, 0, mz), _rx(rng, 0.9, 1.25), _rx(rng, 0, 360))
 				1:

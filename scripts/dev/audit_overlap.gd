@@ -70,6 +70,14 @@ static func run(tree: SceneTree, spec: String) -> void:
 			trees.append({"name": m, "pos": Vector3(bb.get_center().x, bb.position.y, bb.get_center().z), "r": maxf(bb.size.x, bb.size.z) * 0.5, "h": bb.size.y, "path": r["path"]})
 		elif OverlapFix.is_building(m) and bb.size.y > 1.0:
 			solids.append({"name": m, "aabb": bb, "path": r["path"], "building": true})
+	for a in OS.get_cmdline_user_args():      # `--audit-probe=x,z`: every mesh whose box contains that spot at ground level (what is lying there?)
+		if a.begins_with("--audit-probe="):
+			var xz := a.substr(14).split(",")
+			var pt := Vector3(float(xz[0]), 0.03, float(xz[1]))
+			for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+				if mi.mesh != null and (mi.global_transform * mi.get_aabb()).grow(0.02).has_point(pt):
+					var mat: Material = mi.material_override if mi.material_override != null else mi.get_active_material(0)
+					lines_h.append("PROBE\t%s\t%s\tsize=%s\t\t%s" % [mi.name, mi.mesh.get_class(), str((mi.global_transform * mi.get_aabb()).size), str(mi.get_path()) + " mat=" + (mat.resource_name if mat != null else "-")])
 	var props: Array = []        # every other art model (not a tree / building): {name, aabb, path}
 	for n: Node in root.find_children("*", "Node3D", true, false):
 		if n.has_meta("art_model") and n is Node3D:
