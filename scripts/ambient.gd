@@ -756,10 +756,13 @@ func _tripo_person(pos: Vector3, range_m: float, speed := 3.0) -> void:
 # a tractor potters about, someone runs, a drone patrols with its search cone.
 func _side_street_life(gx: float) -> void:
 	var car := "car_teal" if _rng.randf() < 0.5 else "car_pink"
-	_put(car, Vector3(gx - 1.25, 0, -62.0), 1.0, FACING_CAMERA, Vector4(2, _ph(), _rng.randf_range(6.0, 8.0), 38.0))
-	_put("tractor", Vector3(gx + 1.25, 0, -58.0), 0.95, FACING_CAMERA, Vector4(3, _ph(), 2.0, 16.0))
+	var car_cu := Vector4(2, _ph(), _rng.randf_range(6.0, 8.0), 38.0)
+	if absf(gx - MilanRescue.GX) > 1.0:      # (Milan's alley, where the hero fights, has no creeping car and no tractor)
+		_put(car, Vector3(gx - 1.25, 0, -62.0), 1.0, FACING_CAMERA, car_cu)
+		_put("tractor", Vector3(gx + 1.25, 0, -58.0), 0.95, FACING_CAMERA, Vector4(3, _ph(), 2.0, 16.0))
 	_tripo_person(Vector3(gx + _rng.randf_range(-0.8, 0.8), 0, -46.0), 14.0, 3.6)
-	_tripo_person(Vector3(gx + 1.9, 0, -27.0), 0.0)
+	if absf(gx - MilanRescue.GX) > 1.0:      # (the girl who just stood in Milan's alley, in the middle of the fight, is gone)
+		_tripo_person(Vector3(gx + 1.9, 0, -27.0), 0.0)
 	_drone(Vector3(gx, 7.5, -38.0), 4.0, 0.35)
 
 # A patrol drone circling with a pink search cone under it (both move with the same shader motion).
@@ -847,13 +850,18 @@ func _chimneys() -> void:
 
 const ROAD_Z := -37.0
 const RAIL_Z := -46.0
+const MILAN_CLEAR := 8.0      # half width of the stretch round Milan's alley without the far road and the railway
 
 func _field_and_railway() -> void:
 	var x0 := -200.0
 	var x1 := 700.0
 	var cx := (x0 + x1) / 2.0
 	var span_x := x1 - x0
-	_far.box(Vector3(cx, 0.015, ROAD_Z), Vector3(span_x, 0.03, 4.4), Color(0.32, 0.3, 0.35))
+	# the far road and the railway do not cross Milan's alley (the hero fights in it, a road and an embankment across it looked wrong): both stop short of it
+	var gap_a := MilanRescue.GX - MILAN_CLEAR
+	var gap_b := MilanRescue.GX + MILAN_CLEAR
+	_far.box(Vector3((x0 + gap_a) / 2.0, 0.015, ROAD_Z), Vector3(gap_a - x0, 0.03, 4.4), Color(0.32, 0.3, 0.35))
+	_far.box(Vector3((gap_b + x1) / 2.0, 0.015, ROAD_Z), Vector3(x1 - gap_b, 0.03, 4.4), Color(0.32, 0.3, 0.35))
 	var gaps: Array = []
 	var xs: Array = level._family_xs()
 	for i in xs.size() - 1:
@@ -861,8 +869,10 @@ func _field_and_railway() -> void:
 		if xs[i + 1] - xs[i] <= 14.0 and level._is_side_gap(gx):
 			gaps.append(gx)
 	# the railway embankment, broken by a small steel bridge where a side street passes under it
-	var segs: Array = [[x0, x1]]
+	var segs: Array = [[x0, gap_a], [gap_b, x1]]
 	for gx in gaps:
+		if absf(gx - MilanRescue.GX) < 1.0:
+			continue
 		var out: Array = []
 		for s in segs:
 			if gx > s[0] and gx < s[1]:
@@ -879,13 +889,16 @@ func _field_and_railway() -> void:
 		var sl: float = s[1] - s[0]
 		_far.box(Vector3(sx, 0.6, RAIL_Z), Vector3(sl, 1.2, 7.0), Color(0.42, 0.37, 0.38))
 		_far.box(Vector3(sx, 1.26, RAIL_Z), Vector3(sl, 0.12, 5.4), Color(0.5, 0.46, 0.45))
-	for tz in [1.0, -1.2]:
-		for rz in [-0.72, 0.72]:
-			_far.box(Vector3(cx, 1.38, RAIL_Z + tz + rz), Vector3(span_x, 0.12, 0.08), Color(0.25, 0.24, 0.27))
+	for seg in [[x0, gap_a], [gap_b, x1]]:
+		var rcx: float = (seg[0] + seg[1]) / 2.0
+		for tz in [1.0, -1.2]:
+			for rz in [-0.72, 0.72]:
+				_far.box(Vector3(rcx, 1.38, RAIL_Z + tz + rz), Vector3(seg[1] - seg[0], 0.12, 0.08), Color(0.25, 0.24, 0.27))
 	var px := x0 + 10.0
 	while px < x1:
-		_far.box(Vector3(px, 3.5, RAIL_Z + 4.0), Vector3(0.18, 7.0, 0.18), Color(0.4, 0.33, 0.28))
-		_far.box(Vector3(px, 6.7, RAIL_Z + 4.0), Vector3(0.12, 0.12, 1.6), Color(0.4, 0.33, 0.28))
+		if px < gap_a or px > gap_b:
+			_far.box(Vector3(px, 3.5, RAIL_Z + 4.0), Vector3(0.18, 7.0, 0.18), Color(0.4, 0.33, 0.28))
+			_far.box(Vector3(px, 6.7, RAIL_Z + 4.0), Vector3(0.12, 0.12, 1.6), Color(0.4, 0.33, 0.28))
 		px += 45.0
 	# trains: a motor railcar one way, a long slow freight the other
 	_put("railcar", Vector3(-350, 1.44, RAIL_Z + 1.0), 1.0, Vector3.ZERO, Vector4(1, 0.15, 15.0, 1250.0))

@@ -40,7 +40,7 @@ var focus_dist := 8.0
 var _focus := 0.0
 # the square (milestone 6): the camera climbs and tilts down; blend 0 = the side view, 1 = looking down at the arena
 const ARENA_PITCH := -54.0
-const ARENA_DIST := 31.0
+const ARENA_DIST := 24.0      # closer on the square (was 31; Rich: closer camera on the square)
 var _arena := 0.0
 var _ax := 0.0
 var _az := 0.0

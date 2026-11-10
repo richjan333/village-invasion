@@ -137,6 +137,7 @@ func build() -> void:
 	# A separate post keeps the old-village sign out of the gate opening.
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
 	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
+	_left_barricade()
 	Destructible.setup(self)
 	Square.bake_nav(self)
 
@@ -1369,7 +1370,7 @@ func _bedroom() -> void:
 	add_child(siren_light)
 	# ---- living room
 	_furnish("sofa", -2.8, 2.35, 180.0, 0.85)
-	_furnish("floorlamp", -4.25, 2.45)
+	_furnish("floorlamp", -0.45, 2.45)      # (was at -4.25: it stood between the camera and Kája at the phone)
 	_furnish("tvstand", -1.15, 2.35, 180.0, 0.72)
 	_furnish("crt", -1.15, 2.35, 180.0, 0.8, 0.46)
 	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
@@ -1725,10 +1726,16 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		side = -side
 		lz -= 16.0
 	# parked cars, near wheels on the pavement like on the main road
-	var cl := _prop(CARS[rng.randi() % CARS.size()], Vector3(gx - SIDE_HALF + 0.51, 0, -19.0), 1.0)
+	var cl_model: String = CARS[rng.randi() % CARS.size()]
+	if absf(gx - MilanRescue.GX) < 1.0 and cl_model == "car_teal":
+		cl_model = "car_pink"      # no turquoise car in Milan's alley (Rich's playtest)
+	var cl := _prop(cl_model, Vector3(gx - SIDE_HALF + 0.51, 0, -19.0), 1.0)
 	if cl:
 		cl.rotation_degrees.y = 90.0
-	var cr := _prop(CARS[rng.randi() % CARS.size()], Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0)
+	var cr_model: String = CARS[rng.randi() % CARS.size()]
+	if absf(gx - MilanRescue.GX) < 1.0 and cr_model == "car_teal":
+		cr_model = "car_wartburg"
+	var cr := _prop(cr_model, Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0)
 	if cr:
 		cr.rotation_degrees.y = -90.0
 	# the invasion in the side street: aliens dash across it (never toward the main street and the hero), neighbours flee, a heavy at the far end,
@@ -1879,7 +1886,35 @@ func kaja_door_x() -> float:
 func kaja_door_z() -> float:
 	return -1.5 - _sb(KAJA_HOUSE_X) + 0.5
 
+# The street to the left of Kája's door is closed by a barricade (Rich's playtest: a barrier on the left, so the first walk leads only one way, to the right).
+# It belongs to the exterior (hidden while the intro plays in the house) and only becomes solid when the street appears.
+const LEFT_BARRICADE_X := -9.5
+var _left_solid: Solid
+var _left_solid_layer := 1
+
+func _left_barricade() -> void:
+	if exterior == null:
+		return
+	var root := Node3D.new()
+	root.name = "LeftBarricade"
+	exterior.add_child(root)
+	var bx := LEFT_BARRICADE_X
+	for spec in [["sandbags", Vector3(bx, 0.0, 0.2), 0.0], ["crate", Vector3(bx - 1.6, 0.0, 0.0), 0.0], ["crate_small", Vector3(bx - 1.5, 1.0, 0.0), 12.0], ["car_wartburg", Vector3(bx - 3.6, 0.0, 0.7), 74.0], ["barrel", Vector3(bx + 1.4, 0.0, 0.6), 0.0]]:
+		var m := _prop(spec[0], spec[1], 1.0)
+		if m:
+			m.rotation_degrees.y = spec[2]
+			m.reparent(root, true)
+	_left_solid = Solid.make(Vector3(bx - 1.0, 1.0, 0.0), Vector3(6.4, 2.0, 1.6))
+	root.add_child(_left_solid)      # (Solid sets its layer to 1 in _ready, so it is switched off after it is in the tree)
+	_left_solid_layer = 1
+	_left_solid.collision_layer = 0      # the house interior reaches here: solid only once the street is out
+
+func _left_barricade_solid(on: bool) -> void:
+	if _left_solid and is_instance_valid(_left_solid):
+		_left_solid.collision_layer = _left_solid_layer if on else 0
+
 func swap_to_exterior(animate := true) -> void:
+	_left_barricade_solid(true)
 	if animate:
 		_disable_colliders(interior)
 		var interior_scale := interior.scale

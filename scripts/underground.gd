@@ -6,7 +6,7 @@ extends Node3D
 
 const PIPE_RO := 0.46   # outer radius: a ~0.9 m concrete sewer pipe, about half the hero's height
 const PIPE_RI := 0.35
-const PIPE_Y := -2.1
+const PIPE_Y := -1.6      # raised from -2.1: the sewer pipe sits higher under the road (Rich)
 const RELIEF := 0.3
 
 @export var x0 := 0.0:

@@ -19,7 +19,11 @@ const HALF_W := 2.9           # hero limits across the street (the garden walls 
 const TURN_S := 1.6
 const HIDE_X := Vector2(3.3, 17.0)      # hidden houses: this far right of the street axis ...
 const HIDE_Z := Vector2(-70.0, 1.5)    # ... and between these depths (includes the main street's right-hand front house at the mouth)
-const WAVES := [["runner", "runner", "runner"], ["heavy", "runner", "runner"]]
+# The aliens come one after another from the far end of the alley (never more than SPAWN_MAX_ALIVE at once): six small ones, then two big ones; only
+# when all eight are down Milan can be saved.
+const QUEUE := ["runner", "runner", "runner", "runner", "runner", "runner", "heavy", "heavy"]
+const SPAWN_MAX_ALIVE := 3
+const SPAWN_GAP := 2.6        # seconds between two arrivals
 
 enum S { WAIT, CALLED, INSIDE, SAVE, DONE }
 
@@ -31,7 +35,8 @@ var hud: Hud
 var milan: Npc
 var state := S.WAIT
 var inside := false
-var wave := 0
+var wave := 0      # how many of QUEUE have come
+var _spawn_cd := 0.0
 var _pack: Array = []
 var _colliders: Array = []
 var _hidden: Array = []
@@ -69,6 +74,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if inside:
 		_inside_step()
+		_backdrop_fight(delta)
 	if not is_instance_valid(milan) or state == S.DONE:
 		return
 	var dx := player.global_position.x - GX
@@ -83,6 +89,30 @@ func _process(delta: float) -> void:
 		_cower(delta, 0.4 if state == S.SAVE else 1.0)
 	if not inside and not _busy and state != S.WAIT and dx > GIVE_UP_M:
 		_give_up()
+
+# The fight goes on in the background while Kája is in the alley: harmless bolts whizz along the garden fences on both sides (never across the street), and
+# something explodes now and then far down the alley. (damage 0, outside the walls: nothing here can hit the hero)
+var _bg_cd := 0.0
+var _bg_boom := 3.0
+
+func _backdrop_fight(delta: float) -> void:
+	_bg_cd -= delta
+	_bg_boom -= delta
+	if _bg_cd <= 0.0:
+		_bg_cd = randf_range(0.35, 0.9)
+		var side := -1.0      # only along the far side's gardens: on the camera's side the glow of the bolts washed over the foreground
+		var toward_far := randf() < 0.5
+		var pj := Projectile.new()
+		pj.velocity = Vector3(0.0, randf_range(-0.1, 0.2), -13.0 if toward_far else 13.0)
+		pj.damage = 0
+		pj.life = 2.2
+		if randf() < 0.45:
+			pj.color = Color(0.3, 0.95, 1.0)
+		level.add_child(pj)
+		pj.global_position = Vector3(GX + side * randf_range(4.2, 6.0), randf_range(0.9, 2.2), randf_range(-20.0, -50.0))
+	if _bg_boom <= 0.0:
+		_bg_boom = randf_range(4.0, 8.0)
+		Fx.explosion(Vector3(GX + randf_range(-5.5, 5.5), 0.5, randf_range(-52.0, -66.0)))
 
 # Milan waves his arms and flinches now and then.
 func _cower(delta: float, k: float) -> void:
@@ -142,6 +172,8 @@ func _enter() -> void:
 	player.arena_max = Vector2(GX + HALF_W, 2.4)
 	inside = true
 	wave = 0
+	_pack.clear()
+	_spawn_cd = 1.5
 	Sfx.play("siren", -18.0, 1.5)
 	var tw := create_tween()
 	tw.tween_method(_set_t, 0.0, 1.0, TURN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -149,7 +181,6 @@ func _enter() -> void:
 	player.locked = false
 	Game.say("KÁJA: Dobře, jdu dovnitř! WASD – pohyb podle kamery, myš – míření. Strejdo, držím se!", 3.8)
 	_busy = false
-	_next_wave()
 
 func _leave() -> void:
 	_busy = true
@@ -186,35 +217,39 @@ func _leave() -> void:
 
 # ------------------------------------------------------------------ the fight and the rescue
 
-func _next_wave() -> void:
-	if wave >= WAVES.size():
-		return
-	_pack.clear()
-	var kinds: Array = WAVES[wave]
+func _spawn_one() -> void:
+	var kind: String = QUEUE[wave]
+	var e := Enemy.new()
+	e.arena = true
+	e.setup(kind)
+	e.position = Vector3(GX + (-1.0 if wave % 2 == 0 else 1.0) * 0.9, 0.1, END_Z + 1.5)
+	level.add_child(e)
+	_pack.append(e)
 	wave += 1
-	for i in kinds.size():
-		var e := Enemy.new()
-		e.arena = true
-		e.setup(kinds[i])
-		e.position = Vector3(GX + (-1.0 if i % 2 == 0 else 1.0) * 0.9, 0.1, END_Z + 1.5 - i * 2.8)
-		level.add_child(e)
-		_pack.append(e)
-	Game.say("Vlna %d/%d – vetřelci jdou od konce uličky!" % [wave, WAVES.size()], 2.4)
+	if kind == "heavy" and wave == QUEUE.size() - 1:      # the first of the two big ones
+		Game.say("Pozor, velcí! Drž odstup a střílej do nich, než se dostanou blízko!", 2.8)
+	elif wave == 1:
+		Game.say("Vetřelci jdou od konce uličky – jeden po druhém!", 2.4)
 
-func _pack_down() -> bool:
+func _alive_count() -> int:
+	var n := 0
 	for e in _pack:
 		if is_instance_valid(e) and not e.dead:
-			return false
-	return true
+			n += 1
+	return n
 
 func _inside_step() -> void:
 	if _busy:
 		return
-	if state == S.INSIDE and not _pack.is_empty() and _pack_down():
-		if wave < WAVES.size():
-			player.heal(20)
-			_next_wave()
-		else:
+	if state == S.INSIDE:
+		_spawn_cd -= get_process_delta_time()
+		# the next one arrives while fewer than SPAWN_MAX_ALIVE are up (a heavy only when the field is clear, so he does not come with a crowd)
+		if wave < QUEUE.size() and _spawn_cd <= 0.0:
+			var heavy: bool = QUEUE[wave] == "heavy"
+			if _alive_count() < (1 if heavy else SPAWN_MAX_ALIVE):
+				_spawn_one()
+				_spawn_cd = SPAWN_GAP
+		elif wave >= QUEUE.size() and _alive_count() == 0:
 			state = S.SAVE
 			_pack.clear()
 			Game.say("STRÝC MILAN: Jsou pryč?! Kájo, ty jsi hrdina! Pojď sem!", 3.4)
@@ -247,11 +282,12 @@ func _rescue() -> void:
 	_busy = false
 
 func _run_home() -> void:
-	milan.facing = -1
+	# a real exit: Milan turns round, then walks off down the alley with the walk cycle (Npc turns the speed along his heading into steps), arms swinging
 	milan.gesture_l = 0.0
 	milan.gesture_r = 0.0
 	var tw := create_tween()
-	tw.tween_property(milan, "position:z", END_Z + 2.0, 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(milan, "rotation_degrees:y", 90.0, 0.5).set_trans(Tween.TRANS_SINE)      # facing away from the camera, into the alley
+	tw.tween_property(milan, "position:z", END_Z + 2.0, 9.0)
 	tw.tween_callback(milan.queue_free)
 
 # The hero walked on without going in: Milan slips home on his own, the quest quietly ends.
@@ -307,7 +343,7 @@ func _hide_decor(on: bool) -> void:
 		var polish := level.get_node_or_null("SideStreetPolish")      # the fences, bushes and trees of the front gardens (plain model nodes, not Props)
 		if polish:
 			for n in polish.get_children():
-				if _in_hide_zone(n as Node3D) and not (n is Block and (n as Block).size.y < 0.1):      # (the lawn stays)
+				if _in_hide_zone(n as Node3D) and not (n is Block and (n as Block).size.y < 0.1) and not _keeps_standing(n):      # (the lawn and the fences stay)
 					_hidden.append(n)
 		for n in get_tree().get_nodes_in_group("npc"):
 			if n != milan and _in_hide_zone(n as Node3D):
@@ -322,8 +358,20 @@ func _hide_decor(on: bool) -> void:
 		if is_instance_valid(n):
 			(n as Node3D).visible = not on
 			n.process_mode = Node.PROCESS_MODE_DISABLED if on and (n is SideStreetLife or n is Npc) else Node.PROCESS_MODE_INHERIT
+	for train in ["Amb_railcar", "Amb_freight"]:      # (the far railway stops short of this alley, so the trains must not run through it)
+		var t := get_tree().root.find_child(train, true, false) as Node3D
+		if t:
+			t.visible = not on
 	if not on:
 		_hidden.clear()
+
+# The wire fences and gate pillars of the front gardens on the camera's side stay (Rich: leave the fences by the camera): they are low and the aliens'
+# bolts and the camera see over them.
+func _keeps_standing(n: Node) -> bool:
+	var model := String(n.get_meta("art_model", ""))
+	if model == "" and n is Prop:
+		model = (n as Prop).model
+	return model in ["fence_wire", "gate_pillar"]
 
 func _in_hide_zone(n: Node3D) -> bool:
 	if n == null or not n.is_inside_tree():
@@ -359,18 +407,17 @@ func dev_test(out: String) -> void:
 	player.global_position = Vector3(GX, 0.05, -12.0)
 	await get_tree().create_timer(2.5).timeout
 	shot.call("4_wave1")
-	for w in WAVES.size():
-		var guard := 0
-		while state == S.INSIDE and guard < 20:
-			guard += 1
-			for e in get_tree().get_nodes_in_group("enemy"):
-				if is_instance_valid(e) and not e.dead:
-					(e as Enemy).take_damage(9999, "test")
-			await get_tree().create_timer(1.0).timeout
-		if w == 0:
+	var guard := 0
+	while state == S.INSIDE and guard < 60:
+		guard += 1
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if is_instance_valid(e) and not e.dead:
+				(e as Enemy).take_damage(9999, "test")
+		await get_tree().create_timer(1.0).timeout
+		if guard == 6:
 			shot.call("5_wave2")
 	if state != S.SAVE:
-		fails.append("rescue not offered (state %d, wave %d)" % [state, wave])
+		fails.append("rescue not offered (state %d, %d of %d aliens came)" % [state, wave, QUEUE.size()])
 	player.global_position = Vector3(milan.position.x - 1.0, 0.05, MILAN_Z + 0.8)
 	await get_tree().create_timer(1.0).timeout
 	shot.call("6_prompt")
@@ -391,7 +438,7 @@ func dev_test(out: String) -> void:
 	if absf(player.global_position.z) > 0.1:
 		fails.append("hero z after return: %f" % player.global_position.z)
 	shot.call("8_back")
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(12.0).timeout      # (he walks off down the alley in ~9.5 s)
 	if is_instance_valid(milan):
 		fails.append("Milan did not leave")
 	print("MILANTEST ", "OK" if fails.is_empty() else "FAIL " + str(fails))

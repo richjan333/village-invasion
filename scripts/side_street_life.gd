@@ -25,6 +25,7 @@ var _fired: Dictionary = {}      # one-shot events of the current loop: key -> t
 var _prev_t := 0.0
 var _w := {}                      # named walkers of the scene
 var _flash_cd := 0.0
+var _xt := 0.0                    # free-running clock of the crossing aliens and the people behind the fences (variant 0)
 
 # The streets are 82.8 m apart along the suburb: they play the scenes in route order (the first one a crossfire); the odd one in the town edge repeats one.
 static func variant_for(street_x: float) -> int:
@@ -184,6 +185,12 @@ func _build() -> void:
 			_face(_w.a, Vector3.RIGHT)
 			_face(_w.b, Vector3.RIGHT)
 			_face(_w.alien, Vector3.LEFT)
+			# the first side street is the busy one (Rich's playtest): three more aliens keep crossing the street from pavement to pavement at different depths
+			# and four neighbours run up and down the front gardens behind the fences
+			for k in ["x1", "x2", "x3"]:
+				_w[k] = _alien("runner" if k != "x3" else "heavy")
+			for k in ["f1", "f2", "f3", "f4"]:
+				_w[k] = _panic()
 		1:
 			_w["lift"] = _panic()
 			_w["gun"] = _gunner()
@@ -225,6 +232,9 @@ func _process(delta: float) -> void:
 		return
 	_prev_t = _t
 	_t += delta
+	_xt += delta
+	if variant == 0:
+		_crossers()
 	match variant:
 		0: _crossfire(delta)
 		1: _abduction(delta)
@@ -263,6 +273,34 @@ func _muzzle_pos(w: Dictionary) -> Vector3:
 func _fire(w: Dictionary, at: Vector3, col: Color, hit := Callable()) -> void:
 	w.kick = 0.22
 	_bolt(_muzzle_pos(w), at, col, 17.0, hit)
+
+# ---- 0, the busy street: aliens crossing it and neighbours racing along the gardens behind the fences
+func _crossers() -> void:
+	var x0 := gx - SIDE_OUT + 0.4
+	var x1 := gx + SIDE_OUT - 0.4
+	var span := x1 - x0
+	# [walker, depth z, speed m/s, phase offset m]
+	for d in [["x1", -14.5, 3.6, 0.0], ["x2", -21.0, 3.0, 4.4], ["x3", -29.0, 1.9, 2.0]]:
+		var w: Dictionary = _w.get(d[0], {})
+		if w.is_empty():
+			continue
+		var p := fposmod(_xt * float(d[2]) + float(d[3]), 2.0 * span)
+		var right := p < span
+		_place(w, Vector3(x0 + (p if right else 2.0 * span - p), 0.0, float(d[1])))
+		_face(w, Vector3.RIGHT if right else Vector3.LEFT)
+		_run_pose(w, _xt * float(d[2]) * 2.4, 0.9 if d[0] != "x3" else 0.5)
+	# [walker, side (-1 left, +1 right), x behind the fence, z from, z to, speed, phase]
+	for d in [["f1", -1.0, 3.9, -12.0, -34.0, 3.4, 0.0], ["f2", 1.0, 4.1, -16.0, -40.0, 3.0, 9.0], ["f3", -1.0, 4.5, -26.0, -52.0, 3.6, 5.0], ["f4", 1.0, 3.8, -30.0, -58.0, 3.2, 15.0]]:
+		var w: Dictionary = _w.get(d[0], {})
+		if w.is_empty():
+			continue
+		var span_z := absf(float(d[4]) - float(d[3]))
+		var q := fposmod(_xt * float(d[5]) + float(d[6]), 2.0 * span_z)
+		var away := q < span_z
+		var z := float(d[3]) - (q if away else 2.0 * span_z - q)
+		_place(w, Vector3(gx + float(d[1]) * float(d[2]), 0.0, z))
+		_face(w, Vector3(0, 0, -1) if away else Vector3(0, 0, 1))
+		_sprint(w, _xt * float(d[5]) * 2.2)
 
 # ---- 0: crossfire (loop 9 s)
 func _crossfire(delta: float) -> void:

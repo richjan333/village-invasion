@@ -64,7 +64,7 @@ var _window_hand := Vector3(0, -.6, 0)
 var _head: Node3D
 var gesture_l := 0.0            # scripted arm angles (rad, ArmL / ArmR rotation.z) used while standing still, e.g. Milan waving
 var gesture_r := 0.0
-var _last_x := 0.0
+var _last_pos := Vector3.ZERO
 var _have_x := false
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
 var _look_t := randf() * 20.0
@@ -426,9 +426,10 @@ func _life(delta: float) -> void:
 	if _loco_idle:
 		# a scripted stroll or run (tweened position) is turned into real steps: speed along the facing drives the walk cycle
 		var spd := 0.0
+		var fwd := global_transform.basis.x * float(facing)      # the way he faces (a scripted walk into the depth turns the whole node)
 		if _have_x and delta > 0.0:
-			spd = (global_position.x - _last_x) / delta * float(facing)
-		_last_x = global_position.x
+			spd = (global_position - _last_pos).dot(fwd) / delta
+		_last_pos = global_position
 		_have_x = true
 		var accel := (spd - _loco_idle._speed_s) / maxf(delta, 0.001)
 		_loco_idle.update(delta, spd, true, 0.0, 0.0, clampf(accel, -20.0, 20.0))

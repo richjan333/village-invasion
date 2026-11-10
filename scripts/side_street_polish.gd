@@ -19,6 +19,33 @@ static func build(level: Level) -> void:
 		for sgn in [-1.0, 1.0]:
 			_side(level, root, gx, sgn)
 		_pavement_details(level, gx)
+	_dividers(level, root)
+
+# Garden dividers on the main street (Rich: fences also in the depth, not just along the street): between every two neighbouring family gardens a red wire fence
+# runs from the front fence back to the house line, so each front garden is a fenced yard of its own. (Not across the side streets and not at Kája's own house.)
+static func _dividers(level: Level, root: Node3D) -> void:
+	var prev_end := -1e9
+	var prev_garden := false
+	for h in level._houses:
+		var model: String = h[0]
+		var hx: float = h[1]
+		var info: Array = Level.HOUSE_INFO.get(model, [6.0, 2.1])
+		var start := hx - float(info[0]) / 2.0
+		var garden := Level.GARDEN.has(model) and Level.FAMILY.has(model) and hx > 6.0
+		if garden and prev_garden and start - prev_end >= 1.8 and not level._is_side_gap((start + prev_end) / 2.0):
+			var fx := (start + prev_end) / 2.0
+			var z := -1.7
+			while z > -5.8:
+				var f := level._prop("fence_wire", Vector3(fx, 0.0, z), 1.0, true, false)
+				if f:
+					f.rotation_degrees.y = 90.0
+					_adopt(f, root, false)
+				var pl := level._box(Vector3(fx, 0.2, z), Vector3(0.2, 0.4, 2.0), Color(0.62, 0.6, 0.57))
+				pl.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
+				_adopt(pl, root, false)
+				z -= 2.0
+		prev_end = hx + float(info[0]) / 2.0
+		prev_garden = Level.GARDEN.has(model) and Level.FAMILY.has(model) and hx > 6.0
 
 # The 0.2 x 0.6 m garden walls along the pavements (loaded Blocks).
 static func _remove_old_walls(level: Level, gx: float) -> void:

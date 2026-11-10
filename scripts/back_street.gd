@@ -5,7 +5,8 @@ extends Node
 # rear alley of the square. All of it is IN the map (the camera never leaves it), built from the level's own street generator (Level._side_street) in wrappers:
 #   leg 1  the cross street, straight at x = CX (z 0 .. -73)                    camera swung 80 degrees round Kája (like the Milan side street)
 #   leg 2  the back street along x at z = PZ, 130 m east                         camera turned back to the side view, looking down ~27 degrees
-#   leg 3  the lane north at x = LX to the rear alley between the culture house and the Committee building; Kája fades into the square there.
+#   (the lane north at x = LX that used to be leg 3 is gone, Rich's playtest of 2026-11-09: the back street runs straight into the square and Kája fades into
+#   the rear alley between the culture house and the Committee building at its end)
 # The hero uses the arena controls of the square (free WASD that follow the camera, mouse aim on the ground). Houses between the camera and the street are
 # hidden or left out. Aliens come in waves (arena mode); the spawner is off. Everything is existing models; only invisible floors and walls are added.
 
@@ -80,10 +81,9 @@ func _process(_delta: float) -> void:
 				_to_leg2()
 		S.LEG2:
 			_leg2_waves(x)
-			if x > LX - 5.0 and player.global_position.z < PZ + 5.0:
-				state = S.LEG3
-				Game.say("KÁJA: Ulička k náměstí! Tudy se dostanu k ÚV zezadu.", 3.0)
-				_objective("Projdi uličkou k zadnímu vchodu na náměstí")
+			if x > LX - 5.0 and player.global_position.z < PZ + 5.0 and not _busy:      # the street runs straight into the square: the last turn (the lane) is gone
+				Game.say("KÁJA: Náměstí! Tudy se dostanu k ÚV zezadu.", 3.0)
+				_handoff()
 		S.LEG3:
 			if not _busy and player.global_position.z > LANE_END_Z and x > LX - 4.0:
 				_handoff()
@@ -164,21 +164,10 @@ func _build() -> void:
 	_wrap(_wb, rng, false, true)
 	SideStreetPolish.dress_local(level, _wb, [-1.0], 814)
 	SideStreetPolish.lawn(level, _wb, 0.0, 1.0, true)
-	_wc = Node3D.new()
-	_wc.name = "BackStreetLane"
-	_wc.position = Vector3(LX, 0.0, PZ)
-	_wc.rotation_degrees.y = 180.0
-	level.add_child(_wc)
-	_wrap(_wc, rng, false, false)
-	SideStreetPolish.dress_local(level, _wc, [-1.0, 1.0], 815)
 	for n in _wb.get_children():      # the back street ends at the lane
 		var nb := n as Node3D
 		if nb != null and nb.position.z < -(LX + 8.0 - B_X):
 			nb.queue_free()
-	for n in _wc.get_children():      # the lane stops before the square's back row
-		var nd := n as Node3D
-		if nd != null and PZ - nd.position.z * 1.0 > LANE_END_Z + 2.0:
-			nd.queue_free()
 	_connector()
 
 # the stretch between the cross street's end (z -70) and the back street's near pavement
@@ -194,27 +183,22 @@ func _connector() -> void:
 func _build_colliders() -> void:
 	var zlo := PZ - 3.9
 	var zhi := PZ + 3.9
-	var lane_end := LANE_END_Z + 5.0      # the lane runs from the back street (z -69) north to here; Kája is taken into the square at LANE_END_Z
 	var add := func(c: Vector3, size: Vector3):
 		var s := Solid.make(c, size)
 		level.add_child(s)
 		_colliders.append(s)
-	# floors: the cross street, the back street, the lane
+	# floors: the cross street, the back street (the lane to the square is gone: the street runs straight into the square)
 	add.call(Vector3(CX, -0.4, (2.6 + zlo) / 2.0), Vector3(7.6, 0.86, 2.6 - zlo))
 	add.call(Vector3((A_X + LX + 4.0) / 2.0, -0.4, PZ), Vector3(LX + 4.0 - A_X, 0.86, 7.8))
-	add.call(Vector3(LX, -0.4, (zhi + lane_end) / 2.0), Vector3(7.6, 0.86, lane_end - zhi))
 	# walls: cross street sides, back street far / near sides (with the openings), lane sides, west end, lane end
 	var wh := 4.0
 	for sgn in [-1.0, 1.0]:
 		add.call(Vector3(CX + sgn * 3.4, 2.0, (2.4 + zhi) / 2.0), Vector3(0.8, wh, 2.4 - zhi))
 	add.call(Vector3((A_X + LX + 4.0) / 2.0, 2.0, zlo - 0.4), Vector3(LX + 4.0 - A_X, wh, 0.8))
 	add.call(Vector3((A_X + CX - 3.4) / 2.0, 2.0, zhi + 0.4), Vector3(CX - 3.4 - A_X, wh, 0.8))
-	add.call(Vector3((CX + 3.4 + LX - 3.4) / 2.0, 2.0, zhi + 0.4), Vector3(LX - 3.4 - CX - 3.4, wh, 0.8))
+	add.call(Vector3((CX + 3.4 + LX + 4.0) / 2.0, 2.0, zhi + 0.4), Vector3(LX + 4.0 - CX - 3.4, wh, 0.8))
 	add.call(Vector3(LX + 4.4, 2.0, PZ), Vector3(0.8, wh, 8.0))
 	add.call(Vector3(A_X - 0.4, 2.0, PZ), Vector3(0.8, wh, 8.0))
-	for sgn in [-1.0, 1.0]:
-		add.call(Vector3(LX + sgn * 3.4, 2.0, (zhi + lane_end) / 2.0), Vector3(0.8, wh, lane_end - zhi))
-	add.call(Vector3(LX, 2.0, lane_end), Vector3(7.6, wh, 0.8))
 
 # ------------------------------------------------------------------ the walk
 
@@ -432,14 +416,10 @@ func dev_test(out: String) -> void:
 	shot.call("6_back_street_far")
 	for e in get_tree().get_nodes_in_group("enemy"):
 		(e as Enemy).take_damage(9999, "test")
-	player.global_position = Vector3(LX, 0.05, PZ)
-	await get_tree().create_timer(1.0).timeout
-	if state != S.LEG3:
-		fails.append("not in leg 3 (state %d)" % state)
-	player.global_position = Vector3(LX, 0.05, PZ + 14.0)
-	await get_tree().create_timer(1.5).timeout
-	shot.call("7_lane")
-	player.global_position = Vector3(LX, 0.05, LANE_END_Z + 1.0)
+	player.global_position = Vector3(LX - 6.0, 0.05, PZ)      # the end of the back street: it runs straight into the square
+	await get_tree().create_timer(0.5).timeout
+	shot.call("7_end")
+	player.global_position = Vector3(LX - 4.0, 0.05, PZ)
 	await get_tree().create_timer(3.0).timeout
 	if state != S.DONE:
 		fails.append("no handoff to the square (state %d)" % state)

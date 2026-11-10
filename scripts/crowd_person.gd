@@ -17,7 +17,7 @@ var _loco: Locomotion
 var _path := PackedVector3Array()
 var _i := 0
 const PANIC_MESH := false      # the rigid Tripo sprint pose cannot walk: the crowd uses the animated villager models
-var _speed := randf_range(2.0, 2.8)      # a brisk walk
+var _speed := randf_range(3.4, 4.4)      # they RUN from one part of the square to the other (Rich: people on the square run, not stroll)
 var _dir := 1.0 if randf() < 0.5 else -1.0      # the crowd streams along the square: east or west
 var _lane := randf_range(Square.ZB + 7.0, Square.ZF - 2.0)
 var _t := randf() * 10.0
@@ -141,7 +141,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			dir = to.normalized()
 			moving = true
-	var want := dir * _speed * (2.0 if (_leaving or _hiding) else 1.0) * (1.0 + 0.1 * sin(_t * 3.0)) * (0.35 if _stumble > 0.0 else 1.0)
+	var want := dir * _speed * (1.45 if (_leaving or _hiding) else 1.0) * (1.0 + 0.1 * sin(_t * 3.0)) * (0.35 if _stumble > 0.0 else 1.0)
 	if _stumble > 0.0:
 		_model.rotation.x = sin(_t * 18.0) * 0.35
 		want += Vector3(-dir.z, 0.0, dir.x) * sin(_t * 14.0) * 1.5
@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		_loco.apply(1.0)
 	if moving:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
-	var run := _leaving or _hiding
+	var run := true      # arms up and flailing the whole time: the whole crowd is running for its life
 	if _arm and (run or _panic_mesh):      # arms are thrown up only when running for cover
 		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5
 	if _rest_arm and (run or _panic_mesh):
