@@ -15,6 +15,10 @@ const PRESETS := {
 	"asphalt": {"file": "asphalt", "metres": 2.4, "amount": 1.2},
 	"grass": {"file": "grass", "metres": 2.0, "amount": 1.2},
 	"soil": {"file": "soil", "metres": 1.6, "amount": 1.2},
+	"painted_sheet": {"file": "painted_sheet", "metres": 2.2, "amount": 0.55},
+	"fiber_roof": {"file": "fiber_roof", "metres": 2.8, "amount": 0.65},
+	"barn_boards": {"file": "barn_boards", "metres": 2.4, "amount": 0.65},
+	"damp_plaster": {"file": "damp_plaster", "metres": 3.6, "amount": 0.55},
 }
 static var enabled := not OS.get_cmdline_user_args().has("--no-tiles")
 static var _tex := {}

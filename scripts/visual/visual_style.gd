@@ -8,7 +8,7 @@ var concrete_cache := {}
 var texture_cache := {}
 var tiled_cache := {}
 # part 1 box buildings: their wall / roof / brick / wood / stone surfaces get the tileable matte textures (TileTex)
-const TILED_ASSETS := ["house_", "panelak", "posta", "kaple", "shop_a", "samoska", "kulturak", "hasicarna", "trafo", "fence", "under_brick_wall", "kiosk"]
+const TILED_ASSETS := ["house_", "panelak", "posta", "kaple", "shop_a", "samoska", "kulturak", "hasicarna", "trafo", "fence", "under_brick_wall", "kiosk", "barn", "shed", "hangar"]
 var surface_shader = preload("res://shaders/visual/surface.gdshader")
 func material(col: Color, r := 0.85, m := 0.0, kind := 0, vcol := false, linearize := false, emit := Color.BLACK, power := 0.0, foliage := false) -> ShaderMaterial:
 	var key := str([col,r,m,kind,vcol,linearize,emit,power,foliage])
@@ -43,6 +43,11 @@ func _tile_preset(label: String, asset: String) -> String:
 			ok = true
 			break
 	if not ok or "mortar" in label: return ""
+	if "eternit" in label: return "fiber_roof"
+	if asset.begins_with("barn") or asset.begins_with("shed") or asset.begins_with("hangar"):
+		if "wood" in label: return "barn_boards"
+		if "wall" in label: return "damp_plaster"
+		if "paint" in label or "sheet" in label: return "painted_sheet"
 	if "wall" in label and "wallpaper" not in label: return "plaster"
 	if "roof" in label: return "roof"
 	if "brick" in label: return "brick"

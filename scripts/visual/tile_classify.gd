@@ -8,6 +8,8 @@ const PART2_X := 1000.0      # part 1 (the village streets) is tuned by hand, on
 const SHIP_X := 4000.0
 const MIN_EXTENT := 0.7
 static var enabled := not OS.get_cmdline_user_args().has("--no-tile-blocks")
+# Exact authored farm-machine colours; saturated signs must keep their flat fill.
+const MACHINE_PAINT := [Color("b8423a"), Color("a8443a"), Color("3f6f8f"), Color("4b6b8a")]
 
 # -> {"preset": String, "scale": float}; preset "" = leave the flat colour alone.
 static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
@@ -23,10 +25,17 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 	var h := col.h
 	if v < 0.12 or v > 0.93:
 		return none
+	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	if col in MACHINE_PAINT:
+		return {"preset": "painted_sheet", "scale": scale}
+	# Known grey barn roofing; avoid classifying arbitrary thin ground slabs as roofs.
+	if big > 3.0 and (col == Color("4d4448") or (col == Color("56606a") and size.y < 0.6)):
+		return {"preset": "fiber_roof", "scale": scale}
 	# strong paint (red, yellow, blue signs, hazard stripes) stays flat
 	if s > 0.62:
 		return none
-	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	if h >= 0.07 and h < 0.17 and s >= 0.06 and s <= 0.4 and v >= 0.55:
+		return {"preset": "damp_plaster", "scale": scale}
 	# grey / blue-grey: concrete (huts, gates, hangars, slabs, plinths)
 	if s < 0.2:
 		return {"preset": "concrete", "scale": scale}
@@ -35,10 +44,10 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 		return {"preset": "roof" if size.y < 0.6 or big > 6.0 else "brick", "scale": scale}
 	# warm browns: timber
 	if h >= 0.045 and h < 0.13 and s > 0.28 and v < 0.62:
-		return {"preset": "wood", "scale": scale}
+		return {"preset": "barn_boards", "scale": scale}
 	# cream / sand / pale warm: plaster
 	if h >= 0.05 and h < 0.17 and s <= 0.4 and v >= 0.55:
-		return {"preset": "plaster", "scale": scale}
+		return {"preset": "damp_plaster", "scale": scale}
 	# cool pastel / green-grey / olive painted walls
 	if s <= 0.45:
 		return {"preset": "plaster" if v > 0.5 else "concrete", "scale": scale * 0.9}

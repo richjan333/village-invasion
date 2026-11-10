@@ -8,6 +8,7 @@ const DIR := "res://assets/textures/world/"
 const LAYERS := [
 	["panel_concrete", 1.9], ["plaster_facade", 1.7], ["roof_tiles", 1.6], ["brick", 1.2], ["fence_wood", 1.2], ["corrugated_metal", 1.4],
 	["straw", 1.2], ["gravel", 1.8], ["soil", 1.6], ["grass", 2.0], ["rust_metal", 1.5], ["asphalt", 2.4],
+	["painted_sheet", 2.2], ["fiber_roof", 2.8], ["barn_boards", 2.4], ["damp_plaster", 3.6],
 ]
 const SIZE := 512
 static var enabled := not OS.get_cmdline_user_args().has("--no-tiles") and not OS.get_cmdline_user_args().has("--no-tile-blocks")
