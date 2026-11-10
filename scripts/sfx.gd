@@ -21,7 +21,7 @@ func _stream(sound: String) -> AudioStream:
 	return _cache[sound]
 
 # Sounds that startle birds: {sound: scare radius in metres}. Game.noise carries them to scripts/birds.gd.
-const LOUD := {"shot": 32.0, "npc_shot": 28.0, "explode": 40.0}
+const LOUD := {"shot": 32.0, "npc_shot": 28.0, "explode": 40.0, "zap": 30.0}
 
 func _startle(sound: String, x: float) -> void:
 	if LOUD.has(sound) and Game.player != null:

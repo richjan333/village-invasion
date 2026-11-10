@@ -136,7 +136,9 @@ func build() -> void:
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
 	# A separate post keeps the old-village sign out of the gate opening.
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
+	OverlapFix.buildings(self)      # houses that grow into the house in front of them (side street rows) slide back; before the side streets' gardens are built
 	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
+	OverlapFix.trees(self)      # trees inside houses move along the street to a free spot
 	Destructible.setup(self)
 	Square.bake_nav(self)
 
@@ -906,6 +908,7 @@ func _house(model: String, hx: float, label := "") -> void:
 		_mirrored[hx] = true
 	_houses.append([model, hx, label, mir])
 	if FAMILY.has(model):
+		HouseDamage.add(hx, -1.5 - _sb(hx))      # the facade plane the stray bolts hit
 		var info: Array = HOUSE_INFO.get(model, [6.0, 2.1])
 		add_interactable("home", hx + info[1] * (-1.0 if mir else 1.0), 0.0, 0.7, "Vejít do domu")
 		_balcony_npc(model, hx)

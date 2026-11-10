@@ -62,6 +62,36 @@ var _lunge_pending := false        # the lunge has started and its hit lands whe
 var _charging := false             # the heavy is charging its cannon: the burst starts when _heavy_telegraph runs out
 var _stagger_in := 0.0         # time remaining in knockback stagger state
 
+# Running out of a side street: the body stands on the hero's plane at the mouth's x, only the picture runs along the depth (from -depth up to the lane),
+# facing the camera. Untouchable until it steps onto the main street, then the normal AI takes over and it goes along x.
+var _emerging := false
+const EMERGE_SPEED := 4.0
+
+func emerge_from(depth: float) -> void:
+	if kind == "drone" or arena:
+		return
+	_emerging = true
+	_vz = -depth
+
+func is_emerging() -> bool:
+	return _emerging
+
+func _emerge_step(delta: float) -> void:
+	if _loco == null:
+		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
+		_loco.squash = 0.65
+	var speed := maxf(float(cfg.speed), EMERGE_SPEED)
+	_vz = minf(_vz + speed * delta, LANE_Z)
+	_model.position.z = _vz
+	_model.rotation.y = -PI / 2.0      # facing the camera, down the side street
+	_loco.update(delta, speed, true, 0.0)
+	_loco.apply(1.0)
+	if _vz >= LANE_Z - 0.01:
+		_emerging = false
+		collision_layer = 4
+		var tw := _model.create_tween()
+		tw.tween_property(_model, "rotation:y", 0.0, 0.3)      # turns into the street: from here on it walks along x
+
 func setup(kind_name: String) -> void:
 	kind = kind_name
 	cfg = KINDS[kind]
@@ -71,7 +101,7 @@ func _ready() -> void:
 	if cfg.is_empty():
 		setup(kind)
 	add_to_group("enemy")
-	collision_layer = 4
+	collision_layer = 0 if _emerging else 4
 	collision_mask = 1
 	axis_lock_linear_z = not arena
 	if arena:
@@ -192,6 +222,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _part2_ai:
 		_part2_ai.tick(delta)
+		return
+	if _emerging:
+		_emerge_step(delta)
 		return
 	_damage_fx(delta)
 	_t += delta
@@ -594,7 +627,7 @@ func _animate_walk(delta: float) -> void:
 			Sfx.play_at("hit", global_position.x, -12.0, 0.5)
 
 func take_damage(amount: int, _kind := "", attacker: Node3D = null) -> void:
-	if dead:
+	if dead or (_emerging and amount < 9999):      # still running down the side street: out of reach
 		return
 	# Administrative purge damage must also clear hidden enemies (win / dev tests).
 	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind, attacker):
