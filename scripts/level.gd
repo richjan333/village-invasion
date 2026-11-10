@@ -138,6 +138,7 @@ func build() -> void:
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
 	OverlapFix.buildings(self)      # houses that grow into the house in front of them (side street rows) slide back; before the side streets' gardens are built
 	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
+	OverlapFix.props(self)      # bins, barrels and crates standing inside parked cars slide out
 	OverlapFix.trees(self)      # trees inside houses move along the street to a free spot
 	Destructible.setup(self)
 	Square.bake_nav(self)

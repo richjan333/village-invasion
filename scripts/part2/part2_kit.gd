@@ -64,7 +64,18 @@ func prop(model: String, pos: Vector3, scale_f := 1.0, yaw_deg := 0.0, outline :
 	m.scale = Vector3.ONE * scale_f
 	m.rotation_degrees.y = yaw_deg
 	root.add_child(m)
+	if record:
+		placed.append({"model": model, "aabb": OverlapFix.local_aabb(m), "root": root})
 	return m
+
+# Dev (`--audit-overlap`): every prop placed through prop() with its box in the root's space, because Life.finish merges them into one mesh and the audit could not see them after that.
+static var record := _wants_record()
+static func _wants_record() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--audit-overlap"):
+			return true
+	return false
+static var placed: Array = []
 
 # `board` = size of a board already drawn behind the text; without one SignFit gives small texts a plate (see scripts/sign_fit.gd).
 func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1), board := Vector2.ZERO) -> Label3D:

@@ -303,6 +303,8 @@ func _ready() -> void:
 		_shot.call_deferred()
 	if _opt("--audit=") != "":
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
+	if _opt("--audit-overlap=") != "" or _flag("--audit-overlap"):
+		AuditOverlap.run(get_tree(), _opt("--audit-overlap="))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
 	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
