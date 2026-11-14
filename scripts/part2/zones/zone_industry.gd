@@ -89,6 +89,16 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 		for dx in [-0.9, 0.0, 0.9]:
 			c.box(Vector3(x + dx, 2.6, -7.7), Vector3(0.055, 2.1, 0.06), STEEL)
 		c.box(Vector3(x, 1.52, -7.66), Vector3(2.9, 0.08, 0.08), YELLOW)
+	# The upper half of the rear wall was one flat teal slab: clerestory windows with frames, tonal panel bands, a pipe run on brackets and a drip edge.
+	for n in int(length / 3):
+		var ux := a + 1.5 + n * 3
+		c.box(Vector3(ux, 6.75, -7.745), Vector3(2.9, 1.0, 0.04), Color("4d7e84") if n % 2 else Color("335c63"))
+		c.box(Vector3(ux, 6.78, -7.715), Vector3(1.9, 0.62, 0.03), Color("a8b8b6"))
+		c.box(Vector3(ux, 6.78, -7.695), Vector3(1.7, 0.5, 0.03), Color("26373d"))
+		c.box(Vector3(ux, 6.78, -7.68), Vector3(0.05, 0.5, 0.03), Color("a8b8b6"))
+		c.box(Vector3(ux, 4.55, -7.69), Vector3(0.08, 0.35, 0.18), STEEL)
+	c.box(Vector3(mid, 4.6, -7.62), Vector3(length, 0.14, 0.14), Color("8a5a40"))      # pipe run along the wall
+	c.box(Vector3(mid, 7.35, -7.7), Vector3(length, 0.1, 0.22), STEEL)      # drip edge
 	# Only the rear roof strip remains, so camera and airborne enemies stay clear.
 	# Leave real openings around the two luminous panes: a solid roof under
 	# them would hide the skylights from the lower side-view camera.
