@@ -31,6 +31,20 @@ static func entrance(k: Part2Kit) -> void:
 	k.box(Vector3(1746, 1.6, -4.8), Vector3(0.5, 0.5, 0.12), EDGE)
 	k.label("+", Vector3(1746, 1.6, -4.7), 64, 0.006, Color("a34841"))
 	k.light(Vector3(1744, 2.4, -3.8), Color("f8bd72"), 1.5, 7)
+	# gatehouse dressing: board battens, a plinth, a fascia and gutter, a chimney, shutters, a bench, a bin and a bike (the walls were bare concrete)
+	for i in 11:
+		k.box(Vector3(1741.4 + i * 0.52, 1.25, -4.985), Vector3(0.05, 2.4, 0.02), Color("6a746c"))
+	k.box(Vector3(1744, 0.14, -4.93), Vector3(6.0, 0.28, 0.14), Color("6a6a60"))
+	k.box(Vector3(1744, 2.45, -4.88), Vector3(6.4, 0.16, 0.22), Color("3a4a46"))
+	for sx in [1741.9, 1744.5]:
+		k.box(Vector3(sx, 1.55, -4.95), Vector3(0.34, 1.0, 0.04), Color("5a4630"))
+	k.box(Vector3(1742.0, 3.5, -7.6), Vector3(0.55, 1.1, 0.55), Color("6a4a3c"))
+	k.box(Vector3(1741.2, 1.3, -4.9), Vector3(0.1, 2.5, 0.1), Color("3a4a46"))
+	k.box(Vector3(1747.6, 0.45, -4.5), Vector3(1.5, 0.07, 0.4), Color("7a5a3a"))
+	for lx in [1747.0, 1748.2]:
+		k.box(Vector3(lx, 0.22, -4.5), Vector3(0.08, 0.44, 0.3), Color("5a4630"))
+	k.prop("trash_bin", Vector3(1749.4, 0, -4.6), 0.9, 20.0, false, false)
+	k.prop("junk_bike", Vector3(1739.6, 0, -4.6), 0.9, 30.0, false, false)
 	var marker := Node3D.new()
 	marker.name = "JzdCheckpoint"
 	marker.position = Vector3(1744, 0, 0)
