@@ -24,6 +24,8 @@ static func build(k: Part2Kit) -> void:
 		_weeds(d, rng, a, b)
 		_power_line(d, a, b)
 		_stains(k, rng, a, b)
+		_lane_wear(d, rng, a, b)
+		_front_clutter(d, rng, a, b)
 		Art.merge_static(root, [])
 		(root.get_node("Merged") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_hut_dressing(k)
@@ -41,6 +43,32 @@ static func _clutter(d: Part2Kit, rng: RandomNumberGenerator, a: float, b: float
 		_firewood(d, rng.randf_range(a + 3.0, b - 3.0), rng.randf_range(-12.5, -8.6))
 	for j in 2:
 		_pallets(d, rng.randf_range(a + 3.0, b - 3.0), rng.randf_range(-11.5, -9.0), rng.randi_range(1, 3))
+
+# --- the lane and the strip in front of it: wheel ruts, patched asphalt, drain grates, puddles, and the odds and ends that lie by a farm road ----------
+static func _lane_wear(d: Part2Kit, rng: RandomNumberGenerator, a: float, b: float) -> void:
+	for rut in [-1.7, 0.2]:      # two tractor ruts along the lane
+		d.box(Vector3((a + b) * 0.5, 0.115, rut), Vector3(b - a, 0.012, 0.45), Color("3c4244"))
+	for i in 12:      # patched asphalt in clearly different greys
+		var x := rng.randf_range(a + 2.0, b - 2.0)
+		d.box(Vector3(x, 0.118, rng.randf_range(-2.8, 1.3)), Vector3(rng.randf_range(1.2, 3.0), 0.012, rng.randf_range(0.7, 1.6)), Color("9aa09a") if i % 2 else Color("4a504d"))
+	for i in 2:      # drain grates and a manhole
+		var x := rng.randf_range(a + 3.0, b - 3.0)
+		d.box(Vector3(x, 0.122, 2.0), Vector3(0.9, 0.012, 0.35), Color("2b3033"))
+		for j in 4:
+			d.box(Vector3(x - 0.33 + j * 0.22, 0.13, 2.0), Vector3(0.05, 0.01, 0.31), Color("6d6f6c"))
+	d.cyl(Vector3(rng.randf_range(a + 4.0, b - 4.0), 0.125, -1.1), 0.42, 0.02, Color("4a4f4b"), false)      # manhole cover
+	for i in 3:      # mud and leaf litter at the edges
+		d.ground_haze(Vector3(rng.randf_range(a, b), 0.07, rng.randf_range(1.9, 3.1)), Vector2(rng.randf_range(1.4, 3.0), rng.randf_range(0.5, 0.9)), Color(0.18, 0.14, 0.09, 0.3))
+
+static func _front_clutter(d: Part2Kit, rng: RandomNumberGenerator, a: float, b: float) -> void:
+	var things := ["crate_small", "junk_bucket", "junk_tire", "barrel", "hay", "junk_planks", "crate", "junk_bike"]
+	for i in 5:      # lower than 0.45 m is the rule for the foreground, so the models are scaled down a little
+		var kind: String = things[rng.randi() % things.size()]
+		d.prop(kind, Vector3(rng.randf_range(a + 1.5, b - 1.5), 0, rng.randf_range(3.2, 4.8)), rng.randf_range(0.7, 0.9), rng.randf_range(0, 360), false, false)
+	for i in 3:      # a few stones and cut stumps
+		var x := rng.randf_range(a + 1.5, b - 1.5)
+		d.cyl(Vector3(x, 0.14, rng.randf_range(3.6, 5.4)), 0.2, 0.28, WOOD_DARK, false)
+		d.box(Vector3(x + 0.3, 0.09, rng.randf_range(3.6, 5.4)), Vector3(0.38, 0.2, 0.3), CONCRETE).rotation_degrees.y = rng.randf_range(0, 90)
 
 static func _firewood(d: Part2Kit, x: float, z: float) -> void:
 	for row in 4:
