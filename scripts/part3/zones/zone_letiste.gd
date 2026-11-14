@@ -369,7 +369,7 @@ static func _hangar(k: Part2Kit) -> void:
 		c.box(Vector3(mid, y, -4.0 - i * 3.4), Vector3(w + 0.6, 0.3, 3.5), Color("6d7774"))
 	c.box(Vector3(mid, 8.2, HANGAR_Z), Vector3(w, 1.6, 0.3), shell)                         # lintel over the doors
 	c.box(Vector3(mid, 0.02, -12.0), Vector3(w, 0.04, 17.0), Color("777a74"))               # concrete floor inside
-	c.label("HANGÁR 1", Vector3(mid, 8.2, HANGAR_Z + 0.2), 110, 0.006, Color("f2efe6"))
+	c.label("HANGÁR 1", Vector3(mid, 8.2, HANGAR_Z + 0.3), 110, 0.006, Color("f2efe6"))
 	FacadeDamage.add(HANGAR_X0, HANGAR_X1, 0.0, 9.0, HANGAR_Z + 0.14)
 	for i in 3:
 		c.box(Vector3(HANGAR_X0 + 6 + i * 14, 7.2, -12.0), Vector3(0.4, 0.2, 0.4), Color("ffe6b0"), Color("ffe6b0"), 1.2)
@@ -387,6 +387,7 @@ static func _hangar(k: Part2Kit) -> void:
 	c.box(Vector3(HANGAR_X1 - 2.6, 2.45, HANGAR_Z + 0.22), Vector3(1.2, 0.15, 0.2), Color("6d7774"))
 	for i in 8:      # hazard stripe along the foot of the wall
 		c.box(Vector3(HANGAR_X0 + 3.0 + i * ((w - 6.0) / 8.0), 0.55, HANGAR_Z + 0.3), Vector3((w - 6.0) / 16.0, 0.12, 0.02), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
+	_hangar_front_detail(c, w, mid)
 	Life.finish(c)
 	hangar_doors.clear()
 	for side in [-1, 1]:
@@ -398,6 +399,7 @@ static func _hangar(k: Part2Kit) -> void:
 		dk.box(Vector3(0, 3.7, 0), Vector3(w * 0.5, 7.4, 0.25), Color("7d8b86"))
 		for r in 5:
 			dk.box(Vector3(0, 0.8 + r * 1.5, 0.14), Vector3(w * 0.5 - 0.4, 0.08, 0.04), Color("5f6b67"))
+		_hangar_door_detail(dk, side, w)
 		hangar_doors.append(door)
 	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.6, HANGAR_Z + 0.3), 96, 0.006, Color("ffd060"))
 	# The Čmelák inside: the flight's grey-box plane, at a believable size.
@@ -407,6 +409,53 @@ static func _hangar(k: Part2Kit) -> void:
 	plane.scale = Vector3.ONE * 1.4      # wing tips stay behind the doors
 	k.root.add_child(plane)
 	plane.set_physics_process(false)
+
+# Door leaf: panel seams, a dark kick plate, rivet rows, porthole windows and hazard stripes on the meeting edges (local coordinates of the door node).
+static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
+	var half := w * 0.25
+	for i in range(1, 8):      # vertical panel seams
+		dk.box(Vector3(-half + i * (w * 0.5 / 8.0), 3.7, 0.15), Vector3(0.06, 7.2, 0.03), Color("9aa59f"))
+	dk.box(Vector3(0, 0.45, 0.15), Vector3(w * 0.5 - 0.3, 0.9, 0.04), Color("4f5a56"))      # kick plate
+	for i in 14:      # safety stripe across the leaf at waist height
+		dk.box(Vector3(-half + 0.5 + i * ((w * 0.5 - 1.0) / 13.0), 2.0, 0.16), Vector3((w * 0.5 - 1.0) / 26.0, 0.3, 0.03), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
+	for i in 18:      # rivets along the top rail
+		dk.box(Vector3(-half + 0.6 + i * ((w * 0.5 - 1.2) / 17.0), 7.05, 0.16), Vector3(0.1, 0.1, 0.03), Color("9aa49f"))
+	for i in 4:      # a row of portholes at head height
+		var px := -half + 2.6 + i * ((w * 0.5 - 5.2) / 3.0)
+		dk.box(Vector3(px, 5.5, 0.17), Vector3(1.5, 0.9, 0.02), Color("aab4af"))
+		dk.box(Vector3(px, 5.5, 0.19), Vector3(1.3, 0.7, 0.03), Color("3a4a52"))
+	for i in 10:      # hazard stripes on the meeting edge
+		dk.box(Vector3(-side * (half - 0.15), 0.4 + i * 0.7, 0.16), Vector3(0.28, 0.35, 0.03), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
+
+# Hangar front above and beside the doors: clerestory windows, pilasters, a gutter with down pipes, wall lamps, and the clutter at the foot of the wall.
+static func _hangar_front_detail(c: Part2Kit, w: float, mid: float) -> void:
+	var z := HANGAR_Z + 0.2
+	for i: int in [0, 1, 4, 5]:      # clerestory windows in the lintel, the middle stays free for the HANGÁR 1 sign
+		var wx := HANGAR_X0 + 4.0 + i * ((w - 8.0) / 5.0)
+		c.box(Vector3(wx, 8.2, z), Vector3(2.6, 0.7, 0.05), Color("3a4a52"))
+		c.box(Vector3(wx, 8.2, z - 0.02), Vector3(2.9, 0.95, 0.04), Color("6d7774"))
+		c.box(Vector3(wx, 8.2, z + 0.03), Vector3(0.06, 0.7, 0.02), Color("6d7774"))
+	for i in 7:      # pilasters between them
+		c.box(Vector3(HANGAR_X0 + 2.0 + i * ((w - 4.0) / 6.0), 8.2, z - 0.02), Vector3(0.35, 1.6, 0.14), Color("6d7774"))
+	c.box(Vector3(mid, 9.1, z + 0.1), Vector3(w + 0.4, 0.2, 0.35), Color("4f5a56"))      # gutter
+	for x in [HANGAR_X0 + 1.0, HANGAR_X1 - 1.0]:
+		c.box(Vector3(x, 4.5, z + 0.12), Vector3(0.16, 9.0, 0.16), Color("4f5a56"))      # down pipes
+		c.box(Vector3(x, 0.35, z + 0.18), Vector3(0.3, 0.5, 0.3), Color("4f5a56"))
+	for x in [mid - 9.0, mid + 9.0]:      # wall lamps either side of the middle
+		c.box(Vector3(x, 6.6, z + 0.2), Vector3(0.7, 0.18, 0.4), Color("3d4543"))
+		c.box(Vector3(x, 6.4, z + 0.3), Vector3(0.45, 0.12, 0.3), Color("ffe6b0"), Color("ffe6b0"), 1.2)
+	# clutter at the foot: tyre stack, drums, a pallet with crates, a ladder, a hydrant, an oil stain (z stays behind the lane)
+	for i in 3:
+		c.prop("junk_tire", Vector3(HANGAR_X0 + 5.0, 0.18 + i * 0.3, HANGAR_Z + 0.9), 1.0, i * 40, false, false)
+	for i in 3:
+		c.prop("barrel", Vector3(HANGAR_X0 + 7.2 + (i % 2) * 0.9, 0, HANGAR_Z + 0.9 + (i / 2) * 0.9), 1.0, i * 55, false, false)
+	c.box(Vector3(HANGAR_X1 - 6.0, 0.08, HANGAR_Z + 1.0), Vector3(1.4, 0.16, 1.0), Color("806044"))
+	c.prop("crate", Vector3(HANGAR_X1 - 6.2, 0.16, HANGAR_Z + 1.0), 0.8, 12, false, false)
+	c.prop("crate_small", Vector3(HANGAR_X1 - 5.5, 0.16, HANGAR_Z + 0.9), 0.9, -20, false, false)
+	c.prop("junk_ladder", Vector3(HANGAR_X1 - 9.0, 0, HANGAR_Z + 0.5), 1.0, 0, false, false)
+	c.box(Vector3(mid + 5.0, 0.4, HANGAR_Z + 0.8), Vector3(0.3, 0.8, 0.3), Color("c8423a"))      # hydrant
+	c.box(Vector3(mid + 5.0, 0.85, HANGAR_Z + 0.8), Vector3(0.45, 0.14, 0.35), Color("c8423a"))
+	c.box(Vector3(mid - 3.0, 0.015, HANGAR_Z + 1.6), Vector3(3.2, 0.02, 1.4), Color("5a5d58"))      # oil stain on the apron
 
 # No fights are spawned inside the tower: the aliens of the apron may follow Kája up the stairs (Part3Story, runners only).
 static func encounters() -> Array:
