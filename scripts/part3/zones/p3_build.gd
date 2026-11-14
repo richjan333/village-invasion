@@ -72,6 +72,20 @@ static func hut(k: Part2Kit, x: float, title: String, lamp := true, phys := fals
 	k.label(title, Vector3(x, 2.5, -3.08), 48, 0.0035)
 	if lamp:
 		k.box(Vector3(x, 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)
+	# board battens, shutters and a sill, a door handle and step, a bench, a rain barrel and a crate: the hut front was a bare wall
+	for i in 9:
+		k.box(Vector3(x - 2.1 + i * 0.52, 1.4, -3.135), Vector3(0.05, 2.7, 0.02), Color("4c3e2c"))
+	k.box(Vector3(x + 1.5, 1.08, -3.07), Vector3(1.15, 0.08, 0.14), Color("8a7a60"))
+	for sx in [0.88, 2.12]:
+		k.box(Vector3(x + sx, 1.55, -3.1), Vector3(0.34, 0.74, 0.04), Color("3f5a4a"))
+	k.box(Vector3(x + 0.38, 1.05, -3.07), Vector3(0.08, 0.08, 0.07), Color("c9a23a"))
+	k.box(Vector3(x, 0.05, -2.85), Vector3(1.5, 0.1, 0.5), Color("8a8a80"))
+	k.box(Vector3(x + 1.0, 0.42, -2.62), Vector3(1.5, 0.07, 0.38), Color("7a5a3a"))
+	for lx in [0.4, 1.6]:
+		k.box(Vector3(x + lx, 0.2, -2.62), Vector3(0.08, 0.4, 0.3), Color("5a4630"))
+	k.cyl(Vector3(x - 2.0, 0.42, -2.8), 0.34, 0.84, Color("3f5a78"), false)
+	k.box(Vector3(x - 2.0, 0.86, -2.8), Vector3(0.74, 0.05, 0.74), Color("2b3a4c"))
+	k.prop("crate_small", Vector3(x - 1.1, 0, -2.75), 0.8, 14.0, false, false)
 	k.solid(Vector3(x, 1.4, -4.4), Vector3(4.5, 2.8, 2.5))
 	FacadeDamage.add(Part2.route_of(x - 2.25) if phys else x - 2.25, Part2.route_of(x + 2.25) if phys else x + 2.25, 0.0, 2.8, -3.15)      # stray bolts leave marks on its front
 

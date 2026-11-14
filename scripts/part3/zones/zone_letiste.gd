@@ -73,9 +73,65 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		k.box(Vector3(END_X, 1.0, z), Vector3(0.12, 2.0, 0.12), Color("6e7470"))
 	k.box(Vector3(END_X, 1.6, -2.0), Vector3(0.05, 0.05, 12.0), Color("8c8c8c"))
 	k.solid(Vector3(END_X + 0.5, 4.0, 0.0), Vector3(1.0, 8.0, 6.0))
+	_apron_wear(k, x0, x1)
+	_foreground(k, x0, x1)
 	P3Details.letiste(k)
 	P3Details.neighbours(k, x0, x1)
 	Art.matte_all(k.root)
+
+# The apron road was one flat slab: expansion joints, a painted centre line, patches, oil stains, drain grates and skid marks (one merged chunk).
+static func _apron_wear(k: Part2Kit, x0: float, x1: float) -> void:
+	var c := Life.chunk(k, "ApronWear")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7301
+	var x := x0 + 3.0
+	while x < x1:
+		c.box(Vector3(x, 0.056, -0.6), Vector3(0.06, 0.012, 5.4), Color("4f544f"))      # a cross joint
+		x += rng.randf_range(5.0, 7.0)
+	c.box(Vector3((x0 + x1) * 0.5, 0.056, -0.6), Vector3(x1 - x0, 0.012, 0.05), Color("4f544f"))      # the long joint
+	x = x0 + 2.0
+	while x < x1:
+		c.box(Vector3(x, 0.058, -2.2), Vector3(1.4, 0.012, 0.12), Color("d6c36a"))      # painted edge dashes
+		x += 3.2
+	for i in 24:      # patches, oil and rubber
+		var px := rng.randf_range(x0 + 2.0, x1 - 2.0)
+		var pz := rng.randf_range(-3.0, 1.8)
+		match i % 4:
+			0: c.box(Vector3(px, 0.057, pz), Vector3(rng.randf_range(1.2, 3.0), 0.012, rng.randf_range(0.6, 1.4)), Color("8d928b"))
+			1: c.box(Vector3(px, 0.057, pz), Vector3(rng.randf_range(0.8, 1.8), 0.012, rng.randf_range(0.5, 1.1)), Color("3f4642"))
+			2: c.box(Vector3(px, 0.058, pz), Vector3(rng.randf_range(3.0, 6.0), 0.012, 0.16), Color("353a37"))      # skid mark
+			3: c.box(Vector3(px, 0.057, pz), Vector3(0.7, 0.012, 0.3), Color("2a2f2c"))
+	for i in 5:      # drain grates
+		var gx := x0 + 14.0 + i * 38.0
+		c.box(Vector3(gx, 0.058, 1.6), Vector3(0.9, 0.012, 0.35), Color("2b3033"))
+		for j in 4:
+			c.box(Vector3(gx - 0.33 + j * 0.22, 0.066, 1.6), Vector3(0.05, 0.01, 0.31), Color("6d6f6c"))
+	Life.finish(c)
+
+# The mown strip in front of the apron: fieldstones, marker stakes with ribbons, cones, a few crates and tyres, flower tufts (low, outside the lane).
+static func _foreground(k: Part2Kit, x0: float, x1: float) -> void:
+	var c := Life.chunk(k, "AirfieldFront")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7302
+	for i in 55:
+		var x := x0 + 2.0 + i * ((x1 - x0 - 4.0) / 54.0) + rng.randf_range(-2.0, 2.0)
+		var z := rng.randf_range(3.4, 6.0)
+		match i % 5:
+			0:
+				c.box(Vector3(x, 0.12, z), Vector3(rng.randf_range(0.4, 0.9), 0.24, rng.randf_range(0.3, 0.6)), Color("8a8c82")).rotation_degrees.y = rng.randf_range(0, 90)      # a fieldstone
+			1:
+				c.box(Vector3(x, 0.35, z), Vector3(0.07, 0.7, 0.07), Color("7a5a3a"))      # a marker stake with a ribbon
+				c.box(Vector3(x + 0.12, 0.62, z), Vector3(0.22, 0.12, 0.02), Color("d8463c") if i % 2 else Color("e8c43a"))
+			2:
+				c.cyl(Vector3(x, 0.2, z), 0.17, 0.4, Color("e8742a"), false)      # a traffic cone
+				c.cyl(Vector3(x, 0.05, z), 0.24, 0.08, Color("e8742a"), false)
+			3:
+				for j in 4:      # flower tuft
+					c.box(Vector3(x + rng.randf_range(-0.3, 0.3), 0.18, z + rng.randf_range(-0.2, 0.2)), Vector3(0.09, 0.09, 0.09), [Color("f2efe6"), Color("e8c43a"), Color("c0527a"), Color("7a8ed8")][j])
+					c.box(Vector3(x, 0.08, z), Vector3(0.04, 0.16, 0.04), Color("4a6a3a"))
+			4:
+				c.prop("junk_tire" if i % 2 else "crate_small", Vector3(x, 0, z), 0.8, rng.randf_range(0, 360), false, false)
+	Life.finish(c)
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
