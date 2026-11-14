@@ -1,0 +1,120 @@
+# Hodnocení homogenity – Claude, Codex, Hermes (2026-11-14)
+
+Podklady: `docs/homogenity_podklady.md`, `docs/homogenity/zony_kontaktni_list.jpg` (stav `testing-v2` 46c5d8a). Cíl Richa: každý hodnotitel aspoň **8/10**, hustota detailů všude jako v části 1. Hodnotilo se jednou, sériově (Codex → Hermes), Haiku pomáhal jen s popisem snímků.
+
+## Souhrn
+
+| Hodnotitel | Skóre celkem | Podklad hodnocení | Spolehlivost |
+|---|---:|---|---|
+| **Claude** | **6/10** | sám jsem viděl snímky ulice, za ÚV, JZD (před/po), rest obrázky + čísla a audit | střední (neviděl jsem všech 13 plných snímků, jen kontaktní list a Haiku popisy) |
+| **Codex** | **6/10** | kontaktní list + 5 plných snímků (01, 02, 09, 12, 13) + podklady | dobrá, vidí obrázky |
+| **Hermes** (lokální gpt, jen čísla) | 8,8/10 | pouze číselná měření z podkladů, obrázky nevidí | **nízká**: průměruje poměry metrik, jas 80 % a detail 73 % počítá jako „88 %“, navrhuje nesmysly („šátek, náleje“) a vymyšlená API (`get_texture_usage()`); skóre nebrat jako rovnocenné. Použitelná je jen myšlenka měřit počet objektů a trojúhelníků na 10 m trasy po zónách. |
+| (Haiku, jen popis) | zóny 3–6/10 | snímky 05–13 | hrubý odhad |
+
+**Cíl 8/10 není splněn** (Claude 6, Codex 6; Hermesovo 8,8 nepovažuji za věrohodné). Shoda Claude + Codex + Haiku: hlavní problém je prázdná zem (spodní ~25 % záběrů) a velké holé stěny, ne chybějící textury.
+
+## 3 nejhorší místa (shoda hodnotitelů)
+
+1. **Hangár (13)** – obří holá šedomodrá stěna vpravo, řídké okolí; Codex 4/10, Haiku 3/10, závažnost 3. Oprava: členění stěny (vrata, okna, žebrování, pruhy plechu), rekvizity u paty, patina.
+2. **JZD (09) + letiště (12)** – tmavé kvádry splývají, prázdná modrá dlažba/beton, tráva bez rekvizit; Codex 4,5 / 6,5, Haiku 4 / 4. Oprava: odlišit tvary, kaluže, bedny, pneumatiky, kameny, trsy, rozptyl barvy země.
+3. **Lesy (08 les, 11 les3)** – nejnižší hustota detailů (1,7 / 1,6 oproti 4,0–4,7), tmavý prázdný spodní pás, mlha jako plochá stěna; Codex 5 / 4,5. Oprava: podrost, pařezy, kameny, kapradí, vrstvení mlhy.
+
+## Skóre zón (05–13)
+
+| Zóna | Codex | Haiku | Hermes (jen čísla) |
+|---|---:|---:|---:|
+| 05 za ÚV | 6,5 | 6 | 9,1 |
+| 06 průmysl | 7 | 5 | 9,5 |
+| 07 pole | 6 | 5 | 9,3 |
+| 08 les | 5 | 5 | 6,8 |
+| 09 JZD | 4,5 | 4 | 9,7 |
+| 10 Zetor | 5,5 | 5 | 7,1 |
+| 11 les3 | 4,5 | 6 | 6,9 |
+| 12 letiště | 6,5 | 4 | 9,1 |
+| 13 hangár | 4 | 3 | 8,6 |
+
+## Plán oprav (schváleno koordinátorem)
+
+Po zónách, nejdřív hangár, JZD, letiště, pak les/les3/Zetor/pole/průmysl/za ÚV. Každý kus: před/po snímek + `--audit-look`, malý commit do `testing-v2`. Cíl: zaplnit prázdnou zem a obří stěny rekvizitami a geometrií.
+
+---
+
+## Příloha A – Codex (celý výstup, beze změn)
+
+## Celkové hodnocení: **6/10**
+
+V referenční části 1 jsou ulice a rodinné domy hustě zaplněné domy, ploty, stromy, zahradními prvky, postavami i rekvizitami. Vinylová stylizace a barevnost zůstávají napříč zónami většinou soudržné; v části 2 jsou dobře čitelné průmyslové kulisy a v letištní zóně je řada konkrétních objektů. Homogenitu snižují hlavně řídké nebo velmi tmavé záběry s velkými jednolitými plochami. Číselná měření v [podkladech](</mnt/disk3/ai/projekty/richard-tv2/docs/homogenity_podklady.md>) tento rozdíl podporují, zejména u lesa a JZD.
+
+## Tři nejslabší zóny
+
+1. **13_hangar** — Rozsáhlá holá šedomodrá stěna hangáru a řídké okolí působí oproti ulici nedokončeně. **Oprava:** doplnit členění stěny vraty, okny či žebrováním a rekvizity k její patě. **Závažnost: 3**
+2. **09_jzd** — Noční záběr je tmavý, velké kvádrové objekty splývají a modrá plocha u země je málo členitá. **Oprava:** lépe odlišit tvary objektů a doplnit drobné prvky nebo variaci povrchu. **Závažnost: 3**
+3. **11_les3** — Lesní záběr má velmi nízký detail; spodní část působí prázdně a mlha jako plošná vrstva. **Oprava:** přidat čitelné prvky do spodního pásu a vrstvy mlhy lépe rozčlenit. **Závažnost: 2**
+
+## Skóre zón 05–13
+
+| Zóna | Skóre |
+|---|---:|
+| 05_za-uv | 6,5/10 |
+| 06_prumysl | 7/10 |
+| 07_pole | 6/10 |
+| 08_les | 5/10 |
+| 09_jzd | 4,5/10 |
+| 10_zetor | 5,5/10 |
+| 11_les3 | 4,5/10 |
+| 12_letiste | 6,5/10 |
+| 13_hangar | 4/10 |
+## Příloha B – Hermes (celý výstup, beze změn; viz výhrady výše)
+
+**Hodnocení hustoty detailů (Godot – část 1 – 3)**  
+
+| Zóna | Score (0‑10) |  
+|------|--------------|  
+| 01‑04 | 10.0 |  
+| 05 | 9.1 |  
+| 06 | 9.5 |  
+| 07 | 9.3 |  
+| 08 | 6.8 |  
+| 09 | 9.7 |  
+| 10 | 7.1 |  
+| 11 | 6.9 |  
+| 12 | 9.1 |  
+| 13 | 8.6 |  
+
+*Celkový průměr* 8.8 /10 – zaměřené na shodu s částí 1 (v přibližné 88 % hodnot).  
+
+---
+
+### 1.  Krátké zdůvodnění  
+- **Jas**: průměr 0.532 vs. 0.66 z 1‑04 → ≈ 80 %  
+- **Sytost**: průměr 0.237 vs. 0.225 → ≈ 105 % (malá přehmat, ale stále v průměru)  
+- **Kontrast**: průměr 0.171 vs. 0.18 → ≈ 95 %  
+- **Detail**: průměr 3.27 vs. 4.50 → ≈ 73 % – hlavní ztráta v původně hustých zónách.  
+
+Kompozitní skóre 8.84 /10 je vypočteno jako průměr relativních poměrů jednotlivých metrik k průměrům z článku 1‑4.
+
+---
+
+### 2.  Nejhorší zóny a návrhy na zlepšení  
+
+| Zóna | Problém | Návrh (typ, orient. počet) | Důvod |
+|------|---------|--------------------------|-------|
+| **10 zetor** | Nízký detail (2.25) a slabý kontrast (0.14). | Přidat menší texturu (šátek, náleje) – ~ 5 převládajících kusů, aby se zvýšila hustota. | Pomůže vyrovnat se zóně 09 a zvýšit vizuální „přítomnost“. |
+| **11 les3** | Základní detail 1.57, nízký kontrast (0.08). | Vložit stromy/rostliny s ~ 10 vlastními 3D‑mesh‑y (např. 2 kroky, 8 listů) – ~ 15 detailů. | Opraví slabý „příběh“ a zlepší plynulost. |
+| **08 les** | Velmi nízký detail 1.67 a přitom nízký kontrast 0.14. | Přidat křoviny a kmeny s ~ 20 přirozenými objekty (2 listy + 6 převládajících). | Vytvoří realistickou vegetaci a sníží „plošnost“. |
+
+---
+
+### 3.  Co by mělo být měřeno navíc  
+
+| Co | Jak | Proč |  
+|----|-----|------|  
+| **Počet objektů** na 10 m × 10 m segmentu | `tools/measure_density.gd` → `object_count` | Přímý ukazatel hustoty geometrie.  
+| **Trojúhelníky** na 10 m segment | `get_triangle_count()` | Vyhodnocuje detailní modelování.  
+| **Rozšíření textur** (počet unikátních UV‑map) | `get_texture_usage()` | Kontroluje, zda se nepoužívá „prázdná“ textura.  
+| **Vlastní geometrické detaily** (edge length, curvature) | `get_edge_stats()` | Měří jak detailní a realistická geometrie.  
+
+Tyto metriky lze sledovat automaticky v každém buildu a přitom se vyhýbat screenshot‑závislé validaci.
+
+---
+
