@@ -1,0 +1,166 @@
+class_name GroundScatter
+extends RefCounted
+# Pebbles, clods, straw, leaves, flower tufts and weeds on the strip in front of the lane in parts 2-3 (the bottom quarter of the frame was bare ground).
+# Plan and review: docs/PLAN_rozptyl_zem.md. Three MultiMeshes per 60 m section (rock / tuft / flat), no shadows, no colliders, nothing inside |z| < LANE.
+# One knob: GroundScatter.density (1.0 default, 0 = nothing is built). The candidates of a zone come from a seeded stream and the first
+# round(N * density) are kept, so changing the density does not move the rest. Dev: `-- --no-scatter`, `-- --scatter=0.6`.
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const SECTION := 60.0
+const Z_NEAR := 3.8      # the walkable corridor is |z| < Nature.LANE (3.4); the instance radius is added on top
+const Z_FAR := 8.0
+const MAX_PER_ZONE := 4000
+const SEE_END := 90.0
+
+static var density := _arg_density()
+
+# per zone: n = instances per metre of route for [rock, tuft, flat]; ground = "flat" (y) or "nature" (amp); palettes per type
+const PROFILE := {
+	"estate": {"n": [0.88, 0.38, 1.25], "ground": 0.0, "rock": ["8a8c84", "6e706a", "a09a8a"], "tuft": ["6f8a4c", "8a9a5a"], "flat": ["5c5a50", "7a6e58", "8d8a80"]},
+	"industry": {"n": [1.12, 0.5, 1.25], "ground": 0.0, "rock": ["7c7e78", "5f615c", "9a9486"], "tuft": ["6f8a4c", "7f8f52"], "flat": ["4a4a44", "6a5a46", "8a867a"]},
+	"fields": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"]},
+	"forest": {"n": [1.25, 2.0, 2.25], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"]},
+	"jzd": {"n": [1.25, 1.25, 1.75], "ground": 0.0, "rock": ["6a5a46", "7a7a70", "5a5242"], "tuft": ["6a8a44", "a2b05a"], "flat": ["4a4034", "b9a15f", "3a342c"]},
+	"zetor": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"]},
+	"les3": {"n": [1.25, 2.0, 2.25], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "4f7a3c", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"]},
+	"pole3": {"n": [1.25, 2.5, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a8c82", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "a2b05a", "f2efe6"], "flat": ["c9b06a", "b09a58", "7a6e44"]},
+	"letiste": {"n": [1.12, 2.25, 1.25], "ground": 0.03, "rock": ["8a8c82", "7a7c72", "a09a8a"], "tuft": ["8aa04e", "6f8a4c", "8aa04e", "a2b05a", "f2efe6"], "flat": ["5f6a46", "b9a15f", "7a6e44"]},
+}
+
+static var _meshes := {}
+
+static func _arg_density() -> float:
+	var d := 1.0
+	for a in OS.get_cmdline_user_args():
+		if a == "--no-scatter":
+			d = 0.0
+		elif a.begins_with("--scatter="):
+			d = clampf(float(a.substr(10)), 0.0, 2.0)
+	return d
+
+# parent: the node the zone was built under (local x = the x the zone builds with); x0..x1 clip the route part this call covers.
+static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
+	if density <= 0.0 or not PROFILE.has(id) or x1 <= x0:
+		return
+	var node_name := "GroundScatter_" + id
+	if parent.has_node(node_name):
+		return      # one layer per zone and parent (the fields are built twice)
+	var prof: Dictionary = PROFILE[id]
+	var holder := Node3D.new()
+	holder.name = node_name
+	parent.add_child(holder)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) ^ 0x5CA77E4
+	var budget := int(MAX_PER_ZONE * minf(density, 1.0))
+	var made := 0
+	var sections := int(ceil((x1 - x0) / SECTION))
+	for s in sections:
+		var a := x0 + s * SECTION
+		var b := minf(a + SECTION, x1)
+		var xf := {0: [], 1: [], 2: []}
+		var col := {0: [], 1: [], 2: []}
+		for type in 3:
+			var want := float(prof.n[type]) * (b - a) * density
+			var count := int(round(want))
+			var keys: Array = prof[["rock", "tuft", "flat"][type]]
+			# the candidate stream is generated for density 1 and cut, so a lower density keeps the first part of the same positions
+			var total := int(round(float(prof.n[type]) * (b - a)))
+			for i in total:
+				var x := rng.randf_range(a, b)
+				var z := rng.randf_range(Z_NEAR, Z_FAR)
+				var tint := Color(keys[rng.randi() % keys.size()])
+				var size := rng.randf_range(0.5, 1.0)
+				var yaw := rng.randf_range(0.0, TAU)
+				var squash := rng.randf_range(0.6, 1.2)
+				if i >= count or made >= budget:
+					continue
+				made += 1
+				var y := _ground_y(prof, x, z)
+				var t := _transform(type, Vector3(x, y, z), size, yaw, squash)
+				xf[type].append(t)
+				col[type].append(tint.srgb_to_linear())
+		for type in 3:
+			if xf[type].is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = _mesh(type)
+			mm.instance_count = xf[type].size()
+			for i in xf[type].size():
+				mm.set_instance_transform(i, xf[type][i])
+				mm.set_instance_color(i, col[type][i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "%s_%d" % [["Rock", "Tuft", "Flat"][type], s]
+			mmi.multimesh = mm
+			mmi.material_override = Art.toon(Color.WHITE, Color.BLACK, 0.0, false, 0.0, true, false)
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = SEE_END
+			holder.add_child(mmi)
+
+static func _ground_y(prof: Dictionary, x: float, z: float) -> float:
+	if prof.ground is String:
+		return Nature.height(x, z, float(prof.amp))
+	return float(prof.ground)
+
+# rock: a squashed blob sunk 40 % of its height into the ground; tuft: crossed blades planted at the foot; flat: a patch lying 2 mm above the surface.
+static func _transform(type: int, pos: Vector3, size: float, yaw: float, squash: float) -> Transform3D:
+	var basis := Basis(Vector3.UP, yaw)
+	match type:
+		0:
+			var w := 0.2 + 0.4 * size
+			var h := w * 0.55 * squash
+			basis = basis.scaled(Vector3(w, h, w * (0.7 + 0.3 * squash)))
+			return Transform3D(basis, pos + Vector3(0, h * 0.1, 0))
+		1:
+			var hh := 0.25 + 0.35 * size
+			basis = basis.scaled(Vector3(hh * 1.3, hh, hh * 1.3))
+			return Transform3D(basis, pos + Vector3(0, -0.02, 0))
+		_:
+			var w2 := 0.4 + 1.0 * size
+			basis = basis.scaled(Vector3(w2, 1.0, w2 * (0.45 + 0.4 * squash)))
+			return Transform3D(basis, pos + Vector3(0, 0.002, 0))
+
+static func _mesh(type: int) -> ArrayMesh:
+	if _meshes.has(type):
+		return _meshes[type]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	match type:
+		0:      # a low-poly blob, unit width: darker on the underside (fake contact shadow)
+			var sphere := SphereMesh.new()
+			sphere.radial_segments = 7
+			sphere.rings = 3
+			sphere.radius = 0.5
+			sphere.height = 1.0
+			var arrays := sphere.get_mesh_arrays()
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var cols := PackedColorArray()
+			for v in verts:
+				var k := clampf(0.55 + (v.y + 0.5) * 0.45, 0.55, 1.0)
+				cols.append(Color(k, k, k))
+			arrays[Mesh.ARRAY_COLOR] = cols
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			_meshes[type] = am
+			return am
+		1:      # three crossed blades, dark at the root, light at the tip
+			for blade in 3:
+				var ang := blade * PI / 3.0
+				var dir := Vector3(cos(ang), 0.0, sin(ang))
+				var base_l := -dir * 0.12
+				var base_r := dir * 0.12
+				var tip := Vector3(sin(ang) * 0.05, 1.0, cos(ang) * 0.05)
+				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_l)
+				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_r)
+				st.set_color(Color(1.0, 1.0, 1.0)); st.add_vertex(tip)
+				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_r)
+				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_l)
+				st.set_color(Color(1.0, 1.0, 1.0)); st.add_vertex(tip)
+		_:      # a flat patch, one quad
+			for p in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+				st.set_color(Color.WHITE)
+				st.add_vertex(p)
+	st.generate_normals()
+	var m := st.commit()
+	_meshes[type] = m
+	return m

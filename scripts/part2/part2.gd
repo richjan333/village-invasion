@@ -78,16 +78,24 @@ static func build(level: Level) -> void:
 			if z.id == "fields":
 				_build_fields(root, false)
 				_build_fields(b, true)
+				GroundScatter.add(root, "fields", z.x0, JUNCTION_X - JUNCTION_RADIUS)      # frame A holds the first half, frame B (built 1000 m on) the second
+				GroundScatter.add(b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1)
 			elif z.id == "les3":      # built in physical coordinates, the longer forest
 				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+				preload("res://scripts/part2/zones/nature.gd").forest3 = true      # the hills and water bowls exist only while this zone builds
+				GroundScatter.add(b, "les3", phys_x(z.x0), phys_x(z.x1))
+				preload("res://scripts/part2/zones/nature.gd").forest3 = false
 			elif z.x0 >= P3_FOREST_SPLIT:      # the zones after the forest keep their coordinates, the whole zone sits P3_EXTRA metres further on
 				var shifted := Node3D.new()
 				shifted.name = "Shift_" + String(z.id)
 				shifted.position.x = P3_EXTRA
 				b.add_child(shifted)
 				s.build(Part2Kit.new(shifted), z.x0, z.x1)
+				GroundScatter.add(shifted, z.id, z.x0, z.x1)
 			else:
-				s.build(Part2Kit.new(b if z.x0 > JUNCTION_X else root), z.x0, z.x1)
+				var holder_node: Node3D = b if z.x0 > JUNCTION_X else root
+				s.build(Part2Kit.new(holder_node), z.x0, z.x1)
+				GroundScatter.add(holder_node, z.id, z.x0, z.x1)
 	preload("res://scripts/visual/route_polish.gd").apply(level, root)
 	Fires.part2(level, root)
 	built = true
