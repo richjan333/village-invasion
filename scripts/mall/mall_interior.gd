@@ -2,8 +2,8 @@ class_name MallInterior
 extends Node3D
 # The inside of Obchodní dům Lhota (2026-11-14, docs/PLAN_obchodak_interier.md): a stage OFF the map (x 640+, z -400) that MallMission fades the hero into.
 # The rooms stand in a row along +x, joined by short corridors, seen in the cutaway side view of the street camera (street_t, yaw 0): the front (+z)
-# is open, there is no ceiling in the camera's field, the back wall is 8 m tall so the world never shows. A big shadow-only slab over the stage keeps
-# the sun out, so the rooms are lit by their own lamps. Everything is built from the plain kit (Part2Kit), merged per room (Art.merge_static), except
+# is open, there is no ceiling in the camera's field, the back wall is 8 m tall so the world never shows. MallMission switches the sun off while the hero is inside, so
+# the rooms are lit by their own lamps. Everything is built from the plain kit (Part2Kit), merged per room (Art.merge_static), except
 # the few things that move (fans, flickering screens, the shutters). Decoration and colliders only: nothing here counts as a neighbour or a score.
 
 const OX := 640.0           # stage origin (x of the left outer wall)
@@ -86,7 +86,6 @@ func _build() -> void:
 		MallDress.dress(ROOMS[i].id, i, k, ak, self, ls)
 		lights.append(ls)
 		Art.merge_static(root, [])
-	_sun_shield()
 	set_active_room(0)
 
 # Floor, back wall, the walls with doorways, the corridors, the skirting, the lamps, the invisible colliders.
@@ -122,16 +121,17 @@ func _shell(i: int, k: Part2Kit, ak: Part2Kit) -> void:
 	_end_wall(k, x1, not last, i)
 	if not last:
 		_corridor(k, ak, x1, i)
+	MallDress.dress_walls(i, k, x0, x1, last)
 	# lamps: a row of hanging fluorescent tubes (emissive) and two real lights
 	var tube := Color("fff3d0") if ROOMS[i].id != "machine" else Color("d6f3ff")
 	var nt := int(w / 6.0)
 	for t in nt:
 		var tx := x0 + 3.0 + t * (w - 6.0) / maxf(float(nt - 1), 1.0)
 		for tz in [-3.4, 2.4]:
-			k.box(Vector3(tx, 4.7, CZ + tz), Vector3(2.4, 0.08, 0.3), tube, tube, 1.8)
-			k.box(Vector3(tx, 4.85, CZ + tz), Vector3(2.5, 0.05, 0.4), DARK)
+			k.box(Vector3(tx, 5.7, CZ + tz), Vector3(2.4, 0.08, 0.3), tube, tube, 1.8)
+			k.box(Vector3(tx, 5.85, CZ + tz), Vector3(2.5, 0.05, 0.4), DARK)
 			for rod in [-1.0, 1.0]:
-				k.box(Vector3(tx + rod * 1.0, 5.6, CZ + tz), Vector3(0.04, 1.6, 0.04), DARK)
+				k.box(Vector3(tx + rod * 1.0, 6.7, CZ + tz), Vector3(0.04, 1.6, 0.04), DARK)
 
 # A wall across the room at x with a doorway (open = there is a doorway, else a solid wall with a glass front door in the lobby).
 func _end_wall(k: Part2Kit, x: float, doorway: bool, room: int) -> void:
@@ -140,12 +140,13 @@ func _end_wall(k: Part2Kit, x: float, doorway: bool, room: int) -> void:
 	if doorway:
 		for sgn in [-1.0, 1.0]:
 			var zc: float = CZ + sgn * (DOOR_HALF + seg * 0.5)
-			k.box(Vector3(x, WALL_H * 0.5, zc), Vector3(th, WALL_H, seg + 0.6), WALL)
+			var hh := WALL_H if sgn < 0.0 else 1.2      # the front half of a wall is a low partition: the camera looks in over it
+			k.box(Vector3(x, hh * 0.5, zc), Vector3(th, hh, seg + 0.6), WALL)
 			k.solid(Vector3(x, 3.0, zc), Vector3(th + 0.3, 6.0, seg + 1.0))
-		k.box(Vector3(x, 5.9 + (WALL_H - 5.9) * 0.5, CZ), Vector3(th, WALL_H - 5.9, DOOR_HALF * 2.0), WALL)      # the lintel above the doorway
-		k.box(Vector3(x, 3.05, CZ), Vector3(th + 0.1, 0.12, DOOR_HALF * 2.0 + 0.1), CONCRETE)
+		k.box(Vector3(x, 5.9 + (WALL_H - 5.9) * 0.5, CZ - DOOR_HALF * 0.5), Vector3(th, WALL_H - 5.9, DOOR_HALF), WALL)      # the lintel above the back half of the doorway
 	else:
-		k.box(Vector3(x, WALL_H * 0.5, CZ), Vector3(th, WALL_H, HALF_D * 2.0 + 0.6), WALL)
+		k.box(Vector3(x, WALL_H * 0.5, CZ - HALF_D * 0.5), Vector3(th, WALL_H, HALF_D + 0.6), WALL)      # (the front half is a low partition, see above)
+		k.box(Vector3(x, 0.6, CZ + HALF_D * 0.5), Vector3(th, 1.2, HALF_D + 0.6), WALL)
 		k.solid(Vector3(x, 3.0, CZ), Vector3(th + 0.3, 6.0, HALF_D * 2.0 + 1.0))
 
 # A corridor between room i and i + 1: walls on both sides, a darker floor, a door frame at both ends, and the rolling shutter at the room's exit.
@@ -153,10 +154,13 @@ func _corridor(k: Part2Kit, ak: Part2Kit, x: float, i: int) -> void:
 	var cx := x + GAP * 0.5
 	for sgn in [-1.0, 1.0]:
 		var zc: float = CZ + sgn * (DOOR_HALF + 0.3)
-		k.box(Vector3(cx, WALL_H * 0.5, zc), Vector3(GAP, WALL_H, 0.6), WALL)
+		var hh := WALL_H if sgn < 0.0 else 1.1      # the front wall of a corridor is a low partition (the camera looks in over it)
+		k.box(Vector3(cx, hh * 0.5, zc), Vector3(GAP, hh, 0.6), WALL)
 		k.box(Vector3(cx, 0.55, zc - sgn * 0.31), Vector3(GAP, 1.1, 0.04), WALL_LOW)
 		k.solid(Vector3(cx, 3.0, zc), Vector3(GAP + 0.4, 6.0, 0.9))
-	k.box(Vector3(cx, 0.0, CZ), Vector3(GAP, 0.06, DOOR_HALF * 2.0), Color("8a8372"))
+	k.box(Vector3(cx, -0.04, CZ + 0.5), Vector3(GAP, 0.1, HALF_D * 2.0 + 1.0), Color("7d7766"))      # (as deep as the rooms: the camera sees the floor over the low front wall)
+	k.box(Vector3(cx, 0.02, CZ), Vector3(GAP, 0.03, DOOR_HALF * 2.0), Color("8a8372"))
+	k.solid(Vector3(cx, -0.5, CZ), Vector3(GAP + 1.0, 1.0, HALF_D * 2.0 + 3.0))      # the corridor floor (the rooms' own floors stop at their end walls)
 	# the shutter: a slatted roller door in the doorway at x (down while the room is being fought, rolls up when it is clear)
 	var node := Node3D.new()
 	node.name = "Shutter_%d" % i
@@ -171,16 +175,6 @@ func _corridor(k: Part2Kit, ak: Part2Kit, x: float, i: int) -> void:
 	add_child(solid)
 	shutters.append({"node": node, "solid": solid, "open": false})
 	set_shutter(i, true, false)
-
-func _sun_shield() -> void:
-	var m := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(stage_x1() - OX + 90.0, 3.0, HALF_D * 2.0 + 90.0)
-	m.mesh = bm
-	m.position = Vector3((OX + stage_x1()) * 0.5, WALL_H + 2.2, CZ)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	m.name = "SunShield"
-	add_child(m)
 
 # ------------------------------------------------------------------ run time
 

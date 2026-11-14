@@ -44,6 +44,7 @@ var _spawner_was := false
 var _heal_used := false
 var _clock := 0.0
 var _saved_yaw := 1.4
+var _suns: Array = []         # the directional lights switched off while the hero is inside (the stage has no roof of its own in the camera's view)
 
 func setup(level_: Level, player_: Player, cam_: Camera3D, spawner_: Spawner, hud_: Hud) -> void:
 	level = level_
@@ -140,6 +141,7 @@ func _enter() -> void:
 	if interior == null:
 		interior = MallInterior.build(level)
 	interior.visible = true
+	_suns_off(true)
 	state = S.INSIDE
 	room = 0
 	_heal_used = false
@@ -184,6 +186,7 @@ func _exit(done: bool) -> void:
 	player.global_position.z = 0.0
 	player.global_position.y = 0.05
 	player.velocity = Vector3.ZERO
+	_suns_off(false)
 	if interior:
 		interior.visible = false
 		for i in interior.shutters.size():
@@ -211,6 +214,21 @@ func _finish() -> void:
 	await get_tree().create_timer(1.4).timeout
 	_busy = false
 	_exit(true)
+
+# The sun (and the sky flash) would shine into the roofless stage and cast hard shadows of the lamps: while the hero is inside they are off, the rooms are lit by
+# their own lamps and the ambient light.
+func _suns_off(on: bool) -> void:
+	if on:
+		_suns.clear()
+		for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+			if (l as DirectionalLight3D).visible:
+				_suns.append(l)
+				(l as DirectionalLight3D).visible = false
+	else:
+		for l in _suns:
+			if is_instance_valid(l):
+				(l as DirectionalLight3D).visible = true
+		_suns.clear()
 
 # ------------------------------------------------------------------ rooms and fights
 
@@ -367,6 +385,10 @@ func dev_view(out: String) -> void:
 			interior.set_active_room(i)
 			await get_tree().create_timer(1.3).timeout
 			shot.call("room%d_%s_%d" % [i + 1, MallInterior.ROOMS[i].id, k + 1])
+		if i < MallInterior.ROOMS.size() - 1:      # the corridor to the next room
+			player.global_position = Vector3(x1 + MallInterior.GAP * 0.5, 0.05, MallInterior.CZ)
+			await get_tree().create_timer(1.3).timeout
+			shot.call("room%d_corridor" % (i + 1))
 	print("MALLVIEW done")
 	get_tree().quit(0)
 

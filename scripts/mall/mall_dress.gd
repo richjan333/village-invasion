@@ -39,7 +39,10 @@ static func _front_clutter(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x
 	var x := x0 + 4.5
 	var n := 0
 	while x < x1 - 3.0:
-		match (n + rng.randi()) % 4:
+		var pick := (n + rng.randi()) % 4
+		if id == "machine" and pick == 0:
+			pick = 3
+		match pick:
 			0:      # a pyramid of cartons with a price banner
 				for r in 3:
 					for c in 3 - r:
@@ -79,7 +82,7 @@ static func _hall(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumber
 	_cart(k, x0 + 7.5, CZ + 5.2)
 	_cart(k, x0 + 9.0, CZ + 5.6)
 	# SAMOOBSLUHA over the lane
-	_hanging_sign(k, x0 + 6.5, "SAMOOBSLUHA", Color("c8402f"))
+	_hanging_sign(k, x0 + 8.0, "SAMOOBSLUHA", Color("c8402f"))
 	# fridge counters along the back wall (the model + a long open freezer)
 	var x := x0 + 3.0
 	for i in 4:
@@ -126,10 +129,12 @@ static func _lbl(k: Part2Kit, text: String, pos: Vector3, font_px := 96, px_size
 	k.root.add_child(l)
 	return l
 
+# The department name on a plate high on the back wall (it used to hang over the lane, where the lamps and the camera crossed it).
 static func _hanging_sign(k: Part2Kit, x: float, text: String, color: Color) -> void:
-	k.box(Vector3(x, 5.5, CZ), Vector3(0.2, 1.1, 0.2), DARK_STEEL)
-	k.box(Vector3(x, 5.0, CZ - 0.1), Vector3(text.length() * 0.42 + 0.8, 0.9, 0.12), color)
-	_lbl(k, text, Vector3(x, 5.0, CZ - 0.02), 90, 0.0055, Color("ffffff"), Color("202020"), Vector2(text.length() * 0.42 + 0.8, 0.9)).double_sided = true
+	var w := text.length() * 0.46 + 1.0
+	k.box(Vector3(x, 4.95, BACK + 0.14), Vector3(w, 0.95, 0.12), color)
+	k.box(Vector3(x, 4.95, BACK + 0.2), Vector3(w + 0.2, 1.05, 0.04), DARK_STEEL)
+	_lbl(k, text, Vector3(x, 4.95, BACK + 0.24), 100, 0.0058, Color("ffffff"), Color("202020"))
 
 static func _wall_clock(k: Part2Kit, x: float, y: float) -> void:
 	k.cyl(Vector3(x, y, BACK + 0.12), 0.5, 0.08, Color("f0ead6"), false)
@@ -399,7 +404,10 @@ static func _machine(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNum
 	var px := x1 - 3.0
 	k.box(Vector3(px, 1.5, BACK + 2.6), Vector3(5.0, 3.0, 4.2), Color("c9c4b0"))
 	k.box(Vector3(px, 3.1, BACK + 2.6), Vector3(5.3, 0.2, 4.5), DARK_STEEL)
-	k.box(Vector3(px, 1.7, BACK + 4.72), Vector3(4.6, 2.2, 0.05), Color("6a9aa8"), Color("90c0d0"), 0.3)      # the glass front
+	for gx in 5:      # the glass front: a steel frame with mullions, the exchange stays visible through it
+		k.box(Vector3(px - 2.3 + gx * 1.15, 1.7, BACK + 4.72), Vector3(0.08, 2.2, 0.08), DARK_STEEL)
+	k.box(Vector3(px, 2.82, BACK + 4.72), Vector3(4.7, 0.1, 0.1), DARK_STEEL)
+	k.box(Vector3(px, 0.62, BACK + 4.72), Vector3(4.7, 0.08, 0.1), DARK_STEEL)
 	_lbl(k, "ROZHLASOVÁ ÚSTŘEDNA", Vector3(px, 3.5, BACK + 4.8), 70, 0.0055, Color("ffffff"), Color("201010"), Vector2(4.8, 0.45))
 	k.box(Vector3(px, 0.9, BACK + 3.4), Vector3(2.4, 0.9, 0.9), Color("5d4a3a"))
 	k.prop("radio", Vector3(px - 0.6, 1.35, BACK + 3.4), 1.0, 0.0, false)
@@ -415,3 +423,32 @@ static func _machine(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNum
 		var sx := x0 + 0.8 + s * 1.6
 		k.box(Vector3(sx, 0.01, CZ + 3.9), Vector3(0.8, 0.012, 0.18), Color("e8c020") if s % 2 == 0 else Color("202020"))
 		k.box(Vector3(sx, 0.01, BACK + 5.1), Vector3(0.8, 0.012, 0.18), Color("e8c020") if s % 2 == 0 else Color("202020"))
+
+
+# The end walls and the corridor walls: notices, fuse boxes, extinguishers, framed posters, a clock, arrows. Rooms are dressed on the back wall; these are the
+# other faces the camera sees (the right wall of a room, both corridor walls and the lintels).
+static func dress_walls(i: int, k: Part2Kit, x0: float, x1: float, last: bool) -> void:
+	var id: String = MallInterior.ROOMS[i].id
+	if last:      # the right end wall of the plant room: a switch gear wall, pipes rising, a fire hose cabinet and warnings
+		var wx := x1 - 0.32
+		for r in 3:
+			k.box(Vector3(wx, 3.6 + r * 0.5, CZ), Vector3(0.12, 0.2, 10.0), [Color("c0392b"), Color("2f7fc0"), Color("d0a020")][r])
+		k.box(Vector3(wx, 1.5, CZ + 3.8), Vector3(0.2, 1.4, 1.0), Color("c8402f"))      # fire hose cabinet
+		_lbl(k, "HASICÍ PŘÍSTROJ", Vector3(wx - 0.12, 2.5, CZ + 3.8), 36, 0.005, Color("ffffff"), Color("401010")).rotation_degrees.y = -90.0
+		for b in 4:
+			k.box(Vector3(wx, 1.4, CZ - 3.2 + b * 1.4), Vector3(0.2, 2.2, 1.1), Color("9aa3a9"))
+			k.box(Vector3(wx - 0.12, 1.9, CZ - 3.2 + b * 1.4), Vector3(0.02, 0.4, 0.7), Color("201a14"))
+		return
+	# corridor between room i and i + 1: both walls carry a notice board, signs and a plant
+	var cx := x1 + MallInterior.GAP * 0.5
+	var wz := CZ - MallInterior.DOOR_HALF - 0.62
+	k.box(Vector3(cx - 1.5, 2.3, wz), Vector3(2.2, 1.4, 0.06), Color("8a6a44"))
+	for n in 5:
+		k.box(Vector3(cx - 2.3 + n * 0.4, 2.3 + (n % 2) * 0.2, wz + 0.04), Vector3(0.3, 0.4, 0.02), PALETTE[(n + i) % PALETTE.size()])
+	_lbl(k, "NÁSTĚNKA", Vector3(cx - 1.5, 3.2, wz + 0.04), 50, 0.005, Color("ffffff"), Color("202020"))
+	k.box(Vector3(cx + 1.8, 1.0, wz + 0.2), Vector3(0.5, 2.0, 0.4), Color("c8402f"))      # a fire extinguisher cabinet
+	k.cyl(Vector3(cx + 1.8, 1.2, wz + 0.45), 0.12, 0.6, Color("d03030"), false)
+	for n in 2:
+		k.box(Vector3(cx + 1.0 + n * 2.0 - (1.0 if n == 1 else 0.0), 4.4, wz + 0.05), Vector3(1.6, 0.7, 0.05), Color("3f6fa6"))
+	_lbl(k, ["ZÁSOBOVÁNÍ", "VÝDEJ", "ZAMĚSTNANCI"][i % 3], Vector3(cx + 1.0, 4.4, wz + 0.1), 70, 0.0055, Color("ffffff"), Color("102030"))
+	k.prop("plant", Vector3(cx + 0.5, 0.0, wz + 0.5), 1.3, 0.0)
