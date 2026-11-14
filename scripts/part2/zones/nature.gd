@@ -31,7 +31,7 @@ static func _n() -> FastNoiseLite:
 # edges (towns, the farm yard), at the junction patch and at set pieces whose floors are built flat. [x0, x1, fade-in, fade-out].
 const LANE_BUMP := 0.22
 const ROUGH := [[1348.0, 1728.0, 20.0, 20.0], [1960.0, 2590.0, 24.0, 20.0]]
-const CALM := [[1400.0, 1420.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
+const CALM := [[1400.0, 1420.0], [1548.0, 1556.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
 
 # 0..1: how bumpy the lane is at route x.
 static func lane_env(x: float) -> float:

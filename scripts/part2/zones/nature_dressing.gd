@@ -49,7 +49,7 @@ static func junction(k: Part2Kit) -> void:
 	Nature.terrain(k.root, -50.0, 50.0, -48.5, 12.0, field_colorer(), AMP_F, 1.0, -0.04, "JunctionTerrain", 25.0, JUNCTION_X)
 	Nature.cross_x = -1.0
 
-static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIELD_PATH) -> void:
+static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIELD_PATH, continuation := false) -> void:      # continuation: the stretch carries on fields that already stand (no new meadow growing in)
 	var root := _holder(k, "NatureFields")
 	Nature.ridge = 2.2
 	Nature.ridge_far = 47.0
@@ -101,7 +101,7 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIE
 				continue
 			var h := rng.randf_range(0.5, 1.05) * (0.75 if z > 0.0 else 1.0)
 			# the meadow grows in over the first 30 m after the factory slab instead of starting at full height
-			var grow := smoothstep(x0 - 2.0, x0 + 30.0, x)
+			var grow := 1.0 if continuation else smoothstep(x0 - 2.0, x0 + 30.0, x)
 			if z > -10.0 and fposmod(sin(x * 12.9898 + z * 78.233) * 43758.5453, 1.0) > 0.2 + grow * 0.8:
 				continue
 			h *= lerpf(0.55, 1.0, grow)

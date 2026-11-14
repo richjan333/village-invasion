@@ -26,6 +26,13 @@ const MAX_X3 := 2804.0
 const P3_FOREST_X0 := 2240.0
 const P3_FOREST_SPLIT := 2400.0
 const P3_EXTRA := 320.0
+# The fields behind the junction are longer than their route numbers (docs/pole_stodoly/PLAN.md): route x FIELD_B0 .. FIELD_B1 (the second half of the
+# fields) is stretched over FIELD_B1 - FIELD_B0 + FIELD_EXTRA metres of terrain, and everything from route FIELD_B1 on (forest, farm, ...) is FIELD_EXTRA
+# further on. Frame B itself is moved by FIELD_EXTRA, so every node under it keeps "local x = route x" (the farm finale, the dogs, the Zetor ride, the
+# zones built below); only the fields' holder moves back by FIELD_EXTRA and is built in plain physical x (route x 1485 .. 1548 + FIELD_EXTRA).
+const FIELD_B0 := 1485.0
+const FIELD_B1 := 1548.0
+const FIELD_EXTRA := 200.0
 static var part3_open := false      # Part3Story opens the road behind the farm; part 2 still ends at MAX_X
 
 # Public data/API always uses route coordinates; physics uses world coordinates.
@@ -70,16 +77,16 @@ static func build(level: Level) -> void:
 	level.add_child(root)
 	var b := Node3D.new()
 	b.name = "FrameB"
-	b.position.x = FRAME_B_X
+	b.position.x = FRAME_B_X + FIELD_EXTRA
 	root.add_child(b)
 	for z in ZONES:
 		var s := zone_script(z.id)
 		if s:
 			if z.id == "fields":
 				_build_fields(root, false)
-				_build_fields(b, true)
+				var holder_b := _build_fields(b, true)
 				GroundScatter.add(root, "fields", z.x0, JUNCTION_X - JUNCTION_RADIUS)      # frame A holds the first half, frame B (built 1000 m on) the second
-				GroundScatter.add(b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1)
+				GroundScatter.add(holder_b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1 + FIELD_EXTRA)
 			elif z.id == "les3":      # built in physical coordinates, the longer forest
 				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
 				preload("res://scripts/part2/zones/nature.gd").forest3 = true      # the hills and water bowls exist only while this zone builds
@@ -88,7 +95,7 @@ static func build(level: Level) -> void:
 			elif z.x0 >= P3_FOREST_SPLIT:      # the zones after the forest keep their coordinates, the whole zone sits P3_EXTRA metres further on
 				var shifted := Node3D.new()
 				shifted.name = "Shift_" + String(z.id)
-				shifted.position.x = P3_EXTRA
+				shifted.position.x = P3_EXTRA      # (frame B itself already carries FIELD_EXTRA)
 				b.add_child(shifted)
 				s.build(Part2Kit.new(shifted), z.x0, z.x1)
 				GroundScatter.add(shifted, z.id, z.x0, z.x1)
@@ -151,11 +158,35 @@ static func route_of(p: float) -> float:
 		return P3_FOREST_X0 + (p - P3_FOREST_X0) / (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
 	return p - P3_EXTRA
 
-static func world_x(x: float) -> float:
-	return phys_x(x) + FRAME_B_X if x >= JUNCTION_X else x
+# How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+static func field_shift(r: float) -> float:
+	if r <= FIELD_B0:
+		return 0.0
+	if r < FIELD_B1:
+		return (r - FIELD_B0) * FIELD_EXTRA / (FIELD_B1 - FIELD_B0)
+	return FIELD_EXTRA
 
+static func world_x(x: float) -> float:
+	return phys_x(x) + field_shift(x) + FRAME_B_X if x >= JUNCTION_X else x
+
+# Inverse of world_x. `u` is frame B's local x with FRAME_B_X taken off, i.e. fields' physical x up to FIELD_B1 + FIELD_EXTRA.
 static func route_x(x: float) -> float:
-	return route_of(x - FRAME_B_X) if x >= JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS else x
+	if x < JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS:
+		return x
+	var u := x - FRAME_B_X
+	if u < FIELD_B0:
+		return route_of(u)
+	if u < FIELD_B1 + FIELD_EXTRA:
+		return FIELD_B0 + (u - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+	return route_of(u - FIELD_EXTRA)
+
+# Physical x in the fields' holder (frame B, 1485 .. 1548 + FIELD_EXTRA) -> route x of the fights, rests and the like placed there.
+static func route_of_field_b(px: float) -> float:
+	return FIELD_B0 + (px - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+
+# ... and back: route x in the stretched stretch -> the physical x the dressing is built at.
+static func field_b_phys(rx: float) -> float:
+	return FIELD_B0 + (rx - FIELD_B0) * (FIELD_B1 - FIELD_B0 + FIELD_EXTRA) / (FIELD_B1 - FIELD_B0)
 
 static func set_frame_b(on: bool) -> void:
 	frame_b = on
@@ -164,8 +195,10 @@ static func set_frame_b(on: bool) -> void:
 
 # ZoneFields remains owned by the zone author. Adapt its generated branches at
 # the frame boundary here, without changing its route-coordinate builder API.
-static func _build_fields(parent: Node3D, second: bool) -> void:
+static func _build_fields(parent: Node3D, second: bool) -> Node3D:
 	var holder := Node3D.new()
+	if second:
+		holder.position.x = -FIELD_EXTRA      # frame B carries FIELD_EXTRA; the fields themselves stay in plain physical x (see FIELD_B0)
 	parent.add_child(holder)
 	var covers_before := Game.covers.duplicate()
 	ZoneFields.build(Part2Kit.new(holder), 1348.0, 1548.0)
@@ -177,10 +210,10 @@ static func _build_fields(parent: Node3D, second: bool) -> void:
 	motion._marks.clear()
 	_trim_fields(motion, second)
 	var kit := Part2Kit.new(holder)
-	kit.ground(1485.0 if second else 1348.0, 1548.0 if second else 1415.0, Color("597843"), -145.0, 12.0, ZoneFields.Dressing.AMP_F).visible = false   # collision only: the organic terrain is the visible floor
+	kit.ground(1485.0 if second else 1348.0, 1548.0 + FIELD_EXTRA if second else 1415.0, Color("597843"), -145.0, 12.0, ZoneFields.Dressing.AMP_F).visible = false   # collision only: the organic terrain is the visible floor
 	for x in ZoneFields.COVER_X:
 		if (second and x > JUNCTION_X + JUNCTION_RADIUS) or (not second and x < JUNCTION_X - JUNCTION_RADIUS):
-			var span := Vector2(world_x(x - 1.3), world_x(x + 1.3))
+			var span := Vector2(x - 1.3 + (FRAME_B_X if second else 0.0), x + 1.3 + (FRAME_B_X if second else 0.0))      # world x; frame B's fields are not stretched
 			Game.covers.append(span)
 			motion._covers.append(span)
 			var mark := kit.label("[C]", Vector3(x, 1.65, 1.8), 64, 0.006, Color("a5ebc6"))
@@ -194,7 +227,10 @@ static func _build_fields(parent: Node3D, second: bool) -> void:
 	_build_junction(Part2Kit.new(junction), second)
 	# The deep farmland is built per frame after the trim (the trim cut every wide,
 	# merged background strip - the hills and the power line - out of both frames).
-	preload("res://scripts/part2/zones/fields_depth.gd").build(holder, 1410.0 if second else 1320.0, 1560.0 if second else 1530.0, second)
+	preload("res://scripts/part2/zones/fields_depth.gd").build(holder, 1410.0 if second else 1320.0, 1560.0 + FIELD_EXTRA if second else 1530.0, second)
+	if second:
+		ZoneFields.Ext.build(holder, FIELD_B1, FIELD_B1 + FIELD_EXTRA)      # the longer fields: the stretch between the old end and the forest (docs/pole_stodoly)
+	return holder
 
 static func _trim_fields(n: Node3D, second: bool) -> void:
 	for child in n.get_children():

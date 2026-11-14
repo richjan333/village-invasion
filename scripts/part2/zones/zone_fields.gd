@@ -8,6 +8,7 @@ const CLUE_X := 1410.0
 const Scenery = preload("res://scripts/part2/zones/fields_scenery.gd")
 const Details = preload("res://scripts/part2/zones/fields_details.gd")
 const Motion = preload("res://scripts/part2/zones/fields_motion.gd")
+const Ext = preload("res://scripts/part2/zones/fields_ext.gd")      # frame B only: the stretch added behind the old end (docs/pole_stodoly)
 const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 const Nature = preload("res://scripts/part2/zones/nature.gd")
 # 14 m centre spacing: every position is reachable by the existing cover dash.
@@ -46,6 +47,11 @@ static func encounters() -> Array:
 			"label": "Nad polem to bzučí. A po cestě se něco řítí!"},
 		{"x": 1492.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
 			"label": "Další hlídka. Kryj se u meze!"},
+		# the stretch added behind the junction (route x of the physical places, see Part2.route_of_field_b)
+		{"x": Part2.route_of_field_b(1602.0), "waves": [ [["drone", 2, "both"], ["runner", 2, "R"]] ],
+			"label": "Za stodolou se něco hýbe. Zalez za balíky!"},
+		{"x": Part2.route_of_field_b(1672.0), "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
+			"label": "Z garáže na kombajn se ozývá bzukot. Kryj se!"},
 	]
 
 static func evidence() -> Dictionary:

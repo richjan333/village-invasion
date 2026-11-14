@@ -2304,7 +2304,7 @@ func _turntest() -> void:
 		fails.append("swap position/camera/unlock incorrect")
 	if lock_frames < 175 or lock_frames > 182:
 		fails.append("orbit duration is not 3 seconds: %d ticks" % lock_frames)
-	if Game.level_max_x != Part2.MAX_X + Part2.FRAME_B_X:
+	if Game.level_max_x != Part2.world_x(Part2.MAX_X):
 		fails.append("spawner/player bounds did not follow B")
 	if cam.swap_screen_error > 0.1:
 		fails.append("hero jumped on screen at swap: %.3f px" % cam.swap_screen_error)

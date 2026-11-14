@@ -163,7 +163,7 @@ func _build_world() -> void:
 		return
 	world = Node3D.new()
 	world.name = "Part4World"
-	world.position.x = Part2.FRAME_B_X + Part2.P3_EXTRA      # route x >= 2400 is P3_EXTRA metres further on (Part2.world_x)
+	world.position.x = Part2.FRAME_B_X + Part2.FIELD_EXTRA + Part2.P3_EXTRA      # route x >= 2400 is FIELD_EXTRA + P3_EXTRA metres further on (Part2.world_x)
 	main.add_child(world)
 	Part4Build.build(Part2Kit.new(world))
 	boss = Part4Boss.new()
