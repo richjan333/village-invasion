@@ -143,3 +143,27 @@ Cíl 8/10 od všech: **nesplněn**. Claude/Codex/Haiku: 6,3 / 6,8 / 6,0 (Hermeso
 
 Nejhorší místa podle Codexu a Haiku: (1) hangár – čelní fasáda; (2) letiště – travnatá plocha před branou; (3) Zetor – otevřené pole; (4) les – velký tmavý tvar uprostřed dole (≈ 1040–1290, 800–960 px); (5) JZD – tmavé kvádry vlevo od hrdiny. Drobnosti od Haiku (ověřit, může jít o HUD): překrytí a ořez nápisů (průmysl, za ÚV, Zetor, letiště), žluté letadlo nad střechou budky „ODPOČÍVADLO“ u hangáru, ploché zelenomodré střepy v lese bez stínu.
 Kameny, trsy a záplaty: Codex „převážně uložené na zemi“; Haiku: kameny OK, trsy na asfaltu ne (opraveno), ploché záplaty bez stínu se čtou jako nakreslené (nejisté kvůli rozlišení).
+
+
+---
+
+## Kontrolní bod 3 (testing-v2 po fasádách hangáru, haly v průmyslu a vrátnice JZD)
+
+Snímky `scat/b`-ekvivalent: 9 zón, `-- --skipintro --god --nospawn --shot-delay=4 --shot-info --start=<zóna>`.
+
+| Zóna | Codex | Haiku | Claude (odhad) |
+|---|---:|---:|---:|
+| za ÚV | 8,5 | 6 | 7 |
+| průmysl | 8 | 6 | 7 |
+| pole | 7,5 | 5 | 6,5 |
+| les | 8 | 7 | 6,5 |
+| JZD | 8 | 5 | 5,5 |
+| Zetor | 7,5 | 6 | 6 |
+| les3 | 8 | 7 | 6,5 |
+| letiště | 7 | 7 | 7 |
+| hangár | 7,5 | 5 | 6,5 |
+| **Celkem** | **7,8** | **6,0** | **6,5** |
+
+Cíl 8/10 od všech tří: **nesplněn** (Codex těsně pod 8, Haiku 6, Claude 6,5). Codex a Haiku se liší o 1,8 bodu na stejných snímcích: Codex hodnotí celkový dojem (kontaktní list), Haiku hustotu drobností na plných snímcích; skóre je třeba číst jako dolní a horní mez. Nejslabší místa (shoda): hangár (velké hladké stěny), pole a JZD (málo drobností na zemi / tmavé velké plochy), letiště (otevřená plocha). Haiku znovu: překryté/ořezané nápisy (může jít o HUD), žluté letadlo u střechy dílny, kužel na zeleném kruhu, tyrkysové střípky v lese.
+
+Výkon po fasádách (draw calls v záběru): hangár 587 → 619 po dostavbě fasády → **555** po sloučení listů vrat (`Art.merge_static(door)`); JZD 1068 → 1111 → **1091** po odstranění dvou modelů (koš, kolo) u vrátnice (každý model ≈ +10 draw callů); ostatní zóny beze změny (±3).

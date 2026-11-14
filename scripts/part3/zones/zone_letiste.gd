@@ -456,6 +456,7 @@ static func _hangar(k: Part2Kit) -> void:
 		for r in 5:
 			dk.box(Vector3(0, 0.8 + r * 1.5, 0.14), Vector3(w * 0.5 - 0.4, 0.08, 0.04), Color("5f6b67"))
 		_hangar_door_detail(dk, side, w)
+		Art.merge_static(door, [])      # the leaf's boxes become a few draw calls; it still slides as one node
 		hangar_doors.append(door)
 	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.6, HANGAR_Z + 0.3), 96, 0.006, Color("ffd060"))
 	# The Čmelák inside: the flight's grey-box plane, at a believable size.

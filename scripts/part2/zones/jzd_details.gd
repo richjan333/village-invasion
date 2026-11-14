@@ -43,8 +43,6 @@ static func entrance(k: Part2Kit) -> void:
 	k.box(Vector3(1747.6, 0.45, -4.5), Vector3(1.5, 0.07, 0.4), Color("7a5a3a"))
 	for lx in [1747.0, 1748.2]:
 		k.box(Vector3(lx, 0.22, -4.5), Vector3(0.08, 0.44, 0.3), Color("5a4630"))
-	k.prop("trash_bin", Vector3(1749.4, 0, -4.6), 0.9, 20.0, false, false)
-	k.prop("junk_bike", Vector3(1739.6, 0, -4.6), 0.9, 30.0, false, false)
 	var marker := Node3D.new()
 	marker.name = "JzdCheckpoint"
 	marker.position = Vector3(1744, 0, 0)
