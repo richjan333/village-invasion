@@ -81,6 +81,7 @@ var bot := false
 var god := false            # cheat (F1): no damage
 var inf_ammo := false       # cheat (F2): never runs dry
 var street_mode := false     # inside a side street (MilanRescue): the arena controls outside the square (Arena must not switch them off)
+var death_hook := Callable()      # optional (MallMission): called instead of dying; returns true when it took over (revives the hero itself)
 var arena := false          # the square (milestone 6): the hero moves in X and Z, aims over the ground and fires level, the camera looks down
 var arena_aim := Vector3.RIGHT
 var arena_min := Vector2(-1e9, -1e9)     # x / z limits of the arena (set by Arena once the fight begins)
@@ -824,6 +825,8 @@ func _cover(delta: float) -> void:
 			health_changed.emit(health, MAX_HEALTH)
 
 func _die() -> void:
+	if death_hook.is_valid() and death_hook.call():
+		return
 	dead = true
 	velocity = Vector3.ZERO
 	died.emit()

@@ -272,6 +272,15 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(level, player, cam, hud)
+	if not _flag("--nomall"):      # the optional side mission inside the department store (scripts/mall/)
+		mall_mission = MallMission.new()
+		mall_mission.name = "MallMission"
+		add_child(mall_mission)
+		mall_mission.setup(level, player, cam, spawner, hud)
+		if _opt("--mall-test=") != "":
+			mall_mission.dev_test.call_deferred(_opt("--mall-test="))
+		if _opt("--mall-view=") != "":
+			mall_mission.dev_view.call_deferred(_opt("--mall-view="))
 	if not _flag("--nomilan"):
 		milan_rescue = MilanRescue.new()
 		milan_rescue.name = "MilanRescue"
@@ -499,6 +508,7 @@ func _run_intro() -> void:
 	story.begin()
 
 var _vb_car: VbCar
+var mall_mission: MallMission      # the optional side mission inside the department store
 var milan_rescue: MilanRescue      # the optional side quest of part 1: save uncle Milan at the second side street
 const VB_CAR_X := 560.0      # the patrol car with the pistol: a good way into the housing estate, well before the Committee
 
@@ -559,6 +569,8 @@ func _process(delta: float) -> void:
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
 		elif milan_rescue != null and milan_rescue.interact(near):
+			pass
+		elif mall_mission != null and mall_mission.interact(near):
 			pass
 		elif Part4Story.active and part4 != null and part4.interact(near):
 			pass
