@@ -15,8 +15,8 @@ static var density := _arg_density()
 
 # per zone: n = instances per metre of route for [rock, tuft, flat]; ground = "flat" (y) or "nature" (amp); palettes per type
 const PROFILE := {
-	"estate": {"n": [0.88, 0.38, 1.25], "ground": 0.0, "rock": ["8a8c84", "6e706a", "a09a8a"], "tuft": ["6f8a4c", "8a9a5a"], "flat": ["5c5a50", "7a6e58", "8d8a80"]},
-	"industry": {"n": [1.12, 0.5, 1.25], "ground": 0.0, "rock": ["7c7e78", "5f615c", "9a9486"], "tuft": ["6f8a4c", "7f8f52"], "flat": ["4a4a44", "6a5a46", "8a867a"]},
+	"estate": {"n": [0.88, 0.0, 1.25], "ground": 0.0, "rock": ["8a8c84", "6e706a", "a09a8a"], "tuft": ["6f8a4c", "8a9a5a"], "flat": ["5c5a50", "7a6e58", "8d8a80"]},
+	"industry": {"n": [1.12, 0.0, 1.25], "ground": 0.0, "rock": ["7c7e78", "5f615c", "9a9486"], "tuft": ["6f8a4c", "7f8f52"], "flat": ["4a4a44", "6a5a46", "8a867a"]},
 	"fields": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"]},
 	"forest": {"n": [1.25, 2.0, 2.25], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"]},
 	"jzd": {"n": [1.25, 1.25, 1.75], "ground": 0.0, "rock": ["6a5a46", "7a7a70", "5a5242"], "tuft": ["6a8a44", "a2b05a"], "flat": ["4a4034", "b9a15f", "3a342c"]},

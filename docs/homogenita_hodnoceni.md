@@ -118,3 +118,28 @@ Tyto metriky lze sledovat automaticky v každém buildu a přitom se vyhýbat sc
 
 ---
 
+
+
+---
+
+## Kontrolní bod 2026-11-14 (po hangáru, JZD, letišti a rozptylové vrstvě země; testing-v2 b27d3d0)
+
+Rozptyl `GroundScatter` (kameny, hrudy, sláma, listí, trsy, kvítí; 3 MultiMeshe na úsek; měření `docs/homogenity/scatter/MERENI.md`: +2…+11 draw callů, +3 k…+33 k primitiv, žádné kolize). Před/po snímky po zónách: `docs/homogenity/scatter/<zóna>_pred_po.jpg`. U sídliště a průmyslu byly trsy vypnuty (Haiku: čněly z asfaltu bez stínu).
+
+| Zóna | Claude | Codex | Haiku |
+|---|---:|---:|---:|
+| za ÚV | 7 | 8 | 7 |
+| průmysl | 6,5 | 7 | 7 |
+| pole | 6,5 | 7 | 6 |
+| les | 6 | 7 | 5 |
+| JZD | 5 | 7 | 5 |
+| Zetor | 6 | 6 | 6 |
+| les3 | 6,5 | 8 | 5 |
+| letiště | 6,5 | 6 | 7 |
+| hangár | 6 | 5 | 7 |
+| **Celkem** | **6,3** | **6,8** | **6,0** |
+
+Cíl 8/10 od všech: **nesplněn**. Claude/Codex/Haiku: 6,3 / 6,8 / 6,0 (Hermesovo číslo se nepočítá). Shoda: hangár (hladká fasáda), letiště a Zetor (rozsáhlé řídké plochy), les/JZD/les3 (málo přízemních detailů v noci/ve stínu).
+
+Nejhorší místa podle Codexu a Haiku: (1) hangár – čelní fasáda; (2) letiště – travnatá plocha před branou; (3) Zetor – otevřené pole; (4) les – velký tmavý tvar uprostřed dole (≈ 1040–1290, 800–960 px); (5) JZD – tmavé kvádry vlevo od hrdiny. Drobnosti od Haiku (ověřit, může jít o HUD): překrytí a ořez nápisů (průmysl, za ÚV, Zetor, letiště), žluté letadlo nad střechou budky „ODPOČÍVADLO“ u hangáru, ploché zelenomodré střepy v lese bez stínu.
+Kameny, trsy a záplaty: Codex „převážně uložené na zemi“; Haiku: kameny OK, trsy na asfaltu ne (opraveno), ploché záplaty bez stínu se čtou jako nakreslené (nejisté kvůli rozlišení).
