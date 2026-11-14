@@ -1,6 +1,6 @@
 # Plán: vedlejší mise uvnitř Obchodního domu Lhota (2026-11-14, větev `mall-interior` z `origin/testing-v2`)
 
-Stav plánu: **návrh ke schválení Codexem a Hermesem** (docs/TEAM_RULES.md). Rich je na dovolené a neschvaluje. Nic se nekóduje, dokud plán neprojde.
+Stav plánu: **v2 po připomínkách Codexu (SCHVALUJI S PODMÍNKAMI, podmínky zapracovány v bodech 2a, 4a, 4b, 5, 9)**, čeká na Hermese (docs/TEAM_RULES.md). Rich je na dovolené a neschvaluje. Nic se nekóduje, dokud plán neprojde.
 
 ## 1. Co se staví (a jak čtu zadání)
 
@@ -25,6 +25,13 @@ Zásahy do cizích souborů: jen **`scripts/main.gd`** (≈ 8 řádků, vytvoře
 
 **Poloha interiéru.** Slab je jen 7 m hluboký, takže místnosti by se do exteriéru nevešly. Interiér proto stojí jako **samostatná scéna mimo mapu** (návrh: střed `Vector3(737, 0, -400)`, ověřit, že tam nic nestojí a že to nezasahuje kopcové vlákno ani siluety města). Vstup přes zatmění (jako `BackStreet` na náměstí). Pohled: stávající řezový boční pohled (kamera před stěnou, hráč v režimu arény, WASD podle kamery); přední stěna chybí (řez), takže kamera vidí do místností. Okolí je uzavřené stěnami a stropem, takže zbytek světa nikde neprosvítá.
 
+### 2a. Souřadnice a návrat (podmínky Codexu 1–3)
+
+- Interiér leží na **x 640–850, z −400 ± 7** (trasa směřuje na +x, tedy jako hlavní ulice, kamera na +z). Vše je pod `Level.SQ_X0 − 3 = 917`, takže `Arena` (`x > SQ_X0 + 1`) nemůže spustit boj na náměstí; navíc se při vstupu nastaví `player.street_mode = true` (stejně jako Milan), což `Arena` respektuje. Ověří test (hráč uvnitř, `Arena.state` zůstane `OFF`).
+- Vstup: mise uloží `entry_pos` (pozice hráče u dveří, x ≈ 737, z ≈ 0) a po zatmění ho přenese na `(645, 0.05, −400)`. `player.arena_min/max` = obdélník právě aktivní místnosti (x rozsah místnosti, z −406,5…−393,5), mění se při průchodu dveřmi. Návrat vždy na `entry_pos`; chodba mezi místnostmi je součást obdélníku, nikdy není volný prostor.
+- Kamera: stávající `street_t` s `street_yaw = 0` (pohled podél −z, sklon −27°, offset +7,2 výš a +12,5 dozadu). Kamera je tedy nad hráčem a před ním, proto interiér **nemá strop ani přední stěnu** v zorném poli: strop jsou jen visící světelné panely a nosníky ve výšce ≥ 4 m. Zadní stěna je vysoká 7 m a nad ní kolem celého interiéru stojí obrácená tmavá „krabice“ (zadní a boční zástěny, bez předu), takže se v záběru nikdy neukáže terén ani obloha. Kritérium: v každé místnosti ze 3 poloh hráče (levý kraj, střed, pravý kraj) žádný pixel venkovního světa (kontrola snímkem a automaticky: kamera mimo krabici + ray z kamery do rohů záběru musí trefit interiér).
+- Smrt: v části 1 smrt = `Game.State.LOSE` → Enter načte celou scénu (příliš tvrdé pro volitelnou misi). Mise proto **zachytí smrt hráče uvnitř**: malý hák v `Player._die` (`death_hook: Callable`, při `inside` se místo `LOSE` zavolá hák; jediná změna v `player.gd`, ≈ 6 řádků). Hák zatmí, vymaže vetřelce, nastaví zdraví na plné, přenese hráče na začátek **aktuální místnosti** (checkpoint = poslední místnost, kterou hráč dočistil / vstoupil) a vlny té místnosti začnou znovu. Checkpoint se po dokončení místnosti posune; postup je jen v paměti (nic se neukládá na disk). Test: `--mall-test` zabije hráče v místnosti 3 a zkontroluje revive, vyčištěné vetřelce a stav `Game.state == PLAY`.
+
 ## 3. Trasa a místnosti (každá ≈ 24–40 m, hustota jako v části 1)
 
 1. **Vstupní hala + Potraviny/samoobsluha** (≈ 32 m): turnikety, pokladny, regály s konzervami, chladicí pulty, nákupní košíky a vozíky, zeleninové bedny, vážicí pult, ceníky Kčs, zavřená mříž, rozbitá výloha, rozsypané zboží. Boj 1: 3× runner z uliček mezi regály (regály dávají kryt).
@@ -38,6 +45,12 @@ Celkem ≈ 200 m trasy. Žádné nové typy vetřelců, žádná nová fyzika.
 
 ## 4. Vyvážení boje
 
+### 4a. Rozsah po stupních (podmínka Codexu 4 a 6)
+
+- **Stupeň A (povinný, hned použitelný):** místnost 1 (hala + samoobsluha), místnost 3 (elektro + hračky), místnost 6 (strojovna s ústřednou) spojené krátkými chodbami (~8 m), vstup a odchod, smrt/revive, hlášky. Max 6 nových Tripo kusů (pokladna, vozík, VZT/kotel, TV regál, automat, figurína).
+- **Stupeň B:** místnosti 2 (textil/obuv), 4 (sport/knihy + automat) a 5 (sklad), přidávané po jedné a **po dobrém review** předchozí. Zbylé Tripo kusy jen když to dovolí server a kredit.
+- **Bod rozhodnutí:** po stupni A se spustí audity a hodnocení; teprve když všichni hodnotitelé ≥ 8/10 a perf je v mezích, pokračuje se B. Strojovna je finále vždy (i ve stupni A), takže „skončit po páté místnosti“ znamená, že strojovna je poslední i při méně místnostech.
+
 - Vlny jako u Milana (max 3 živí, odstup 2,6 s, heavy jen na čistém poli).
 - Zdraví: jedno doplnění uprostřed (automat) + plné po splnění; mise je volitelná; checkpoint po každé čisté místnosti, aby smrt netrestala celou misi. Při odchodu uprostřed se vlna vrací k začátku místnosti, ne mise.
 - `--god --infammo` v automatickém testu; ruční/botí průchod aspoň jedné místnosti bez nich.
@@ -47,7 +60,7 @@ Celkem ≈ 200 m trasy. Žádné nové typy vetřelců, žádná nová fyzika.
 Poučení z `docs/homogenita_hodnoceni.md`: hlavní problém bývá **prázdná zem (spodních ~25 % záběru) a velké holé stěny**, ne chybějící textury. Proto:
 
 - Každá místnost má minimálně: 4 hlavní kusy nábytku/regálů, 8+ rekvizit na zemi (rozsypané zboží, bedny, košíky), 6+ nástěnných prvků (plakáty, ceníky, hodiny, cedule), 3 druhy světla (zářivky v podhledu, výlohy/televizory, nouzové světlo) a rozptyl drobností (papír, střepy, listí tam, kde je rozbitá výloha).
-- **Cíl měření:** před kódem změřit `tools/measure_density.gd` na části 1 (objekty a trojúhelníky na 100 m trasy) a postavit interiér tak, aby každá místnost měla **≥ 90 % hustoty části 1** (po přepočtu na 100 m). Hermes výsledky kontroluje.
+- **Cíl měření (přesně):** `tools/measure_density.gd` dává objekty a trojúhelníky na 100 m trasy po „binech“. Baseline = medián binů hlavní ulice části 1 (x 0–1000, mimo zákoutí). Pro místnost: viditelné objekty a trojúhelníky přepočtené na 100 m trasy místnosti (délka místnosti × 100 / délka) musí být **objekty ≥ 90 % a trojúhelníky 90–130 %** baseline (shora omezeno kvůli výkonu). Měření se doplní o **skutečné draw cally a čas snímku** (`--perftest` styl: `RenderingServer.get_rendering_info`) a o hodnocení snímků (Claude + Codex + Haiku popis, cíl ≥ 8/10). Čísla jsou jen podmínka nutná, ne dostatečná: rozhoduje hodnocení snímků. Hermes kontroluje počty a hlásí místnosti pod prahem.
 - Existující modely znovu: `wallshelf`, `wallunit`, `bookshelf`, `fridge`, `tvstand`, `crt`, `radio`, `boombox`, `coatrack`, `kitchen`, `plant`, `poster`, `chandelier`, `floorlamp`, `sofa`, `chair`, `desk`, `crate`, `crate_small`, `barrel`, `shop_a`, `samoska`, `junk_*`, `pizza_pile`.
 - **Texturní sada (Codex, `AGENTS.md`)**: linoleum se vzorem, kachlíky, podhled s panely, tapeta, beton, žíhaný plech, gumová podlaha. Codex dělá jen textury/assety, ne `.tscn`.
 - **Tripo jen na větší kusy** (10–12 kusů ≥ 1 m): pokladna, nákupní vozík, eskalátor, figurína, mrazicí pult, váha, kotel/VZT jednotka, nákladní výtah, vysokozdvižný vozík, automat na limonádu. Spouští se **výhradně přes `flock /tmp/richard-heavy.lock`** a nikdy souběžně s druhým vláknem. Spotřebu kreditu předem nahlásím koordinátorovi.
