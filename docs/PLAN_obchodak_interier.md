@@ -99,3 +99,9 @@ Poučení z `docs/homogenita_hodnoceni.md`: hlavní problém bývá **prázdná 
 3. Rozsah: 6 místností je horní mez; když hustota detailů pohltí čas, skončí mise po 5. místnosti a strojovna zůstane finále.
 4. Souběh s polem/stodolami: žádné sdílené soubory, zámek na těžké běhy.
 5. Výpadek modelu (`extra_usage_unavailable`): pokračovat z commitů a tohoto plánu a hlásit koordinátorovi.
+
+## 10. Schválení (2026-11-14)
+
+- **Codex**: SCHVALUJI S PODMÍNKAMI → zapracováno v bodech 2a, 4a, 5 (v2 plánu).
+- **Hermes** (lokální gpt, profil `gpt`): SCHVALUJI S PODMÍNKAMI. Jeho připomínky (nedeklarované `street_mode`, `arena_min/max`, `street_t`) jsem ověřil proti kódu: všechny existují (`player.gd:83,86`, `camera_rig.gd:9`), takže bez změny plánu. Rešerše rekvizit/nápisů byla nepoužitelná (opakování, stejné nápisy u všech oddělení); rekvizity vybírám z existujících modelů a vlastní znalosti dobového zařízení, číselnou kontrolu hustoty dělám sám (`measure_density.gd`) a Hermesovi dávám jen číselné kontroly.
+- **Koordinátor**: hák v `player.gd` povolen (malý, jen pro misi); po review Codexem push do `testing-v2` bez čekání na Richovo review, před pushem rebase kvůli vláknu polí.
