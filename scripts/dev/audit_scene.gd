@@ -58,6 +58,7 @@ static func run(tree: SceneTree, spec: String, mats: bool, look := false) -> voi
 static func _look(tree: SceneTree, x0: float, x1: float) -> void:
 	var tri := {"tiled": 0, "textured": 0, "flat": 0, "tripo": 0, "other": 0}
 	var flat_cols := {}
+	var flat_who := {}      # colour -> {node name: triangles}: which nodes carry the flat colour
 	for mi: MeshInstance3D in tree.current_scene.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or not mi.is_visible_in_tree():
 			continue
@@ -87,6 +88,10 @@ static func _look(tree: SceneTree, x0: float, x1: float) -> void:
 					if bc is Color:
 						var k := "#" + (bc as Color).to_html(false)
 						flat_cols[k] = int(flat_cols.get(k, 0)) + n
+						var who: Dictionary = flat_who.get(k, {})
+						var nn := "%s/%s" % [mi.get_parent().name if mi.get_parent() else "", mi.name]
+						who[nn] = int(who.get(nn, 0)) + n
+						flat_who[k] = who
 			elif m is StandardMaterial3D:
 				cls = "textured" if (m as StandardMaterial3D).albedo_texture != null else "flat"
 			tri[cls] += n
@@ -100,7 +105,9 @@ static func _look(tree: SceneTree, x0: float, x1: float) -> void:
 	var keys := flat_cols.keys()
 	keys.sort_custom(func(a, b): return flat_cols[a] > flat_cols[b])
 	for i in mini(8, keys.size()):
-		print("AUDIT-LOOK flat colour %s: %d triangles" % [keys[i], flat_cols[keys[i]]])
+		var names: Array = (flat_who[keys[i]] as Dictionary).keys()
+		names.sort_custom(func(a, b): return flat_who[keys[i]][a] > flat_who[keys[i]][b])
+		print("AUDIT-LOOK flat colour %s: %d triangles, mostly %s" % [keys[i], flat_cols[keys[i]], ", ".join(names.slice(0, 3))])
 
 static func _mat_name(mi: MeshInstance3D) -> String:
 	var m: Material = mi.material_override
