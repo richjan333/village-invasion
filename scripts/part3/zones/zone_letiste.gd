@@ -469,6 +469,8 @@ static func _hangar(k: Part2Kit) -> void:
 # Door leaf: panel seams, a dark kick plate, rivet rows, porthole windows and hazard stripes on the meeting edges (local coordinates of the door node).
 static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
 	var half := w * 0.25
+	for i in 12:      # corrugated bands across the leaf, alternating tones (the leaf was one flat colour)
+		dk.box(Vector3(0, 0.3 + i * 0.6, 0.14), Vector3(w * 0.5 - 0.4, 0.5, 0.02), Color("93a39d") if i % 2 == 0 else Color("6a7771"))
 	for i in range(1, 8):      # vertical panel seams
 		dk.box(Vector3(-half + i * (w * 0.5 / 8.0), 3.7, 0.15), Vector3(0.06, 7.2, 0.03), Color("9aa59f"))
 	dk.box(Vector3(0, 0.45, 0.15), Vector3(w * 0.5 - 0.3, 0.9, 0.04), Color("4f5a56"))      # kick plate
@@ -500,6 +502,26 @@ static func _hangar_front_detail(c: Part2Kit, w: float, mid: float) -> void:
 	for x in [mid - 9.0, mid + 9.0]:      # wall lamps either side of the middle
 		c.box(Vector3(x, 6.6, z + 0.2), Vector3(0.7, 0.18, 0.4), Color("3d4543"))
 		c.box(Vector3(x, 6.4, z + 0.3), Vector3(0.45, 0.12, 0.3), Color("ffe6b0"), Color("ffe6b0"), 1.2)
+	# big structure on the front: steel columns with base plates, a rust-red pipe run on brackets, X-bracing in the lintel, a cabinet with conduit, a caged ladder
+	for i in 7:
+		var cx := HANGAR_X0 + 0.5 + i * ((w - 1.0) / 6.0)
+		if absf(cx - HANGAR_DOOR_X) < 2.6:
+			continue      # the ZAMČENO sign hangs here
+		c.box(Vector3(cx, 4.5, z + 0.32), Vector3(0.38, 9.0, 0.3), Color("55615d"))
+		c.box(Vector3(cx, 0.12, z + 0.34), Vector3(0.6, 0.24, 0.5), Color("3f4845"))
+	c.box(Vector3(mid, 6.95, z + 0.55), Vector3(w * 0.7, 0.18, 0.18), Color("a8503a"))      # pipe run above the doors
+	for i in 9:
+		c.box(Vector3(mid - w * 0.33 + i * (w * 0.66 / 8.0), 6.95, z + 0.42), Vector3(0.08, 0.3, 0.2), Color("3f4845"))
+	for i in 3:      # X-bracing in the lintel bays
+		var bx := mid + (i - 1) * 11.0
+		for sgn in [-1.0, 1.0]:
+			c.box(Vector3(bx, 8.2, z + 0.05), Vector3(6.4, 0.1, 0.06), Color("4a5551")).rotation_degrees.z = sgn * 12.0
+	c.box(Vector3(HANGAR_X1 - 4.4, 1.5, z + 0.3), Vector3(0.9, 1.2, 0.4), Color("c8c2b0"))      # cabinet
+	c.box(Vector3(HANGAR_X1 - 4.4, 3.4, z + 0.2), Vector3(0.06, 3.2, 0.06), Color("3f4845"))      # conduit
+	c.box(Vector3(HANGAR_X1 - 3.0, 4.2, z + 0.3), Vector3(0.08, 8.4, 0.08), Color("4a5551"))
+	c.box(Vector3(HANGAR_X1 - 2.6, 4.2, z + 0.3), Vector3(0.08, 8.4, 0.08), Color("4a5551"))
+	for i in 20:
+		c.box(Vector3(HANGAR_X1 - 2.8, 0.6 + i * 0.4, z + 0.3), Vector3(0.4, 0.05, 0.05), Color("6a7671"))
 	# the left gable wall seen at a slant from the lane: ribs, a window band, roof vents, a pipe and a service door
 	var gx := HANGAR_X0 - 0.22
 	for i in 5:
