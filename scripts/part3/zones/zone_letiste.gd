@@ -444,6 +444,19 @@ static func _hangar_front_detail(c: Part2Kit, w: float, mid: float) -> void:
 	for x in [mid - 9.0, mid + 9.0]:      # wall lamps either side of the middle
 		c.box(Vector3(x, 6.6, z + 0.2), Vector3(0.7, 0.18, 0.4), Color("3d4543"))
 		c.box(Vector3(x, 6.4, z + 0.3), Vector3(0.45, 0.12, 0.3), Color("ffe6b0"), Color("ffe6b0"), 1.2)
+	# the left gable wall seen at a slant from the lane: ribs, a window band, roof vents, a pipe and a service door
+	var gx := HANGAR_X0 - 0.22
+	for i in 5:
+		c.box(Vector3(gx, 4.5, -4.5 - i * 3.6), Vector3(0.14, 9.0, 0.3), Color("6d7774"))      # ribs
+	for i in 4:
+		var gz := -6.2 - i * 3.6
+		c.box(Vector3(gx - 0.02, 6.4, gz), Vector3(0.05, 0.9, 2.0), Color("aab4af"))
+		c.box(Vector3(gx - 0.04, 6.4, gz), Vector3(0.05, 0.7, 1.8), Color("3a4a52"))
+	c.box(Vector3(gx - 0.03, 2.6, -5.0), Vector3(0.06, 2.4, 1.1), Color("4a5a56"))      # service door
+	c.box(Vector3(gx - 0.08, 3.9, -5.0), Vector3(0.14, 0.18, 1.4), Color("6d7774"))
+	c.box(Vector3(gx - 0.1, 4.5, -17.0), Vector3(0.16, 9.0, 0.16), Color("4f5a56"))      # pipe
+	for i in 3:
+		c.box(Vector3(gx - 0.04, 8.0, -7.0 - i * 4.0), Vector3(0.08, 0.5, 1.2), Color("56615d"))      # roof vents
 	# clutter at the foot: tyre stack, drums, a pallet with crates, a ladder, a hydrant, an oil stain (z stays behind the lane)
 	for i in 3:
 		c.prop("junk_tire", Vector3(HANGAR_X0 + 5.0, 0.18 + i * 0.3, HANGAR_Z + 0.9), 1.0, i * 40, false, false)
