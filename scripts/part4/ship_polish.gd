@@ -29,6 +29,9 @@ static func build(k: Part2Kit) -> void:
 	var f := Life.chunk(k, "ShipPolishEdge")
 	_ship_edge(f, rng)
 	Life.finish(f)
+	var h := Life.chunk(k, "ShipPolishCows")
+	_hall_cows(h, rng)
+	Life.finish(h)
 
 # ------------------------------------------------------------ the dome base
 static func _dome_face(d: Part2Kit, rng: RandomNumberGenerator) -> void:
@@ -211,3 +214,49 @@ static func _ship_edge(d: Part2Kit, rng: RandomNumberGenerator) -> void:
 				d.box(Vector3(x - 0.3, 0.55, z), Vector3(0.5, 0.1, 0.3), Color("c8423a"))
 				d.box(Vector3(x + 0.3, 0.52, z), Vector3(0.3, 0.05, 0.4), RIVET)
 		x += rng.randf_range(5.0, 9.0)
+
+# ------------------------------------------------------------ the cow hall
+# The bubbles hang on bare shelves (same geometry as Part4Build._hall: 3 tiers x 12, x0 + 5 + i * step): each gets a stall - a hay bed, a glowing cradle ring,
+# a feeding trough with feed on the shelf's lip and a number plate - with posts and rails between neighbours; the floor below gets bales, buckets and stools.
+static func _hall_cows(d: Part2Kit, rng: RandomNumberGenerator) -> void:
+	var x0 := Part4Build.HALL_X0
+	var x1 := Part4Build.HALL_X1
+	var n := 12
+	var step := (x1 - x0 - 10.0) / float(n - 1)
+	for tier in 3:
+		var y := 2.2 + tier * 3.6
+		var shelf_top := y - 1.38
+		for i in n:
+			var bx := x0 + 5.0 + i * step
+			var bz := -4.7 + ((i + tier) % 2) * 0.4
+			d.box(Vector3(bx, shelf_top + 0.07, bz), Vector3(1.9, 0.14, 1.3), Color("c9a95a").darkened(rng.randf_range(0.0, 0.25)))      # the hay bed
+			d.box(Vector3(bx + 0.3, shelf_top + 0.16, bz + 0.2), Vector3(0.8, 0.1, 0.6), Color("d8bd6a"))
+			var ring := d.cyl(Vector3(bx, shelf_top + 0.02, bz), 1.15, 0.05, Part4Build.TEAL, false, Part4Build.TEAL, 1.0)
+			ring.scale = Vector3(1.0, 1.0, 0.8)
+			d.box(Vector3(bx, shelf_top + 0.22, -3.35), Vector3(1.1, 0.34, 0.4), Part4Build.DARK)      # the trough
+			d.box(Vector3(bx, shelf_top + 0.4, -3.35), Vector3(0.95, 0.06, 0.28), Color("7a9a4a") if (i + tier) % 2 else Color("c9a95a"))
+			d.box(Vector3(bx, y + 1.55, -5.25), Vector3(0.9, 0.34, 0.06), Part4Build.DARK)      # the number plate on the back wall
+			AlienScript.apply(d.label("Ž-%d%02d" % [tier + 1, i + 1], Vector3(bx, y + 1.55, -5.21), 36, 0.0036, Part4Build.AMBER, Color("1a1220")))
+			if i < n - 1:      # post and rail between this stall and the next
+				var px := bx + step * 0.5
+				d.box(Vector3(px, y + 0.2, -4.6), Vector3(0.1, 3.0, 0.1), Color("6a7486"))
+				d.box(Vector3(px, y - 0.4, -4.1), Vector3(0.06, 0.06, 1.2), Color("6a7486"))
+		d.box(Vector3((x0 + x1) * 0.5, y + 2.0, -5.5), Vector3(x1 - x0 - 6.0, 0.08, 0.12), Part4Build.TEAL, Part4Build.TEAL, 0.9)      # a feed rail along the tier
+	# the floor under the racks: bales, buckets, stools, a hose
+	var x := x0 + 4.0
+	while x < x1 - 4.0:
+		match rng.randi() % 4:
+			0:
+				d.prop("hay", Vector3(x, 0.0, -3.8), 0.8, rng.randf_range(0, 360), false, false)
+			1:
+				d.cyl(Vector3(x, 0.28, -3.7), 0.26, 0.56, Color("c8423a") if rng.randf() < 0.5 else Color("2f6a86"), false)
+				d.cyl(Vector3(x + 0.7, 0.28, -3.5), 0.26, 0.56, Color("5c6778"), false)
+			2:
+				for leg in [-0.15, 0.15]:
+					d.cyl(Vector3(x + leg, 0.2, -3.6), 0.04, 0.4, Color("6a5a40"), false)
+				d.cyl(Vector3(x, 0.42, -3.6), 0.25, 0.06, Color("8a6a44"), false)
+				d.cyl(Vector3(x + 0.9, 0.3, -3.4), 0.2, 0.5, Color("e8e0c6"), false)      # a milk churn
+			3:
+				d.box(Vector3(x, 0.06, -3.7), Vector3(2.4, 0.1, 0.12), Color("1c1f26"))
+				d.box(Vector3(x + 1.2, 0.18, -3.7), Vector3(0.3, 0.3, 0.3), Part4Build.AMBER)
+		x += rng.randf_range(4.5, 7.5)
