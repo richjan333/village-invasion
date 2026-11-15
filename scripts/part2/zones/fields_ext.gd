@@ -28,14 +28,19 @@ static func build(holder: Node3D, x0: float, x1: float) -> void:
 	_fences_and_trees(kit)
 	_powerline(kit)
 
-# Low cover on the near verge, the same 14 m spacing the cover dash reaches; bales instead of sandbags in two places.
+# Low cover on the near verge, the same 14 m spacing the cover dash reaches; sandbags, bale walls, a loaded cart and pallet stacks take turns.
 static func _covers(kit: Part2Kit, world: Motion) -> void:
+	var custom := []
 	for i in COVER_X.size():
 		var x: float = COVER_X[i]
-		var model := "hay" if i in [2, 8] else "sandbags"
-		var prop := kit.prop(model, Vector3(x - (0.9 if model == "hay" else 0.0), Nature.height(x, 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
-		if prop:
-			Art.merge_static(prop, [])
+		match i % 4:
+			1: custom.append(["cover_bales", x, 1.5])
+			2: custom.append(["cover_cart", x, 1.5])
+			3: custom.append(["cover_pallets", x, 1.5])
+			_:
+				var prop := kit.prop("sandbags", Vector3(x, Nature.height(x, 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
+				if prop:
+					Art.merge_static(prop, [])
 		kit.solid(Vector3(x, 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
 		var span := Vector2(x - 1.3 + Part2.FRAME_B_X, x + 1.3 + Part2.FRAME_B_X)      # Game.covers are in world x (the fields' holder sits at FRAME_B_X)
 		Game.covers.append(span)
@@ -43,6 +48,11 @@ static func _covers(kit: Part2Kit, world: Motion) -> void:
 		var mark := kit.label("[C]", Vector3(x, 1.65, 1.8), 64, 0.006, Color("a5ebc6"))
 		mark.visible = false
 		world._marks.append(mark)
+	if not custom.is_empty():
+		var cover_root := Node3D.new()
+		cover_root.name = "Kryty_pole2"
+		world.add_child(cover_root)
+		Barns.build(cover_root, custom)
 	world.finish()
 
 # Two cows in the pen (the story is about missing cows), a parked Zetor in front of the hall and a milk-churn rack on the pen's corner.

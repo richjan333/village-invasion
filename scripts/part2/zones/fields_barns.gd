@@ -36,6 +36,9 @@ static func build(parent: Node3D, plan: Array) -> void:
 			"pen": pen(d, float(p[1]), float(p[2]), float(p[3]))      # [kind, x0, z of the front rail, x1]
 			"pyramid": pyramid(d, float(p[1]), float(p[2]))
 			"lean_to": lean_to(d, float(p[1]), float(p[2]))
+			"cover_bales": cover_bales(d, float(p[1]), float(p[2]))
+			"cover_cart": cover_cart(d, float(p[1]), float(p[2]))
+			"cover_pallets": cover_pallets(d, float(p[1]), float(p[2]))
 	var root := Node3D.new()
 	root.name = "FarmBuildings"
 	parent.add_child(root)
@@ -786,3 +789,26 @@ static func lean_to(d: Batch, cx: float, zc: float) -> void:
 	pitchfork(d, cx + w * 0.5 - 0.5, zf - 0.3, 0.15)
 	_stump(d, cx + 1.0, zf + 0.7)
 	mud(d, cx, zf + 0.9, 2.4)
+
+# ---------------------------------------------------------------- low cover for the hero lane (about 2.6 x 0.9 m footprint, the colliders are placed by the zone)
+
+static func cover_bales(d: Batch, x: float, z: float) -> void:
+	bale(d, Vector3(x - 0.65, 0.0, z), d.rng.randf_range(-4, 4))
+	bale(d, Vector3(x + 0.65, 0.0, z + 0.02), d.rng.randf_range(-4, 4))
+	bale(d, Vector3(x + d.rng.randf_range(-0.2, 0.2), 0.6, z), d.rng.randf_range(-6, 6))
+	d.box(Vector3(x - 1.5, 0.04, z + 0.5), Vector3(0.6, 0.03, 0.05), _pick(d, HAY), 25.0)
+
+static func cover_cart(d: Batch, x: float, z: float) -> void:
+	_cart(d, x, z)
+	for k in [-0.9, 0.0, 0.9]:
+		d.box(Vector3(x + k, 1.2, z), Vector3(0.7, 0.4, 0.8), _pick(d, HAY), d.rng.randf_range(-10, 10))
+	sack(d, x + 1.6, z + 0.5)
+
+static func cover_pallets(d: Batch, x: float, z: float) -> void:
+	for i in 4:
+		d.box(Vector3(x, 0.08 + i * 0.17, z), Vector3(2.4, 0.07, 0.95), _pick(d, WOOD), d.rng.randf_range(-3, 3))
+		for k in [-1.0, 0.0, 1.0]:
+			d.box(Vector3(x + k * 1.0, 0.03 + i * 0.17, z), Vector3(0.2, 0.08, 0.9), DARK_WOOD)
+	for i in 3:
+		sack(d, x - 0.7 + i * 0.7, z + 0.1, Color("b9aa80").lerp(Color("a79a74"), float(i) * 0.4))
+		d.box(Vector3(x - 0.7 + i * 0.7, 0.99, z + 0.1), Vector3(0.5, 0.3, 0.4), Color("b9aa80"))
