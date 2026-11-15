@@ -128,8 +128,8 @@ static func _mesh(type: int) -> ArrayMesh:
 	match type:
 		0:      # a low-poly blob, unit width: darker on the underside (fake contact shadow)
 			var sphere := SphereMesh.new()
-			sphere.radial_segments = 7
-			sphere.rings = 3
+			sphere.radial_segments = 10
+			sphere.rings = 5
 			sphere.radius = 0.5
 			sphere.height = 1.0
 			var arrays := sphere.get_mesh_arrays()
@@ -156,10 +156,20 @@ static func _mesh(type: int) -> ArrayMesh:
 				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_r)
 				st.set_color(Color(0.5, 0.5, 0.5)); st.add_vertex(base_l)
 				st.set_color(Color(1.0, 1.0, 1.0)); st.add_vertex(tip)
-		_:      # a flat patch, one quad
-			for p in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+		_:      # a flat patch: an irregular 10-gon fan (2026-11-15: the single quad read as a grey plate with hard corners), brighter in the middle, a little darker at the rim
+			var radii := [0.5, 0.38, 0.47, 0.33, 0.5, 0.41, 0.35, 0.48, 0.4, 0.46]
+			var n := radii.size()
+			for i in n:
+				var a0 := TAU * i / n
+				var a1 := TAU * (i + 1) / n
+				var r0: float = radii[i]
+				var r1: float = radii[(i + 1) % n]
 				st.set_color(Color.WHITE)
-				st.add_vertex(p)
+				st.add_vertex(Vector3.ZERO)
+				st.set_color(Color(0.82, 0.82, 0.82))
+				st.add_vertex(Vector3(cos(a0) * r0, 0, sin(a0) * r0))
+				st.set_color(Color(0.82, 0.82, 0.82))
+				st.add_vertex(Vector3(cos(a1) * r1, 0, sin(a1) * r1))
 	st.generate_normals()
 	var m := st.commit()
 	_meshes[type] = m

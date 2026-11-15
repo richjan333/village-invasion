@@ -57,6 +57,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.0, -24.0), Vector3(x1 - x0 + 40.0, 0.06, 74.0), Color("6f8a4c"))     # mown grass of the airfield
 	k.box(Vector3((x0 + x1) * 0.5, 0.025, -0.6), Vector3(x1 - x0, 0.05, 5.4), CONCRETE)                  # the apron road
 	_runway(k, x0, x1)
+	_apron_polish(k, x0, x1)
 	_gate(k)
 	_office(k)
 	_tower(k)
@@ -559,3 +560,70 @@ static func encounters() -> Array:
 
 static func evidence() -> Dictionary:
 	return {}
+
+# 2026-11-15 (airfield rated 7-7.5: "empty apron and an empty strip before the hangar"): the apron road gets expansion joints, patches, cracks, oil stains,
+# painted taxi marks and puddles; the grass strip in front of it gets low airfield props (tyre stacks, drums, cones, jerrycans, wheel chocks, a cable reel).
+static func _apron_polish(k: Part2Kit, x0: float, x1: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2594
+	var c := Life.chunk(k, "ApronPolish")
+	var x := x0 + 3.0
+	while x < x1 - 2.0:      # expansion joints across the apron every 6 m
+		c.box(Vector3(x, 0.056, -0.6), Vector3(0.06, 0.012, 5.4), Color("55585a"))
+		x += 6.0
+	for i in int((x1 - x0) / 5.0):      # patches, oil stains and cracks
+		var px := x0 + rng.randf() * (x1 - x0)
+		var pz := -0.6 + rng.randf_range(-2.3, 2.3)
+		match i % 3:
+			0:
+				var patch := c.box(Vector3(px, 0.058, pz), Vector3(rng.randf_range(1.0, 2.2), 0.012, rng.randf_range(0.6, 1.2)), Color("7a7d7a"))
+				patch.rotation_degrees.y = rng.randf_range(-6, 6)
+			1:
+				var oil := c.cyl(Vector3(px, 0.06, pz), rng.randf_range(0.3, 0.7), 0.01, Color("3a3d3f"), false)
+				oil.scale = Vector3(1.0, 1.0, 0.6)
+			2:
+				var crack := c.box(Vector3(px, 0.062, pz), Vector3(rng.randf_range(1.0, 2.4), 0.008, 0.04), Color("3d4042"))
+				crack.rotation_degrees.y = rng.randf_range(0, 180)
+	var tx := x0 + 4.0      # a dashed yellow taxi line along the middle of the apron and chevrons at the gate side
+	while tx < x1 - 4.0:
+		c.box(Vector3(tx, 0.064, -0.6), Vector3(1.6, 0.01, 0.12), Color("d6a93c"))
+		tx += 3.2
+	for i in 3:
+		var pud := c.cyl(Vector3(x0 + 20.0 + i * 60.0 + rng.randf_range(-6, 6), 0.062, -0.4 + rng.randf_range(-1.2, 1.2)), rng.randf_range(0.7, 1.2), 0.01, Color("4a5560"), false, Color("2a3540"), 0.2, true)
+		pud.scale = Vector3(1.0, 1.0, 0.5)
+	Life.finish(c)
+	var p := Life.chunk(k, "ApronProps")
+	var px := x0 + 5.0      # the near grass strip
+	var n := 0
+	while px < x1 - 6.0:
+		var z := 3.8 + rng.randf() * 1.4
+		match n % 5:
+			0:      # a stack of tyres
+				for t in 3:
+					var tyre := p.cyl(Vector3(px, 0.13 + t * 0.26, z), 0.42, 0.24, Color("1f2124"), false)
+					tyre.rotation_degrees.y = t * 20.0
+			1:      # a row of traffic cones
+				for t in 4:
+					p.cyl(Vector3(px + t * 0.9, 0.23, z), 0.18, 0.46, Color("e8743a"), false)
+					p.cyl(Vector3(px + t * 0.9, 0.3, z), 0.13, 0.08, Color("f2efe6"), false)
+			2:      # fuel drums and jerrycans
+				p.cyl(Vector3(px, 0.45, z), 0.32, 0.9, Color("3f6a4f"), false)
+				p.cyl(Vector3(px + 0.7, 0.45, z + 0.2), 0.32, 0.9, Color("a8503a"), false)
+				for j in 3:
+					p.box(Vector3(px + 1.4 + j * 0.35, 0.22, z), Vector3(0.28, 0.4, 0.14), Color("c8423a") if j % 2 == 0 else Color("d6a93c"))
+			3:      # wheel chocks and a cable reel
+				for j in 2:
+					p.box(Vector3(px + j * 0.7, 0.1, z), Vector3(0.5, 0.2, 0.25), Color("6a5a40"))
+				var reel := p.cyl(Vector3(px + 2.0, 0.5, z), 0.5, 0.2, Color("7a6a48"), false)
+				reel.rotation_degrees.x = 90.0
+				var hub := p.cyl(Vector3(px + 2.0, 0.5, z), 0.15, 0.24, Color("3f4442"), false)
+				hub.rotation_degrees.x = 90.0
+			4:      # a step ladder and a fire-extinguisher stand
+				p.box(Vector3(px, 0.6, z), Vector3(0.7, 0.05, 0.4), Color("c8c2b0"))
+				for j in [-0.3, 0.3]:
+					p.box(Vector3(px + j, 0.3, z), Vector3(0.05, 0.6, 0.4), Color("8a8c86"))
+				p.cyl(Vector3(px + 1.2, 0.3, z), 0.1, 0.6, Color("c8423a"), false)
+				p.box(Vector3(px + 1.2, 0.8, z), Vector3(0.5, 0.35, 0.04), Color("f2efe6"))
+		n += 1
+		px += rng.randf_range(7.0, 11.0)
+	Life.finish(p)
