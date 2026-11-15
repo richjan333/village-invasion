@@ -36,7 +36,6 @@ static func dress(id: String, idx: int, k: Part2Kit, ak: Part2Kit, mi: MallInter
 	_front_clutter(k, rng, x0, x1, id)
 	_extra_detail(k, rng, x0, x1, id)
 	wall_upper(k, rng, x0, x1, id)
-	_floor_extras(k, rng, x0, x1, id)
 
 # What stands at the front edge and on the lane's floor so the lower third of the picture is never bare: a runner carpet, carton pyramids, planters, bins,
 # queue posts, an A-board with the day's offer.
@@ -956,50 +955,3 @@ static func wall_upper(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: f
 				k.box(Vector3(bx, 6.1, BACK + 0.1), Vector3(2.8, 0.9, 0.04), Color("2b3841"))
 				for j in 6:
 					k.box(Vector3(bx - 1.1 + j * 0.44, 6.1, BACK + 0.14), Vector3(0.3, 0.3, 0.02), Color("40ff60") if j % 3 == 0 else Color("ffb030"), Color("ffd060"), 0.5)
-
-# 2026-11-15 (rated 6-7/10: "the lower third is a flat floor"): cross bands every 6 m, a medallion at the room's centre, a trail of slime footprints, hazard
-# tape or tile joints, and baskets / a cart at the front edge. Flat decals (< 0.03 m, they do not stop anybody), the few low props stand at the very edge.
-static func _floor_extras(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: float, id: String) -> void:
-	if OS.get_cmdline_user_args().has("--no-mall-floor"):      # dev: before/after pictures from the same build
-		return
-	var accent: Color = {"hall": Color("6f8a6b"), "textil": Color("5e4a30"), "elektro": Color("4d5359"), "sport": Color("8a6a40"), "sklad": Color("6a675f"), "machine": Color("4a4e55")}.get(id, Color("5a5e66"))
-	var zd := MallInterior.HALF_D * 2.0
-	var bx := x0 + 3.0
-	while bx < x1 - 2.0:
-		k.box(Vector3(bx, 0.017, CZ + 0.5), Vector3(0.16, 0.01, zd), accent)
-		k.box(Vector3(bx + 0.28, 0.017, CZ + 0.5), Vector3(0.05, 0.01, zd), accent.lightened(0.15))
-		bx += 6.0
-	var mx := (x0 + x1) * 0.5 + 3.0
-	if id != "sport":      # the sports hall has its own court circle
-		for r in [2.3, 1.7]:
-			k.cyl(Vector3(mx, 0.018, CZ + 0.6), r, 0.01, accent.lightened(0.2 if r > 2.0 else 0.0), false)
-		k.cyl(Vector3(mx, 0.02, CZ + 0.6), 1.5, 0.01, accent.darkened(0.1), false)
-		for a in 8:      # a star in the medallion
-			var star := k.box(Vector3(mx, 0.022, CZ + 0.6), Vector3(3.0, 0.01, 0.1), accent.lightened(0.25))
-			star.rotation_degrees.y = a * 22.5
-	var fx := x0 + rng.randf_range(4.0, 9.0)      # slime footprints: two alternating rows of small prints along the lane
-	for i in 16:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		var fp := k.cyl(Vector3(fx + i * 0.75, 0.02, CZ + 1.4 + side * 0.22 + sin(i * 0.4) * 0.3), 0.11, 0.01, Color("6b3f8f"), false)
-		fp.scale = Vector3(1.0, 1.0, 1.6)
-	if id in ["sklad", "machine"]:      # hazard tape along both lane edges
-		for edge in [CZ - 2.6, CZ + 2.9]:
-			var hx := x0 + 2.0
-			while hx < x1 - 2.0:
-				k.box(Vector3(hx, 0.02, edge), Vector3(0.45, 0.01, 0.2), Color("d6a93c"))
-				k.box(Vector3(hx + 0.5, 0.02, edge), Vector3(0.45, 0.01, 0.2), Color("2a2d33"))
-				hx += 1.0
-	var px := x0 + rng.randf_range(6.0, 10.0)      # baskets, a cart and a trolley of cartons at the very front edge
-	var n := 0
-	while px < x1 - 4.0:
-		match n % 3:
-			0:
-				_basket_stack(k, px, CZ + 4.75, 3 + rng.randi() % 3)
-				_basket_stack(k, px + 0.6, CZ + 4.75, 2)
-			1:
-				_cart(k, px, CZ + 4.7)
-			2:
-				for i in 3:
-					k.box(Vector3(px + i * 0.55, 0.3 + (i % 2) * 0.3, CZ + 4.75), Vector3(0.5, 0.5, 0.45), Color("b8955a") if i % 2 == 0 else Color("a8854c"))
-		n += 1
-		px += rng.randf_range(8.0, 12.0)
