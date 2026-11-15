@@ -150,10 +150,10 @@ static func bush(d: Batch, p: Vector3, s: float) -> void:
 	for i in 3:
 		var o := Vector3(d.rng.randf_range(-0.5, 0.5) * s, 0, d.rng.randf_range(-0.3, 0.3) * s)
 		var r := s * d.rng.randf_range(0.45, 0.7)
-		d.blob(p + o + Vector3(0, r * 0.75, 0), Vector3(r, r * 0.8, r), col.lightened(i * 0.04), 7, 0.22)
+		d.blob(p + o + Vector3(0, r * 0.75, 0), Vector3(r, r * 0.8, r), col.lightened(i * 0.04), 10, 0.2, 4)
 
 static func stone(d: Batch, p: Vector3, s: float) -> void:
-	d.blob(p + Vector3(0, s * 0.3, 0), Vector3(s, s * 0.55, s * 0.8), Color("5d6967").lerp(Color("6f7a72"), d.rng.randf()), 6, 0.3)
+	d.blob(p + Vector3(0, s * 0.3, 0), Vector3(s, s * 0.55, s * 0.8), Color("5d6967").lerp(Color("6f7a72"), d.rng.randf()), 9, 0.28, 4)
 	d.patch(p + Vector3(0.1, s * 0.82, 0), Vector2(s * 0.55, s * 0.45), Color("47684a"), 6)
 
 static func stump(d: Batch, p: Vector3, r: float) -> void:

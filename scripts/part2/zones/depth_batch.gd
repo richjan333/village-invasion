@@ -81,8 +81,7 @@ func frustum(p: Vector3, r0: float, r1: float, h: float, col: Color, seg := 6, a
 				tri(p + up * h, t0, t1, top_col if top_col.a > 0 else col.lightened(0.08), mid)
 
 # Irregular low-poly blob (crowns, bushes, stones): `rings` x `seg` jittered sphere.
-func blob(center: Vector3, radius: Vector3, col: Color, seg := 6, jitter := 0.18) -> void:
-	var rings := 3
+func blob(center: Vector3, radius: Vector3, col: Color, seg := 6, jitter := 0.18, rings := 3) -> void:      # more rings and segments = a rounder lump (the default 3 x 6 reads as a faceted block up close)
 	var pts: Array = []
 	var spin := rng.randf() * TAU
 	for r in range(rings + 1):
@@ -94,7 +93,7 @@ func blob(center: Vector3, radius: Vector3, col: Color, seg := 6, jitter := 0.18
 			row.append(center + Vector3(cos(u) * sin(v) * radius.x * j, cos(v) * radius.y * j, sin(u) * sin(v) * radius.z * j))
 		pts.append(row)
 	for r in rings:
-		var shade := col.lightened(0.07) if r == 0 else (col if r == 1 else col.darkened(0.15))
+		var shade := col.lightened(0.07) if r == 0 else (col if r * 3 < rings * 2 else col.darkened(0.15))
 		for i in seg:
 			var a: Vector3 = pts[r][i]
 			var b: Vector3 = pts[r][(i + 1) % seg]
