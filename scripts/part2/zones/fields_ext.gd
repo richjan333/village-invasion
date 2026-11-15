@@ -9,7 +9,8 @@ const Motion = preload("res://scripts/part2/zones/fields_motion.gd")
 const Barns = preload("res://scripts/part2/zones/fields_barns.gd")
 
 # [kind, x, z]; x is frame B's physical x (route 1548 .. 1748 of the stretch), z is the depth behind the lane.
-const PLAN := [["shed", 1574.0, -12.5], ["barn", 1613.0, -14.5], ["cottage", 1640.0, -11.5], ["hall", 1690.0, -14.0], ["stacks", 1722.0, -11.0]]
+const PLAN := [["shed", 1574.0, -12.5], ["barn", 1613.0, -14.5], ["cottage", 1640.0, -11.5], ["hall", 1690.0, -14.0], ["stacks", 1722.0, -11.0],
+	["fence", 1553.0, -6.6, 1566.0], ["fence", 1582.0, -6.9, 1607.0], ["fence", 1621.0, -6.6, 1634.0], ["fence", 1648.0, -6.8, 1678.0], ["fence", 1702.0, -6.6, 1714.0], ["fence", 1736.0, -6.8, 1746.0]]
 const COVER_X := [1560.0, 1574.0, 1588.0, 1602.0, 1616.0, 1630.0, 1644.0, 1658.0, 1672.0, 1686.0, 1700.0, 1714.0, 1728.0]
 const POLE_Z := -19.0
 
@@ -55,14 +56,6 @@ static func _chunk(kit: Part2Kit, title: String) -> Part2Kit:
 
 # Wooden fences between the yards and copses behind them; a windbreak across the end of the stretch hides the seam to the forest terrain.
 static func _fences_and_trees(kit: Part2Kit) -> void:
-	var fk := _chunk(kit, "Ploty_pole2")
-	var gaps := [[1553.0, 1566.0], [1582.0, 1607.0], [1621.0, 1634.0], [1648.0, 1678.0], [1702.0, 1714.0], [1736.0, 1746.0]]
-	for gp in gaps:
-		var x: float = gp[0]
-		while x < gp[1]:
-			fk.prop("fence", Vector3(x, 0, -6.4 - 0.9 * absf(sin(x * 0.7))), 1, 0, false, false)
-			x += 2.25
-	Scenery._merge(fk)
 	var tk := _chunk(kit, "Remizky_pole2")
 	var models := ["oak", "fruit_tree", "oak2", "pine", "fruit_tree", "oak"]
 	var spots := [[1552.0, -24.0], [1566.0, -27.0], [1596.0, -26.0], [1628.0, -25.0], [1660.0, -29.0], [1668.0, -25.0], [1708.0, -27.0], [1738.0, -17.0], [1744.0, -9.0], [1742.0, -23.0], [1736.0, -12.0]]

@@ -22,12 +22,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	# hay stacks and a field shed on the side
 	for x in [1990, 2034, 2140]:
 		k.prop("hay", Vector3(x, 0, -6.5), 1.1, x * 7, false, false)
-	var sh := Nature.height(2072.0, -13.0, Dressing.AMP_F) - 0.3      # the field shed stands on the bank, not floating over it
-	k.box(Vector3(2072, sh + 1.6, -13.0), Vector3(7.0, 3.2, 4.0), Color("6b5d45"))
-	k.box(Vector3(2072, sh + 3.35, -13.0), Vector3(7.6, 0.3, 4.6), P3Build.ROOF)
-	k.box(Vector3(2071, sh + 1.2, -10.98), Vector3(2.2, 2.4, 0.05), Color("4a3f2f"))
-	for i in 6:
-		k.box(Vector3(2069.0 + i * 1.2, sh + 1.6, -10.97), Vector3(0.06, 3.1, 0.04), Color("57493a"))
+	# the farm buildings of the longer fields carry on along the road: a hay shed on the bank and a timber barn with a cart (docs/pole_stodoly)
+	ZoneFields.Ext.Barns.build(k.root, [["shed", 2072.0, -13.0], ["barn", 2166.0, -16.0]])
 	# The mud (dark wet patches over the bumpy road, ruts, puddles that catch the dawn) is laid by P3Details.zetor.
 	P3Build.signpost(k, MUD_X0 - 6.0, 3.6, "POZOR! MELIORACE", Color("e0c050"), Color("2a2210"))
 	# The forest begins at the end of the road.

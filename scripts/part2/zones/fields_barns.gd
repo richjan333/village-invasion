@@ -31,6 +31,7 @@ static func build(parent: Node3D, plan: Array) -> void:
 			"cottage": cottage(d, g, float(p[1]), float(p[2]))
 			"hall": hall(d, g, float(p[1]), float(p[2]))
 			"stacks": stacks(d, float(p[1]), float(p[2]))
+			"fence": fence(d, float(p[1]), float(p[3]), float(p[2]))      # [kind, x0, z, x1]
 	var root := Node3D.new()
 	root.name = "FarmBuildings"
 	parent.add_child(root)
@@ -603,3 +604,24 @@ static func stacks(d: Batch, cx: float, zc: float) -> void:
 	mud(d, cx + 1.0, zc + 3.4, 6.0)
 	puddle(d, cx + 4.2, zc + 3.0, 1.5)
 	weeds(d, cx - 7.0, cx + 10.0, zc + 3.6, 18)
+
+# ---------------------------------------------------------------- picket fence (replaces the heavy fence prop: ~100 triangles per 2 m instead of ~1300)
+
+static func fence(d: Batch, x0: float, x1: float, z: float) -> void:
+	var x := x0
+	var lean := 0.0
+	while x < x1:
+		# a post every 2.2 m, two rails, pickets of varying height, the odd missing or crooked one
+		var post_h := d.rng.randf_range(1.15, 1.3)
+		d.box(Vector3(x, post_h * 0.5, z), Vector3(0.12, post_h, 0.12), _pick(d, GREY_WOOD).darkened(0.1), 0.0, Basis(Vector3(0, 0, 1), d.rng.randf_range(-0.04, 0.04)))
+		var end := minf(x + 2.2, x1)
+		for ry in [0.38, 0.85]:
+			d.box(Vector3((x + end) * 0.5, ry, z - 0.07), Vector3(end - x, 0.08, 0.05), _pick(d, GREY_WOOD).darkened(0.05), 0.0, Basis(Vector3(0, 0, 1), lean * 0.2))
+		var px := x + 0.2
+		while px < end - 0.08:
+			if d.rng.randf() > 0.07:
+				var ph := d.rng.randf_range(0.85, 1.05)
+				d.box(Vector3(px, ph * 0.5 + 0.04, z), Vector3(0.1, ph, 0.04), _pick(d, WOOD), 0.0, Basis(Vector3(0, 0, 1), d.rng.randf_range(-0.05, 0.05) + (0.18 if d.rng.randf() < 0.04 else 0.0)))
+			px += 0.22
+		lean = d.rng.randf_range(-0.1, 0.1)
+		x = end
