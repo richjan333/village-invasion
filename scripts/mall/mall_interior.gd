@@ -21,8 +21,14 @@ const LEAD := 5.0           # the entrance vestibule in front of the first room
 const ROOMS := [
 	{"id": "hall", "title": "Vstupní hala a samoobsluha", "len": 36.0,
 		"queue": ["runner", "runner", "runner", "runner"]},
+	{"id": "textil", "title": "Textil a obuv", "len": 34.0,
+		"queue": ["runner", "runner", "drone", "runner", "drone"]},
 	{"id": "elektro", "title": "Elektro a hračky", "len": 38.0,
 		"queue": ["runner", "runner", "heavy", "runner", "runner"]},
+	{"id": "sport", "title": "Sport a knihy", "len": 36.0,
+		"queue": ["runner", "runner", "runner", "drone", "runner", "drone"]},
+	{"id": "sklad", "title": "Sklad a nákladní výtah", "len": 28.0,
+		"queue": ["runner", "runner", "runner", "runner", "runner", "runner", "runner"]},
 	{"id": "machine", "title": "Strojovna", "len": 40.0,
 		"queue": ["runner", "drone", "heavy", "drone", "runner", "heavy"]},
 ]
@@ -33,7 +39,9 @@ const CONCRETE := Color("8c8a84")
 const DARK := Color("3b3f45")
 const STEEL := Color("7d8791")
 
+var anim_nodes: Array[Node3D] = []       # one per room: the moving parts (fans, bobbing lamps, shutters), toggled with the room
 var kit_nodes: Array[Node3D] = []        # one root per room (merged static meshes), toggled by MallMission with the player's position
+var item_counts: Array[int] = []        # kit pieces (boxes, cylinders, models, labels) per room before the merge: the number the density comparison uses
 var lights: Array = []                  # per room: Array[OmniLight3D]
 var shutters: Array = []                # per room (except the last): {"node": Node3D, "solid": Solid, "open": bool}
 var _anim: Array = []                   # {"node", "kind", "rate", "phase"}
@@ -79,14 +87,28 @@ func _build() -> void:
 		var anim := Node3D.new()
 		anim.name = "Anim_%s" % ROOMS[i].id
 		add_child(anim)
+		anim_nodes.append(anim)
 		var k := Part2Kit.new(root)
 		var ak := Part2Kit.new(anim)
 		_shell(i, k, ak)
 		var ls: Array = []
 		MallDress.dress(ROOMS[i].id, i, k, ak, self, ls)
 		lights.append(ls)
+		item_counts.append(root.find_children("*", "Node3D", true, false).size())
 		Art.merge_static(root, [])
+	_surround()
 	set_active_room(0)
+
+# A dark ground and far walls around the whole stage, so that the camera never sees the empty world beyond the end walls and the front edge.
+func _surround() -> void:
+	var cx := (OX + stage_x1()) * 0.5
+	var w := stage_x1() - OX + 120.0
+	var dk := Color("17181c")
+	var k := Part2Kit.new(self)
+	k.box(Vector3(cx, -0.4, CZ), Vector3(w, 0.2, 140.0), dk)
+	k.box(Vector3(OX - 30.0, 15.0, CZ), Vector3(2.0, 30.0, 140.0), dk)
+	k.box(Vector3(stage_x1() + 30.0, 15.0, CZ), Vector3(2.0, 30.0, 140.0), dk)
+	k.box(Vector3(cx, 15.0, CZ - 40.0), Vector3(w, 30.0, 2.0), dk)
 
 # Floor, back wall, the walls with doorways, the corridors, the skirting, the lamps, the invisible colliders.
 func _shell(i: int, k: Part2Kit, ak: Part2Kit) -> void:
@@ -96,21 +118,17 @@ func _shell(i: int, k: Part2Kit, ak: Part2Kit) -> void:
 	var cx := (x0 + x1) * 0.5
 	var last := i == ROOMS.size() - 1
 	var lobby := i == 0
-	# floor: two-tone lino squares in long strips, a darker kerb strip at the front
-	var tone_a := Color("b8b09a") if ROOMS[i].id != "machine" else Color("6c7077")
-	var tone_b := Color("a69f8a") if ROOMS[i].id != "machine" else Color("5f636a")
-	var step := 2.0
-	var n := int(ceil(w / step))
-	for s in n:
-		var xa := x0 + s * step
-		var xb := minf(xa + step, x1)
-		k.box(Vector3((xa + xb) * 0.5, -0.04, CZ + 0.5), Vector3(xb - xa - 0.02, 0.1, HALF_D * 2.0 + 1.0), tone_a if s % 2 == 0 else tone_b)
+	# floor: one slab in the room's base colour; the pattern (lino chequer, carpet tiles, parquet, court lines ...) is laid on it by MallDress.floor
+	var rid: String = ROOMS[i].id
+	k.box(Vector3(cx, -0.04, CZ + 0.5), Vector3(w, 0.1, HALF_D * 2.0 + 1.0), MallDress.floor_base(rid))
+	MallDress.floor_pattern(k, rid, x0, x1)
 	k.solid(Vector3(cx, -0.5, CZ), Vector3(w + 2.0, 1.0, HALF_D * 2.0 + 3.0))
 	# back wall: dado + plaster + a cornice band
 	k.box(Vector3(cx, WALL_H * 0.5, CZ - HALF_D - 0.3), Vector3(w + 0.8, WALL_H, 0.6), WALL)
-	k.box(Vector3(cx, 0.55, CZ - HALF_D + 0.02), Vector3(w, 1.1, 0.06), WALL_LOW if ROOMS[i].id != "machine" else Color("4a5a66"))
+	k.box(Vector3(cx, 0.55, CZ - HALF_D + 0.02), Vector3(w, 1.1, 0.06), WALL_LOW if rid != "machine" else Color("4a5a66"))
 	k.box(Vector3(cx, 1.12, CZ - HALF_D + 0.04), Vector3(w, 0.06, 0.1), Color("e8e0c6"))
 	k.box(Vector3(cx, 6.6, CZ - HALF_D + 0.1), Vector3(w, 0.16, 0.2), CONCRETE)
+	MallDress.wall_detail(k, rid, x0, x1)
 	k.box(Vector3(cx, 0.09, CZ - HALF_D + 0.06), Vector3(w, 0.18, 0.1), DARK)
 	# invisible blocks: the back zone (shelves, machines, the booth stand there) is not walkable, nor is the strip at the very front edge; the lane between is
 	k.solid(Vector3(cx, 3.0, (BACK_Z + LANE_BACK) * 0.5), Vector3(w + 2.0, 6.0, LANE_BACK - BACK_Z))
@@ -128,8 +146,8 @@ func _shell(i: int, k: Part2Kit, ak: Part2Kit) -> void:
 	for t in nt:
 		var tx := x0 + 3.0 + t * (w - 6.0) / maxf(float(nt - 1), 1.0)
 		for tz in [-3.4, 2.4]:
-			k.box(Vector3(tx, 5.7, CZ + tz), Vector3(2.4, 0.08, 0.3), tube, tube, 1.8)
-			k.box(Vector3(tx, 5.85, CZ + tz), Vector3(2.5, 0.05, 0.4), DARK)
+			k.box(Vector3(tx, 6.6, CZ + tz), Vector3(2.4, 0.08, 0.3), tube, tube, 1.8)
+			k.box(Vector3(tx, 6.75, CZ + tz), Vector3(2.5, 0.05, 0.4), DARK)
 			for rod in [-1.0, 1.0]:
 				k.box(Vector3(tx + rod * 1.0, 6.7, CZ + tz), Vector3(0.04, 1.6, 0.04), DARK)
 
@@ -142,6 +160,8 @@ func _end_wall(k: Part2Kit, x: float, doorway: bool, room: int) -> void:
 			var zc: float = CZ + sgn * (DOOR_HALF + seg * 0.5)
 			var hh := WALL_H if sgn < 0.0 else 1.2      # the front half of a wall is a low partition: the camera looks in over it
 			k.box(Vector3(x, hh * 0.5, zc), Vector3(th, hh, seg + 0.6), WALL)
+			if sgn > 0.0:
+				k.box(Vector3(x, hh + 0.03, zc), Vector3(th + 0.12, 0.08, seg + 0.7), DARK)      # a dark capping rail
 			k.solid(Vector3(x, 3.0, zc), Vector3(th + 0.3, 6.0, seg + 1.0))
 		k.box(Vector3(x, 5.9 + (WALL_H - 5.9) * 0.5, CZ - DOOR_HALF * 0.5), Vector3(th, WALL_H - 5.9, DOOR_HALF), WALL)      # the lintel above the back half of the doorway
 	else:
@@ -156,6 +176,8 @@ func _corridor(k: Part2Kit, ak: Part2Kit, x: float, i: int) -> void:
 		var zc: float = CZ + sgn * (DOOR_HALF + 0.3)
 		var hh := WALL_H if sgn < 0.0 else 1.1      # the front wall of a corridor is a low partition (the camera looks in over it)
 		k.box(Vector3(cx, hh * 0.5, zc), Vector3(GAP, hh, 0.6), WALL)
+		if sgn > 0.0:
+			k.box(Vector3(cx, hh + 0.03, zc), Vector3(GAP, 0.08, 0.72), DARK)
 		k.box(Vector3(cx, 0.55, zc - sgn * 0.31), Vector3(GAP, 1.1, 0.04), WALL_LOW)
 		k.solid(Vector3(cx, 3.0, zc), Vector3(GAP + 0.4, 6.0, 0.9))
 	k.box(Vector3(cx, -0.04, CZ + 0.5), Vector3(GAP, 0.1, HALF_D * 2.0 + 1.0), Color("7d7766"))      # (as deep as the rooms: the camera sees the floor over the low front wall)
@@ -197,6 +219,7 @@ func set_active_room(i: int) -> void:
 	for r in kit_nodes.size():
 		var near := absi(r - i) <= 1
 		kit_nodes[r].visible = near
+		anim_nodes[r].visible = near
 		for l in lights[r]:
 			(l as Light3D).visible = r == i or absi(r - i) == 1
 

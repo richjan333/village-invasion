@@ -19,7 +19,7 @@ const GIVE_UP_X := 790.0       # the hero walked past without going in: the prom
 const MAX_ALIVE := 3
 const SPAWN_GAP := 2.4
 const HEAL_AMOUNT := 40
-const HEAL_AFTER := 1          # the first-aid station stands in the corridor after this room
+const HEAL_AFTER := 3          # the first-aid station stands in the corridor after this room
 
 enum S { WAIT, CALLED, INSIDE, DONE }
 enum R { ENTER, FIGHT, CLEAR }
@@ -114,7 +114,7 @@ func interact(it: Dictionary) -> bool:
 				level.remove_interactable(ID_HEAL)
 			return true
 		ID_SIREN:
-			if interior_active() and not _busy:
+			if interior_active() and not _busy and room == MallInterior.ROOMS.size() - 1 and rstate == R.CLEAR:
 				_finish()
 			return true
 	return false
@@ -295,8 +295,14 @@ func _say_room_intro() -> void:
 	match String(_room_data().id):
 		"hall":
 			Game.say("Rolety sjely dolů! Z uliček mezi regály se ozývá cupitání.", 3.2)
+		"textil":
+			Game.say("Mezi věšáky se něco pohnulo. Figuríny se dívají na Káju.", 3.2)
 		"elektro":
 			Game.say("Televize se samy zapnuly. Mezi regály se pohybuje něco velkého.", 3.2)
+		"sport":
+			Game.say("Míče se kutálejí samy. Ze stropu ťukají drony.", 3.2)
+		"sklad":
+			Game.say("Nákladní výtah zaskřípal a z šachty se hrnou vetřelci!", 3.2)
 		"machine":
 			Game.say("Strojovna hučí a syčí. A něco tu na tebe čeká.", 3.2)
 
@@ -349,19 +355,56 @@ func _revive() -> void:
 	Game.say("Kája se probral na zemi v obchoďáku. Zkus to znovu.", 2.6)
 	await _fade(0.0, 1.0, 0.6)
 	_clear_enemies()
+	level.remove_interactable(ID_SIREN)
+	level.remove_interactable(ID_HEAL)
 	player.heal(Player.MAX_HEALTH)
+	# the checkpoint is the room the hero is in; a room he had already cleared counts as passed (he starts the next one, or stays in the cleared plant room)
+	var last := MallInterior.ROOMS.size() - 1
+	var was_clear := rstate == R.CLEAR
+	if was_clear and room < last:
+		room += 1
 	var x0 := MallInterior.room_x0(room)
 	player.respawn(Vector3(x0 + (3.0 if room == 0 else 2.5), 0.05, MallInterior.CZ))
 	player.set_arena(true)
 	player.street_mode = true
 	player.locked = true
 	_begin_room(false)
+	if was_clear and room == last:
+		rstate = R.CLEAR
+		_prompt(ID_SIREN, MallInterior.room_x1(room) - 3.0, MallInterior.CZ - 3.4, "vypnout sirénu", 3.0)
 	cam.call("snap")
 	await _fade(1.0, 0.0, 0.5)
 	player.locked = false
 	_busy = false
 
 # ------------------------------------------------------------------ dev
+
+# Dev: what is on screen in the x/z box: mesh instances, triangles, MultiMesh instances (for the density comparison of docs/PLAN_obchodak_interier.md, point 5).
+func _probe(x0: float, x1: float, z0: float, z1: float) -> Dictionary:
+	var objs := 0
+	var tris := 0
+	var cache := {}
+	for mi: MeshInstance3D in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var c := mi.global_position
+		var bb := mi.global_transform * mi.get_aabb()
+		c = bb.get_center()
+		if c.x < x0 or c.x > x1 or c.z < z0 or c.z > z1 or c.y < -1.0 or c.y > 12.0:
+			continue
+		objs += 1
+		var m := mi.mesh
+		if not cache.has(m):
+			var t := 0
+			for sidx in m.get_surface_count():
+				var arr := m.surface_get_arrays(sidx)
+				if arr.is_empty():
+					continue
+				var idx = arr[Mesh.ARRAY_INDEX]
+				t += (idx.size() if idx != null and idx.size() > 0 else arr[Mesh.ARRAY_VERTEX].size()) / 3
+			cache[m] = t
+		tris += int(cache[m])
+	return {"objs": objs, "tris": tris}
 
 # Dev: --mall-view=<dir> (with --skipintro --god --nospawn): walks the three positions of every room without fights, screenshots into <dir>, quits.
 func dev_view(out: String) -> void:
@@ -371,6 +414,14 @@ func dev_view(out: String) -> void:
 	player.god = true
 	player.global_position = Vector3(DOOR_X, 1.05, 0.0)
 	state = S.CALLED
+	var dens: Array[String] = []
+	for bx in [120.0, 300.0, 450.0, 600.0, 700.0, 780.0]:      # the street of part 1 for comparison: a 36 m window round the hero (the length of a room)
+		player.global_position = Vector3(bx, 1.05, 0.0)
+		await get_tree().create_timer(1.6).timeout
+		var sfps := Engine.get_frames_per_second()
+		var pr := _probe(bx - 18.0, bx + 18.0, -40.0, 14.0)
+		dens.append("STREET x=%d fps=%d objs=%d tris=%d per100m: objs=%d tris=%d draws=%d" % [bx, sfps, pr.objs, pr.tris, pr.objs * 100 / 36, pr.tris * 100 / 36, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	player.global_position = Vector3(DOOR_X, 1.05, 0.0)
 	await get_tree().create_timer(0.5).timeout
 	interact({"id": ID_ENTER})
 	await get_tree().create_timer(3.0).timeout
@@ -384,11 +435,24 @@ func dev_view(out: String) -> void:
 			room = i
 			interior.set_active_room(i)
 			await get_tree().create_timer(1.3).timeout
+			var rfps := 0
+			if k == 1:
+				await get_tree().create_timer(2.0).timeout
+				rfps = int(Engine.get_frames_per_second())
 			shot.call("room%d_%s_%d" % [i + 1, MallInterior.ROOMS[i].id, k + 1])
+			if k == 1:
+				var pr := _probe(x0, x1, MallInterior.CZ - 8.0, MallInterior.CZ + 8.0)
+				var ln := x1 - x0
+				dens.append("ROOM %s len=%d items=%d (per 100 m: %d) objs=%d tris=%d per100m: objs=%d tris=%d draws=%d fps=%d" % [MallInterior.ROOMS[i].id, ln, interior.item_counts[i], interior.item_counts[i] * 100 / ln, pr.objs, pr.tris, pr.objs * 100 / ln, pr.tris * 100 / ln, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), rfps])
 		if i < MallInterior.ROOMS.size() - 1:      # the corridor to the next room
 			player.global_position = Vector3(x1 + MallInterior.GAP * 0.5, 0.05, MallInterior.CZ)
 			await get_tree().create_timer(1.3).timeout
 			shot.call("room%d_corridor" % (i + 1))
+	var f := FileAccess.open("%s/density.txt" % out, FileAccess.WRITE)
+	for ln in dens:
+		print(ln)
+		f.store_line(ln)
+	f.close()
 	print("MALLVIEW done")
 	get_tree().quit(0)
 
