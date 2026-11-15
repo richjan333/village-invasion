@@ -1,7 +1,7 @@
 # Plán po playtestu 2026-11-15
 
 Zdroj: Richovy poznámky z dnešního testu (`PLAYTEST_POZNAMKY.md`, 58 bodů, níže jako **#1–#58** v pořadí v souboru) + dohledané starší poznámky (kap. 2).
-Nic z toho zatím není implementováno. Úkoly se dělají **sériově**, jeden po druhém.
+Nic z toho zatím není implementováno; implementace začne až na výslovnou Richovu žádost. Úkoly se dělají **sériově**, jeden po druhém.
 
 ## 1. Jak se to bude dělat
 
@@ -38,11 +38,11 @@ Prošel jsem `docs/`, `git log` větve `testing-v2` a 1161 Richových zpráv v h
 
 Ostatní body z dnešního seznamu jsou nové a jsou jen v kap. 4.
 
-## 3. Rozhodnutí pro Richa (než se začne)
+## 3. Rozhodnutí Richa (odsouhlaseno 2026-11-15 21:10: D1, D2, D3 tak, jak je doporučeno)
 
-- **D1 – obchvat boční uličkou před náměstím (#15).** Rich se kloní ke zrušení. Doporučuji **zrušit** a jít rovnou na náměstí; tím odpadá spousta chyb (průchod panelákem, kolize, výhled do pozadí). Závisí na tom #7 (Milan, boční ulička): pokud obchvat zrušíme, přesune se záchrana Milana na travnatou odbočku mezi baráky s malým plácem (nová malá scéna), ne do „klasické ulice“.
-- **D2 – Boženka v JZD (#48).** Doporučuji budku nechat a Boženku dát dovnitř (okénko).
-- **D3 – poškození rodinných domů (#5).** Doporučuji zkusit na dvou až třech domech (ploty, ožehlá fasáda, hořící strom jen při dobře vypadajícím ohni), a pokud oheň nebude vypadat dobře, vypnout.
+- **D1 – ROZHODNUTO: obchvat boční uličkou před náměstím (#15) se ruší.** Rich se klonil ke zrušení, doporučení **zrušit** potvrzeno a jít rovnou na náměstí; tím odpadá spousta chyb (průchod panelákem, kolize, výhled do pozadí). Závisí na tom #7 (Milan, boční ulička): pokud obchvat zrušíme, přesune se záchrana Milana na travnatou odbočku mezi baráky s malým plácem (nová malá scéna), ne do „klasické ulice“.
+- **D2 – ROZHODNUTO: Boženka v JZD (#48) bude uvnitř budky** (budka zůstává, okénko).
+- **D3 – ROZHODNUTO: poškození rodinných domů (#5) se zkusí** na dvou až třech domech (ploty, ožehlá fasáda, hořící strom jen při dobře vypadajícím ohni), a pokud oheň nebude vypadat dobře, vypnout.
 
 ## 4. Plán po zónách (s prioritou)
 
@@ -66,9 +66,9 @@ Priorita: **P0** blokující/rozbité (hráč se zasekne, bliká, překrývání
 | B4 | Chybí kanalizační roura pod silnicí – prověřit řez silnicí (zachovat „řez“ i v části se sídlištěm). | P1 | Codex prověří, Claude rozhodne | #6, #22 |
 | B5 | Poškození rodinných domů čím dál víc (ploty, fasády, hořící strom). Zkouška na 2–3 domech, ohně musí vypadat dobře. | P3 | Claude (design) + Codex | #5, D3 |
 | B6 | Za barikádou s dalším člověkem: jalové titulky dole (vojáci v zákopech). | P2 | Codex (texty) | #8 |
-| B7 | Boční ulička s Milanem: předělat na travnatou odbočku s malým plácem. **Závisí na D1.** | P1 | Claude (scéna) | #7, D1 |
+| B7 | Boční ulička s Milanem: předělat na travnatou odbočku s malým plácem. **D1 rozhodnuto (obchvat zrušen).** | P1 | Claude (scéna) | #7, D1 |
 | B8 | Před náměstím hořící zničené auto (Škoda 105; model je). | P2 | Codex | #9 |
-| B9 | **Rozhodnutí o obchvatu** před náměstím (zrušit?) a následná úprava přechodu na náměstí. | **P1** | Claude + Rich (D1) | #15 |
+| B9 | **Obchvat před náměstím zrušen (D1)**; upravit přechod z ulice rovnou na náměstí. | **P1** | Claude + Rich (D1) | #15 |
 
 ### C. Sídliště, hospoda, obchoďák, náměstí
 | ID | Bod | Pr. | Kdo | Zdroj |
