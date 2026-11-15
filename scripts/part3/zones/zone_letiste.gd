@@ -271,6 +271,20 @@ static func _tower(k: Part2Kit) -> void:
 			var h: float = FLOOR_Y[lvl + 1] - 0.4 - bottom
 			c.box(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 4.1), CONCRETE)
 			c.solid(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 3.0))
+	# the outer faces of the side walls were two bare slabs: floor bands, small windows with frames, downpipes and a plinth
+	for side in [-1.0, 1.0]:
+		var ox: float = (XL - 0.5 if side < 0.0 else XR + 0.5) + side * 0.03
+		c.box(Vector3(ox, 0.3, -0.45), Vector3(0.08, 0.6, 4.1), Color("5f6865"))
+		c.box(Vector3(ox + side * 0.03, 5.5, 1.45), Vector3(0.12, 11.0, 0.14), Color("4a5551"))
+		for lvl in 3:
+			var wy: float = FLOOR_Y[lvl + 1] - 0.9
+			c.box(Vector3(ox, wy, -0.45), Vector3(0.08, 0.28, 4.1), Color("767f7c"))
+			if lvl == 0:
+				continue
+			for wz in [-1.6, -0.3, 1.0]:
+				var gy: float = FLOOR_Y[lvl] + 1.9
+				c.box(Vector3(ox, gy, wz), Vector3(0.08, 1.25, 1.0), Color("a8b4b0"))
+				c.box(Vector3(ox + side * 0.03, gy, wz), Vector3(0.08, 1.05, 0.8), Color("2f3f46"))
 	for f in FLIGHTS:
 		_flight(c, f)
 	_rooms(k, c)
