@@ -22,6 +22,8 @@ var _storm_light: OmniLight3D
 var _bolt: Node3D
 var _rain: MeshInstance3D
 var _liner: Node3D
+var _patrol: Array[Node3D] = []      # 2026-11-15: alien scouts and spires in the cloud sea (it was cloud and nothing else)
+var _patrol_base: Array[Vector3] = []
 var _sun: Node3D
 var _next_flash := 3.0
 var _flash := 0.0
@@ -50,6 +52,7 @@ func build() -> void:
 	_build_rainbow()
 	_build_storm()
 	_build_liner()
+	_build_patrol()
 
 func update(cam: Vector3, clock: float) -> void:
 	visible = cam.x > X0 - 300.0 and cam.x < X1 + 300.0
@@ -66,6 +69,7 @@ func update(cam: Vector3, clock: float) -> void:
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (4.0 + 5.0 * fposmod(b.z * 3.7, 1.0))), Vector3(x, b.y + sin(clock * 0.3 + i * 1.7) * 1.2, 10.0 + 12.0 * fposmod(b.z * 1.9, 1.0))))
 	_rainbow.visible = absf(cam.x - RAINBOW_X) < 900.0
 	_liner.visible = cam.x > 1700.0 and cam.x < 3700.0
+	_patrol_tick(cam, clock)
 	_liner.position = Vector3(cam.x + lerpf(-420.0, 420.0, fposmod(clock / 70.0, 1.0)), FlightRoute.cruise_y(cam.x) + 120.0, -380.0)
 	_flash_tick(cam, clock)
 
@@ -422,3 +426,88 @@ func _build_liner() -> void:
 	trail.material_override = tm
 	_liner.add_child(trail)
 	add_child(_liner)
+
+# ------------------------------------------------------------ the approach to the ship (2026-11-15, rated 2-5/10: "only clouds")
+# Alien scout saucers drift at different depths and heights, and a few lamp-lit spires stand in the cloud sea: landmarks that give the clouds a scale and
+# say where the mother ship is. Decoration only, nothing near the plane (z < -40).
+func _build_patrol() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5511
+	var hull := StandardMaterial3D.new()
+	hull.albedo_color = Color(0.2, 0.2, 0.3)
+	hull.metallic = 0.4
+	hull.roughness = 0.5
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.3, 0.9, 1.0)
+	glow.emission_enabled = true
+	glow.emission = Color(0.3, 0.9, 1.0)
+	glow.emission_energy_multiplier = 2.0
+	var pink := StandardMaterial3D.new()
+	pink.albedo_color = Color(1.0, 0.3, 0.6)
+	pink.emission_enabled = true
+	pink.emission = Color(1.0, 0.3, 0.6)
+	pink.emission_energy_multiplier = 2.0
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.4, 0.42, 0.5)
+	for m in [hull, glow, pink, steel]:      # the fog is thick in the cloud sea: landmarks keep their colour
+		m.disable_fog = true
+	for i in 9:      # scouts
+		var x := 3300.0 + i * 220.0 + rng.randf_range(-40.0, 40.0)
+		var sc := Node3D.new()
+		var disc := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.0
+		sm.height = 2.0
+		disc.mesh = sm
+		disc.scale = Vector3(7.0, 1.3, 7.0)
+		disc.material_override = hull
+		sc.add_child(disc)
+		var dome := MeshInstance3D.new()
+		var dm := SphereMesh.new()
+		dm.radius = 1.0
+		dm.height = 2.0
+		dome.mesh = dm
+		dome.scale = Vector3(2.6, 1.6, 2.6)
+		dome.position.y = 1.0
+		dome.material_override = glow
+		sc.add_child(dome)
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 6.0
+		tm.outer_radius = 6.6
+		ring.mesh = tm
+		ring.scale = Vector3(1.0, 0.5, 1.0)
+		ring.material_override = pink if i % 2 == 0 else glow
+		sc.add_child(ring)
+		var base := Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-6.0, 26.0), -rng.randf_range(40.0, 100.0))
+		sc.position = base
+		sc.scale = Vector3.ONE * rng.randf_range(1.3, 2.2)
+		add_child(sc)
+		_patrol.append(sc)
+		_patrol_base.append(base)
+	for i in 6:      # spires with a lamp
+		var x := 3500.0 + i * 280.0 + rng.randf_range(-50.0, 50.0)
+		var sp := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 2.2
+		cm.bottom_radius = 5.0
+		cm.height = 120.0
+		sp.mesh = cm
+		sp.material_override = steel
+		sp.position = Vector3(x, FlightRoute.cruise_y(x) + 30.0, -rng.randf_range(160.0, 260.0))
+		add_child(sp)
+		var lamp := MeshInstance3D.new()
+		var lm := SphereMesh.new()
+		lm.radius = 3.0
+		lm.height = 6.0
+		lamp.mesh = lm
+		lamp.material_override = pink
+		lamp.position.y = 62.0
+		sp.add_child(lamp)
+
+func _patrol_tick(cam: Vector3, clock: float) -> void:
+	for i in _patrol.size():
+		var b := _patrol_base[i]
+		_patrol[i].visible = absf(b.x - cam.x) < 900.0
+		_patrol[i].position = b + Vector3(sin(clock * 0.15 + i) * 14.0, sin(clock * 0.4 + i * 1.3) * 2.0, 0.0)
+		_patrol[i].rotation.y = clock * 0.5 + i
