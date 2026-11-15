@@ -17,12 +17,12 @@ static var density := _arg_density()
 const PROFILE := {
 	"estate": {"n": [0.88, 0.0, 1.25], "ground": 0.0, "rock": ["8a8c84", "6e706a", "a09a8a"], "tuft": ["6f8a4c", "8a9a5a"], "flat": ["5c5a50", "7a6e58", "8d8a80"]},
 	"industry": {"n": [1.12, 0.0, 1.25], "ground": 0.0, "rock": ["7c7e78", "5f615c", "9a9486"], "tuft": ["6f8a4c", "7f8f52"], "flat": ["4a4a44", "6a5a46", "8a867a"]},
-	"fields": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"]},
-	"forest": {"n": [1.25, 2.0, 2.25, 1.4], "fern": ["3f6a3a", "4f7a3c", "5a8a44", "2f5a34"], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"]},
-	"jzd": {"n": [1.25, 1.25, 1.75], "ground": 0.0, "rock": ["6a5a46", "7a7a70", "5a5242"], "tuft": ["6a8a44", "a2b05a"], "flat": ["4a4034", "b9a15f", "3a342c"]},
-	"zetor": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"]},
-	"les3": {"n": [1.25, 2.0, 2.25, 1.4], "fern": ["3f6a3a", "4f7a3c", "5a8a44", "2f5a34"], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "4f7a3c", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"]},
-	"pole3": {"n": [1.25, 2.5, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a8c82", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "a2b05a", "f2efe6"], "flat": ["c9b06a", "b09a58", "7a6e44"]},
+	"fields": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"], "lane": {"y": 0.004, "n": [0.05, 0.3], "rut": ["6a5a42", "5a4a36"], "patch": ["7a6246", "5a4a36", "8a7a5a", "4a5a6a"]}},
+	"forest": {"n": [1.25, 2.0, 2.25, 1.4], "fern": ["3f6a3a", "4f7a3c", "5a8a44", "2f5a34"], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"], "lane": {"y": 0.004, "n": [0.06, 0.4], "rut": ["4a3a2c", "3a3026"], "patch": ["5a4630", "3a3026", "6a5a3a", "3a4a58"]}},
+	"jzd": {"n": [1.25, 1.25, 1.75], "ground": 0.0, "rock": ["6a5a46", "7a7a70", "5a5242"], "tuft": ["6a8a44", "a2b05a"], "flat": ["4a4034", "b9a15f", "3a342c"], "lane": {"y": 0.12, "n": [0.05, 0.3], "rut": ["3c4244", "4a504d"], "patch": ["9aa09a", "4a504d", "2b3033", "3a4a58"]}},
+	"zetor": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"], "lane": {"y": 0.004, "n": [0.05, 0.3], "rut": ["6a5a42", "5a4a36"], "patch": ["7a6246", "5a4a36", "8a7a5a", "4a5a6a"]}},
+	"les3": {"n": [1.25, 2.0, 2.25, 1.4], "fern": ["3f6a3a", "4f7a3c", "5a8a44", "2f5a34"], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "4f7a3c", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"], "lane": {"y": 0.004, "n": [0.06, 0.4], "rut": ["4a3a2c", "3a3026"], "patch": ["5a4630", "3a3026", "6a5a3a", "3a4a58"]}},
+	"pole3": {"n": [1.25, 2.5, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a8c82", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "a2b05a", "f2efe6"], "flat": ["c9b06a", "b09a58", "7a6e44"], "lane": {"y": 0.004, "n": [0.05, 0.3], "rut": ["6a5a42", "5a4a36"], "patch": ["7a6246", "5a4a36", "8a7a5a", "4a5a6a"]}},
 	"letiste": {"n": [1.12, 2.25, 1.25], "ground": 0.03, "rock": ["8a8c82", "7a7c72", "a09a8a"], "tuft": ["8aa04e", "6f8a4c", "8aa04e", "a2b05a", "f2efe6"], "flat": ["5f6a46", "b9a15f", "7a6e44"]},
 }
 
@@ -78,6 +78,34 @@ static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
 				var t := _transform(type, Vector3(x, y, z), size, yaw, squash)
 				xf[type].append(t)
 				col[type].append(tint.srgb_to_linear())
+		if prof.has("lane"):      # the walkable lane itself: ruts along the route, mud, puddles (flat, 2 mm above the surface, no collision)
+			var lp: Dictionary = prof.lane
+			var ln: Array = lp.n
+			var total_r := int(round(float(ln[0]) * (b - a)))
+			var total_p := int(round(float(ln[1]) * (b - a)))
+			var count_r := int(round(float(ln[0]) * (b - a) * density))
+			var count_p := int(round(float(ln[1]) * (b - a) * density))
+			for i in total_r:
+				var rx := rng.randf_range(a, b)
+				var rz := rng.randf_range(-2.4, 2.2)
+				var rlen := rng.randf_range(4.0, 11.0)
+				var rtint := Color(lp.rut[rng.randi() % lp.rut.size()])
+				if i >= count_r or made >= budget:
+					continue
+				made += 1
+				xf[2].append(Transform3D(Basis().scaled(Vector3(rlen, 1.0, rng.randf_range(0.18, 0.34))), Vector3(rx, float(lp.y), rz)))
+				col[2].append(rtint.srgb_to_linear())
+			for i in total_p:
+				var px := rng.randf_range(a, b)
+				var pz := rng.randf_range(-2.6, 2.4)
+				var ptint := Color(lp.patch[rng.randi() % lp.patch.size()])
+				var pw := rng.randf_range(0.7, 2.2)
+				var pyaw := rng.randf_range(0.0, TAU)
+				if i >= count_p or made >= budget:
+					continue
+				made += 1
+				xf[2].append(Transform3D(Basis(Vector3.UP, pyaw).scaled(Vector3(pw, 1.0, pw * rng.randf_range(0.45, 0.8))), Vector3(px, float(lp.y) + 0.002, pz)))
+				col[2].append(ptint.srgb_to_linear())
 		for type in 4:
 			if xf[type].is_empty():
 				continue

@@ -167,3 +167,30 @@ Snímky `scat/b`-ekvivalent: 9 zón, `-- --skipintro --god --nospawn --shot-dela
 Cíl 8/10 od všech tří: **nesplněn** (Codex těsně pod 8, Haiku 6, Claude 6,5). Codex a Haiku se liší o 1,8 bodu na stejných snímcích: Codex hodnotí celkový dojem (kontaktní list), Haiku hustotu drobností na plných snímcích; skóre je třeba číst jako dolní a horní mez. Nejslabší místa (shoda): hangár (velké hladké stěny), pole a JZD (málo drobností na zemi / tmavé velké plochy), letiště (otevřená plocha). Haiku znovu: překryté/ořezané nápisy (může jít o HUD), žluté letadlo u střechy dílny, kužel na zeleném kruhu, tyrkysové střípky v lese.
 
 Výkon po fasádách (draw calls v záběru): hangár 587 → 619 po dostavbě fasády → **555** po sloučení listů vrat (`Art.merge_static(door)`); JZD 1068 → 1111 → **1091** po odstranění dvou modelů (koš, kolo) u vrátnice (každý model ≈ +10 draw callů); ostatní zóny beze změny (±3).
+
+
+---
+
+## Kontrolní bod 4 (testing-v2 9644cd9 + opotřebení dráhy; po lesních kapradích, věži letiště a hangáru)
+
+Snímky 10 zón (`--start=<zóna> --shot-delay=4 --shot-info`), kontaktní list `cp4/sheet_cp4`. Rozpočet: les 547, les3 351, JZD 1098, hangár 554, letiště 665, věž 481 draw callů (viz MERENI.md; změny od checkpointu 3 do ±3, věž +5, JZD +7).
+
+| Zóna | Codex | Haiku | Hermes (worker, jen z textových popisů Haiku) | Claude (odhad) |
+|---|---:|---:|---:|---:|
+| za ÚV | 7 | 6 | 8 | 7 |
+| průmysl | 7 | 6 | 6 | 7 |
+| pole | 5 | 5 | 8 | 6,5 |
+| les | 7 | 5 | 7 | 6,5 |
+| JZD | 6 | 5 | 6 | 5,5 |
+| Zetor | 7 | 5 | 7 | 6 |
+| les3 | 8 | 6 | 6 | 6,5 |
+| letiště | 5 | 7 | 8 | 7 |
+| hangár | 7 | 7 | 7 | 6,5 |
+| věž | 7 | 6 | 7 | 6,5 |
+| **Celkem** | **6,6** | **5,8** | **7,0** | **6,5** |
+
+Cíl 8/10 od všech: **nesplněn** (6,6 / 5,8 / 7,0 / 6,5). Šum hodnotitelů je ±1 až ±1,5 bodu (Codex minule 7,8, teď 6,6 na téměř stejných snímcích; letiště Codex 7 → 5, Haiku 7), takže kontrolní body 3 a 4 nelze číst jako pokles; spolehlivý je jen průměr přes hodnotitele (≈ 6,5). Hermes -p worker hodnotil jen z popisů Haiku a je shovívavější (7,0); do výsledku se počítá, protože viděl popis snímků (pokyn koordinátora).
+
+Shoda hodnotitelů: nejslabší JZD (5,5–6), pole (5–6,5), Zetor, les, les3, průmysl (náměstí bez předmětů, hladká stěna haly), věž (hladká fasáda). Opravy tohoto kola: kapradí v lesích (`2a81947`), fasáda věže (`9644cd9`), opotřebení dráhy (koleje, bláto, kaluže) v polích, lesích a JZD v `GroundScatter` (kolo 2). Opotřebení na průmyslové dlaždici se neprojevilo (leží pod vyšší vrstvou), zrušeno.
+
+Zbývá do 8/10: velké hladké plochy dráhy a asfaltu (JZD, průmysl, les3), prázdné pruhy trávníku na letišti, tmavé neidentifikovatelné bloky u JZD (`ForestFloor5`, čeká na visual-polish-v2), a práce na odstranění překrytých/ořezaných nápisů (HUD/šipka, Haiku opakovaně). Neověřeno: FPS na Steam Decku (měřeny jen počty draw callů, objektů a primitiv na RX 9060 XT), obchoďák a stodoly (cizí vlákno) mimo měření.
