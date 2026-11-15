@@ -500,6 +500,14 @@ static func dress_walls(i: int, k: Part2Kit, x0: float, x1: float, last: bool) -
 	for lg in [-0.8, 0.8]:
 		k.box(Vector3(cx - 1.8 + lg, 0.2, wz + 0.5), Vector3(0.08, 0.4, 0.4), DARK_STEEL)
 	k.box(Vector3(cx, 0.015, CZ), Vector3(GAP_LEN, 0.012, 2.4), Color("5a3a30"))
+	for sg in [-1.0, 1.0]:      # guide lines along the walls and floor arrows
+		k.box(Vector3(cx, 0.014, CZ + sg * 2.4), Vector3(GAP_LEN, 0.01, 0.08), Color("e8c020"))
+	for a in 3:
+		k.box(Vector3(cx - 2.4 + a * 2.4, 0.016, CZ + 0.6), Vector3(0.9, 0.01, 0.12), Color("f0e8c0"))
+		var ar := k.box(Vector3(cx - 2.0 + a * 2.4, 0.016, CZ + 0.6), Vector3(0.3, 0.01, 0.12), Color("f0e8c0"))
+		ar.rotation_degrees.y = 40.0
+	for b in 3:      # a stack of delivery cartons by the vending machine
+		k.box(Vector3(cx + 1.8, 0.2 + b * 0.36, wz + 0.5 + (b % 2) * 0.05), Vector3(0.7, 0.34, 0.5), Color("b8955a") if b % 2 == 0 else Color("a8854c"))
 	for n in 3:
 		k.box(Vector3(cx - 3.0 + n * 3.0, 3.3, wz + 0.06), Vector3(0.9, 1.1, 0.04), Color("5d4a3a"))
 		k.box(Vector3(cx - 3.0 + n * 3.0, 3.3, wz + 0.09), Vector3(0.75, 0.95, 0.02), PALETTE[(n + i) % PALETTE.size()].lightened(0.2))
@@ -809,6 +817,22 @@ static func _extra_detail(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1
 			for i in 12:
 				k.box(Vector3(x0 + 4.0 + i * 0.9, 3.6, CZ - 4.6), Vector3(0.5, 0.25, 0.02), Color("f0e8b0"))      # price flags
 		"textil":
+			for i in 4:      # round garment racks (a pole with a ring of hanging coats) in the back zone
+				var rx := x0 + 4.0 + i * 8.5
+				k.cyl(Vector3(rx, 0.9, CZ - 3.5), 0.03, 1.8, SHELF_METAL, false)
+				k.cyl(Vector3(rx, 1.75, CZ - 3.5), 0.55, 0.04, SHELF_METAL, false)
+				k.cyl(Vector3(rx, 0.05, CZ - 3.5), 0.4, 0.06, DARK_STEEL, false)
+				for g in 10:
+					var ga := g * TAU / 10.0
+					k.box(Vector3(rx + cos(ga) * 0.5, 1.15, CZ - 3.5 + sin(ga) * 0.5), Vector3(0.2, 1.1, 0.2), PALETTE[(i + g) % PALETTE.size()])
+				_ao(k, rx, CZ - 3.5, 1.5, 1.5)
+			for i in 4:      # shoe stands and a hat display at the front edge
+				k.box(Vector3(x0 + 6.0 + i * 7.5, 0.4, CZ + 4.6), Vector3(1.4, 0.8, 0.6), Color("d8c9a0"))
+				for j in 6:
+					k.box(Vector3(x0 + 5.5 + i * 7.5 + (j % 3) * 0.45, 0.85, CZ + 4.6 + (j / 3) * 0.2 - 0.1), Vector3(0.3, 0.14, 0.14), Color("3b2a22") if j % 2 == 0 else Color("8a2a2a"))
+			for i in 3:      # patterned rugs under the racks
+				k.box(Vector3(x0 + 7.0 + i * 8.5, 0.02, CZ - 3.7), Vector3(3.4, 0.01, 1.4), Color("7a3a4a") if i % 2 == 0 else Color("3a5a7a"))
+				k.box(Vector3(x0 + 7.0 + i * 8.5, 0.025, CZ - 3.7), Vector3(3.0, 0.01, 1.0), Color("e0d0b0"))
 			for i in 3:      # tables of folded clothes
 				var tx := x0 + 6.0 + i * 8.0
 				k.box(Vector3(tx, 0.45, CZ - 3.45), Vector3(2.4, 0.9, 0.9), Color("8a6a44"))
@@ -829,6 +853,18 @@ static func _extra_detail(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1
 				k.box(Vector3(x0 + 3.0 + i * 6.0, 0.55, CZ - 3.1), Vector3(0.04, 1.1, 0.04), DARK_STEEL)
 				k.box(Vector3(x0 + 3.0 + i * 6.0, 1.15, CZ - 3.1), Vector3(0.5, 0.3, 0.04), Color("f0e8b0"))
 		"sport":
+			for i in 5:      # wall bars (a Swedish ladder), a vaulting box, a bench and a punch bag
+				k.box(Vector3(x0 + 12.5 + i * 0.5, 1.6, BACK + 0.15), Vector3(0.05, 3.0, 0.06), Color("c9a870"))
+			for rung in 8:
+				k.box(Vector3(x0 + 13.5, 0.3 + rung * 0.38, BACK + 0.2), Vector3(2.4, 0.04, 0.06), Color("c9a870"))
+			k.box(Vector3(x0 + 30.0, 0.4, CZ - 3.7), Vector3(1.4, 0.8, 0.9), Color("8a3a2a"))
+			k.box(Vector3(x0 + 30.0, 0.85, CZ - 3.7), Vector3(1.5, 0.12, 1.0), Color("2a2a2a"))
+			k.box(Vector3(x0 + 32.5, 0.4, CZ - 3.7), Vector3(1.6, 0.16, 0.5), Color("3f6fa6"))
+			k.cyl(Vector3(x0 + 7.5, 1.6, CZ - 3.8), 0.3, 1.2, Color("c8402f"), false)
+			k.box(Vector3(x0 + 7.5, 2.4, CZ - 3.8), Vector3(0.04, 0.8, 0.04), DARK_STEEL)
+			for i in 4:      # a rack of barbell plates
+				k.cyl(Vector3(x0 + 16.0 + i * 0.5, 0.3, CZ - 3.7), 0.3, 0.1, DARK_STEEL, true)
+			_ao(k, x0 + 31.0, CZ - 3.7, 4.0, 1.6)
 			for i in 3:      # a tent, rucksacks and dumbbells
 				k.box(Vector3(x0 + 4.0 + i * 8.0, 0.8, CZ - 3.9), Vector3(1.8, 1.6, 1.4), PALETTE[(i + 2) % PALETTE.size()])
 				var roof := k.box(Vector3(x0 + 4.0 + i * 8.0, 1.65, CZ - 3.9), Vector3(1.9, 0.12, 1.5), PALETTE[(i + 4) % PALETTE.size()].darkened(0.2))
