@@ -10,7 +10,7 @@ const Barns = preload("res://scripts/part2/zones/fields_barns.gd")
 
 # [kind, x, z]; x is frame B's physical x (route 1548 .. 1748 of the stretch), z is the depth behind the lane.
 const PLAN := [["shed", 1574.0, -12.5], ["barn", 1613.0, -14.5], ["cottage", 1640.0, -11.5], ["hall", 1690.0, -14.0], ["stacks", 1722.0, -11.0],
-	["fence", 1553.0, -6.6, 1566.0], ["fence", 1582.0, -6.9, 1607.0], ["fence", 1621.0, -6.6, 1634.0], ["fence", 1648.0, -6.8, 1678.0], ["fence", 1702.0, -6.6, 1714.0], ["fence", 1736.0, -6.8, 1746.0]]
+	["fence", 1553.0, -6.6, 1566.0], ["fence", 1582.0, -6.9, 1607.0], ["fence", 1621.0, -6.6, 1634.0], ["fence", 1648.0, -6.8, 1678.0], ["fence", 1702.0, -6.6, 1714.0], ["fence", 1736.0, -6.8, 1746.0], ["foreground", 1550.0, 0.0, 1748.0]]
 const COVER_X := [1560.0, 1574.0, 1588.0, 1602.0, 1616.0, 1630.0, 1644.0, 1658.0, 1672.0, 1686.0, 1700.0, 1714.0, 1728.0]
 const POLE_Z := -19.0
 

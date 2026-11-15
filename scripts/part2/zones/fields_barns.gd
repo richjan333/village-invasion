@@ -7,7 +7,7 @@ extends RefCounted
 
 const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
 
-const WOOD := [Color("8a6a46"), Color("7c5e3e"), Color("96785a"), Color("6e5438"), Color("a08868")]
+const WOOD := [Color("9a7a52"), Color("8c6e4a"), Color("a88a68"), Color("7e6444"), Color("b49a78")]
 const GREY_WOOD := [Color("8b8478"), Color("7d776b"), Color("948d80"), Color("857a69")]
 const DARK_WOOD := Color("4a3a2a")
 const STONE := [Color("8d8b82"), Color("7e7c73"), Color("9a978b"), Color("6f6d65")]
@@ -32,6 +32,7 @@ static func build(parent: Node3D, plan: Array) -> void:
 			"hall": hall(d, g, float(p[1]), float(p[2]))
 			"stacks": stacks(d, float(p[1]), float(p[2]))
 			"fence": fence(d, float(p[1]), float(p[3]), float(p[2]))      # [kind, x0, z, x1]
+			"foreground": foreground(d, float(p[1]), float(p[3]))      # [kind, x0, z (unused), x1]
 	var root := Node3D.new()
 	root.name = "FarmBuildings"
 	parent.add_child(root)
@@ -466,6 +467,19 @@ static func hall(d: Batch, g: Batch, cx: float, zc: float) -> void:
 		if absf(x - cx) > gate_w * 0.5 + 0.8:
 			d.box(Vector3(x, (wall_h + 0.7) * 0.5, zf + 0.1), Vector3(0.22, wall_h - 0.7, 0.22), Color("676b6e"))
 	d.box(Vector3(cx, wall_h - 0.1, zf + 0.35), Vector3(w + 0.8, 0.12, 0.16), Color("5c6264"))
+	# a band of high windows under the eaves, a steel stiffening rail at mid height, plinth drip edge and a lamp over the person door
+	for k in [-1.0, 1.0]:
+		for j in 3:
+			var wx: float = cx + k * (gate_w * 0.5 + 1.4 + j * 1.9)
+			if absf(wx - cx) > w * 0.5 - 0.7:
+				continue
+			d.box(Vector3(wx, wall_h - 1.1, zf + 0.08), Vector3(1.3, 0.62, 0.06), Color("48555a"))
+			d.box(Vector3(wx, wall_h - 1.1, zf + 0.12), Vector3(1.4, 0.07, 0.05), Color("575b5f"))
+			d.box(Vector3(wx, wall_h - 1.1, zf + 0.12), Vector3(0.06, 0.7, 0.05), Color("575b5f"))
+			d.box(Vector3(wx, wall_h - 1.5, zf + 0.12), Vector3(1.44, 0.06, 0.1), Color("5c6264"))
+	for k in [-1.0, 1.0]:
+		d.box(Vector3(cx + k * (gate_w * 0.5 + (w * 0.5 - gate_w * 0.5) * 0.5), 2.6, zf + 0.09), Vector3(w * 0.5 - gate_w * 0.5 - 0.5, 0.1, 0.08), Color("5c6264"))
+	g.box(Vector3(cx + w * 0.5 - 2.2, 2.85, zf + 0.28), Vector3(0.2, 0.14, 0.14), Color("ffd890"))
 	for k in [-1.0, 1.0]:
 		d.box(Vector3(cx + k * (w * 0.5 - 0.1), wall_h * 0.5, zf + 0.3), Vector3(0.1, wall_h, 0.1), Color("5c6264"))
 	# the interior: a back wall five metres in, a concrete floor, side reveals, steel tie rods and two hanging lamps, the combine standing in the middle
@@ -625,3 +639,71 @@ static func fence(d: Batch, x0: float, x1: float, z: float) -> void:
 			px += 0.22
 		lean = d.rng.randf_range(-0.1, 0.1)
 		x = end
+
+# ---------------------------------------------------------------- the near verge (z 3.6 .. 9, in front of the lane): small farm litter so the ground is not bare
+
+static func foreground(d: Batch, x0: float, x1: float) -> void:
+	var x := x0 + d.rng.randf_range(0.5, 2.0)
+	var n := 0
+	while x < x1:
+		var z := d.rng.randf_range(3.9, 8.6)
+		match n % 11:
+			0: _bucket(d, x, z)
+			1: tyre(d, x, 0.0, z, d.rng.randf_range(0.38, 0.55), true)
+			2: _planks(d, x, z)
+			3: _straw_bundle(d, x, z)
+			4: _stones(d, x, z)
+			5: _wheelbarrow(d, x, z)
+			6: _milk_can(d, x, z)
+			7: _stump(d, x, z)
+			8: pitchfork(d, x, z, d.rng.randf_range(-0.3, 0.3))
+			9: _flowers(d, x, z)
+			10: crate(d, x, 0.0, z, d.rng.randf_range(0.4, 0.6), d.rng.randf_range(0, 80))
+		if n % 3 == 0:
+			mud(d, x + d.rng.randf_range(-1.5, 1.5), z + d.rng.randf_range(-0.8, 0.8), d.rng.randf_range(0.8, 1.6))
+		if n % 5 == 2:
+			puddle(d, x + d.rng.randf_range(-1.0, 1.0), z + d.rng.randf_range(-0.5, 0.5), d.rng.randf_range(0.5, 1.0))
+		x += d.rng.randf_range(2.6, 4.4)
+		n += 1
+
+static func _bucket(d: Batch, x: float, z: float) -> void:
+	d.frustum(Vector3(x, 0, z), 0.2, 0.26, 0.34, Color("8a949a"), 8)
+	d.frustum(Vector3(x, 0.34, z), 0.26, 0.26, 0.03, Color("5e676c"), 8, Vector3.UP, false)
+	d.box(Vector3(x, 0.4, z), Vector3(0.5, 0.025, 0.025), IRON, d.rng.randf_range(0, 90))
+
+static func _planks(d: Batch, x: float, z: float) -> void:
+	for i in 3:
+		d.box(Vector3(x + d.rng.randf_range(-0.2, 0.2), 0.05 + i * 0.09, z + d.rng.randf_range(-0.15, 0.15)), Vector3(d.rng.randf_range(1.2, 1.9), 0.07, 0.22), _pick(d, GREY_WOOD), d.rng.randf_range(-25, 25))
+
+static func _straw_bundle(d: Batch, x: float, z: float) -> void:
+	d.frustum(Vector3(x, 0, z), 0.3, 0.34, 0.55, _pick(d, HAY), 7, Vector3(d.rng.randf_range(-0.5, 0.5), 1, 0).normalized())
+	d.box(Vector3(x, 0.3, z), Vector3(0.7, 0.04, 0.7), Color("8a4a2a"), d.rng.randf_range(0, 90))
+
+static func _stones(d: Batch, x: float, z: float) -> void:
+	for i in 3:
+		d.blob(Vector3(x + i * 0.35 - 0.35, 0.13 + (0.1 if i == 1 else 0.0), z + d.rng.randf_range(-0.2, 0.2)), Vector3(0.3, 0.2, 0.26), _pick(d, STONE), 6, 0.2)
+
+static func _wheelbarrow(d: Batch, x: float, z: float) -> void:
+	d.box(Vector3(x, 0.45, z), Vector3(0.9, 0.2, 0.55), Color("5d7a8a"), 0.0, Basis(Vector3(0, 0, 1), 0.12))
+	wheel(d, Vector3(x + 0.55, 0.22, z + 0.0), 0.22, 0.07, Color("2a2a2c"))
+	for k in [-0.22, 0.22]:
+		d.box(Vector3(x - 0.7, 0.35, z + k), Vector3(0.8, 0.05, 0.05), _pick(d, WOOD), 0.0, Basis(Vector3(0, 0, 1), -0.2))
+		d.box(Vector3(x - 0.25, 0.15, z + k), Vector3(0.05, 0.3, 0.05), IRON)
+
+static func _milk_can(d: Batch, x: float, z: float) -> void:
+	d.frustum(Vector3(x, 0, z), 0.17, 0.17, 0.55, Color("a9b1b3"), 8)
+	d.frustum(Vector3(x, 0.55, z), 0.2, 0.12, 0.1, Color("8b9395"), 8)
+	d.frustum(Vector3(x, 0.65, z), 0.13, 0.13, 0.04, Color("8b9395"), 8)
+
+static func _stump(d: Batch, x: float, z: float) -> void:
+	d.frustum(Vector3(x, 0, z), 0.3, 0.26, 0.42, _pick(d, WOOD).darkened(0.1), 8)
+	d.frustum(Vector3(x, 0.42, z), 0.26, 0.26, 0.02, _pick(d, WOOD).lightened(0.15), 8, Vector3.UP, false)
+	d.box(Vector3(x + 0.7, 0.07, z + 0.2), Vector3(1.0, 0.12, 0.14), _pick(d, WOOD), d.rng.randf_range(-40, 40))
+
+static func _flowers(d: Batch, x: float, z: float) -> void:
+	for i in 5:
+		var fx := x + d.rng.randf_range(-0.5, 0.5)
+		var fz := z + d.rng.randf_range(-0.4, 0.4)
+		var h := d.rng.randf_range(0.5, 1.1)
+		d.frustum(Vector3(fx, 0, fz), 0.02, 0.015, h, Color("6f8f3f"), 3)
+		d.frustum(Vector3(fx, h, fz), 0.09, 0.08, 0.025, [Color("e3b53a"), Color("d9d4c6"), Color("b86ab0"), Color("c75a4a")][i % 4], 7, Vector3(0, 0.3, 1).normalized(), true, Color("5a3a1a"))

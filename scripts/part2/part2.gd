@@ -159,6 +159,8 @@ static func route_of(p: float) -> float:
 	return p - P3_EXTRA
 
 # How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+# NOTE: inside the stretch (route FIELD_B0 .. FIELD_B1) world_x is NOT the x of the old field geometry (that stays at its plain physical x); anything placed
+# there by route number must go through route_of_field_b / field_b_phys (the fights do, the covers are registered in world x directly).
 static func field_shift(r: float) -> float:
 	if r <= FIELD_B0:
 		return 0.0
