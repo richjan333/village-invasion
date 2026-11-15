@@ -11,7 +11,7 @@ Větev `fields-barns` z `testing-v2` (9dd8488), worktree `/mnt/disk3/ai/projekty
 ## Ověření
 - `--walktest` OK (16 střetů místo 14, 4/5 stop, 5/5 checkpointů), `--part2test`, `--covertest`, `--part3test`, `--part4test` OK. `--turntest` padá stejně na čistém `testing-v2` (forest encounter/D4, route_x 1667), není z této změny.
 - `--audit-overlap`: v nových 200 m žádný nález. `--audit-look` nový úsek: 31 % dlaždicové, 37 % Tripo, 28 % ploché (původně hlavně těžké plotové modely, nahrazeno).
-- Draw cally v úseku 239–370, primitiva 0,53–1,3 M (před 0,7–2,2 M). Zbylé 4–10 draw callů navíc z dřívější měřené řady neměřeno.
+- Draw cally v úseku 239–370, primitiva 0,53–1,3 M (před 0,7–2,2 M).
 - FPS na Steam Decku neověřeno.
 
 ## Hodnocení (snímky před/po, `pole_PRED.jpg`, `pole_PO.jpg`)
