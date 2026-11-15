@@ -33,6 +33,9 @@ static func build(parent: Node3D, plan: Array) -> void:
 			"stacks": stacks(d, float(p[1]), float(p[2]))
 			"fence": fence(d, float(p[1]), float(p[3]), float(p[2]))      # [kind, x0, z, x1]
 			"foreground": foreground(d, float(p[1]), float(p[3]))      # [kind, x0, z (unused), x1]
+			"pen": pen(d, float(p[1]), float(p[2]), float(p[3]))      # [kind, x0, z of the front rail, x1]
+			"pyramid": pyramid(d, float(p[1]), float(p[2]))
+			"lean_to": lean_to(d, float(p[1]), float(p[2]))
 	var root := Node3D.new()
 	root.name = "FarmBuildings"
 	parent.add_child(root)
@@ -663,7 +666,7 @@ static func foreground(d: Batch, x0: float, x1: float) -> void:
 			mud(d, x + d.rng.randf_range(-1.5, 1.5), z + d.rng.randf_range(-0.8, 0.8), d.rng.randf_range(0.8, 1.6))
 		if n % 5 == 2:
 			puddle(d, x + d.rng.randf_range(-1.0, 1.0), z + d.rng.randf_range(-0.5, 0.5), d.rng.randf_range(0.5, 1.0))
-		x += d.rng.randf_range(2.6, 4.4)
+		x += d.rng.randf_range(3.6, 5.6)
 		n += 1
 
 static func _bucket(d: Batch, x: float, z: float) -> void:
@@ -707,3 +710,79 @@ static func _flowers(d: Batch, x: float, z: float) -> void:
 		var h := d.rng.randf_range(0.5, 1.1)
 		d.frustum(Vector3(fx, 0, fz), 0.02, 0.015, h, Color("6f8f3f"), 3)
 		d.frustum(Vector3(fx, h, fz), 0.09, 0.08, 0.025, [Color("e3b53a"), Color("d9d4c6"), Color("b86ab0"), Color("c75a4a")][i % 4], 7, Vector3(0, 0.3, 1).normalized(), true, Color("5a3a1a"))
+
+# ---------------------------------------------------------------- cattle pen: rail fence on three sides, a trough, a hay heap, trampled mud (the cows themselves are props placed by the zone)
+
+static func pen(d: Batch, x0: float, z: float, x1: float) -> void:
+	var depth := 6.0
+	for side in 3:      # front (towards the camera) and the two short sides, the back is the field
+		var a := Vector3(x0, 0, z)
+		var b := Vector3(x1, 0, z)
+		if side == 1:
+			a = Vector3(x0, 0, z)
+			b = Vector3(x0, 0, z - depth)
+		elif side == 2:
+			a = Vector3(x1, 0, z)
+			b = Vector3(x1, 0, z - depth)
+		var length := a.distance_to(b)
+		var n := int(ceil(length / 2.0))
+		for i in n + 1:
+			var p := a.lerp(b, float(i) / n)
+			d.box(Vector3(p.x, 0.65, p.z), Vector3(0.14, 1.3, 0.14), _pick(d, GREY_WOOD).darkened(0.1))
+		for ry in [0.45, 0.85, 1.2]:
+			var mid := (a + b) * 0.5
+			var yaw := 0.0 if side == 0 else 90.0
+			d.box(Vector3(mid.x, ry, mid.z + 0.05), Vector3(length if side == 0 else 0.06, 0.1, 0.06 if side == 0 else length), _pick(d, WOOD), 0.0)
+	mud(d, (x0 + x1) * 0.5, z - 2.8, (x1 - x0) * 0.4)
+	puddle(d, x0 + 3.0, z - 1.6, 1.1)
+	d.box(Vector3(x1 - 3.2, 0.42, z - 4.6), Vector3(2.6, 0.1, 0.5), _pick(d, WOOD))      # trough
+	for k in [-1.2, 1.2]:
+		d.box(Vector3(x1 - 3.2 + k, 0.2, z - 4.6), Vector3(0.1, 0.4, 0.46), DARK_WOOD)
+	d.blob(Vector3(x0 + 3.2, 0.35, z - 4.4), Vector3(1.2, 0.4, 0.9), _pick(d, HAY), 7, 0.25)
+	d.box(Vector3(x0 + 6.0, 0.35, z - 5.0), Vector3(1.4, 0.7, 0.8), _pick(d, HAY), 12.0)
+
+# ---------------------------------------------------------------- pyramid of round bales wrapped in plastic
+
+static func pyramid(d: Batch, cx: float, zc: float) -> void:
+	var wraps := [Color("c9d1c4"), Color("8aa377"), Color("d7dccf"), Color("73906a")]
+	var y0 := 0.0
+	for row in 3:
+		var n := 3 - row
+		for i in n:
+			var x := cx + (i - (n - 1) * 0.5) * 1.3
+			var y := 0.62 + row * 1.08
+			d.frustum(Vector3(x, y, zc - 0.7), 0.62, 0.62, 1.4, wraps[(i + row) % 4].lightened(d.rng.randf_range(-0.04, 0.04)), 9, Vector3(0, 0, 1))
+			d.frustum(Vector3(x, y, zc - 0.72), 0.5, 0.5, 1.44, wraps[(i + row) % 4].darkened(0.12), 8, Vector3(0, 0, 1), false)
+	d.box(Vector3(cx, 0.02, zc), Vector3(5.0, 0.03, 2.6), Color("4a3b28"))
+	mud(d, cx, zc + 1.4, 2.6)
+
+# ---------------------------------------------------------------- lean-to: open timber shelter for wood and tools
+
+static func lean_to(d: Batch, cx: float, zc: float) -> void:
+	var w := 6.0
+	var dep := 3.6
+	var zf := zc + dep * 0.5
+	var zb := zc - dep * 0.5
+	var hf := 2.5
+	var hb := 3.3
+	for i in 4:
+		var x := cx - w * 0.5 + 0.2 + i * (w - 0.4) / 3.0
+		d.box(Vector3(x, hf * 0.5, zf), Vector3(0.2, hf, 0.2), _pick(d, GREY_WOOD).darkened(0.1))
+		d.box(Vector3(x, hb * 0.5, zb), Vector3(0.2, hb, 0.2), _pick(d, GREY_WOOD).darkened(0.1))
+	boards(d, cx - w * 0.5, cx + w * 0.5, 0.0, hb, zb - 0.15, GREY_WOOD, 0.3)
+	var pitch := atan2(hb - hf, dep)
+	var rb := Basis(Vector3(1, 0, 0), pitch)
+	var sx := cx - w * 0.5 - 0.35
+	while sx < cx + w * 0.5 + 0.3:
+		var c: Color = TIN[d.rng.randi() % TIN.size()]
+		if d.rng.randf() < 0.35:
+			c = RUST.lerp(c, 0.5)
+		d.box(Vector3(sx + 0.4, (hf + hb) * 0.5 + 0.25, zc), Vector3(0.78, 0.05, dep / cos(pitch) + 0.8), c, 0.0, rb)
+		sx += 0.8
+	logs(d, cx - w * 0.5 + 0.4, cx - 0.2, zc + 0.2, 5)
+	d.box(Vector3(cx + 1.8, 1.1, zb + 0.3), Vector3(1.8, 0.07, 0.4), _pick(d, WOOD))
+	for k in 4:
+		d.box(Vector3(cx + 1.1 + k * 0.45, 1.25, zb + 0.3), Vector3(0.1, 0.3, 0.1), [Color("a14a2f"), Color("c7b03a"), Color("5d7a8a"), Color("8a9488")][k])
+	pitchfork(d, cx + w * 0.5 - 0.5, zf - 0.3, 0.15)
+	_stump(d, cx + 1.0, zf + 0.7)
+	mud(d, cx, zf + 0.9, 2.4)

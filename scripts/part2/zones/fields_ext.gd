@@ -10,7 +10,8 @@ const Barns = preload("res://scripts/part2/zones/fields_barns.gd")
 
 # [kind, x, z]; x is frame B's physical x (route 1548 .. 1748 of the stretch), z is the depth behind the lane.
 const PLAN := [["shed", 1574.0, -12.5], ["barn", 1613.0, -14.5], ["cottage", 1640.0, -11.5], ["hall", 1690.0, -14.0], ["stacks", 1722.0, -11.0],
-	["fence", 1553.0, -6.6, 1566.0], ["fence", 1582.0, -6.9, 1607.0], ["fence", 1621.0, -6.6, 1634.0], ["fence", 1648.0, -6.8, 1678.0], ["fence", 1702.0, -6.6, 1714.0], ["fence", 1736.0, -6.8, 1746.0], ["foreground", 1550.0, 0.0, 1748.0]]
+	["fence", 1553.0, -6.6, 1566.0], ["fence", 1582.0, -6.9, 1607.0], ["fence", 1621.0, -6.6, 1634.0], ["fence", 1736.0, -6.8, 1746.0], ["foreground", 1550.0, 0.0, 1748.0],
+	["pen", 1650.0, -9.0, 1672.0], ["pyramid", 1596.0, -9.5], ["lean_to", 1596.0, -14.0], ["pyramid", 1709.0, -9.0]]
 const COVER_X := [1560.0, 1574.0, 1588.0, 1602.0, 1616.0, 1630.0, 1644.0, 1658.0, 1672.0, 1686.0, 1700.0, 1714.0, 1728.0]
 const POLE_Z := -19.0
 
@@ -22,6 +23,7 @@ static func build(holder: Node3D, x0: float, x1: float) -> void:
 	Dressing.fields(kit, x0, x1, -1000.0, Dressing.FIELD_PATH, true)
 	Barns.build(world, PLAN)
 	_hall_sign(kit)
+	_animals_and_machines(kit)
 	_covers(kit, world)
 	_fences_and_trees(kit)
 	_powerline(kit)
@@ -42,6 +44,14 @@ static func _covers(kit: Part2Kit, world: Motion) -> void:
 		mark.visible = false
 		world._marks.append(mark)
 	world.finish()
+
+# Two cows in the pen (the story is about missing cows), a parked Zetor in front of the hall and a milk-churn rack on the pen's corner.
+static func _animals_and_machines(kit: Part2Kit) -> void:
+	var ck := _chunk(kit, "Pole2_zvirata")
+	ck.prop("cow", Vector3(1656.0, 0, -11.5), 1.0, 20.0, false, false)
+	ck.prop("cow2", Vector3(1664.0, 0, -12.8), 1.0, -35.0, false, false)
+	ck.prop("tractor", Vector3(1706.0, 0, -5.4), 1.0, 175.0, false, false)
+	Scenery._merge(ck)
 
 static func _hall_sign(kit: Part2Kit) -> void:
 	var hall: Array = PLAN[3]
