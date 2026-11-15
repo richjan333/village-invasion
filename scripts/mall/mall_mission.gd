@@ -147,6 +147,8 @@ func _enter() -> void:
 	_heal_used = false
 	_begin_room(true)
 	_saved_yaw = float(cam.get("street_yaw"))
+	player.set_meta("hud_x", DOOR_X)
+	Game.zone_changed.emit("OBCHODNÍ DŮM LHOTA")
 	player.street_mode = true
 	player.set_arena(true)
 	player.arena_aim = Vector3(1, 0, 0)
@@ -175,6 +177,8 @@ func _exit(done: bool) -> void:
 	level.remove_interactable(ID_HEAL)
 	level.remove_interactable(ID_SIREN)
 	state = S.DONE if done else S.CALLED
+	player.remove_meta("hud_x")
+	Game.zone_changed.emit(Level.ZONES[level.zone_at(DOOR_X)].name)
 	cam.set("street_t", 0.0)
 	cam.set("street_yaw", _saved_yaw)
 	cam.set("view_yaw", 0.0)

@@ -586,6 +586,8 @@ func _process(delta: float) -> void:
 			Game.say("KÁJA: Bez brokovnice ven nejdu. Kde je ta dědova flinta?!", 2.6)
 			get_tree().create_timer(5.0).timeout.connect(func(): _nag = false)
 	var z := level.zone_at(Part2.route_x(player.global_position.x) if Game.part2 else player.global_position.x)
+	if mall_mission != null and mall_mission.interior_active():
+		z = _zone      # inside the department store (a stage off the map): the zone label stays
 	if z != _zone:
 		_zone = z
 		Game.zone_changed.emit(Level.ZONES[z].name)

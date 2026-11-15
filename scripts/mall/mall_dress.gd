@@ -35,6 +35,7 @@ static func dress(id: String, idx: int, k: Part2Kit, ak: Part2Kit, mi: MallInter
 	_litter(k, rng, x0 + 1.0, x1 - 1.0, 40 if id != "machine" else 26)
 	_front_clutter(k, rng, x0, x1, id)
 	_extra_detail(k, rng, x0, x1, id)
+	wall_upper(k, rng, x0, x1, id)
 
 # What stands at the front edge and on the lane's floor so the lower third of the picture is never bare: a runner carpet, carton pyramids, planters, bins,
 # queue posts, an A-board with the day's offer.
@@ -47,6 +48,9 @@ static func _front_clutter(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x
 	var n := 0
 	while x < x1 - 3.0:
 		var pick := (n + rng.randi()) % 4
+		if id == "hall" and x > x0 + 17.0 and x < x0 + 27.0:      # the produce stall stands here
+			x += 5.0
+			continue
 		if id in ["machine", "sklad"] and pick == 1:      # no planters in the plant room and the warehouse
 			pick = 3
 		if id == "machine" and pick == 0:
@@ -75,6 +79,14 @@ static func _front_clutter(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x
 
 const CONCRETE_PLANTER := Color("8c8a84")
 const STEEL_TRAY := Color("8a939b")
+const GAP_LEN := 7.4
+
+static func rng_yaw(n: int) -> float:
+	return float((n * 73) % 360)
+
+# A contact shadow on the floor under a big piece of furniture (a darker slab of the floor tone): it grounds the object and breaks the flat floor.
+static func _ao(k: Part2Kit, x: float, z: float, w: float, d: float) -> void:
+	k.box(Vector3(x, 0.03, z), Vector3(w, 0.008, d), Color(0.0, 0.0, 0.0).lerp(Color("2a2822"), 1.0))
 
 # ------------------------------------------------------------------ the hall + the self-service shop
 
@@ -98,7 +110,7 @@ static func _hall(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumber
 	var x := x0 + 3.0
 	for i in 4:
 		k.prop("fridge", Vector3(x + i * 1.4, 0.0, BACK + 0.8), 1.0, 0.0)
-	_lbl(k, "MLÉKO · MÁSLO · SÝRY", Vector3(x + 2.2, 3.1, BACK + 0.12), 70, 0.0055, Color("1b3b5a"), Color("f0f0f0"), Vector2(5.4, 0.5))
+	_lbl(k, "MLÉKO · MÁSLO · SÝRY", Vector3(x + 2.2, 3.1, BACK + 0.26), 70, 0.0055, Color("1b3b5a"), Color("f0f0f0"), Vector2(5.4, 0.5))
 	x += 7.4
 	_wall_shelves(k, rng, x, x + 9.0, "KONZERVY · ČAJ · KÁVA")
 	x += 9.5
@@ -148,7 +160,7 @@ static func _hanging_sign(k: Part2Kit, x: float, text: String, color: Color) -> 
 	_lbl(k, text, Vector3(x, 4.95, BACK + 0.24), 100, 0.0058, Color("ffffff"), Color("202020"))
 
 static func _wall_clock(k: Part2Kit, x: float, y: float) -> void:
-	k.cyl(Vector3(x, y, BACK + 0.12), 0.5, 0.08, Color("f0ead6"), false)
+	k.cyl(Vector3(x, y, BACK + 0.26), 0.5, 0.08, Color("f0ead6"), false)
 	k.box(Vector3(x, y + 0.14, BACK + 0.2), Vector3(0.05, 0.3, 0.03), Color("202020"))
 	k.box(Vector3(x + 0.1, y, BACK + 0.2), Vector3(0.2, 0.05, 0.03), Color("202020"))
 
@@ -170,6 +182,7 @@ static func _goods_row(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: f
 # Free-standing shelving unit (gondola) along x, goods on the front side.
 static func _gondola(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: float, len: float, title: String) -> void:
 	var cx := x + len * 0.5
+	_ao(k, cx, z + 0.15, len + 0.5, 1.6)
 	k.box(Vector3(cx, 0.12, z), Vector3(len, 0.24, 1.0), SHELF_DARK)
 	for u in int(len / 1.15) + 1:
 		k.box(Vector3(x + u * len / maxf(float(int(len / 1.15)), 1.0), 1.1, z - 0.4), Vector3(0.07, 2.2, 0.06), SHELF_METAL)
@@ -209,6 +222,7 @@ static func _cart(k: Part2Kit, x: float, z: float) -> void:
 			k.cyl(Vector3(x + dx, 0.1, z + dz), 0.08, 0.05, DARK_STEEL, false)
 
 static func _checkout(k: Part2Kit, ak: Part2Kit, x: float, z: float, n: int) -> void:
+	_ao(k, x - 0.2, z + 0.1, 3.2, 1.7)
 	k.box(Vector3(x, 0.45, z), Vector3(1.9, 0.9, 0.8), Color("8a6a44"))
 	k.box(Vector3(x, 0.92, z), Vector3(1.95, 0.05, 0.85), Color("d8d2c0"))
 	k.box(Vector3(x - 0.2, 1.08, z - 0.08), Vector3(0.9, 0.04, 0.5), DARK_STEEL)      # the belt
@@ -221,6 +235,7 @@ static func _checkout(k: Part2Kit, ak: Part2Kit, x: float, z: float, n: int) -> 
 	k.box(Vector3(x - 1.3, 0.35, z - 0.9), Vector3(0.5, 0.7, 0.5), Color("e0b23a"))      # a bin
 
 static func _produce_stall(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -> void:
+	_ao(k, x + 1.5, z, 5.0, 1.4)
 	for i in 3:
 		var bx := x + i * 1.5
 		k.box(Vector3(bx, 0.32, z), Vector3(1.3, 0.64, 0.8), Color("a47c4a"))
@@ -267,7 +282,7 @@ static func _elektro(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNum
 				k.prop("tvstand", Vector3(tx, 0.0, BACK + 0.9), 1.0, 0.0)
 			k.box(Vector3(tx, 1.0 + row * 0.8, BACK + 0.55), Vector3(1.0, 0.7, 0.6), Color("5d4a3a") if (i + row) % 2 == 0 else Color("3b3f45"))
 			_screen(k, mi, tx, 1.0 + row * 0.8, BACK + 0.88, 0.8, 0.52, (i + row) % 3)
-	_lbl(k, "TESLA · PHILIPS · OTA", Vector3(x0 + 9.0, 3.9, BACK + 0.15), 80, 0.006, Color("ffffff"), Color("102030"), Vector2(8.0, 0.55))
+	_lbl(k, "TESLA · PHILIPS · OTA", Vector3(x0 + 9.0, 3.9, BACK + 0.26), 80, 0.006, Color("ffffff"), Color("102030"), Vector2(8.0, 0.55))
 	# hi-fi and radios on shelves further right
 	var rx := x0 + 16.0
 	for lvl in 3:
@@ -282,7 +297,7 @@ static func _elektro(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNum
 			else:
 				k.box(Vector3(rx + 0.7 + j * 1.0, y + 0.22, BACK + 0.45), Vector3(0.7, 0.4, 0.45), Color("2b3036"))
 				k.cyl(Vector3(rx + 0.55 + j * 1.0, y + 0.22, BACK + 0.72), 0.12, 0.05, Color("c0c4c8"), false)
-	_lbl(k, "MAGNETOFONY · RÁDIA", Vector3(rx + 3.0, 3.1, BACK + 0.15), 70, 0.0055, Color("ffffff"), Color("102030"), Vector2(6.0, 0.4))
+	_lbl(k, "MAGNETOFONY · RÁDIA", Vector3(rx + 3.0, 3.1, BACK + 0.26), 70, 0.0055, Color("ffffff"), Color("102030"), Vector2(6.0, 0.4))
 	# the toy department: shelves of tin cars, dolls, building blocks, a big teddy
 	var tx0 := x0 + 26.0
 	for lvl in 4:
@@ -290,7 +305,7 @@ static func _elektro(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNum
 		k.box(Vector3(tx0 + 4.0, y, BACK + 0.4), Vector3(8.4, 0.05, 0.7), Color("d8c9a0"))
 		for j in 12:
 			_toy(k, rng, tx0 + 0.5 + j * 0.68, y + 0.03, BACK + 0.45)
-	_lbl(k, "HRAČKY · PANENKY · STAVEBNICE", Vector3(tx0 + 4.0, 3.6, BACK + 0.15), 70, 0.0055, Color("3a1a00"), Color("e0b23a"), Vector2(8.0, 0.45))
+	_lbl(k, "HRAČKY · PANENKY · STAVEBNICE", Vector3(tx0 + 4.0, 3.6, BACK + 0.26), 70, 0.0055, Color("3a1a00"), Color("e0b23a"), Vector2(8.0, 0.45))
 	# second row: table displays (a model railway, a doll house)
 	_gondola_toys(k, rng, x0 + 8.0, CZ - 4.3, 4.4, "AUTA · VLAČKY")
 	_gondola_toys(k, rng, x0 + 14.0, CZ - 4.3, 4.4, "PLYŠOVÍ MEDVÍDCI")
@@ -339,6 +354,7 @@ static func _toy(k: Part2Kit, rng: RandomNumberGenerator, x: float, y: float, z:
 				k.box(Vector3(x + dx, y + 0.55, z), Vector3(0.07, 0.07, 0.07), Color("8a5a2a"))
 
 static func _gondola_toys(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: float, len: float, title: String) -> void:
+	_ao(k, x + len * 0.5, z + 0.15, len + 0.5, 1.6)
 	k.box(Vector3(x + len * 0.5, 0.12, z), Vector3(len, 0.24, 1.0), SHELF_DARK)
 	for lvl in 3:
 		var y := 0.5 + lvl * 0.55
@@ -353,7 +369,7 @@ static func _gondola_toys(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: 
 # ------------------------------------------------------------------ the plant room
 
 static func _machine(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumberGenerator, x0: float, x1: float) -> void:
-	_lbl(k, "STROJOVNA – NEVSTUPOVAT", Vector3(x0 + 4.0, 5.2, BACK + 0.15), 90, 0.006, Color("1a1a1a"), Color("f0c020"), Vector2(8.0, 0.7))
+	_lbl(k, "STROJOVNA – NEVSTUPOVAT", Vector3(x0 + 4.0, 5.2, BACK + 0.26), 90, 0.006, Color("1a1a1a"), Color("f0c020"), Vector2(8.0, 0.7))
 	# the air handling units along the back wall, each with a spinning fan on its front face
 	for i in 3:
 		var ux := x0 + 5.0 + i * 8.5
@@ -474,6 +490,33 @@ static func dress_walls(i: int, k: Part2Kit, x0: float, x1: float, last: bool) -
 	k.box(Vector3(cx + 0.8, 4.4, wz + 0.06), Vector3(3.2, 0.7, 0.05), Color("3f6fa6"))
 	_lbl(k, ["ZÁSOBOVÁNÍ", "VÝDEJ", "ZAMĚSTNANCI"][i % 3], Vector3(cx + 0.8, 4.4, wz + 0.1), 70, 0.0055, Color("ffffff"), Color("102030"))
 	k.prop("plant", Vector3(cx + 1.2, 0.0, wz + 0.5), 1.3, 0.0)
+	# the corridor's furniture: a vending machine, a bench, a floor mat, framed pictures, a plan of the store, a clock, a bin
+	k.box(Vector3(cx + 3.3, 0.95, wz + 0.5), Vector3(1.0, 1.9, 0.8), Color("3f6fa6"))
+	k.box(Vector3(cx + 3.3, 1.2, wz + 0.92), Vector3(0.8, 1.2, 0.02), Color("e8e0c6"), Color("fff0c0"), 0.5)
+	for j in 6:
+		k.cyl(Vector3(cx + 3.0 + (j % 3) * 0.3, 1.0 + (j / 3) * 0.5, wz + 0.95), 0.08, 0.04, PALETTE[j % PALETTE.size()], false)
+	_ao(k, cx + 3.3, wz + 0.6, 1.6, 1.4)
+	k.box(Vector3(cx - 1.8, 0.4, wz + 0.5), Vector3(2.0, 0.08, 0.5), Color("5d4a3a"))
+	for lg in [-0.8, 0.8]:
+		k.box(Vector3(cx - 1.8 + lg, 0.2, wz + 0.5), Vector3(0.08, 0.4, 0.4), DARK_STEEL)
+	k.box(Vector3(cx, 0.015, CZ), Vector3(GAP_LEN, 0.012, 2.4), Color("5a3a30"))
+	for n in 3:
+		k.box(Vector3(cx - 3.0 + n * 3.0, 3.3, wz + 0.06), Vector3(0.9, 1.1, 0.04), Color("5d4a3a"))
+		k.box(Vector3(cx - 3.0 + n * 3.0, 3.3, wz + 0.09), Vector3(0.75, 0.95, 0.02), PALETTE[(n + i) % PALETTE.size()].lightened(0.2))
+	k.cyl(Vector3(cx + 2.4, 3.5, wz + 0.12), 0.4, 0.06, Color("f0ead6"), false)
+	k.prop("trash_bin", Vector3(cx - 3.4, 0.0, wz + 0.5), 1.0, 0.0)
+	# the strip of corridor floor in front of the low wall (the camera sees it over the wall): planters, benches, a wet-floor sign, a floor lamp
+	for n in 3:
+		k.box(Vector3(cx - 2.6 + n * 2.6, 0.28, CZ + 5.2), Vector3(1.0, 0.56, 0.6), CONCRETE_PLANTER)
+		k.prop("plant", Vector3(cx - 2.6 + n * 2.6, 0.5, CZ + 5.2), 1.2, rng_yaw(n + i))
+	k.box(Vector3(cx + 0.0, 0.38, CZ + 6.1), Vector3(2.4, 0.08, 0.5), Color("5d4a3a"))
+	for lg in [-1.0, 1.0]:
+		k.box(Vector3(cx + lg, 0.19, CZ + 6.1), Vector3(0.08, 0.38, 0.4), DARK_STEEL)
+	var wet := k.box(Vector3(cx + 2.9, 0.35, CZ + 4.6), Vector3(0.5, 0.7, 0.04), Color("e8c020"))
+	wet.rotation_degrees.x = -12.0
+	_lbl(k, "POZOR", Vector3(cx + 2.9, 0.4, CZ + 4.64), 40, 0.005, Color("202020"), Color("e8c020"))
+	k.prop("floorlamp", Vector3(cx - 3.4, 0.0, CZ + 6.0), 1.0, 0.0)
+	_ao(k, cx, CZ + 5.4, 8.0, 2.4)
 	if i == MallMission.HEAL_AFTER:      # the first-aid station (the mission puts the [E] prompt there)
 		k.prop("heal_station", Vector3(cx - 0.6, 0.0, CZ - 2.0), 1.0, 0.0)
 		k.box(Vector3(cx - 0.6, 3.0, wz + 0.06), Vector3(1.8, 0.7, 0.05), Color("c8402f"))
@@ -494,7 +537,7 @@ static func _textil(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumb
 		k.box(Vector3(x0 + 7.0, y, BACK + 0.4), Vector3(12.0, 0.05, 0.7), SHELF_METAL)
 		for j in 18:
 			k.box(Vector3(x0 + 1.4 + j * 0.62, y + 0.15, BACK + 0.45), Vector3(0.52, 0.26, 0.45), PALETTE[(j + lvl * 3) % PALETTE.size()].lightened(0.1))
-	_lbl(k, "PLETENINY · SVETRY · ŠÁTKY", Vector3(x0 + 7.0, 3.3, BACK + 0.15), 70, 0.0055, Color("ffffff"), Color("3a102a"), Vector2(9.0, 0.5))
+	_lbl(k, "PLETENINY · SVETRY · ŠÁTKY", Vector3(x0 + 7.0, 3.3, BACK + 0.26), 70, 0.0055, Color("ffffff"), Color("3a102a"), Vector2(9.0, 0.5))
 	for lvl in 3:      # fabric rolls (lying cylinders)
 		for j in 6:
 			k.cyl(Vector3(x0 + 16.0 + j * 0.7, 0.5 + lvl * 0.5, BACK + 0.55), 0.2, 0.6, PALETTE[(j + lvl) % PALETTE.size()], false)
@@ -507,7 +550,7 @@ static func _textil(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumb
 			var c: Color = [Color("3b2a22"), Color("6b4a2a"), Color("1f2a3a"), Color("8a2a2a"), Color("d8d0b8")][(j * 2 + lvl) % 5]
 			k.box(Vector3(x1 - 13.0 + j * 0.78, y + 0.1, BACK + 0.38), Vector3(0.34, 0.16, 0.12), c)
 			k.box(Vector3(x1 - 13.0 + j * 0.78 + 0.34, y + 0.1, BACK + 0.38), Vector3(0.34, 0.16, 0.12), c)
-	_lbl(k, "OBUV · BOTY · PANTOFLE", Vector3(x1 - 8.0, 3.45, BACK + 0.15), 70, 0.0055, Color("ffffff"), Color("2a1a10"), Vector2(9.0, 0.5))
+	_lbl(k, "OBUV · BOTY · PANTOFLE", Vector3(x1 - 8.0, 3.45, BACK + 0.26), 70, 0.0055, Color("ffffff"), Color("2a1a10"), Vector2(9.0, 0.5))
 	# mannequins (a few knocked over), fitting booths with curtains, mirrors
 	for i in 5:
 		_mannequin(k, rng, x0 + 4.5 + i * 6.2, CZ + 3.6 + (i % 2) * 0.5, i == 2 or i == 4)
@@ -525,6 +568,7 @@ static func _textil(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumb
 	_wall_clock(k, x0 + 14.0, 5.6)
 
 static func _rack(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: float, len: float, title: String) -> void:
+	_ao(k, x + len * 0.5, z, len + 0.8, 1.3)
 	for sgn in [0.0, 1.0]:
 		k.box(Vector3(x + sgn * len, 0.95, z), Vector3(0.06, 1.9, 0.06), SHELF_METAL)
 		k.box(Vector3(x + sgn * len, 0.04, z), Vector3(0.5, 0.06, 0.8), SHELF_DARK)
@@ -577,7 +621,7 @@ static func _sport(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumbe
 		for j in 9:
 			var bc: Color = [Color("e0e0e0"), Color("c8402f"), Color("e0b23a"), Color("3f6fa6")][(j + lvl) % 4]
 			_ball(k, Vector3(x0 + 23.0 + j * 0.5, 0.45 + lvl * 0.55 + 0.2, BACK + 0.45), 0.2, bc)
-	_lbl(k, "MÍČE · LYŽE · KOLA", Vector3(x0 + 15.0, 4.0, BACK + 0.15), 70, 0.0055, Color("ffffff"), Color("102a10"), Vector2(8.0, 0.5))
+	_lbl(k, "MÍČE · LYŽE · KOLA", Vector3(x0 + 15.0, 4.0, BACK + 0.26), 70, 0.0055, Color("ffffff"), Color("102a10"), Vector2(8.0, 0.5))
 	# the bookshop on the right: tall shelves full of books in rows, a display table with a pile, the cup in a case
 	var bx0 := x1 - 14.0
 	for sh in 3:
@@ -586,7 +630,7 @@ static func _sport(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumbe
 			k.box(Vector3(bx0 + 2.6 + sh * 4.2, y, BACK + 0.5), Vector3(3.6, 0.04, 0.5), Color("5d4a3a"))
 			_books_row(k, rng, bx0 + 0.8 + sh * 4.2, bx0 + 4.4 + sh * 4.2, y + 0.02, BACK + 0.5)
 		k.box(Vector3(bx0 + 2.6 + sh * 4.2, 1.7, BACK + 0.24), Vector3(3.7, 3.4, 0.04), Color("6a5440"))
-	_lbl(k, "KNIHY · ČASOPISY · MAPY", Vector3(bx0 + 6.6, 3.7, BACK + 0.15), 70, 0.0055, Color("ffffff"), Color("2a1a3a"), Vector2(9.0, 0.5))
+	_lbl(k, "KNIHY · ČASOPISY · MAPY", Vector3(bx0 + 6.6, 3.7, BACK + 0.26), 70, 0.0055, Color("ffffff"), Color("2a1a3a"), Vector2(9.0, 0.5))
 	k.box(Vector3(bx0 + 3.0, 0.45, CZ - 4.2), Vector3(3.2, 0.9, 1.4), Color("8a6a44"))
 	for j in 8:
 		k.box(Vector3(bx0 + 1.9 + j * 0.3, 1.0 + (j % 2) * 0.12, CZ - 4.2), Vector3(0.26, 0.12, 0.34), PALETTE[j % PALETTE.size()])
@@ -635,7 +679,7 @@ static func _books_row(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: f
 # ------------------------------------------------------------------ the warehouse
 
 static func _sklad(k: Part2Kit, ak: Part2Kit, mi: MallInterior, rng: RandomNumberGenerator, x0: float, x1: float) -> void:
-	_lbl(k, "SKLAD – POUZE PRO ZAMĚSTNANCE", Vector3(x0 + 14.0, 5.3, BACK + 0.15), 90, 0.006, Color("1a1a1a"), Color("f0c020"), Vector2(10.0, 0.7))
+	_lbl(k, "SKLAD – POUZE PRO ZAMĚSTNANCE", Vector3(x0 + 14.0, 5.3, BACK + 0.26), 90, 0.006, Color("1a1a1a"), Color("f0c020"), Vector2(10.0, 0.7))
 	# tall pallet racking along the back wall with pallets of cartons
 	for bay in 5:
 		var bx := x0 + 2.0 + bay * 3.6
@@ -738,13 +782,13 @@ static func wall_detail(k: Part2Kit, id: String, x0: float, x1: float) -> void:
 		var px := x0 + 1.0 + i * step
 		if px > x1 - 0.5:
 			break
-		k.box(Vector3(px, 3.5, BACK + 0.12), Vector3(0.5, 7.0, 0.18), col)
-		k.box(Vector3(px, 6.9, BACK + 0.14), Vector3(0.7, 0.2, 0.22), Color("a89f84") if id != "machine" else DARK_STEEL)
+		k.box(Vector3(px, 3.5, BACK + 0.26), Vector3(0.5, 7.0, 0.18), col)
+		k.box(Vector3(px, 6.9, BACK + 0.08), Vector3(0.7, 0.2, 0.14), Color("a89f84") if id != "machine" else DARK_STEEL)
 	if id != "machine":
 		k.box(Vector3((x0 + x1) * 0.5, 4.2, BACK + 0.05), Vector3(x1 - x0, 0.08, 0.06), Color("e8e0c6"))
 		for i in n:
 			var sx := x0 + 4.0 + i * step
-			k.box(Vector3(sx, 5.5, BACK + 0.12), Vector3(0.3, 0.5, 0.14), Color("f0e0b0"), Color("ffd890"), 0.9)      # a sconce
+			k.box(Vector3(sx, 5.5, BACK + 0.26), Vector3(0.3, 0.5, 0.14), Color("f0e0b0"), Color("ffd890"), 0.9)      # a sconce
 	else:
 		for i in n:
 			k.box(Vector3(x0 + 4.0 + i * step, 5.9, BACK + 0.1), Vector3(0.9, 0.14, 0.1), Color("ffb27a"), Color("ff9a50"), 1.4)      # work lamps on the wall
@@ -760,13 +804,6 @@ static func _extra_detail(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1
 				k.box(Vector3(bx, 0.35, CZ - 3.4), Vector3(1.6, 0.7, 0.8), Color("c8402f") if i % 2 == 0 else Color("3f6fa6"))
 				for j in 14:
 					k.cyl(Vector3(bx - 0.65 + (j % 7) * 0.22, 0.8, CZ - 3.6 + (j / 7) * 0.3), 0.09, 0.18, PALETTE[(i + j) % PALETTE.size()], false)
-			var dx := x1 - 15.0
-			k.box(Vector3(dx, 0.55, CZ - 4.2), Vector3(4.6, 1.1, 1.2), Color("e8e0c6"))
-			k.box(Vector3(dx, 1.15, CZ - 4.2), Vector3(4.7, 0.06, 1.3), DARK_STEEL)
-			for j in 6:
-				k.cyl(Vector3(dx - 1.8 + j * 0.7, 1.28, CZ - 4.2), 0.2, 0.3, Color("e0b23a") if j % 2 == 0 else Color("c0603a"), false)
-			k.box(Vector3(dx, 2.0, CZ - 4.2), Vector3(4.6, 0.4, 0.05), Color("c8402f"))
-			_lbl(k, "UZENINY · SÝRY", Vector3(dx, 2.0, CZ - 4.15), 56, 0.0055, Color("ffffff"), Color("401010"))
 			for i in 5:
 				k.box(Vector3(x0 + 14.0 + i * 0.6, 0.25, BACK + 3.0), Vector3(0.5, 0.5, 0.35), Color("c9b890"))      # sacks of flour / potatoes
 			for i in 12:
@@ -842,3 +879,43 @@ static func _extra_detail(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1
 			k.box(Vector3(x0 + 9.0, 1.2, BACK + 5.2), Vector3(2.6, 2.4, 0.2), Color("5d4a3a"))
 			for i in 8:
 				k.box(Vector3(x0 + 8.0 + i * 0.3, 1.6 + (i % 3) * 0.2, BACK + 5.12), Vector3(0.06, 0.5, 0.04), Color("c0c4c8"))
+
+
+# Banners, big painted numbers, framed pictures and shelving on the upper part of the walls (the part above the shelves was bare in the ratings).
+static func wall_upper(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: float, id: String) -> void:
+	var y := 5.4
+	match id:
+		"hall":
+			for i in 7:      # tinned-food promotion banners and framed price lists
+				var bx := x0 + 3.0 + i * 5.0
+				k.box(Vector3(bx, 5.6, BACK + 0.1), Vector3(2.4, 0.9, 0.04), PALETTE[i % PALETTE.size()])
+				_lbl(k, ["CHLEBA", "KONZERVY", "LEVNĚ!", "MLÉKO", "NOVINKA", "ČERSTVÉ", "AKCE"][i], Vector3(bx, 5.6, BACK + 0.14), 60, 0.0055, Color("ffffff"), Color("202020"))
+		"textil":
+			for i in 5:      # fashion plates: framed coloured silhouettes
+				var bx := x0 + 3.0 + i * 6.2
+				k.box(Vector3(bx, 5.5, BACK + 0.08), Vector3(1.3, 1.7, 0.05), Color("5d4a3a"))
+				k.box(Vector3(bx, 5.5, BACK + 0.11), Vector3(1.1, 1.5, 0.02), Color("e8e0c6"))
+				k.box(Vector3(bx, 5.4, BACK + 0.14), Vector3(0.4, 0.9, 0.02), PALETTE[i % PALETTE.size()])
+				k.box(Vector3(bx, 6.0, BACK + 0.14), Vector3(0.2, 0.2, 0.02), Color("f0c8a0"))
+		"elektro":
+			for i in 5:      # a row of big radio-dial clocks and Tesla pennants
+				var bx := x0 + 4.0 + i * 7.0
+				k.box(Vector3(bx, 5.6, BACK + 0.1), Vector3(1.8, 0.7, 0.04), Color("3f6fa6"))
+				_lbl(k, "TESLA", Vector3(bx, 5.6, BACK + 0.14), 60, 0.0055, Color("ffffff"), Color("102030"))
+		"sport":
+			for i in 6:      # pennants of sports clubs
+				var bx := x0 + 3.0 + i * 5.6
+				for j in 3:
+					var pn := k.box(Vector3(bx + j * 0.8, 5.6 - j * 0.12, BACK + 0.1), Vector3(0.7, 0.45, 0.03), PALETTE[(i + j) % PALETTE.size()])
+					pn.rotation_degrees.z = -6.0
+		"sklad":
+			for i in 5:      # big painted sector letters and a horizontal duct under the cornice
+				var bx := x0 + 3.0 + i * 3.6
+				_lbl(k, ["A", "B", "C", "D", "E"][i], Vector3(bx + 1.6, 5.9, BACK + 0.14), 220, 0.012, Color("e8c020"), Color("202020"))
+			k.box(Vector3((x0 + x1) * 0.5, 6.7, BACK + 0.5), Vector3(x1 - x0 - 1.0, 0.6, 0.6), Color("8d99a3"))
+		_:
+			for i in 4:      # a row of gauges and a big schematic
+				var bx := x0 + 4.0 + i * 9.0
+				k.box(Vector3(bx, 6.1, BACK + 0.1), Vector3(2.8, 0.9, 0.04), Color("2b3841"))
+				for j in 6:
+					k.box(Vector3(bx - 1.1 + j * 0.44, 6.1, BACK + 0.14), Vector3(0.3, 0.3, 0.02), Color("40ff60") if j % 3 == 0 else Color("ffb030"), Color("ffd060"), 0.5)

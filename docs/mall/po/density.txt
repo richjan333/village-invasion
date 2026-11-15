@@ -1,0 +1,12 @@
+STREET x=120 fps=2 objs=782 tris=948961 per100m: objs=2172 tris=2636002 draws=2707
+STREET x=300 fps=2 objs=875 tris=996412 per100m: objs=2430 tris=2767811 draws=2669
+STREET x=450 fps=2 objs=156 tris=489968 per100m: objs=433 tris=1361022 draws=879
+STREET x=600 fps=3 objs=236 tris=674155 per100m: objs=655 tris=1872652 draws=1035
+STREET x=700 fps=4 objs=468 tris=405360 per100m: objs=1300 tris=1126000 draws=1282
+STREET x=780 fps=3 objs=328 tris=466074 per100m: objs=911 tris=1294650 draws=1577
+ROOM hall len=36 items=1269 (per 100 m: 3525) objs=18 tris=229739 per100m: objs=50 tris=638163 draws=191 fps=3
+ROOM textil len=34 items=712 (per 100 m: 2094) objs=18 tris=152551 per100m: objs=52 tris=448679 draws=269 fps=4
+ROOM elektro len=38 items=1007 (per 100 m: 2650) objs=19 tris=387706 per100m: objs=50 tris=1020278 draws=295 fps=4
+ROOM sport len=36 items=1086 (per 100 m: 3016) objs=18 tris=151341 per100m: objs=50 tris=420391 draws=283 fps=5
+ROOM sklad len=28 items=411 (per 100 m: 1467) objs=18 tris=149252 per100m: objs=64 tris=533042 draws=251 fps=3
+ROOM machine len=40 items=459 (per 100 m: 1147) objs=19 tris=144078 per100m: objs=47 tris=360195 draws=155 fps=8

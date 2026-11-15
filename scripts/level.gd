@@ -2461,7 +2461,10 @@ func nearest_interactable() -> Dictionary:
 		return {}
 	var best := {}
 	var bd := 1e9
+	var in_mall := pl.has_meta("hud_x")      # inside the department store (MallMission, a stage off the map): only its own prompts count
 	for it in interactables:
+		if in_mall and not String(it.id).begins_with("mall_"):
+			continue
 		if absf(pl.global_position.y - it.y) > 2.0:
 			continue
 		var d: float = absf(pl.global_position.x - it.x)
