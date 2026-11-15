@@ -205,6 +205,43 @@ static func _transition(k: Part2Kit, x: float, before: Color, after: Color) -> v
 	mesh.mesh = st.commit()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	d.root.add_child(mesh)
+	_transition_wear(k, x, before.lerp(after, 0.5))
+
+# 2026-11-15 (rated "a flat pale slab with hard edges" in the forest and at the farm gate): the strip gets worn edges - earth and gravel spilling over the
+# rim, hairline cracks, two tyre ruts, puddles with a lighter rim and pebbles. All of it flat (< 0.04 m above the slab) and without colliders.
+static func _transition_wear(k: Part2Kit, x: float, base: Color) -> void:
+	var w := Life.chunk(k, "RouteWear%d" % int(x))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x) * 17 + 5
+	var earth := base.darkened(0.26).lerp(Color("5a4a36"), 0.2)
+	var dust := base.lightened(0.12)
+	for i in 26:      # earth and dust spilling over both rims, in uneven tongues
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var z := -0.3 + side * (2.2 - rng.randf_range(0.0, 0.55))
+		var tongue := w.box(Vector3(x - 8.0 + rng.randf() * 16.0, 0.1, z), Vector3(rng.randf_range(0.5, 1.3), 0.012, rng.randf_range(0.2, 0.55)), earth if i % 3 else dust)
+		tongue.rotation_degrees.y = rng.randf_range(-25, 25)
+	for lane in [-0.9, 0.6]:      # two tyre ruts, drawn as short offset dashes so they wander
+		var xx := x - 7.5
+		while xx < x + 7.0:
+			var seg := rng.randf_range(1.2, 2.6)
+			var rut := w.box(Vector3(xx + seg * 0.5, 0.104, lane + rng.randf_range(-0.12, 0.12)), Vector3(seg, 0.01, 0.16), base.darkened(0.3))
+			rut.rotation_degrees.y = rng.randf_range(-3, 3)
+			xx += seg + rng.randf_range(0.1, 0.5)
+	for i in 7:      # hairline cracks
+		var c := w.box(Vector3(x - 7.0 + rng.randf() * 14.0, 0.106, -0.3 + rng.randf_range(-1.8, 1.8)), Vector3(rng.randf_range(0.8, 2.0), 0.008, 0.035), base.darkened(0.55))
+		c.rotation_degrees.y = rng.randf_range(0, 180)
+	for i in 3:      # puddles: a dark mirror with a pale rim
+		var px := x - 5.5 + i * 5.2 + rng.randf_range(-0.8, 0.8)
+		var pz := -0.3 + rng.randf_range(-1.1, 1.1)
+		var rw := rng.randf_range(0.9, 1.6)
+		var rim := w.cyl(Vector3(px, 0.102, pz), rw * 0.5 + 0.1, 0.01, base.lightened(0.2), false)
+		rim.scale = Vector3(1.0, 1.0, 0.55)
+		var pool := w.cyl(Vector3(px, 0.108, pz), rw * 0.5, 0.01, Color("2a3238"), false, Color("1d2a33"), 0.25, true)
+		pool.scale = Vector3(1.0, 1.0, 0.55)
+	for i in 16:      # pebbles
+		var pb := w.box(Vector3(x - 8.0 + rng.randf() * 16.0, 0.12, -0.3 + rng.randf_range(-2.3, 2.3)), Vector3(rng.randf_range(0.08, 0.2), 0.07, rng.randf_range(0.08, 0.16)), base.darkened(rng.randf_range(0.1, 0.4)))
+		pb.rotation_degrees.y = rng.randf_range(0, 180)
+	Life.finish(w)
 
 static func _milk_can(k: Part2Kit, p: Vector3) -> void:
 	k.cyl(p + Vector3(0, 0.34, 0), 0.2, 0.62, STONE, false)
