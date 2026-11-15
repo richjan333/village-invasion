@@ -105,3 +105,10 @@ Poučení z `docs/homogenita_hodnoceni.md`: hlavní problém bývá **prázdná 
 - **Codex**: SCHVALUJI S PODMÍNKAMI → zapracováno v bodech 2a, 4a, 5 (v2 plánu).
 - **Hermes** (lokální gpt, profil `gpt`): SCHVALUJI S PODMÍNKAMI. Jeho připomínky (nedeklarované `street_mode`, `arena_min/max`, `street_t`) jsem ověřil proti kódu: všechny existují (`player.gd:83,86`, `camera_rig.gd:9`), takže bez změny plánu. Rešerše rekvizit/nápisů byla nepoužitelná (opakování, stejné nápisy u všech oddělení); rekvizity vybírám z existujících modelů a vlastní znalosti dobového zařízení, číselnou kontrolu hustoty dělám sám (`measure_density.gd`) a Hermesovi dávám jen číselné kontroly.
 - **Koordinátor**: hák v `player.gd` povolen (malý, jen pro misi); po review Codexem push do `testing-v2` bez čekání na Richovo review, před pushem rebase kvůli vláknu polí.
+
+## 11. Výsledek (2026-11-15, testing-v2 98be34f)
+
+- Hotovo všech 6 místností (stupeň A i B), mise `MallMission`, `--mall-test` OK (vstup, 6 soubojů, smrt a revive, vypnutí sirény, návrat), `--selftest` PASS, `--milan-test` OK. `--navtest` padá i na čistém testing-v2 (není regrese).
+- Hodnocení Codexem na kontaktních listech: 7/10 → 7,8/10 (místnosti 7,5–8, po třetím kole detailů ještě neohodnoceno); Haiku popisy byly nespolehlivé a sloužily jen jako hrubé vodítko.
+- Hustota (docs/mall/po/density.txt): položek na 100 m místnosti 1150–3500 (ulice části 1: objektů na 100 m 450–2400, mesh objektů); draw cally místnosti 150–270 oproti 900–2700 na ulici; FPS na zatíženém serveru nespolehlivé (2–6 u všeho, i u ulice). Trojúhelníky/100 m 0,27–0,88 M oproti 1,1–2,7 M na ulici (části 1 mají těžké modely), takže cíl „90 % trojúhelníků“ nesplněn; rozhoduje hodnocení snímků.
+- Snímky před/po: docs/mall/pred, docs/mall/work (po), docs/mall/test (fight), docs/mall/po (kontaktní listy, audity).
