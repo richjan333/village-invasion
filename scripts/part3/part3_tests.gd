@@ -208,7 +208,7 @@ func walk_to(x: float, exact := true) -> bool:
 		p.inp.move = clampf((wx - p.global_position.x) * 2.0, -1.0, 1.0)
 		p.inp.jump_pressed = false
 		p.inp.jump_held = true      # a held jump is the full 1.3 m
-		var rx := p.global_position.x - Part2.FRAME_B_X      # physical x of the forest
+		var rx := p.global_position.x - Part2.FRAME_B_X - Part2.FIELD_EXTRA      # physical x of the forest
 		_highest = maxf(_highest, p.global_position.y)
 		if p.is_on_floor() and p.inp.move > 0.5:      # the forest's hurdles, traps and stones are hopped at fixed takeoffs
 			for jx in _jumps:

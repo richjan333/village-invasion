@@ -18,7 +18,7 @@ func run(main: Node) -> void:
 	var drop := dir == 0.0      # 0: drop the hero from above into the middle of the pond
 	if drop:
 		fx = (pd[0] + pd[1]) * 0.5
-	p.global_position = Vector3(fx + Part2.FRAME_B_X, 1.5, zpos)
+	p.global_position = Vector3(fx + (Part2.FRAME_B_X + Part2.FIELD_EXTRA), 1.5, zpos)
 	p.velocity = Vector3.ZERO
 	var dr = main.director      # the fights behind / around the pond are not part of this test
 	while dr._next < dr._encs.size() and float(dr._encs[dr._next].x) < Part2.route_of(fx + 60.0):
@@ -29,14 +29,14 @@ func run(main: Node) -> void:
 		for pd2 in Nature_PONDS:
 			var x := float(pd2[0]) - 1.0
 			while x <= float(pd2[1]) + 1.0:
-				p.global_position = Vector3(x + Part2.FRAME_B_X, 1.2, zpos)
+				p.global_position = Vector3(x + (Part2.FRAME_B_X + Part2.FIELD_EXTRA), 1.2, zpos)
 				p.velocity = Vector3.ZERO
 				var f0 := P3ForestRun.falls
 				var tt := 0.0
 				while tt < 1.5:
 					await get_tree().physics_frame
 					tt += get_physics_process_delta_time()
-				var gx := p.global_position.x - Part2.FRAME_B_X
+				var gx := p.global_position.x - (Part2.FRAME_B_X + Part2.FIELD_EXTRA)
 				var inside := gx > float(pd2[0]) + 0.3 and gx < float(pd2[1]) - 0.3
 				print("DROP pond@%.0f x=%.1f fell=%d -> x=%.1f y=%.2f floor=%s %s" % [pd2[0], x, P3ForestRun.falls - f0, gx, p.global_position.y, p.is_on_floor(), "STUCK IN WATER?" if inside and p.global_position.y < -0.3 else ""])
 				x += 1.0
@@ -53,7 +53,7 @@ func run(main: Node) -> void:
 			p.inp.move = 0.0
 		if t - last >= 0.25:
 			last = t
-			print("POND t=%.2f x=%.2f y=%.2f z=%.2f vy=%.2f floor=%s falls=%d" % [t, p.global_position.x - Part2.FRAME_B_X, p.global_position.y, p.global_position.z, p.velocity.y, p.is_on_floor(), P3ForestRun.falls - falls0])
+			print("POND t=%.2f x=%.2f y=%.2f z=%.2f vy=%.2f floor=%s falls=%d" % [t, p.global_position.x - (Part2.FRAME_B_X + Part2.FIELD_EXTRA), p.global_position.y, p.global_position.z, p.velocity.y, p.is_on_floor(), P3ForestRun.falls - falls0])
 	get_tree().quit()
 
 const Nature_PONDS := [[2344.0, 2368.0, -2.5, 7.0, 1.4, 3.5], [2491.0, 2497.0, -17.0, 23.0, 1.1, 1.8]]
