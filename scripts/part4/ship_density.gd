@@ -12,7 +12,7 @@ extends RefCounted
 # Rooms are listed in ROOMS; the bridge, the hall's racks and the deck are dressed by ShipDensity2 (the next round).
 
 const ROOMS := [      # x0, x1, wall height, tag
-	[5060.0, 5150.0, 11.0, "A"], [5150.0, 5232.0, 11.0, "LAB"], [5232.0, 5300.0, 11.0, "B"], [5400.0, 5502.0, 16.0, "HALL"], [5502.0, Part4Build.BRIDGE_X0, 11.0, "C"]]
+	[5060.0, 5150.0, 11.0, "A"], [5150.0, 5232.0, 11.0, "LAB"], [5232.0, 5300.0, 11.0, "B"], [5300.0, 5400.0, 15.0, "TOWER"], [5400.0, 5502.0, 16.0, "HALL"], [5502.0, Part4Build.BRIDGE_X0, 11.0, "C"]]
 
 static var _tex := {}
 
@@ -160,11 +160,12 @@ static func _floor_mat() -> StandardMaterial3D:
 
 # ------------------------------------------------------------ one room
 static func _room(parent: Node3D, x0: float, x1: float, h: float, tag: String, rng: RandomNumberGenerator) -> void:
-	var tone: Color = {"A": Color(0.86, 0.9, 1.0), "B": Color(0.86, 0.9, 1.0), "C": Color(0.92, 0.86, 0.95), "LAB": Color(1.0, 0.86, 0.96), "HALL": Color(0.84, 0.95, 1.0)}[tag]
+	var tone: Color = {"A": Color(0.86, 0.9, 1.0), "B": Color(0.86, 0.9, 1.0), "C": Color(0.92, 0.86, 0.95), "LAB": Color(1.0, 0.86, 0.96), "HALL": Color(0.84, 0.95, 1.0), "TOWER": Color(0.8, 0.86, 1.0)}[tag]
 	_wall_plates(parent, x0, x1, h, tone, rng)
 	_floor_tiles(parent, x0, x1, tone, rng)
-	_ceiling(parent, x0, x1, h, rng)
-	if tag != "HALL":
+	if tag != "TOWER":      # the reactor tower has its own core, floors and stairs: no girders or catwalk through them (2026-11-15: its back wall was a bare slab)
+		_ceiling(parent, x0, x1, h, rng)
+	if tag != "HALL" and tag != "TOWER":
 		_catwalk(parent, x0, x1, rng)
 	_wall_fittings(parent, x0, x1, h, tag, rng)
 	_floor_clutter(parent, x0, x1, rng)

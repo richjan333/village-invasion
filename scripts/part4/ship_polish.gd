@@ -1,0 +1,213 @@
+class_name ShipPolish
+extends RefCounted
+# Visual polish of the mother ship after the 2026-11-15 rating (talíř 5.8-7.0 of 10): the bare boxes of the airlock dome (a 17 m x 10 m flat face that filled
+# 40 % of the corridor-A shot) get plating, pipes, gauges, a hatch and hazard bands; the landing deck gets bollards, markings and drum clusters along its edges.
+# Decoration only: nothing in the lane (|z| < 2.7), no colliders. Everything goes into merged chunks (a handful of draw calls).
+
+const D = preload("res://scripts/part2/zones/detail_pass.gd")
+const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const FACE_Z := -2.97      # the front face of the two dome-base boxes of Part4Build._deck (centre z -6, depth 6)
+const X_A := 5051.0
+const X_B := 5068.0
+const SEAM := Color("3a4352")
+const RIVET := Color("8d97a6")
+const PIPE := Color("5d6878")
+const PIPE_DARK := Color("3a4250")
+const BRASS := Color("b89c58")
+
+static func build(k: Part2Kit) -> void:
+	if OS.get_cmdline_user_args().has("--no-ship-polish"):      # dev: before/after pictures from the same build
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11150
+	var d := Life.chunk(k, "ShipPolishDome")
+	_dome_face(d, rng)
+	Life.finish(d)
+	var e := Life.chunk(k, "ShipPolishDeck")
+	_deck_edges(e, rng)
+	Life.finish(e)
+	var f := Life.chunk(k, "ShipPolishEdge")
+	_ship_edge(f, rng)
+	Life.finish(f)
+
+# ------------------------------------------------------------ the dome base
+static func _dome_face(d: Part2Kit, rng: RandomNumberGenerator) -> void:
+	var mid := (X_A + X_B) * 0.5
+	var w := X_B - X_A
+	var z := FACE_Z + 0.04
+	for y in [1.8, 3.6, 5.4, 7.2, 8.8]:      # panel seams
+		d.box(Vector3(mid, y, z), Vector3(w, 0.07, 0.05), SEAM)
+	var x := X_A + 1.7
+	while x < X_B - 0.5:      # staggered vertical seams: every second row is shifted by half a panel
+		for row in 5:
+			var y0 := 0.9 + row * 1.8
+			var off := 0.0 if row % 2 == 0 else 0.85
+			if x + off < X_B - 0.3:
+				d.box(Vector3(x + off, y0 + 0.9, z), Vector3(0.06, 1.8, 0.05), SEAM)
+		x += 2.55
+	for row in 5:      # rivets along the seams, a few per panel
+		var ry := 1.8 + row * 1.8
+		var rx := X_A + 0.6
+		while rx < X_B - 0.3:
+			d.box(Vector3(rx, ry + 0.16, z + 0.01), Vector3(0.1, 0.1, 0.06), RIVET)
+			rx += 1.3 + rng.randf() * 0.4
+	# a hazard band along the foot: alternating blocks
+	var n := int(w / 0.7)
+	for i in n:
+		d.box(Vector3(X_A + 0.35 + i * 0.7, 0.35, z + 0.02), Vector3(0.36, 0.5, 0.06), Color("d6a93c") if i % 2 == 0 else Color("2a313d"))
+	for y in [9.4, 1.2]:      # glowing strips top and bottom of the plating
+		d.box(Vector3(mid, y, z + 0.02), Vector3(w, 0.1, 0.06), Part4Build.TEAL, Part4Build.TEAL, 1.6)
+	# vertical pipe pairs at both ends and a horizontal run with brackets
+	for px in [X_A + 0.5, X_A + 1.1, X_B - 1.1, X_B - 0.5]:
+		d.cyl(Vector3(px, 5.0, z + 0.14), 0.12, 9.6, PIPE, false)
+		for py in [1.2, 3.9, 6.6, 9.0]:
+			d.box(Vector3(px, py, z + 0.08), Vector3(0.3, 0.12, 0.14), PIPE_DARK)
+	d.cyl(Vector3(mid + 2.0, 6.5, z + 0.2), 0.14, w - 6.0, PIPE_DARK, true)
+	for bx in range(int(X_A) + 5, int(X_B) - 3, 3):
+		d.box(Vector3(float(bx) + 0.5, 6.5, z + 0.1), Vector3(0.18, 0.5, 0.16), PIPE)
+	# a big pressure hatch (round) left of the airlock, a rectangular service hatch right of it
+	var hatch := d.cyl(Vector3(X_A + 3.6, 3.6, z + 0.1), 1.25, 0.18, Color("4a5463"), false, Color.BLACK, 0.0, true)
+	hatch.rotation_degrees.x = 90.0
+	var ring := d.cyl(Vector3(X_A + 3.6, 3.6, z + 0.2), 1.0, 0.08, Part4Build.TEAL, false, Part4Build.TEAL, 1.2)
+	ring.rotation_degrees.x = 90.0
+	var inner := d.cyl(Vector3(X_A + 3.6, 3.6, z + 0.24), 0.86, 0.08, Color("39414f"), false)      # a ring, not a lit disc
+	inner.rotation_degrees.x = 90.0
+	for a in 8:      # bolts round the hatch
+		var ang := a * TAU / 8.0
+		d.box(Vector3(X_A + 3.6 + cos(ang) * 1.12, 3.6 + sin(ang) * 1.12, z + 0.2), Vector3(0.14, 0.14, 0.08), RIVET)
+	d.box(Vector3(X_A + 3.6, 3.6, z + 0.26), Vector3(1.5, 0.14, 0.1), Part4Build.DARK)      # the wheel
+	d.box(Vector3(X_A + 3.6, 3.6, z + 0.26), Vector3(0.14, 1.5, 0.1), Part4Build.DARK)
+	d.box(Vector3(X_B - 3.4, 3.3, z + 0.08), Vector3(1.7, 2.4, 0.1), Part4Build.DARK)
+	d.box(Vector3(X_B - 3.4, 3.3, z + 0.14), Vector3(1.4, 2.1, 0.04), Color("566175"))
+	d.box(Vector3(X_B - 2.8, 3.2, z + 0.2), Vector3(0.08, 0.5, 0.06), BRASS)
+	# gauges: white dial, dark rim, a coloured needle at a different angle each
+	for g in [[X_A + 7.3, 7.9], [X_A + 8.7, 7.9], [X_A + 10.1, 7.9], [X_B - 6.6, 4.4]]:
+		var rim := d.cyl(Vector3(g[0], g[1], z + 0.12), 0.5, 0.1, Part4Build.DARK, false)
+		rim.rotation_degrees.x = 90.0
+		var face := d.cyl(Vector3(g[0], g[1], z + 0.18), 0.4, 0.05, Color("e8edf2"), false)
+		face.rotation_degrees.x = 90.0
+		var needle := d.box(Vector3(g[0], g[1] + 0.1, z + 0.22), Vector3(0.05, 0.36, 0.03), Color("d9433a"))
+		needle.rotation.z = rng.randf_range(-1.0, 1.0)
+	# a louvred vent block and a row of status lights
+	d.box(Vector3(X_B - 8.2, 8.0, z + 0.06), Vector3(2.4, 1.5, 0.1), Part4Build.DARK)
+	for i in 6:
+		d.box(Vector3(X_B - 8.2, 7.45 + i * 0.22, z + 0.12), Vector3(2.2, 0.08, 0.06), PIPE)
+	for i in 6:
+		var c: Color = [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA, Part4Build.TEAL, Color("6bff8a"), Part4Build.AMBER][i]
+		d.box(Vector3(X_A + 6.8 + i * 0.5, 6.2, z + 0.1), Vector3(0.2, 0.2, 0.06), c, c, 1.6)
+	# stencilled writing and a warning plate
+	AlienScript.apply(d.label("ŠLUZA 3\nNEOTEVÍRAT ZA LETU", Vector3(X_B - 3.4, 5.2, z + 0.12), 40, 0.0042, Color("e9efe0"), Color("1a1220")))
+	AlienScript.apply(d.label("TLAK ■■■□□", Vector3(X_A + 8.7, 6.9, z + 0.12), 30, 0.0032, Part4Build.TEAL, Color("0c1a22")))
+	d.box(Vector3(X_A + 3.6, 5.45, z + 0.06), Vector3(3.2, 0.8, 0.08), Color("d6a93c"))      # a yellow warning plate
+	AlienScript.apply(d.label("POZOR\nNÁDOBY", Vector3(X_A + 3.6, 5.45, z + 0.12), 30, 0.0034, Color("2a313d"), Color("d6a93c")))
+
+# ------------------------------------------------------------ the landing deck
+static func _deck_edges(d: Part2Kit, rng: RandomNumberGenerator) -> void:
+	var x0 := Part4Build.X0
+	var x1 := Part4Build.DECK_X1
+	# mooring bollards with amber bands along the front edge, in front of the lane
+	var x := x0 + 5.0
+	while x < x1 - 4.0:
+		d.cyl(Vector3(x, 0.32, 4.9), 0.22, 0.64, Color("4a5463"), false)
+		d.cyl(Vector3(x, 0.55, 4.9), 0.24, 0.1, Part4Build.AMBER, false, Part4Build.AMBER, 0.8)
+		x += rng.randf_range(6.5, 9.0)
+	# painted deck marks: a dashed line along the lane edge and landing numbers
+	x = x0 + 2.0
+	while x < x1 - 2.0:
+		d.box(Vector3(x, 0.014, 3.9), Vector3(1.4, 0.02, 0.12), Color("d6e6f2"))
+		x += 3.0
+	for i in 4:
+		var lx := x0 + 9.0 + i * 13.0
+		var num := d.label("%d" % (i + 1), Vector3(lx, 0.03, 4.4), 140, 0.008, Color("e9efe0"), Color("1a1220"))
+		num.rotation_degrees.x = -90.0
+		AlienScript.apply(num)
+	# drum clusters, tool carts and cable drums along the back parapet
+	for cx in [x0 + 14.0, x0 + 27.0, x0 + 44.0, x0 + 52.0]:
+		for i in 3:
+			var dx := rng.randf_range(-0.9, 0.9)
+			var dz := rng.randf_range(-0.4, 0.4)
+			d.cyl(Vector3(cx + dx + i * 0.7, 0.45, -7.6 + dz), 0.32, 0.9, [Color("2f6a86"), Color("c8423a"), Color("5c6778")][i], false)
+			d.cyl(Vector3(cx + dx + i * 0.7, 0.92, -7.6 + dz), 0.3, 0.05, PIPE_DARK, false)
+	for cx in [x0 + 20.0, x0 + 37.0]:      # a tool cart: tray, wheels, a lamp
+		d.box(Vector3(cx, 0.55, -7.0), Vector3(1.8, 0.1, 0.9), PIPE)
+		d.box(Vector3(cx, 0.9, -7.0), Vector3(1.7, 0.5, 0.8), Color("4a5463"))
+		for wx in [-0.8, 0.8]:
+			var w := d.cyl(Vector3(cx + wx, 0.18, -6.6), 0.18, 0.1, Color("1c1c1e"), false)
+			w.rotation_degrees.x = 90.0
+		d.box(Vector3(cx, 1.4, -7.0), Vector3(0.08, 0.5, 0.08), PIPE_DARK)
+		d.box(Vector3(cx, 1.7, -7.0), Vector3(0.3, 0.2, 0.3), Part4Build.AMBER, Part4Build.AMBER, 1.6)
+	for cx in [x0 + 31.0, x0 + 56.0]:      # cable drums on their sides
+		var dr := d.cyl(Vector3(cx, 0.7, -6.2), 0.7, 0.25, Color("6a5a40"), false)
+		dr.rotation_degrees.x = 90.0
+		var hub := d.cyl(Vector3(cx, 0.7, -6.2), 0.3, 0.3, PIPE_DARK, false)
+		hub.rotation_degrees.x = 90.0
+
+	# painted landing pads: a ring of glowing segments with a cross, a floor hatch with amber corner lights, cable runs across the deck
+	for pad in [x0 + 31.0, x0 + 50.0]:
+		for a in 32:
+			var ang := a * TAU / 32.0
+			var seg := d.box(Vector3(pad + cos(ang) * 3.5, 0.016, 0.4 + sin(ang) * 3.5), Vector3(0.9, 0.02, 0.16), Part4Build.TEAL, Part4Build.TEAL, 0.9)
+			seg.rotation.y = -ang + PI * 0.5
+		d.box(Vector3(pad, 0.016, 0.4), Vector3(2.2, 0.02, 0.14), Color("d6e6f2"))
+		d.box(Vector3(pad, 0.016, 0.4), Vector3(0.14, 0.02, 2.2), Color("d6e6f2"))
+	for hx in [x0 + 8.0, x0 + 22.0, x0 + 42.0]:
+		d.box(Vector3(hx, 0.02, 2.0), Vector3(2.2, 0.03, 1.4), Part4Build.DARK)
+		for c in [Vector3(-1.0, 0, -0.6), Vector3(1.0, 0, -0.6), Vector3(-1.0, 0, 0.6), Vector3(1.0, 0, 0.6)]:
+			d.box(Vector3(hx + c.x, 0.04, 2.0 + c.z), Vector3(0.12, 0.05, 0.12), Part4Build.AMBER, Part4Build.AMBER, 1.5)
+	for cx in [x0 + 4.0, x0 + 17.0, x0 + 36.0, x0 + 55.0]:
+		d.box(Vector3(cx, 0.04, -1.5 + rng.randf_range(-0.4, 0.4)), Vector3(0.14, 0.07, 12.0), Color("1c1f26"))
+
+# ------------------------------------------------------------ the near edge of the whole ship
+# The strip between the lane and the camera (z 4..6) was bare floor in every corridor and hall; low props every 5-9 m fill it.
+static func _ship_edge(d: Part2Kit, rng: RandomNumberGenerator) -> void:
+	var x := Part4Build.DECK_X1 + 4.0
+	var end := Part4Build.X1 - 8.0
+	var kinds := [0, 1, 2, 3, 4, 5, 6]
+	var prev := -1
+	while x < end:
+		var kind: int = kinds[rng.randi() % kinds.size()]
+		if kind == prev:
+			kind = (kind + 1) % kinds.size()
+		prev = kind
+		var z := 4.3 + rng.randf() * 1.4
+		match kind:
+			0:      # stacked crates with a teal strip
+				for i in 2:
+					var w := 0.9 + rng.randf() * 0.3
+					d.box(Vector3(x + i * 1.05, 0.38, z), Vector3(w, 0.76, 0.9), Color("5c6778").lightened(rng.randf_range(-0.06, 0.08)))
+					d.box(Vector3(x + i * 1.05, 0.5, z + 0.46), Vector3(w * 0.8, 0.07, 0.02), Part4Build.TEAL, Part4Build.TEAL, 0.9)
+				d.box(Vector3(x + 0.5, 1.0, z), Vector3(0.8, 0.5, 0.8), Color("6b7688"))
+			1:      # a coil of cable
+				var coil := d.cyl(Vector3(x, 0.12, z), 0.5, 0.22, Color("1c1f26"), false)
+				d.cyl(Vector3(x, 0.24, z), 0.22, 0.1, Color("39414f"), false)
+				d.box(Vector3(x + 0.9, 0.03, z + 0.2), Vector3(1.6, 0.05, 0.08), Color("1c1f26")).rotation.y = 0.3
+				coil.rotation.z = 0.0
+			2:      # gas cylinders chained together
+				for i in 3:
+					var c: Color = [Color("2f6a86"), Color("c8423a"), Color("c9a95a")][(i + rng.randi()) % 3]
+					d.cyl(Vector3(x + i * 0.42, 0.5, z), 0.18, 1.0, c, false)
+					d.cyl(Vector3(x + i * 0.42, 1.05, z), 0.1, 0.12, PIPE_DARK, false)
+				d.box(Vector3(x + 0.42, 0.75, z + 0.2), Vector3(1.3, 0.06, 0.04), PIPE_DARK)
+			3:      # a floor lamp with a glowing head
+				d.cyl(Vector3(x, 0.05, z), 0.3, 0.1, PIPE_DARK, false)
+				d.cyl(Vector3(x, 0.8, z), 0.05, 1.5, PIPE, false)
+				d.box(Vector3(x, 1.65, z), Vector3(0.5, 0.22, 0.22), Color("e9f5ff"), Color("bfe9ff"), 2.0)
+			4:      # a grating hatch with a glowing seam
+				d.box(Vector3(x, 0.03, z), Vector3(1.8, 0.05, 1.2), Part4Build.DARK)
+				for i in 4:
+					d.box(Vector3(x - 0.6 + i * 0.4, 0.06, z), Vector3(0.06, 0.02, 1.0), Part4Build.TEAL, Part4Build.TEAL, 0.8)
+				d.box(Vector3(x + 1.2, 0.18, z), Vector3(0.5, 0.36, 0.5), Part4Build.AMBER, Part4Build.AMBER, 0.5)
+			5:      # a wet-floor sign and a bucket (a janitor of the ship)
+				var sign_a := d.box(Vector3(x - 0.15, 0.4, z), Vector3(0.5, 0.8, 0.05), Part4Build.AMBER)
+				sign_a.rotation.z = 0.2
+				var sign_b := d.box(Vector3(x + 0.15, 0.4, z), Vector3(0.5, 0.8, 0.05), Part4Build.AMBER)
+				sign_b.rotation.z = -0.2
+				d.cyl(Vector3(x + 0.9, 0.3, z + 0.2), 0.22, 0.6, Color("2f6a86"), false)
+				d.box(Vector3(x + 0.9, 0.55, z + 0.2), Vector3(0.5, 0.04, 0.04), PIPE)
+			6:      # a bench with a tray of tools
+				d.box(Vector3(x, 0.45, z), Vector3(1.6, 0.1, 0.55), Color("6a5a40"))
+				for lx in [-0.7, 0.7]:
+					d.box(Vector3(x + lx, 0.22, z), Vector3(0.08, 0.44, 0.45), PIPE_DARK)
+				d.box(Vector3(x - 0.3, 0.55, z), Vector3(0.5, 0.1, 0.3), Color("c8423a"))
+				d.box(Vector3(x + 0.3, 0.52, z), Vector3(0.3, 0.05, 0.4), RIVET)
+		x += rng.randf_range(5.0, 9.0)

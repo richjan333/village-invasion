@@ -117,6 +117,7 @@ static func build(k: Part2Kit) -> void:
 	ShipDetails.build(k)      # the clutter, steam and blinking lamps (scripts/part4/ship_details.gd)
 	ShipDensity2.build(k)      # deck, bridge, lab, hall, patrols (scripts/part4/ship_density2.gd)
 	ShipDensity.build(k)      # textured plates, floor tiles, girders, catwalks and fittings as instanced batches (scripts/part4/ship_density.gd)
+	ShipPolish.build(k)      # the airlock dome's plating and the deck edges (scripts/part4/ship_polish.gd, 2026-11-15)
 
 # ------------------------------------------------------------------------------------------------ helpers
 
