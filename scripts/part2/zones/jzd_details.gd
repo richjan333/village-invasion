@@ -26,8 +26,6 @@ static func entrance(k: Part2Kit) -> void:
 	k.box(Vector3(1744, 2.65, -7), Vector3(6.3, 0.3, 4.5), DARK)
 	k.box(Vector3(1743.2, 1.55, -4.97), Vector3(2.6, 1, 0.08), Color("bdac75"), Color("f8bd72"), 0.35)
 	k.box(Vector3(1746, 1, -4.95), Vector3(0.95, 2, 0.1), DARK)
-	k.label("VRÁTNICE / NOČNÍ SLUŽBA", Vector3(1744, 2.32, -4.8), 48, 0.0045, DARK)
-	k.label("Kniha návštěv: bez závad.\nNávštěvy: nezjištěny.", Vector3(1743, 1.4, -4.8), 40, 0.0039, DARK)
 	k.box(Vector3(1746, 1.6, -4.8), Vector3(0.5, 0.5, 0.12), EDGE)
 	k.label("+", Vector3(1746, 1.6, -4.7), 64, 0.006, Color("a34841"))
 	k.light(Vector3(1744, 2.4, -3.8), Color("f8bd72"), 1.5, 7)
@@ -69,7 +67,6 @@ static func _entrance_dressing(k: Part2Kit) -> void:
 		p.scale = Vector3(1.0, 1.0, 0.55)
 	k.box(Vector3(1757.0, 1.2, -4.6), Vector3(1.6, 1.0, 0.07), Color("a9926a"))
 	k.box(Vector3(1757.0, 0.55, -4.6), Vector3(0.1, 1.1, 0.1), Color("51483d"))
-	k.label("ZÁKAZ VSTUPU\nCIZÍM OSOBÁM", Vector3(1757.0, 1.2, -4.55), 40, 0.0042, DARK)
 	for x in [1759, 1773, 1786]:
 		trough(k, x)
 	for x in [1730, 1761, 1780]:
@@ -105,7 +102,6 @@ static func barn(k: Part2Kit) -> void:
 	for x in [1789, 1809]:
 		k.prop("fence", Vector3(x, 0, -4.7), 1, 90, false, false)
 	k.box(Vector3(1798, 1.9, -3.5), Vector3(6.8, 0.95, 0.12), Color("d3c5a2"))
-	k.label("Stav dobytka odpovídá evidenci", Vector3(1798, 1.9, -3.4), 56, 0.0045, DARK)
 	k.box(Vector3(1798, 0.03, -5.3), Vector3(18, 0.04, 3), Color("504d42"))
 	for x in [1798, 1828]:
 		trough(k, x)
@@ -134,14 +130,11 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 				k.box(Vector3(1832, y, -13.38), Vector3(0.85, 0.07, 0.1), EDGE)
 			for dx in [-0.48, 0.48]:
 				k.box(Vector3(1832 + dx, 6, -13.38), Vector3(0.07, 11, 0.1), EDGE)
-		k.label("SILÁŽ / 07", Vector3(1832, 9, -13.3), 64, 0.0075, EDGE)
 		tractor(k, Vector3(1834, 0, -12), 10)
-		k.label("NAKLÁDKA / NEPOVOLANÝM VSTUP ZAKÁZÁN", Vector3(1846, 1.25, -9.6), 64, 0.0053, EDGE)
 	else:
 		tractor(k, Vector3(1933, 0, -6), 160, 1.1)
 		for i in range(5):
 			k.prop("hay", Vector3(1927 + i * 3, 0, -12), 1.25, 0, false, false)
-		k.label("RUDÝ ŘÍJEN / PLÁN SE PLNÍ", Vector3(1936, 3.2, -7), 72, 0.006, EDGE)
 
 static func trough(k: Part2Kit, x: float) -> void:
 	# Permanent concrete cover in the depth layer; the heavy's x route stays open.

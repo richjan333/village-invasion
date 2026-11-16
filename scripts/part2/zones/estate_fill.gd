@@ -58,9 +58,7 @@ static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
 	c.root.position.z = dz
 	c.prop("shop_a", Vector3(gx - 4, 0, -16), 1.15, 0, false, false)
 	d.box(Vector3(gx - 4, 4.25, -14.85), Vector3(5.6, 0.75, 0.12), Color("3d6265"))
-	c.label("MLÉKO · PEČIVO · ZELENINA", Vector3(gx - 4, 4.25, -14.75), 64, 0.0042, WARM)
 	d.box(Vector3(gx - 0.4, 1.6, -14.4), Vector3(1.3, 0.85, 0.04), PAPER)
-	c.label("ZAVŘENO\nCIVILNÍ OBRANA", Vector3(gx - 0.4, 1.6, -14.35), 56, 0.0036, Color("8a443c"), Color(0.95, 0.9, 0.8))
 	for j in 4:
 		c.prop("crate_small", Vector3(gx - 7.2 + (j % 2) * 0.62, 0.48 * int(j >= 2), -14.2), 0.55, j * 7, false, false)
 	c.prop("junk_bike", Vector3(gx + 4.2, 0, -12.2), 0.9, 15, false, false)
@@ -165,7 +163,6 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 	for j in 3:
 		wall.prop("sandbags", Vector3(gx - 0.2 + j * 2.0, 0, -4.6), 0.8, 8.0 * (j - 1), false, false)
 	wall.box(Vector3(gx - 1.6, 0.9, -4.5), Vector3(0.9, 0.4, 0.05), Color("2a4a66"))
-	wall.label("OBČANSKÁ\nOCHRANA", Vector3(gx - 1.6, 0.9, -4.46), 36, 0.003, Color("e8e3d4"))
 	Life.finish(wall)
 	people.add_scene(gx, [
 		[old, "Prej to byli Američani. Pásku mi dali, ale k ničemu."],

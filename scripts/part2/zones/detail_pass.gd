@@ -208,7 +208,7 @@ static func estate(k: Part2Kit) -> void:
 					prop(d, "crate", Vector3(x, 0, bz), 0.6, _rx(rng, 0, 360))
 					prop(d, "crate_small", Vector3(x + 0.6, 0, bz + 0.2), 0.6, _rx(rng, 0, 360))
 				4:
-					sign_post(d, Vector3(x, 0, bz), "PSÍ VÝKALY\nSEBERTE", 1.4, 0.5, Color("e4e0d0"), Color("a8483f"))
+					pass # keep the original density branch; omit its decorative sign
 				_:
 					# a cat on a bin lid
 					d.box(Vector3(x, 0.55, bz), Vector3(0.5, 0.06, 0.5), IRON)
@@ -315,7 +315,8 @@ static func industry(k: Part2Kit) -> void:
 			var bz := -3.0 - _rx(rng, 0.0, 1.2)
 			match rng.randi() % 6:
 				0:
-					sign_post(d, Vector3(x, 0, bz), ["BOZP:\nPŘILBA NEBO LEBKA", "PRACOVNÍ KÁZEŇ\nJE ZÁKLAD", "PLÁN SE PLNÍ\nSAMOVOLNĚ", "ZÁKAZ KOUŘENÍ\nKOUŘTE VENKU"][rng.randi() % 4], 1.7, 0.6, Color("e4e0d0"), RED)
+					var discarded_sign_variant := rng.randi() % 4
+					pass # consume the same random choice but omit the decorative sign
 				1:
 					# fire extinguisher cabinet
 					d.box(Vector3(x, 0.9, bz), Vector3(0.5, 0.9, 0.22), RED)
@@ -604,7 +605,8 @@ static func jzd(k: Part2Kit) -> void:
 			var bz := -2.9 - _rx(rng, 0.0, 1.3)
 			match rng.randi() % 6:
 				0:
-					sign_post(d, Vector3(x, 0, bz), ["PLÁN 5 LET\nSPLNÍME ZA 4", "SVOZ MLÉKA\n5:30 RÁNO", "POZOR\nZLÝ PES", "ZÁKAZ VSTUPU\nCIZÍM OSOBÁM"][rng.randi() % 4], 1.6, 0.6, Color("e4e0d0"), RED)
+					var discarded_sign_variant := rng.randi() % 4
+					pass # consume the same random choice but omit the decorative sign
 				1:
 					# pallet of feed sacks
 					d.box(Vector3(x, 0.08, bz), Vector3(1.3, 0.16, 0.9), WOOD)
@@ -705,7 +707,6 @@ static func churn_bay(d: Part2Kit, x: float, z: float, rng: RandomNumberGenerato
 	for i in 8:
 		milk_can(d, Vector3(x - 1.8 + i * 0.5, 0.85, z + (0.2 if i % 2 else -0.2)))
 	d.box(Vector3(x + 2.6, 1.2, z), Vector3(0.9, 0.7, 0.06), Color("2b3841"))
-	d.label("12 / 14", Vector3(x + 2.6, 1.2, z + 0.05), 36, 0.0035, Color("e4e0d0"), Color("2b3841"))
 
 static func round2_fields(k: Part2Kit) -> void:
 	_amp = 0.85
@@ -800,7 +801,6 @@ static func round2_jzd(k: Part2Kit) -> void:
 				for dx in [-2.4, 2.4]:
 					d.cyl(Vector3(cx + 4.0 + dx, 1.8, bz - 0.4), 0.06, 3.6, IRON, false)
 				d.box(Vector3(cx + 4.0, 3.0, bz - 0.4), Vector3(5.0, 1.0, 0.06), RED)
-				d.label("SLÁVA PRÁCI!\nPLÁN NA 110 %", Vector3(cx + 4.0, 3.0, bz - 0.34), 52, 0.0038, Color("f1e6b8"), RED)
 		# hens and dog near the farmhouse side
 		for i in 3:
 			hen(d, Vector3(cx + 11.0 + i * 0.5, 0, 3.5 + (i % 2) * 0.3), rng, [Color("b58a4a"), Color("d8d2bd"), Color("8a4a3a")][i]))

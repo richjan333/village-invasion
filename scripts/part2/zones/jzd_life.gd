@@ -122,9 +122,6 @@ func _build_flag(k: Part2Kit) -> void:
 	cloth.position = Vector3(0.78, 2.35, 0)
 	cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pole.add_child(cloth)
-	var star := k.label("★", Vector3(1741.8, 2.38, -6.99), 64, 0.006, Color("e8c85a"), Color("40080c"))
-	star.reparent(pole, true)
-	star.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 
 func _build_chimney(k: Part2Kit) -> void:
 	# The milk-hatch hut has a stove: a short tin pipe and a thread of smoke.

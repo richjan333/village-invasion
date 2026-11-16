@@ -36,8 +36,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	welding.name = "IndustryWelding"
 	k.root.add_child(welding)
 	# Three readable indoor silhouettes with distinct lengths and loading doors.
-	for hall in [[1172.0, 1204.0, "01 · OBRÁBĚNÍ"], [1230.0, 1266.0, "02 · MONTÁŽ"], [1302.0, 1324.0, "03 · EXPEDICE"]]:
-		_hall(k, float(hall[0]), float(hall[1]), String(hall[2]))
+	for hall in [[1172.0, 1204.0], [1230.0, 1266.0], [1302.0, 1324.0]]:
+		_hall(k, float(hall[0]), float(hall[1]))
 	for yard in [[1204.0, 1230.0], [1266.0, 1302.0], [1324.0, 1348.0]]:
 		_yard(k, float(yard[0]), float(yard[1]))
 	# Foreground cover never intersects the side-scrolling navigation plane.
@@ -74,7 +74,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		welding.welds.append(c.light(Vector3(x, 1.7, -13.8), Color("9dcbd5"), 0.5, 4.5))
 		Life.finish(c)
 
-static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
+static func _hall(k: Part2Kit, a: float, b: float) -> void:
 	var c := Life.chunk(k, "IndustryHall%d" % int(a))
 	var mid := (a + b) * 0.5
 	var length := b - a
@@ -132,9 +132,7 @@ static func _hall(k: Part2Kit, a: float, b: float, title: String) -> void:
 	_rack(c, a + 5, -6.7)
 	_rack(c, b - 4, -6.7)
 	_machines(c, a, b)
-	c.label(title, Vector3(mid, 4.3, -7.65), 72, 0.006, WARM)
 	c.box(Vector3(mid, 3.35, -7.64), Vector3(8, 0.55, 0.05), STEEL)
-	c.label("PROSTOJ: 0 MINUT", Vector3(mid, 3.35, -7.57), 48, 0.004, YELLOW)
 	c.box(Vector3(mid - 4, 6.6, -1.5), Vector3(1.2, 0.12, 0.5), YELLOW, WARM, 0.7)
 	# Raised skylight panes sit above the remaining rear roof strip.
 	for dx in [-5.0, 5.0]:
@@ -223,11 +221,9 @@ static func _yard(k: Part2Kit, a: float, b: float) -> void:
 	for dx in [-9, 8]:
 		c.box(Vector3(mid + dx, 2.2, -10.8), Vector3(0.18, 4.4, 0.25), TEAL)
 	_container(c, mid + 4, -18)
-	c.label("OLEJE / HOŘLAVINA", Vector3(mid, 2.1, -11.5), 48, 0.004, YELLOW)
 	# Background sheet fencing gives the tank and pipework a contrasting plane.
 	for j in 6:
 		c.box(Vector3(a + 2 + j * 3, 2.6, -22), Vector3(2.8, 5.2, 0.15), RUST if j % 2 else TEAL)
-	c.label("PLÁN NEPOČKÁ", Vector3(mid, 4.1, -21.85), 72, 0.006, YELLOW)
 	c.prop("junk_beam", Vector3(mid - 5, 1.02, -6), 1.1, 0, false, false)
 	c.prop("lamp", Vector3(mid + 6, 0, -3.6), 1, 0, false, false)
 	c.light(Vector3(mid + 6, 3.8, -3), WARM, 1, 7)
@@ -255,7 +251,6 @@ static func _gate(k: Part2Kit) -> void:
 	c.box(Vector3(1171.6, 1.95, -4.5), Vector3(0.6, 1.5, 0.2), wall)
 	c.box(Vector3(1170, 1.25, -4.35), Vector3(2.9, 0.08, 0.35), Color("3b5559"))
 	c.light(Vector3(1170, 2.8, -5.4), WARM, 1.2, 4.0)
-	c.label("OPRAVÁRENSKÝ ZÁVOD\nVSTUP JEN NA PROPUSTKU", Vector3(1175, 4.4, -4.1), 56, 0.0045, YELLOW)
 	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), RUST)
 	c.box(Vector3(1177.0, 1.7, -6), Vector3(6, 0.18, 0.2), Color("ddd4b6"))
 	for j in 6:
@@ -278,7 +273,6 @@ static func _gate(k: Part2Kit) -> void:
 			tw.tween_property(alien, "position:y", 0.18, 0.35)
 			tw.tween_property(alien, "position:y", 0.0, 0.35)
 	c.prop("villager_cap", Vector3(1170.2, 0.16, -5.6), 1, 90, false, false)
-	c.label("BEZ RAZÍTKA ANI KROK!", Vector3(1175.5, 3.0, -4.9), 48, 0.0035, WARM)
 	Life.finish(c)
 
 static func _meter(k: Part2Kit) -> void:
@@ -289,7 +283,6 @@ static func _meter(k: Part2Kit) -> void:
 	c.solid(Vector3(1284, 1.25, -1.15), Vector3(1.65, 2.5, 0.7))
 	c.box(Vector3(1284, 1.78, -0.77), Vector3(1.22, 0.94, 0.07), Color("c9c6ad"))
 	c.box(Vector3(1284, 1.94, -0.72), Vector3(0.85, 0.24, 0.025), Color("283e45"))
-	c.label("03:12", Vector3(1284, 1.95, -0.69), 48, 0.0034, WARM)
 	c.cyl(Vector3(1284, 1.64, -0.7), 0.17, 0.03, YELLOW, false).rotation_degrees.x = 90
 	# Continuous chart: quiet baseline, sharp 400% peak, then zero.
 	c.box(Vector3(1284, 0.98, -0.72), Vector3(1.42, 0.47, 0.04), Color("e0d7b9"))
@@ -316,7 +309,6 @@ static func _kuba(k: Part2Kit) -> void:
 	c.box(Vector3(1236.4, 1.85, 1.0), Vector3(0.5, 0.3, 0.3), YELLOW, WARM, 1.2)
 	c.light(Vector3(1237.4, 2.4, 2.0), WARM, 2.2, 7.0)
 	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.55, 1.3), 56, 0.004, WARM)
-	c.label("NAHORU PO LÁVCE, PAK DOLŮ", Vector3(1238, 2.0, -6.8), 48, 0.004, YELLOW)
 	Life.finish(c)
 
 static func _checkpoint(k: Part2Kit) -> void:
@@ -369,7 +361,6 @@ static func evidence() -> Dictionary:
 static func _civil_defense(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryCivilDefense")
 	Civil.barricade(c, 1163.0, -4.0, 12.0)
-	c.label("ZÓNA CIVILNÍ OBRANY\nPRŮCHOD PO PÁSCE", Vector3(1163, 3.6, -3.7), 52, 0.004, YELLOW)
 	Life.finish(c)
 	var defenders := [["villager_f3", 1159.6, 1.0], ["villager_m3", 1161.2, 1.0], ["villager_old", 1166.4, 1.0]]
 	for i in defenders.size():

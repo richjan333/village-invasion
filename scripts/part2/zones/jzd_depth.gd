@@ -90,8 +90,6 @@ static func _landmarks(k: Part2Kit) -> void:
 	var tripo_trailer := k.prop("trailer", Vector3(1862.0, 0.0, -19.5), 1.0, 0.0, false, true) != null      # assets/tripo/story/trailer.glb
 	_piece(k, "JzdYardStacks", func(d: Batch, g: Batch): _stacks(d, g, not tripo_trailer))
 	_piece(k, "JzdPaddocks", func(d: Batch, _g: Batch): _paddocks(d))
-	var sign := k.label("HNOJIŠTĚ\nPLÁN SPLNĚN NA 126 %", Vector3(1874, 2.4, -20.6), 48, 0.0045, Color("e3d7bb"))
-	sign.name = "JzdMuckSign"
 
 static func _paddocks(d: Batch) -> void:
 	rails(d, 1774.0, 1798.0, -25.0)

@@ -104,7 +104,6 @@ static func _training(k: Part2Kit, parent: Part2Kit) -> void:
 	body.set_script(Target)
 	body.board = board.root
 	body.collision_layer = 4
-	k.label("ZKUŠEBNÍ TERČ\nJEDNA RÁNA = JEDEN STISK", Vector3(1018, 3.0, -1.0), 52, 0.0036, WARM)
 
 static func _laundry(k: Part2Kit, x: float, z: float) -> void:
 	for dx in [-3.0, 3.0]:
@@ -222,15 +221,12 @@ static func _granny(k: Part2Kit, life: Node3D) -> void:
 		if granny:
 			tween.tween_property(granny, "rotation:z", 0.0, 0.4)
 		tween.parallel().tween_property(beater, "rotation:z", 0.5, 0.4)
-	k.label("KLEPAČ KOBERCŮ\nA NEZVANÝCH HOSTŮ", Vector3(1076, 3.95, -5), 48, 0.0035, Color("d3c1a0"))
 
 static func _checkpoint(k: Part2Kit) -> void:
 	k.box(Vector3(1148, 1.6, -5.3), Vector3(6.8, 3.2, 3.6), CONCRETE)
 	k.box(Vector3(1148, 3.27, -5.2), Vector3(7.2, 0.2, 4), STEEL)
 	k.box(Vector3(1148, 1.3, -3.45), Vector3(1.9, 2.6, 0.12), Color("3d6265"))
 	k.box(Vector3(1150.3, 1.85, -3.43), Vector3(1.3, 0.8, 0.06), WARM, WARM, 0.7)
-	k.label("KOČÁRKÁRNA", Vector3(1148, 2.95, -3.3), 64, 0.004, WARM)
-	k.label("KLIDOVÉ MÍSTO", Vector3(1148, 3.85, -3.2), 48, 0.004, Color("b5cfb0"))
 	k.prop("junk_bike", Vector3(1145, 0, -3.4), 1, 0, false, false)
 	Life.bench(k, 1152, -2.7)
 	k.box(Vector3(1148, 0.03, -1.1), Vector3(6, 0.05, 2.2), Color("a59d83"))
@@ -281,7 +277,6 @@ static func _uv_rear(k: Part2Kit, x0: float) -> void:
 	for sx in [-1.4, 1.4]:
 		c.box(Vector3(dx + sx, 1.4, z + 0.7), Vector3(0.1, 2.8, 0.1), Color("6d6a64"))
 	c.box(Vector3(dx + 2.2, 2.4, z + 0.12), Vector3(0.22, 0.3, 0.2), Color("55585c"), WARM, 1.4)      # lamp
-	c.label("ZADNÍ VCHOD – SLUŽEBNÍ", Vector3(dx, 3.3, z + 0.12), 52, 0.0045, Color("e8e2cf"), Color("3a3a3a"))
 	# a fire stair zig-zagging up the right end
 	for lv in 3:
 		c.box(Vector3(xb - 2.0, 2.4 + lv * 3.6, z + 0.7), Vector3(2.6, 0.1, 1.2), STEEL)
@@ -329,7 +324,6 @@ static func _uv_rear_extras(c: Part2Kit, xa: float, xb: float, z: float, x0: flo
 				c.box(Vector3(wx, wy + 1.0, z + 0.2), Vector3(0.22, 0.06, 0.14), Color("ffd890"), Color("ffd890"), 1.0)
 	# a painted slogan band between the first and second floors, with a red star beside it
 	c.box(Vector3(xa + 13.0, 5.0, z + 0.04), Vector3(11.0, 0.9, 0.04), Color("8a443c"))
-	c.label("SLÁVA PRÁCI – PLÁN NA 110 %", Vector3(xa + 13.0, 5.0, z + 0.08), 60, 0.0042, Color("f0e8cf"), Color("5a2a24"))
 	for a in 5:      # the star: five bars
 		var bar := c.box(Vector3(xa + 4.0, 5.0, z + 0.06), Vector3(1.8, 0.16, 0.04), Color("c82c2d"))
 		bar.rotation.z = a * PI / 5.0

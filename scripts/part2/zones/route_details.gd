@@ -22,7 +22,6 @@ static func estate(k: Part2Kit) -> void:
 			for flower in 5:
 				d.cyl(Vector3(x + dx - 1 + flower * 0.5, 0.64, -5.2), 0.035, 0.35, LEAF, false)
 				d.box(Vector3(x + dx - 1 + flower * 0.5, 0.84, -5.2), Vector3(0.18, 0.15, 0.18), PAPER if flower % 2 else RED)
-		_notice(d, x, -5.2, ["DOMOVNÍ DŮVĚRNÍK\nDŮVĚŘUJ, ALE ZAPISUJ", "BRIGÁDA V SOBOTU\nÚČAST DOBROVOLNĚ POVINNÁ", "ZTRÁTY A NÁLEZY\nKONEV NALEZENA. STÁDO NIKOLIV.", "ZAVÍREJTE DVEŘE\nTEPLO NENÍ NA VÝVOZ"][i])
 		# Skříň rozvodu, okap a zapomenutá přepravka.
 		d.box(Vector3(x + 8, 0.65, -4), Vector3(0.7, 1.3, 0.42), IRON)
 		d.box(Vector3(x + 8, 0.8, -3.77), Vector3(0.34, 0.3, 0.035), PAPER)
@@ -55,7 +54,6 @@ static func industry(k: Part2Kit) -> void:
 	for i in 3:
 		var x: float = [1219.0, 1276.0, 1339.0][i]
 		var d := Life.chunk(k, "IndustryService%d" % i)
-		_notice(d, x, -6.3, ["BEZPEČNOST PRÁCE\nÚRAZY HLASTE PŘEDEM", "ENERGIE PRO PLÁN\nNE PRO NEZNÁMÉ ODBĚRATELE", "KONEC ZÁVODU\nPLÁN POKRAČUJE PŘES POLE →"][i])
 		for j in 4:
 			d.cyl(Vector3(x + 4, 0.35 + j * 0.28, -5.5), 0.13, 4.2 - j * 0.4, IRON)
 		for dx in [-1.5, 1.5]:
@@ -140,13 +138,11 @@ static func jzd(k: Part2Kit) -> void:
 	d.box(Vector3(1776, 3.3, -12), Vector3(13.8, 0.22, 6.8), IRON)
 	d.box(Vector3(1773, 1.25, -8.94), Vector3(2.4, 2.5, 0.12), RED)
 	d.box(Vector3(1778, 1.9, -8.94), Vector3(3.5, 1.1, 0.1), Color("ada986"))
-	d.label("CHLAZENÍ MLÉKA", Vector3(1776, 3.75, -8.8), 56, 0.004, PAPER)
 	# Nerezový tank a ventily, bez nových světel a průhlednosti.
 	d.cyl(Vector3(1783, 1.4, -8.1), 1.1, 2.8, STONE, false)
 	for y in [0.25, 2.5]:
 		d.cyl(Vector3(1783, y, -8.1), 1.15, 0.12, IRON, false)
 	Life.beam(d, Vector3(1783, 0.6, -6.95), Vector3(1786, 0.6, -6.95), 0.14, STONE)
-	d.label("VÝKUP: 80 KUSŮ\nDODÁNO: 0 LITRŮ\nODCHYLKA: V MEZÍCH PLÁNU", Vector3(1778, 1.9, -8.8), 40, 0.003, IRON)
 	Life.finish(d)
 	for i in 3:
 		var x := 1850.0 + i * 30
@@ -158,8 +154,6 @@ static func jzd(k: Part2Kit) -> void:
 		c.label(["SVOZ", "EVIDENCE", "EXPEDICE"][i], Vector3(x, 2.5, -9.6), 48, 0.004, PAPER)
 		Life.finish(c)
 	var c := Life.chunk(k, "JzdPlanBoard")
-	_notice(c, 1825, -5.5, "DOJNICE JSOU NAŠE BOHATSTVÍ\nPOHYB MIMO OKRES HLASTE")
-	_notice(c, 1936, -4.8, "ZDE KONČÍ KATASTR\nODPOVĚDNOST POKRAČUJE")
 	Life.finish(c)
 
 static func _notice(k: Part2Kit, x: float, z: float, text: String) -> void:

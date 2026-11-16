@@ -145,7 +145,6 @@ static func barricade(k: Part2Kit, gx: float, z: float, width := 12.0, car := ""
 	tape(k, Vector3(gx - 1.6, 1.7, z + 0.5), Vector3(gx + 1.6, 1.7, z + 0.5), 10)
 	tape(k, Vector3(gx - 1.6, 1.3, z + 0.5), Vector3(gx + 1.6, 1.3, z + 0.5), 10)
 	k.box(Vector3(gx, 2.5, z + 0.3), Vector3(3.2, 0.7, 0.06), Color("2a4a66"))
-	k.label("CIVILNÍ OBRANA", Vector3(gx, 2.5, z + 0.35), 72, 0.0036, Color("e8e3d4"))
 
 # A gate the hero walks through: a gantry over the lane with the CIVILNÍ OBRANA board, a raised-by-hand barrier arm (live, see civil_gate.gd),
 # a tape strip cut open, and sandbag walls with a crate or two on both sides just behind the lane. Returns the live nodes to keep out of the merge.
@@ -158,8 +157,6 @@ static func gate(k: Part2Kit, gx: float, z := -0.9, wall_z := -1.9) -> Array:
 	k.box(Vector3(gx + 0.02, 3.0, z), Vector3(0.07, 0.7, 3.6), Color("2a4a66"))
 	var title := k.label("CIVILNÍ OBRANA", Vector3(gx + 0.08, 3.1, z), 64, 0.0036, TAPE_WHITE)
 	title.rotation.y = PI / 2.0
-	var notice := k.label("PRŮCHOD POVOLEN", Vector3(gx + 0.08, 2.78, z), 40, 0.0030, TAPE_RED.lightened(0.35))
-	notice.rotation.y = PI / 2.0
 	for j in 2:
 		var tp := Vector3(gx, 1.9 - j * 0.35, z + 2.3)      # the cut tape dangles from the right post
 		for i in 4:

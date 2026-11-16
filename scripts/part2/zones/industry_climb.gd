@@ -41,11 +41,10 @@ static func build(k: Part2Kit, life: Node3D) -> void:
 	for x in COVER_DECKS:
 		_deck_cover(c, life, x, height_at(x))
 	# Signs and a stair-less "climb" hint.
-	c.label("LÁVKA K EXPEDICI →", Vector3(1210, 3.0, -0.7), 48, 0.004, YELLOW)
-	c.label("POZOR · VÝŠKA 5 m", Vector3(1253, 7.0, -0.7), 48, 0.004, YELLOW)
 	c.light(Vector3(1225, 5.6, -1.5), WARM, 1.0, 8.0)
 	c.light(Vector3(1252, 7.6, -1.5), Color("9dcbd5"), 1.0, 8.0)
 	c.light(Vector3(1273, 4.0, -1.5), WARM, 0.9, 8.0)
+	c.label("POZOR · VÝŠKA 5 m", Vector3(1253, 7.0, -0.7), 48, 0.004, YELLOW)
 	Life.finish(c)
 	_steam_and_sparks(k)
 
