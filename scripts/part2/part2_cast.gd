@@ -40,6 +40,8 @@ var _aunt_t := 6.0
 var _aunt_hurt_cd := 0.0
 var _last_health := -1
 var _hubacek_wave_cd := 0.0
+var _mysterious: StageActor
+var _mysterious_seen := false
 var _fanda: Node
 
 func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
@@ -57,6 +59,7 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	if actors.has("guard"):
 		(actors["guard"] as StageActor).give_pistol()
 	_bind_lives()
+	_make_mysterious()
 	_make_hunter()
 	_make_bozenka()
 	if not Game.caption.is_connected(_on_caption):
@@ -222,6 +225,63 @@ func _gate_loop() -> void:
 func _frame_b() -> Node3D:
 	return Part2.root.get_node_or_null("FrameB") as Node3D if Part2.root else null
 
+# A separate first encounter; the hunter on the stand remains the D4 witness.
+func _make_mysterious() -> void:
+	var fb := _frame_b()
+	if fb == null:
+		return
+	_mysterious = StageActor.create(fb, "villager_old", Vector3(1579.0, 0.0, -3.0), 0.0, "mysterious")
+	_mysterious.set_process(false)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("252b30")
+	dark.roughness = 1.0
+	for mesh in _mysterious.model.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_override = dark
+	var hat := MeshInstance3D.new()
+	var brim := CylinderMesh.new()
+	brim.top_radius = 0.38
+	brim.bottom_radius = 0.38
+	brim.height = 0.08
+	hat.mesh = brim
+	hat.material_override = dark
+	hat.position.y = 1.58
+	_mysterious.add_child(hat)
+	var crown := MeshInstance3D.new()
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.19
+	cap.bottom_radius = 0.25
+	cap.height = 0.32
+	crown.mesh = cap
+	crown.material_override = dark
+	crown.position.y = 1.77
+	_mysterious.add_child(crown)
+	var lantern := OmniLight3D.new()
+	lantern.position = Vector3(0.7, 1.7, 0.1)
+	lantern.light_color = Color("e4bd81")
+	lantern.light_energy = 0.7
+	lantern.omni_range = 4.0
+	_mysterious.add_child(lantern)
+
+func _meet_mysterious() -> void:
+	_mysterious_seen = true
+	var man := _mysterious
+	var target := player.global_position
+	target.y = man.global_position.y
+	if target.distance_to(man.global_position) > 0.01:
+		man.look_at(target, Vector3.UP)
+	var lines := ["Kdo nejde po cestě, tomu cesta ujde.", "Slyšíš ten les? Dneska mlčí.", "Oni sbírají. Ty ne. Zatím.", "Až uvidíš světlo mezi stromy, nechoď za ním."]
+	man.say(lines[randi() % lines.size()], 3.0)
+	await get_tree().create_timer(2.0).timeout
+	if not is_instance_valid(man):
+		return
+	Fx.burst(man.global_position + Vector3(0, 0.7, 0), Color(0.55, 0.63, 0.65, 0.5), 18, 1.2, 0.12, 0.8, 0.5)
+	var tw := create_tween().set_parallel(true)
+	for geometry in man.find_children("*", "GeometryInstance3D", true, false):
+		tw.tween_property(geometry, "transparency", 1.0, 1.0)
+	await tw.finished
+	if is_instance_valid(man):
+		man.queue_free()
+
 func _make_hunter() -> void:
 	var fb := _frame_b()
 	if fb == null:
@@ -296,6 +356,8 @@ func _on_cleared(enc: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if player == null or not Game.part2 or Game.state != Game.State.PLAY:
 		return
+	if not _mysterious_seen and is_instance_valid(_mysterious) and player.global_position.distance_to(_mysterious.global_position) < 9.0:
+		_meet_mysterious()
 	var px := Part2.route_x(player.global_position.x)
 	var hub := actors.get("hubacek") as StageActor
 	if hub and is_instance_valid(hub):

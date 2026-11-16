@@ -89,31 +89,38 @@ func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, emission :=
 	return mi
 
 func _build_world() -> void:
+	var preset := Part2EnvController.preset("jzd")
 	var env := Environment.new()
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = Part2EnvController.SKY_SHADER
+	for key in Part2EnvController.SKY_KEYS:
+		sky_material.set_shader_parameter(key, preset[key])
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color("4f86c6")
-	sm.sky_horizon_color = Color("cfe0ee")
-	sm.ground_horizon_color = Color("b9c9b0")
-	sm.ground_bottom_color = Color("6d8a55")
-	sky.sky_material = sm
+	sky.sky_material = sky_material
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
-	env.fog_light_color = Color("cfe0ee")
-	env.fog_density = 0.0009
+	env.adjustment_enabled = true
+	env.glow_enabled = true
+	for key in Part2EnvController.ENV_KEYS:
+		env.set(key, preset[key])
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -35, 0)
-	sun.light_energy = 1.25
-	sun.light_color = Color("fff0d8")
+	sun.rotation_degrees = preset.sun_rotation
+	sun.light_energy = preset.sun_energy
+	sun.light_color = preset.sun_color
 	sun.shadow_enabled = true
+	sun.shadow_opacity = preset.shadow_opacity
+	sun.shadow_blur = preset.shadow_blur
 	add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = preset.fill_rotation
+	fill.light_color = preset.fill_color
+	fill.light_energy = preset.fill_energy
+	add_child(fill)
 	# the field, the road and the farm yard
 	_box(self, Vector3(0, -0.5, -20.0), Vector3(240.0, 1.0, 90.0), Color("6d9a4f"))
 	_box(self, Vector3(0, 0.01, 4.0), Vector3(240.0, 0.04, 6.0), Color("a89570"))      # the yard road in front
@@ -311,6 +318,14 @@ func _build_saucer() -> void:
 	em.material_override = _mat(Color("49fff0"), Color("49fff0"), 2.0)
 	em.position.y = -0.7
 	saucer.add_child(em)
+	var spotlight := SpotLight3D.new()
+	spotlight.position.y = -0.8
+	spotlight.rotation_degrees.x = -90.0
+	spotlight.light_color = Color("b9fff4")
+	spotlight.light_energy = 2.0
+	spotlight.spot_range = SAUCER_Y + 3.0
+	spotlight.spot_angle = 28.0
+	saucer.add_child(spotlight)
 	beam = MeshInstance3D.new()
 	var bm := CylinderMesh.new()
 	bm.top_radius = 1.2
