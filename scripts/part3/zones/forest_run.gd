@@ -182,6 +182,7 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 	area.collision_layer = 0
 	area.collision_mask = 2
 	area.set("water_y", WATER_Y)
+	area.set("half", Vector2((x1 - x0) * 0.5, zh))
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(x1 - x0 - 0.4, 1.0, zh * 2.0)
