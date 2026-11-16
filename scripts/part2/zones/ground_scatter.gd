@@ -73,6 +73,8 @@ static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
 				var squash := rng.randf_range(0.6, 1.2)
 				if i >= count or made >= budget:
 					continue
+				if id == "fields" and type == 1 and x >= 1368.0 and x < 1748.0 and "--no-meadow" not in OS.get_cmdline_user_args():
+					continue
 				made += 1
 				var y := _ground_y(prof, x, z)
 				var t := _transform(type, Vector3(x, y, z), size, yaw, squash)

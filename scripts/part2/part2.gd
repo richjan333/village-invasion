@@ -83,10 +83,18 @@ static func build(level: Level) -> void:
 		var s := zone_script(z.id)
 		if s:
 			if z.id == "fields":
-				_build_fields(root, false)
+				var holder_a := _build_fields(root, false)
 				var holder_b := _build_fields(b, true)
 				GroundScatter.add(root, "fields", z.x0, JUNCTION_X - JUNCTION_RADIUS)      # frame A holds the first half, frame B (built 1000 m on) the second
 				GroundScatter.add(holder_b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1 + FIELD_EXTRA)
+				if "--no-meadow" not in OS.get_cmdline_user_args():
+					var meadow = preload("res://scripts/part2/zones/grass_meadow.gd").new()
+					root.add_child(meadow)
+					meadow.setup()
+					meadow.add_strip(holder_a, 1368.0, 1415.0)
+					meadow.add_strip(holder_a, 1415.0, 1485.0, true)
+					meadow.add_strip(holder_b, 1415.0, 1485.0, true)
+					meadow.add_strip(holder_b, 1485.0, 1748.0)
 			elif z.id == "les3":      # built in physical coordinates, the longer forest
 				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
 				preload("res://scripts/part2/zones/nature.gd").forest3 = true      # the hills and water bowls exist only while this zone builds

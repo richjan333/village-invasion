@@ -105,8 +105,11 @@ static func fields(k: Part2Kit, x0: float, x1: float, clue_x: float, path := FIE
 			if z > -10.0 and fposmod(sin(x * 12.9898 + z * 78.233) * 43758.5453, 1.0) > 0.2 + grow * 0.8:
 				continue
 			h *= lerpf(0.55, 1.0, grow)
-			g.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_F) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
-			gt.append(_tint(rng, grass_tint if rng.randf() > 0.25 else Color("fff0b0") * 1.5))
+			var grass_transform := Nature.xform(Vector3(x, Nature.height(x, z, AMP_F) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h)
+			var grass_color := _tint(rng, grass_tint if rng.randf() > 0.25 else Color("fff0b0") * 1.5)
+			if "--no-meadow" in OS.get_cmdline_user_args() or x < 1368.0 or x >= 1748.0 or absf(z) > 9.0:
+				g.append(grass_transform)
+				gt.append(grass_color)
 		# --- shrubs along the baulks
 		for i in 5:
 			var x := rng.randf_range(start, end)
