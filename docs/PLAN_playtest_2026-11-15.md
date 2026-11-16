@@ -107,7 +107,7 @@ Priorita: **P0** blokující/rozbité (hráč se zasekne, bliká, překrývání
 | F2 | Kvalita u křižovatky prudce padá (~8/10 → 1/10) – dorovnat detail/textury/scatter. | P1 | Codex | #33 |
 | F3 | Po otočení u křižovatky jiné pozadí/pohled → „teleport do jiného města“. Sjednotit pozadí a kontinuitu. | P1 | Claude (rozhodne) + Codex | #34 |
 | F4 | Polní cesta: sjednotit prostřední část s krásnějším začátkem a koncem. | P1 | Codex | #35 |
-| F5 | Tráva (Ghost of Tsushima styl) – Hermes najde v Richově jiné hře („Věci bez významu“) shader/trávu a navrhne přenos; pak Codex použije v polích. | P2 | Hermes (rešerše) → Codex | #32 |
+| F5 | Tráva (styl Ghost of Tsushima): Rich dodal návod a kód z jiného projektu „Svědci bez významu“ (`docs/research/navod-trava-svedci-bez-vyznamu.md`, náhled `docs/research/trava-nahled.png`, three.js + sekce Převod do Godotu 4). Převod do polí a luk: 3 trsy (SurfaceTool), MultiMesh po 10 m úsecích se skrýváním > 24 m, trávní shader z návodu (vítr, gradient, šlapání), barva instance podle suchosti; zem/cesta se sdíleným šumem až v druhém kroku. Nutno hlídat výkon (Forward+, 1920x1080). | P2 | Codex (převod) + Claude (ověření výkonu a vzhledu) | #32 |
 | F6 | Stodola/seník: z okna střílí obránce (Pepa s kulovnicí), přidat vetřelce. | P2 | Claude + Codex | #37 |
 | F7 | Kombajn: použít všude hezký model z JZD (i v poli ve stodole); původní odstranit. | P2 | Codex | #39, #46 |
 | F8 | Možnost sestřelit nízko letící ptáky. | P3 | Codex | #40 |
