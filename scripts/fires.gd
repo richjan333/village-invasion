@@ -60,6 +60,7 @@ const P1 := [
 	[645.0, -11.0, "car", "car_wartburg", 20.0, 1.0, 8.0],
 	[759.0, -10.0, "drum", "", 0.0, 1.0, 0.0],
 	[845.0, -11.0, "hay", "", 0.0, 1.0, 0.0],
+	[Level.SQ_X0 - 14.0, -6.5, "car", "car_teal", 18.0, 1.0, 8.0],
 ]
 # Part 2 (route x; converted with Part2.world_x).
 const P2 := [

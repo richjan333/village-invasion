@@ -67,9 +67,24 @@ func _process(delta: float) -> void:
 		return
 	for d in _dogs:
 		_step(d, delta)
-	if not _said and all_inside():
+	if not _said and _player_near_returning_dog():
 		_said = true
 		Game.say("Kája: Hele, psi se vracejí do bud. Vyloženě nebojsové.", 4.0)
+
+func _player_near_returning_dog() -> bool:
+	var player := Game.player as Node3D
+	if not is_instance_valid(player):
+		return false
+	var camera := player.get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	var screen := player.get_viewport().get_visible_rect()
+	for d in _dogs:
+		if d.st in [TROT, TURN, ENTER] and is_instance_valid(d.mmi) and d.mmi.visible:
+			var dog_pos := d.mmi.global_position
+			if d.mmi.global_position.distance_to(player.global_position) < 10.0 and not camera.is_position_behind(dog_pos) and screen.has_point(camera.unproject_position(dog_pos)):
+				return true
+	return false
 
 func _step(d: Dog, dt: float) -> void:
 	d.t += dt

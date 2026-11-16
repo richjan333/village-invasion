@@ -23,6 +23,10 @@ static func _rx(rng: RandomNumberGenerator, a: float, b: float) -> float:
 static func _y(x: float, z: float) -> float:
 	return D._y(x, z)
 
+static func _slope_z(x: float, z: float) -> float:
+	const EPS := 0.1
+	return rad_to_deg(atan((_y(x + EPS, z) - _y(x - EPS, z)) / (2.0 * EPS)))
+
 # ------------------------------------------------------------ the field road behind the farm (dawn)
 static func zetor(k: Part2Kit) -> void:
 	D.dawn = true
@@ -597,8 +601,10 @@ static func _timber_pile(d: Part2Kit, p: Vector3, number: String) -> void:
 	for row in 3:
 		var count := 5 - row
 		for i in count:
-			var log := d.cyl(p + Vector3(-1.0 + i * 0.5 + row * 0.25, 0.25 + row * 0.42, 0.0), 0.24, 4.2, Color("7a5e40"), false)
-			log.rotation_degrees.x = 90
+			var lx := p.x - 1.0 + i * 0.5 + row * 0.25
+			var ground_delta := _y(lx, p.z) - _y(p.x, p.z)
+			var log := d.cyl(Vector3(lx, p.y + ground_delta + 0.25 + row * 0.42, p.z), 0.24, 4.2, Color("7a5e40"), false)
+			log.rotation_degrees = Vector3(90, 0, _slope_z(lx, p.z))
 			d.cyl(log.position + Vector3(0, 0, 2.11), 0.22, 0.02, Color("c9a870"), false).rotation_degrees.x = 90
 	d.label(number, p + Vector3(-0.5, 0.25, 2.14), 44, 0.003, Color("c8423a"), Color("c9a870"))
 

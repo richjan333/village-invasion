@@ -27,8 +27,8 @@ func run(main: Node) -> void:
 		e.queue_free()
 	if drop:      # drop the hero at every metre of both waters: is he fished out every time?
 		for pd2 in Nature_PONDS:
-			var x := float(pd2[0]) - 1.0
-			while x <= float(pd2[1]) + 1.0:
+			var x := float(pd2[0]) - 5.0
+			while x <= float(pd2[1]) + 5.0:
 				p.global_position = Vector3(x + (Part2.FRAME_B_X + Part2.FIELD_EXTRA), 1.2, zpos)
 				p.velocity = Vector3.ZERO
 				var f0 := P3ForestRun.falls
@@ -37,9 +37,9 @@ func run(main: Node) -> void:
 					await get_tree().physics_frame
 					tt += get_physics_process_delta_time()
 				var gx := p.global_position.x - (Part2.FRAME_B_X + Part2.FIELD_EXTRA)
-				var inside := gx > float(pd2[0]) + 0.3 and gx < float(pd2[1]) - 0.3
-				print("DROP pond@%.0f x=%.1f fell=%d -> x=%.1f y=%.2f floor=%s %s" % [pd2[0], x, P3ForestRun.falls - f0, gx, p.global_position.y, p.is_on_floor(), "STUCK IN WATER?" if inside and p.global_position.y < -0.3 else ""])
-				x += 1.0
+				var inside := gx > float(pd2[0]) - 3.0 and gx < float(pd2[1]) + 3.0
+				print("DROP pond@%.0f x=%.1f fell=%d -> x=%.1f y=%.2f floor=%s %s" % [pd2[0], x, P3ForestRun.falls - f0, gx, p.global_position.y, p.is_on_floor(), "STUCK IN WATER?" if inside and p.global_position.y < -0.2 else ""])
+				x += 0.5
 		get_tree().quit()
 		return
 	var falls0 := P3ForestRun.falls
@@ -54,6 +54,7 @@ func run(main: Node) -> void:
 		if t - last >= 0.25:
 			last = t
 			print("POND t=%.2f x=%.2f y=%.2f z=%.2f vy=%.2f floor=%s falls=%d" % [t, p.global_position.x - (Part2.FRAME_B_X + Part2.FIELD_EXTRA), p.global_position.y, p.global_position.z, p.velocity.y, p.is_on_floor(), P3ForestRun.falls - falls0])
+	print("WALKEND dir=%s x=%.2f y=%.2f floor=%s falls=%d" % [str(dir), p.global_position.x - (Part2.FRAME_B_X + Part2.FIELD_EXTRA), p.global_position.y, str(p.is_on_floor()), P3ForestRun.falls - falls0])
 	get_tree().quit()
 
 const Nature_PONDS := [[2344.0, 2368.0, -2.5, 7.0, 1.4, 3.5], [2491.0, 2497.0, -17.0, 23.0, 1.1, 1.8]]

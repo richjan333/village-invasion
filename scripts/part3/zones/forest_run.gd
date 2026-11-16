@@ -13,33 +13,29 @@ const HURDLES := [[2263.0, 0.45, 4.0], [2317.0, 0.45, -8.0], [2392.0, 0.47, 6.0]
 	[2572.0, 0.47, -7.0], [2616.0, 0.45, 5.0], [2662.0, 0.45, -4.0], [2694.0, 0.47, 8.0]]      # x, scale of the `log` model (4 m long at 1.0), yaw
 const TRAPS := [2301.0, 2412.0, 2446.0, 2566.0, 2604.0, 2702.0]
 const LEDGES := [2322.0, 2586.0]      # two steps of stone (the second needs a jump); the first one used to stand on the rim of the pond (2344), the hero had to jump over it onto the bank before the first stone
-# Stepping stones: model -> [width, height] of the model at scale 1 (rocks are scaled so their top is at the same height above the bowl floor)
-const KIT := {"rock_a": [1.11, 1.0], "rock_b": [1.02, 1.0], "log": [2.9, 1.61], "rock_moss": [1.93, 2.0]}
+const STEP_WIDTH := 1.25
+const BRIDGE_LOG_SCALE := 1.2
+const BRIDGE_LOG_SEGMENT := 4.35
 static var falls := 0      # times the hero fell into the water (tests)
 
 static func _h(x: float, z := 0.0) -> float:
 	return Nature.height(x, z, Dressing.AMP_W)
 
-# The stones of one water in order, with equal gaps: [model, centre x, left edge, right edge].
-static func _stone(model: String, pd: Array) -> Dictionary:
-	var by := -float(pd[4]) - 0.15      # the bowl floor
-	var top := WATER_Y + (0.46 if model == "log" else 0.55)
-	var sc := 0.72 if model == "log" else (top - by) / float(KIT[model][1])
-	return {"w": minf(float(KIT[model][0]) * sc, 2.6) * (0.92 if model != "log" else 0.9), "sc": sc, "by": by if model != "log" else top - 1.16, "top": top, "floor": by}
+static func _slope_z(x: float, z := 0.0) -> float:
+	const EPS := 0.1
+	return atan((_h(x + EPS, z) - _h(x - EPS, z)) / (2.0 * EPS))
 
+# Each step is a full-width log bridge: [model, centre x, left edge, right edge].
 static func steps(pd: Array) -> Array:
-	var models: Array = ["rock_a", "log", "rock_b", "rock_moss", "log", "rock_a"] if pd[1] - pd[0] > 12.0 else ["rock_moss"]
-	var widths := 0.0
-	for m in models:
-		widths += _stone(m, pd).w
+	var count := 6 if pd[1] - pd[0] > 12.0 else 1
+	var widths := STEP_WIDTH * count
 	var span: float = (pd[1] - pd[0]) - 0.9      # the hazard runs from x0 + 0.45 to x1 - 0.45
-	var gap: float = clampf((span - widths) / (models.size() + 1), 1.6, 2.3)
+	var gap: float = maxf((span - widths) / (count + 1), 0.35)
 	var out := []
 	var x: float = pd[0] + 0.45 + gap
-	for m in models:
-		var w: float = _stone(m, pd).w
-		out.append([m, x + w * 0.5, x, x + w])
-		x += w + gap
+	for _i in count:
+		out.append(["log", x + STEP_WIDTH * 0.5, x, x + STEP_WIDTH])
+		x += STEP_WIDTH + gap
 	return out
 
 # Where the scripted walk of the tests takes off (physical x): before each hurdle and trap, the rock steps, and at the edge of every stone in the water.
@@ -71,8 +67,12 @@ static func build(k: Part2Kit) -> void:
 # A fallen trunk across the track, hip high at most.
 static func _hurdle(k: Part2Kit, x: float, sc: float, yaw: float) -> void:
 	var y := _h(x)
-	k.prop("log", Vector3(x, y - 0.04, -0.3), sc, yaw, false)
-	k.solid(Vector3(x, y + 0.3, -0.3), Vector3(3.2 * sc, 0.6, 1.1))
+	var trunk := k.prop("log", Vector3(x, y - 0.04, -0.3), sc, yaw, false)
+	var slope := _slope_z(x)
+	if trunk:
+		trunk.rotation.z = slope
+	var blocker := k.solid(Vector3(x, y + 0.3, -0.3), Vector3(3.2 * sc, 0.6, 1.1))
+	blocker.rotation.z = slope
 	for dx in [-1.5, 1.3]:      # a fern at the ends so it does not stand alone
 		var fx: float = x + dx * sc * 2.0
 		k.prop("fern", Vector3(fx, _h(fx, -1.6), -1.6), 0.8, x * 17.0, false, false)
@@ -158,11 +158,12 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 	water.scale = Vector3((x1 - x0) * 0.5 + 1.4, 1.0, zh + 0.6)
 	water.name = "ForestWater"
 	for s in steps(pd):
-		var model: String = s[0]
-		var st := _stone(model, pd)
-		k.prop(model, Vector3(s[1], st.by, -0.2), st.sc, s[1] * 13.0 if model != "log" else 0.0, false)
-		var fl: float = st.floor
-		k.solid(Vector3(s[1], (st.top + fl) * 0.5, -0.2), Vector3(st.w, st.top - fl, 1.8))
+		var pieces := maxi(1, ceili((zh * 2.0) / BRIDGE_LOG_SEGMENT))
+		for piece in pieces:
+			var z := cz - (pieces - 1) * BRIDGE_LOG_SEGMENT * 0.5 + piece * BRIDGE_LOG_SEGMENT
+			k.prop("log", Vector3(s[1], WATER_Y + 0.28, z), BRIDGE_LOG_SCALE, 90.0, false)
+		var bridge := k.solid(Vector3(s[1], 0.28, cz), Vector3(STEP_WIDTH, 0.56, zh * 2.0))
+		bridge.rotation.z = _slope_z(s[1], cz)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4412 + int(x0)
 	for i in int((x1 - x0) * 0.5):

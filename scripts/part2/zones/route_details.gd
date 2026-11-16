@@ -111,6 +111,15 @@ static func forest(k: Part2Kit) -> void:
 		d.box(Vector3(1640, 0.3 + y * 0.36, -12), Vector3(0.8, 0.07, 0.1), PAPER)
 	for dx in [-0.45, 0.45]:
 		Life.beam(d, Vector3(1640 + dx, 0, -11.8), Vector3(1640 + dx, 4.7, -12.5), 0.09, RUST)
+	# Low firewood beside the ladder gives the player a firing rest without hiding the stand.
+	var cover_x := 1645.5
+	for entry in [[-0.65, 0.22], [0.0, 0.22], [0.65, 0.22], [-0.32, 0.65], [0.32, 0.65]]:
+		d.prop("log", Vector3(cover_x + float(entry[0]), float(entry[1]), -9.2), 0.62, 0.0, false, false)
+	d.solid(Vector3(cover_x, 0.5, -9.2), Vector3(3.2, 1.0, 0.9))
+	var cover_life := Life.new()
+	cover_life.name = "ForestRangerCoverLife"
+	k.root.add_child(cover_life)
+	cover_life.cover_ranges.append(Vector2(Part2.world_x(cover_x - 1.6), Part2.world_x(cover_x + 1.6)))
 	_notice(d, 1556, -4.6, "LESNÍ SPRÁVA LHOTA\nCO NEZNÁTE, NESBÍREJTE")
 	Life.finish(d)
 	_mushroom_gag(k)

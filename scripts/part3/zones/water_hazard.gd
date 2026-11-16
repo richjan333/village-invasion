@@ -4,6 +4,7 @@ extends Area3D
 # The net does not rely on the area's overlap signal: it tests the hero's position against the pond's footprint (plus the banks), so a missed overlap cannot leave him stuck.
 const SOAK := 0.6
 const BANK := 2.5
+const WADE := 0.1       # feet this far above the waterline already count as in the water (the fish-out starts on the entry ramp, a hero can never wade about)
 var on_fish: Callable
 var water_y := -0.42
 var half := Vector2(10.0, 7.0)      # half footprint (x, z) of the water, set by P3ForestRun._water
@@ -16,7 +17,7 @@ func _physics_process(delta: float) -> void:
 		if p == null:
 			continue
 		var l := to_local(p.global_position)
-		if p.global_position.y < water_y - 0.15 and absf(l.x) < half.x + BANK and absf(l.z) < half.y + 1.0:
+		if p.global_position.y < water_y + WADE and absf(l.x) < half.x + BANK and absf(l.z) < half.y + 1.0:
 			wet = true
 			_soaked += delta
 			if _soaked >= SOAK:
