@@ -25,6 +25,7 @@ var _kinds: Array[String] = []
 var _next := 0
 var _stopped := false
 var _carriers: Array = []
+var _active_by_door := {}
 var _rng := RandomNumberGenerator.new()
 var hp := 90
 var cover := Vector2.ZERO        # the x range this barricade covers (set by the level)
@@ -196,10 +197,15 @@ func _carry_speed(kind: String) -> float:
 func _builder(idx: int) -> void:
 	await get_tree().create_timer(idx * 0.9).timeout
 	while not complete and not _stopped and _next < SLOTS.size():
+		var door_x := level.nearest_door(site_x)
+		while not complete and not _stopped and int(_active_by_door.get(door_x, 0)) >= 2:
+			await get_tree().process_frame
+		if complete or _stopped:
+			return
+		_active_by_door[door_x] = int(_active_by_door.get(door_x, 0)) + 1
 		var slot := _next
 		_next += 1
 		var kind := _kinds[slot]
-		var door_x := level.nearest_door(site_x)
 		var door_z := level.door_z(door_x)
 		var c := _make_carrier(kind)
 		c.position = Vector3(door_x, 0.0, door_z)       # out of the front door, down the garden path, through the gate
@@ -212,17 +218,24 @@ func _builder(idx: int) -> void:
 			await _walk(c, leg, v)
 			if _stopped:
 				_dismiss(c)
+				_release_door(door_x)
 				return
 		await _put_down(c, slot, kind)
 		if _stopped:
 			_dismiss(c)
+			_release_door(door_x)
 			return
 		for leg in [Vector3(stand.x, 0.0, 0.6), Vector3(door_x, 0.0, 0.6), Vector3(door_x, 0.0, door_z)]:
 			await _walk(c, leg, EMPTY_SPEED)
 			if _stopped:
 				_dismiss(c)
+				_release_door(door_x)
 				return
 		_dismiss(c)
+		_release_door(door_x)
+
+func _release_door(door_x: float) -> void:
+	_active_by_door[door_x] = maxi(int(_active_by_door.get(door_x, 1)) - 1, 0)
 
 # At the door he hoists the load: a quick crouch, then he straightens with it before setting off.
 func _heave(c: Node3D) -> void:

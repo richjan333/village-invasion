@@ -151,17 +151,19 @@ static func barricade(k: Part2Kit, gx: float, z: float, width := 12.0, car := ""
 # a tape strip cut open, and sandbag walls with a crate or two on both sides just behind the lane. Returns the live nodes to keep out of the merge.
 static func gate(k: Part2Kit, gx: float, z := -0.9, wall_z := -1.9) -> Array:
 	var steel := Color("56616f")
-	for dx in [-2.3, 2.3]:
-		k.box(Vector3(gx + dx, 1.7, z), Vector3(0.18, 3.4, 0.18), steel)
-		k.box(Vector3(gx + dx, 0.08, z), Vector3(0.7, 0.16, 0.7), Color("6d6a63"))
-	k.box(Vector3(gx, 3.45, z), Vector3(4.9, 0.2, 0.22), steel)
-	k.box(Vector3(gx, 3.0, z + 0.02), Vector3(3.6, 0.7, 0.07), Color("2a4a66"))
-	k.label("CIVILNÍ OBRANA", Vector3(gx, 3.1, z + 0.08), 64, 0.0036, TAPE_WHITE)
-	k.label("PRŮCHOD POVOLEN", Vector3(gx, 2.78, z + 0.08), 40, 0.0030, TAPE_RED.lightened(0.35))
+	for dz in [-2.3, 2.3]:
+		k.box(Vector3(gx, 1.7, z + dz), Vector3(0.18, 3.4, 0.18), steel)
+		k.box(Vector3(gx, 0.08, z + dz), Vector3(0.7, 0.16, 0.7), Color("6d6a63"))
+	k.box(Vector3(gx, 3.45, z), Vector3(0.22, 0.2, 4.9), steel)
+	k.box(Vector3(gx + 0.02, 3.0, z), Vector3(0.07, 0.7, 3.6), Color("2a4a66"))
+	var title := k.label("CIVILNÍ OBRANA", Vector3(gx + 0.08, 3.1, z), 64, 0.0036, TAPE_WHITE)
+	title.rotation.y = PI / 2.0
+	var notice := k.label("PRŮCHOD POVOLEN", Vector3(gx + 0.08, 2.78, z), 40, 0.0030, TAPE_RED.lightened(0.35))
+	notice.rotation.y = PI / 2.0
 	for j in 2:
-		var tp := Vector3(gx + 2.3, 1.9 - j * 0.35, z)      # the cut tape dangles from the right post
+		var tp := Vector3(gx, 1.9 - j * 0.35, z + 2.3)      # the cut tape dangles from the right post
 		for i in 4:
-			k.box(tp + Vector3(0.22 + i * 0.03, -i * 0.18, 0), Vector3(0.1, 0.16, 0.03), TAPE_RED if (i + j) % 2 == 0 else TAPE_WHITE)
+			k.box(tp + Vector3(0, -i * 0.18, -0.22 - i * 0.03), Vector3(0.03, 0.16, 0.1), TAPE_RED if (i + j) % 2 == 0 else TAPE_WHITE)
 	for side in [-1.0, 1.0]:
 		for row in 3:
 			for n in 5:
@@ -174,12 +176,12 @@ static func gate(k: Part2Kit, gx: float, z := -0.9, wall_z := -1.9) -> Array:
 	gl.name = "CivilGate"
 	gl.gate_x = gx
 	var pivot := Node3D.new()
-	pivot.position = Vector3(gx - 2.3, 1.05, z + 0.2)
+	pivot.position = Vector3(gx, 1.05, z - 2.3)
 	gl.arm = pivot
 	k.root.add_child(pivot)
 	k.root.add_child(gl)
 	for i in 8:
-		var seg := k.box(Vector3(gx - 2.3 + 0.25 + i * 0.5, 1.05, z + 0.2), Vector3(0.5, 0.12, 0.1), TAPE_RED if i % 2 == 0 else TAPE_WHITE)
+		var seg := k.box(Vector3(gx, 1.05, z - 2.3 + 0.25 + i * 0.5), Vector3(0.1, 0.12, 0.5), TAPE_RED if i % 2 == 0 else TAPE_WHITE)
 		seg.reparent(pivot, true)
 	return [pivot, gl]
 

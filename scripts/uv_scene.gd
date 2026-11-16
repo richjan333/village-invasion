@@ -846,11 +846,12 @@ func _official(x: float, kind: String) -> void:
 		stamp.position = hand.position
 		_box(stamp, Vector3(0.09, 0.16, 0.09), Vector3(0, 0.06, 0), Color("5a3a22"))
 		_box(stamp, Vector3(0.16, 0.04, 0.12), Vector3(0, -0.03, 0), Color("7a2a28"))
-		_model("uv_typewriter", Vector3(x, 1.07, -1.0))
+		_model("uv_typewriter", Vector3(x, 0.95, -1.0))
 	if kind == "writer":
-		_box(o, Vector3(0.44, 0.11, 0.34), Vector3(0.0, 1.125, 0.62), Color("2a2a2c"))             # her typewriter body (the table has none in front of her): low, so it no longer hides her face from a low camera
-		_box(o, Vector3(0.36, 0.04, 0.22), Vector3(0.0, 1.2, 0.76), Color("3a3a3e"))            # keyboard slope
-		_box(o, Vector3(0.4, 0.04, 0.26), Vector3(0.0, 1.22, 0.56), Color("d8d2bd")).name = "Paper"      # paper in it: the carriage creeps while she types
+		var desk_top := 0.95 - o.position.y
+		_box(o, Vector3(0.44, 0.11, 0.34), Vector3(0.0, desk_top + 0.055, 0.62), Color("2a2a2c"))      # the table has no typewriter in front of her
+		_box(o, Vector3(0.36, 0.04, 0.22), Vector3(0.0, desk_top + 0.12, 0.76), Color("3a3a3e"))      # keyboard slope
+		_box(o, Vector3(0.4, 0.04, 0.26), Vector3(0.0, desk_top + 0.14, 0.56), Color("d8d2bd")).name = "Paper"      # paper in it: the carriage creeps while she types
 		var pen := _box(o.get_node("ArmR"), Vector3(0.025, 0.025, 0.22), hand.position + Vector3(0.03, 0.0, 0.05), Color("1f2a3a"))      # the pen, pointing over the paper
 		pen.rotation.x = 0.5
 	_committee.register(kind, o)

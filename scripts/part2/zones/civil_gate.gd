@@ -17,4 +17,4 @@ func _process(delta: float) -> void:
 		return
 	var goal := 1.0 if absf(dx) < 7.0 else 0.0
 	_open = move_toward(_open, goal, delta * 0.8)
-	arm.rotation.z = side * _open * OPEN
+	arm.rotation.x = side * _open * OPEN

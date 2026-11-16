@@ -174,13 +174,7 @@ static func estate(k: Part2Kit) -> void:
 					prop(d, "junk_bike", Vector3(x, 0, fg), 0.9, _rx(rng, -25, 25))
 					prop(d, "junk_bucket", Vector3(x + 1.4, 0, fg + 0.2), 0.8, _rx(rng, 0, 360))
 				5:
-					# carpet-beating frame (trepák) and a rolled carpet (Tripo model; the boxes are the fallback)
-					if d.prop("carpet_rack", Vector3(x, 0, fg - 0.2), 1.0, 0.0, false, false) == null:
-						for dx in [-1.2, 1.2]:
-							d.cyl(Vector3(x + dx, 1.2, fg - 0.2), 0.05, 2.4, IRON, false)
-						d.cyl(Vector3(x, 2.35, fg - 0.2), 0.04, 2.4, IRON)
-						d.box(Vector3(x, 1.55, fg - 0.2), Vector3(1.5, 1.5, 0.05), Color("8c4a44"))
-						d.box(Vector3(x, 1.55, fg - 0.17), Vector3(1.2, 1.2, 0.03), Color("c9a64a"))
+					pass      # the colourful carpet rack read as a towel stand in the estate courtyard
 				6:
 					# puddle with a few leaves and cigarette ends
 					puddle(d, Vector3(x, 0, fg), _rx(rng, 0.7, 1.3))
