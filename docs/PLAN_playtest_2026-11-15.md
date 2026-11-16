@@ -157,3 +157,13 @@ Každá dávka je jeden agent nebo jedna scéna. Mezi dávkami vždy ověření 
 ## 6. Co ještě neověřeno
 
 Starší body označené „ověřit“ (kap. 2) nejsou ověřené v běžící hře. Před zahájením jejich dávky je Hermes `worker` rychle zkontroluje v kódu a Claude jednou prohlédne screenshot; co je hotové, škrtneme.
+
+## 7. Průběh (2026-11-16)
+
+- **A1 voda** – hotovo (`fdb4eaa`): záchrana testuje polohu hráče vůči půdorysu vody. Čeká na Richův test.
+- **E1 Kuba** – hotovo (`11cc62c`): Kuba a štítek před lávkou (z +1,3); lávku nelze posunout, hráč po ní chodí v z=0. Screenshoty `docs/playtest_2026-11-15/`.
+- **E3/J2 boudy** – hotovo (`bcf4ba9`): 1 v továrně, 1 na začátku a 1 na konci JZD (měřeno `Part2Kit.placed`). Zbývají 3 boudy z `p3_dogs.gd` (dvůr JZD v části 3, ke kterým se psi vracejí).
+- **A3/E4 duplicity v průmyslu** – hotovo (`3221c7c`): krabicové soustruhy a vozík pryč, maják na Tripo vozíku. Zbývá kombajn ve stodole polí (`fields_barns.gd:506`, F7).
+- **A2/F1 blikání v polích** – NEVYŘEŠENO. Videa (`--write-movie`, analýza střídání pixelů) ukazují na pevných místech v pozadí u křižovatky (~1450) jasné bílé záblesky s tyrkysovými „očima“ (`A2_flicker_*`). Není to chmýří (`dust.gd`, vypnuto – beze změny), není to nic ve skupině `enemy`, v poli nejsou žádné `CPUParticles3D`. Další krok: najít uzel promítnutím na obrazovku (headless sonda visela) nebo bisekcí zapínání/vypínání podsystémů (LightFx, Ambient, drony z encounteru 1378/1492).
+- **Inventury Hermes** (`/mnt/disk3/tmp_playtest_plan/inventory.md`): nápisy po zónách (např. 49 v sídlišti za ÚV) pro A4.
+- **Codex** může od 2026-11-16 zapisovat do `richard-tv2` (`~/.codex/config.toml`); commity dělá Claude.
