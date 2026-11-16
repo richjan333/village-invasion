@@ -44,19 +44,8 @@ static func industry(k: Part2Kit) -> void:
 	for i in 3:
 		var x: float = [1185.0, 1248.0, 1314.0][i]
 		var d := Life.chunk(k, "IndustryWorkstation%d" % i)
-		# Soustruh: vřeteník, lože, suport, ruční kola a zadní ochranný plech.
-		for dx in [-2.2, 2.2]:
-			d.box(Vector3(x + dx, 0.6, -5.7), Vector3(1.1, 1.2, 1.7), IRON)
-		d.box(Vector3(x, 1.2, -5.7), Vector3(5.6, 0.3, 1.2), STONE)
-		d.box(Vector3(x - 1.8, 1.85, -5.7), Vector3(1.4, 1.1, 1.5), Color("567e77"))
-		d.cyl(Vector3(x, 1.8, -5.7), 0.24, 3.1, STONE)
-		d.box(Vector3(x + 0.4, 1.5, -5.4), Vector3(0.8, 0.3, 1.3), RUST)
-		for dx in [-1.8, 0.4]:
-			var wheel := d.cyl(Vector3(x + dx, 1.35, -4.75), 0.22, 0.09, IRON, false)
-			wheel.rotation_degrees.x = 90
-			d.box(Vector3(x + dx + 0.14, 1.35, -4.65), Vector3(0.1, 0.12, 0.15), PAPER)
+		# The lathes are Tripo models of ZoneIndustry._machines (halls 01 and 02); the box lathe stood through them (playtest 2026-11-15), so only the floor marking stays.
 		d.box(Vector3(x, 0.02, -3.6), Vector3(6.4, 0.025, 0.12), Color("bba258"))
-		d.label("STROJ %02d / NEOPRAVOVAT ZA CHODU" % (i + 1), Vector3(x, 2.7, -5.3), 40, 0.0035, PAPER)
 		# Nářaďová stěna má siluety klíčů, nikoliv další textovou plochu.
 		d.box(Vector3(x + 6, 1.8, -7.4), Vector3(2.8, 1.4, 0.12), RUST)
 		for tool in 5:

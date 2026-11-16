@@ -276,7 +276,8 @@ func _industry(k: Part2Kit) -> void:
 	glow.append(_glow_item(gate_b + Vector3(0, 0.3, 0.1), 1.2, 0, 0.5, BEACON_SPEED))
 	_beacon_light(gate_a + Vector3(0, 0.7, 0.8), 0.0, 1170.0)
 	# the forklift idling in hall 03 with its own beacon on the overhead guard
-	var fork_top := _forklift(props, FORKLIFT)
+	# the forklift itself is the Tripo model of ZoneIndustry._machines (the box one stood two metres in front of it, playtest 2026-11-15); the beacon sits on its guard
+	var fork_top := Vector3(1312.6, 2.1, -6.3)
 	glow.append(_glow_item(fork_top + Vector3(0, 0.3, 0.1), 1.2, 0, 0.27, BEACON_SPEED * 1.15))
 	_beacon_light(fork_top + Vector3(0, 0.7, 0.8), 0.27, FORKLIFT.x)
 	# the loading doors of hall 03
