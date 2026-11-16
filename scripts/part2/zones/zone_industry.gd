@@ -307,14 +307,15 @@ static func _meter(k: Part2Kit) -> void:
 
 static func _kuba(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryElectrician")
-	# Kuba stands right at the lane (the actor has no collision) in a warm work-lamp light, so he cannot be missed.
-	c.prop("villager_m3", Vector3(1238, 0, -2.0), 1.1, 25, false, false)
-	c.prop("crate_small", Vector3(1239.8, 0, -2.2), 0.8, 0, false, false)
-	c.prop("junk_wire", Vector3(1240.6, 0, -2.6), 0.7, 0, false, false)
-	c.box(Vector3(1236.6, 0.9, -2.4), Vector3(0.12, 1.8, 0.12), STEEL)
-	c.box(Vector3(1236.6, 1.85, -2.4), Vector3(0.5, 0.3, 0.3), YELLOW, WARM, 1.2)
-	c.light(Vector3(1237.4, 2.4, -1.4), WARM, 2.2, 7.0)
-	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.75, -2.0), 56, 0.004, WARM)
+	# Kuba stands in front of the walkway's supports (z +1.3, between the lane and the camera; the walkway deck and its pillars hid him behind it at z -2) in a warm
+	# work-lamp light. His x stays 1238: Part2Cast finds the actor by model and place (estate_life ROLES).
+	c.prop("villager_m3", Vector3(1238, 0, 1.3), 1.1, 25, false, false)
+	c.prop("crate_small", Vector3(1239.8, 0, 1.1), 0.8, 0, false, false)
+	c.prop("junk_wire", Vector3(1240.6, 0, 0.9), 0.7, 0, false, false)
+	c.box(Vector3(1236.4, 0.9, 1.0), Vector3(0.12, 1.8, 0.12), STEEL)
+	c.box(Vector3(1236.4, 1.85, 1.0), Vector3(0.5, 0.3, 0.3), YELLOW, WARM, 1.2)
+	c.light(Vector3(1237.4, 2.4, 2.0), WARM, 2.2, 7.0)
+	c.label("ELEKTRIKÁŘ KUBA", Vector3(1238, 2.55, 1.3), 56, 0.004, WARM)
 	c.label("NAHORU PO LÁVCE, PAK DOLŮ", Vector3(1238, 2.0, -6.8), 48, 0.004, YELLOW)
 	Life.finish(c)
 
