@@ -4,7 +4,7 @@ extends Node3D
 # wire mesh, a wheelbarrow, a garden gnome...) from the nearest house to the spot and pile it up.
 
 const BOTTOM := ["bike", "barrow", "wire", "tire", "mattress", "door"]
-const TOP := ["bucket", "gnome", "chair", "planks", "beam", "ladder"]
+const TOP := ["bucket", "chair", "pot", "plates", "radio", "boxes"]
 const FLAT := ["beam", "ladder", "door", "planks", "mattress"]
 const SCALE := {"bike": 0.85, "beam": 0.9, "planks": 0.9, "wire": 1.0, "tire": 1.0, "barrow": 0.9, "ladder": 0.95, "door": 0.9,
 	"mattress": 0.9, "bucket": 1.0, "gnome": 1.0, "chair": 1.0}
@@ -39,6 +39,8 @@ var warnings_said := 0
 const STAGE_AT := [0.66, 0.38, 0.18]      # remaining hp fraction at which stages 1..3 start
 const MAX_HP := 90
 const WARN := ["Drží to naposled!", "Střílejí jako diví, schovejte se!", "Ještě jednu salvu a je po nás!", "Kdo má prkno, ať ho sem hodí!"]
+const DEFENDER_LINES := ["Na déšť by tu chtělo střechu.", "Svačinu jsem nechal na druhé frontě.", "Tchyně střílí přesněji.", "Zítra to bude lepší. Prý.", "Kdo má čaj, má velení.", "Tohle v branné výchově nebylo.", "Hlavně mi nesahejte na řízek.", "Až bude klid, opravím plot.", "Zákop dobrej, jen táhne na záda.", "Dneska máme přesčas i s invazí."]
+static var _last_defender_line_ms := -12000
 
 func setup(l: Level, x: float, seed_v: int) -> void:
 	level = l
@@ -51,15 +53,18 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	b.shuffle()
 	var t := TOP.duplicate()
 	t.shuffle()
+	var top_index := 0
 	for i in SLOTS.size():
 		if SLOTS[i].y < 0.3:
 			_kinds.append(b[i % b.size()])
-		elif SLOTS[i].y < 0.8:
-			_kinds.append(b[(i) % b.size()] if i % 2 == 0 else t[i % t.size()])
+		elif SLOTS[i].y < 0.8 and i % 2 == 0:
+			_kinds.append(b[i % b.size()])
 		else:
-			_kinds.append(t[i % t.size()])
+			_kinds.append(t[top_index % t.size()])
+			top_index += 1
 
 func _process(delta: float) -> void:
+	_defender_chatter()
 	if stage >= 3 and not broken:
 		_smoke_t -= delta
 		if _smoke_t <= 0.0:
@@ -73,6 +78,22 @@ func _process(delta: float) -> void:
 		for i in BUILDERS:
 			_builder(i)
 
+func _defender_chatter() -> void:
+	if not complete or broken or Game.state != Game.State.PLAY or Game.part2:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_defender_line_ms < 12000:
+		return
+	var player := Game.player as Node3D
+	if not is_instance_valid(player):
+		return
+	for node in get_tree().get_nodes_in_group("npc"):
+		var npc := node as Npc
+		if npc and npc.protected and not npc.dead and absf(npc.global_position.x - site_x) <= 2.0 and npc.global_position.distance_to(player.global_position) <= 8.0:
+			_last_defender_line_ms = now
+			Game.say("Obránce: " + DEFENDER_LINES[randi() % DEFENDER_LINES.size()], 2.8)
+			return
+
 # ------------------------------------------------------------------ pieces
 
 func _slot_pos(slot: int) -> Vector3:
@@ -80,11 +101,49 @@ func _slot_pos(slot: int) -> Vector3:
 	return Vector3(site_x + s.x, s.y, 0.95 + s.z + _rng.randf_range(-0.1, 0.1))
 
 func _make_piece(kind: String) -> Node3D:
-	var m := Art.model("junk_" + kind)
+	var m: Node3D
+	if kind in ["pot", "plates", "radio", "boxes"]:
+		m = Node3D.new()
+		match kind:
+			"pot":
+				_piece_cylinder(m, 0.23, 0.27, Vector3(0, 0.14, 0), Color("777d80"))
+				_piece_box(m, Vector3(0.65, 0.05, 0.08), Vector3(0, 0.19, 0), Color("55595a"))
+			"plates":
+				for i in 4:
+					_piece_cylinder(m, 0.25, 0.04, Vector3(0, 0.02 + i * 0.04, 0), Color("e7dfc9"))
+			"radio":
+				_piece_box(m, Vector3(0.55, 0.32, 0.22), Vector3(0, 0.16, 0), Color("674b36"))
+				_piece_box(m, Vector3(0.35, 0.16, 0.02), Vector3(0, 0.17, 0.12), Color("c3b58e"))
+			"boxes":
+				_piece_box(m, Vector3(0.5, 0.35, 0.4), Vector3(0, 0.175, 0), Color("a78252"))
+				_piece_box(m, Vector3(0.38, 0.26, 0.32), Vector3(0.04, 0.48, 0), Color("c09b69"))
+	else:
+		m = Art.model("junk_" + kind)
 	if m == null:
 		m = Node3D.new()
 	m.scale = Vector3.ONE * SCALE.get(kind, 1.0)
 	return m
+
+func _piece_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	_piece_mesh(parent, mesh, pos, color)
+
+func _piece_cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color: Color) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	_piece_mesh(parent, mesh, pos, color)
+
+func _piece_mesh(parent: Node3D, mesh: Mesh, pos: Vector3, color: Color) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	part.material_override = material
+	parent.add_child(part)
 
 func _pile_rotation(kind: String, layer := 0.0) -> Vector3:
 	var roll := _rng.randf_range(10.0, 35.0) * (1.0 if _rng.randf() < 0.5 else -1.0) if kind in FLAT else _rng.randf_range(-8.0, 8.0)

@@ -141,7 +141,10 @@ func process(delta: float) -> void:
 		o.flinch = move_toward(o.flinch, 0.0, delta * 1.6)
 		_face(o, delta)
 		# arms: rest on the table (seated) or hang (standing), plus gesture goal and the idle motion (typing / writing / hand beats)
-		var rest := 1.3 * o.stand
+		# The baked Tripo arms are rigid; lower them toward the lap when idle.
+		# Keep the table pose for writing and stamping so their props still reach it.
+		var rest_l := lerpf(0.8 * (1.0 - o.typing), 1.3, o.stand)
+		var rest_r := lerpf(0.0 if o.kind == "secretary" or o.kind == "writer" else 0.8, 1.3, o.stand)
 		var idle_l := sin(clock * 1.3 + o.x) * 0.012
 		var idle_r := sin(clock * 1.1 + o.x * 2.0) * 0.012
 		var side_r := 0.0
@@ -160,7 +163,6 @@ func process(delta: float) -> void:
 		# hand beats: the speaker emphasises the syllables with the free hand
 		var beat := (-0.28 - 0.22 * absf(sin(clock * 3.6 + o.x)) - 0.12 * absf(sin(clock * 7.9))) * o.talk
 		if o.kind == "chair":
-			idle_l += beat * 0.6
 			idle_r += beat
 		else:
 			idle_l += beat
@@ -168,8 +170,8 @@ func process(delta: float) -> void:
 		var lk := minf(delta * 12.0, 1.0)
 		o.arm_l.position.y = arm_y
 		o.arm_r.position.y = arm_y
-		o.arm_l.rotation.x = lerpf(o.arm_l.rotation.x, rest + o.gl + idle_l + 0.25 * o.flinch, lk)
-		o.arm_r.rotation.x = lerpf(o.arm_r.rotation.x, rest + o.gr + idle_r + 0.25 * o.flinch, lk)
+		o.arm_l.rotation.x = lerpf(o.arm_l.rotation.x, rest_l + o.gl + idle_l + 0.25 * o.flinch, lk)
+		o.arm_r.rotation.x = lerpf(o.arm_r.rotation.x, rest_r + o.gr + idle_r + 0.25 * o.flinch, lk)
 		o.arm_l.rotation.y = lerpf(o.arm_l.rotation.y, o.sl, lk)
 		o.arm_r.rotation.y = lerpf(o.arm_r.rotation.y, o.sr + side_r, lk)
 	_turn_pages(delta)
