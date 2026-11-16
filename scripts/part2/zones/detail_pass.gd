@@ -250,8 +250,29 @@ static func estate(k: Part2Kit) -> void:
 					prop(d, "bush_round", Vector3(x + 1.0, 0, mz - 0.5), _rx(rng, 0.7, 1.0), _rx(rng, 0, 360))
 			x += _rx(rng, 4.0, 7.0))
 
+# Kennel quota of a zone (the density passes pick kennels at random; Rich wants one in the factory and one at each end of the JZD). `slot` 0 = anywhere, 1 = JZD start, 2 = JZD end.
+static var _kennels := {}
+const JZD_START_END := 1800.0
+const JZD_END_FROM := 1848.0
+
+static func _kennel_ok(zone: String, x: float) -> bool:
+	var slot := 0
+	if zone == "jzd":
+		if x < JZD_START_END:
+			slot = 1
+		elif x > JZD_END_FROM:
+			slot = 2
+		else:
+			return false
+	var key := "%s%d" % [zone, slot]
+	if _kennels.get(key, false):
+		return false
+	_kennels[key] = true
+	return true
+
 # ------------------------------------------------------------ industry
 static func industry(k: Part2Kit) -> void:
+	_kennels.erase("industry0")
 	_amp = 0.0
 	_run(k, "IndustryDensity", 1168.0, 1348.0, 5220, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
 		var x := xa + 1.5
@@ -306,8 +327,8 @@ static func industry(k: Part2Kit) -> void:
 					d.box(Vector3(x, 0.9, bz), Vector3(0.5, 0.9, 0.22), RED)
 					d.box(Vector3(x, 0.9, bz + 0.12), Vector3(0.36, 0.7, 0.02), Color("e4e0d0"))
 				2:
-					# dog kennel with a chain (Tripo model; the boxes are the fallback)
-					if d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
+					# dog kennel with a chain (Tripo model; the boxes are the fallback); playtest 2026-11-15: at most one in the whole factory
+					if _kennel_ok("industry", x) and d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
 						d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
 						d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
 						d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
@@ -542,6 +563,8 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 
 # ------------------------------------------------------------ JZD
 static func jzd(k: Part2Kit) -> void:
+	_kennels.erase("jzd1")
+	_kennels.erase("jzd2")
 	round2_jzd(k)
 	_amp = 0.0
 	_run(k, "JzdDensity", 1730.0, 1946.0, 8550, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
@@ -604,8 +627,8 @@ static func jzd(k: Part2Kit) -> void:
 					bale(d, Vector3(x + 1.4, 0, bz), 0.65)
 					bale(d, Vector3(x + 0.7, 0.9, bz), 0.6)
 				4:
-					# dog kennel (Tripo model; the boxes are the fallback)
-					if d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
+					# dog kennel (Tripo model; the boxes are the fallback); playtest 2026-11-15: one at the start and one at the end of the JZD
+					if _kennel_ok("jzd", x) and d.prop("doghouse", Vector3(x, 0, bz), 1.0, 0.0, false, false) == null:
 						d.box(Vector3(x, 0.35, bz), Vector3(0.9, 0.7, 0.8), WOOD)
 						d.box(Vector3(x, 0.78, bz), Vector3(1.05, 0.1, 0.95), RUST).rotation_degrees.z = 3
 						d.box(Vector3(x, 0.28, bz + 0.41), Vector3(0.38, 0.46, 0.02), Color("1d1b1a"))
