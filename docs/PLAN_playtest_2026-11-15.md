@@ -167,3 +167,21 @@ Starší body označené „ověřit“ (kap. 2) nejsou ověřené v běžící 
 - **A2/F1 blikání v polích** – NEVYŘEŠENO. Videa (`--write-movie`, analýza střídání pixelů) ukazují na pevných místech v pozadí u křižovatky (~1450) jasné bílé záblesky s tyrkysovými „očima“ (`A2_flicker_*`). Není to chmýří (`dust.gd`, vypnuto – beze změny), není to nic ve skupině `enemy`, v poli nejsou žádné `CPUParticles3D`. Další krok: najít uzel promítnutím na obrazovku (headless sonda visela) nebo bisekcí zapínání/vypínání podsystémů (LightFx, Ambient, drony z encounteru 1378/1492).
 - **Inventury Hermes** (`/mnt/disk3/tmp_playtest_plan/inventory.md`): nápisy po zónách (např. 49 v sídlišti za ÚV) pro A4.
 - **Codex** může od 2026-11-16 zapisovat do `richard-tv2` (`~/.codex/config.toml`); commity dělá Claude.
+
+## 8. Další playtest 2026-11-16 (Rich: „je to skvělé, ale musí se dodělat vše, co jsem diktoval“)
+
+Rich poslal 16 screenshotů věcí, které nesedí (`docs/playtest_2026-11-16/01–16.jpg`). Moje čtení je z náhledů, upřesnění od Richa vítána. Postupujeme sériově, kódování přes Codex.
+
+| ID | Obr. | Co je vidět / požadavek | Pr. | Kdo |
+|---|---|---|---|---|
+| R1 | 06–13 | **Blikátka potvrzena**: bílé záblesky s barevnou tečkou (tyrkysová/zelená/černá) nad zemí v lese (06, 08–10) i na poli (11–13). Zdroj stále neznámý (není chmýří, není ve skupině `enemy`). Hledat dál: světla/„oči“ ve `LightFx`, glow billboardy `Fx`, Ambient. | **P0** | Claude (hledání) → Codex (oprava) |
+| R2 | 08–10 | **Muž v lese → mysteriózní postava** (Richův nápad): hajný/muž u posedu stojí nehybně v lucernovém světle, mluví jen záhadně a po rozhovoru zmizí v mlze; viz R2 níže. | P2 | Codex + Claude (text) |
+| R3 | 06–07 | Lesní brod: obří klády přes celý rybník/potok (v záběru dominují), vypadají nepřirozeně; zmenšit/zjemnit, ne tolik rovnoběžných kmenů. | P1 | Codex |
+| R4 | 01 | JZD hra s kravami (talíř): plochá světlá denní barva, nesedí k nočnímu pozadí; sjednotit osvětlení/barvy. | P1 | Codex |
+| R5 | 02–04 | Interiér talíře (hala dobytka, reaktorová věž, chudba): přeplněné nápisy/panely a nesourodá barva; vzhled i texty projít (viz A4). | P2 | Hermes (inventura) → Codex |
+| R6 | 05 | Letištní věž: patra a okolní plochy působí neukončeně (otevřená kabina, plochá zem); dokončit. | P2 | Codex |
+| R7 | 14 | Předseda ÚV: ruce/gesto a objekty na stole (kniha/pistole?) nesedí; sladit s N1 (ruce v ÚV). | P1 | Codex |
+| R8 | 15 | Obchoďák: nápisy „AKCE“, ceduli a pokladny projít, vstup a motivace (C4). | P2 | Claude/Codex |
+| R9 | 16 | Rodinné domky: poškození (B5), barikáda s vraky a nosiči, rozcestí; ověřit. | P2 | Claude |
+
+**R2 – mysteriózní muž (návrh):** hajný (nebo „muž u posedu“) je tmavá, nehybná postava ve světle lucerny, obrácená zády nebo k lesu; při přiblížení do 8 m se otočí a řekne jednu záhadnou větu (např. „Kdo nejde po cestě, tomu cesta ujde.“), po vzdálení nebo druhé větě zmizí v mlze (fade + mlžný pramínek); nic nezodpoví. Nezasahuje do příběhové scény D4 s hajným na posedu (tu ponechat nebo napojit).
