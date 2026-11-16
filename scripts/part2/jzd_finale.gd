@@ -500,11 +500,8 @@ func rescue() -> void:
 	tw.tween_callback(func():
 		rescued = cows.size()
 		fx.on_cow_landed(cows[2])
-		fx.on_cows_walk()
 		fx.on_depart()
 		Game.say("Kája: Oni je… odvážejí.", 3.4))
-	for i in cows.size():
-		tw.parallel().tween_property(cows[i], "position", Vector3(1824 - i * 2, 0, -1.8 - i * 0.7), 5.0).set_trans(Tween.TRANS_SINE)
 	# the damaged saucer climbs toward the silhouette that hangs over the farm: it reports in
 	tw.parallel().tween_property(saucer, "position", Vector3(1866, 24, -43), 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(saucer, "scale", Vector3.ONE * 0.25, 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

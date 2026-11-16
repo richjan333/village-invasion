@@ -29,7 +29,7 @@ static func build(parent: Node3D, plan: Array) -> void:
 			"shed": hay_shed(d, float(p[1]), float(p[2]))
 			"barn": barn(d, g, float(p[1]), float(p[2]))
 			"cottage": cottage(d, g, float(p[1]), float(p[2]))
-			"hall": hall(d, g, float(p[1]), float(p[2]))
+			"hall": hall(d, g, float(p[1]), float(p[2]), parent)
 			"stacks": stacks(d, float(p[1]), float(p[2]))
 			"fence": fence(d, float(p[1]), float(p[3]), float(p[2]))      # [kind, x0, z, x1]
 			"foreground": foreground(d, float(p[1]), float(p[3]))      # [kind, x0, z (unused), x1]
@@ -449,7 +449,7 @@ static func _window(d: Batch, g: Batch, x: float, y: float, z: float, w: float, 
 
 # ---------------------------------------------------------------- hall for the combine harvester
 
-static func hall(d: Batch, g: Batch, cx: float, zc: float) -> void:
+static func hall(d: Batch, g: Batch, cx: float, zc: float, parent: Node3D) -> void:
 	var w := 20.0
 	var dep := 12.0
 	var zf := zc + dep * 0.5
@@ -503,7 +503,11 @@ static func hall(d: Batch, g: Batch, cx: float, zc: float) -> void:
 		d.box(Vector3(cx - 3.7 + k * 0.32, 1.78, back + 0.25), Vector3(0.18, 0.28, 0.18), Color("a14a2f").lerp(Color("c7b03a"), 0.3 * (k % 3)))
 	crate(d, cx + 3.1, 0.0, back + 0.7, 0.9, 7.0)
 	crate(d, cx + 3.0, 0.9, back + 0.7, 0.7, -9.0)
-	_combine(d, cx - 0.4, zf - 2.9)
+	# At 0.9, the 7.5 x 5.1 x 4.65 m model fits the 8 m bay,
+	# below the 4.8 m gate lintel, and within the 5.2 m interior depth.
+	var combine := Part2Kit.new(parent).prop("combine", Vector3(cx - 0.4, 0.0, zf - 2.9), 0.9, 0.0, false, false)
+	if combine == null:
+		_combine(d, cx - 0.4, zf - 2.9)
 	g.box(Vector3(cx + 2.5, gate_h - 0.7, zf - 2.6), Vector3(0.28, 0.12, 0.28), Color("ffd890"))
 	g.box(Vector3(cx - 2.8, gate_h - 0.7, zf - 2.6), Vector3(0.28, 0.12, 0.28), Color("ffd890"))
 	for k in [-1.0, 1.0]:

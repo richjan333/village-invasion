@@ -211,6 +211,8 @@ func _physics_process(delta: float) -> void:
 			_death_vertical_speed -= GRAVITY * delta
 			position.y += _death_vertical_speed * delta
 			position.x += _death_horizontal_speed * delta
+			if kind == "drone":
+				_model.rotation.z += _death_roll_speed * delta
 			if position.y <= _floor_y + 0.05:
 				position.y = _floor_y
 				_death_landed = true
@@ -714,6 +716,10 @@ func _die() -> void:
 	_floor_y = float(hit.position.y) if not hit.is_empty() else 0.0
 	_death_vertical_speed = 1.2 if not cfg.flying else -1.0
 	_death_horizontal_speed = velocity.x
+	if kind == "drone":
+		if absf(_death_horizontal_speed) < 0.8:
+			_death_horizontal_speed = -_face * 2.2
+		_death_roll_speed = randf_range(2.0, 4.0) * (-1.0 if randf() < 0.5 else 1.0)
 	velocity = Vector3.ZERO
 	_death_landed = false
 	_death_elapsed = 0.0
@@ -728,7 +734,8 @@ func _death_impact() -> void:
 	Fx.burst(global_position + Vector3.UP * 0.1, Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(0.65, 0.08, 0.52), 10, 4.0, 0.07, 0.5)
 	if death_style == "D":
 		if kind == "drone":
-			_break_drone()
+			_make_puddle()
+			_tilt_body()
 			Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
 		else:
 			_make_puddle()
@@ -738,7 +745,7 @@ func _death_impact() -> void:
 				if visual:
 					_overlay_all(visual, _corpse_shade())
 		var finish := create_tween()
-		finish.tween_interval(2.3)
+		finish.tween_interval(1.0)
 		finish.tween_callback(_recycle)
 		finish.tween_interval(RECYCLE_T)
 		finish.tween_callback(_finish_ragdoll_recycle)
@@ -746,10 +753,11 @@ func _death_impact() -> void:
 	_darken_corpse()
 	_splat()
 	if kind == "drone":
+		_tilt_body()
 		Fx.explosion(global_position + Vector3.UP * 0.25, Color(1.0, 0.45, 0.15), big)
 		_make_puddle()
 		var drone_tw := create_tween()
-		drone_tw.tween_interval(0.5)
+		drone_tw.tween_interval(1.0)
 		drone_tw.tween_callback(_recycle)
 		drone_tw.tween_interval(RECYCLE_T)
 		drone_tw.tween_callback(queue_free)
@@ -758,8 +766,9 @@ func _death_impact() -> void:
 		var impact_tw := create_tween()
 		impact_tw.tween_property(self, "position:y", _floor_y + 0.12, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		impact_tw.tween_property(self, "position:y", _floor_y, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		impact_tw.tween_property(_model, "rotation:z", signf(_death_horizontal_speed if absf(_death_horizontal_speed) > 0.1 else -_face) * PI * 0.5, 0.18)
 		impact_tw.tween_callback(_twitch)
-		impact_tw.tween_interval(0.5)
+		impact_tw.tween_interval(1.0)
 		impact_tw.tween_callback(_recycle)
 		impact_tw.tween_interval(RECYCLE_T)
 		impact_tw.tween_callback(queue_free)
@@ -768,6 +777,11 @@ func _finish_ragdoll_recycle() -> void:
 	if is_instance_valid(_ragdoll_root):
 		_ragdoll_root.queue_free()
 	queue_free()
+
+func _tilt_body() -> void:
+	var direction := signf(_death_horizontal_speed if absf(_death_horizontal_speed) > 0.1 else -_face)
+	var tw := create_tween()
+	tw.tween_property(_model, "rotation:z", direction * PI * 0.5, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _knees(flex: float) -> void:
 	Rig.set_knee(_leg_l, flex)
@@ -809,6 +823,7 @@ var _death_landed := false
 var _death_elapsed := -1.0
 var _death_vertical_speed := 0.0
 var _death_horizontal_speed := 0.0
+var _death_roll_speed := 0.0
 var _ragdoll_root: Node3D
 var _ragdoll_bodies: Array[RigidBody3D] = []
 var _ragdoll_torso: RigidBody3D
@@ -1131,7 +1146,7 @@ func _recycle() -> void:
 			tw.tween_method(func(v: float): Art.set_flash(vis, v), 0.0, 1.0, 0.45).set_delay(0.35)
 			tw.tween_property(vis, "position:y", pivot.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_property(vis, "scale", Vector3.ONE * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	if death_style != "D":
+	if death_style != "D" or kind == "drone":
 		tw.tween_property(self, "position:y", position.y + 0.7, 0.75).set_delay(0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(_model, "scale", _model.scale * 0.02, 0.75).set_delay(0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	for s in _stains:

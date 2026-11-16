@@ -39,6 +39,8 @@ var _jzd_entered := false
 var _aunt_t := 6.0
 var _aunt_hurt_cd := 0.0
 var _last_health := -1
+var _hubacek_wave_cd := 0.0
+var _fanda: Node
 
 func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	player = p
@@ -48,6 +50,10 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 		var actor := a as StageActor
 		if actor and actor.role != "":
 			actors[actor.role] = actor
+	var fanda_actor := actors.get("fanda") as StageActor
+	_fanda = Part2.root.find_child("FandaDrunk", true, false) if Part2.root else null
+	if fanda_actor and evidence and evidence.level:
+		evidence.level.add_interactable("fanda_drunk", fanda_actor.global_position.x, fanda_actor.global_position.y, 1.8, "Promluvit s Frantou")
 	if actors.has("guard"):
 		(actors["guard"] as StageActor).give_pistol()
 	_bind_lives()
@@ -261,7 +267,11 @@ func _on_caption(text: String, _seconds: float) -> void:
 		return
 	actor.speaking = 3.2
 	actor.glance_at_hero(2.0)
-	if text.contains("doprava") or text.contains("→"):
+	if actor.role == "hubacek":
+		actor.face(signf(player.global_position.x - actor.global_position.x))
+		_hubacek_wave_cd = 3.8
+		actor.wave(3.2, true)
+	elif text.contains("doprava") or text.contains("→"):
 		actor.point(1.0, 0.1, 1.6)
 	elif text.contains("?") or text.contains("nechal"):
 		actor.shrug(1.4)
@@ -287,6 +297,14 @@ func _process(delta: float) -> void:
 	if player == null or not Game.part2 or Game.state != Game.State.PLAY:
 		return
 	var px := Part2.route_x(player.global_position.x)
+	var hub := actors.get("hubacek") as StageActor
+	if hub and is_instance_valid(hub):
+		_hubacek_wave_cd = maxf(0.0, _hubacek_wave_cd - delta)
+		if absf(player.global_position.x - hub.global_position.x) < 12.0:
+			hub.face(signf(player.global_position.x - hub.global_position.x))
+			if _hubacek_wave_cd <= 0.0:
+				_hubacek_wave_cd = 3.8
+				hub.wave(3.2, true)
 	var h := actors.get("hunter") as StageActor
 	if h and not _hunter_greeted and absf(px - 1665.8) < 30.0:
 		_hunter_greeted = true
@@ -350,6 +368,13 @@ func _ambient(px: float) -> void:
 		"novotny":
 			a.stamp(3)
 		"hubacek":
-			a.wave(1.2)
+			a.wave(3.2, true)
 		"kuba":
 			a.point(1.0, 0.6, 1.4)
+
+func interact(it: Dictionary) -> bool:
+	if String(it.get("id", "")) != "fanda_drunk":
+		return false
+	if _fanda and is_instance_valid(_fanda):
+		_fanda.call("interact")
+	return true

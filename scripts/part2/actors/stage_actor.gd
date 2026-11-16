@@ -26,6 +26,7 @@ var _angles := [0.0, 0.0]       # current arm angles (near, far)
 var _goals := [0.0, 0.0]
 var _talk_arm := 0.0           # additive motion of the near arm while talking
 var _wave := 0.0               # additive motion of the near arm (waving, recoil)
+var _wave_far := 0.0
 var _look := 0.0
 var _look_goal := 0.0
 var _look_t := randf() * 3.0
@@ -87,7 +88,7 @@ func rest_arms() -> void:
 
 func _apply_arms() -> void:
 	var n: float = _angles[0] + _talk_arm + _wave
-	var f: float = _angles[1]
+	var f: float = _angles[1] + _wave_far
 	if _near:
 		_near.rotation.z = (n - PI / 2.0) if _near_is_gun else n
 	if _far:
@@ -162,14 +163,19 @@ func say(text: String, seconds := 3.0) -> void:
 	tw.tween_callback(l.queue_free)
 
 # Both arms wave over the head (one wave, `seconds` long).
-func wave(seconds := 1.6) -> void:
-	set_arms(2.7, 0.0)
+func wave(seconds := 1.6, both_arms := false) -> void:
+	set_arms(2.7, 2.7 if both_arms else 0.0)
 	var tw := create_tween()
 	for i in int(seconds / 0.3):
 		tw.tween_property(self, "_wave", 0.35, 0.15)
+		if both_arms:
+			tw.parallel().tween_property(self, "_wave_far", -0.35, 0.15)
 		tw.tween_property(self, "_wave", -0.35, 0.15)
+		if both_arms:
+			tw.parallel().tween_property(self, "_wave_far", 0.35, 0.15)
 	await tw.finished
 	_wave = 0.0
+	_wave_far = 0.0
 	rest_arms()
 
 # The near arm points in a direction (dir: -1 / 1 along x, rise: 0 level .. 1 steeply up) and holds it.

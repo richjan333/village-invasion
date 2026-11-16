@@ -23,6 +23,11 @@ const SONGS := [
 ]
 const GET_UP := ["Já vstanu… hned… teď…", "Hop! …ne. Zítra.", "Kdo mi… přišpendlil zem?"]
 const KAJA := "Kájo! Kájo, ty seš… dva! Proč seš dva? Hic!"
+const INTERACT_LINES := [
+	"Franta: Já nejsem opilej, já se jen opírám o povoz.",
+	"Franta: Ufouni? Ty mi dluží za ten sud.",
+	"Franta: Kájo, povoz stojí. To já se trochu houpám."
+]
 const RANGE := 15.0
 const LIE := -70.0
 var actor: StageActor
@@ -32,6 +37,7 @@ var _last := -1
 var _greeted := false
 var _lift := 0.0        # 0 = flat in the straw, 1 = half sitting up (a failed attempt to get up)
 var _hic := 4.0
+var _interact_line := 0
 
 static func attach(parent: Node, at: Vector3) -> Node:
 	var f := new()
@@ -97,6 +103,13 @@ func _process(delta: float) -> void:
 			i = (i + 1) % LINES.size()
 		_last = i
 		_speak(LINES[i])
+
+func interact() -> void:
+	if not is_instance_valid(actor) or not is_instance_valid(Game.player):
+		return
+	actor.face(signf((Game.player as Node3D).global_position.x - actor.global_position.x))
+	actor.say(INTERACT_LINES[_interact_line], 3.2)
+	_interact_line = (_interact_line + 1) % INTERACT_LINES.size()
 
 func _speak(text: String) -> void:
 	actor.say(text, 3.2)

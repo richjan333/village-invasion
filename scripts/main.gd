@@ -576,6 +576,8 @@ func _process(delta: float) -> void:
 			pass
 		elif Game.part3 and part3 != null and part3.interact(near):
 			pass
+		elif Game.part2 and has_node("Part2Cast") and $Part2Cast.interact(near):
+			pass
 		elif Game.part2 and checkpoints != null and checkpoints.interact(near):
 			pass
 		elif not (Game.part2 and evidence != null and evidence.interact(near)):
