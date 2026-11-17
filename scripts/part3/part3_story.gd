@@ -48,6 +48,8 @@ func begin(spot := "bozenka") -> void:
 	Part2.part3_open = true
 	Part2.set_frame_b(true)
 	cam.turn_finished = true
+	var finale = main.get_node_or_null("Part2Setpieces")
+	var continuing: bool = spot == "bozenka" and finale != null and finale.finale != null and finale.finale.state == JzdFinale.State.DONE
 	_close_finale(spot != "bozenka")
 	if Game.state != Game.State.PLAY:
 		Game.set_state(Game.State.PLAY)
@@ -70,7 +72,8 @@ func begin(spot := "bozenka") -> void:
 		level.add_interactable("p3_hangar", Part2.world_x(ZoneLetiste.HANGAR_DOOR_X), 0.0, 1.8, "Hangár")
 	_make_tower_stairs()
 	var x := float(SPOTS.get(spot, SPOTS.bozenka))
-	player.global_position = Vector3(Part2.world_x(x), 0.05 + (ZoneLetiste.height_at(x) if spot == "vez" else 0.0), 0.0)
+	if not continuing:
+		player.global_position = Vector3(Part2.world_x(x), 0.05 + (ZoneLetiste.height_at(x) if spot == "vez" else 0.0), 0.0)
 	player.velocity = Vector3.ZERO
 	checkpoints.last_position = Vector3(Part2.world_x(maxf(x, ZETOR_X)), 0.05, 0.0)
 	checkpoints.last_id = "part3"
@@ -118,20 +121,13 @@ func _talk_bozenka() -> void:
 	cam.focus_active = true
 	cam.focus_pos = Vector2(Part2.world_x(Part2Cast.BOZENKA_AT.x + 2.7), 1.8)
 	cam.focus_dist = 11.0
-	await hud.card_in("3. část – Čmelák", "Ráno po posledním svozu", "Tři krávy jsou doma. Osmdesát jich chybí.", 0.6, 3.0)
+	await hud.card_in("3. část – Čmelák", "Po posledním svozu", "Tři krávy jsou doma. Osmdesát jich chybí.", 0.6, 3.0, 0.35)
 	await hud.card_out(0.8)
 	var lines := [
-		["Teta Boženka: Kájo… viděla jsem, kam odvezli ty ostatní.", 3.2],
-		["Kája: Kam?", 1.6],
-		["Teta Boženka: Nahoru. Do toho velikánskýho talíře nad mrakama. Jedna za druhou, jak na provázku.", 4.2],
-		["Kája: Tam se nedoskáču.", 2.2],
-		["Teta Boženka: Na letišti za lesem maj Čmeláka. Práškovací letadlo. Ten se tam vyškrábe.", 4.0],
+		["Teta Boženka: Ten talíř odvedl ostatní krávy nahoru, nad mraky. Na letišti za lesem maj Čmeláka, ten se tam vyškrábe.", 5.5],
 		["Kája: Teto, já neumím lítat.", 2.4],
 		["Teta Boženka: Zetor taky neumíš, a jezdíš. Stojí za zadní bránou, klíček je v zapalování.", 4.0],
-		["Kája: …To je pravda.", 2.0],
 	]
-	if main.evidence and main.evidence.found.size() >= 5:
-		lines.append(["Kája: A zprávu pro ÚV dopíšu, až budou krávy doma.", 3.0])
 	for l in lines:
 		Game.say(String(l[0]), float(l[1]))
 		await get_tree().create_timer(float(l[1]) + 0.35).timeout

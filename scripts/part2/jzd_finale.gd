@@ -515,7 +515,7 @@ func _epilogue() -> void:
 	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
 	await _pause(1.6)
 	_answer_from_the_clouds()
-	_frame_dialogue()
+	await _frame_dialogue()
 	await _pause(3.0)
 	Game.say("Teta Boženka: Tři? Kájo, ráno jich bylo osmdesát!", 3.4)
 	await _pause(3.8)
@@ -535,12 +535,18 @@ func _epilogue() -> void:
 
 # The talk with his aunt Boženka: Kája steps over to her window and the camera frames both of them, so the speakers are on screen together.
 func _frame_dialogue() -> void:
-	var bx := 1814.6
-	var tw := create_tween()
-	tw.tween_property(player, "global_position:x", Part2.world_x(bx + 5.5), 1.2).set_trans(Tween.TRANS_SINE)
-	player.facing = -1
+	var bx := Part2Cast.BOZENKA_AT.x
+	var target := Part2.world_x(bx + 5.5)
+	var duration := absf(target - player.global_position.x) / 3.0
+	player.turn_to(-1 if target < player.global_position.x else 1, 0.2)
+	player.script_speed = 3.0
 	camera.focus_pos = Vector2(Part2.world_x(bx + 2.7), 1.8)
 	camera.focus_dist = 11
+	var tw := create_tween()
+	tw.tween_property(player, "global_position:x", target, maxf(duration, 0.01))
+	await tw.finished
+	player.script_speed = 0.0
+	player.turn_to(-1, 0.2)
 
 # The damaged saucer sends its position: three rings spread over the farm.
 func _signal_pulse(at: Vector3) -> void:
@@ -621,22 +627,11 @@ func _finish() -> void:
 		for clue in evidence._clues:
 			if clue.id == "d5":
 				evidence._collect(clue)
-	camera.focus_active = false
-	var count := evidence.found.size()
-	var edit := report_edit(count)
-	var detail := "ÚV po úpravě: „%s“" % edit
-	if count >= 5:
-		detail += "\nPředseda: „Tohle nemůžeme zapsat.“\nTajemník: „Pak ji upravíme.“\nZapisovatelka: „…Už jsem to napsala.“"
-	await hud.card_in("Zpráva pro ÚV", "Kája: „Krávy unášejí mimozemšťané.“", detail, 0.8, 4.0 if count >= 5 else 3.0)
-	await _pause(5.5 if count >= 5 else 3.8)
-	await hud.card_out(0.4)
 	state = State.DONE
 	_epilogue_running = false
-	player.locked = false
-	Game.set_state(Game.State.WIN)
-	Sfx.play("win", -8)
-	# Covers the generic part-one win screen without changing shared Hud.
-	hud.card_in("2. část – KONEC", "Krávy nalezeny. Většina mimo katastr.", end_summary(), 0.6, 3.2)
+	player.script_speed = 0.0
+	# Continue in the same world; Part3Story shows its title over the scene.
+	get_tree().current_scene.call_deferred("begin_part3", "bozenka")
 
 func end_summary() -> String:
 	var marks := PackedStringArray()

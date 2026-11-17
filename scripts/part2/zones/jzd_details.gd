@@ -81,8 +81,14 @@ static func barn(k: Part2Kit) -> void:
 		for dx in [-0.95, 0, 0.95]:
 			k.box(Vector3(x + dx, 2.6, -9.8), Vector3(0.08, 1.15, 0.08), DARK)
 	k.light(Vector3(1802, 3.4, -5.8), Color("f5c388"), 2.0, 8)
-	k.box(Vector3(1816, 1.6, -4), Vector3(4.1, 3.2, 1.7), CONCRETE)
-	k.box(Vector3(1816, 1.9, -3.12), Vector3(2.9, 1.2, 0.08), DARK)
+	# Open hatch: separate walls leave a real opening facing the player (+Z).
+	k.box(Vector3(1816, 0.65, -3.15), Vector3(4.1, 1.3, 0.15), CONCRETE)
+	k.box(Vector3(1816, 2.85, -3.15), Vector3(4.1, 0.7, 0.15), CONCRETE)
+	for x in [1814.25, 1817.75]:
+		k.box(Vector3(x, 1.9, -3.15), Vector3(0.6, 1.2, 0.15), CONCRETE)
+	k.box(Vector3(1816, 1.6, -4.8), Vector3(4.1, 3.2, 0.1), DARK)
+	for x in [1814.0, 1818.0]:
+		k.box(Vector3(x, 1.6, -4.0), Vector3(0.1, 3.2, 1.7), CONCRETE)
 	k.box(Vector3(1816, 1.2, -2.8), Vector3(3.5, 0.15, 0.8), EDGE)
 	k.box(Vector3(1816, 3.3, -3.5), Vector3(4.8, 0.18, 3), RUST)
 	k.label("VÝDEJ MLÉKA / POSLEDNÍ SVOZ", Vector3(1816, 2.85, -2.9), 56, 0.0045, EDGE)
@@ -90,7 +96,7 @@ static func barn(k: Part2Kit) -> void:
 	# Leave a marker instead of baking a second body/apron into the building mesh.
 	var witness := Node3D.new()
 	witness.name = "BozenkaLiveMarker"
-	witness.position = Vector3(1814.6, 0, -2.1)
+	witness.position = Vector3(1816.0, 0, -3.65)
 	k.root.add_child(witness)
 	# Her spare apron hangs beside the milk collection book.
 	k.box(Vector3(1817, 1.75, -2.96), Vector3(0.62, 0.8, 0.06), Color("ded6b8"))

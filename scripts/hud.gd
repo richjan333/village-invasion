@@ -628,7 +628,7 @@ var _card_label: Label
 
 var _card_gen := 0          # bumped by every card_in; a card_out / typing loop that was overtaken by a newer card leaves it alone
 
-func card_in(place: String, time: String, description: String, fade := 0.9, hold := 3.2) -> void:
+func card_in(place: String, time: String, description: String, fade := 0.9, hold := 3.2, background_alpha := 1.0) -> void:
 	_card_gen += 1
 	var gen := _card_gen
 	# A card that is still on screen (or on its way out) is taken over, not replaced: two stacked black cards, or the old card's
@@ -653,7 +653,7 @@ func card_in(place: String, time: String, description: String, fade := 0.9, hold
 	if _card_tw != null and _card_tw.is_valid():
 		_card_tw.kill()
 	_card_tw = create_tween()
-	_card_tw.tween_property(card, "color:a", 1.0, fade)
+	_card_tw.tween_property(card, "color:a", background_alpha, fade)
 	await _card_tw.finished
 	if gen != _card_gen or not is_instance_valid(label):      # dismissed or taken over while it was fading in
 		return

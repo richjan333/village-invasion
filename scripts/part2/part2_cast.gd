@@ -9,7 +9,7 @@ extends Node
 
 const HUNTER_STAND_NODE := "HajnyOnStand"      # the visual branch puts the hunting stand's node here (route position, FrameB local); see docs/CLAUDE_VISUAL_HANDOFF.md
 const HUNTER_FALLBACK := Vector3(1665.8, 0.75, -2.8)      # the old stump, where the static hunter sat
-const BOZENKA_AT := Vector3(1814.6, 0.0, -2.1)
+const BOZENKA_AT := Vector3(1816.0, 0.0, -3.65)
 const SPEAKERS := {"Hubáček": "hubacek", "Novotný": "novotny", "Vrátný Novotný": "novotny", "Vrátný": "guard", "Elektrikář Kuba": "kuba", "Hajný": "hunter", "Boženka": "bozenka", "Teta Boženka": "bozenka"}
 # Teta Boženka: what she calls to her nephew from the hatch (idle, after he gets hurt, after one of her own hits).
 const AUNT_IDLE := [
@@ -332,7 +332,7 @@ func _make_bozenka() -> void:
 	var fb := _frame_b()
 	if fb == null:
 		return
-	var a := StageActor.create(fb, "villager_scarf", BOZENKA_AT, -20.0, "bozenka")
+	var a := StageActor.create(fb, "villager_scarf", BOZENKA_AT, -90.0, "bozenka")
 	a.scale = Vector3.ONE * 0.98
 	actors["bozenka"] = a
 	bozenka_fire = StageShooter.attach(a, {"range_x": 22.0, "range_y": 8.0, "damage": 9, "accuracy": 0.7, "interval": 1.7, "telegraph": 0.5, "mag": 2, "reload_time": 1.5, "reload_line": "Zase prázdná!"})
