@@ -216,6 +216,7 @@ func _physics_process(delta: float) -> void:
 				Game.say("Kája: Ne… ne, ne, ne!", 2.2)
 		speed = clampf(speed, 0.0, MAX_SPEED)
 		position.x += speed * delta
+		_run_over(x_before)
 		_lines()
 	elif state == State.SINKING:
 		speed = move_toward(speed, 0.0, 3.0 * delta)
@@ -234,6 +235,35 @@ func _physics_process(delta: float) -> void:
 			get_tree().create_timer(2.4).timeout.connect(func(): if state == State.SINKING: Game.say("Kája: Plyn! No tak, Zetore… plyn!", 2.4))
 	_suspend(position.x - x_before, spin_extra)      # the road is bumpy: the axles follow it, the wheels turn
 	_place_player()
+
+# Sweep the travelled x interval so a fast frame cannot pass through an alien.
+func _run_over(x_before: float) -> void:
+	if speed <= 3.0:
+		return
+	var from_x := Part2.world_x(x_before)
+	var to_x := global_position.x
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.dead or e.kind not in ["runner", "rider", "heavy"]:
+			continue
+		if e.global_position.x < minf(from_x, to_x) - 1.6 or e.global_position.x > maxf(from_x, to_x) + 1.6:
+			continue
+		if absf(e.global_position.z - global_position.z) > 1.6 or not e.is_on_floor():
+			continue
+		# _die normally creates a ragdoll for style D. Suppress that synchronously,
+		# then freeze the dead enemy so its regular death animation cannot undo the pancake.
+		var style := Enemy.death_style
+		Enemy.death_style = "A"
+		e._die()
+		Enemy.death_style = style
+		e.set_physics_process(false)
+		e.velocity = Vector3.ZERO
+		if is_instance_valid(e._model):
+			e._model.rotation = Vector3.ZERO
+			var sx := -1.0 if e._model.scale.x < 0.0 else 1.0
+			e._model.scale = Vector3(1.35 * sx, 0.07, 1.35)
+		Fx.burst(e.global_position + Vector3.UP * 0.1, Color(0.75, 0.6, 0.45), 14, 2.5, 0.12, 0.5, 3.0)
+		get_tree().create_timer(1.2).timeout.connect(func() -> void: if is_instance_valid(e): e.queue_free())
 
 var _last := 0.0
 
