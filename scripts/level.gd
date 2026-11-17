@@ -2096,7 +2096,7 @@ func _wire_run(xs: Array) -> void:
 		_cyl(Vector3(x, 3.9, -0.3), 0.1, 7.8, Color(0.62, 0.6, 0.57), false)
 		_box(Vector3(x, 7.45, -0.3), Vector3(0.12, 0.12, 1.7), Color(0.4, 0.34, 0.3))
 		for dz in [-0.7, 0.0, 0.7]:
-			_box(Vector3(x, 7.6, -0.3 + dz), Vector3(0.1, 0.16, 0.1), Color(0.85, 0.88, 0.9))
+			_box(Vector3(x, 7.62, -0.3 + dz), Vector3(0.1, 0.16, 0.1), Color(0.85, 0.88, 0.9))
 	if xs.size() < 2:
 		return
 	var wire_mat := StandardMaterial3D.new()

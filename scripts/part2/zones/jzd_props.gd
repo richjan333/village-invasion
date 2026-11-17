@@ -1,4 +1,5 @@
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # Dressing for the farm: things a real yard is full of. Everything is static, batched per section and kept out of the walking lane
 # (z = 0) and the firing plane; low foreground clutter stays under 0.45 m. Pure decoration, no colliders.
 const CONCRETE := Color("89928a")
@@ -106,27 +107,8 @@ static func _weeds(d: Part2Kit, rng: RandomNumberGenerator, a: float, b: float) 
 static func _power_line(d: Part2Kit, a: float, b: float) -> void:
 	var z := -24.0
 	for x in [a + 12.0, a + 36.0]:
-		d.cyl(Vector3(x, 4.2, z), 0.14, 8.4, WOOD_DARK, false)
-		d.box(Vector3(x, 7.9, z), Vector3(0.12, 0.12, 2.2), WOOD_DARK)
-		d.box(Vector3(x, 7.4, z), Vector3(0.1, 0.1, 1.6), WOOD_DARK)
-	var x0 := a + 12.0
-	var x1 := a + 36.0
-	for offset in [-0.9, 0.0, 0.9]:
-		_wire(d, Vector3(x0, 8.0, z + offset), Vector3(x1, 8.0, z + offset), 0.9)
-	_wire(d, Vector3(x0, 7.5, z - 0.7), Vector3(x1, 7.5, z - 0.7), 0.7)
-
-static func _wire(d: Part2Kit, p0: Vector3, p1: Vector3, sag: float) -> void:
-	var segs := 9
-	var prev := p0
-	for i in range(1, segs + 1):
-		var t := float(i) / segs
-		var next := p0.lerp(p1, t)
-		next.y -= sag * 4.0 * t * (1.0 - t)
-		var mid := (prev + next) * 0.5
-		var len := prev.distance_to(next)
-		var w := d.box(mid, Vector3(len, 0.03, 0.03), Color("14181c"))
-		w.rotation.z = atan2(next.y - prev.y, next.x - prev.x)
-		prev = next
+		PowerLines.pole(d, x, z, 8.4)
+	PowerLines.span(d, a + 12.0, a + 36.0, z, 8.4, 0.7)
 
 # --- hand-placed dressing ------------------------------------------------------------------------------------------------
 static func _hut_dressing(k: Part2Kit) -> void:

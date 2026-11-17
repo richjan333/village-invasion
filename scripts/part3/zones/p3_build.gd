@@ -1,5 +1,6 @@
 class_name P3Build
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # Shared pieces of the part-3 zones (docs/DESIGN_part3_talir.md): the field road, tree rows, rest huts, covers and telegraph poles.
 # Same conventions as the part-2 zones: route x, hero plane z = 0, scenery in negative z, nothing solid in the lane except covers.
 
@@ -108,11 +109,9 @@ static func covers(k: Part2Kit, xs: Array, model := "sandbags", phys := false) -
 static func poles(k: Part2Kit, x0: float, x1: float, z := -11.0, step := 32.0) -> void:
 	var x := x0
 	while x <= x1:
-		k.cyl(Vector3(x, 3.6, z), 0.13, 7.2, Color("5b4a36"), false)
-		k.box(Vector3(x, 6.8, z), Vector3(0.12, 0.12, 1.6), Color("5b4a36"))
+		PowerLines.pole(k, x, z, 7.2)
 		if x + step <= x1:
-			for zz in [z - 0.65, z + 0.65]:
-				Life.beam(k, Vector3(x, 6.85, zz), Vector3(x + step, 6.85, zz), 0.025, Color("2c2c2c"))
+			PowerLines.span(k, x, x + step, z, 7.2)
 		x += step
 
 const Life = preload("res://scripts/part2/zones/estate_life.gd")

@@ -1,4 +1,5 @@
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # The seam between the industrial zone (grey slab, x < 1348) and the fields: asphalt breaks up into gravel, dirt and weeds over ~50 m instead of
 # ending on a straight line. Flat decals sit just above both floors (y <= 0.05) and keep the z=0 lane free; the grass tufts reuse the Nature kit.
 const Nature = preload("res://scripts/part2/zones/nature.gd")
@@ -116,15 +117,9 @@ static func _town_edge(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	# wooden poles out of the factory into the fields; the wire sags between them
 	for i in 7:
 		var px := 1330.0 + i * 12.0
-		e.cyl(Vector3(px, 3.4, -8.6), 0.12, 6.8, Color("5e4c3b"), false)
-		e.box(Vector3(px, 6.4, -8.6), Vector3(0.14, 0.12, 1.6), Color("4a3d31"))
+		PowerLines.pole(e, px, -8.6, 6.8)
 		if i < 6:
-			for zz in [-9.2, -8.0]:
-				for seg in 4:
-					var a := Vector3(px + seg * 3.0, 6.5 - sin(seg * PI / 4.0) * 0.45, zz)
-					var b := Vector3(px + (seg + 1) * 3.0, 6.5 - sin((seg + 1) * PI / 4.0) * 0.45, zz)
-					var rod := e.box((a + b) * 0.5, Vector3(0.03, a.distance_to(b), 0.03), Color("34303a"))
-					rod.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
+			PowerLines.span(e, px, px + 12.0, -8.6, 6.8, 0.45)
 	# broken slab plates in the near verge too, so the front edge is not a ruler line
 	for i in 6:
 		var b := e.box(Vector3(1343.0 + i * 2.4 + rng.randf_range(-0.6, 0.6), 0.0, rng.randf_range(4.2, 9.5)), Vector3(rng.randf_range(0.8, 1.4), 0.1, rng.randf_range(0.6, 1.1)), Color("6f6e66"))

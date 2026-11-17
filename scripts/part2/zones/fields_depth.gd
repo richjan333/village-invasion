@@ -1,4 +1,5 @@
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # Deep farmland behind the field route, built once per frame (A before the turn, B after it)
 # directly under the frame holder, so the frame trim never removes it: crop parcels in
 # perspective (furrows run INTO the picture), grass baulks, poplar windbreaks, copses,
@@ -219,10 +220,9 @@ static func _powerlines(d: Batch, g: Batch, a: float, b: float, second: bool) ->
 	if lx >= a and lx < b:
 		var z := Z_NEAR - 6.0
 		while z > -128.0:
-			d.frustum(Vector3(lx, 0, z), 0.16, 0.12, 8.5, Color("6a5747"), 5, Vector3.UP, false)
-			d.box(Vector3(lx, 8.1, z), Vector3(1.8, 0.16, 0.16), Color("51494b"))
-			for dx in [-0.8, 0.8]:
-				_wire(d, Vector3(lx + dx, 8.2, z), Vector3(lx + dx, 8.2, z - 18.0))
+			PowerLines.depth_pole(d, lx, z, 8.5)
+			if z - 18.0 > -128.0:
+				PowerLines.depth_span(d, lx, z, z - 18.0, 8.5)
 			z -= 18.0
 
 static func _village(root: Node3D, cx: float, second: bool) -> void:

@@ -1,4 +1,5 @@
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
 # Wide, quiet shapes at the horizon; narrow details belong near the road.
 
@@ -106,16 +107,9 @@ static func _powerline(k: Part2Kit, x0: float, x1: float) -> void:
 	var pk := _chunk(k, "Vedeni_k_JZD")
 	for i in 7:
 		var x := x0 + 8 + i * 30
-		pk.cyl(Vector3(x, 4.2, -19), 0.16, 8.4, Color("655347"), false)
-		pk.box(Vector3(x, 7.7, -19), Vector3(0.22, 0.2, 3.4), Color("51494b"))
-		for z in [-20.4, -17.6]:
-			pk.cyl(Vector3(x, 7.95, z), 0.13, 0.35, Color("a6b4a1"), false)
-			if i == 6:
-				continue
-			for segment in 6:
-				var a := Vector3(x + segment * 5, 7.95 - sin(segment * PI / 6) * 0.7, z)
-				var b := Vector3(x + (segment + 1) * 5, 7.95 - sin((segment + 1) * PI / 6) * 0.7, z)
-				line(pk, a, b, 0.035, Color("494451"))
+		PowerLines.pole(pk, x, -19.0, 8.4)
+		if i < 6:
+			PowerLines.span(pk, x, x + 30.0, -19.0, 8.4)
 	_merge(pk)
 
 static func line(k: Part2Kit, a: Vector3, b: Vector3, width: float, color: Color) -> Block:

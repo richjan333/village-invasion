@@ -1,4 +1,5 @@
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # The longer fields (docs/pole_stodoly): the stretch FIELD_EXTRA metres long between the old end of the fields and the forest, built in frame B's physical x
 # (Part2._build_fields). Dressing, hay shed, timber barn, cottage, the hall for the combine harvester, hay stacks, a power line, fences and copses.
 
@@ -87,18 +88,6 @@ static func _powerline(kit: Part2Kit) -> void:
 	var pk := _chunk(kit, "Vedeni_pole2")
 	for i in 7:
 		var x := 1566.0 + i * 30.0
-		pk.cyl(Vector3(x, 4.2, POLE_Z), 0.16, 8.4, Color("655347"), false)
-		pk.box(Vector3(x, 7.7, POLE_Z), Vector3(0.22, 0.2, 3.4), Color("51494b"))
-		for z in [POLE_Z - 1.4, POLE_Z + 1.4]:
-			pk.cyl(Vector3(x, 7.95, z), 0.13, 0.35, Color("a6b4a1"), false)
-	# the wires, starting at the last pole of the old line (x 1536) and running to the end of the stretch
-	var xs := [1536.0]
-	for i in 7:
-		xs.append(1566.0 + i * 30.0)
-	for i in xs.size() - 1:
-		for z in [POLE_Z - 1.4, POLE_Z + 1.4]:
-			for segment in 6:
-				var a := Vector3(xs[i] + segment * 5.0, 7.95 - sin(segment * PI / 6.0) * 0.7, z)
-				var b := Vector3(xs[i] + (segment + 1) * 5.0, 7.95 - sin((segment + 1) * PI / 6.0) * 0.7, z)
-				Scenery.line(pk, a, b, 0.035, Color("494451"))
+		PowerLines.pole(pk, x, POLE_Z, 8.4)
+		PowerLines.span(pk, x - 30.0, x, POLE_Z, 8.4)
 	Scenery._merge(pk)

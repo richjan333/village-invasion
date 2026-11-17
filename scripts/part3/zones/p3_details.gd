@@ -1,5 +1,6 @@
 class_name P3Details
 extends RefCounted
+const PowerLines = preload("res://scripts/part2/zones/power_line.gd")
 # Density pass for part 3 (2026-11-05, round 1): the road behind the farm, the forest and the fields by the airfield get the same lived-in
 # layer as part 2 (detail_pass.gd: its field and forest fills run over the new stretches with their own seeds), plus what belongs to this
 # morning: dew mist lying over the fields, the empty pasture the cows were taken from (a broken fence, hoof prints that end in a scorched
@@ -439,10 +440,9 @@ static func _airfield_backdrop(k: Part2Kit) -> void:
 	# the power line along the back fence
 	var px := 2560.0
 	while px < 2840.0:
-		d.cyl(Vector3(px, 4.5, -46.0), 0.14, 9.0, Color("5b4a36"), false)
-		d.box(Vector3(px, 8.6, -46.0), Vector3(0.12, 0.12, 2.0), Color("5b4a36"))
-		Life.beam(d, Vector3(px, 8.5, -46.8), Vector3(px + 36.0, 8.5, -46.8), 0.03, Color("2c2c2c"))
-		Life.beam(d, Vector3(px, 8.5, -45.2), Vector3(px + 36.0, 8.5, -45.2), 0.03, Color("2c2c2c"))
+		PowerLines.pole(d, px, -46.0, 9.0)
+		if px + 36.0 < 2840.0:
+			PowerLines.span(d, px, px + 36.0, -46.0, 9.0)
 		px += 36.0
 	Life.finish(d)
 	for i in 2:      # two retired Čmeláks parked at the far end of the runway
