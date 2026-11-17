@@ -62,25 +62,10 @@ static func lawn(level: Level, root: Node3D, gx: float, sgn: float, local: bool,
 	l.set_toon(col, Color.BLACK, 0.0, false)
 	_adopt(l, root, local)
 
-# Puts a freshly made prop under `root`: where it stands (global) for the level-wide polish, or with the same local numbers for a street wrapper (BackStreet).
+# Puts a freshly made prop under `root`, preserving its global position.
 static func _adopt(n: Node, root: Node3D, local: bool) -> void:
 	if n:
 		n.reparent(root, not local)
-
-# The same dressing for a street built in a local frame under `wrapper` (BackStreet): the street axis is local x = 0 and it runs along -z, the houses are the
-# wrapper's children recognised by their model name. Only the given sides (+1 / -1) are dressed.
-static func dress_local(level: Level, wrapper: Node3D, sides: Array, seed_v: int) -> void:
-	for sgn in sides:
-		var houses: Array = []
-		for n in wrapper.get_children():
-			if not (n is Node3D) or not Level.FAMILY.has(String(n.get_meta("art_model", ""))):
-				continue
-			var nd := n as Node3D
-			if (nd.position.x) * sgn < Level.SIDE_OUT + 1.0 or nd.position.x * sgn > Level.SIDE_OUT + 6.0 or nd.position.z > -10.0 or nd.position.z < Z_TO:
-				continue
-			var info: Array = Level.HOUSE_INFO.get(String(nd.get_meta("art_model")), [6.0, 2.1])
-			houses.append({"z": nd.position.z, "door_z": nd.position.z + nd.transform.basis.x.normalized().z * float(info[1]), "x": nd.position.x, "w": float(info[0])})
-		_side_with(level, wrapper, 0.0, sgn, houses, seed_v, true)
 
 static func _houses(level: Level, gx: float, sgn: float) -> Array:
 	var out: Array = []

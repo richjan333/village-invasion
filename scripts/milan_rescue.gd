@@ -59,14 +59,6 @@ func setup(level_: Level, player_: Player, cam_: Camera3D, spawner_: Spawner, hu
 	level.add_child(milan)
 	Game.npcs_total -= 1               # part of the story, not of the citizens' count
 	Game.npcs_alive -= 1
-	if not "--nobackstreet" in OS.get_cmdline_user_args():      # the compulsory back street before the square
-		var bs := BackStreet.new()
-		bs.name = "BackStreet"
-		add_child(bs)
-		bs.setup(level, player, cam, spawner, hud)
-		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--backstreet-test="):
-				bs.dev_test.call_deferred(a.substr(18))
 
 func _process(delta: float) -> void:
 	if player == null or (state == S.DONE and not inside):

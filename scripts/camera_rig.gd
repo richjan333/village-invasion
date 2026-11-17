@@ -8,7 +8,7 @@ const TURN_FADE_SECONDS := 0.3
 var view_yaw := 0.0
 var street_t := 0.0       # 0..1: the turn into a side street (MilanRescue tweens it): the camera swings round the hero and looks down at ~27 degrees
 const STREET_YAW := 1.4      # radians (80 degrees); view_yaw goes with street_t
-var street_yaw := STREET_YAW      # (MilanRescue / BackStreet turn it: 0 looks along -z, 1.4 along the street axis of a side street)
+var street_yaw := STREET_YAW      # (MilanRescue and the mall use it: 0 looks along -z, 1.4 along the street axis of a side street)
 const STREET_PITCH := -27.0
 const STREET_OFFSET := Vector3(0.0, 7.2, 12.5)      # from the hero, before the yaw
 var pitch_bias := 0.0      # degrees added to the camera pitch (the side-street copy of the Milan quest looks down a little)
@@ -73,7 +73,7 @@ func _arena_blend() -> float:
 	if Game.part2:
 		return 0.0
 	if street_t > 0.0:
-		return 0.0      # the street camera (MilanRescue, BackStreet) wins over the square's
+		return 0.0      # the street camera (MilanRescue and the mall) wins over the square's
 	if focus_active:
 		return 0.0      # a scripted close-up (the house, the Committee room) always uses the side view, even on the square
 	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
