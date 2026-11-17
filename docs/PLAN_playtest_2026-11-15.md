@@ -199,3 +199,5 @@ Rich poslal 16 screenshotů věcí, které nesedí (`docs/playtest_2026-11-16/01
 **Doplněk 2026-11-17 večer (testing-v2 `0a3b2b2`):** hotovo navíc B9 zrušen obchvat před náměstím (Milan zůstává v boční ulici), B5 poškození rodinných domů (hořící strom a keř x 280–296, `--no-housedamage`), Z1 delší jízda Zetorem (bláto x 2233, rychlost 6, dvě překážky, dva střety navíc), J3/J5/J6 Boženka v budce, chůze k ní a plynulý přechod do části 3 (**bez karty „Zpráva pro ÚV“ a shrnutí části 2 – Rich rozhodne, zda vrátit jako text nad scénou**).
 
 **Stále otevřené:** R1 blikátka, N1 lokty u postav ÚV, N2 hospoda (gag v kódu nenalezen; Rich napíše metr), N5/J8 vetřelci při odchodu z JZD, B7 přesun Milana na travnatou odbočku, C4 motivace do obchoďáku, L4 přegenerovat obrázek přístřešku, R5 interiér talíře (texty a barvy), R6 letištní věž, R8 obchoďák (nápisy), část 4 a „sjednocení vzhledu“.
+
+**Rozhodnutí Richa 2026-11-17:** shrnutí důkazů („Zpráva pro ÚV“) po konci JZD se **nevrací**. **Otevřená otázka (později):** nechat důkazy ve hře, nebo je úplně odebrat (zasahuje ÚV, part2_evidence.gd, texty důkazů D1–D5, #23 vysvětlení důkazů).
