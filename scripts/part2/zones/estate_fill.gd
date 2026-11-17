@@ -26,6 +26,7 @@ static func build(k: Part2Kit) -> void:
 	_kiosk(k, people, 1047.0)
 	_garages(k, people, 1087.0)
 	_park(k, people, 1127.0)
+	_pub(k, 1164.0)
 	_flock(k, people, 1060.0, 7)
 	_flock(k, people, 1139.0, 6)
 
@@ -172,6 +173,86 @@ static func _park(k: Part2Kit, people: Node3D, gx: float) -> void:
 		[old, "Tak Maďaři. Ti mají guláš."],
 		[lady, "Pane Vondráček, za barikádu a mlčte."],
 	], 9.0)
+
+# A hollow pub at the last gap, behind the industry gate's foreground hut.
+# The broad opening is deliberately unglazed so the camera can see the gag.
+static func _pub(k: Part2Kit, gx: float) -> void:
+	var c := Life.chunk(k, "EstatePub")
+	var d := Batch.new(1164)
+	var wall := Color("c6b69b")
+	var dark := Color("58443a")
+	# Front at z=-9.5; no geometry fills the large window aperture.
+	d.box(Vector3(gx, 0.08, -12), Vector3(9, 0.16, 5), Color("716458"))
+	d.box(Vector3(gx, 1.7, -14.4), Vector3(9, 3.4, 0.2), wall)
+	for dx in [-4.4, 4.4]:
+		d.box(Vector3(gx + dx, 1.7, -12), Vector3(0.2, 3.4, 5), wall)
+	d.box(Vector3(gx, 3.45, -12), Vector3(9.3, 0.2, 5.3), dark)
+	d.box(Vector3(gx - 1.0, 0.38, -9.5), Vector3(6.8, 0.76, 0.2), wall)
+	d.box(Vector3(gx, 3.08, -9.5), Vector3(9, 0.64, 0.2), wall)
+	d.box(Vector3(gx - 4.25, 1.8, -9.5), Vector3(0.5, 2.1, 0.2), wall)
+	d.box(Vector3(gx + 2.45, 1.8, -9.5), Vector3(0.3, 2.1, 0.2), wall)
+	# Door at the right, with a narrow frame around the large open window.
+	d.box(Vector3(gx + 3.45, 1.25, -9.48), Vector3(1.6, 2.5, 0.16), dark)
+	for x in [-3.95, 2.25]:
+		d.box(Vector3(gx + x, 1.8, -9.35), Vector3(0.12, 2.1, 0.12), dark)
+	for y in [0.76, 2.84]:
+		d.box(Vector3(gx - 0.85, y, -9.35), Vector3(6.3, 0.12, 0.12), dark)
+	# Counter, tap, tables and chairs share a single vertex-coloured mesh.
+	d.box(Vector3(gx, 0.62, -12.6), Vector3(7, 1.24, 0.8), dark)
+	d.box(Vector3(gx, 1.27, -12.6), Vector3(7.2, 0.12, 1.0), WOOD)
+	d.box(Vector3(gx + 0.4, 1.52, -12.55), Vector3(0.12, 0.5, 0.12), Color("c8b675"))
+	d.box(Vector3(gx + 0.4, 1.76, -12.35), Vector3(0.12, 0.12, 0.45), Color("c8b675"))
+	for x in [-2.7, 1.4]:
+		d.box(Vector3(gx + x, 0.75, -10.5), Vector3(1.4, 0.12, 0.8), WOOD)
+		d.box(Vector3(gx + x, 0.37, -10.5), Vector3(0.12, 0.74, 0.12), dark)
+		d.box(Vector3(gx + x + 0.9, 0.45, -10.5), Vector3(0.55, 0.12, 0.55), dark)
+		d.box(Vector3(gx + x + 0.9, 0.73, -10.75), Vector3(0.55, 0.56, 0.1), dark)
+	d.commit(c.root, "PubStructure")
+	var glow := Batch.new(1165)
+	glow.box(Vector3(gx, 3.25, -12.0), Vector3(1.1, 0.08, 0.7), Color("ffe2a0"))
+	glow.commit(c.root, "PubInteriorGlow", "glow")
+	# Scenery only: no collider, AI, enemy group, or extra light.
+	var alien := k.prop("runner", Vector3(gx - 1.6, 0, -11.65), 0.8, 90, false, false)
+	if alien:
+		Art.merge_static(alien, [])
+	var host := k.prop("villager_old", Vector3(gx + 1.1, 0, -13.35), 0.85, -90, false, false)
+	if host:
+		Art.merge_static(host, [])
+		var host_mesh := host.get_node_or_null("Merged") as MeshInstance3D
+		if host_mesh:
+			Residents.collapse(host_mesh)
+		host.rotation.z = -0.18 # crouches behind the counter
+	# Animated hand and mug, kept as one mesh. The hand carries the mug to the face.
+	var drink := Node3D.new()
+	drink.name = "PubDrinkingHand"
+	drink.position = Vector3(gx - 1.2, 1.24, -11.5)
+	k.root.add_child(drink)
+	var hand := Batch.new(1166)
+	hand.box(Vector3(-0.18, 0.05, 0), Vector3(0.4, 0.14, 0.14), Color("819b61"))
+	hand.box(Vector3(0.08, 0.17, 0), Vector3(0.22, 0.34, 0.22), Color("c79139"))
+	hand.box(Vector3(0.08, 0.35, 0), Vector3(0.24, 0.05, 0.24), Color("eee0bb"))
+	hand.commit(drink, "MugAndHand")
+	var tw := drink.create_tween().set_loops()
+	tw.tween_interval(1.8)
+	tw.tween_property(drink, "position", Vector3(gx - 1.55, 1.75, -11.5), 0.55)
+	tw.tween_interval(0.7)
+	tw.tween_property(drink, "position", Vector3(gx - 1.2, 1.24, -11.5), 0.55)
+	tw.tween_interval(0.4)
+	# The landlord wipes a glass in a small repeated motion behind the bar.
+	var wiping := Node3D.new()
+	wiping.position = Vector3(gx + 1.0, 1.32, -12.5)
+	k.root.add_child(wiping)
+	var wipe := Batch.new(1167)
+	wipe.box(Vector3.ZERO, Vector3(0.16, 0.24, 0.16), Color("bdc6bc"))
+	wipe.box(Vector3(0.12, 0.08, 0), Vector3(0.2, 0.1, 0.13), Color("eee0bb"))
+	wipe.commit(wiping, "GlassAndCloth")
+	var wt := wiping.create_tween().set_loops()
+	wt.tween_property(wiping, "position:x", gx + 1.18, 0.55)
+	wt.tween_property(wiping, "position:x", gx + 0.9, 0.55)
+	var dialogue := Life.new()
+	dialogue.name = "PubDialogue"
+	dialogue.remarks = [{"x": gx, "range": 10.0, "text": "Hostinský: Tomu ufonovi už nenalejvám. A on mi stejně nezaplatí."}]
+	k.root.add_child(dialogue)
 
 # A few pigeons pecking on the pavement behind the cover line; they fly off when the hero walks up.
 static func _flock(k: Part2Kit, people: Node3D, x: float, count: int) -> void:
