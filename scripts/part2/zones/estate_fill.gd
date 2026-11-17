@@ -21,6 +21,8 @@ static func build(k: Part2Kit) -> void:
 	people.name = "EstateResidents"
 	k.root.add_child(people)
 	_yards(k)
+	_rear_infill(k)
+	preload("res://scripts/part2/zones/estate_background_life.gd").build(k.root)
 	_kiosk(k, people, 1047.0)
 	_garages(k, people, 1087.0)
 	_park(k, people, 1127.0)
@@ -197,3 +199,42 @@ static func _flock(k: Part2Kit, people: Node3D, x: float, count: int) -> void:
 	tmp.free()
 	k.root.add_child(mmi)
 	people.add_flock(mmi, x)
+
+# Additional slabs are batched per 40 m for culling. Windows are single
+# vertex-coloured quads; none of this geometry has collision or shadows.
+static func _rear_infill(k: Part2Kit) -> void:
+	var blocks := [
+		[1020.0, -32.0, 5, Color("aaa698")],
+		[1057.0, -36.0, 7, Color("ae9c8c")],
+		[1080.0, -40.0, 9, Color("a5a8a4")],
+		[1114.0, -36.0, 6, Color("9ba9a4")],
+		[1158.0, -36.0, 8, Color("aaa698")],
+	]
+	for chunk in 4:
+		var solid := Batch.new(3900 + chunk)
+		var glow := Batch.new(4900 + chunk)
+		solid.box(Vector3(1028.0 + chunk * 40.0, 0.045, -21.0), Vector3(40.0, 0.03, 2.0), PATH)
+		for block in blocks:
+			var x: float = block[0]
+			if x < 1008.0 + chunk * 40.0 or x >= 1048.0 + chunk * 40.0:
+				continue
+			var z: float = block[1]
+			var floors: int = block[2]
+			var h := floors * 2.8
+			var color: Color = block[3]
+			solid.box(Vector3(x, h * 0.5, z), Vector3(13.0, h, 5.0), color)
+			solid.box(Vector3(x, h + 0.15, z), Vector3(13.3, 0.3, 5.3), Color("6d6a64"))
+			for floor in floors:
+				for col in 6:
+					var wx := x - 5.0 + col * 2.0
+					var wy := 1.5 + floor * 2.8
+					var face := z + 2.51
+					var c := Color("e8c98a") if (floor * 7 + col + chunk) % 4 == 0 else Color("3d4852")
+					glow.quad(Vector3(wx - 0.55, wy - 0.65, face), Vector3(wx + 0.55, wy - 0.65, face), Vector3(wx + 0.55, wy + 0.65, face), Vector3(wx - 0.55, wy + 0.65, face), c, Vector3(wx, wy, face - 1.0))
+			# Small courtyard and the same low-poly tree shapes as the grove.
+			solid.box(Vector3(x + 8.2, 0.02, z + 4.5), Vector3(3.0, 0.04, 5.0), PATH)
+			var tp := Vector3(x + 8.5, 0, z + 5.0)
+			solid.frustum(tp, 0.2, 0.15, 1.6, Color("4d3b2d"), 5, Vector3.UP, false)
+			solid.blob(tp + Vector3(0, 4.0, 0), Vector3(2.2, 2.8, 2.2), Color("3f5a39"), 7, 0.2)
+		solid.commit(k.root, "EstateInfill%d" % chunk)
+		glow.commit(k.root, "EstateInfillWindows%d" % chunk, "glow")
