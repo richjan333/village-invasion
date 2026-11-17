@@ -374,7 +374,9 @@ func _in_hide_zone(n: Node3D) -> bool:
 # Dev: --milan-test=<dir> (with --skipintro --infammo): plays the whole quest by itself, screenshots into <dir>, prints MILANTEST and quits.
 func dev_test(out: String) -> void:
 	var fails: Array[String] = []
-	var shot := func(shot_name: String): get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot_name])
+	var shot := func(shot_name: String):
+		if DisplayServer.get_name() != "headless":
+			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, shot_name])
 	await get_tree().create_timer(1.0).timeout
 	player.locked = false
 	player.global_position = Vector3(GX - 6.0, 1.05, 0.0)

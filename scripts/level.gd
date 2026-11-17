@@ -136,6 +136,7 @@ func build() -> void:
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
 	# A separate post keeps the old-village sign out of the gate opening.
 	_box(Vector3(690, 1.1, -.72), Vector3(.06, 2.2, .06), Color("5b615d"))
+	_milan_path_dressing()
 	OverlapFix.buildings(self)      # houses that grow into the house in front of them (side street rows) slide back; before the side streets' gardens are built
 	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
 	_left_barricade()
@@ -1709,22 +1710,24 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	side_streets.append(gx)
 	var z0 := -0.5
 	var z1 := -70.0
-	var zc := (z0 + z1) / 2.0
-	var len := z0 - z1
 	var asphalt := Color(0.3, 0.29, 0.33)
+	var milan_path := absf(gx - MilanRescue.GX) < 1.0
+	var paved_end := -8.0 if milan_path else z1
+	var paved_zc := (z0 + paved_end) / 2.0
+	var paved_len := z0 - paved_end
 	# the road runs across the main pavement and kerb (a dropped kerb), then away between the houses
 	_box(Vector3(gx, 0.045, 0.55), Vector3(SIDE_HALF * 2.0, 0.03, 2.1), asphalt)
 	_box(Vector3(gx, 0.08, 1.64), Vector3(SIDE_HALF * 2.0, 0.16, 0.24), asphalt)
-	_box(Vector3(gx, 0.014, zc), Vector3(SIDE_HALF * 2.0, 0.012, len), asphalt)
+	_box(Vector3(gx, 0.014, paved_zc), Vector3(SIDE_HALF * 2.0, 0.012, paved_len), asphalt)
 	var dz := -3.0
-	while dz > z1:
+	while dz > paved_end:
 		_box(Vector3(gx, 0.022, dz), Vector3(0.16, 0.01, 1.6), Color(0.7, 0.55, 0.45))
 		dz -= 5.0
 	for sgn in [-1.0, 1.0]:
 		var pw: float = SIDE_OUT - SIDE_HALF - 0.2
-		var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, zc), Vector3(pw, 0.03, len), Color(0.7, 0.69, 0.66))
+		var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, paved_zc), Vector3(pw, 0.03, paved_len), Color(0.7, 0.69, 0.66))
 		pave.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
-		_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, zc), Vector3(0.2, 0.14, len), Color(0.74, 0.72, 0.68))
+		_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, paved_zc), Vector3(0.2, 0.14, paved_len), Color(0.74, 0.72, 0.68))
 		# behind the front houses: low garden walls and hedges along the pavement, family houses facing the street
 		var wall := _box(Vector3(gx + sgn * (SIDE_OUT + 0.1), 0.3, (-8.4 + z1) / 2.0), Vector3(0.2, 0.6, -8.4 - z1), Color(0.62, 0.6, 0.57))
 		wall.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
@@ -1787,6 +1790,29 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	# the end of the street: a wall of trees
 	for k in 6:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
+
+
+# The editable scenery contains the original street blocks. Shorten only those
+# surfaces at runtime; the quest's collision solids are independent of them.
+func _milan_path_dressing() -> void:
+	var gx := MilanRescue.GX
+	if use_scenery and _scene_root != null:
+		for b: Block in _scene_root.find_children("*", "Block", true, false):
+			var p := b.global_position
+			if absf(p.x - gx) < 0.05 and p.z <= -8.0 and b.size.is_equal_approx(Vector3(0.16, 0.01, 1.6)):
+				b.visible = false
+			elif absf(p.x - gx) < SIDE_OUT and absf(p.z + 35.25) < 0.05 and absf(b.size.z - 69.5) < 0.05 and b.size.y <= 0.14:
+				b.size.z = 7.5
+				b.position.z = -4.25
+	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))
+	_box(Vector3(gx, 0.032, MilanRescue.MILAN_Z), Vector3(10.0, 0.008, 6.0), Color(0.28, 0.42, 0.24))
+	_prop("oak", Vector3(gx - 3.1, 0.0, -32.5), 0.5, false, false)
+	_prop("fruit_tree", Vector3(gx - 3.1, 0.0, -39.5), 0.5, false, false)
+	for bz in [-34.0, -37.0, -39.0]:
+		_prop("bush_round", Vector3(gx - 3.0, 0.0, bz), 0.55, false, false)
+	var bench := _prop("bench", Vector3(gx - 3.0, 0.0, -36.0), 0.7, false, false)
+	if bench:
+		bench.rotation_degrees.y = 90.0
 
 # One walker of a side street. Neighbours run along it, back and forth; the aliens on foot run across it from pavement to pavement and back
 # (they stay deep in the street, never coming toward the hero), the drone patrols the far half.

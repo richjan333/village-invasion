@@ -18,7 +18,8 @@ static func build(level: Level) -> void:
 		_remove_old_walls(level, gx)
 		for sgn in [-1.0, 1.0]:
 			_side(level, root, gx, sgn)
-		_pavement_details(level, gx)
+		if absf(gx - MilanRescue.GX) >= 1.0:
+			_pavement_details(level, gx)
 	_dividers(level, root)
 
 # Garden dividers on the main street (Rich: fences also in the depth, not just along the street): between every two neighbouring family gardens a red wire fence
