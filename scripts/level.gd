@@ -141,6 +141,7 @@ func build() -> void:
 	_left_barricade()
 	OverlapFix.props(self)      # bins, barrels and crates standing inside parked cars slide out
 	OverlapFix.trees(self)      # trees inside houses move along the street to a free spot
+	preload("res://scripts/house_static_damage.gd").apply(self)
 	Destructible.setup(self)
 	Square.bake_nav(self)
 

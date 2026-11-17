@@ -166,6 +166,10 @@ func _build_p1() -> void:
 		_lamps.append(l)      # the street lamps (before our own fire lights exist)
 	for e in P1:
 		_add_fire(e, false)
+	if "--no-housedamage" not in OS.get_cmdline_user_args():
+		# Existing garden tree and shrub; reuse fire/smoke without adding another burnt prop.
+		_add_fire([280.6, -3.48, "hay", "", 0.0, 1.0, 0.0], false, false)
+		_add_fire([296.3, -3.15, "bin", "", 0.0, 1.0, 0.0], false, false)
 	for h in H1:
 		_add_haze(h, false)
 	_p1_built = true
@@ -224,7 +228,7 @@ static func _wood(c: Color) -> StandardMaterial3D:
 		_mats[key] = m
 	return _mats[key]
 
-func _add_fire(e: Array, p2: bool) -> void:
+func _add_fire(e: Array, p2: bool, burnt_thing := true) -> void:
 	var f := Fire.new()
 	f.kind = e[2]
 	var x: float = Part2.world_x(e[0]) if p2 else e[0]
@@ -236,7 +240,8 @@ func _add_fire(e: Array, p2: bool) -> void:
 	holder.position = f.pos
 	add_child(holder)
 	f.obj = holder
-	_burnt_thing(holder, f.kind, e[3], e[4], e[5], e[6], spec)
+	if burnt_thing:
+		_burnt_thing(holder, f.kind, e[3], e[4], e[5], e[6], spec)
 	# the effects node
 	f.fx = Node3D.new()
 	f.fx.name = "Fx"
