@@ -27,3 +27,10 @@ codex review --commit <sha>            # nebo --uncommitted, --base <větev>
 # Fronta s failoverem při limitu (claude/codex/hermes)
 cd /mnt/disk3/ai/orchestrator && python3 orch.py add "úkol" --cwd /mnt/disk3/ai/projekty/richard --providers codex,hermes --autocommit off
 ```
+
+## Lokální „mravenec“: llama.cpp na :8041 (2026-11-17)
+- Běží `gpt-oss-20b` (Q4_K_M, kontext 65 536, ~19 tok/s na GPU serveru), OpenAI-kompatibilní API `http://127.0.0.1:8041/v1`. V Hermesovi je to výchozí profil `gpt` (zdarma, bez tokenů).
+- Je to „uvažující“ model: odpověď přichází až po úvaze, dej `max_tokens` aspoň 1500, jinak vrátí prázdný text.
+- **Hodí se na:** třídění a shrnutí logů, výpisy a tabulky z `grep` výstupů, jednoduché inventury (seznam nápisů/boud), přepis do češtiny, prvotní návrh textů replik. **Nehodí se na:** úpravy kódu, rozhodnutí o hře, cokoli, kde záleží na přesnosti čísel (vždy zkontrolovat).
+- **Zátěž:** model sedí v téže GPU jako Godot. Neposílej mu dlouhé úlohy, když běží screenshoty/videa (`--write-movie`, bisect) a posílej jen jeden požadavek najednou. Nic neposílej s tajemstvím.
+- Pořadí volby: nejdřív mravenec (jednoduché čtení/třídění), pak Hermes `worker` (rešerše přes disk a web), Codex (kód, Blender), Claude (scény, ověření).
