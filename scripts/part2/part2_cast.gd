@@ -56,8 +56,9 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	_fanda = Part2.root.find_child("FandaDrunk", true, false) if Part2.root else null
 	if fanda_actor and evidence and evidence.level:
 		evidence.level.add_interactable("fanda_drunk", fanda_actor.global_position.x, fanda_actor.global_position.y, 1.8, "Promluvit s Frantou")
-	if actors.has("guard"):
-		(actors["guard"] as StageActor).give_pistol()
+	for role in ["guard", "novotny"]:
+		if actors.has(role):
+			(actors[role] as StageActor).give_pistol()
 	_bind_lives()
 	_make_mysterious()
 	_make_hunter()
@@ -367,6 +368,9 @@ func _process(delta: float) -> void:
 			if _hubacek_wave_cd <= 0.0:
 				_hubacek_wave_cd = 3.8
 				hub.wave(3.2, true)
+	var novotny := actors.get("novotny") as StageActor
+	if novotny and is_instance_valid(novotny) and absf(player.global_position.x - novotny.global_position.x) < 12.0:
+		novotny.face(signf(player.global_position.x - novotny.global_position.x))
 	var h := actors.get("hunter") as StageActor
 	if h and not _hunter_greeted and absf(px - 1665.8) < 30.0:
 		_hunter_greeted = true

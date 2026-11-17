@@ -29,7 +29,12 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		{"x": 1282.0, "text": "Novotný: Všimli jsme si světla. Ale nikdo neměl propustku, tak jsme neřešili."},
 		{"x": 1285.0, "text": "Kája: Světlo mělo mít propustku?"},
 		{"x": 1289.0, "text": "Novotný: Já je nepustil. Já jen nechal."},
-		{"x": 1293.0, "text": "Elektrikář Kuba: Ve tři dvanáct špička. Pak tma. Vedení jde přes pole k JZD."},
+		{"x": 1278.0, "range": 10.0, "text": "Novotný: Bez razítka ani krok! Vetřelci taky ne."},
+		{"x": 1283.0, "range": 10.0, "text": "Novotný: Propustku ukaž, pak můžeš utíkat."},
+		{"x": 1288.0, "range": 10.0, "text": "Novotný: Kuba říká, že proud mizí. Socialistický proud přece nemizí!"},
+		{"x": 1292.0, "range": 10.0, "text": "Novotný: Střelba u haly? Dobře, aspoň se pracuje."},
+		{"x": 1293.0, "text": "Elektrikář Kuba: V listopadu po půlnoci dvacetkrát větší odběr. Vedení přes pole k JZD drží dvě stě kilowatt ve tmě."},
+		{"x": 1298.0, "text": "Elektrikář Kuba: Ty odběry sedí přesně na časy, kdy zmizely krávy."},
 	]
 	k.root.add_child(life)
 	var welding := Welding.new()
@@ -278,18 +283,17 @@ static func _gate(k: Part2Kit) -> void:
 static func _meter(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryEvidenceD2")
 	c.prop("trafo", Vector3(1284, 0, -5.6), 0.8, 0, false, true)
-	# Reader and paper sit near the hero, in front of the transformer facade.
+	# Control cabinet and Kuba's chart; the existing solid remains in place.
 	c.box(Vector3(1284, 1.25, -1.15), Vector3(1.65, 2.5, 0.7), TEAL)
 	c.solid(Vector3(1284, 1.25, -1.15), Vector3(1.65, 2.5, 0.7))
-	c.box(Vector3(1284, 1.78, -0.77), Vector3(1.22, 0.94, 0.07), Color("c9c6ad"))
-	c.box(Vector3(1284, 1.94, -0.72), Vector3(0.85, 0.24, 0.025), Color("283e45"))
-	c.cyl(Vector3(1284, 1.64, -0.7), 0.17, 0.03, YELLOW, false).rotation_degrees.x = 90
-	# Continuous chart: quiet baseline, sharp 400% peak, then zero.
-	c.box(Vector3(1284, 0.98, -0.72), Vector3(1.42, 0.47, 0.04), Color("e0d7b9"))
-	var points := [Vector3(1283.35, 0.91, -0.68), Vector3(1283.85, 0.91, -0.68), Vector3(1284.0, 1.17, -0.68), Vector3(1284.15, 0.8, -0.68), Vector3(1284.65, 0.8, -0.68)]
+	c.box(Vector3(1284, 1.82, -0.76), Vector3(1.1, 0.75, 0.12), STEEL)
+	c.cyl(Vector3(1284, 1.82, -0.68), 0.29, 0.035, Color("e0d7b9"), false).rotation_degrees.x = 90
+	Life.beam(c, Vector3(1284.12, 2.0, -0.64), Vector3(1284.22, 1.92, -0.64), 0.055, Color("c23b32"))
+	Life.beam(c, Vector3(1284, 1.82, -0.62), Vector3(1284.18, 1.96, -0.62), 0.025, Color("283e45"))
+	c.box(Vector3(1284, 0.98, -0.75), Vector3(1.15, 0.62, 0.04), Color("e0d7b9"))
+	var points := [Vector3(1283.5, 0.85, -0.71), Vector3(1283.75, 0.85, -0.71), Vector3(1283.85, 1.15, -0.71), Vector3(1284.05, 1.15, -0.71), Vector3(1284.15, 0.85, -0.71), Vector3(1284.25, 0.85, -0.71), Vector3(1284.35, 1.15, -0.71), Vector3(1284.5, 1.15, -0.71)]
 	for i in points.size() - 1:
 		Life.beam(c, points[i], points[i + 1], 0.018, RUST)
-	c.label("03:12 — 400 %\n03:13 — 0 %\nPŘÍČINA: NAD", Vector3(1284, 3.18, -0.8), 56, 0.004, WARM)
 	c.box(Vector3(1291, 1.6, -5), Vector3(4, 3.2, 3), Color("7d5a45"))
 	c.box(Vector3(1290.7, 1.2, -3.4), Vector3(1.1, 2.4, 0.09), Color("283b41"))
 	var door := c.box(Vector3(1291.4, 1.2, -3.05), Vector3(0.9, 2.4, 0.12), TEAL)
@@ -352,8 +356,8 @@ static func encounters() -> Array:
 
 static func evidence() -> Dictionary:
 	return {"id": "d2", "x": 1284.0, "y": 0.0,
-		"text": "D2 – Elektroměr. V noci špička 400 %, pak nula. Zdroj: nad.",
-		"line": "Kája: Něco nad námi sebralo proud. A zhaslo. Co tohle dělá?",
+		"text": "Kubův list odběru: po půlnoci čerpá vedení k JZD dvacetkrát víc proudu než přes den. Někdo tam něco nabíjí.",
+		"line": "Kája: Noční odběr sedí na zmizení krav. Co tam u JZD nabíjejí?",
 		"next": "Sleduj vedení přes pole k JZD Rudý Říjen. 4 km →"}
 
 # Transition from the estate: a last tape-marked barricade held by neighbours with armbands, and a distant fight in the factory backdrop
