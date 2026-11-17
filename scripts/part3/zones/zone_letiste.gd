@@ -242,6 +242,21 @@ static func _tower(k: Part2Kit) -> void:
 		_segment(c, s[0], s[1], s[2], s[3])
 	var mid := (XL + XR) * 0.5
 	var w := XR - XL
+	# Paved setting around the tower, clear of the doorway and stair route.
+	c.box(Vector3(mid, 0.045, -4.0), Vector3(w + 9.0, 0.04, 14.0), Color("777c7b"))
+	c.box(Vector3(mid, 0.12, -10.9), Vector3(w + 9.0, 0.18, 0.22), Color("a0a19a"))
+	for edge in [XL - 4.5, XR + 4.5]:
+		c.box(Vector3(edge, 0.12, -4.0), Vector3(0.22, 0.18, 13.8), Color("a0a19a"))
+	for i in 3:
+		c.prop("barrel", Vector3(XR + 2.2, 0.07, -7.0 - i * 0.9), 0.8, i * 35, false, false)
+	# Front cornices and a low, non-colliding cab parapet keep the cutaway readable.
+	for y in [4.0, 8.0, 12.0]:
+		c.box(Vector3(mid, y - 0.12, 1.68), Vector3(w + 1.3, 0.24, 0.25), Color("687370"))
+	c.box(Vector3(mid, 12.23, 1.67), Vector3(w + 0.5, 0.46, 0.18), CONCRETE)
+	c.box(Vector3(mid, 13.05, 1.67), Vector3(w + 0.5, 0.09, 0.09), STEEL)
+	for px in [XL, 2658.0, 2663.0, 2668.0, XR]:
+		c.box(Vector3(px, 12.75, 1.67), Vector3(0.08, 0.6, 0.08), STEEL)
+	c.box(Vector3(mid, 15.68, -0.9), Vector3(w + 1.5, 0.12, 4.5), Color("687370"))
 	c.box(Vector3(mid, 6.0, -5.2), Vector3(w + 1.0, 12.0, 5.4), CONCRETE)                       # the shaft behind the rooms
 	c.box(Vector3(mid, 6.0, -2.5), Vector3(w, 12.0, 0.2), Color("b7b19d"))                      # the back wall of the rooms
 	FacadeDamage.add(XL, XR, 0.0, 12.0, -2.38)

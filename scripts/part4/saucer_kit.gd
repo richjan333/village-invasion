@@ -30,14 +30,14 @@ const ENG_X0 := HALL_X1 + 14.0      # the engine room's machinery (ShipEngine) f
 const ENG_X1 := BRIDGE_X0 - 36.0
 const WALL_H := 11.0
 
-const HULL := Color("aeb6c2")
-const PANEL := Color("7b8594")
+const HULL := Color("3a3a4d")
+const PANEL := Color("54546b")
 const DARK := Color("2a313d")
-const FLOOR := Color("39414f")
-const TEAL := Color("49fff0")
-const MAGENTA := Color("e8338f")
-const AMBER := Color("ffb347")
-const STRIPE := Color("d6a93c")
+const FLOOR := Color("3a3a4d")
+const TEAL := Color("3fc7c4")
+const MAGENTA := Color("3fc7c4")
+const AMBER := Color("e0a040")
+const STRIPE := Color("e0a040")
 
 # The cloud sea in the bridge window: an unshaded sheet of lumpy cumulus far below the ship, warm and lit on the sun's side, violet in the hollows and
 # fading into the horizon haze (the colours of the flight's dusk, no textures).
@@ -148,7 +148,6 @@ static func _light(k: Part2Kit, x: float, y := 5.6, color := Color("bfe9ff"), en
 
 static func _sign(k: Part2Kit, x: float, y: float, alien: String, czech: String) -> void:
 	AlienScript.apply(k.label(alien, Vector3(x, y + 0.34, -5.6), 64, 0.0055, TEAL))
-	AlienScript.apply(k.label(czech, Vector3(x, y - 0.16, -5.6), 48, 0.0042, Color("f4efe0"), Color("1a1220")))
 
 # A low alien crate in front of the lane (z = +1.5) that works as the hero's cover.
 static func _cover(k: Part2Kit, x: float) -> void:
@@ -257,8 +256,8 @@ static func _corridor(k: Part2Kit, x0: float, x1: float, tag: String) -> void:
 static func _lab(k: Part2Kit) -> void:
 	var x0 := LAB_X0
 	var x1 := LAB_X1
-	_floor(k, x0, x1, Color("3d4558"))
-	_wall(k, x0, x1, WALL_H, Color("6f7c91"), MAGENTA)
+	_floor(k, x0, x1, Color("3a3a4d"))
+	_wall(k, x0, x1, WALL_H, Color("54546b"), MAGENTA)
 	_light(k, x0 + 14.0, 6.4, Color("ffd2f0"), 1.1, 14.0)
 	_light(k, x0 + 42.0, 6.4, Color("ffd2f0"), 1.1, 14.0)
 	_light(k, x0 + 70.0, 6.4, Color("ffd2f0"), 1.0, 14.0)
@@ -314,8 +313,8 @@ static func _lab(k: Part2Kit) -> void:
 static func _hall(k: Part2Kit) -> void:
 	var x0 := HALL_X0
 	var x1 := HALL_X1
-	_floor(k, x0, x1, Color("434c5e"))
-	_wall(k, x0, x1, 16.0, Color("69758a"), TEAL)
+	_floor(k, x0, x1, Color("3a3a4d"))
+	_wall(k, x0, x1, 16.0, Color("54546b"), TEAL)
 	for i in 6:
 		_light(k, x0 + 10.0 + i * 17.0, 9.0 + (i % 2) * 0.8, Color("c2f3ff"), 1.0, 16.0)
 	_sign(k, x0 + 8.0, 12.0, "HALA Ž-1 DOBYTEK", "PROSÍM NEKRMIT, NEROZPTYLOVAT")
@@ -455,7 +454,7 @@ static func _cloud_banks(k: Part2Kit, xa: float, xb: float) -> void:
 static func _bridge(k: Part2Kit) -> void:
 	var x0 := BRIDGE_X0
 	var x1 := X1
-	_floor(k, x0, x1, Color("2f3646"))
+	_floor(k, x0, x1, Color("3a3a4d"))
 	# back wall with one huge window (no wall there: the dusk sky behind, with the cloud sea under it)
 	k.box(Vector3((x0 + x1) * 0.5, 0.9, -6.0), Vector3(x1 - x0, 1.8, 0.4), PANEL)
 	k.box(Vector3((x0 + x1) * 0.5, 9.7, -6.0), Vector3(x1 - x0, 2.6, 0.4), PANEL)

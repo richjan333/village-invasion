@@ -337,7 +337,7 @@ func _cow_panel() -> void:
 	player.locked = false
 	cow_tested = true
 	_busy = false
-	hud.set_objective("Odemkni panelem dveře na můstek (E u růžového panelu na konci haly).")
+	hud.set_objective("Odemkni panelem dveře na můstek (E u tyrkysového panelu na konci haly).")
 
 func _door_panel() -> void:
 	if _busy:

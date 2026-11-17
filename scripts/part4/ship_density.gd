@@ -160,7 +160,7 @@ static func _floor_mat() -> StandardMaterial3D:
 
 # ------------------------------------------------------------ one room
 static func _room(parent: Node3D, x0: float, x1: float, h: float, tag: String, rng: RandomNumberGenerator) -> void:
-	var tone: Color = {"A": Color(0.86, 0.9, 1.0), "B": Color(0.86, 0.9, 1.0), "C": Color(0.92, 0.86, 0.95), "LAB": Color(1.0, 0.86, 0.96), "HALL": Color(0.84, 0.95, 1.0), "TOWER": Color(0.8, 0.86, 1.0)}[tag]
+	var tone := Color("54546b")
 	_wall_plates(parent, x0, x1, h, tone, rng)
 	_floor_tiles(parent, x0, x1, tone, rng)
 	if tag != "TOWER":      # the reactor tower has its own core, floors and stairs: no girders or catwalk through them (2026-11-15: its back wall was a bare slab)
@@ -208,7 +208,7 @@ static func _floor_tiles(parent: Node3D, x0: float, x1: float, tone: Color, rng:
 	quad.size = Vector2(1.9, 1.9)
 	var b := Batch.new(quad, _floor_mat())
 	var seams := Batch.new(BoxMesh.new(), _solid(Color(0.1, 0.12, 0.16)))
-	var teal := Batch.new(BoxMesh.new(), _solid(Color("49fff0"), 1.4))
+	var teal := Batch.new(BoxMesh.new(), _solid(Color("3fc7c4"), 1.4))
 	var x := x0 + 1.0
 	while x < x1 - 0.5:
 		for zi in 5:
@@ -300,10 +300,10 @@ static func _wall_fittings(parent: Node3D, x0: float, x1: float, h: float, tag: 
 	cyl.bottom_radius = 0.5
 	cyl.height = 1.0
 	cyl.radial_segments = 8
-	var led_teal := Batch.new(BoxMesh.new(), _solid(Color("49fff0"), 2.2))
-	var led_amber := Batch.new(BoxMesh.new(), _solid(Color("ffb347"), 2.2))
-	var led_mag := Batch.new(BoxMesh.new(), _solid(Color("e8338f"), 2.2))
-	var led_green := Batch.new(BoxMesh.new(), _solid(Color("6dff8a"), 2.2))
+	var led_teal := Batch.new(BoxMesh.new(), _solid(Color("3fc7c4"), 2.2))
+	var led_amber := Batch.new(BoxMesh.new(), _solid(Color("e0a040"), 2.2))
+	var led_mag := Batch.new(BoxMesh.new(), _solid(Color("3fc7c4"), 2.2))
+	var led_green := Batch.new(BoxMesh.new(), _solid(Color("3fc7c4"), 2.2))
 	var tray := Batch.new(BoxMesh.new(), _solid(Color(0.3, 0.33, 0.4)))
 	var rungs := Batch.new(BoxMesh.new(), _solid(Color(0.22, 0.24, 0.3)))
 	var bottles := Batch.new(cyl, _solid(Color.WHITE))
@@ -325,7 +325,7 @@ static func _wall_fittings(parent: Node3D, x0: float, x1: float, h: float, tag: 
 		fx += 4.0
 	var bx := x0 + 3.0
 	while bx < x1 - 1.0:
-		for i in 6:      # an LED strip in the bay: six lamps in a row, three colours chosen at random
+		for i in 2:      # a restrained LED strip in the bay: six lamps in a row, three colours chosen at random
 			var c := rng.randf()
 			var b := led_teal if c < 0.45 else (led_amber if c < 0.7 else (led_green if c < 0.9 else led_mag))
 			b.add(Transform3D(Basis.from_scale(Vector3(0.12, 0.12, 0.05)), Vector3(bx + 0.9 + i * 0.28, 2.15, -5.7)), Color.WHITE)
@@ -365,7 +365,7 @@ static func _wall_fittings(parent: Node3D, x0: float, x1: float, h: float, tag: 
 		lbl.shaded = false
 		AlienScript.apply(lbl)
 		parent.add_child(lbl)
-		sx += rng.randf_range(7.0, 12.0)
+		sx += 30.0
 		cnt += 1
 
 # Cables snaking across the floor, and arrows painted along the lane.

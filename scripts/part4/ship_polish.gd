@@ -235,8 +235,9 @@ static func _hall_cows(d: Part2Kit, rng: RandomNumberGenerator) -> void:
 			ring.scale = Vector3(1.0, 1.0, 0.8)
 			d.box(Vector3(bx, shelf_top + 0.22, -3.35), Vector3(1.1, 0.34, 0.4), Part4Build.DARK)      # the trough
 			d.box(Vector3(bx, shelf_top + 0.4, -3.35), Vector3(0.95, 0.06, 0.28), Color("7a9a4a") if (i + tier) % 2 else Color("c9a95a"))
-			d.box(Vector3(bx, y + 1.55, -5.25), Vector3(0.9, 0.34, 0.06), Part4Build.DARK)      # the number plate on the back wall
-			AlienScript.apply(d.label("Ž-%d%02d" % [tier + 1, i + 1], Vector3(bx, y + 1.55, -5.21), 36, 0.0036, Part4Build.AMBER, Color("1a1220")))
+			if tier == 0 and i % 4 == 0:
+				d.box(Vector3(bx, y + 1.55, -5.25), Vector3(0.9, 0.34, 0.06), Part4Build.DARK)
+				AlienScript.apply(d.label("Ž-%d%02d" % [tier + 1, i + 1], Vector3(bx, y + 1.55, -5.21), 36, 0.0036, Part4Build.AMBER, Color("1a1220")))
 			if i < n - 1:      # post and rail between this stall and the next
 				var px := bx + step * 0.5
 				d.box(Vector3(px, y + 0.2, -4.6), Vector3(0.1, 3.0, 0.1), Color("6a7486"))

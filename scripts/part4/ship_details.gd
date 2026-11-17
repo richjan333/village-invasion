@@ -138,7 +138,6 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 	while x < x1 - 4.0:
 		# lamps by the ribs, a vent in the floor every other bay, clutter at the wall's foot
 		life.lamp(lk, Vector3(x + 0.6, 2.0, -5.55), [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA][i % 3], 1.5 + (i % 3) * 0.9)
-		life.lamp(lk, Vector3(x + 0.6, 2.35, -5.55), Part4Build.TEAL, 0.7 + (i % 2) * 2.1)
 		if i % 2 == 0:
 			_vent(k, d, x + 3.0, -3.4)
 		# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel
@@ -155,7 +154,8 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 				d.cyl(Vector3(x + 6.0, 1.3, -4.4), 0.03, 2.0, Color("c9d0da"), false).rotation_degrees.z = 12
 				d.box(Vector3(x + 6.2, 0.3, -4.3), Vector3(0.6, 0.6, 0.5), Color("1c2028"))
 			2:
-				_screen(d, x + 5.0, 2.9, "PLÁN SBĚRU\n112 %" if tag != "C" else "KURZ: DOMŮ", 3.2, 1.7)
+				if i % 8 == 2:
+					_screen(d, x + 5.0, 2.9, "PLÁN SBĚRU\n112 %" if tag != "C" else "KURZ: DOMŮ", 3.2, 1.7)
 			_:
 				# a stolen tractor tyre and a stack of milk churns from the farm
 				var t := d.cyl(Vector3(x + 5.0, 0.6, -4.6), 0.6, 0.35, Color("26282a"), false)

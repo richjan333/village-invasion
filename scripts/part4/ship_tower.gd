@@ -18,12 +18,12 @@ const STAIR_Z := -1.15
 const STEPS := 22
 
 const STEEL := Color("56616f")
-const PLATE := Color("7b8594")
+const PLATE := Color("54546b")
 const DARK := Color("2a313d")
-const TEAL := Color("49fff0")
-const MAGENTA := Color("e8338f")
-const AMBER := Color("ffb347")
-const STRIPE := Color("d6a93c")
+const TEAL := Color("3fc7c4")
+const MAGENTA := Color("3fc7c4")
+const AMBER := Color("e0a040")
+const STRIPE := Color("e0a040")
 
 static func build(k: Part2Kit) -> void:
 	Part4Build._floor(k, X0, X1, Part4Build.FLOOR)
