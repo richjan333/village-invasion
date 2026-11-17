@@ -96,7 +96,7 @@ func _build_moths(k: Part2Kit) -> void:
 		for i in 4:
 			var m := _soft(MOTH_COLOR, 0.03)
 			add_child(m)
-			_moths.append({"node": m, "lamp": Vector3(x, 5.4, -3.7), "phase": rng.randf() * TAU,
+			_moths.append({"node": m, "lamp": Vector3(x, 5.5, -2.8), "phase": rng.randf() * TAU,
 				"rate": rng.randf_range(1.6, 3.4), "radius": rng.randf_range(0.35, 0.9), "wing": rng.randf_range(18.0, 30.0)})
 
 func _build_flag(k: Part2Kit) -> void:

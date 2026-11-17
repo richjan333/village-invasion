@@ -48,8 +48,8 @@ static func _back(d: Batch, g: Batch, a: float, b: float) -> void:
 	var lx := ceilf(a / 22.0) * 22.0
 	while lx < b:
 		d.frustum(Vector3(lx, 0, -49), 0.12, 0.09, 6.5, Color("3a3f45"), 5, Vector3.UP, false)
-		d.box(Vector3(lx + 0.5, 6.5, -49), Vector3(1.2, 0.12, 0.12), Color("3a3f45"))
-		g.box(Vector3(lx + 1.0, 6.35, -49), Vector3(0.5, 0.18, 0.3), LAMP)
+		d.box(Vector3(lx, 6.5, -49.5), Vector3(0.12, 0.12, 1.2), Color("3a3f45"))
+		g.box(Vector3(lx, 6.35, -50.0), Vector3(0.3, 0.18, 0.5), LAMP)
 		lx += 22.0
 
 static func _front(d: Batch, w: Batch, a: float, b: float) -> void:

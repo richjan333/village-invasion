@@ -56,8 +56,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			c.prop("trash_bin", Vector3(1159, 0, -4), 1, 0, false, false)
 		for cx in [a + 5, a + 17, a + 29]:
 			Life.cover(c, life, cx)
-		c.prop("lamp", Vector3(a + 12, 0, -3.4), 1, 0, false, false)
-		c.light(Vector3(a + 12, 3.7, -2), WARM, 0.8, 7)
+		preload("res://scripts/part2/zones/street_lamp.gd").build(c, Vector3(a + 12, 0.05, -4.05))
+		c.light(Vector3(a + 12, 5.5, -2.75), WARM, 0.8, 7)
 		Life.finish(c)
 	preload("res://scripts/part2/zones/estate_fill.gd").build(k)
 	_uv_rear(k, x0)

@@ -244,6 +244,10 @@ func _load_scenery() -> void:
 		for c in scenery_nodes(_scene_root):
 			if c is Node3D and not c is StreetSign and (c as Node3D).position.x >= SQUARE_FROM:
 				c.free()
+	# The baked scenery still contains the old lamp props; replacements are code-built.
+	for c in scenery_nodes(_scene_root):
+		if c is Prop and c.model in ["lamp", "lamp2"]:
+			c.free()
 	add_child(_scene_root)
 	_remove_old_panel_window_frames()
 	_realize_markers()
@@ -662,8 +666,6 @@ func _courtyard(x0: float, len: float, kind: String, rng: RandomNumberGenerator)
 		_bench_at(cx + bx, -14.8)
 	for k in 6:
 		_prop("oak" if rng.randf() < 0.5 else "fruit_tree", Vector3(x0 + 2.0 + rng.randf() * (len - 4.0), 0, rng.randf_range(-27.0, -3.5)), rng.randf_range(0.7, 1.0), false, false)
-	_prop("lamp", Vector3(cx - 2.6, 0, -8.0), 1.0, true, false)
-	_prop("lamp", Vector3(cx + 2.6, 0, -19.0), 1.0, true, false)
 	_prop("trash_bin", Vector3(cx + 2.2, 0, -3.6), 1.0, false, false)
 	for px in [-7.0, 7.0]:       # the carpet-beating frame every estate has
 		_box(Vector3(cx + px, 1.2, -25.0), Vector3(0.12, 2.4, 0.12), Color(0.35, 0.35, 0.4))
@@ -698,7 +700,6 @@ func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 	_street_signs[-1][1] = plate
 	sign_.no_depth_test = false
 	_box(Vector3(x0 + 2.0, 1.2, -3.05), Vector3(0.1, 2.4, 0.1), Color(0.35, 0.35, 0.4))
-	_prop("lamp", Vector3(cx, 0, -8.6), 1.0, true, false)
 	_parked_car(CARS[rng.randi() % CARS.size()], x0 + len * 0.3)
 	_parked_car(CARS[rng.randi() % CARS.size()], x0 + len * 0.72)
 
@@ -1061,17 +1062,15 @@ func _lamp(x: float, old := false) -> void:
 	# CSSR street lighting: concrete pole with a sodium "cobra" head and loudspeakers, or an older cast-iron twin lamp
 	var l := OmniLight3D.new()
 	if old:
-		_prop("lamp2", Vector3(x, 0, 1.8))
 		l.light_color = Color(1.0, 0.86, 0.6)
 		l.light_energy = 1.3
 		l.omni_range = 9.0
-		l.position = Vector3(x, 3.6, 2.2)
+		l.position = Vector3(x, 5.5, 2.95)
 	else:
-		_prop("lamp", Vector3(x, 0, 1.8))
 		l.light_color = Color(1.0, 0.7, 0.35)
 		l.light_energy = 1.9
 		l.omni_range = 12.0
-		l.position = Vector3(x + 1.3, 5.5, 2.2)
+		l.position = Vector3(x, 5.5, 2.95)
 	add_child(l)
 	if int(x) % 7 == 3:
 		_flicker.append({"l": l, "base": l.light_energy, "ph": x, "bad": true})
@@ -1121,13 +1120,29 @@ func _free_near(x: float, half := 0.6, reach := 7.0) -> float:
 func _street_lamps() -> void:
 	var x := 12.0
 	var k := 0
+	var last_x := -100.0
+	var chunk: Part2Kit
+	var chunk_index := -1
 	while x < END_X + 6.0:
 		var lx := _free_near(x, 1.0, 5.0)
+		# Keep the original lights even where a densely spaced model is removed.
 		if not is_nan(lx) and absf(lx - bus_stop_x) > 2.4 and not (lx > 40.0 and lx < 51.0 and absf(lx - 45.5) < 5.0) and not (lx > 294.0 + EX + ES and lx < 308.0 + EX + ES):
-			furniture.append(["lamp", lx])
 			_lamp(lx, lx >= 210.0 + EX and k % 2 == 1)
 			k += 1
+			if lx - last_x < 18.0 or absf(lx - nearest_door(lx)) < 2.5:
+				x += 17.0
+				continue
+			if int(lx / 100.0) != chunk_index:
+				if chunk != null:
+					preload("res://scripts/part2/zones/estate_life.gd").finish(chunk)
+				chunk_index = int(lx / 100.0)
+				chunk = preload("res://scripts/part2/zones/estate_life.gd").chunk(Part2Kit.new(self), "StreetLamps%d" % chunk_index)
+			preload("res://scripts/part2/zones/street_lamp.gd").build(chunk, Vector3(lx, 0.08, 1.65), 1.0)
+			last_x = lx
+			furniture.append(["lamp", lx])
 		x += 17.0
+	if chunk != null:
+		preload("res://scripts/part2/zones/estate_life.gd").finish(chunk)
 
 const HOUSE_INFO := {
 	"house_a": [6.0, 2.1], "house_b": [6.0, 2.1], "house_c": [6.0, 2.1], "house_d": [6.0, 2.1],
@@ -1720,15 +1735,6 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 			if rng.randf() < 0.6:
 				_prop("hedge" if rng.randf() < 0.5 else "bush_round", Vector3(gx + sgn * (SIDE_OUT + 0.7), 0, z + rng.randf_range(-2.5, 2.5)), 0.9, false, false)
 			z -= 8.4 + rng.randf_range(-0.3, 0.6)
-	# lamps alternate sides, arms reaching over the road
-	var lz := -9.0
-	var side := 1.0
-	while lz > -64.0:
-		var l := _prop("lamp", Vector3(gx + side * (SIDE_HALF + 1.0), 0, lz), 1.0, true, false)
-		if l and side > 0.0:
-			l.rotation_degrees.y = 180.0
-		side = -side
-		lz -= 16.0
 	# parked cars, near wheels on the pavement like on the main road
 	var cl_model: String = CARS[rng.randi() % CARS.size()]
 	if absf(gx - MilanRescue.GX) < 1.0 and cl_model == "car_teal":
@@ -2211,7 +2217,6 @@ func _west_edge(rng: RandomNumberGenerator) -> void:
 		_prop("flowerbed", Vector3(hx + 2.1, 0, -2.4), 1.0, false, false)
 		_prop("oak" if i % 2 == 0 else "fruit_tree", Vector3(hx + rng.randf_range(-6.5, -4.5), 0, -4.0), rng.randf_range(0.9, 1.2), false, false)
 		_prop("pine", Vector3(hx + rng.randf_range(4.5, 6.5), 0, -5.5), rng.randf_range(1.3, 1.8), false, false)
-		_prop("lamp", Vector3(hx + 6.5, 0, 1.8), 1.0, true, false)
 	for gx in [-32.0, -46.0]:
 		_garden_gap(gx, rng)
 

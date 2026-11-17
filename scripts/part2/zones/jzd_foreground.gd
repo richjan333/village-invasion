@@ -47,11 +47,9 @@ static func lamps(k: Part2Kit) -> void:
 		root.name = "JzdLamp%d" % x
 		k.root.add_child(root)
 		var d := Part2Kit.new(root)
-		d.cyl(Vector3(x, 2.8, -5), 0.09, 5.6, JOINT, false)
-		d.box(Vector3(x, 5.6, -4.4), Vector3(0.16, 0.15, 1.4), JOINT)
-		d.box(Vector3(x, 5.5, -3.7), Vector3(0.7, 0.12, 0.45), WARM, WARM, 0.65)
+		preload("res://scripts/part2/zones/street_lamp.gd").build(d, Vector3(x, 0, -4.1))
 		Art.merge_static(root, [])
-		d.down_lamp(Vector3(x, 5.4, -3.7), WARM, 2.2, 3.3)
+		d.down_lamp(Vector3(x, 5.5, -2.8), WARM, 2.2, 3.3)
 
 # Overgrown verges: tall weeds and grass along the road and beyond the apron, low earthy
 # mounds with gravel/grass patches in front, and a few poplars and oaks behind the yard.

@@ -230,8 +230,8 @@ static func _yard(k: Part2Kit, a: float, b: float) -> void:
 	for j in 6:
 		c.box(Vector3(a + 2 + j * 3, 2.6, -22), Vector3(2.8, 5.2, 0.15), RUST if j % 2 else TEAL)
 	c.prop("junk_beam", Vector3(mid - 5, 1.02, -6), 1.1, 0, false, false)
-	c.prop("lamp", Vector3(mid + 6, 0, -3.6), 1, 0, false, false)
-	c.light(Vector3(mid + 6, 3.8, -3), WARM, 1, 7)
+	preload("res://scripts/part2/zones/street_lamp.gd").build(c, Vector3(mid + 6, 0.05, -4.05))
+	c.light(Vector3(mid + 6, 5.5, -2.75), WARM, 1, 7)
 	Life.finish(c)
 	c.ground_haze(Vector3(mid + 6, 0.1, -0.8), Vector2(3.5, 5.8), Color(WARM, 0.16))
 
