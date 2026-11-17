@@ -48,7 +48,7 @@ static func encounters() -> Array:
 		{"x": 1492.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
 			"label": "Další hlídka. Kryj se u meze!"},
 		# the stretch added behind the junction (route x of the physical places, see Part2.route_of_field_b)
-		{"x": Part2.route_of_field_b(1602.0), "waves": [ [["drone", 2, "both"], ["runner", 2, "R"]] ],
+		{"x": Part2.route_of_field_b(1602.0), "waves": [ [["drone", 2, "both"], ["runner", 2, "R"]], [["drone", 2, "both"], ["runner", 2, "L"]] ],
 			"label": "Za stodolou se něco hýbe. Zalez za balíky!"},
 		{"x": Part2.route_of_field_b(1672.0), "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
 			"label": "Z garáže na kombajn se ozývá bzukot. Kryj se!"},

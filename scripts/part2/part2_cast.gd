@@ -28,6 +28,8 @@ var evidence: Part2Evidence
 var actors := {}                  # role -> StageActor
 var hunter_fire: StageShooter
 var bozenka_fire: StageShooter
+var pepa_fire: StageShooter
+var _pepa_greeted := false
 var erased_hunter := 0            # triangles of the baked hunter removed (0 once the builder no longer bakes him)
 var erased_bozenka := 0
 var _hunter_greeted := false
@@ -62,6 +64,8 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	_bind_lives()
 	_make_mysterious()
 	_make_hunter()
+	_make_pepa()
+	_make_field_birds()
 	_make_bozenka()
 	if not Game.caption.is_connected(_on_caption):
 		Game.caption.connect(_on_caption)
@@ -301,6 +305,29 @@ func _make_hunter() -> void:
 	hunter_fire.fired.connect(func(_e, hit): if not hit and randf() < 0.5: a.say("Zatraceně, vedle!", 1.4))
 	# Codex source builder keeps the stand figure separate; no mesh surgery.
 
+func _make_pepa() -> void:
+	var fb := _frame_b()
+	if fb == null:
+		return
+	# Barn front is z=-7.5; the left half of its gate is open.
+	var a := StageActor.create(fb, "villager_old", Vector3(1612.6 - Part2.FIELD_EXTRA, 0.52, -7.65), 0.0, "pepa")
+	a.give_rifle("carbine_e58", 1.15)
+	actors["pepa"] = a
+	pepa_fire = StageShooter.attach(a, {"range_x": 22.0, "range_y": 8.0, "damage": 10, "accuracy": 0.7, "interval": 1.7, "telegraph": 0.5, "mag": 5, "reload_time": 2.5})
+	pepa_fire.enabled = false
+
+func _make_field_birds() -> void:
+	var fb := _frame_b()
+	if Part2.root == null or fb == null:
+		return
+	var bird_script = preload("res://scripts/part2/zones/fields_bird.gd")
+	for i in 6:
+		var bird = bird_script.new()
+		var physical_x: float = [1377.0, 1391.0, 1405.0, 1494.0, 1515.0, 1537.0][i]
+		bird.position = Vector3(physical_x if i < 3 else physical_x - Part2.FIELD_EXTRA, 2.8 + (i % 3) * 0.8, 0.0)
+		bird.phase = float(i) * 1.7
+		(Part2.root if i < 3 else fb).add_child(bird)
+
 func _make_bozenka() -> void:
 	var fb := _frame_b()
 	if fb == null:
@@ -371,6 +398,13 @@ func _process(delta: float) -> void:
 	var novotny := actors.get("novotny") as StageActor
 	if novotny and is_instance_valid(novotny) and absf(player.global_position.x - novotny.global_position.x) < 12.0:
 		novotny.face(signf(player.global_position.x - novotny.global_position.x))
+	var pepa := actors.get("pepa") as StageActor
+	if is_instance_valid(pepa) and is_instance_valid(pepa_fire):
+		var nearby := player.global_position.distance_to(pepa.global_position) <= 22.0
+		pepa_fire.enabled = nearby
+		if nearby and not _pepa_greeted:
+			_pepa_greeted = true
+			Game.say("Pepa: Dneska je plný nebe! Držte se!", 3.5)
 	var h := actors.get("hunter") as StageActor
 	if h and not _hunter_greeted and absf(px - 1665.8) < 30.0:
 		_hunter_greeted = true
