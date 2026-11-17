@@ -14,7 +14,8 @@ const RESPONSE := 0.45        # s between the key and the tractor doing somethin
 const ACCEL := 1.6
 const BRAKE := 3.2
 const COAST := 0.35
-const MAX_SPEED := 7.5
+const MAX_SPEED := 6.0
+const OBSTACLES := [2062.0, 2178.0]
 # Kája sits in the cab. SEAT_F (his feet) and CAB_WINDOW_F (the side window cut into the solid Tripo cab so he shows) are fractions of the tractor model's
 # bounding box (x forward, y up, z towards the camera), so a replacement Zetor mesh only needs these retuned, not the code.
 const SEAT_F := Vector3(0.40, 0.22, 0.5)
@@ -43,6 +44,8 @@ var player: Player
 var _queue: Array[Vector2] = []      # (time, throttle)
 var _clock := 0.0
 var _spin := 0.0
+var _obstacle_slow := 0.0
+var _obstacles_hit := {}
 var _said := {}
 var _model: Node3D
 var _body: MeshInstance3D       # the tractor without its wheels (the model itself when it is one mesh)
@@ -214,8 +217,13 @@ func _physics_process(delta: float) -> void:
 			if speed <= 0.35:
 				state = State.SINKING
 				Game.say("Kája: Ne… ne, ne, ne!", 2.2)
+		_obstacle_slow = maxf(0.0, _obstacle_slow - delta)
+		for obstacle_x: float in OBSTACLES:
+			if not _obstacles_hit.has(obstacle_x) and position.x + 1.3 >= obstacle_x and x_before <= obstacle_x + 1.0:
+				_obstacles_hit[obstacle_x] = true
+				_obstacle_slow = 1.0
 		speed = clampf(speed, 0.0, MAX_SPEED)
-		position.x += speed * delta
+		position.x += speed * delta * (0.7 if _obstacle_slow > 0.0 else 1.0)
 		_run_over(x_before)
 		_lines()
 	elif state == State.SINKING:

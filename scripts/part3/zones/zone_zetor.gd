@@ -1,11 +1,11 @@
 class_name ZoneZetor
 extends RefCounted
 # Part 3: the field road behind the JZD at dawn. Kája drives it on the farm's Zetor (Part3Story / ZetorRide) for about a minute
-# until the tractor sinks in the mud before the forest; the rest is on foot. No fights here.
+# until the tractor sinks in the mud before the forest; the rest is on foot.
 const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
 const Nature = preload("res://scripts/part2/zones/nature.gd")
-const MUD_X0 := 2192.0
-const MUD_X1 := 2232.0
+const MUD_X0 := 2233.0
+const MUD_X1 := 2240.0
 const MUD := Color("4a3a2a")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
@@ -33,18 +33,32 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			var z: float = side * rng.randf_range(9.0, 18.0)
 			var tree: String = ["oak", "pine", "oak2"][i % 3]
 			k.prop(tree, Vector3(x, Nature.height(x, z, Dressing.AMP_F), z), rng.randf_range(1.4, 2.2), rng.randf_range(0.0, 360.0), false, false)
+	# Low, non-solid obstacles: the ride handles their brief speed penalty.
+	var log_x := 2062.0
+	k.cyl(Vector3(log_x, Nature.height(log_x, 0.3, Dressing.AMP_F) + 0.22, 0.3), 0.22, 2.8, Color("66503a"), false).rotation_degrees.x = 90.0
+	for i in 5:
+		var rx := 2178.0 + (i % 2) * 0.35
+		var rz := -0.5 + i * 0.38
+		k.box(Vector3(rx, Nature.height(rx, rz, Dressing.AMP_F) + 0.16, rz), Vector3(0.5, 0.32, 0.48), Color("777568"))
+	# Distant tree silhouettes fill the last open stretch without adding lights or collision.
+	for i in 12:
+		var x := 2178.0 + i * 4.5
+		var z := -27.0 - float(i % 3) * 3.0
+		k.prop(["oak", "pine", "oak2"][i % 3], Vector3(x, Nature.height(x, z, Dressing.AMP_F), z), 1.7 + (i % 3) * 0.25, i * 31.0, false, false)
 	# The mud (dark wet patches over the bumpy road, ruts, puddles that catch the dawn) is laid by P3Details.zetor.
-	P3Build.signpost(k, MUD_X0 - 6.0, 3.6, "POZOR! MELIORACE", Color("e0c050"), Color("2a2210"))
+	P3Build.signpost(k, 2186.0, 3.6, "POZOR! MELIORACE", Color("e0c050"), Color("2a2210"))
 	# The forest begins at the end of the road.
 	P3Build.tree_rows(k, 2215.0, x1, 2240, ["oak", "pine", "oak2"], 2)
 	P3Details.zetor(k)
 	Art.matte_all(k.root)      # Tripo trees and props are never shiny
 
-# Kája may shoot from the seat (Player.riding); four ground enemies in total cap the simultaneous ground attackers.
+# Kája may shoot from the seat; the director runs encounters in sequence.
 static func encounters() -> Array:
 	return [
 		{"x": 2034.0, "waves": [[["drone", 2, "R"], ["runner", 2, "R"]]], "label": "Drony nad polem! Střílej ze sedla!"},
+		{"x": 2088.0, "waves": [[["drone", 1, "R"], ["runner", 2, "R"]]], "label": "Další nad cestou!"},
 		{"x": 2112.0, "waves": [[["drone", 3, "both"], ["rider", 2, "R"]]], "label": "Co jim vadí na traktoru?!"},
+		{"x": 2180.0, "waves": [[["drone", 2, "both"], ["rider", 1, "R"]]], "label": "Ještě se nás drží!"},
 	]
 
 static func evidence() -> Dictionary:

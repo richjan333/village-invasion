@@ -490,7 +490,7 @@ static func _mud(k: Part2Kit, x0: float, x1: float) -> void:
 			seg.rotation_degrees.y = rng.randf_range(-3, 3)
 			rx += 2.0
 	for i in 10:
-		var px := x0 + 1.0 + i * 3.9 + rng.randf_range(-0.8, 0.8)
+		var px := clampf(x0 + 1.0 + i * (x1 - x0 - 2.0) / 9.0 + rng.randf_range(-0.5, 0.5), x0, x1)
 		var pz: float = [-1.85, 0.8, -0.5][i % 3]
 		D.wet_puddle(d, Vector3(px, _y(px, pz) - 0.02, pz), rng.randf_range(0.9, 2.0), rng.randf_range(0.25, 0.45))
 	for i in 7:      # clods thrown up by the wheels

@@ -153,7 +153,7 @@ func _make_zetor(spot: String) -> void:
 		zetor.setup(player, ZETOR_X)
 		level.add_interactable("p3_zetor", Part2.world_x(ZETOR_X), 0.0, 2.2, "Nasednout na Zetor")
 	else:
-		zetor.setup(player, ZoneZetor.MUD_X0 + 9.0)      # already stuck where it gave up
+		zetor.setup(player, ZoneZetor.MUD_X0 + 6.5)      # already stuck where it gave up
 		zetor.state = ZetorRide.State.DONE
 		zetor._sink = -0.35
 		zetor._suspend(0.0)
