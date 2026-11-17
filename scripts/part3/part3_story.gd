@@ -61,7 +61,7 @@ func begin(spot := "bozenka") -> void:
 	player.equip_weapon("e58")
 	cam.focus_active = false
 	cam.distance = 15.0
-	director.set_physics_process(true)
+	director.set_physics_process(spot != "bozenka")
 	main.spawner.active = false
 	_make_operator()
 	_make_zetor(spot)
@@ -132,6 +132,17 @@ func _talk_bozenka() -> void:
 		Game.say(String(l[0]), float(l[1]))
 		await get_tree().create_timer(float(l[1]) + 0.35).timeout
 	cam.focus_active = false
+	# Insert only after the conversation; the regular Part 3 encounters follow these.
+	var exit_encounters := [
+		{"id": "p3_exit_1", "x": 1855.0, "waves": [[["runner", 2, "R"]]], "label": "Ještě jsou na dvoře!"},
+		{"id": "p3_exit_2", "x": 1892.0, "waves": [[["runner", 2, "R"], ["drone", 1, "both"]]], "label": "Další u cesty!"},
+		{"id": "p3_exit_3", "x": 1930.0, "waves": [[["drone", 1, "R"], ["runner", 1, "R"]]], "label": "Pozor u brány!"},
+	]
+	exit_encounters.reverse()
+	for enc in exit_encounters:
+		if enc.id not in director.done_ids and not director._encs.any(func(e): return e.id == enc.id):
+			director._encs.insert(director._next, enc)
+	director.set_physics_process(true)
 	player.locked = false
 	_busy = false
 	hud.set_objective("Nasedni na Zetor (E) za zadní bránou dvora a jeď k letišti za lesem.")

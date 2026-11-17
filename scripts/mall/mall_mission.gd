@@ -42,6 +42,7 @@ var _spawn_cd := 0.0
 var _pack: Array = []
 var _spawner_was := false
 var _heal_used := false
+var _entrance_explained := false
 var _clock := 0.0
 var _saved_yaw := 1.4
 var _suns: Array = []         # the directional lights switched off while the hero is inside (the stage has no roof of its own in the camera's view)
@@ -68,6 +69,10 @@ func _process(delta: float) -> void:
 		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: ...krrr... INVENTURA... všichni zaměstnanci... krrr... [pískot] ...nevypíná se to!!!", 4.6)
 		_objective("Vedlejší: zjisti, co řve v obchodním domě (volitelné)")
 	if state == S.CALLED and not _busy:
+		if not _entrance_explained and absf(dx) < 6.0 and Game.state == Game.State.PLAY and not player.dead and player.global_position.y < 3.0 and player.global_position.z > -3.0:
+			_entrance_explained = true
+			Game.say("Kája: Siréna svolává vetřelce k lidem. Musím ji vypnout, než přijde další vlna.", 4.5)
+			_objective("Vedlejší: vypni sirénu v zázemí obchoďáku, ať nesvolává vetřelce")
 		var want := absf(dx) < PROMPT_M and Game.state == Game.State.PLAY
 		var has := _has_prompt(ID_ENTER)
 		if want and not has:
@@ -159,7 +164,7 @@ func _enter() -> void:
 	cam.set("street_yaw", 0.0)
 	cam.set("street_t", 1.0)
 	cam.call("snap")
-	_objective("Vedlejší: najdi rozhlasovou ústřednu v zázemí a vypni sirénu")
+	_objective("Vedlejší: vypni sirénu v zázemí obchoďáku, ať nesvolává vetřelce")
 	Sfx.play("siren", -16.0, 1.4)
 	await _fade(1.0, 0.0, 0.5)
 	player.locked = false
