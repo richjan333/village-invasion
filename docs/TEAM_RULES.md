@@ -34,3 +34,11 @@ cd /mnt/disk3/ai/orchestrator && python3 orch.py add "úkol" --cwd /mnt/disk3/ai
 - **Hodí se na:** třídění a shrnutí logů, výpisy a tabulky z `grep` výstupů, jednoduché inventury (seznam nápisů/boud), přepis do češtiny, prvotní návrh textů replik. **Nehodí se na:** úpravy kódu, rozhodnutí o hře, cokoli, kde záleží na přesnosti čísel (vždy zkontrolovat).
 - **Zátěž:** model sedí v téže GPU jako Godot. Neposílej mu dlouhé úlohy, když běží screenshoty/videa (`--write-movie`, bisect) a posílej jen jeden požadavek najednou. Nic neposílej s tajemstvím.
 - Pořadí volby: nejdřív mravenec (jednoduché čtení/třídění), pak Hermes `worker` (rešerše přes disk a web), Codex (kód, Blender), Claude (scény, ověření).
+
+## Pořadí modelů podle Richových zkušeností (2026-11-17)
+Od nejsilnějšího po nejslabší: **Opus > Sonnet > GPT 6.1 terra > GPT 6 luna > Hermes > gpt-oss-20b (lokální :8041)**.
+- Těžké nebo nejasné věci (scény, příběh, ladění, kdy si nejsme jistí příčinou): Claude (Opus/Sonnet).
+- Náročnější kódování a Blender (nový model, přepis logiky, víc souborů): Codex s `gpt-6.1-terra` (limit: 5 h 100 %, týden 91 % k 2026-11-17).
+- Běžné úpravy podle přesného zadání: Codex `gpt-6-luna` (výchozí v `~/.codex/config.toml`).
+- Čtení, inventury, rešerše: Hermes `worker`; drobné třídění a shrnutí: lokální gpt-oss-20b.
+- Codex pracuje v samostatném worktree `richard-tv2-cx` (větev `tv2-cx`), aby nepřepisoval soubory při měření v `richard-tv2`; commituje a pushuje Claude po kontrole.
