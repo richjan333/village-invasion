@@ -103,35 +103,38 @@ static func shelter(k: Part2Kit, x: float) -> void:
 	k.root.add_child(marker)
 
 static func van(k: Part2Kit, x: float) -> void:
-	# An Avia-style milk lorry: chassis, white box body with a blue stripe, round-nosed cab, mudguards, lamps, mirrors and the churns on the load bed.
 	var z := -4.3
-	var white := Color("d9d6c3")
-	var blue := Color("2f5f86")
-	k.box(Vector3(x, 0.62, z), Vector3(5.4, 0.3, 1.9), Color("2b3236"))                                  # chassis
-	k.box(Vector3(x - 0.8, 1.75, z), Vector3(3.6, 1.85, 2.15), white)                                    # box body
-	k.box(Vector3(x - 0.8, 1.45, z), Vector3(3.64, 0.34, 2.19), blue)                                    # stripe
-	k.box(Vector3(x - 0.8, 2.72, z), Vector3(3.7, 0.1, 2.25), Color("b9b6a4"))                           # roof rim
-	k.box(Vector3(x + 1.85, 1.35, z), Vector3(1.55, 1.25, 2.05), blue.lightened(0.1))                    # cab lower
-	var cab := k.box(Vector3(x + 1.75, 2.15, z), Vector3(1.25, 0.8, 1.95), white)                        # cab upper
-	cab.rotation_degrees.z = 0
-	k.box(Vector3(x + 2.42, 2.14, z), Vector3(0.05, 0.62, 1.7), Color("8fb4c4"), Color("c9a870"), 0.25)   # windscreen
-	k.box(Vector3(x + 1.85, 2.16, z + 1.0), Vector3(0.95, 0.52, 0.04), Color("8fb4c4"), Color("e9c48a"), 0.3)   # side window
-	k.box(Vector3(x + 2.66, 0.98, z), Vector3(0.14, 0.34, 2.1), Color("c8c5b3"))                         # bumper
-	for dz in [-0.7, 0.7]:
-		k.box(Vector3(x + 2.58, 1.2, z + dz), Vector3(0.1, 0.24, 0.3), Color("fff3c8"), Color("ffd98a"), 1.2)   # headlamps
-	k.box(Vector3(x + 2.62, 1.5, z), Vector3(0.06, 0.18, 0.9), Color("2b3236"))                          # grille
-	k.box(Vector3(x + 1.2, 2.55, z + 1.18), Vector3(0.1, 0.4, 0.06), Color("2b3236"))                    # mirror arm
-	k.box(Vector3(x + 1.2, 2.62, z + 1.3), Vector3(0.1, 0.3, 0.2), Color("2b3236"))                      # mirror
-	for dx in [-1.9, 1.7]:
-		for dz in [-1.1, 1.1]:
-			var wheel := k.cyl(Vector3(x + dx, 0.5, z + dz), 0.52, 0.3, Color("1f2527"), false)
-			wheel.rotation_degrees.x = 90
-			var hub := k.cyl(Vector3(x + dx, 0.5, z + dz * 1.14), 0.22, 0.04, Color("a8a58f"), false)
-			hub.rotation_degrees.x = 90
-		k.box(Vector3(x + dx, 0.98, z + 0.0), Vector3(1.25, 0.1, 2.25), Color("2b3236"))                  # mudguard bridge
-	k.label("MLÉKÁRNA\nJZD RUDÝ ŘÍJEN", Vector3(x - 0.8, 1.9, z + 1.1), 52, 0.0038, blue)
-	# churns on the step behind the box
-	for i in 3:
-		k.cyl(Vector3(x - 3.0 - i * 0.5, 0.45, z + 0.3 * (i % 2)), 0.22, 0.7, Color("a9aeb0"), false)
-		k.cyl(Vector3(x - 3.0 - i * 0.5, 0.86, z + 0.3 * (i % 2)), 0.25, 0.08, Color("7b8183"), false)
-	k.light(Vector3(x + 2.9, 1.3, z + 0.3), Color("ffd98a"), 1.4, 6)
+	var tanker := k.prop("tatra813_tanker", Vector3(x, 0, z), 1.0, 0.0, false, true)
+	# The old procedural lorry is retained only when the asset is unavailable.
+	if tanker == null:
+		var white := Color("d9d6c3")
+		var blue := Color("2f5f86")
+		k.box(Vector3(x, 0.62, z), Vector3(5.4, 0.3, 1.9), Color("2b3236"))                                  # chassis
+		k.box(Vector3(x - 0.8, 1.75, z), Vector3(3.6, 1.85, 2.15), white)                                    # box body
+		k.box(Vector3(x - 0.8, 1.45, z), Vector3(3.64, 0.34, 2.19), blue)                                    # stripe
+		k.box(Vector3(x - 0.8, 2.72, z), Vector3(3.7, 0.1, 2.25), Color("b9b6a4"))                           # roof rim
+		k.box(Vector3(x + 1.85, 1.35, z), Vector3(1.55, 1.25, 2.05), blue.lightened(0.1))                    # cab lower
+		var cab := k.box(Vector3(x + 1.75, 2.15, z), Vector3(1.25, 0.8, 1.95), white)                        # cab upper
+		cab.rotation_degrees.z = 0
+		k.box(Vector3(x + 2.42, 2.14, z), Vector3(0.05, 0.62, 1.7), Color("8fb4c4"), Color("c9a870"), 0.25)   # windscreen
+		k.box(Vector3(x + 1.85, 2.16, z + 1.0), Vector3(0.95, 0.52, 0.04), Color("8fb4c4"), Color("e9c48a"), 0.3)   # side window
+		k.box(Vector3(x + 2.66, 0.98, z), Vector3(0.14, 0.34, 2.1), Color("c8c5b3"))                         # bumper
+		for dz in [-0.7, 0.7]:
+			k.box(Vector3(x + 2.58, 1.2, z + dz), Vector3(0.1, 0.24, 0.3), Color("fff3c8"), Color("ffd98a"), 1.2)   # headlamps
+		k.box(Vector3(x + 2.62, 1.5, z), Vector3(0.06, 0.18, 0.9), Color("2b3236"))                          # grille
+		k.box(Vector3(x + 1.2, 2.55, z + 1.18), Vector3(0.1, 0.4, 0.06), Color("2b3236"))                    # mirror arm
+		k.box(Vector3(x + 1.2, 2.62, z + 1.3), Vector3(0.1, 0.3, 0.2), Color("2b3236"))                      # mirror
+		for dx in [-1.9, 1.7]:
+			for dz in [-1.1, 1.1]:
+				var wheel := k.cyl(Vector3(x + dx, 0.5, z + dz), 0.52, 0.3, Color("1f2527"), false)
+				wheel.rotation_degrees.x = 90
+				var hub := k.cyl(Vector3(x + dx, 0.5, z + dz * 1.14), 0.22, 0.04, Color("a8a58f"), false)
+				hub.rotation_degrees.x = 90
+			k.box(Vector3(x + dx, 0.98, z + 0.0), Vector3(1.25, 0.1, 2.25), Color("2b3236"))                  # mudguard bridge
+		# churns on the step behind the box
+		for i in 3:
+			k.cyl(Vector3(x - 3.0 - i * 0.5, 0.45, z + 0.3 * (i % 2)), 0.22, 0.7, Color("a9aeb0"), false)
+			k.cyl(Vector3(x - 3.0 - i * 0.5, 0.86, z + 0.3 * (i % 2)), 0.25, 0.08, Color("7b8183"), false)
+		k.light(Vector3(x + 2.9, 1.3, z + 0.3), Color("ffd98a"), 1.4, 6)
+
+	k.solid(Vector3(x, 1.5, z), Vector3(9.0, 3.0, 2.5))
