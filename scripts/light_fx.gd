@@ -10,7 +10,7 @@ static var _bolt_lights := 0
 static var _flashes := 0
 
 static func take_bolt_light() -> bool:
-	if _bolt_lights >= MAX_BOLT_LIGHTS:
+	if "--no-fx-bolt-light" in OS.get_cmdline_user_args() or _bolt_lights >= MAX_BOLT_LIGHTS:
 		return false
 	_bolt_lights += 1
 	return true
@@ -62,7 +62,7 @@ static func ember(pos: Vector3, color: Color, energy: float, secs: float, range_
 
 static func _spawn(pos: Vector3, color: Color, energy: float, range_m: float) -> OmniLight3D:
 	var root := Fx._root()
-	if root == null or _flashes >= MAX_FLASHES:
+	if root == null or "--no-fx-flash-lights" in OS.get_cmdline_user_args() or _flashes >= MAX_FLASHES:
 		return null
 	var l := OmniLight3D.new()
 	l.light_color = color

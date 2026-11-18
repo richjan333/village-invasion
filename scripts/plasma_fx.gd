@@ -124,6 +124,8 @@ static func _make_splash(root: Node) -> Node3D:
 
 # Splash of a bolt at `pos`; `normal` is the direction the surface faces (sparks fly off along it), `size` scales it.
 static func impact(pos: Vector3, normal: Vector3, color: Color, size := 1.0) -> void:
+	if "--no-fx-plasma-impact" in OS.get_cmdline_user_args():
+		return
 	_ensure_pool()
 	if _pool.is_empty():
 		return

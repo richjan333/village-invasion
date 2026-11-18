@@ -103,7 +103,7 @@ var _flare_sky: MeshInstance3D
 var _flare_light: OmniLight3D
 
 static func attach(lvl: Level) -> void:
-	if not ENABLED or "--nobeams" in OS.get_cmdline_user_args():
+	if not ENABLED or "--nobeams" in OS.get_cmdline_user_args() or "--no-fx-beams" in OS.get_cmdline_user_args():
 		return
 	var b := Beams.new()
 	b.name = "Beams"

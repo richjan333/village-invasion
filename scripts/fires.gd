@@ -124,7 +124,7 @@ var _p2_built := false
 var _live_now := false
 
 static func attach(lvl: Level) -> void:
-	if not ENABLED or "--nofires" in OS.get_cmdline_user_args():
+	if not ENABLED or "--nofires" in OS.get_cmdline_user_args() or "--no-fx-fires" in OS.get_cmdline_user_args():
 		return
 	var f := Fires.new()
 	f.name = "Fires"

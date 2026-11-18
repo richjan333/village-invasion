@@ -44,6 +44,7 @@ func _enter_tree() -> void:
 	_t = randf() * TAU
 	set_physics_process(true)
 	PlasmaFx.style_bolt(_vis, color, velocity, randf())
+	_vis.visible = "--no-fx-bolts" not in OS.get_cmdline_user_args()
 	if LightFx.take_bolt_light():
 		_has_light = true
 		if _light == null:
@@ -75,7 +76,6 @@ func _detach() -> void:
 	var par := get_parent()
 	if par != null:
 		par.remove_child(self)
-	_vis.visible = true
 	if _pool.size() < POOL_MAX:
 		_pool.append(self)
 	else:

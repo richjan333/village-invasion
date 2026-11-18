@@ -14,6 +14,8 @@ static func _glow_mat(color: Color, alpha := 1.0) -> StandardMaterial3D:
 	return m
 
 static func burst(pos: Vector3, color: Color, count := 12, speed := 4.0, size := 0.08, life := 0.5, gravity := 9.0) -> void:
+	if "--no-fx-burst" in OS.get_cmdline_user_args():
+		return
 	var root := _root()
 	if root == null:
 		return
@@ -54,6 +56,8 @@ static func explosion(pos: Vector3, color := Color(1.0, 0.45, 0.15), big := 1.0)
 	CrowdPerson.shock(Game.get_tree(), pos, 8.0 + 3.0 * big)
 
 static func flash(pos: Vector3, color: Color, energy := 3.0, secs := 0.06) -> void:
+	if "--no-fx-flash-lights" in OS.get_cmdline_user_args():
+		return
 	var root := _root()
 	if root == null:
 		return

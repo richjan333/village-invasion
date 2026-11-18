@@ -500,7 +500,9 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 				# fireflies: a few tiny glowing dots floating over the ferns
 				for j in 4:
 					var fx := x + _rx(rng, -1.0, 1.0)
-					d.box(Vector3(fx, y + _rx(rng, 0.5, 1.4), fg + _rx(rng, -0.5, 0.5)), Vector3(0.03, 0.03, 0.03), Color("e8f5a0"), Color("d5f070"), 2.0)
+					var fly_pos := Vector3(fx, y + _rx(rng, 0.5, 1.4), fg + _rx(rng, -0.5, 0.5))
+					if "--no-fx-static-fireflies" not in OS.get_cmdline_user_args():
+						d.box(fly_pos, Vector3(0.03, 0.03, 0.03), Color("e8f5a0"), Color("d5f070"), 2.0)
 			_:
 				litter(d, rng, x, fg, 2, 1.4)
 		x += _rx(rng, 3.5, 6.0)
@@ -757,7 +759,9 @@ static func round2_forest(k: Part2Kit) -> void:
 		for i in 6:
 			var fx := xa + _rx(rng, 0.0, 24.0)
 			var fz := _rx(rng, -6.0, 5.0)
-			d.box(Vector3(fx, _y(fx, fz) + _rx(rng, 0.4, 2.6), fz), Vector3(0.035, 0.035, 0.035), Color("e8f5a0"), Color("d5f070"), 2.2)
+			var fly_pos := Vector3(fx, _y(fx, fz) + _rx(rng, 0.4, 2.6), fz)
+			if "--no-fx-static-fireflies" not in OS.get_cmdline_user_args():
+				d.box(fly_pos, Vector3(0.035, 0.035, 0.035), Color("e8f5a0"), Color("d5f070"), 2.2)
 		for i in 1:      # playtest 2026-11-09: fewer luminous mushrooms (one small cluster per chunk)
 			var mx := xa + _rx(rng, 2.0, 22.0)
 			var mz := -3.5 - _rx(rng, 0.0, 2.5)
