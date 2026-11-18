@@ -143,8 +143,9 @@ func process(delta: float) -> void:
 		# arms: rest on the table (seated) or hang (standing), plus gesture goal and the idle motion (typing / writing / hand beats)
 		# The baked Tripo arms are rigid; lower them toward the lap when idle.
 		# Keep the table pose for writing and stamping so their props still reach it.
-		var rest_l := lerpf(0.8 * (1.0 - o.typing), 1.3, o.stand)
-		var rest_r := lerpf(0.0 if o.kind == "secretary" or o.kind == "writer" else 0.8, 1.3, o.stand)
+		var rest_l := lerpf(0.96 * (1.0 - o.typing), 1.3, o.stand)
+		var working_r := o.typing if o.kind == "secretary" or o.kind == "writer" else 0.0
+		var rest_r := lerpf(0.96 * (1.0 - working_r), 1.3, o.stand)
 		var idle_l := sin(clock * 1.3 + o.x) * 0.012
 		var idle_r := sin(clock * 1.1 + o.x * 2.0) * 0.012
 		var side_r := 0.0
