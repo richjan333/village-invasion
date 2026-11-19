@@ -48,6 +48,7 @@ var _cow_serial := 0
 
 func _ready() -> void:
 	Game.state = Game.State.PLAY
+	Save.checkpoint("pristani")
 	var args := OS.get_cmdline_user_args()
 	bot = "--landingbot" in args or "--landingtest" in args
 	_build_world()
@@ -612,7 +613,7 @@ func _end_card() -> void:
 	tw2.tween_interval(4.5)
 	tw2.tween_property(_card_label, "modulate:a", 0.0, 0.8)
 	await tw2.finished
-	_card_label.text = "KONEC\n\nEnter – zpět na začátek hry"
+	_card_label.text = "KONEC\n\nEnter – zpět do hlavního menu"
 	var tw3 := create_tween()
 	tw3.tween_property(_card_label, "modulate:a", 1.0, 1.0)
 	await tw3.finished
@@ -633,8 +634,7 @@ func _flash_over_forest() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if has_meta("ended") and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
-		Game.reset()
-		get_tree().change_scene_to_file(Part4Story.MAIN_SCENE)
+		Save.to_menu()
 
 # ------------------------------------------------------------------------------------------------ dev
 

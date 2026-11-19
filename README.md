@@ -23,7 +23,7 @@ Předání pro další práci: [docs/CLAUDE_KAJA_TRIPO_HANDOFF.md](docs/CLAUDE_K
 Vývojové porovnání s původním tělem: `godot --path . -- --legacy-hero`.
 
 ## Spuštění
-    godot --path .            # hra
+    godot --path .            # hlavní menu (Pokračovat, Nová hra, Načíst, Nastavení, Konec); vývojové přepínače za `--` menu přeskočí a hra začne rovnou
     godot --path . -- --skipintro     # bez úvodní scény
     godot --path . -- --start=<část>  # start na začátku části hry (dum ulice rodinne sidliste stara tuzex sidliste2 okraj namesti uv za-uv prumysl pole les jzd bozenka zetor les3 pole3 letiste vez hangar let; `--start=list` je vypíše)
 
@@ -39,7 +39,9 @@ Vývojové porovnání s původním tělem: `godot --path . -- --legacy-hero`.
 | střelba | levé tlačítko | RT / RB |
 | přebití | R | X |
 | restart po konci | Enter | |
-| konec | Esc | |
+| pauza a menu (uložit, načíst, nastavení, konec) | Esc | Start |
+
+Klávesy a tlačítka myši se dají přenastavit v Nastavení → Ovládání. Ukládání, menu a nastavení: [docs/SAVE_MENU.md](docs/SAVE_MENU.md).
 
 Aktivní krytí: u barikády (pytle, prkna, betonové panely, balíky slámy) stiskni C – hrdina se přilepí ke krytu, je chráněn před střelami a pomalu se léčí. Střelba ho vykloní nad kryt (na chvíli je zranitelný), C + směr = přeběh k dalšímu krytu, C nebo skok = opustit kryt.
 Barikády stavějí sousedé z krámů (kola, trámy, prkna, pletivo, kolečko, trpaslík…) během první minuty.

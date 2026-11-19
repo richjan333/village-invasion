@@ -120,6 +120,100 @@ func skip_to_next_part() -> String:
 					director._next += 1      # a jump into a zone skips the fights behind the hero
 	return part
 
+# ------------------------------------------------------------------ save games (scripts/save_game.gd, the menus in scripts/ui/)
+
+# The stage the hero stands in, named like `--start=` (see Save.STAGES); "dum" while the story is still in the house.
+func current_stage() -> String:
+	var x := player.global_position.x
+	if Part4Story.active and part4 != null:
+		return _last_spot(Part4Story.SPOTS, Part2.route_x(x), "talir")
+	if Game.part3:
+		return _last_spot(Part3Story.SPOTS, Part2.route_x(x), "bozenka")
+	if Game.part2:
+		var z := Part2.zone_id(Part2.route_x(x))
+		return z if Save.stage_index(z) >= 0 else "estate"
+	if _uv_scene_started:
+		return "uv"
+	var now := "dum"
+	for id in START_PARTS:
+		if x >= float(START_PARTS[id]) - 0.5 and (now == "dum" or float(START_PARTS[id]) > float(START_PARTS[now])):
+			now = id
+	return now
+
+func _last_spot(spots: Dictionary, rx: float, fallback: String) -> String:
+	var best := fallback
+	var best_x := -INF
+	for id in spots:
+		if rx >= float(spots[id]) - 4.0 and float(spots[id]) > best_x:
+			best = id
+			best_x = float(spots[id])
+	return best
+
+func _hero_x() -> float:
+	return player.global_position.x if not Game.part2 else Part2.route_x(player.global_position.x)
+
+var _save_t := 0.0
+
+# A new part reached: the autosave. (Rests save through Part2Checkpoints.activated.)
+func _save_tick(delta: float) -> void:
+	_save_t += delta
+	if _save_t < 0.5 or not Save.in_game:
+		return
+	_save_t = 0.0
+	if Game.state != Game.State.PLAY or player.dead or player.locked:
+		return
+	var st := current_stage()
+	if st != "dum" and Save.stage_index(st) > Save.stage_index(String(Save.progress.get("stage", ""))):
+		_save_collect_run()
+		Save.checkpoint(st)
+
+func _on_rest_saved(id: String) -> void:
+	_save_collect_run()
+	for cp in Part2Checkpoints.CHECKPOINTS:
+		if cp.id == id:
+			Save.checkpoint(id, cp.x, String(cp.name))
+
+func _save_collect_run() -> void:
+	Save.hero = {"weapon": player.weapon_id, "owned": player.owned.duplicate()}
+	Save.run = {"clues": evidence.found.duplicate() if evidence != null else Save.run.get("clues", []), "kills": Game.kills}
+
+# Before every write: the weapons, the clues and (a manual save) the exact spot, unless a fight, a cutscene or a death makes the last point safer.
+func _save_collect() -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	_save_collect_run()
+	if Game.state != Game.State.PLAY or player.dead or player.locked or player.riding or (director != null and director.is_fighting()):
+		return
+	var st := current_stage()
+	if st != "dum":
+		Save.note_progress(st, _hero_x())
+
+# After a load: the weapons, clues and counters of the save, once the hero stands at the loaded spot.
+func _save_restore() -> void:
+	if Save.pending.is_empty():
+		return
+	var d := Save.take_state()
+	var stage_part := int(Save.stage_info(String(d.stage)).get("part", 1))
+	var t := 0.0
+	while t < 8.0 and (Game.state != Game.State.PLAY or (stage_part >= 2 and evidence == null)):
+		await get_tree().create_timer(0.25).timeout
+		t += 0.25
+	if player == null or not is_instance_valid(player):
+		return
+	var hero: Dictionary = d.get("hero", {})
+	var carried: Array = hero.get("owned", [])
+	for id in carried:
+		if not player.owned.has(id):
+			player.equip_weapon(String(id))
+	if player.owned.has(hero.get("weapon", "")) and player.weapon_id != hero.get("weapon", ""):
+		player.equip_weapon(String(hero.weapon))
+	Game.kills = int(d.get("kills", 0))
+	if evidence != null:
+		for c in d.get("clues", []):
+			if not String(c) in evidence.found:
+				evidence.found.append(String(c))
+		evidence._refresh_folder()
+
 # Dev: `godot --headless --path . -- --skiptest` presses F5 through every part and checks where the hero ends up.
 func _skiptest() -> void:
 	await get_tree().create_timer(0.5).timeout
@@ -197,7 +291,10 @@ func _opt(prefix: String) -> String:
 
 func _ready() -> void:
 	_editor_play_from()
+	for a in Save.start_args():      # a loaded save: the same flags as --start= (scripts/save_game.gd)
+		_args.append(a)
 	if _apply_start():
+		Save.take_state()      # the flight / landing scenes need no restore here
 		return
 
 	_expand_dev_presets()
@@ -243,6 +340,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
+	if _flag("--nohud"):      # dev: clean screenshots (the menu picture)
+		hud.visible = false
 	# The graphics profile renders directly without a full-screen CRT pass.
 	_add_door_block()
 	arena = Arena.new()
@@ -297,6 +396,8 @@ func _ready() -> void:
 	story.finished.connect(_start_play)
 	player.died.connect(func(): spawner.active = false)
 	if not _flag("--noambience"): add_child(Ambience.new())      # zone-driven ambient bed + accents (scripts/ambience.gd)
+	Save.collector = _save_collect
+	_save_restore.call_deferred()
 	if _flag("--skipintro") or _flag("--autoplay") or _flag("--selftest") or _flag("--uvtest") or _opt("--uvshot=") != "":
 		_skip_intro()
 	else:
@@ -372,6 +473,14 @@ func _ready() -> void:
 		var p4t: Node = load("res://scripts/part4/part4_tests.gd").new()
 		add_child(p4t)
 		p4t.run.call_deferred(self)
+	if _flag("--savetest") or _flag("--savetest-load"):
+		var st: Node = load("res://scripts/dev/save_tests.gd").new()
+		add_child(st)
+		(st.run_load if _flag("--savetest-load") else st.run).call_deferred(self)
+	if _opt("--savetest-pause=") != "":
+		var sp: Node = load("res://scripts/dev/save_tests.gd").new()
+		add_child(sp)
+		sp.run_pause.call_deferred(self, _opt("--savetest-pause="))
 	if _flag("--skiptest"):
 		_skiptest.call_deferred()
 	if _flag("--turntest"):
@@ -520,7 +629,7 @@ func _start_play() -> void:
 	if not _flag("--skipintro") and not _flag("--autoplay") and not _flag("--selftest"):
 		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
 		hud.set_objective("Dojdi na konec obce – na ÚV")
-		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)", 10.0)
+		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)   Esc – pauza a menu", 10.0)
 	Sfx.start_loop("music", -15.0)
 	Sfx.set_loop_volume("siren", -22.0)
 
@@ -547,10 +656,9 @@ const P2_END_WAIT := 9.0      # seconds the end-of-part-2 card stays before part
 var _p2_end_t := 0.0
 
 func _process(delta: float) -> void:
-	if Input.is_key_pressed(KEY_ESCAPE):
-		get_tree().quit()
 	if player == null:      # --bake / --viewbaked have no hero
 		return
+	_save_tick(delta)
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
 		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
 		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
@@ -562,7 +670,8 @@ func _process(delta: float) -> void:
 			begin_part3("bozenka")      # the end of part 2 goes on into part 3 (Enter / Space, or by itself after the ending card)
 			return
 		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
-			get_tree().reload_current_scene()
+			if not Save.retry_from_autosave():      # a run from the menu goes on from its autosave, anything else starts the scene again
+				get_tree().reload_current_scene()
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
 		var near := level.nearest_interactable()
@@ -635,6 +744,7 @@ func begin_part2() -> void:
 		checkpoints = Part2Checkpoints.new()
 		add_child(checkpoints)
 		checkpoints.setup(level, player, hud, director, cam)
+		checkpoints.activated.connect(_on_rest_saved)
 	if not has_node("Part2Setpieces"):
 		var setpieces := Part2Setpieces.new()
 		setpieces.name = "Part2Setpieces"
