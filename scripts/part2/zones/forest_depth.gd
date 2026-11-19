@@ -11,7 +11,7 @@ const FERN := [Color("3e6b49"), Color("4c7a50"), Color("335a3f")]
 const BUSH := [Color("2e4a37"), Color("38573f"), Color("294233")]
 const FOG := Color(0.46, 0.58, 0.66)
 const MOON := Color(0.50, 0.62, 0.80)
-# Clear spots near the lane: D4 photo/Hajny, the shelter, the milk van.
+# Clear spots near the lane: Hajny, the shelter, the milk van.
 const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5)]
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:

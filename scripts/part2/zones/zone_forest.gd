@@ -50,8 +50,4 @@ static func encounters() -> Array:
 	]
 
 static func evidence() -> Dictionary:
-	# D4: the gamekeeper on his high seat tells what he saw (a conversation instead of a photograph, playtest 2026-11-09); the trace stands under the seat's ladder.
-	return {"id": "d4", "x": 1664.0, "y": 0.0, "prop": "Rozhovor s hajným",
-		"text": "D4 – Hajný z posedu. Kruhový stroj, světelný kužel, krávy stoupají.",
-		"line": "Hajný: Viděl jsem to z posedu. Nad pasekou visel talíř, z něj kužel světla a v něm krávy. Jedna za druhou, nahoru.",
-		"next": "Za lesem je JZD Rudý Říjen. Odtud šla poslední zpráva."}
+	return {}

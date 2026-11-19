@@ -26,9 +26,9 @@ func _run() -> void:
 					count += int(group[1])
 					check(group[0] != "drone", "drone in forest/farm")
 				check(count <= 7, "wave over live enemy cap")
-	check(ZoneForest.evidence().x == 1668, "D4 position")
-	check(ZoneJzd.evidence().x == 1816, "D5 position")
-	check(ZoneForest.encounters()[2].x - 1668 >= 20, "D4 investigation interrupted")
+	check(ZoneForest.evidence().is_empty(), "forest has no notebook clue")
+	check(ZoneJzd.evidence().is_empty(), "farm has no notebook clue")
+	check(ZoneForest.encounters()[2].x - 1668 >= 20, "hunter encounter interrupted")
 	for i in range(3):
 		var node := world.get_node_or_null("BeamNode%d" % (i + 1)) as Node3D
 		check(node != null, "missing beam marker")

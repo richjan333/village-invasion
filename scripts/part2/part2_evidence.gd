@@ -1,7 +1,7 @@
 class_name Part2Evidence
 extends Node
 # The clues of part 2: a trace stands in the world from the start (a prop with a slow pulsing light), and E examines it only once the fight around it is over.
-# Examining takes about a second (a short focus, one line by Kája, one entry in the folder "TAJNÉ – MLÉKO"); nothing stops the hero for a cutscene.
+# Examining takes about a second (a short focus, one line by Kája, one entry in the folder "ZÁPISNÍK"); nothing stops the hero for a cutscene.
 # Data per zone: Zone*.evidence() -> {"id", "x", "y", "prop", "text" (folder entry), "line" (Kája), "next" (new objective)}.
 
 signal collected(id: String, count: int)
@@ -25,12 +25,11 @@ var _next_ping := 0.0
 
 # What the examine prompt says per clue, and what Kája notices when he first comes near it (one line, once): the oddity is pointed out
 # before the player has to guess that the glowing prop is something to examine with E.
-const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst kontrolní list", "d3": "Prohlédnout spálený kruh", "d4": "Promluvit s hajným", "d5": "Prozkoumat nakládací místo"}
+const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst kontrolní list", "d3": "Prohlédnout spálený kruh"}
 const TEASERS := {
-	"d1": "Kája: Auto promáčknuté shora… a v něm plná konev? Tohle nespadlo z korby.",
-	"d2": "Kája: Kubův kontrolní list odběru. Co se děje po půlnoci?",
-	"d3": "Kája: Spálený kruh a stopy jen dovnitř. Tohle chce prohlédnout.",
-	"d4": "Kája: Hajný se na něco dívá nahoru. Ten tu něco viděl.",
+	"d1": "Kája: Plná konev leží na střeše promáčknuté shora.",
+	"d2": "Kája: Tady je Kubův kontrolní list odběru.",
+	"d3": "Kája: Tady je spálený kruh se stopami dovnitř.",
 }
 
 func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
@@ -157,7 +156,7 @@ func _tease(cl: Dictionary, done: bool) -> void:
 
 # The whole folder: found entries in full, the others as blanks that name where to look (the zone).
 func _journal_text() -> String:
-	var lines := ["TAJNÉ – MLÉKO  %d/%d" % [found.size(), _clues.size()]]
+	var lines := ["ZÁPISNÍK  %d/%d" % [found.size(), _clues.size()]]
 	for c in _clues:
 		if String(c.id) in found:
 			lines.append(String(c.get("text", "")))
@@ -192,8 +191,25 @@ func _collect(cl: Dictionary) -> void:
 		cam.focus_dist = 9.0
 		get_tree().create_timer(1.1).timeout.connect(func(): cam.focus_active = false)
 	Game.say(String(cl.get("line", "")), 4.0)
-	if hud and cl.has("next"):
-		hud.set_objective(String(cl.next))
+	if player:
+		if player.ammo < player.max_ammo:
+			var added := mini(3, player.max_ammo - player.ammo)
+			player.ammo += added
+			player.ammo_changed.emit(player.ammo, player.max_ammo, player.reloading)
+			if hud:
+				hud._note.visible = true
+				hud.show_caption("+%d náboje" % added, 3.0)
+		else:
+			player.heal(10)
+			if hud:
+				hud._note.visible = true
+				hud.show_caption("+10 zdraví", 3.0)
+		if found.size() == 3:
+			player.heal(Player.MAX_HEALTH)
+			player.ammo = player.max_ammo
+			player.ammo_changed.emit(player.ammo, player.max_ammo, player.reloading)
+	if hud:
+		hud.set_objective("Zapiš 3 stopy do zápisníku (%d/3)" % found.size())
 	_refresh_folder()
 	if _folder_tw:
 		_folder_tw.kill()
@@ -201,13 +217,9 @@ func _collect(cl: Dictionary) -> void:
 	_folder_tw = _folder.create_tween()
 	_folder_tw.tween_property(_folder, "modulate", Color.WHITE, 1.2)
 	if found.size() == 1 and hud:
-		hud.show_hint("Zapsáno! Jdi dál doprava ▶ k dalšímu ?  (Tab = složka)", 7.0)
+		hud.show_hint("Zapsáno! Jdi dál doprava ▶ k dalšímu ?  (Tab = zápisník)", 7.0)
 	collected.emit(String(cl.id), found.size())
 
 func _refresh_folder() -> void:
 	var dots := "%d/%d" % [found.size(), _clues.size()]      # the HUD font has no round bullets
-	var last := ""
-	for c in _clues:
-		if String(c.id) in found:
-			last = "\n" + String(c.get("text", ""))
-	_folder.text = "TAJNÉ – MLÉKO  %s%s" % [dots, last]
+	_folder.text = "ZÁPISNÍK  %s" % dots

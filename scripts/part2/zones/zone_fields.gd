@@ -56,8 +56,8 @@ static func encounters() -> Array:
 
 static func evidence() -> Dictionary:
 	return {"id": "d3", "x": CLUE_X, "y": 0.0,
-		"text": "D3 – Kruh. Stopy dovnitř, ven žádné. Zvedá to něco z nebe.",
-		"line": "Stopy dovnitř, ven žádné. Je to… výtah.",
+		"text": "Spálený kruh má stopy jen dovnitř.",
+		"line": "Kája: Ve spáleném kruhu vedou stopy jen dovnitř.",
 		"next": "Pokračuj přes křižovatku do lesa. Tam prý bučelo ze vzduchu."}
 
 # Integration contract: transfer just the existing beam/tractor, leaving dressing owned here.

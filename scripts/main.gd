@@ -159,7 +159,7 @@ func _skiptest() -> void:
 #       node1..3 / end also pick the finale stage (--finale=), unless one is given
 #   --jzdv2 builds the grey-box tower of the JZD v2 design (t1..t4 / leap of --jzd= do so too; --at-y=<m> sets the starting height)
 #   --finale=<stage2|stage3|rescue>  with the hero on the farm: skip the earlier stages / jump to the rescue and epilogue
-#   --clues=d1,d2,d3,d4  mark those part-2 clues as found (the recap and the Committee's edit depend on them)
+#   --clues=d1,d2,d3  mark those part-2 clues as found (the recap and the Committee's edit depend on them)
 # Combine with --god --infammo for walk-throughs; the exact x of any zone is still --part2=<zone> --shot-x=N.
 func _expand_dev_presets() -> void:
 	JzdTower.active = _flag("--jzdv2") or _flag("--jzdclimbtest")
@@ -741,7 +741,7 @@ func _uvtest() -> void:
 		fails.append("hero kept the briefing pose (walk %.2f, arms %s, yaw %.2f)" % [player.script_speed, player.cutscene_arms, player._model.rotation.y])
 	if not player.has_gun or player.weapon_id != "e58":
 		fails.append("hero did not receive the carbine")
-	if not hud._objective.text.contains("Najdi JZD Rudý Říjen a zjisti, co se stalo s krávami"):
+	if not hud._objective.text.contains("Zapiš 3 stopy do zápisníku (0/3)"):
 		fails.append("new objective was not set")
 	if fails.is_empty():
 		print("UVTEST OK")
@@ -1613,7 +1613,7 @@ func _dev_part2() -> void:
 	if _opt("--jzd=") != "":      # the jump skipped the story: replace the leftover street objective
 		hud.set_objective("JZD Rudý Říjen: zjisti, kam zmizely krávy")
 	for clue in _opt("--clues=").split(",", false):
-		if not clue in evidence.found:
+		if clue in ["d1", "d2", "d3"] and not clue in evidence.found:
 			evidence.found.append(clue)
 	if _opt("--finale=") != "":      # needs the farm built in frame B and the hero standing on it
 		await get_tree().create_timer(0.5).timeout
@@ -2271,7 +2271,7 @@ func _clip() -> void:
 		arena.debug_finish_fight()
 		player.global_position = Vector3(Square.DOOR.x, 1.3, Square.DOOR.z + 1.0)
 		cam.snap()
-# Real input/physics approach, timed orbit and an uninterrupted walk to D4.
+# Real input/physics approach, timed orbit and an uninterrupted walk to the hunter.
 func _turntest() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if Game.state != Game.State.PLAY:
@@ -2329,16 +2329,16 @@ func _turntest() -> void:
 			player.inp.move = 0.0
 			player.velocity = Vector3.ZERO
 			var near := level.nearest_interactable()
-			if near.get("id", "") == "clue_d4":
-				evidence.interact(near)
-				clue_reached = "d4" in evidence.found
+			if near.get("id", "") == "hunter_talk":
+				$Part2Cast.interact(near)
+				clue_reached = true
 			break
 		if rx > 1671:
 			break
 	if not spawned_in_b:
 		fails.append("no enemies spawned on B floor within B bounds")
 	if not forest_started or not clue_reached:
-		fails.append("forest encounter/D4 unreachable or not interactive")
+		fails.append("forest encounter/hunter unreachable or not interactive")
 	var env_controller := get_node("Part2EnvController") as Part2EnvController
 	if absf(env_controller._last_x - Part2.route_x(player.global_position.x)) > 1.0:
 		fails.append("environment sampled world X instead of route X")

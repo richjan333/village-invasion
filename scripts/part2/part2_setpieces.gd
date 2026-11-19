@@ -21,8 +21,6 @@ func setup(p: Player, d: Part2Director, s: Spawner, h: Hud, c: Camera3D, e: Part
 	_hud = h
 	_camera = c
 	_evidence = e
-	# D5 is a witnessed event, never an early claim of three already-saved cows.
-	e.level.remove_interactable("clue_d5")
 	_player = p
 	_director = d
 	var site := ZoneFields.beam_site()

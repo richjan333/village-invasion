@@ -356,8 +356,8 @@ static func encounters() -> Array:
 
 static func evidence() -> Dictionary:
 	return {"id": "d2", "x": 1284.0, "y": 0.0,
-		"text": "Kubův list odběru: po půlnoci čerpá vedení k JZD dvacetkrát víc proudu než přes den. Někdo tam něco nabíjí.",
-		"line": "Kája: Noční odběr sedí na zmizení krav. Co tam u JZD nabíjejí?",
+		"text": "Kubův list odběru: po půlnoci čerpá vedení k JZD dvacetkrát víc proudu než přes den.",
+		"line": "Kája: Po půlnoci vede k JZD dvacetkrát víc proudu než přes den.",
 		"next": "Sleduj vedení přes pole k JZD Rudý Říjen. 4 km →"}
 
 # Transition from the estate: a last tape-marked barricade held by neighbours with armbands, and a distant fight in the factory backdrop

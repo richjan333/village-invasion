@@ -607,33 +607,25 @@ func _t_ending() -> void:
 	f.set_physics_process(false)
 	pieces.set_physics_process(false)
 	var ev: Part2Evidence = main.evidence
-	# the Committee's edit by the number of clues, exactly the design table
-	check(f.report_edit(0) == "Dobytek vyslán na zahraniční stáž. Plán splněn." and f.report_edit(2) == f.report_edit(0), "0-2 clues: wrong edit")
-	check(f.report_edit(3).begins_with("Zaznamenán mimořádný pohyb dobytka směrem vzhůru") and f.report_edit(4) == f.report_edit(3), "3-4 clues: wrong edit")
-	check(f.report_edit(5) == "Dobytek odvezen mimozemskou technikou.", "5 clues: wrong edit")
-	# the conclusion lists only what the folder holds
+	check(f.report_edit(0).contains("zahraniční stáž"), "empty notebook: wrong edit")
+	check(f.report_edit(2).contains("směrem vzhůru"), "two clues: wrong edit")
+	check(f.report_edit(3).contains("mimozemskou technikou"), "three clues: wrong edit")
 	ev.found.assign([])
-	check(f.recap_text().contains("Důkazy jsem minul"), "no clue: no honest admission ('%s')" % f.recap_text())
-	ev.found.assign(["d2", "d4"])
+	check(f.recap_text().contains("Důkazy jsem minul"), "empty notebook recap")
+	ev.found.assign(["d2", "d3"])
 	var r := f.recap_text()
-	check(r.contains("elektroměr") and r.contains("vyprávění") and not r.contains("konev") and not r.contains("spálený"), "recap does not match the folder: %s" % r)
-	# recognition at the reveal: the latest clue speaks
+	check(r.contains("Kubův list") and r.contains("spálený") and not r.contains("konev"), "recap does not match notebook: %s" % r)
 	var said: Array[String] = []
 	var on_caption := func(text: String, _s: float): said.append(text)
 	Game.caption.connect(on_caption)
 	f.state = JzdFinale.State.REVEAL
 	f._recognition_line()
-	check(said.size() == 1 and said[0].contains("Hajný"), "reveal recognition ignores the gamekeeper: %s" % [said])
-	said.clear()
-	ev.found.assign([])
-	f._recognition_line()
-	check(said.size() == 1 and said[0].contains("zahraniční stáž"), "no clue: wrong reveal line: %s" % [said])
-	# a full run with four clues in the folder, skipped with Enter after the first lines
-	ev.found.assign(["d1", "d2", "d3", "d4"])
+	check(said.size() == 1 and said[0].contains("Spálený kruh"), "wrong recognition: %s" % [said])
+	ev.found.assign(["d1", "d2", "d3"])
 	said.clear()
 	f.state = JzdFinale.State.FIGHT
 	f.rescue()
-	check(main.hud._objective.text.contains("zachráněny"), "the rescue still asks the player to destroy the nodes")
+	check(main.hud._objective.text.contains("zachráněny"), "rescue objective")
 	var t0 := Time.get_ticks_msec()
 	var cards: Array[String] = []
 	var skipped := false
@@ -669,11 +661,8 @@ func _t_ending() -> void:
 	print("ENDING finished after %.1fs, %d captions, last card:\n%s" % [secs_total, said.size(), cards[-1] if not cards.is_empty() else ""])
 	check(f.state == JzdFinale.State.DONE and Game.state == Game.State.WIN, "the ending did not complete (state %d)" % f.state)
 	check(secs_total < 60.0, "the skipped ending still took %.0fs" % secs_total)
-	check("d5" in ev.found and ev.found.size() == 5, "D5 was not written down at the end (%s)" % [ev.found])
-	var all := "\n".join(cards)
-	check(all.contains("ZPRÁVA PRO ÚV") and all.contains("Dobytek odvezen mimozemskou technikou") and all.contains("Pak ji upravíme"), "the report card lacks the 5/5 edit: %s" % all)
-	check(all.contains("KONEC") and all.contains("D5 [x]") and all.contains("odemkla"), "the ending card lacks the folder summary / unlock")
-	check(said.any(func(t): return t.contains("elektroměr") and t.contains("konev")), "the conclusion does not cite the clues")
+	check(ev.found.size() == 3, "rescue changed notebook entries")
+	check(said.any(func(t): return t.contains("Kubův list") and t.contains("konev")), "conclusion misses clues")
 	check(not main.player.locked, "the hero is still locked after the ending")
 	done = true
 

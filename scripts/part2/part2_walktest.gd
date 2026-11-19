@@ -31,8 +31,7 @@ func run(m: Node3D) -> void:
 	await death_check(Part2.START, false)
 	var stops: Array = []
 	for clue in Part2.evidence():
-		if clue.id != "d5":      # the eyewitness clue is collected by the finale rescue, not on the way
-			stops.append({"x": clue.x, "id": "clue_" + clue.id})
+		stops.append({"x": clue.x, "id": "clue_" + clue.id})
 	for cp in Part2Checkpoints.CHECKPOINTS:
 		if float(cp.x) > 1948.0:      # the part-3 hut (les3) lies behind the end of part 2 and has its own test (--part3test)
 			continue
@@ -73,7 +72,7 @@ func run(m: Node3D) -> void:
 			check(main.checkpoints.last_id == String(stop.id).trim_prefix("rest_"), "checkpoint not saved")
 	await clear_fight()
 	check(Part2.route_x(main.player.global_position.x) >= 1947.5, "did not reach JZD endpoint")
-	check(main.evidence.found.size() == 4, "not all four route clues collected")
+	check(main.evidence.found.size() == 3, "not all three route clues collected")
 	check(activations.size() == 5, "not all five checkpoints activated")
 	check(main.director.done_ids.size() == original_encounters, "not all encounters cleared")
 	# Exercise an interrupted wave using an already cleared entry with a fresh ID.
@@ -97,7 +96,7 @@ func run(m: Node3D) -> void:
 		await clear_fight()
 	check("walktest_retry" in main.director.done_ids, "interrupted encounter did not restart")
 	print("WALKTEST ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails),
-		" | route=1010..1948 clues=", main.evidence.found.size(), "/5 checkpoints=", activations.size(),
+		" | route=1010..1948 clues=", main.evidence.found.size(), "/3 checkpoints=", activations.size(),
 		"/5 encounters=", original_encounters, " kills=", kills, " deaths=", main.checkpoints.respawns,
 		" game_s=", snappedf(Game.time, 0.1), " wall_s=", (Time.get_ticks_msec() - _started) / 1000.0)
 	Engine.time_scale = 1.0

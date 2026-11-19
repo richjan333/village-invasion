@@ -23,7 +23,7 @@ Převezme existující traktor přes `ZoneFields.beam_site()`; na polní kulisy 
   neřídí, jen tlačí na hráče; přilétá po každé vlně v odstupu 2 s, globální strop 6.
 - Zásahy do trupu mimo tažení se odrážejí. Krávy ani ohrada nemají bojovou kolizi.
 - Poslední zásah otevře bránu ohrady, kráva doskočí a vše naváže odletem a epilogem.
-  D5 se připíše teprve po záchraně; finále funguje i bez předchozích důkazů.
+  Finále funguje i bez předchozích stop; záchrana nepřidává položku zápisníku.
   Karta zakryje původní obrazovku první části a hra přejde do Game.State.WIN.
 - Smrt ve finále: Enter obnoví plné zdraví a zásobník u x=1744, talíř a vlny
   začnou znovu; zabití a čas se vrátí na začátek pokusu. Les se neopakuje.
@@ -43,8 +43,8 @@ godot --path . -- --skipintro --part2=jzd
 godot --path . -- --jzd=window --god --infammo          # Boženčino okno, finále se spustí chůzí doprava
 godot --path . -- --jzd=finale                          # x 1834: finále začíná samo
 godot --path . -- --jzd=node2 --god                     # rovnou etapa 2/3 (uzel na x 1880)
-godot --path . -- --jzd=node3 --clues=d1,d2,d3,d4       # etapa 3/3 s plnou složkou důkazů
-godot --path . -- --jzd=end --clues=d1,d2,d3,d4         # rovnou záchrana, odlet a epilog
+godot --path . -- --jzd=node3 --clues=d1,d2,d3       # etapa 3/3 s plnou složkou důkazů
+godot --path . -- --jzd=end --clues=d1,d2,d3         # rovnou záchrana, odlet a epilog
 godot --path . -- --jzd=yard --shot=/tmp/yard.png --shot-delay=5
 godot --path . -- --skipintro --part2=jzd --shot-x=1850 --finale=stage2   # totéž ručně
 ```

@@ -241,8 +241,8 @@ static func encounters() -> Array:
 
 static func evidence() -> Dictionary:
 	return {"id": "d1", "x": 1100.0, "y": 0.0,
-		"text": "D1 – Konev. Plná, dopadla shora. Střecha promáčknutá odshora.",
-		"line": "Kája: Plná… takže ji nikdo nepřevrhl. Někdo ji zvedl. A pustil.",
+		"text": "Plná konev dopadla na střechu shora.",
+		"line": "Kája: Plná konev dopadla na střechu shora.",
 		"next": "Světla šla od továrny. Pokračuj doprava přes průmyslovou zónu."}
 
 # The back of the Central Committee building closes the start of the part (instead of an abrupt cut to the estate): concrete wall, service door with a lamp,

@@ -177,5 +177,5 @@ func _finale(main: Node, f: JzdFinale) -> void:
 			ships += 1
 	check(ships >= 2, "nothing answers from the clouds (%d silhouettes)" % ships)
 	check(f.state == JzdFinale.State.DONE and Game.state == Game.State.WIN, "part ends in WIN")
-	check("d5" in main.evidence.found, "eyewitness evidence recorded")
+	check(main.evidence.found.size() <= 3, "unexpected notebook entry at rescue")
 	check(main.hud._card != null, "chapter ending card")

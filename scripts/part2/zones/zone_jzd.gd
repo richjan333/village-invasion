@@ -74,6 +74,4 @@ static func encounters() -> Array:
 	]
 
 static func evidence() -> Dictionary:
-	return {"id": "d5", "x": 1816.0, "y": 0.0, "prop": "Poslední svoz",
-		"text": "D5 – Únos. Vidím ho na vlastní oči. Zachráněny tři kusy. Zbytek stáda mimo katastr.",
-		"line": "Oni je… odvážejí.", "next": "Prozkoumej nakládací místo za kravínem."}
+	return {}

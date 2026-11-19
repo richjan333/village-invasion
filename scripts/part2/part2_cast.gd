@@ -64,13 +64,13 @@ func setup(p: Player, d: Part2Director, e: Part2Evidence) -> void:
 	_bind_lives()
 	_make_mysterious()
 	_make_hunter()
+	if evidence and evidence.level:
+		evidence.level.add_interactable("hunter_talk", Part2.world_x(1664.0), 0.0, 1.8, "Promluvit s hajným")
 	_make_pepa()
 	_make_field_birds()
 	_make_bozenka()
 	if not Game.caption.is_connected(_on_caption):
 		Game.caption.connect(_on_caption)
-	if evidence and not evidence.collected.is_connected(_on_clue):
-		evidence.collected.connect(_on_clue)
 	if director and not director.cleared.is_connected(_on_cleared):
 		director.cleared.connect(_on_cleared)
 
@@ -230,7 +230,7 @@ func _gate_loop() -> void:
 func _frame_b() -> Node3D:
 	return Part2.root.get_node_or_null("FrameB") as Node3D if Part2.root else null
 
-# A separate first encounter; the hunter on the stand remains the D4 witness.
+# A separate first encounter; the hunter on the stand remains a witness.
 func _make_mysterious() -> void:
 	var fb := _frame_b()
 	if fb == null:
@@ -364,19 +364,9 @@ func _on_caption(text: String, _seconds: float) -> void:
 	elif text.contains("?") or text.contains("nechal"):
 		actor.shrug(1.4)
 
-func _on_clue(id: String, _count: int) -> void:
-	var h := actors.get("hunter") as StageActor
-	if id == "d4" and h:
-		h.shrug(1.3)
-		get_tree().create_timer(4.2).timeout.connect(func() -> void:
-			if is_instance_valid(h):
-				Game.say("Hajný: Nahlásil jsem to. Dostal jsem razítko „Vzato na vědomí“.\nOd té doby je to hlášené a dál se nic neděje.", 4.2)
-			get_tree().create_timer(4.6).timeout.connect(func() -> void:
-				Game.say("Kája: Talíř. S kuželem. A krávy v něm…", 3.2)))
-
 func _on_cleared(enc: Dictionary) -> void:
 	var h := actors.get("hunter") as StageActor
-	if h and absf(float(enc.get("x", 0.0)) - 1688.0) < 30.0 and not "d4" in evidence.found:
+	if h and absf(float(enc.get("x", 0.0)) - 1688.0) < 30.0:
 		h.say("Kájo, pojď pod posed! Něco ti musím říct!", 3.2)
 
 # ------------------------------------------------------------------ per-frame: greetings, ambient gestures
@@ -473,6 +463,9 @@ func _ambient(px: float) -> void:
 			a.point(1.0, 0.6, 1.4)
 
 func interact(it: Dictionary) -> bool:
+	if String(it.get("id", "")) == "hunter_talk":
+		Game.say("Hajný: Viděl jsem nad pasekou talíř, kužel světla a krávy, které stoupaly nahoru.", 5.0)
+		return true
 	if String(it.get("id", "")) != "fanda_drunk":
 		return false
 	if _fanda and is_instance_valid(_fanda):

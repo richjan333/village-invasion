@@ -422,19 +422,17 @@ func _spawn_next() -> void:
 
 # What Kája recognises when the light comes on: the latest clue he has found says what it is that he sees (the clues are the causal chain of the part).
 const RECOGNITION := {
-	"d4": "Kája: Tohle je ten stroj, co viděl Hajný z posedu. Kužel a krávy v něm.",
 	"d3": "Kája: Spálený kruh, stopy jen dovnitř… tohle ho vypálilo.",
-	"d2": "Kája: Tohle vysálo továrně proud ve tři dvanáct. Příčina: nad.",
+	"d2": "Kája: Tohle potřebovalo ten noční proud vedený k JZD.",
 	"d1": "Kája: Tak takhle ta konev přistála. Pustili ji shora.",
 }
 # The finished chain, one fragment per clue found (the conclusion of the part is built from what the player really collected).
 const RECAP := {
 	"d1": "konev dopadla na střechu shora",
-	"d2": "elektroměr: špička ve tři dvanáct a pak nula, příčina nad",
+	"d2": "Kubův list o vysokém nočním odběru k JZD",
 	"d3": "spálený kruh se stopami jen dovnitř",
-	"d4": "Hajného vyprávění o kuželu a krávách v něm",
 }
-# What the Committee makes of the report, by the number of clues in the folder (design doc § 4); 5/5 comes with the whole conversation.
+# What the Committee makes of the report, by the number of clues in the folder (design doc § 4); three clues complete the notebook.
 const REPORT_EDIT := {
 	"low": "Dobytek vyslán na zahraniční stáž. Plán splněn.",
 	"mid": "Zaznamenán mimořádný pohyb dobytka směrem vzhůru. Příčina vyšetřována.",
@@ -456,7 +454,7 @@ func _pause(seconds: float) -> void:
 func _recognition_line() -> void:
 	if state != State.REVEAL and state != State.FIGHT:
 		return
-	for id in ["d4", "d3", "d2", "d1"]:
+	for id in ["d3", "d2", "d1"]:
 		if id in evidence.found:
 			Game.say(String(RECOGNITION[id]), 4.5)
 			return
@@ -464,18 +462,18 @@ func _recognition_line() -> void:
 
 func recap_text() -> String:
 	var parts: Array[String] = []
-	for id in ["d1", "d2", "d3", "d4"]:
+	for id in ["d1", "d2", "d3"]:
 		if id in evidence.found:
 			parts.append(String(RECAP[id]))
 	if parts.is_empty():
 		return "Kája: Důkazy jsem minul, ale tohle mi stačí. Vidím to na vlastní oči."
 	return "Kája: %s – a teď to vidím na vlastní oči. Všechno do sebe zapadá." % "; ".join(parts)
 
-# 0-2 clues in the folder: the absurd edit, 3-4: "under investigation", all five: the truth, which the Committee then refuses to write down.
+# The report depends on the three notebook entries.
 func report_edit(count: int) -> String:
-	if count >= 5:
+	if count >= 3:
 		return String(REPORT_EDIT["full"])
-	return String(REPORT_EDIT["mid"] if count >= 3 else REPORT_EDIT["low"])
+	return String(REPORT_EDIT["mid"] if count >= 2 else REPORT_EDIT["low"])
 
 func rescue() -> void:
 	state = State.RESCUE
@@ -622,25 +620,11 @@ func _shade_all(n: Node, mat: Material) -> void:
 		_shade_all(c, mat)
 
 func _finish() -> void:
-	# Record the eyewitness evidence only after the actual rescue.
-	if not "d5" in evidence.found:
-		for clue in evidence._clues:
-			if clue.id == "d5":
-				evidence._collect(clue)
 	state = State.DONE
 	_epilogue_running = false
 	player.script_speed = 0.0
 	# Continue in the same world; Part3Story shows its title over the scene.
 	get_tree().current_scene.call_deferred("begin_part3", "bozenka")
-
-func end_summary() -> String:
-	var marks := PackedStringArray()
-	for id in ["d1", "d2", "d3", "d4", "d5"]:
-		marks.append("%s %s" % [id.to_upper(), "[x]" if id in evidence.found else "[ ]"])
-	var text := "Zachráněny 3 krávy. Zbytek stáda mimo katastr.\nTAJNÉ – MLÉKO: %d/5   %s" % [evidence.found.size(), "  ".join(marks)]
-	if evidence.found.size() >= 5:
-		text += "\nPlná zpráva odemkla Kájův komentář ke 3. části: „Zítra se zeptám, proč zrovna krávy.“"
-	return text + "\n\nEnter – pokračovat 3. částí"
 
 func _exit_tree() -> void:
 	for span in _covers:

@@ -12,7 +12,7 @@ o UFO a dobytku. ÚV nic netuší, jen potřebuje na plenární schůzi vysvětl
 - **Proč** je unášejí, to se **nevysvětluje** – navazuje další část. 2. část končí otázkou, ne odpovědí.
 - **Vtip a motor humoru:** všichni v okolí mají vlastní (absurdní) vysvětlení, jen ne to nasnadě. „Krávy emigrovaly." „Mají propustku." „Jsou na zahraniční stáži."
   Čím víc důkazů je, tím jasnější to je pro hráče a tím tvrdohlavěji to nechce vidět okolí. ÚV vyslovenou pravdu *zapíše jako něco jiného* („pak ji upravíme").
-- **Kájův oblouk:** na začátku „Za mléko!" a věří, že jde o chybu v evidenci → po D1 se diví → po D3 ví, že je to paprsek → po D5 vidí únos naživo
+- **Kájův oblouk:** na začátku „Za mléko!" a věří, že jde o chybu v evidenci → po D1 se diví → po D3 ví, že je to paprsek → v JZD vidí únos naživo
   → na konci: „Krávy unášejí mimozemšťané." A všichni kolem: „No jo, ale *proč* zrovna krávy?" (sklapne se: další část).
 
 ### Kdo co nevidí (aby šlo o satiru, ne o spiknutí)
@@ -26,79 +26,21 @@ o UFO a dobytku. ÚV nic netuší, jen potřebuje na plenární schůzi vysvětl
 | dojička Boženka | „Já to říkám od jara!" | jediná, kdo to vidí správně, ale nikdo jí nevěřil |
 | **ÚV** (hlášení) | „Dobytek je na zahraniční stáži." | nechce slyšet pravdu |
 
-## 2. Pravidla důkazů (hratelnost)
+## 2. Zápisník
 
-- **Pět povinných důkazů**, jeden na zónu, na hlavní trase, nezničitelné, vždy v klidové pauze (nikdy uprostřed vlny).
-- **E** na rekvizitu: prohlídka do 1 s, pak replika za pohybu. Záznam do složky „TAJNÉ – MLÉKO" (HUD, pět políček, vždy jedna věta).
-- Důkazy **gradují od nejasného k jasnému**: hmotná stopa → měření → spálený kruh → svědecká fotografie → vlastní oči. Hráč sám skládá „UFO!" dřív, než to řekne Kája.
-- Cesta není zamčená: kdo důkaz mine, dostane nápovědu na konci zóny. Finále je vždy dostupné.
-- **Svědci** nejsou důkazy; dávají humor, vlastní (špatný) výklad a jednu užitečnou informaci.
+Po odchodu z ÚV dá tajemník Kájovi zápisník. Hráč může na trase zapsat tři nepovinné stopy klávesou E; HUD ukazuje počet 0/3 až 3/3. Za každou stopu získá až tři náboje do zásobníku, případně deset zdraví při plném zásobníku; po třetí stopě se zdraví a zásobník doplní.
 
-## 3. Pět důkazů
+## 3. Tři stopy
 
-### D1 – „Konev v autě" (Sídliště, X ≈ 1100) – *hmotná stopa*
-- **Vidí:** zaparkovaná Škodovka s kruhovým promáčknutím střechy *odshora*, v něm zaklíněná plná mléčná konev se štítkem „JZD Rudý Říjen – Lhota. Čís. 41."
-- **Svědek:** pan Hubáček z balkónu: „Krávy emigrovaly. Slyšel jsem, že tam dávají víc mléka." (Kája: „A konev? Konev taky emigrovala?")
-- **Kája:** „Plná… takže ji nikdo nepřevrhl. Někdo ji *zvedl*. A pustil."
-- **Záznam:** „D1 – Konev. Plná, dopadla shora. Střecha promáčknutá odshora."
-- **Posun hráče:** *Tohle nespadlo z korby.* Nic neřekne „UFO" (zatím).
-- **Další cíl:** „Světla šla od továrny." Hubáček mávne k průmyslové zóně.
-- **Gag:** babička vyklepávající vetřelce jako koberec (jednorázový, na pozadí).
+- **D1 – konev** (sídliště, X ≈ 1100): plná konev dopadla na střechu shora.
+- **D2 – Kubův list odběru** (průmysl, X ≈ 1284): po půlnoci čerpá vedení k JZD dvacetkrát víc proudu než přes den.
+- **D3 – spálený kruh** (pole před křižovatkou, X ≈ 1410): stopy vedou jen dovnitř.
 
-### D2 – „Elektroměr" (Průmyslová zóna, X ≈ 1284) – *měření*
-- **Vidí:** trafostanice u rampy, na ní elektroměr a záznamový pásek. V noci o 03:12 vysoká špička a pak nula. Vedle pootevřená vrátnice, vrátný Novotný.
-- **Pásek (čte hráč):** „03:12 – spotřeba 400 %. 03:13 – 0 %. Příčina: **nad**."
-- **Vrátný:** „Všimli jsme si světla. Ale nikdo neměl propustku, tak jsme neřešili." (Kája: „Světlo mělo mít propustku?")
-- **Kája:** „Něco nad námi sebralo proud. A zhaslo. Co tohle dělá?"
-- **Záznam:** „D2 – Elektroměr. V noci špička 400 %, pak nula. Zdroj: nad."
-- **Posun hráče:** *Něco z nebe žere proud.* Hráč už tuší: je tu technika.
-- **Další cíl:** vedení vede přes pole směrem k JZD („Rudý Říjen – 4 km").
-- **Hratelnost:** druhá vlna s prvním setkáním s novým nepřítelem (viz § 5); uzel jako kryt/exponát.
-- **Gag:** vetřelec bez propustky couvá od závory a hledá razítko.
+Hajný zůstává svědkem a v JZD hráč vidí únos na vlastní oči; ani jedno není položka zápisníku. Vynechané stopy nebrání dokončení.
 
-### D3 – „Spálený kruh" (Pole, před křižovatkou, X ≈ 1410) – *classic crop circle*
-- **Vidí:** v nízkém strništi spálený kruh průměru ~8 m. Dovnitř vedou stopy kopyt, ven žádné. Nad ním visí utržený kus ohrady na kabelu. Traktorista Fanda pod převráceným přívěsem.
-- **Set-piece:** paprsek zvedne **traktor** místo krávy (varování 1,2 s, aktivní 2,5 s). Kája rozbije napájecí uzel (3 zásahy).
-- **Fanda:** „To není dobytek! To je základní prostředek!"
-- **Kája:** „Stopy dovnitř, ven žádné. Je to… výtah."
-- **Záznam:** „D3 – Kruh. Stopy dovnitř, ven žádné. Zvedá to něco z nebe."
-- **Posun hráče:** *Vidím mechanismus a umím ho vypnout.*
-- **Další cíl:** za křižovatkou je les, tam „bučelo ze vzduchu".
+## 4. Konec části
 
-### D4 – „Fotka lesníka" (Les, X ≈ 1668) – *svědectví*
-- **Vidí:** ušní známka zachycená v koruně smrku, pod ním opřený fotoaparát se zbytkem filmu. Lesník Hajný sedí na pařezu.
-- **Fotka (zobrazí se v HUD):** rozmazaný kruh s tmavým obrysem a kuželem světla směrem dolů a *krávy stoupající* v něm. Titulek lesníkovou rukou: „stádo č. 7, nad pasekou, výška dva smrky".
-- **Lesník:** „Nahlásil jsem to. Dostal jsem razítko *Vzato na vědomí*. Od té doby je to hlášené – a dál se nic neděje."
-- **Kája:** „Talíř. S kuželem. A *krávy v něm*." (poprvé to slovo)
-- **Záznam:** „D4 – Fotka. Kruhový stroj, světelný kužel, krávy stoupají."
-- **Posun hráče:** *Potvrzeno: UFO.* Kája už není ve skepsi.
-- **Další cíl:** za lesem je JZD, odkud šla poslední zpráva.
-- **Gag:** babička s hráběmi vyžene vetřelce z hub a strčí mu do ruky košík.
-
-### D5 – „Poslední svoz" (JZD, X ≈ 1816) – *vlastní oči*
-- **Vidí:** za prázdnou ohradou s cedulí „Stav dobytka odpovídá evidenci" visí nad kravínem **nakládací talíř** a dojička Boženka křičí „Já to říkám od jara!"
-- **Událost:** talíř zapne kužel, tři zbylé krávy stoupají. Kája: „Oni je… *odvážejí*."
-- **Finále:** Kája zničí tři napájecí uzly a krávy zachrání. Zbytek stáda je pryč.
-- **Záznam:** „D5 – Únos. Vidím ho na vlastní oči. Zachráněny tři kusy. Zbytek stáda mimo katastr."
-- **Posun hráče:** *Je to jasné.* Ale *proč krávy?* (cliffhanger)
-- **Konec:** talíř odlétá a vyšle signál; nad mraky silueta `mothership.glb`; z více míst bučení.
-
-## 4. Konec části a zpráva pro ÚV
-
-Karta:
-
-> **2. část – KONEC**
-> Krávy nalezeny. Většina mimo katastr.
-
-Zprávu pro ÚV Kája napíše bez ohledu na počet důkazů: „Krávy unášejí mimozemšťané." ÚV ji *vždycky upraví* (gag „pak ji upravíme"), podle počtu nalezených důkazů, jak moc:
-
-| Důkazy | ÚV po „úpravě" |
-|---|---|
-| 0–2 | „Dobytek vyslán na zahraniční stáž. Plán splněn." |
-| 3–4 | „Zaznamenán mimořádný pohyb dobytka směrem vzhůru. Příčina vyšetřována." |
-| 5 | „Dobytek odvezen mimozemskou technikou." Předseda: „Tohle nemůžeme zapsat." Tajemník: „*Pak ji upravíme.*" Zapisovatelka: „…Už jsem to napsala." |
-
-Plná zpráva (5/5) odemkne Kájův komentář k 3. části (ne jinou hratelnost).
+Po záchraně krav příběh pokračuje třetí částí; závěrečné hlášení pro ÚV se nezobrazuje.
 
 ## 5. Souboje a nový nepřítel
 
@@ -175,7 +117,7 @@ pan Hubáček (balkon), babička Mářa (gag s hráběmi), vrátný Novotný, el
 
 ## 9. Co bylo zrušeno oproti Codexovu návrhu
 
-- **Žádná dohoda ÚV s vetřelci**, žádný manifest „CELÝ OKRES", žádný přepravní list s odesílatelem ÚV. D2 a D5 jsou předělané (elektroměr, vlastní oči).
+- **Žádná dohoda ÚV s vetřelci**, žádný manifest „CELÝ OKRES", žádný přepravní list s odesílatelem ÚV. Kubův list a únos na vlastní oči vedou ke stejnému závěru.
 - **Vetřelci jsou jen nepřátelé**; únosy dělají „mimozemšťané" (stejní vetřelci, ale paprsek je jejich *nakládací* technika).
 - **Proč krávy** se v 2. části nevysvětluje.
 

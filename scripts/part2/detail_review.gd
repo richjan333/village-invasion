@@ -37,10 +37,9 @@ func _run() -> void:
 	await get_tree().process_frame
 	_material_check()
 	var jzd: JzdFinale = main.get_node("Part2Setpieces").finale
-	check(jzd.report_edit(2).contains("zahraniční stáž"), "Zpráva při 2 důkazech")
-	check(jzd.report_edit(3).contains("směrem vzhůru"), "Zpráva při 3 důkazech")
-	check(jzd.report_edit(4).contains("Příčina vyšetřována"), "Zpráva při 4 důkazech")
-	check(jzd.report_edit(5).contains("mimozemskou technikou"), "Úplná zpráva")
+	check(jzd.report_edit(1).contains("zahraniční stáž"), "Zpráva při 1 důkazu")
+	check(jzd.report_edit(2).contains("směrem vzhůru"), "Zpráva při 2 důkazech")
+	check(jzd.report_edit(3).contains("mimozemskou technikou"), "Úplná zpráva")
 	check(not Part2.root.get_node("FrameB/JzdDistantShip").visible, "Předčasně viditelná mateřská loď")
 	for x in STOPS:
 		main.cam.turning = false
