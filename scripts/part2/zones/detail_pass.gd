@@ -230,7 +230,11 @@ static func estate(k: Part2Kit) -> void:
 				0:
 					prop(d, "oak2", Vector3(x, 0, mz), _rx(rng, 0.9, 1.25), _rx(rng, 0, 360))
 				1:
-					prop(d, "fruit_tree", Vector3(x, 0, mz), _rx(rng, 0.9, 1.2), _rx(rng, 0, 360))
+					var tree_scale := _rx(rng, 0.9, 1.2)
+					var tree_yaw := _rx(rng, 0, 360)
+					# This courtyard tree is merged before the playground is built, so it cannot be pushed out later.
+					if not (x > 1062.0 and x < 1066.0 and mz > -10.0 and mz < -7.0):
+						prop(d, "fruit_tree", Vector3(x, 0, mz), tree_scale, tree_yaw)
 				2:
 					prop(d, "hedge", Vector3(x, 0, mz), 1.0, 0.0)
 					prop(d, "flower_box", Vector3(x + 2.0, 0, mz + 0.8), 1.0, 0.0)
@@ -790,7 +794,8 @@ static func round2_jzd(k: Part2Kit) -> void:
 				haystack(d, Vector3(cx + 3.0, 0, bz - 2.5), 1.6, 3.5)
 				hay_wagon(d, Vector3(cx + 8.0, 0, bz - 0.4))
 			1:
-				churn_bay(d, cx + 4.0, bz - 0.6, rng)
+				# The entrance tractor is built after this chunk has already been merged.
+				churn_bay(d, cx + 4.0, bz - (6.6 if xa == 1756.0 else 0.6), rng)
 				for i in 3:
 					barrel(d, Vector3(cx + 9.5 + i * 0.7, 0, bz + (i % 2) * 0.3), [RUST, Color("3f6f8f"), RED][i])
 			2:

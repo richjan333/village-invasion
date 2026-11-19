@@ -64,7 +64,7 @@ static func _kiosk(k: Part2Kit, people: Node3D, gx: float) -> void:
 	d.box(Vector3(gx - 0.4, 1.6, -14.4), Vector3(1.3, 0.85, 0.04), PAPER)
 	for j in 4:
 		c.prop("crate_small", Vector3(gx - 7.2 + (j % 2) * 0.62, 0.48 * int(j >= 2), -14.2), 0.55, j * 7, false, false)
-	c.prop("junk_bike", Vector3(gx + 4.2, 0, -12.2), 0.9, 15, false, false)
+	c.prop("junk_bike", Vector3(gx + 8.0, 0, -12.2), 0.9, 15, false, false)
 	c.prop("trash_bin", Vector3(gx - 7.6, 0, -12.6), 0.9, 0, false, false)
 	d.commit(c.root, "Boxes")
 	Life.finish(c)
