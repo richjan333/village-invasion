@@ -301,7 +301,7 @@ func _apply(p: Dictionary) -> void:
 	_env.volumetric_fog_density=night_amount*0.006
 	_env.volumetric_fog_length=80.0
 	_env.volumetric_fog_albedo=Color("8aa5b6")
-	_env.ssr_enabled=night_amount>0.5
+	_env.ssr_enabled = night_amount > 0.5 and "--no-fx-ssr" not in OS.get_cmdline_user_args()
 	Art.visual.set_night(night_amount)
 	_env.sky_rotation.y = -PI / 2.0 if Part2.frame_b else 0.0
 	_sun.rotation_degrees = p.sun_rotation + Vector3(0, -90 if Part2.frame_b else 0, 0)

@@ -37,7 +37,7 @@ static func build(parent: Node3D) -> void:
 	environment.volumetric_fog_density = 0.006
 	environment.volumetric_fog_albedo = Color("8aa5b6")
 	environment.volumetric_fog_length = 80.0
-	environment.ssr_enabled = night
+	environment.ssr_enabled = night and "--no-fx-ssr" not in OS.get_cmdline_user_args()
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	parent.add_child(world)

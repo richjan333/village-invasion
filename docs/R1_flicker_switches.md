@@ -5,6 +5,7 @@ Příčina není prokázaná. Při porovnávání držet stejné místo, kameru 
 | Flag | Vypíná | Kde a omezení |
 |---|---|---|
 | `--no-fx-static-fireflies` | Dvě vrstvy pevných emisivních lesních krychliček. Generátor náhodných pozic zůstává zachován. | Les 2: route 1550–1726; les 3 opakovaně používá `forest_fill` od fyzického x 2244. Nejde o SparseFireflies. |
+| `--no-fx-ssr` | Odrazy v obrazovém prostoru (SSR) v prostředí hry. | Zkusit u jezírka: hladina odráží les a blikání může vznikat v odrazech. |
 | `--no-fx-bloom` | Postprocesní glow prostředí části 2/3. | Pole i les; testuje vznik bílého halo kolem jiného zdroje, nevypíná samotné zdroje. |
 | `--no-fx-fires` | Požáry, jiskry, halo, kouř a jejich světla. Totéž co existující `--nofires`. | Pole x 1372 a 1500, les x 1660, les 3 x 2326; okolí každého ohně. Vypne také dekorativní ohořelý objekt. |
 | `--no-fx-beams` | Hlídkující talíře, kužely, čočky a světelné události oblohy; totéž co `--nobeams`. | Pole, okraje lesa a další oblasti; letouny se v lese samotném neumisťují. |
