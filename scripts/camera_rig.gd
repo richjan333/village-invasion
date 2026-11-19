@@ -22,6 +22,7 @@ var _turn_shot := false
 var _fade_rect: ColorRect
 var _fade_time := -1.0
 var target: Player
+var dev_override := false
 var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
 var height := 4.3        # lower than before so the distance ruler under the road is fully in frame
 var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
@@ -99,6 +100,8 @@ func snap() -> void:
 		reset_physics_interpolation()
 
 func _physics_process(delta: float) -> void:
+	if dev_override:
+		return
 	if target == null:
 		return
 	if Game.part2:

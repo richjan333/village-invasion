@@ -122,6 +122,9 @@ Styl: „01 polorealistická 80s karikatura" (vymodelované, ne skládané z pri
   jde rovnou dál po ulici (x ≈ 7 m).
 - `--skipintro` void nepoužívá (svět zůstává). Testy: `godot --headless --path . -- --introtest` (celý úvod včetně telefonu) a `-- --exittest`.
 
+## Dev
+- `--skipintro --part3=les3 --pondshot[=pond|brook] --shot=out.png` vyfotí klády nad jezírkem nebo potokem.
+
 ## JZD – detaily a animace 
 - Země: `shaders/farm_ground.gdshader` (bláto, sláma, koleje, kaluže). Oživení: `scripts/part2/zones/jzd_life.gd` (můry u lamp, blikající lampa, vlající vlajka `shaders/flag.gdshader`, kouř z komínu, maják na siláži, vrány co uletí, traktory na volnoběh, majáky mimozemšťanů se rozsvěcí v řetězci, sláma ve větru, mlha, pátrací světla na obzoru).
 - Zařízení dvora: `jzd_props.gd` (dřevo, palety, konve na mléko, nástěnka, vodárna, sloupy elektrického vedení, sudy, hadice, kaluže/skvrny, plevel).

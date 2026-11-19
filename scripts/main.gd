@@ -793,6 +793,33 @@ func _dev_reload_seq(steps: PackedStringArray, out: String) -> void:
 	get_tree().quit()
 
 func _shot() -> void:
+	var pondshot := _flag("--pondshot") or _opt("--pondshot=") in ["pond", "brook"]
+	if pondshot and _opt("--part3=") == "les3":
+		await get_tree().create_timer(5.0).timeout
+		var nature = preload("res://scripts/part2/zones/nature.gd")
+		var pd: Array = nature.PONDS3[1 if _opt("--pondshot=") == "brook" else 0]
+		var frame := Part2.root.get_node("FrameB") as Node3D
+		var bank_x: float = pd[0] - 5.0
+		nature.forest3 = true
+		var bank_y: float = nature.height(bank_x, 0.0, 1.0) + 0.1
+		nature.forest3 = false
+		player.god = true
+		player.velocity = Vector3.ZERO
+		player.global_position = frame.to_global(Vector3(bank_x, bank_y, 0.0))
+		var center := frame.to_global(Vector3((pd[0] + pd[1]) * 0.5, 0.0, pd[2]))
+		var distance: float = maxf(14.0, float(pd[3]) * 3.0)
+		hud.visible = false
+		cam.dev_override = true
+		cam.fov = 55.0
+		cam.global_position = center + Vector3(0.0, distance * tan(deg_to_rad(40.0)), distance)
+		cam.look_at(center, Vector3.UP)
+		cam.reset_physics_interpolation()
+		await get_tree().create_timer(1.5).timeout
+		if DisplayServer.get_name() != "headless":
+			get_viewport().get_texture().get_image().save_png(_opt("--shot="))
+		print("PONDSHOT ", "brook" if _opt("--pondshot=") == "brook" else "pond")
+		get_tree().quit()
+		return
 	var delay := float(_opt("--shot-delay=")) if _opt("--shot-delay=") != "" else 1.5
 	var px := _opt("--shot-x=")
 	if _flag("--shot-house"):      # dev: the opening film is cut short, Kája walks about the cutaway house in his day clothes (use with --skipcard, --shot-x / --shot-y)
