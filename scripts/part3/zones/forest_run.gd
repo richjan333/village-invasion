@@ -27,7 +27,7 @@ static func _slope_z(x: float, z := 0.0) -> float:
 
 # Each step is a full-width log bridge: [model, centre x, left edge, right edge].
 static func steps(pd: Array) -> Array:
-	var count := 4 if pd[1] - pd[0] > 12.0 else 2
+	var count := 7 if pd[1] - pd[0] > 12.0 else 2      # gaps stay under 2 m: the hero jumps about 3.2 m (SPEED 4.6, JUMP_VELOCITY 7.6, GRAVITY 22)
 	var widths := STEP_WIDTH * count
 	var span: float = (pd[1] - pd[0]) - 0.9      # the hazard runs from x0 + 0.45 to x1 - 0.45
 	var gap: float = maxf((span - widths) / (count + 1), 0.35)
