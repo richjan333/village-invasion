@@ -259,7 +259,7 @@ func _builder(idx: int) -> void:
 		var door_x := level.nearest_door(site_x)
 		while not complete and not _stopped and int(_active_by_door.get(door_x, 0)) >= 2:
 			await get_tree().process_frame
-		if complete or _stopped:
+		if complete or _stopped or _next >= SLOTS.size():
 			return
 		_active_by_door[door_x] = int(_active_by_door.get(door_x, 0)) + 1
 		var slot := _next
