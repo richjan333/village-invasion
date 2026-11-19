@@ -568,6 +568,8 @@ func _process(delta: float) -> void:
 		var near := level.nearest_interactable()
 		if near.get("id", "") == VbCar.ID:
 			_vb_car.search()
+		elif level.has_node("NeighborMissions") and level.get_node("NeighborMissions").interact(near):
+			pass
 		elif milan_rescue != null and milan_rescue.interact(near):
 			pass
 		elif mall_mission != null and mall_mission.interact(near):

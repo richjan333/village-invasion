@@ -145,6 +145,7 @@ func build() -> void:
 	preload("res://scripts/house_static_damage.gd").apply(self)
 	Destructible.setup(self)
 	Square.bake_nav(self)
+	preload("res://scripts/neighbor_missions.gd").attach(self)
 
 # ------------------------------------------------------------------ editable scenery
 # Houses, trees, fences, lamps ... placed with _prop() are generated here once (`-- --bake-scenery`) into scenes/scenery.tscn, a small text scene of
