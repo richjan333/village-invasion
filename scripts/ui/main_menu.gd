@@ -80,8 +80,8 @@ func _build_background() -> void:
 	var g := Gradient.new()      # the text side is darkened so the buttons read on any picture
 	g.set_color(0, Color(0.01, 0.04, 0.06, 0.94))
 	g.set_color(1, Color(0.01, 0.04, 0.06, 0.0))
-	g.set_offset(0, 0.25)
-	g.set_offset(1, 0.85)
+	g.set_offset(0, 0.22)
+	g.set_offset(1, 0.62)
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
