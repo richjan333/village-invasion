@@ -3,14 +3,17 @@ config_version=5
 [application]
 
 config/name="Invaze nad Lhotou (ČSSR 1984)"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
 
 GameInput="*res://scripts/game_input.gd"
+Settings="*res://scripts/settings.gd"
 Game="*res://scripts/game_state.gd"
 Sfx="*res://scripts/sfx.gd"
+Save="*res://scripts/save_game.gd"
+Pause="*res://scripts/ui/pause_menu.gd"
 
 [display]
 

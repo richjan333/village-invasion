@@ -11,6 +11,7 @@ var _done := false
 
 func _ready() -> void:
 	Game.state = Game.State.PLAY
+	Save.checkpoint("let")
 	level = FlightLevel.new()
 	level.name = "Flight"
 	add_child(level)

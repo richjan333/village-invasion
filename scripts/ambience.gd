@@ -173,6 +173,7 @@ func _ready() -> void:
 		_tour = 4.0
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = Settings.BUS_SFX
 		add_child(p)
 		_voices.append(p)
 
@@ -268,6 +269,7 @@ func _ensure_bed(bed: String) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = s
 	p.volume_db = -80.0
+	p.bus = Settings.BUS_SFX
 	add_child(p)
 	_beds[bed] = {"player": p, "gain": 0.0, "from": 0.0, "to": 0.0}
 

@@ -85,7 +85,8 @@ func say(text: String, seconds := 3.0) -> void:
 	caption.emit(text, seconds)
 
 func add_shake(amount: float) -> void:
-	shake.emit(amount)
+	if Settings.get_value("shake"):
+		shake.emit(amount)
 
 func level_min_x_value() -> float:
 	return level_min_x

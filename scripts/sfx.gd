@@ -11,6 +11,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
+		p.bus = Settings.BUS_SFX
 		add_child(p)
 		_players.append(p)
 
@@ -64,6 +65,7 @@ func start_loop(sound: String, volume_db := -6.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = s
 	p.volume_db = volume_db
+	p.bus = Settings.BUS_MUSIC if sound == "music" else Settings.BUS_SFX
 	add_child(p)
 	p.play()
 	_loops[sound] = p
