@@ -2,7 +2,7 @@ class_name P3ForestRun
 extends RefCounted
 # Part 3, the forest behind the farm as a run in the spirit of the woods in Limbo (long layered depth, hills, things to jump): four climbs and descents
 # (Nature.hill3, up to 6.4 m), fallen trunks to hop over, rusty gamekeeper's traps lying in the track, rock ledges, a pond in the first valley and a brook
-# after the second hill, both crossed on stones and a trunk (fall in and the hero is fished out on the bank he came from, a little the worse).
+# after the second hill, both crossed on stones (fall in and the hero is fished out on the bank he came from, a little the worse).
 # Existing models only (log, rock_*, fern); the traps and the water are plain boxes / discs.
 # Jump: 1.3 m high, ~3 m far at full speed, so hurdles are <= 0.7 m and gaps ~2 m.
 # Everything is in the forest's physical coordinates (Part2.phys_x), lane z = 0. Nothing here is solid across the whole lane depth: the aliens' steering goes round it.
@@ -13,9 +13,7 @@ const HURDLES := [[2263.0, 0.45, 4.0], [2317.0, 0.45, -8.0], [2392.0, 0.47, 6.0]
 	[2572.0, 0.47, -7.0], [2616.0, 0.45, 5.0], [2662.0, 0.45, -4.0], [2694.0, 0.47, 8.0]]      # x, scale of the `log` model (4 m long at 1.0), yaw
 const TRAPS := [2301.0, 2412.0, 2446.0, 2566.0, 2604.0, 2702.0]
 const LEDGES := [2322.0, 2586.0]      # two steps of stone (the second needs a jump); the first one used to stand on the rim of the pond (2344), the hero had to jump over it onto the bank before the first stone
-const STEP_WIDTH := 1.21
-const BRIDGE_LOG_SCALE := 0.8
-const BRIDGE_LOG_SEGMENT := 2.85
+const KIT := {"rock_a": [1.11, 1.0], "rock_b": [1.02, 1.0], "rock_moss": [1.93, 2.0]}
 static var falls := 0      # times the hero fell into the water (tests)
 
 static func _h(x: float, z := 0.0) -> float:
@@ -25,17 +23,29 @@ static func _slope_z(x: float, z := 0.0) -> float:
 	const EPS := 0.1
 	return atan((_h(x + EPS, z) - _h(x - EPS, z)) / (2.0 * EPS))
 
-# Each step is a full-width log bridge: [model, centre x, left edge, right edge].
+# Stone dimensions at the bowl floor; keep the top at a fixed height above water.
+static func _stone(model: String, pd: Array, variation := 1.0) -> Dictionary:
+	var floor_y := -float(pd[4]) - 0.15
+	var top := WATER_Y + 0.55
+	var sc := (top - floor_y) / float(KIT[model][1]) * variation
+	return {"w": minf(float(KIT[model][0]) * sc, 2.6) * 0.92, "sc": sc,
+		"by": top - float(KIT[model][1]) * sc, "top": top, "floor": floor_y}
+
+# [model, centre x, left edge, right edge, scale variation]; equal gaps from bank to bank.
 static func steps(pd: Array) -> Array:
-	var count := 7 if pd[1] - pd[0] > 12.0 else 2      # gaps stay under 2 m: the hero jumps about 3.2 m (SPEED 4.6, JUMP_VELOCITY 7.6, GRAVITY 22)
-	var widths := STEP_WIDTH * count
-	var span: float = (pd[1] - pd[0]) - 0.9      # the hazard runs from x0 + 0.45 to x1 - 0.45
-	var gap: float = maxf((span - widths) / (count + 1), 0.35)
+	var models: Array = ["rock_a", "rock_b", "rock_moss", "rock_a", "rock_b", "rock_moss", "rock_a", "rock_b"] if pd[1] - pd[0] > 12.0 else ["rock_a", "rock_b"]
+	var variations := [0.90, 0.92, 1.08, 0.96, 1.04, 0.94, 1.10, 1.02]
+	var widths := 0.0
+	for i in models.size():
+		widths += _stone(models[i], pd, variations[i % variations.size()]).w
+	var gap: float = (pd[1] - pd[0] - widths) / (models.size() + 1)
 	var out := []
-	var x: float = pd[0] + 0.45 + gap
-	for _i in count:
-		out.append(["log", x + STEP_WIDTH * 0.5, x, x + STEP_WIDTH])
-		x += STEP_WIDTH + gap
+	var x: float = pd[0] + gap
+	for i in models.size():
+		var variation: float = variations[i % variations.size()]
+		var w: float = _stone(models[i], pd, variation).w
+		out.append([models[i], x + w * 0.5, x, x + w, variation])
+		x += w + gap
 	return out
 
 # Where the scripted walk of the tests takes off (physical x): before each hurdle and trap, the rock steps, and at the edge of every stone in the water.
@@ -157,23 +167,12 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 	var water := k.cyl(Vector3(cx, WATER_Y, cz), 1.0, 0.012, Color("1f3a40"), false, Color("5b8a96"), 0.22, true)
 	water.scale = Vector3((x1 - x0) * 0.5 + 1.4, 1.0, zh + 0.6)
 	water.name = "ForestWater"
-	var bridge_steps := steps(pd)
-	for i in bridge_steps.size():
-		var s: Array = bridge_steps[i]
-		var yaw: float = [-5.0, 4.0, -3.0, 6.0][i % 4]
-		var slope: float = deg_to_rad([-2.0, 2.5, -1.0, 3.0][i % 4])
-		var length := zh * 2.0 / cos(deg_to_rad(yaw))
-		var pieces := maxi(1, ceili(length / BRIDGE_LOG_SEGMENT))
-		for piece in pieces:
-			var offset := -(pieces - 1) * BRIDGE_LOG_SEGMENT * 0.5 + piece * BRIDGE_LOG_SEGMENT
-			var at := Vector3(s[1] + sin(deg_to_rad(yaw)) * offset, 0.56 - 1.6106 * BRIDGE_LOG_SCALE, cz + cos(deg_to_rad(yaw)) * offset)
-			var trunk := k.prop("log", at, BRIDGE_LOG_SCALE, 90.0 + yaw, false)
-			if trunk:
-				trunk.position = at
-				trunk.rotation.x = slope
-		var bridge := k.solid(Vector3(s[1], 0.28, cz), Vector3(STEP_WIDTH, 0.56, length))
-		bridge.rotation.y = deg_to_rad(yaw)
-		bridge.rotation.z = slope
+	for s in steps(pd):
+		var model: String = s[0]
+		var st := _stone(model, pd, s[4])
+		k.prop(model, Vector3(s[1], st.by, -0.2), st.sc, fmod(s[1] * 13.0, 40.0) - 20.0, false)
+		var fl: float = st.floor
+		k.solid(Vector3(s[1], (st.top + fl) * 0.5, -0.2), Vector3(st.w, st.top - fl, 1.8))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4412 + int(x0)
 	for i in int((x1 - x0) * 0.5):
