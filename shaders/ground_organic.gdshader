@@ -13,6 +13,8 @@ uniform vec2 rut_z = vec2(-1.35, 1.05);
 uniform vec4 rut_color : source_color = vec4(0.3, 0.25, 0.2, 1.0);
 uniform vec4 mid_color : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float mid_z = -0.15;
+// The pond's mirror camera sits below the waterline: terrain under the water would hide the world above it, so that camera cuts it away (the main camera is always above clip_y).
+uniform float clip_y = -1000.0;
 varying vec3 v_wp;
 varying vec3 v_loc;
 
@@ -22,6 +24,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (CAMERA_POSITION_WORLD.y < clip_y && v_wp.y < clip_y) {
+		discard;
+	}
 	float a = texture(noise_tex, v_wp.xz * scale_a).r;
 	float b = texture(noise_tex, v_wp.xz * scale_b + vec2(0.37, 0.71)).r;
 	float n = (a - 0.5) * 1.0 + (b - 0.5) * 0.7;

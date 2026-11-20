@@ -58,6 +58,7 @@ static func lane_h(x: float, z: float) -> float:
 # route coordinates of the later zones, so they only exist while ZoneLes3 builds (`forest3`). The same at every z (a hill, not a bump of the lane),
 # a bit higher towards the back so the woods climb into the haze.
 static var forest3 := false
+static var clip_y := -1000.0      # the waterline of the part-3 ponds while the forest builds: the ground shader cuts what lies below it for the mirror camera (WaterReflect)
 const FOREST3_FLAT := 2716.0
 const HILLS3 := [[2252.0, 2314.0, 6.0], [2376.0, 2480.0, 6.4], [2506.0, 2630.0, 5.8], [2650.0, 2712.0, 3.2]]      # x from, x to, crest height (m); the first rise is short and steep (playtest 2026-11-09)
 # water: x0, x1, centre z, half z, depth, ramp (m of bank at each end)
@@ -180,6 +181,7 @@ static func ground_material(strength := 0.34, path := {}) -> ShaderMaterial:
 	m.shader = load("res://shaders/ground_organic.gdshader")
 	m.set_shader_parameter("noise_tex", noise_texture())
 	m.set_shader_parameter("strength", strength)
+	m.set_shader_parameter("clip_y", clip_y)
 	if not path.is_empty():
 		m.set_shader_parameter("path_color", path.color)
 		m.set_shader_parameter("path_z", float(path.z))

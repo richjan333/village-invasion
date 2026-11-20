@@ -793,7 +793,7 @@ func _dev_reload_seq(steps: PackedStringArray, out: String) -> void:
 	get_tree().quit()
 
 func _shot() -> void:
-	var pondshot := _flag("--pondshot") or _opt("--pondshot=") in ["pond", "brook"]
+	var pondshot := _flag("--pondshot") or _opt("--pondshot=") in ["pond", "brook", "hero"]
 	if pondshot and _opt("--part3=") == "les3":
 		await get_tree().create_timer(5.0).timeout
 		var nature = preload("res://scripts/part2/zones/nature.gd")
@@ -806,6 +806,17 @@ func _shot() -> void:
 		player.god = true
 		player.velocity = Vector3.ZERO
 		player.global_position = frame.to_global(Vector3(bank_x, bank_y, 0.0))
+		if _opt("--pondshot=") == "hero":      # dev: the hero stands on the third stone, the game camera stays as it is (the reflection as the player sees it)
+			var st: Array = preload("res://scripts/part3/zones/forest_run.gd").steps(pd)[2]
+			player.global_position = frame.to_global(Vector3(st[1], -0.42 + 0.6, -0.2))
+			player.reset_physics_interpolation()
+			cam.snap()
+			await get_tree().create_timer(3.0).timeout
+			if DisplayServer.get_name() != "headless":
+				get_viewport().get_texture().get_image().save_png(_opt("--shot="))
+			print("PONDSHOT hero")
+			get_tree().quit()
+			return
 		var center := frame.to_global(Vector3((pd[0] + pd[1]) * 0.5, 0.0, pd[2]))
 		var distance: float = maxf(14.0, float(pd[3]) * 3.0)
 		hud.visible = false

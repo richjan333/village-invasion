@@ -9,6 +9,7 @@ const HUT_X := 2408.0 + Part2.P3_EXTRA      # physical x (the forest is built in
 # x0 / x1 are PHYSICAL here: 2240 .. 2420 + P3_EXTRA. The route numbers of the zone stay 2240 .. 2420.
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	Nature.forest3 = true      # the hills and water bowls exist only while this zone builds
+	Nature.clip_y = P3ForestRun.WATER_Y
 	k.ground(x0, x1, Color("30443a"), -72.0, 12.0, Dressing.AMP_W).visible = false
 	Dressing.forest(k, x0, x1, Dressing.road_path(Color("8a8070")), true, -72.0)
 	# the woods are deep (rows reach z = -75) but thin: trunks stand far apart, none in the water
@@ -25,6 +26,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	P3Details.les3(k, HUT_X, x1)
 	P3Details.neighbours(k, x0, x1)
 	Nature.forest3 = false
+	Nature.clip_y = -1000.0
 
 # Design positions are physical x; the director wants route x.
 static func encounters() -> Array:

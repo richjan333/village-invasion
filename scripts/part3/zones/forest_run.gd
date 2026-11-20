@@ -167,6 +167,7 @@ static func _water(k: Part2Kit, pd: Array) -> void:
 	var water := k.cyl(Vector3(cx, WATER_Y, cz), 1.0, 0.012, Color("1f3a40"), false, Color("5b8a96"), 0.22, true)
 	water.scale = Vector3((x1 - x0) * 0.5 + 1.4, 1.0, zh + 0.6)
 	water.name = "ForestWater"
+	WaterReflect.attach(k.root, water, Vector2((x1 - x0) * 0.5 + 1.4, zh + 0.6), WATER_Y)
 	for s in steps(pd):
 		var model: String = s[0]
 		var st := _stone(model, pd, s[4])
