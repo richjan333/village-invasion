@@ -24,13 +24,13 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		k.prop("hay", Vector3(x, 0, -6.5), 1.1, x * 7, false, false)
 	# the farm buildings of the longer fields carry on along the road: a hay shed on the bank and a timber barn with a cart (docs/pole_stodoly)
 	ZoneFields.Ext.Barns.build(k.root, [["shed", 2072.0, -13.0], ["barn", 2166.0, -16.0]])
-	# Sparse roadside groves on both sides, away from the drivable lane.
+	# Roadside groves stay behind the player, clear of the camera.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1956
 	for i in 38:
 		var x := 1965.0 + i * 6.0
 		for side in [-1.0, 1.0]:
-			var z: float = side * rng.randf_range(9.0, 18.0)
+			var z: float = -rng.randf_range(9.0, 18.0)
 			var tree: String = ["oak", "pine", "oak2"][i % 3]
 			k.prop(tree, Vector3(x, Nature.height(x, z, Dressing.AMP_F), z), rng.randf_range(1.4, 2.2), rng.randf_range(0.0, 360.0), false, false)
 	# Low, non-solid obstacles: the ride handles their brief speed penalty.

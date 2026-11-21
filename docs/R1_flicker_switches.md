@@ -39,3 +39,7 @@ Příčina není prokázaná. Při porovnávání držet stejné místo, kameru 
 | Vyloučeno již konfigurací | `scripts/part2/part2_env.gd:28`, `:364`: SparseFireflies jsou vypnuté konstantou. `scripts/part2/zones/fields_details.gd:69`: světlo paprsku má konstantní emisi; `scripts/part2/zones/fields_motion.gd:31` pomalu pohybuje traktorem. | První efekt nevzniká; ostatní nesedí rychlým pulzem. Prach, enemy, FieldsDepthB, scatter, objemovou mlhu a trávu již vyloučil playtest. |
 
 Pro les začít `--no-fx-static-fireflies`, pro pole i les zopakovat s `--no-fx-bloom`, potom `--no-fx-fires` a `--no-fx-beams`. Zmizí-li jen halo po vypnutí bloomu, je nutné dále hledat jeho zdroj. Vypnutí jednotlivých efektů samo o sobě nedokazuje, že jde o jedinou příčinu.
+
+## Vlnitý terén
+
+`--no-fix-scatter-flats` vrátí původní ploché skvrny, kaluže a koleje GroundScatter na přírodním terénu. Standardně jsou odstraněny: jejich pevná výška nebo výška jen ve středu protíná vlnitý povrch; cestu dále vykresluje shader terénu. Rovné plochy se nemění. Jde o prokázaný geometrický průnik, nikoli dosud potvrzenou jedinou příčinu pozorovaného blikání; porovnejte stejné místo za běhu.

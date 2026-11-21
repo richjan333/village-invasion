@@ -111,6 +111,9 @@ static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
 		for type in 4:
 			if xf[type].is_empty():
 				continue
+			# Flat instances intersect undulating terrain; the terrain shader already paints the track.
+			if type == 2 and prof.ground is String and "--no-fix-scatter-flats" not in OS.get_cmdline_user_args():
+				continue
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true

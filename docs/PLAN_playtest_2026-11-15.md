@@ -201,3 +201,8 @@ Rich poslal 16 screenshotů věcí, které nesedí (`docs/playtest_2026-11-16/01
 **Stále otevřené:** R1 blikátka, N1 lokty u postav ÚV, N2 hospoda (gag v kódu nenalezen; Rich napíše metr), N5/J8 vetřelci při odchodu z JZD, B7 přesun Milana na travnatou odbočku, C4 motivace do obchoďáku, L4 přegenerovat obrázek přístřešku, R5 interiér talíře (texty a barvy), R6 letištní věž, R8 obchoďák (nápisy), část 4 a „sjednocení vzhledu“.
 
 **Rozhodnutí Richa 2026-11-17:** shrnutí důkazů („Zpráva pro ÚV“) po konci JZD se **nevrací**. **Otevřená otázka (později):** nechat důkazy ve hře, nebo je úplně odebrat (zasahuje ÚV, part2_evidence.gd, texty důkazů D1–D5, #23 vysvětlení důkazů).
+
+## 10. Nové nálezy 2026-11-21 (Rich; zatím nespouštět, jen jedno vlákno naráz)
+
+- **R1 blikání – nové vodítko:** bliká JEN na loukách a polích, kde je povrch vlnitý (např. u JZD). Podezření: z-fighting plochých překryvů (GroundScatter `Flat_*`, louže a koleje „lane wear“, záplaty pod trávou) na zvlněném terénu, nebo stínové akné na vlnách (shadow bias/normal bias slunce části 2/3). Postup: vrcholy překryvů kopírovat terén + offset, případně zvýšit normal bias; každou opravu s vypínačem.
+- **Stromy v kameře (Polní cesta, jízda Zetorem):** stromy u cesty se dostanou mezi kameru a hráče a zakryjí výhled listím. Řešení: odsunout stromy z pásu před kamerou (z > ~+2) v zone_zetor / pole3, nebo stromy v dráze kamery zprůhlednit/skrýt.

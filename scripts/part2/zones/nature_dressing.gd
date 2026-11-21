@@ -194,6 +194,8 @@ static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend
 			var x := rng.randf_range(start, end)
 			var z := rng.randf_range(4.5, 8.5) if i % 3 == 0 else -rng.randf_range(4.0, 14.0)
 			var s := rng.randf_range(0.7, 1.2) if z > 0.0 else rng.randf_range(1.0, 1.8)
+			if z > 1.5 and z <= 12.0:
+				z = -z
 			b.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_W) - 0.03, z), rng.randf() * TAU, s * 1.3, s))
 			bt.append(_tint(rng, dark))
 		# no oaks in the forest: the tall conifers are the pine rows (zone_forest.gd) and the spruce depth layers
