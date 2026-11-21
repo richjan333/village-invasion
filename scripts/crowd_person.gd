@@ -158,10 +158,11 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.z, dir.x), minf(delta * 9.0, 1.0))
 	var run := true      # arms up and flailing the whole time: the whole crowd is running for its life
+	var flail := 0.45 + 0.55 * clampf(_cur / maxf(_speed, 0.1), 0.0, 1.0)      # stopped on the path the arms stay up but wave less
 	if _arm and (run or _panic_mesh):      # arms are thrown up only when running for cover
-		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5
+		_arm.rotation.z = 2.4 + sin(_t * 11.0) * 0.5 * flail
 	if _rest_arm and (run or _panic_mesh):
-		_rest_arm.rotation.z = -2.2 + sin(_t * 11.0 + 0.7) * 0.45
+		_rest_arm.rotation.z = -2.2 + sin(_t * 11.0 + 0.7) * 0.45 * flail
 	if moving:
 		_step_in -= delta
 		if _step_in <= 0.0:

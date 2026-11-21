@@ -281,7 +281,7 @@ func _physics_process(delta: float) -> void:
 	_model.position.z = _vz
 	if cfg.get("ranged", false):
 		# ranged ones turn their gun toward the target's depth
-		var yaw := -signf(_model.scale.x) * atan2(_vz, maxf(absf(dx), 2.0)) if target else 0.0
+		var yaw := (-signf(_model.scale.x) * atan2(_vz, maxf(absf(dx), 2.0)) if target else 0.0) + _turn_yaw
 		_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 8.0, 1.0))
 	if _burst_left > 0 and _burst_cd <= 0.0:
 		_fire_projectile()
@@ -601,6 +601,9 @@ func _arena_clear_shot() -> bool:
 
 var _loco: Locomotion
 var _face := 1.0
+var _face_d := 1.0        # the drawn facing, follows _face through edge-on (a yaw toward the camera) when the enemy turns round
+var _turn_yaw := 0.0
+var _turning := false
 var _cannon_x := INF
 
 func _animate_walk(delta: float) -> void:
@@ -609,6 +612,7 @@ func _animate_walk(delta: float) -> void:
 	if _loco == null:
 		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
 		_loco.squash = 0.65          # pops up out of the street when it appears
+		_face_d = _face
 	var sp := Vector2(velocity.x, velocity.z).length()
 	var wind := 0.0
 	if cfg.get("melee", 0) > 0 and target and is_instance_valid(target):
@@ -616,7 +620,18 @@ func _animate_walk(delta: float) -> void:
 		wind = 1.0 if (gap < 2.4 and _attack_cd < 0.3) else 0.0      # anticipation before the strike
 	_loco.windup = lerpf(_loco.windup, wind, minf(delta * 14.0, 1.0))
 	_loco.update(delta, sp, is_on_floor(), velocity.y)
-	_loco.apply(1.0 if arena else _face)
+	# turning around: the body swings through facing the camera (~0.25 s) instead of mirroring in one frame
+	_face_d = move_toward(_face_d, _face, delta * 8.0)
+	var fd := _face_d if absf(_face_d) > 0.05 else 0.05 * _face
+	_turn_yaw = 0.0 if arena else -signf(fd) * (1.0 - minf(absf(fd), 1.0)) * (PI / 2.0)
+	_loco.apply(1.0 if arena else signf(fd))
+	if not arena and not cfg.get("ranged", false):
+		if absf(_turn_yaw) > 0.001:
+			_model.rotation.y = _turn_yaw
+			_turning = true
+		elif _turning:
+			_model.rotation.y = 0.0
+			_turning = false
 	if _charging and _heavy_telegraph > 0.0:
 		_model.scale.y *= 1.0 + 0.08 * sin(_t * 80.0)      # the body shakes while the cannon charges (after apply(), which rewrites the scale every frame)
 	if _loco.step_side >= 0 and sp > 1.0:

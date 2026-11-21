@@ -415,6 +415,8 @@ func _ready() -> void:
 		AuditScene.run(get_tree(), _opt("--audit="), _flag("--audit-mats"), _flag("--audit-look"))
 	if _opt("--audit-overlap=") != "" or _flag("--audit-overlap"):
 		AuditOverlap.run(get_tree(), _opt("--audit-overlap="))
+	if _opt("--audit-house=") != "" or _flag("--audit-house"):      # dev: furniture of Kája's house that grows into each other / the stairs / the lane (scripts/dev/audit_house.gd)
+		AuditHouse.run(get_tree(), _opt("--audit-house="))
 	if _opt("--audit-ray=") != "":
 		AuditScene.ray(get_tree(), _opt("--audit-ray="))
 	if _opt("--closeups=") != "":      # dev: close-up shots of named models, see scripts/dev/closeup_shots.gd
@@ -976,6 +978,11 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _opt("--shot-search=") != "":      # dev: with --shot-house, Kája searches a spot (bed, wardrobe, bundle, window ...) and the shot catches him at it (--shot-delay)
+		story.thought = true
+		cam.snap()
+		await get_tree().create_timer(0.3).timeout
+		story.interact(_it(_opt("--shot-search=")))
 	if _flag("--vbtest"):      # dev: loot the patrol car, then switch weapons and print the state
 		player.global_position.x = _vb_car.position.x
 		await _vb_car.search()
@@ -1361,6 +1368,7 @@ func _cycle() -> void:
 	cam.height = 1.1
 	cam.snap()
 	player.locked = true
+	player.script_in_place = true
 	player.script_speed = spd
 	await get_tree().create_timer(1.0).timeout
 	var period := 1.0 / (spd * Locomotion.STYLES["hero"].cpm)
@@ -2321,12 +2329,15 @@ func _introtest() -> void:
 	player.global_position = Vector3(-6.3, 0.05, 0)
 	await get_tree().create_timer(0.3).timeout
 	story.interact(_it("window"))      # optional: it neither blocks nor advances anything
-	await get_tree().create_timer(10.5).timeout
+	await get_tree().create_timer(11.5).timeout
 	if not story.looked or story.stage != "search" or story.thought:
 		fails.append("window look changed the story (stage=%s thought=%s)" % [story.stage, story.thought])
 	for id in ["bed", "wardrobe", "fridge", "sofa"]:
 		story.interact(_it(id))
-		await get_tree().create_timer(1.5).timeout
+		for w in 40:      # he walks to the spot, rummages and steps back (from the window the bed is 6 m away)
+			await get_tree().create_timer(0.25).timeout
+			if not story._busy and not player.locked:
+				break
 	if story.searched.size() != 4:
 		fails.append("searched count %d" % story.searched.size())
 	await get_tree().create_timer(5.0).timeout
@@ -2347,7 +2358,7 @@ func _introtest() -> void:
 	player.global_position = Vector3(-13.0, Level.F3 + 0.05, 0)
 	await get_tree().create_timer(0.5).timeout
 	story.interact(_it("bundle"))
-	await get_tree().create_timer(3.5).timeout
+	await get_tree().create_timer(6.0).timeout
 	if not player.has_gun or story.stage != "gun":
 		fails.append("gun not found (stage=%s)" % story.stage)
 	player.global_position = Vector3(-1.5, Level.F3 + 0.05, 0)
