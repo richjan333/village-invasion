@@ -1959,6 +1959,29 @@ func _milan_bushes() -> void:
 	for i in 9:
 		var model: String = ["oak", "fruit_tree", "pine"][i % 3]
 		_prop(model, Vector3(gx + rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-52.0, -66.0)), rng.randf_range(0.9, 1.4) if model != "pine" else rng.randf_range(1.8, 2.6), false, false)
+	# a grove on the far side of the green (Rich: "put trees there"): from the turned camera it stands behind the green and hides the long
+	# white roof and the bare yards where the houses went. Only on the -x side: the +x side is the cut-away toward the camera.
+	for i in 16:
+		var model: String = ["oak", "pine", "fruit_tree", "oak", "pine2"][i % 5]
+		var p := Vector3(gx - rng.randf_range(8.5, 17.0), 0, rng.randf_range(MILAN_GREEN.x + 4.0, MILAN_GREEN.y - 6.0))
+		var sc := rng.randf_range(1.2, 1.7) if model in ["oak", "fruit_tree"] else rng.randf_range(2.2, 3.0)
+		var t := _prop(model, p, sc, false, true)
+		if t:
+			t.rotation_degrees.y = rng.randf_range(0.0, 360.0)
+	for i in 12:      # a taller back row of pines and limes in front of the long white roof further back
+		var model: String = ["pine", "oak", "pine2"][i % 3]
+		var p := Vector3(gx - rng.randf_range(16.0, 26.0), 0, rng.randf_range(MILAN_GREEN.x - 2.0, MILAN_GREEN.y - 14.0))
+		_prop(model, p, rng.randf_range(2.6, 3.4) if model != "oak" else rng.randf_range(1.6, 2.1), false, false)
+	# the railway embankment (Ambient, z -46) stops 8 m short of the alley: its pale top with the rails read as a white roof behind the green;
+	# a bank of big bushes hides the cut end
+	for i in 9:
+		_prop("bush_round", Vector3(gx - rng.randf_range(6.0, 13.0), 0, rng.randf_range(-42.5, -50.0)), rng.randf_range(1.8, 2.4), false, false)
+	for i in 7:      # wide crowns right behind the thicket, so no roof shows between the trunks over the end of the alley
+		_prop(["oak", "fruit_tree"][i % 2], Vector3(gx - rng.randf_range(1.0, 11.0), 0, rng.randf_range(-50.0, -58.0)), rng.randf_range(1.3, 1.7), false, true)
+	for i in 10:      # tall spruces right in front of the flat white roof of the panel house behind (x ~ gx - 46) that the turned camera sees over the grove
+		_prop("pine", Vector3(gx - rng.randf_range(27.0, 38.0), 0, rng.randf_range(-36.0, -64.0)), rng.randf_range(3.6, 4.6), false, false)
+	for i in 10:      # undergrowth between the trunks
+		_prop("bush_round", Vector3(gx - rng.randf_range(8.0, 15.0), 0, rng.randf_range(MILAN_GREEN.x + 3.0, MILAN_GREEN.y - 4.0)), rng.randf_range(0.9, 1.4), false, false)
 
 # the footpath swings gently between the garden fences (less than a metre: it stays inside the hero's lane)
 func _path_dx(z: float) -> float:
@@ -1987,7 +2010,8 @@ func _milan_path_dressing() -> void:
 			var p := pr.global_position
 			var in_alley := absf(p.x - gx) < SIDE_OUT and p.z < -2.0 and p.z > -70.0
 			var round_green := FAMILY.has(pr.model) and absf(p.x - gx) > SIDE_OUT and absf(p.x - gx) < 10.0 and p.z < MILAN_GREEN.x + 3.0      # and behind it: the alley ends in a thicket
-			if (in_alley and String(pr.model).begins_with("car")) or round_green:
+			var pale_hill := pr.model == "hill" and absf(p.x - gx) < 45.0 and p.z < -50.0      # the turned camera saw their flat pale tops as a long white roof behind the green
+			if (in_alley and String(pr.model).begins_with("car")) or round_green or pale_hill:
 				pr.free()
 	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))      # grass between the garden fences
 	_milan_path(gx)
