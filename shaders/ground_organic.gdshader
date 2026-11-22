@@ -13,6 +13,8 @@ uniform vec2 rut_z = vec2(-1.35, 1.05);
 uniform vec4 rut_color : source_color = vec4(0.3, 0.25, 0.2, 1.0);
 uniform vec4 mid_color : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float mid_z = -0.15;
+// Forest track (2026-11-22): needle litter, mossy edges and roots across the dirt. 0 = plain field track.
+uniform float forest_floor = 0.0;
 // The pond's mirror camera sits below the waterline: terrain under the water would hide the world above it, so that camera cuts it away (the main camera is always above clip_y).
 uniform float clip_y = -1000.0;
 varying vec3 v_wp;
@@ -38,6 +40,21 @@ void fragment() {
 		albedo = mix(albedo, path_color.rgb * (1.0 + n * strength * 1.2), m * path_color.a);
 		float r = max(1.0 - smoothstep(0.12, 0.36, abs(v_loc.z - rut_z.x)), 1.0 - smoothstep(0.12, 0.36, abs(v_loc.z - rut_z.y)));
 		albedo = mix(albedo, rut_color.rgb * (1.0 + (b - 0.5) * 0.5), r * m * (0.75 + 0.25 * a));
+		if (forest_floor > 0.0) {
+			float c = texture(noise_tex, v_wp.xz * 4.3 + vec2(0.13, 0.57)).r;      // fine grain
+			float d = texture(noise_tex, v_wp.xz * 0.55 + vec2(0.61, 0.29)).r;     // patches
+			// rust-brown needle litter in drifts, darker humus between them
+			vec3 needles = vec3(0.30, 0.17, 0.08) * (0.8 + c * 0.6);
+			albedo = mix(albedo, needles, smoothstep(0.45, 0.7, d) * m * 0.75 * forest_floor);
+			albedo *= mix(1.0, 0.72 + c * 0.45, m * forest_floor);
+			// moss creeping in from the edges
+			float fringe = smoothstep(edge - 1.1, edge - 0.1, dz) * (1.0 - smoothstep(edge - 0.1, edge + 0.4, dz));
+			albedo = mix(albedo, vec3(0.14, 0.21, 0.09) * (0.8 + c * 0.5), fringe * smoothstep(0.35, 0.6, b) * forest_floor);
+			// roots snaking across the track: thin dark bands where a slanted stripe pattern meets a patch mask
+			float stripe = abs(fract(v_wp.x * 0.19 + v_loc.z * 0.07 + a * 1.4) - 0.5);
+			float root = (1.0 - smoothstep(0.012, 0.03, stripe)) * smoothstep(0.58, 0.66, d);
+			albedo = mix(albedo, vec3(0.11, 0.07, 0.04), root * m * forest_floor);
+		}
 		if (mid_color.a > 0.0) {
 			float g = 1.0 - smoothstep(0.2, 0.5, abs(v_loc.z - mid_z) + (b - 0.5) * 0.25);
 			albedo = mix(albedo, mid_color.rgb, g * m * 0.85);

@@ -7,11 +7,11 @@ const AMP_F := 0.85   # field undulation (m)
 const AMP_W := 1.0    # forest undulation (m)
 # The dirt tracks, painted into the terrain shader (Nature.ground_material) so they follow the bumps.
 const FIELD_PATH := {"color": Color("9a8860"), "z": 0.0, "half": 2.4, "ruts": [-1.35, 1.05], "rut_color": Color("72634a"), "mid_color": Color("7d8c47"), "mid_z": -0.15}
-const FOREST_PATH := {"color": Color("8a8070"), "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("4b4945")}
+const FOREST_PATH := {"color": Color("6f5a44"), "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("3e3226"), "forest": 1.0}      # earth brown with needles, moss and roots (was a grey gravel colour)
 
 # Part 3's field and forest roads: the same track in the road's own colour.
-static func road_path(color: Color) -> Dictionary:
-	return {"color": color, "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("5f5142")}
+static func road_path(color: Color, forest := 0.0) -> Dictionary:
+	return {"color": color, "z": -0.6, "half": 2.7, "ruts": [-1.85, 0.8], "rut_color": Color("5f5142") if forest == 0.0 else Color("45372a"), "forest": forest}
 
 static func _holder(k: Part2Kit, title: String) -> Node3D:
 	var n := Node3D.new()

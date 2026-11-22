@@ -91,6 +91,19 @@ static func pond_mask(x: float, z: float) -> float:
 	return m
 
 # Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
+# A log lying along x on the terrain (2026-11-22, Rich: logs stayed level on a slope): the mean height under its two ends and the
+# pitch in degrees (+: rising towards +x). For a Block.cyl along x use rotation_degrees.z = 90 + pitch.
+static func along_slope(x: float, z: float, length: float, amp := 0.28) -> Vector2:
+	var a := height(x - length * 0.5, z, amp)
+	var b := height(x + length * 0.5, z, amp)
+	return Vector2((a + b) * 0.5, rad_to_deg(atan2(b - a, length)))
+
+# The same across z (a log lying along z): rotation_degrees.x = 90 - pitch for a Block.cyl along z.
+static func across_slope(x: float, z: float, length: float, amp := 0.28) -> Vector2:
+	var a := height(x, z - length * 0.5, amp)
+	var b := height(x, z + length * 0.5, amp)
+	return Vector2((a + b) * 0.5, rad_to_deg(atan2(b - a, length)))
+
 static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
 	var d := maxf(absf(z) - LANE, 0.0)
 	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
@@ -189,6 +202,7 @@ static func ground_material(strength := 0.34, path := {}) -> ShaderMaterial:
 		var ruts: Array = path.ruts
 		m.set_shader_parameter("rut_z", Vector2(ruts[0], ruts[1]))
 		m.set_shader_parameter("rut_color", path.rut_color)
+		m.set_shader_parameter("forest_floor", float(path.get("forest", 0.0)))
 		if path.has("mid_color"):
 			m.set_shader_parameter("mid_color", path.mid_color)
 			m.set_shader_parameter("mid_z", float(path.mid_z))
