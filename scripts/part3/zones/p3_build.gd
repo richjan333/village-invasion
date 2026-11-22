@@ -94,8 +94,9 @@ static func hut(k: Part2Kit, x: float, title: String, lamp := true, phys := fals
 static func covers(k: Part2Kit, xs: Array, model := "sandbags", phys := false) -> void:
 	for x in xs:
 		if model == "logs":      # a pile of three logs (the forest has no sandbags)
+			var lie := Nature.along_slope(float(x), 1.5, 2.6, Dressing.AMP_W)      # the pile lies along the slope, not level
 			for i in 3:
-				k.cyl(Vector3(float(x), Nature.height(float(x), 1.5, Dressing.AMP_W) + 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338"))
+				k.cyl(Vector3(float(x), lie.x + 0.26 + (0.42 if i == 2 else 0.0), 1.3 + (0.42 if i == 1 else 0.0) - (0.0 if i == 2 else 0.0) + (0.21 if i == 2 else 0.0)), 0.26, 2.6, Color("6d5338")).rotation_degrees.z = 90.0 + lie.y
 		else:
 			var prop := k.prop(model, Vector3(float(x), Nature.height(float(x), 1.5, Dressing.AMP_F), 1.5), 1.0, 0, false)
 			if prop:

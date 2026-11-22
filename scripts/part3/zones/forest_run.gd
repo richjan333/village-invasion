@@ -80,7 +80,7 @@ static func _hurdle(k: Part2Kit, x: float, sc: float, yaw: float) -> void:
 	var trunk := k.prop("log", Vector3(x, y - 0.04, -0.3), sc, yaw, false)
 	var slope := _slope_z(x)
 	if trunk:
-		trunk.rotation.x = slope
+		trunk.rotation.z = slope      # the model lies along x: pitch it with the track (rotation.x tilted it sideways)
 	var blocker := k.solid(Vector3(x, y + 0.3, -0.3), Vector3(3.2 * sc, 0.6, 1.1))
 	blocker.rotation.z = slope
 	for dx in [-1.5, 1.3]:      # a fern at the ends so it does not stand alone

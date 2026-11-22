@@ -52,7 +52,8 @@ if [ -n "$src" ]; then
 		--exclude .git --exclude .godot --exclude '*.import' --exclude override.cfg --exclude work \
 		"$src"/ "$PC:${REMOTE_WT#\~/}/"
 else
-	"${SSH[@]}" "cd $REMOTE_REPO && git fetch -q origin && cd $REMOTE_WT && git checkout -q --detach origin/$branch 2>/dev/null || git checkout -q --detach $branch"
+	# -f: leftovers of an earlier -s run (uncommitted copies) are thrown away; untracked .import/.godot stay
+	"${SSH[@]}" "cd $REMOTE_REPO && git fetch -q origin && cd $REMOTE_WT && { git checkout -q -f --detach origin/$branch 2>/dev/null || git checkout -q -f --detach $branch; }"
 fi
 
 rhome=$("${SSH[@]}" 'echo $HOME')

@@ -1,9 +1,15 @@
 extends RefCounted
 # Hand-built landmarks, batched separately from the treeline.
 const Nature = preload("res://scripts/part2/zones/nature.gd")
-const WOOD := Color("51483d")
-const CUT := Color("a89570")
+const WOOD := Color("5a4330")      # bark brown (the old grey-brown read as concrete pipes in the night light)
+const CUT := Color("b8955e")
 const CYAN := Color("6be7d1")
+
+# A felled trunk along x pitched with the ground, its pale cut face at the +x end.
+static func _log(d: Part2Kit, c: Vector3, r: float, length: float, pitch: float) -> void:
+	d.cyl(c, r, length, WOOD).rotation_degrees.z = 90.0 + pitch
+	var dir := Vector3(cos(deg_to_rad(pitch)), sin(deg_to_rad(pitch)), 0.0)
+	d.cyl(c + dir * (length * 0.5 + 0.01), r * 0.85, 0.03, CUT).rotation_degrees.z = 90.0 + pitch
 
 static func build(k: Part2Kit) -> void:
 	var root := Node3D.new()
@@ -13,16 +19,16 @@ static func build(k: Part2Kit) -> void:
 	for x in [1558, 1594, 1622, 1640, 1698, 1720]:
 		stump(d, x, -3.4)
 		# Felled trunks flank the lane without trapping runners or the heavy.
-		var ty := 0.42 + Nature.height(x + 2.0, -3.6, 1.0)      # the track is bumpy: logs follow it
-		d.cyl(Vector3(x + 2, ty, -3.6), 0.4, 3.4, WOOD)
-		d.cyl(Vector3(x + 3.72, ty, -3.6), 0.33, 0.035, CUT)
+		var lie := Nature.along_slope(x + 2.0, -3.6, 3.4, 1.0)      # the track is bumpy: logs lie along it, not level
+		_log(d, Vector3(x + 2, 0.38 + lie.x, -3.6), 0.4, 3.4, lie.y)
 	# Low log cover at roughly twelve-metre intervals, clear of the heavy lane.
 	# The range metadata is for the integrator; Part2Kit has no active-cover API.
 	for x in [1564, 1576, 1588, 1600, 1612, 1624, 1636, 1648, 1680, 1694]:
-		var cy := 0.48 + Nature.height(float(x), -2.3, 1.0)
-		d.cyl(Vector3(x, cy, -2.3), 0.48, 3.4, WOOD)
-		d.cyl(Vector3(x + 1.72, cy, -2.3), 0.4, 0.025, CUT)
+		var lie := Nature.along_slope(float(x), -2.3, 3.4, 1.0)
+		var cy := 0.44 + lie.x
+		_log(d, Vector3(x, cy, -2.3), 0.48, 3.4, lie.y)
 		var cover := d.solid(Vector3(x, cy, -2.3), Vector3(3.4, 0.96, 0.96))
+		cover.rotation_degrees.z = lie.y
 		cover.name = "ForestLogCover%d" % x
 		cover.set_meta("cover_range", Vector2(x - 1.7, x + 1.7))
 	for i in range(13):

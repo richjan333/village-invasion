@@ -85,7 +85,7 @@ static func les3(k: Part2Kit, hut_x: float, x_end: float) -> void:      # physic
 	_timber_pile(d, Vector3(2404.0, _y(2404.0, -4.8), -4.8), "211")
 	_timber_pile(d, Vector3(2548.0, _y(2548.0, -4.7), -4.7), "214")
 	_high_seat(d, Vector3(2620.0, _y(2620.0, -8.8), -8.8))
-	D.sign_post(d, Vector3(2300.0, _y(2300.0, -3.6), -3.6), "NAUČNÁ STEZKA\nDUBOVÁ STRÁŇ 2 km", 1.7, 0.6, Color("e9e4d4"), Color("2f5a3a"))
+	D.sign_post(d, Vector3(2300.0, _y(2300.0, -3.6), -3.6), "NAUČNÁ STEZKA\nSMRKOVÁ STRÁŇ 2 km", 1.7, 0.6, Color("e9e4d4"), Color("2f5a3a"))
 	# the gamekeeper's yard: firewood under the eaves, a chopping block with an axe, a kennel, antlers over the door
 	for j in 5:
 		for i in 6:
@@ -603,9 +603,11 @@ static func _timber_pile(d: Part2Kit, p: Vector3, number: String) -> void:
 		for i in count:
 			var lx := p.x - 1.0 + i * 0.5 + row * 0.25
 			var ground_delta := _y(lx, p.z) - _y(p.x, p.z)
+			var across := D.Nature.across_slope(lx, p.z, 4.2, D._amp) if D._amp > 0.0 else Vector2.ZERO      # lies along the slope across z
 			var log := d.cyl(Vector3(lx, p.y + ground_delta + 0.25 + row * 0.42, p.z), 0.24, 4.2, Color("7a5e40"), false)
-			log.rotation_degrees = Vector3(90, 0, _slope_z(lx, p.z))
-			d.cyl(log.position + Vector3(0, 0, 2.11), 0.22, 0.02, Color("c9a870"), false).rotation_degrees.x = 90
+			log.rotation_degrees = Vector3(90.0 - across.y, 0, 0)
+			var tip := Vector3(0, sin(deg_to_rad(across.y)), cos(deg_to_rad(across.y))) * 2.11
+			d.cyl(log.position + tip, 0.22, 0.02, Color("c9a870"), false).rotation_degrees.x = 90.0 - across.y
 	d.label(number, p + Vector3(-0.5, 0.25, 2.14), 44, 0.003, Color("c8423a"), Color("c9a870"))
 
 static func _spreader(d: Part2Kit, p: Vector3) -> void:

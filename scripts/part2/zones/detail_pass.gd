@@ -774,9 +774,11 @@ static func round2_forest(k: Part2Kit) -> void:
 		# a big fallen trunk with a root plate, and a stacked log pile
 		var tx := xa + _rx(rng, 4.0, 18.0)
 		var tz := -3.8 - _rx(rng, 0.0, 1.5)
-		var trunk := d.cyl(Vector3(tx, _y(tx, tz) + 0.5, tz), 0.5, 5.0, Color("5b4a38"))
-		trunk.rotation_degrees.z = _rx(rng, -6, 6)
-		d.cyl(Vector3(tx - 2.5, _y(tx, tz) + 0.55, tz), 0.48, 0.03, Color("c9a870")).rotation_degrees.z = 0
+		var pitch := rad_to_deg(atan2(_y(tx + 2.5, tz) - _y(tx - 2.5, tz), 5.0))      # lies along the slope (it stood upright before: z = ±6° replaced the lying 90°)
+		_rx(rng, -6, 6)      # keeps the random sequence of the rest of the chunk
+		var trunk := d.cyl(Vector3(tx, (_y(tx - 2.5, tz) + _y(tx + 2.5, tz)) * 0.5 + 0.45, tz), 0.5, 5.0, Color("5b4a38"))
+		trunk.rotation_degrees.z = 90.0 + pitch
+		d.cyl(Vector3(tx - 2.5 * cos(deg_to_rad(pitch)), _y(tx - 2.5, tz) + 0.45, tz), 0.48, 0.03, Color("c9a870")).rotation_degrees.z = 90.0 + pitch
 		d.box(Vector3(tx + 2.6, _y(tx, tz) + 0.9, tz), Vector3(0.12, 1.4, 1.5), Color("4a3e30")).rotation_degrees.z = 12
 		glow_moss(d, rng, Vector3(tx, 0, tz + 0.5), 5))
 
