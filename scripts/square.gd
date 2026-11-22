@@ -57,6 +57,7 @@ static func build(L: Level) -> void:
 	_edge_details(L)
 	_entrance_markers(L)
 	_polish(L)
+	_life(L)
 	var strikes := Node3D.new()
 	strikes.set_script(preload("res://scripts/visual/square_strikes.gd"))
 	strikes.name = "ShipStrikeWarnings"
@@ -541,6 +542,164 @@ static func _polish(L: Level) -> void:
 	L.add_child(flag_node)
 	for i in 3:
 		L._label(["OBČANÉ, VPŘED!", "ZA MÍR A SOCIALISMUS", "PŘÁTELSTVÍ NÁRODŮ"][i], Vector3(X0 + sx(25.0) + i * 14.0, 6.8, -28.18), 58, 0.006, Color(1.0, 0.9, 0.68), Color(0.4, 0.03, 0.04))
+
+# 2026-11-22 (Rich: "look at the square and improve it"): seen from the top-down arena camera it was one pale grid with a few props.
+# The paving gets granite bands that cut it into fields like a real town square, the fight leaves scorch marks and
+# scattered leaflets, May Day pennants hang over the front and back edge and an overturned vegetable stall spills in a corner.
+# All of it is flat or out of reach: no colliders, nothing in the aliens' navigation, nothing on the route ribbon or the rocket's rings.
+static func _life(L: Level) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1990
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var granite := Color(0.5, 0.48, 0.46)
+	var y := 0.036      # band tops at 0.046: above the paving (0.025), below the route ribbon (0.07); clear of the rings by the keep-out
+	var bx0 := X0 + 0.6
+	var bx1 := X1 - 0.6
+	var bz0 := ZB + 4.0
+	var bz1 := ZF - 0.6
+	# the frame and the cross bands (fields about 11 x 9 m)
+	var xs: Array[float] = [bx0, bx1]
+	var cols := 6
+	for i in range(1, cols):
+		xs.append(bx0 + (bx1 - bx0) * float(i) / cols)
+	for x in xs:
+		_band(st, x, bz0, x, bz1, 0.9, y, granite)
+	for z in [bz0, -12.0, -21.5, bz1]:
+		_band(st, bx0, z, bx1, z, 0.9, y, granite)
+	# scorch marks and craters from the strikes
+	var placed := 0
+	var guard := 0
+	while placed < 11 and guard < 200:
+		guard += 1
+		var p := Vector3(rng.randf_range(X0 + 3.0, X1 - 3.0), 0.0, rng.randf_range(ZB + 6.0, ZF - 2.0))
+		if _off_limits(p, 2.6):
+			continue
+		var r := rng.randf_range(0.9, 1.6)
+		# soot fading out to the paving (three flat rings), the black core, a few loose chips
+		_disc(st, Vector3(p.x, 0.048, p.z), r * 1.35, Color(0.56, 0.53, 0.5))
+		_disc(st, Vector3(p.x, 0.052, p.z), r, Color(0.4, 0.37, 0.35))
+		_disc(st, Vector3(p.x, 0.056, p.z), r * 0.6, Color(0.22, 0.2, 0.19))
+		_disc(st, Vector3(p.x + rng.randf_range(-0.15, 0.15), 0.06, p.z + rng.randf_range(-0.15, 0.15)), r * 0.28, Color(0.08, 0.07, 0.07))
+		for k in 4:
+			var a := rng.randf() * TAU
+			var d := r * rng.randf_range(1.1, 1.6)
+			_box(st, Vector3(p.x + cos(a) * d, 0.07, p.z + sin(a) * d), Vector3(0.22, 0.06, 0.16), Color(0.66, 0.64, 0.6))
+		placed += 1
+	# leaflets ("OBČANÉ, ZACHOVEJTE KLID") blown over the paving
+	for i in 140:
+		var p := Vector3(rng.randf_range(X0 + 1.0, X1 - 1.0), 0.06 + rng.randf() * 0.004, rng.randf_range(ZB + 5.0, ZF - 0.5))
+		if _off_limits(p, 0.4):
+			continue
+		var c: Color = [Color(0.95, 0.93, 0.86), Color(0.98, 0.85, 0.55), Color(0.85, 0.3, 0.28)][i % 3]
+		_quad_flat(st, p, Vector2(0.32, 0.22), rng.randf() * TAU, c)
+	# an overturned vegetable stall in the front right corner, cabbages and apples rolling out
+	var sx0 := X1 - 6.5
+	var sz0 := 5.2
+	_box(st, Vector3(sx0, 0.45, sz0), Vector3(2.6, 0.9, 1.2), Color(0.55, 0.36, 0.2))
+	_box(st, Vector3(sx0 + 0.2, 1.05, sz0 + 0.9), Vector3(2.9, 0.08, 1.6), Color(0.85, 0.82, 0.78))      # the striped awning on the ground
+	for k in 4:
+		_box(st, Vector3(sx0 - 1.1 + k * 0.75, 1.1, sz0 + 0.9), Vector3(0.36, 0.09, 1.62), Color(0.78, 0.2, 0.18))
+	for k in 18:
+		var a := rng.randf_range(-1.2, 1.4)
+		var d := rng.randf_range(1.0, 4.0)
+		var g := k % 3 != 0
+		_cylinder_vertical(st, Vector3(sx0 - cos(a) * d, 0.15, sz0 - absf(sin(a)) * d - 0.3), 0.17 if g else 0.09, 0.3 if g else 0.16, Color(0.48, 0.66, 0.3) if g else Color(0.8, 0.18, 0.15))
+	# May Day pennants on strings along the front and the back edge (thin, high: they never hide the fight); own mesh, unshaded and two-sided
+	var flags := SurfaceTool.new()
+	flags.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for line in [[ZF - 1.2, 5.6], [ZB + 6.5, 7.2]]:
+		var lz: float = line[0]
+		var top: float = line[1]
+		for px in [X0 + 0.5, X1 - 0.5]:
+			_box(st, Vector3(px, top * 0.5, lz), Vector3(0.12, top, 0.12), Color(0.8, 0.8, 0.82))
+		var n := 44
+		for i in n:
+			var t := float(i) / (n - 1)
+			var x := lerpf(X0 + 0.5, X1 - 0.5, t)
+			var sag := 1.4 * 4.0 * t * (1.0 - t)
+			var hy := top - 0.15 - sag
+			_box(st, Vector3(x, hy + 0.05, lz), Vector3((X1 - X0) / n, 0.03, 0.03), Color(0.2, 0.2, 0.2))
+			var c: Color = [Color(0.85, 0.12, 0.14), Color(0.95, 0.95, 0.95), Color(0.15, 0.3, 0.7)][i % 3]
+			_pennant(flags, Vector3(x, hy, lz), 0.55, c)
+	var mesh := ArrayMesh.new()
+	st.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.004, true, true))
+	st.commit(mesh)
+	var mi := MeshInstance3D.new()
+	mi.name = "SquareLife"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_to_group("level_code")
+	L.add_child(mi)
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.vertex_color_use_as_albedo = true
+	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	flags.set_material(fm)
+	var fmesh := ArrayMesh.new()
+	flags.commit(fmesh)
+	var fi := MeshInstance3D.new()
+	fi.name = "SquarePennants"
+	fi.mesh = fmesh
+	fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fi.add_to_group("level_code")
+	L.add_child(fi)
+
+# the rocket's rings, the paving route ribbon and the strike warning circles stay clean
+static func _off_limits(p: Vector3, r: float) -> bool:
+	if Vector2(p.x - ROCKET.x, p.z - ROCKET.z).length() < 11.5 + r:
+		return true
+	if absf(p.x - UV_X) < 6.2 + r and p.z < 9.0:
+		return true
+	for dz in DANGER_ZONES:
+		if Vector2(p.x - dz.x, p.z - dz.z).length() < 3.0 + r:
+			return true
+	return false
+
+# a flat granite strip from (x0, z0) to (x1, z1), skipping the rocket's rings and the route ribbon
+static func _band(st: SurfaceTool, x0: float, z0: float, x1: float, z1: float, w: float, y: float, c: Color) -> void:
+	var steps := int(maxf(absf(x1 - x0), absf(z1 - z0)) / 1.0) + 1
+	for i in steps:
+		var t0 := float(i) / steps
+		var t1 := float(i + 1) / steps
+		var a := Vector3(lerpf(x0, x1, t0), y, lerpf(z0, z1, t0))
+		var b := Vector3(lerpf(x0, x1, t1), y, lerpf(z0, z1, t1))
+		var m := (a + b) * 0.5
+		if _off_limits(m, w * 0.5):
+			continue
+		var size := Vector3(absf(b.x - a.x), 0.02, w) if z0 == z1 else Vector3(w, 0.02, absf(b.z - a.z))
+		_box(st, m, size, c.lightened((sin(m.x * 3.1 + m.z * 1.7) * 0.5 + 0.5) * 0.06))
+
+static func _disc(st: SurfaceTool, c: Vector3, r: float, col: Color) -> void:
+	var seg := 14
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var rr0 := r * (0.85 + 0.15 * sin(a0 * 3.0 + r))
+		var rr1 := r * (0.85 + 0.15 * sin(a1 * 3.0 + r))
+		for v in [c, c + Vector3(cos(a0) * rr0, 0, sin(a0) * rr0), c + Vector3(cos(a1) * rr1, 0, sin(a1) * rr1)]:      # winding as _box's top face
+			st.set_color(col)
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+
+static func _quad_flat(st: SurfaceTool, c: Vector3, size: Vector2, yaw: float, col: Color) -> void:
+	var ax := Vector3(cos(yaw), 0, sin(yaw)) * size.x * 0.5
+	var az := Vector3(-sin(yaw), 0, cos(yaw)) * size.y * 0.5
+	var p := [c - ax - az, c + ax - az, c + ax + az, c - ax + az]
+	for idx in [0, 1, 2, 0, 2, 3]:      # winding as _box's top face
+		st.set_color(col)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(p[idx])
+
+static func _pennant(st: SurfaceTool, top: Vector3, h: float, col: Color) -> void:
+	var w := 0.32
+	var tip := top + Vector3(0, -h * 0.7, h * 0.7)      # blown toward the camera, so the top-down view sees its face, not its edge
+	for face in [[top + Vector3(-w, 0, 0), top + Vector3(w, 0, 0), tip]]:      # the material is two-sided
+		var n: Vector3 = (face[1] - face[0]).cross(face[2] - face[0]).normalized()
+		for v in face:
+			st.set_color(col)
+			st.set_normal(n)
+			st.add_vertex(v)
 
 static func _box(st: SurfaceTool, center: Vector3, size: Vector3, col: Color) -> void:
 	var h := size * 0.5
