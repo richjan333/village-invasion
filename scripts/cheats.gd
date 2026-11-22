@@ -25,8 +25,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			spawner.active = not spawner.active
 			Game.say("CHEAT: útočníci %s" % ("zapnuti" if spawner.active else "vypnuti"), 1.6)
 		KEY_F5:
-			var part: String = (get_parent() as Node).skip_to_next_part()
-			Game.say("CHEAT: další část – " + part if part != "" else "CHEAT: dál už se přeskočit nedá", 1.6)
+			_skip_part()
 		KEY_F10:
 			player.heal(Player.MAX_HEALTH)
 			player.ammo = player.max_ammo
@@ -44,6 +43,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F9:
 			Enemy.death_style = "D" if Enemy.death_style == "A" else "A"
 			Game.say("CHEAT: smrt vetřelců styl %s" % Enemy.death_style, 1.6)
+
+# F5: the next part. Parts that build their world on the way go under the loading screen.
+func _skip_part() -> void:
+	var main := get_parent() as Node
+	var next: String = main.peek_next_part()
+	var heavy: bool = next != "" and main.skip_is_heavy(next) and Loading.active() and not Loading.is_busy()
+	if heavy:
+		await Loading.cover(next)
+	var part: String = main.skip_to_next_part()
+	if heavy:
+		await Loading.uncover()
+	Game.say("CHEAT: další část – " + part if part != "" else "CHEAT: dál už se přeskočit nedá", 1.6)
 
 func set_god(on: bool) -> void:
 	player.god = on

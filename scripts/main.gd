@@ -81,6 +81,18 @@ func _skip_stage_now() -> int:
 			now = i
 	return now
 
+# The part F5 would go to ("" = none) and whether it builds a part of the world on the way (then F5 goes under the loading screen).
+func peek_next_part() -> String:
+	if _uv_scene_started and not Game.part2:
+		return ""
+	var next := _skip_stage_now() + 1
+	return SKIP_STAGES[next] if next < SKIP_STAGES.size() else ""
+
+func skip_is_heavy(part: String) -> bool:
+	if START_PARTS.has(part) or part == "uv":
+		return false
+	return not Game.part2 or (Part3Story.SPOTS.has(part) and not Game.part3)
+
 # Returns the name of the part the hero was moved to ("" when there is no next part right now).
 func skip_to_next_part() -> String:
 	if _uv_scene_started and not Game.part2:
@@ -673,7 +685,7 @@ func _process(delta: float) -> void:
 			return
 		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
 			if not Save.retry_from_autosave():      # a run from the menu goes on from its autosave, anything else starts the scene again
-				get_tree().reload_current_scene()
+				Loading.reload_scene(current_stage())      # under the loading screen (or plain when it is off)
 		return
 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
 		var near := level.nearest_interactable()

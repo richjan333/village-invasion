@@ -277,7 +277,7 @@ func to_menu() -> void:
 func _enter_game() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
+	Loading.go_to_scene(GAME_SCENE, String(pending.get("stage", "")))      # the loading screen of the stage (a new game: the first part)
 
 # Main calls this before it reads its arguments: the flags that put the hero where the save was made.
 func start_args() -> Array:
