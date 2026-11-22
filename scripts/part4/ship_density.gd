@@ -159,8 +159,12 @@ static func _floor_mat() -> StandardMaterial3D:
 	return m
 
 # ------------------------------------------------------------ one room
+# Each room has its own tone of plates and floor (2026-11-22: all rooms read as one long lavender corridor), matched by the light wash
+# of ShipRooms: A steel blue, the lab sea green, B the old violet, the reactor tower rust red, the cow hall warm straw, C (engine room) bronze.
+const ROOM_TONE := {"A": "3e5f8c", "LAB": "3c7a66", "B": "54546b", "TOWER": "7c4846", "HALL": "806644", "C": "7c5a3c"}
+
 static func _room(parent: Node3D, x0: float, x1: float, h: float, tag: String, rng: RandomNumberGenerator) -> void:
-	var tone := Color("54546b")
+	var tone := Color(String(ROOM_TONE.get(tag, "54546b")))
 	_wall_plates(parent, x0, x1, h, tone, rng, tag in ["A", "B", "C"])
 	_floor_tiles(parent, x0, x1, tone, rng)
 	if tag != "TOWER":      # the reactor tower has its own core, floors and stairs: no girders or catwalk through them (2026-11-15: its back wall was a bare slab)
