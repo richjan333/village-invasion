@@ -378,8 +378,8 @@ func _process(delta: float) -> void:
 	if _granny:
 		var lean := clampf(lerpf(_lean, k, minf(delta * 4.0, 1.0)), 0.0, 1.0)
 		_lean = lean
-		_granny.position.x = 1.95 - 0.8 * lean
-		_granny.rotation.z = -0.1 * lean      # the mirrored model leans toward the sofa with a negative angle
+		_granny.position.x = 1.95 - 0.3 * lean      # she bends over the sofa (a rigid figure gliding 0.8 m without a step looked like a slide)
+		_granny.rotation.z = -0.22 * lean      # the mirrored model leans toward the sofa with a negative angle
 		if _prop:
 			_prop.position.y = PROP_IN_HAND.y - 0.12 * lean + (0.04 * sin(_t * 9.0) if _hand == "dab" and treat else 0.0)
 			if _hand == "wrap" and treat:

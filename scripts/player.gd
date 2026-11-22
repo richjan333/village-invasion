@@ -55,7 +55,11 @@ var dead := false
 var locked := false        # intro / cutscenes
 var riding := false        # on a vehicle that places him (Zetor ride): locked in place, but he still aims and shoots
 var script_speed := 0.0    # walk-cycle speed while a cutscene moves the hero
+var script_in_place := false   # dev (--cycle): the walk cycle runs at script_speed although nothing moves him
 var stair_gait := false     # cutscene: lifted knees on a flight of stairs
+var cutscene_lean := 0.0     # cutscene: extra spine pitch (- bends forward over a drawer, a bed, a bundle)
+var cutscene_head := 0.0     # cutscene: extra head pitch (+ looks up at a shelf / out of the window)
+var cutscene_squat := 0.0    # cutscene: 0 standing .. 1 down on his haunches (thighs forward, knees folded, hips lowered; the feet stay put)
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
 var has_gun := true
 const SLING_ANGLE := 2.35      # the rifle over the shoulder: barrel up and behind (radians in the gun pivot's plane)
@@ -1108,6 +1112,31 @@ var _drive_acc := 0.0          # acceleration the controls gave this step (not t
 var _drive_acc_v := Vector2.ZERO   # the same on the square, in X / Z
 var _face_s := 1.0             # the drawn facing: follows `facing` through edge-on when turning around
 var _skid_t := 0.0
+var _cine_last := Vector3.INF     # where the hero stood last frame while a cutscene moves him (measured walk speed)
+var _cine_acc_d := 0.0
+var _cine_acc_t := 0.0
+var _walk_s := 0.0              # the walk speed the legs and arms animate at this frame
+var _cine_speed := 0.0           # smoothed horizontal speed the cutscene really moves him at: the walk cycle follows it, so the feet do not slide or tread on the spot
+
+# Cutscenes set script_speed > 0 to say "he walks"; how fast the feet step comes from how fast the tweens actually carry him (a turn on the spot or a pause
+# with script_speed still set is an idle, a slow tween a slow walk). Riding and lying keep the plain value.
+func _cine_walk_speed(delta: float) -> float:
+	var p := global_position
+	if _cine_last != Vector3.INF:
+		_cine_acc_d += Vector2(p.x - _cine_last.x, p.z - _cine_last.z).length()
+		_cine_acc_t += delta
+	_cine_last = p
+	if absf(script_speed) <= 0.3 or _lying or script_in_place:
+		_cine_speed = 0.0
+		_cine_acc_d = 0.0
+		_cine_acc_t = 0.0
+		return script_speed
+	if _cine_acc_t >= 0.1:      # tweens move him on idle frames, this runs on physics ticks: measure over a few ticks
+		var meas := _cine_acc_d / _cine_acc_t
+		_cine_speed = lerpf(_cine_speed, minf(meas, 4.5), 0.6)
+		_cine_acc_d = 0.0
+		_cine_acc_t = 0.0
+	return signf(script_speed) * (_cine_speed if _cine_speed > 0.25 else 0.0)
 
 # Braking hard: puffs of dust from the planted heel.
 func _skid_dust(delta: float) -> void:
@@ -1118,6 +1147,9 @@ func _skid_dust(delta: float) -> void:
 		Fx.burst(global_position + ahead + Vector3(0.0, 0.04, 0.0), Color(0.8, 0.66, 0.52), 2, 0.9, 0.05, 0.3, 2.5)
 
 func _turn_facing(delta: float) -> float:
+	if _turn_hold > 0.0:
+		_turn_hold -= delta
+		return _face_s
 	_face_s = move_toward(_face_s, float(facing), delta * FLIP_RATE)
 	return _face_s if absf(_face_s) > 0.12 else 0.12 * float(facing)
 
@@ -1130,10 +1162,10 @@ func _stair_gait() -> void:
 		var u := fposmod(_loco.phase + 0.5 * k, 1.0)
 		var thigh: float
 		var flex: float
-		if u < 0.5:
+		if u < 0.5:      # swing: from the pushed-back end of the stance up onto the next tread (the ends meet, no snap per cycle)
 			var t := u * 2.0
-			thigh = 0.25 + 0.95 * sin(t * PI)
-			flex = 1.25 * sin(t * PI)
+			thigh = -0.30 + 0.55 * t + 0.95 * sin(t * PI)
+			flex = 0.12 + 1.13 * sin(t * PI)
 		else:
 			var t := (u - 0.5) * 2.0
 			thigh = 0.25 - 0.55 * t
@@ -1142,18 +1174,30 @@ func _stair_gait() -> void:
 		Rig.set_knee(leg, flex)
 
 # A scripted about-face: the body swings through the view toward the camera and settles mirrored (no flat edge-on squeeze).
+# First half: he turns from his profile toward the camera (still drawn the old way), then the drawing flips (invisible face-on) and he turns on into the new profile.
+var _turn_hold := 0.0      # seconds the drawn facing must not follow `facing` yet (the first half of a scripted turn)
+var _turn_tw: Tween
+
 func turn_to(dir: int, dur := 0.32) -> void:
 	if dir == facing and absf(_face_s - float(dir)) < 0.01:
 		return
+	var old := -dir
 	facing = dir
-	_face_s = float(dir)
-	var tw := create_tween()
-	_model.rotation.y = -float(dir) * (PI / 2.0)
-	tw.tween_property(_model, "rotation:y", 0.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if _turn_tw and _turn_tw.is_valid():
+		_turn_tw.kill()
+	_face_s = float(old)
+	_turn_hold = dur * 0.5
+	_turn_tw = create_tween()
+	_turn_tw.tween_property(_model, "rotation:y", -float(old) * (PI / 2.0), dur * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_turn_tw.tween_callback(func():
+		_turn_hold = 0.0
+		_face_s = float(dir)
+		_model.rotation.y = -float(dir) * (PI / 2.0))
+	_turn_tw.tween_property(_model, "rotation:y", 0.0, dur * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _civilian_pose() -> void:
 	if (has_gun and not slung) or _civil_arm == null or _arm_b == null: return
-	var speed := minf(absf(script_speed) if locked else absf(velocity.x), 3.0)
+	var speed := minf(absf(_walk_s) if locked else absf(velocity.x), 3.0)
 	var swing := sin(_loco.phase * TAU) * speed * .26 * _upper.arm_swing
 	_civil_arm.rotation.z = swing + cutscene_arms.x
 	_arm_b.rotation.z = -swing + cutscene_arms.y
@@ -1165,6 +1209,11 @@ func _animate(delta: float) -> void:
 		_loco = Locomotion.new(_model, "hero")
 	_model.position.z = lerpf(_model.position.z, -0.3 if (in_cover and not exposed) else 0.0, delta * 12.0)
 	_cover_dip = lerpf(_cover_dip, -0.16 if (in_cover and not exposed and is_on_floor()) else 0.0, minf(delta * 12.0, 1.0))      # squats right down behind the pile
+	if locked and not riding:
+		_walk_s = _cine_walk_speed(delta)
+	else:
+		_cine_last = Vector3.INF
+		_walk_s = script_speed
 	_civilian_pose()
 	if slung:
 		_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, SLING_ANGLE, minf(delta * 10.0, 1.0))
@@ -1172,15 +1221,26 @@ func _animate(delta: float) -> void:
 	var face := _turn_facing(delta)
 	if locked and not riding:
 		if script_speed > 0.3 or not _lying:
-			_loco.update(delta, script_speed, true, 0.0, 0.0)
+			_loco.update(delta, _walk_s, true, 0.0, 0.0)
 			_loco.apply(signf(face), 1.0, not _lying and not _standing)
 			if stair_gait:
 				_stair_gait()
 			if not _lying and not _standing:
-				_upper.update(delta, _loco, script_speed, 0.0, has_gun and not slung and _gun_pivot.visible, true)
+				_upper.update(delta, _loco, _walk_s, 0.0, has_gun and not slung and _gun_pivot.visible, true)
 				if stair_gait:
 					_upper.spine_pitch -= 0.2      # leaning into the slope
-			if _loco.step_side >= 0 and script_speed > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
+				_upper.spine_pitch += cutscene_lean
+				_upper.head_pitch += cutscene_head
+			if cutscene_squat > 0.001 and not _lying:
+				var a := 0.95 * clampf(cutscene_squat, 0.0, 1.0)      # thigh forward by a, knee folded by 2a: the shin stays upright, the foot under the hip
+				for leg in [_leg_l, _leg_r]:
+					if leg != null:
+						(leg as Node3D).rotation.z = a
+						Rig.set_knee(leg, 2.0 * a)
+				_model.position.y -= 0.653 * (1.0 - cos(a))
+			if has_gun and not slung and _gun_pivot.visible and _arm_b:      # an armed cutscene (the Committee, the finale): the support hand stays on the fore-end
+				_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, minf(delta * 16.0, 1.0))
+			if _loco.step_side >= 0 and absf(_walk_s) > 0.3 and not Dust.puff(global_position, signf(script_speed), 0.7):
 				Fx.burst(global_position + Vector3(0, 0.04, 0), Color(0.8, 0.65, 0.5), 3, 1.2, 0.05, 0.3, 3.0)
 		return
 	if _hand_mag and _hand_mag.visible:

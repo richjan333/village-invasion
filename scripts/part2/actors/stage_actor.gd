@@ -215,6 +215,22 @@ func shrug(seconds := 1.2) -> void:
 
 # ------------------------------------------------------------------ movement
 
+# About-face on the spot (~0.26 s): the body turns toward the camera, the drawing flips while it faces us, and it turns on into the new direction.
+func _turn_round(want: float) -> void:
+	var old := facing
+	var tw := create_tween()
+	tw.tween_method(func(t: float):
+		if t < 0.5:
+			rotation.y = -old * (t * 2.0) * (PI / 2.0)
+		else:
+			facing = want
+			rotation.y = -want * (2.0 - t * 2.0) * (PI / 2.0)
+		loco.update(get_process_delta_time(), 0.0, true, 0.0)
+		loco.apply(facing, 1.0, false), 0.0, 1.0, 0.26)
+	await tw.finished
+	facing = want
+	rotation.y = 0.0
+
 # Walk to a point (x and z, the floor is at y = 0 + the actor's own height). Returns when there. Speed in m/s.
 func walk_to(target: Vector3, speed := 1.3, backwards := false) -> void:
 	busy = true
@@ -224,7 +240,9 @@ func walk_to(target: Vector3, speed := 1.3, backwards := false) -> void:
 	var dist := from.distance_to(to)
 	if dist > 0.05:
 		if absf(to.x - from.x) > 0.1 and not backwards:
-			facing = 1.0 if to.x > from.x else -1.0      # backwards: he keeps looking where he was looking
+			var want := 1.0 if to.x > from.x else -1.0      # backwards: he keeps looking where he was looking
+			if want != facing:
+				await _turn_round(want)
 		rotation.y = 0.0
 		var tw := create_tween()
 		tw.tween_method(func(t: float):

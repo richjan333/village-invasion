@@ -281,16 +281,29 @@ func _make_duvet() -> void:
 # The receiver in Kája's raised hand while he talks: the handset of the phone on the table (PhoneProp) goes up to his ear, the cord stretches after it.
 var _handset: Node3D
 
+var _handset_from := Vector3.ZERO      # where the handset was (model space) when he picked it up: it travels to the ear instead of jumping there
+var _handset_t := 0.0
+
 func _make_handset() -> void:
 	if phone == null:
 		return
+	var was: Vector3 = phone.handset.global_position
 	phone.pick_up(player._model)
 	_handset = phone.handset
+	_handset_from = player._model.to_local(was)
+	_handset_t = 0.0
 
 func _drop_handset() -> void:
-	if phone != null:
-		phone.hang_up()
+	if phone == null:
+		_handset = null
+		return
+	var hs: Node3D = phone.handset
 	_handset = null
+	if is_instance_valid(hs) and hs.is_inside_tree():      # the hand brings it down onto the cradle, then it is put back
+		var tw := create_tween()
+		tw.tween_property(hs, "global_position", phone.to_global(phone._cradle_pos), 0.35).set_trans(Tween.TRANS_SINE)
+		await tw.finished
+	phone.hang_up()
 
 func _make_zzz() -> void:
 	_zzz = Label3D.new()
@@ -467,7 +480,8 @@ func _process(_delta: float) -> void:
 		var at := Vector3(0.1, 1.25, 0.12)      # without the Tripo rig: beside the head
 		if pose and pose.arms[0].has("target"):
 			at = pose.arms[0].target + Vector3(0.03, -0.08, 0.04)      # the near hand, which the pose driver puts at the ear; the cup on top sits at the ear
-		_handset.position = at
+		_handset_t += _delta
+		_handset.position = _handset_from.lerp(at, smoothstep(0.0, 0.4, _handset_t))
 	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
 		_skip_cine = true
 	if _follow:
@@ -483,9 +497,9 @@ func interact(it: Dictionary) -> void:
 		return
 	_busy = true
 	match it.id:
-		"radio": await _home_detail("KÁJA: Hlášení skončilo. Aspoň na chvíli je klid.", true)
-		"television": await _home_detail("KÁJA: Zkouška vysílání. Obraz nikde.")
-		"calendar": await _home_detail("KÁJA: Jedenáctého května. A já mám dneska jít na praxi…")
+		"radio": await _home_detail("KÁJA: Hlášení skončilo. Aspoň na chvíli je klid.", true, "radio")
+		"television": await _home_detail("KÁJA: Zkouška vysílání. Obraz nikde.", false, "television")
+		"calendar": await _home_detail("KÁJA: Jedenáctého května. A já mám dneska jít na praxi…", false, "calendar")
 		"window": await _look_out()
 		"phone":
 			if stage == "ring":
@@ -501,13 +515,20 @@ func interact(it: Dictionary) -> void:
 		_: await _search(it.id)
 	_busy = false
 
-func _home_detail(line: String, quiet_siren := false) -> void:
+func _home_detail(line: String, quiet_siren := false, id := "") -> void:
 	player.locked = true
+	player.velocity = Vector3.ZERO
+	var posed := await _go_to_spot(id)
 	if quiet_siren:
 		Sfx.stop_loop("siren")
 		level.siren_light.light_energy = 0.0
 	Game.say(line, 2.8)
-	await _wait(2.8)
+	if posed:
+		await _rummage(String(SEARCH_POSE[id][2]), 1.2 if id == "radio" else 2.0)
+		await _wait(0.4)
+		await _leave_spot()
+	else:
+		await _wait(2.8)
 	player.locked = false
 
 # The feet land on discrete treads (`steps` per flight) instead of sliding up a ramp. Tread i covers the i-th n-th of the way and its top is (i + 1) risers above
@@ -518,7 +539,11 @@ func _stair_step(a: Vector3, b: Vector3, t: float, steps := 13) -> void:
 	var up := b.y > a.y
 	var stepped := 1.0
 	if t < 1.0:
-		stepped = (floorf(t * n) + 1.0) / n if up else floorf(t * n) / n
+		# the body rises (or drops) onto the next tread during the first third of each tread, then stays level on it: no hard jump per step
+		var f := t * n
+		var lift := smoothstep(0.0, 0.33, f - floorf(f))
+		stepped = (floorf(f) + lift) / n if up else (floorf(f) - 1.0 + lift) / n
+		stepped = clampf(stepped, 0.0, 1.0)
 	var p := a.lerp(b, t)
 	p.y = lerpf(a.y, b.y, stepped)
 	player.global_position = p
@@ -575,7 +600,7 @@ func _climb(to: Vector3, face: int, dur := 1.6) -> void:
 	player.turn_to(face)
 	player.script_speed = 3.0
 	if maxf(player.position.y, to.y) < Level.F3 - 0.3 and maxf(player.position.y, to.y) > Level.F2 - 0.2:
-		var route := [Vector3(-0.9, 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, 0.3), Vector3(-0.9, Level.F2 + 0.05, 0.3)]
+		var route := [Vector3(-0.9, 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, -0.95), Vector3(-3.9, Level.F2 / 2.0 + 0.05, 1.1), Vector3(-0.9, Level.F2 + 0.05, 1.1)]
 		var flights := {1: 13, 3: 13}
 		if face > 0:
 			route.reverse()
@@ -597,7 +622,8 @@ func _climb_loft(up: bool) -> void:
 	player.script_speed = 3.0
 	var lo := Level.LOFT_BASE + Vector3(0.0, 0.05, 0.0)
 	var hi := Level.LOFT_TOP + Vector3(0.0, 0.05, 0.0)
-	var route := [lo, hi] if up else [hi, lo]
+	# the stairs stand against the back wall: he steps from the lane to their foot, climbs, and steps back into the lane at the other end
+	var route := [lo, hi, Vector3(hi.x + 0.45, hi.y, 0.0)] if up else [hi, lo, Vector3(lo.x - 0.45, lo.y, 0.0)]
 	await _walk_route(route, {1: Level.LOFT_STEPS}, 2.4)
 	player.script_speed = 0.0
 	player.velocity = Vector3.ZERO
@@ -605,7 +631,15 @@ func _climb_loft(up: bool) -> void:
 
 func _look_out() -> void:
 	player.locked = true
+	player.velocity = Vector3.ZERO
+	await _go_to_spot("window")      # up to the sink, face the window, lean on the worktop and look out
+	var lean := create_tween()
+	lean.tween_property(player, "cutscene_lean", -0.22, 0.35).set_trans(Tween.TRANS_SINE)
+	lean.parallel().tween_property(player, "cutscene_arms", Vector2(1.2, 1.1), 0.35).set_trans(Tween.TRANS_SINE)
+	await lean.finished
 	await hud.show_window_view(8.0)
+	_clear_gesture()
+	await _leave_spot()
 	player.locked = false
 	if looked:
 		return
@@ -620,14 +654,97 @@ func _update_objective() -> void:
 	else:
 		hud.set_objective("Najdi dědovu flintu – prohledáno %d/%d" % [mini(searched.size(), NEED), NEED])
 
+# How Kája searches each spot: [x he steps to (NAN = stay where he is, clamped to the reach of the spot), depth he steps to (- toward the back wall,
+# + toward the camera), body: "low" (down on his haunches: under a bed, a bottom drawer), "bend" (bent over a sofa / a worktop), "mid" (hands in a drawer
+# or a cupboard at chest height), "high" (reaching up to a shelf / a coat hook)].
+const SEARCH_POSE := {
+	"bed": [-12.2, 0.95, "low", 0.8, -1], "wardrobe": [-16.3, -0.4, "mid"], "amp": [-15.3, -0.5, "low"], "desk": [-10.45, -0.25, "mid"],
+	"fridge": [-9.3, -0.4, "mid"], "kitchen": [-6.9, -0.4, "bend"], "sofa": [-2.8, 1.45, "bend"], "phone": [-3.95, -0.5, "mid"],
+	"wallunit": [-15.1, -0.5, "high"], "sofa_cs": [-11.72, -0.2, "bend"], "bunkbed": [-9.7, -0.3, "low"], "kidsdesk": [-7.95, -0.2, "mid"],
+	"coatrack": [-2.2, -0.3, "high"], "skis": [-16.3, -0.45, "mid"], "mannequin": [-10.3, -0.05, "mid"], "bike": [-8.55, -0.15, "low"],
+	"carpet": [-2.6, -0.45, "low"], "bundle": [-12.45, -0.05, "low", 0.45],
+	"calendar": [-8.1, -0.45, "look"], "radio": [-16.0, -0.5, "high"], "television": [-1.15, 1.55, "low"], "window": [NAN, -0.5, "look"],
+}
+
+# Kája steps up to the spot, turns to it (back to the camera for the back wall, face to the camera for the sofa / TV in front) and stays there turned.
+func _go_to_spot(id: String) -> bool:
+	if not SEARCH_POSE.has(id):
+		return false
+	var spec: Array = SEARCH_POSE[id]
+	var p := player.global_position
+	var it := {}
+	for c in level.interactables:
+		if c.id == id:
+			it = c
+	var tx: float = p.x if is_nan(float(spec[0])) else float(spec[0])
+	if is_nan(float(spec[0])) and not it.is_empty():
+		tx = clampf(p.x, float(it.x) - 0.4, float(it.x) + 0.4)
+	var target := Vector3(tx, p.y, float(spec[1]))
+	var dx := target.x - p.x
+	if absf(dx) > 0.08:
+		player.turn_to(1 if dx > 0.0 else -1, 0.22)
+	player.script_speed = 3.0
+	var tw := create_tween()
+	tw.tween_property(player, "global_position", target, clampf(Vector2(dx, target.z - p.z).length() / 2.4, 0.15, 1.4)).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	player.script_speed = 0.0
+	var toward := float(spec[4]) if spec.size() > 4 else (-1.0 if target.z < 0.3 else 1.0)      # the back wall (-1) or the front of the room (+1)
+	var yaw := float(player.facing) * (PI / 2.0) * (float(spec[3]) if spec.size() > 3 else 0.8) * -toward      # (not fully: a three-quarter view keeps his hands in sight)
+	var turn := create_tween()
+	turn.tween_property(player._model, "rotation:y", yaw, 0.28).set_trans(Tween.TRANS_SINE)
+	await turn.finished
+	return true
+
+# The search itself: the body goes into the pose of the spot and the hands rummage (alternating), then he straightens up. dur in seconds.
+func _rummage(kind: String, dur := 1.5) -> void:
+	var squat := {"low": 0.85, "bend": 0.15, "mid": 0.0, "high": 0.0, "look": 0.0}.get(kind, 0.0) as float
+	var lean := {"low": -0.45, "bend": -0.7, "mid": -0.18, "high": 0.08, "look": 0.0}.get(kind, 0.0) as float
+	var head := {"low": -0.2, "bend": -0.25, "mid": -0.05, "high": 0.4, "look": 0.12}.get(kind, 0.0) as float
+	var reach := {"low": 1.25, "bend": 1.35, "mid": 1.45, "high": 2.55, "look": 0.25}.get(kind, 0.0) as float
+	var dig := 0.0 if kind == "look" else 0.35
+	var tw := create_tween()
+	tw.tween_method(func(u: float):
+		var k := smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.8, 1.0, u))      # into the pose, hold, back up
+		var w := sin(u * TAU * 3.0)      # the hands take turns in the drawer
+		player.cutscene_squat = squat * k
+		player.cutscene_lean = lean * k
+		player.cutscene_head = head * k + 0.06 * w * k
+		player.cutscene_arms = Vector2(reach + dig * w, reach - dig * w) * k, 0.0, 1.0, dur)
+	await tw.finished
+	_clear_gesture()
+
+func _clear_gesture() -> void:
+	player.cutscene_squat = 0.0
+	player.cutscene_lean = 0.0
+	player.cutscene_head = 0.0
+	player.cutscene_arms = Vector2.ZERO
+
+# Back from the spot: he turns along the lane again and steps back into it.
+func _leave_spot() -> void:
+	var tw := create_tween()
+	tw.tween_property(player._model, "rotation:y", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	if absf(player.global_position.z) > 0.05:
+		player.script_speed = 3.0
+		var back := create_tween()
+		back.tween_property(player, "global_position:z", 0.0, clampf(absf(player.global_position.z) / 2.4, 0.15, 0.5)).set_trans(Tween.TRANS_SINE)
+		await back.finished
+		player.script_speed = 0.0
+
 func _search(id: String) -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
+	var posed := await _go_to_spot(id)
 	Sfx.play("rummage", -4.0)
-	await _wait(0.9)
-	player.locked = false
+	if posed:
+		await _rummage(String(SEARCH_POSE[id][2]), 1.5)
+	else:
+		await _wait(0.9)
 	var line: String = JOKES.get(id, "Tady flinta není.")
 	Game.say("KÁJA: " + line, 4.2)
+	if posed:
+		await _leave_spot()
+	player.locked = false
 	if stage == "search" and not (id in LOFT) and not searched.has(id):
 		searched[id] = true
 		_update_objective()
@@ -654,25 +771,47 @@ func _open_bundle() -> void:
 		return
 	player.locked = true
 	player.velocity = Vector3.ZERO
+	await _go_to_spot("bundle")
+	# down on his haunches by the bundle: he tips it over onto the floor, unties it and the flintlock lies on the open blanket
+	var down := create_tween().set_parallel(true)
+	down.tween_property(player, "cutscene_squat", 0.85, 0.35).set_trans(Tween.TRANS_SINE)
+	down.tween_property(player, "cutscene_lean", -0.4, 0.35).set_trans(Tween.TRANS_SINE)
+	down.tween_property(player, "cutscene_head", -0.25, 0.35).set_trans(Tween.TRANS_SINE)
+	down.tween_property(player, "cutscene_arms", Vector2(1.3, 1.2), 0.35).set_trans(Tween.TRANS_SINE)
+	await down.finished
 	Sfx.play("rummage", -4.0, 1.1)
-	await _wait(0.6)
-	Sfx.play("door", -4.0, 1.3)
-	var tw := create_tween()
 	var wrap_pos := level.trunk_lid.position
+	var tw := create_tween()
 	tw.tween_property(level.trunk_lid, "rotation_degrees:z", -92.0, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(level.trunk_lid, "position", wrap_pos + Vector3(0.8, 0.03, 0.25), 0.7)
+	tw.parallel().tween_property(level.trunk_lid, "position", wrap_pos + Vector3(-0.1, 0.03, 0.35), 0.7)      # it falls along the floor in front of him (x -13.1 .. -11.65)
+	tw.parallel().tween_property(player, "cutscene_arms", Vector2(1.6, 0.9), 0.35).set_trans(Tween.TRANS_SINE)
 	await tw.finished
-	level.gun_node.position = level.gun_pos
+	Sfx.play("door", -4.0, 1.3)
+	var lying := Vector3(player.global_position.x, Level.F3 + 0.3, wrap_pos.z + 0.3)      # on the opened blanket in front of his knees (the blanket stays lying there)
+	level.gun_node.position = lying
+	level.gun_node.rotation = Vector3(0.0, 0.0, 0.0)
 	level.gun_node.visible = true
-	await _wait(0.9)
+	await _wait(0.6)
+	# he takes it in both hands and stands up with it: the gun rises with his hands to the chest, then goes over the shoulder
+	var lift := create_tween().set_parallel(true)
+	var hands := player.global_position + Vector3(0.35 * float(player.facing), 1.15, 0.12)
+	lift.tween_property(level.gun_node, "position", hands, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	lift.tween_property(level.gun_node, "rotation:z", deg_to_rad(18.0), 0.7)
+	lift.tween_property(player, "cutscene_squat", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
+	lift.tween_property(player, "cutscene_lean", 0.05, 0.7).set_trans(Tween.TRANS_SINE)
+	lift.tween_property(player, "cutscene_head", 0.1, 0.7).set_trans(Tween.TRANS_SINE)
+	lift.tween_property(player, "cutscene_arms", Vector2(1.5, 1.5), 0.7).set_trans(Tween.TRANS_SINE)
+	await lift.finished
+	await _wait(0.5)
 	Sfx.play("pickup")
 	level.gun_node.visible = false
-	level.trunk_lid.visible = false
+	_clear_gesture()
 	level.remove_interactable("bundle")
 	stage = "gun"
 	player.slung = true      # the rifle hangs on his shoulder while he walks through the house
 	gun_found.emit()
 	Game.say("KÁJA: Dědova brokovnice! Snad ji děda dobře vyčistil…", 4.2)
+	await _leave_spot()
 	player.locked = false
 	level.clear_interactables(["home", "stairs_up", "stairs_down", "hatch_down"])
 	hud.set_objective("Vyraz ven – dolů a ke dveřím")

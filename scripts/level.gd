@@ -1250,8 +1250,8 @@ func _cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := t
 const F2 := 4.74        # second-floor surface
 const CEIL2 := 9.14     # second-floor ceiling
 const F3 := 9.26        # attic floor
-const LOFT_BASE := Vector3(-9.3, F2, 0.25)      # foot of the loft stairs (F2 floor)
-const LOFT_TOP := Vector3(-5.0, F3, 0.25)      # the last tread meets the attic floor
+const LOFT_BASE := Vector3(-7.1, F2, -0.95)      # foot of the loft stairs (F2 floor): steep folding stairs against the back wall of the kids' room, off the walking lane
+const LOFT_TOP := Vector3(-5.0, F3, -0.95)      # the last tread meets the attic floor
 const LOFT_STEPS := 15
 const CEIL3 := 12.5     # attic ceiling / eaves
 
@@ -1314,22 +1314,23 @@ func _bedroom() -> void:
 	var slab_col := Color(0.9, 0.84, 0.72)
 	_box(Vector3(-11.45, ceil_y + 0.04, 1.0), Vector3(13.1, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
 	_box(Vector3(0.175, ceil_y + 0.04, 1.0), Vector3(1.05, 0.16, 5.2), slab_col, Color.BLACK, 0.0, true)
-	_box(Vector3(-2.625, ceil_y + 0.04, 2.25), Vector3(4.55, 0.16, 2.7), slab_col)
+	_box(Vector3(-2.625, ceil_y + 0.04, 2.65), Vector3(4.55, 0.16, 1.9), slab_col)
+	_box(Vector3(-2.625, ceil_y + 0.04, -0.575), Vector3(4.55, 0.16, 2.15), slab_col)      # the hall floor upstairs goes on over the lower flight: the hole is only over the upper flight (z 0.5 .. 1.7), so Kája walks on a floor up there
 	_upstairs()
 	_stairs()
 	_roof(-18.0, 0.7, CEIL3)
 	# ---- bedroom
-	_furnish("wardrobe", -16.5, -1.25)
+	_furnish("wardrobe", -16.3, -1.25)      # (at -16.5 it stood 0.2 m in the outer wall)
 	_furnish("amp", -15.3, -1.25)
 	_furnish("guitar", -14.75, -1.2, 0.0, 1.0, 0.0, -7.0)
 	_furnish("nightstand", -14.05, -1.15)
 	_furnish("boombox", -14.05, -1.15, 0.0, 0.34, 0.72)
 	_prop("bed", bed_pos)
-	bed_solid = _solid(Vector3(bed_pos.x + 0.05, 0.4, 0.0), Vector3(3.2, 0.8, 1.7))      # a bed is an obstacle (low enough to jump onto); off during the wake-up film
+	bed_solid = _solid(Vector3(bed_pos.x, 0.4, 0.0), Vector3(2.45, 0.8, 1.35))      # as long and wide as the bed model (the old 3.2 m box stopped him in the air beside it)      # a bed is an obstacle (low enough to jump onto); off during the wake-up film
 	bed_solid.add_to_group("level_code")
 	_furnish("desk", -10.95, -1.15)
-	_furnish("chair", -10.95, -0.5, 90.0)
-	_furnish("pizza_pile", -11.0, 0.9)
+	_furnish("chair", -10.95, -0.72, 90.0)      # pushed in at the desk, out of the lane
+	_furnish("pizza_pile", -14.55, 1.05)      # (by the foot of the bed the thrown-off duvet landed on it)
 	_furnish("wallshelf", -15.15, -1.4, 0.0, 1.0, 2.4)
 	_furnish("poster", -12.5, -1.52, 0.0, 1.0, 3.0)
 	_furnish("poster", -16.5, -1.52, 0.0, 0.8, 3.35)
@@ -1395,7 +1396,7 @@ func _bedroom() -> void:
 	_furnish("floorlamp", -0.45, 2.45)      # (was at -4.25: it stood between the camera and Kája at the phone)
 	_furnish("tvstand", -1.15, 2.35, 180.0, 0.72)
 	_furnish("crt", -1.15, 2.35, 180.0, 0.8, 0.46)
-	_furnish("coatrack", -0.65, -1.15, 0.0, 0.72)
+	_furnish("coatrack", -0.5, -1.15, 0.0, 0.72)      # by the door, clear of the first tread
 	_furnish("phonetable", -3.7, -1.2)      # the telephone lives on the ground floor, beside the foot of the stairs
 	# A pair of house slippers by the threshold.
 	_box(Vector3(0.35, 0.08, 0.15), Vector3(0.32, 0.1, 0.16), Color(0.42, 0.32, 0.25))
@@ -1431,7 +1432,8 @@ func _upstairs() -> void:
 	var hole_x1 := -0.35
 	# Parquet stops at the stairwell; a cutaway strip remains along the front.
 	_pat(Vector3(-11.15, F2 + 0.03, 1.0), Vector3(12.5, 0.06, 5.2), Color(0.62, 0.42, 0.26), Color(0.5, 0.33, 0.2), 2, 0.45, true)
-	_pat(Vector3(-2.625, F2 + 0.03, 2.25), Vector3(4.55, 0.06, 2.7), Color(0.62, 0.38, 0.2), Color(0.38, 0.24, 0.14), 1, 0.4, true)
+	_pat(Vector3(-2.625, F2 + 0.03, 2.65), Vector3(4.55, 0.06, 1.9), Color(0.62, 0.38, 0.2), Color(0.38, 0.24, 0.14), 1, 0.4, true)
+	_pat(Vector3(-2.625, F2 + 0.03, -0.575), Vector3(4.55, 0.06, 2.15), Color(0.62, 0.38, 0.2), Color(0.38, 0.24, 0.14), 1, 0.4, true)
 	_pat(Vector3(-8.0, F2 + 0.07, 0.4), Vector3(3.6, 0.03, 2.4), Color(0.2, 0.5, 0.52), Color(0.85, 0.7, 0.35), 5, 0.4, true)
 	# walls: floral paper, striped kids' room, ochre hall with wood panelling
 	_pat(Vector3(-14.0, wall_y, -1.65), Vector3(6.8, wall_h, 0.2), Color(0.88, 0.76, 0.5), Color(0.82, 0.45, 0.2), 7, 0.36)
@@ -1443,21 +1445,22 @@ func _upstairs() -> void:
 		_box(Vector3(seg[0], CEIL2 - 0.1, -1.5), Vector3(seg[1], 0.2, 0.1), Color(0.86, 0.78, 0.66))
 	for dx in [-10.6, -5.0]:
 		_house_portal(dx, F2, wall_h, Color(0.82, 0.74, 0.6))
-	# the attic floor has a gap where the loft stairs come up (x -7.6 .. -5.0)
+	# the attic floor has a gap where the loft stairs come up (x -7.6 .. -5.0, only over the stairs at the back: in front of them the lane has a floor)
+	_box(Vector3(-6.3, CEIL2 + 0.04, 1.6), Vector3(2.6, 0.16, 4.0), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	_box(Vector3(-12.65, CEIL2 + 0.04, 1.0), Vector3(10.1, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	_box(Vector3(-2.4, CEIL2 + 0.04, 1.0), Vector3(5.2, 0.16, 5.2), Color(0.9, 0.84, 0.72), Color.BLACK, 0.0, true)
 	# the carpet on the wall: a staple of every flat
 	var carpet := _box(Vector3(-11.95, F2 + 2.05, -1.5), Vector3(2.8, 1.7, 0.05), Color(0.6, 0.15, 0.15))
 	carpet.set_pattern(Color(0.6, 0.14, 0.14), Color(0.88, 0.7, 0.35), 6, 0.3, false, Vector2(-13.35, F2 + 1.2), Vector2(2.8, 1.7))
 	# ---- living room with the sektorový nábytek wall unit
-	_furnish("wallunit", -15.0, -1.31, 0.0, 1.0, fy)
+	# (rearranged: the lamp grew out of the wall unit, a plant stood in the doorway post and another in the outer wall, the coffee table in the walking lane)
+	_furnish("wallunit", -15.1, -1.31, 0.0, 1.0, fy)
 	_furnish("radio", -16.0, -1.31, 0.0, 0.9, fy + 2.1)
-	_furnish("sofa_cs", -11.95, -1.08, 0.0, 1.0, fy)
-	_furnish("coffeetable", -12.0, -0.15, 0.0, 1.0, fy)
-	_furnish("plant", -10.8, -1.1, 0.0, 1.0, fy)
-	_furnish("plant", -17.0, -0.9, 0.0, 0.8, fy)
-	_furnish("floorlamp", -13.55, -1.05, 0.0, 1.0, fy)
-	_furnish("chandelier", -13.5, -0.1, 0.0, 1.0, CEIL2)
+	_furnish("floorlamp", -12.95, -1.05, 0.0, 0.85, fy)
+	_furnish("sofa_cs", -11.72, -1.08, 0.0, 0.9, fy)
+	_furnish("coffeetable", -11.72, 0.95, 0.0, 1.0, fy)      # in front of the lane: he walks between the sofa and the table
+	_furnish("plant", -16.55, 1.0, 0.0, 0.8, fy)
+	_furnish("chandelier", -12.6, -0.1, 0.0, 1.0, CEIL2)
 	var cl := OmniLight3D.new()
 	cl.position = Vector3(-13.5, CEIL2 - 1.2, 0.7)
 	cl.light_color = Color(1.0, 0.78, 0.5)
@@ -1466,12 +1469,12 @@ func _upstairs() -> void:
 	add_child(cl)
 	# ---- the kids' room: bunk bed, desk with a Merkur crane, Mishka and the hockey team
 	_furnish("bunkbed", -9.45, -1.0, 0.0, 1.0, fy)
-	_furnish("kidsdesk", -6.9, -1.2, 0.0, 1.0, fy)
-	_furnish("chair", -6.9, -0.45, 90.0, 1.0, fy)
-	_furnish("poster_misha", -6.9, -1.52, 0.0, 1.0, F2 + 2.55)
+	_furnish("kidsdesk", -7.8, -1.2, 0.0, 0.8, fy)      # between the bunk bed and the foot of the loft stairs
+	_furnish("chair", -7.8, -0.7, 90.0, 1.0, fy)      # pushed in at the desk, out of the lane
+	_furnish("poster_misha", -7.75, -1.52, 0.0, 1.0, F2 + 2.55)
 	_furnish("poster_cs", -9.45, -1.52, 0.0, 0.9, F2 + 3.0)
-	_furnish("wallshelf", -5.8, -1.4, 0.0, 1.0, F2 + 2.2)
-	_stick(Vector3(-5.35, fy, -1.3))
+	_furnish("wallshelf", -8.4, -1.4, 0.0, 0.8, F2 + 1.75)
+	_stick(Vector3(-5.35, fy, -1.3))      # in the corner under the loft stairs
 	var kl := OmniLight3D.new()
 	kl.position = Vector3(-8.0, F2 + 3.4, 0.7)
 	kl.light_color = Color(0.9, 0.95, 1.0)
@@ -1481,7 +1484,7 @@ func _upstairs() -> void:
 	_cyl(Vector3(-8.0, CEIL2 - 0.45, -0.2), 0.012, 0.9, Color(0.15, 0.15, 0.18), false)
 	_box(Vector3(-8.0, CEIL2 - 0.95, -0.2), Vector3(0.5, 0.3, 0.5), Color(0.95, 0.9, 0.75), Color(1.0, 0.9, 0.6), 1.0)
 	# ---- hall with telephone table, coat rack and a mirror
-	_furnish("coatrack", -2.2, -1.5, 0.0, 1.0, fy)
+	_furnish("coatrack", -2.2, -1.15, 0.0, 1.0, fy)      # (at -1.5 it stood in the wall)
 	var mir := _box(Vector3(-1.5, F2 + 2.05, -1.5), Vector3(0.6, 0.9, 0.04), Color(0.8, 0.85, 0.95))
 	mir.set_shiny(Color(0.8, 0.85, 0.95), 1.0, 0.04)
 	_box(Vector3(-1.5, F2 + 2.05, -1.52), Vector3(0.7, 1.0, 0.03), Color(0.5, 0.3, 0.15))
@@ -1490,9 +1493,10 @@ func _upstairs() -> void:
 	_pendant(Vector3(-1.8, CEIL2 - 0.9, -0.2), Color(1.0, 0.85, 0.55), 0.8, 6.0)
 	# guard rail around the stairwell opening
 	var rail_y := F2 + 0.95
-	_box(Vector3((hole_x0 + hole_x1) / 2.0, rail_y, 0.95), Vector3(hole_x1 - hole_x0, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
-	for k in 5:
-		_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.24) / 4.0, F2 + 0.5, 0.95), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
+	for rz in [0.5, 1.72]:      # both long edges of the hole over the upper flight
+		_box(Vector3((hole_x0 + hole_x1) / 2.0 - 0.3, rail_y, rz), Vector3(hole_x1 - hole_x0 - 0.6, 0.06, 0.06), Color(0.45, 0.28, 0.16)).set_shiny(Color(0.45, 0.28, 0.16), 0.0, 0.3)
+		for k in 5:
+			_box(Vector3(hole_x0 + 0.12 + k * (hole_x1 - hole_x0 - 0.84) / 4.0, F2 + 0.5, rz), Vector3(0.05, 0.95, 0.05), Color(0.35, 0.22, 0.12))
 
 func _flag(pos: Vector3, w: float, h: float) -> void:
 	_box(pos + Vector3(w / 2.0, h / 4.0, 0), Vector3(w, h / 2.0, 0.03), Color(0.95, 0.94, 0.9))
@@ -1540,7 +1544,7 @@ func _stairs() -> void:
 	var tread := run / n
 	var wood := Color(0.52, 0.34, 0.21)
 	for flight in 2:
-		var z := -0.95 if flight == 0 else 0.3
+		var z := -0.95 if flight == 0 else 1.1      # the upper flight runs in front of the lane, so the hall upstairs has a floor over the lower one
 		var base := flight * F2 / 2.0
 		var start := -0.9 if flight == 0 else -3.9
 		var direction := -1.0 if flight == 0 else 1.0
@@ -1556,10 +1560,10 @@ func _stairs() -> void:
 			var beam := _box(Vector3(-2.4, base + F2 / 4.0 + offset, z + 0.58), Vector3(Vector2(run, F2 / 2.0).length(), 0.09, 0.09), wood)
 			beam.set_meta("house_wood", true)
 			beam.rotation.z = angle
-	_box(Vector3(-0.6, F2 - 0.06, 0.3), Vector3(0.6, 0.12, 1.1), wood).set_meta("house_wood", true)
-	_box(Vector3(-4.4, F2 / 2.0 - 0.08, -0.325), Vector3(1.1, 0.16, 2.35), wood).set_meta("house_wood", true)
-	_box(Vector3(-4.9, F2 / 2.0 + 0.96, -0.325), Vector3(0.08, 0.08, 2.35), wood).set_meta("house_wood", true)
-	for z in [-1.45, -0.325, 0.8]:
+	_box(Vector3(-0.6, F2 - 0.06, 1.1), Vector3(0.6, 0.12, 1.1), wood).set_meta("house_wood", true)
+	_box(Vector3(-4.4, F2 / 2.0 - 0.08, 0.075), Vector3(1.1, 0.16, 3.15), wood).set_meta("house_wood", true)
+	_box(Vector3(-4.9, F2 / 2.0 + 0.96, 0.075), Vector3(0.08, 0.08, 3.15), wood).set_meta("house_wood", true)
+	for z in [-1.45, 0.075, 1.6]:
 		_box(Vector3(-4.9, F2 / 2.0 + 0.46, z), Vector3(0.07, 0.92, 0.07), wood).set_meta("house_wood", true)
 
 # Pitched roof over the hero's house: shingle rows climbing from the front eave to a ridge at the back.
@@ -2582,6 +2586,7 @@ func _attic() -> void:
 	var wood := Color(0.5, 0.36, 0.22)
 	# floorboards, back wall of planks, side walls
 	_pat(Vector3((x0 - 7.6) / 2.0, F3 + 0.02, 1.0), Vector3(-7.6 - x0, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
+	_pat(Vector3(-6.3, F3 + 0.02, 1.6), Vector3(2.6, 0.05, 4.0), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)      # floor in front of the loft hatch
 	_pat(Vector3((-5.0 + x1) / 2.0, F3 + 0.02, 1.0), Vector3(x1 + 5.0, 0.05, 5.2), Color(0.5, 0.36, 0.24), Color(0.38, 0.27, 0.18), 2, 0.5, true)
 	_pat(Vector3(cx, F3 + h / 2.0, -1.65), Vector3(w, h, 0.2), Color(0.45, 0.32, 0.22), Color(0.36, 0.25, 0.17), 0, 0.28)
 	_box(Vector3(MIN_X - 0.1, F3 + h / 2.0, 0.4), Vector3(0.3, h, 4.4), Color(0.4, 0.28, 0.2))
@@ -2663,9 +2668,9 @@ func _attic() -> void:
 	_box(Vector3(-8.55, F3 + 0.75, -0.7), Vector3(0.95, 0.05, 0.05), Color(0.8, 0.2, 0.2))
 	_box(Vector3(-8.2, F3 + 1.0, -0.7), Vector3(0.05, 0.6, 0.05), Color(0.8, 0.2, 0.2))
 	_box(Vector3(-8.9, F3 + 0.95, -0.7), Vector3(0.3, 0.06, 0.1), Color(0.2, 0.2, 0.2))
-	_cyl(Vector3(-3.0, F3 + 0.55, -1.0), 0.22, 1.1, Color(0.6, 0.15, 0.15), false)
-	for k in 3:
-		_box(Vector3(-5.2 + k * 0.5, F3 + 0.3 + (k % 2) * 0.55, -1.0), Vector3(0.7, 0.6, 0.6), Color(0.62, 0.5, 0.35), Color.BLACK, 0.0, true)
+	_cyl(Vector3(-2.6, F3 + 0.55, -1.0), 0.22, 1.1, Color(0.6, 0.15, 0.15), false)
+	for bp in [Vector2(-4.1, 0.3), Vector2(-3.4, 0.3), Vector2(-3.75, 0.9)]:      # two boxes and one on top, clear of the loft stairs' top (x -5.0)
+		_box(Vector3(bp.x, F3 + bp.y, -1.0), Vector3(0.7, 0.6, 0.6), Color(0.62, 0.5, 0.35), Color.BLACK, 0.0, true)
 	# --- loft stairs (fold out once the hero has searched the flat): one straight flight from the kids' room up through a hole in the attic floor
 	ladder = Node3D.new()
 	add_child(ladder)
@@ -2708,16 +2713,16 @@ func _attic() -> void:
 	add_interactable("radio", -16.0, F2, 0.9, "Zapnout rádio")
 	add_interactable("television", -1.0, 0.0, 0.8, "Zapnout televizor")
 	add_interactable("sofa", -3.1, 0.0, 0.75)
-	add_interactable("wallunit", -15.0, F2, 1.2)
-	add_interactable("sofa_cs", -11.95, F2, 0.9)
+	add_interactable("wallunit", -15.1, F2, 1.2)
+	add_interactable("sofa_cs", -11.72, F2, 0.9)
 	add_interactable("bunkbed", -9.45, F2, 0.9)
-	add_interactable("kidsdesk", -6.9, F2, 0.8)
+	add_interactable("kidsdesk", -8.0, F2, 0.45)
 	add_interactable("coatrack", -2.4, F2, 0.35)
 	add_interactable("phone", -3.7, 0.0, 0.5)
 	add_interactable("skis", -16.5, F3, 0.7)
 	add_interactable("mannequin", -10.3, F3, 0.6)
 	add_interactable("bike", -8.55, F3, 0.8)
-	add_interactable("carpet", -3.0, F3, 0.6)
+	add_interactable("carpet", -2.6, F3, 0.6)
 	add_interactable("bundle", -13.0, F3, 0.9)
 	add_interactable("hatch_up", LOFT_BASE.x - 0.2, F2, 0.7)
 	add_interactable("hatch_down", LOFT_TOP.x + 0.2, F3, 0.7)
