@@ -58,6 +58,7 @@ static func build(L: Level) -> void:
 	_entrance_markers(L)
 	_polish(L)
 	_life(L)
+	_left_behind(L)
 	var strikes := Node3D.new()
 	strikes.set_script(preload("res://scripts/visual/square_strikes.gd"))
 	strikes.name = "ShipStrikeWarnings"
@@ -644,6 +645,162 @@ static func _life(L: Level) -> void:
 	fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fi.add_to_group("level_code")
 	L.add_child(fi)
+
+# 2026-11-22 (Rich: "go further"): what the fleeing people left on the square, seen from the top-down camera.
+# Loudspeaker poles of the town radio, things dropped in the panic (string bags with oranges, a pram, a bicycle, a suitcase that burst,
+# a hat, an umbrella), helium balloons still tied to them and broken shop glass in front of the department store and the culture house.
+# Decorative only: no colliders, so the fight and the aliens' paths are as before.
+static func _left_behind(L: Level) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1991
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var metal := Color(0.45, 0.47, 0.5)
+	# the town radio: grey poles with two horn loudspeakers, at the four corners of the paving
+	for p in [Vector2(X0 + 2.5, -6.0), Vector2(X1 - 2.5, -6.0), Vector2(X0 + 2.5, ZB + 7.5), Vector2(X1 - 2.5, ZB + 7.5)]:
+		_cylinder_vertical(st, Vector3(p.x, 3.2, p.y), 0.09, 6.4, metal)
+		_box(st, Vector3(p.x, 6.0, p.y), Vector3(1.5, 0.1, 0.1), metal)
+		for side in [-1.0, 1.0]:
+			_horn(st, Vector3(p.x + side * 0.65, 5.85, p.y), Vector3(side * 0.35, -0.12, 0.85).normalized(), Color(0.6, 0.62, 0.6))
+	# things dropped in the panic
+	var spots: Array[Vector3] = []
+	var guard := 0
+	while spots.size() < 12 and guard < 300:
+		guard += 1
+		var p := Vector3(rng.randf_range(X0 + 3.0, X1 - 3.0), 0.0, rng.randf_range(ZB + 8.0, ZF - 2.5))
+		if _off_limits(p, 1.2):
+			continue
+		var near := false
+		for q in spots:
+			if q.distance_to(p) < 6.0:
+				near = true
+		for c in COVER:
+			if Vector2(p.x - float(c[1]), p.z - float(c[2])).length() < 3.0:
+				near = true
+		if not near:
+			spots.append(p)
+	var balloon_tops: Array[Vector3] = []
+	for i in spots.size():
+		var p := spots[i]
+		var yaw := rng.randf() * TAU
+		match i % 6:
+			0:      # a string bag spilling oranges
+				_box(st, p + Vector3(0, 0.12, 0), Vector3(0.45, 0.22, 0.3), Color(0.25, 0.4, 0.3))
+				for k in 7:
+					var a := rng.randf() * TAU
+					var d := rng.randf_range(0.3, 1.2)
+					_cylinder_vertical(st, p + Vector3(cos(a) * d, 0.06, sin(a) * d), 0.07, 0.12, Color(0.95, 0.55, 0.12))
+			1:      # a pram on its side
+				_box(st, p + Vector3(0, 0.35, 0), Vector3(0.9, 0.5, 0.55), Color(0.2, 0.3, 0.55))
+				_box(st, p + Vector3(0.35, 0.72, 0), Vector3(0.4, 0.3, 0.6), Color(0.15, 0.22, 0.42))
+				for w in [Vector3(-0.35, 0.18, 0.32), Vector3(0.35, 0.18, 0.32)]:
+					_cylinder_z(st, p + w, 0.17, 0.05, Color(0.1, 0.1, 0.1))
+				balloon_tops.append(p + Vector3(0.0, 0.5, 0.0))
+			2:      # a bicycle lying flat
+				_ring(st, p + Vector3(-0.55, 0.04, 0), 0.33, 0.05, Color(0.12, 0.12, 0.12))
+				_ring(st, p + Vector3(0.55, 0.04, 0), 0.33, 0.05, Color(0.12, 0.12, 0.12))
+				_box(st, p + Vector3(0, 0.06, 0), Vector3(1.1, 0.05, 0.06), Color(0.75, 0.15, 0.15))
+				_box(st, p + Vector3(0.1, 0.06, -0.2), Vector3(0.05, 0.05, 0.5), Color(0.75, 0.15, 0.15))
+			3:      # a suitcase that burst open, clothes around it
+				_box(st, p + Vector3(0, 0.1, 0), Vector3(0.7, 0.2, 0.45), Color(0.45, 0.3, 0.18))
+				_box(st, p + Vector3(0, 0.03, 0.55), Vector3(0.7, 0.06, 0.45), Color(0.45, 0.3, 0.18))
+				for k in 4:
+					var a := rng.randf() * TAU
+					_quad_flat(st, p + Vector3(cos(a) * 0.9, 0.07, sin(a) * 0.9), Vector2(0.5, 0.35), rng.randf() * TAU, [Color(0.85, 0.75, 0.3), Color(0.3, 0.5, 0.75), Color(0.9, 0.9, 0.9), Color(0.7, 0.25, 0.35)][k])
+				balloon_tops.append(p + Vector3(0.3, 0.2, 0.0))
+			4:      # a hat and an open umbrella
+				_cylinder_vertical(st, p + Vector3(0, 0.05, 0), 0.25, 0.04, Color(0.25, 0.22, 0.2))
+				_cylinder_vertical(st, p + Vector3(0, 0.12, 0), 0.14, 0.12, Color(0.25, 0.22, 0.2))
+				_disc(st, p + Vector3(1.0, 0.09, 0.4), 0.7, Color(0.15, 0.15, 0.18))
+				_disc(st, p + Vector3(1.0, 0.1, 0.4), 0.2, Color(0.55, 0.15, 0.15))
+			5:      # a newspaper and a dropped shopping bag of the department store
+				_quad_flat(st, p + Vector3(0, 0.065, 0), Vector2(0.6, 0.42), yaw, Color(0.9, 0.88, 0.8))
+				_quad_flat(st, p + Vector3(0, 0.067, 0), Vector2(0.5, 0.06), yaw, Color(0.2, 0.2, 0.2))
+				_box(st, p + Vector3(0.7, 0.18, 0.1), Vector3(0.35, 0.36, 0.18), Color(0.85, 0.75, 0.2))
+				balloon_tops.append(p + Vector3(0.7, 0.36, 0.1))
+	# broken shop windows: glass on the paving in front of the department store and the culture house
+	for gx in [OD_X, KD_X]:
+		for k in 60:
+			var p := Vector3(gx + rng.randf_range(-6.0, 6.0), 0.065 + rng.randf() * 0.004, FRONT + 1.6 + pow(rng.randf(), 1.6) * 3.5)
+			_tri_flat(st, p, rng.randf_range(0.08, 0.28), rng.randf() * TAU, Color(0.72, 0.86, 0.92))
+	var mesh := ArrayMesh.new()
+	st.set_material(Art.toon(Color.WHITE, Color.BLACK, 0.0, true, 0.004, true, true))
+	st.commit(mesh)
+	var mi := MeshInstance3D.new()
+	mi.name = "SquareLeftBehind"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_to_group("level_code")
+	L.add_child(mi)
+	# helium balloons still tied to what was dropped, swaying on their strings (seen from above: bright dots that move)
+	var colors := [Color(0.95, 0.2, 0.25), Color(0.25, 0.55, 0.95), Color(0.98, 0.85, 0.2), Color(0.3, 0.8, 0.4)]
+	for i in balloon_tops.size():
+		var anchor := balloon_tops[i]
+		var b := Node3D.new()
+		b.name = "Balloon%d" % i
+		b.position = anchor
+		b.add_to_group("level_code")
+		L.add_child(b)
+		var h := rng.randf_range(2.6, 3.6)
+		var line := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.008
+		cm.bottom_radius = 0.008
+		cm.height = h
+		cm.radial_segments = 4
+		line.mesh = cm
+		line.position = Vector3(0, h * 0.5, 0)
+		var lm := StandardMaterial3D.new()
+		lm.albedo_color = Color(0.9, 0.9, 0.9)
+		line.material_override = lm
+		b.add_child(line)
+		var ball := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.32
+		sm.height = 0.78
+		ball.mesh = sm
+		ball.position = Vector3(0, h + 0.35, 0)
+		var bm := StandardMaterial3D.new()
+		bm.albedo_color = colors[i % colors.size()]
+		bm.roughness = 0.25
+		ball.material_override = bm
+		ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.add_child(ball)
+		var tw := b.create_tween().set_loops()
+		var lean := rng.randf_range(0.1, 0.2)
+		var secs := rng.randf_range(1.6, 2.6)
+		tw.tween_property(b, "rotation", Vector3(lean, 0, -lean), secs).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(b, "rotation", Vector3(-lean * 0.6, 0, lean), secs).set_trans(Tween.TRANS_SINE)
+
+static func _horn(st: SurfaceTool, base: Vector3, dir: Vector3, col: Color) -> void:
+	# a cone opening along dir, built from triangles (mouth 0.28 m, 0.6 m long)
+	var side := dir.cross(Vector3.UP).normalized()
+	if side.length() < 0.1:
+		side = Vector3.RIGHT
+	var up := side.cross(dir).normalized()
+	var mouth := base + dir * 0.6
+	var seg := 10
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var p0 := mouth + (side * cos(a0) + up * sin(a0)) * 0.28
+		var p1 := mouth + (side * cos(a1) + up * sin(a1)) * 0.28
+		for tri in [[base, p0, p1], [base, p1, p0], [mouth, p1, p0]]:
+			var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+			for v in tri:
+				st.set_color(col)
+				st.set_normal(n)
+				st.add_vertex(v)
+
+static func _tri_flat(st: SurfaceTool, c: Vector3, r: float, yaw: float, col: Color) -> void:
+	var pts := [c + Vector3(cos(yaw), 0, sin(yaw)) * r, c + Vector3(cos(yaw + 2.3), 0, sin(yaw + 2.3)) * r * 0.7, c + Vector3(cos(yaw + 4.1), 0, sin(yaw + 4.1)) * r * 0.9]
+	var n: Vector3 = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+	if n.y > 0.0:      # Godot front faces wind clockwise: the same as the top face of _box
+		pts = [pts[0], pts[2], pts[1]]
+	for v in pts:
+		st.set_color(col)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(v)
 
 # the rocket's rings, the paving route ribbon and the strike warning circles stay clean
 static func _off_limits(p: Vector3, r: float) -> bool:
