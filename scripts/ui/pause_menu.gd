@@ -21,7 +21,7 @@ func _in_game() -> bool:
 	return scene != null and scene.scene_file_path in GAME_SCENES and not "--no-pause" in OS.get_cmdline_user_args()
 
 func _unhandled_input(e: InputEvent) -> void:
-	if _open or not _in_game():
+	if _open or not _in_game() or Loading.is_busy():
 		return
 	var esc: bool = e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE
 	var start: bool = e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START

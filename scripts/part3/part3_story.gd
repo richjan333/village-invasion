@@ -388,7 +388,7 @@ func _board() -> void:
 	await hud.fade_black(1.0, 2.6)
 	boarded.emit()
 	if not stay_in_scene:
-		get_tree().change_scene_to_file(FLIGHT_SCENE)
+		Loading.go_to_scene(FLIGHT_SCENE, "let")
 
 # Main forwards [E] here first; true = handled.
 func interact(it: Dictionary) -> bool:

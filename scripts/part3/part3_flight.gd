@@ -83,9 +83,9 @@ func _on_landed() -> void:
 	await get_tree().create_timer(2.6).timeout
 	_done = true
 	Part4Story.pending = "talir"      # Main starts part 4 (the ship) on the landing deck
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	Loading.go_to_scene("res://scenes/main.tscn", "talir")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _done and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
 		Game.reset()
-		get_tree().change_scene_to_file("res://scenes/main.tscn")
+		Loading.go_to_scene("res://scenes/main.tscn")

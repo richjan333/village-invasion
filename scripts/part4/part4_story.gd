@@ -504,7 +504,7 @@ func _to_landing() -> void:
 	await hud.fade_black(1.0, 1.6)
 	active = false
 	if not stay_in_scene:
-		get_tree().change_scene_to_file(LANDING_SCENE)
+		Loading.go_to_scene(LANDING_SCENE, "pristani")
 
 # Main forwards [E] here first; true = handled.
 func interact(it: Dictionary) -> bool:
