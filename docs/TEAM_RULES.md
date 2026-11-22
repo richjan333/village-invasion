@@ -42,3 +42,11 @@ Od nejsilnějšího po nejslabší: **Opus > Sonnet > GPT 6.1 terra > GPT 6 luna
 - Běžné úpravy podle přesného zadání: Codex `gpt-6-luna` (výchozí v `~/.codex/config.toml`).
 - Čtení, inventury, rešerše: Hermes `worker`; drobné třídění a shrnutí: lokální gpt-oss-20b.
 - Codex pracuje v samostatném worktree `richard-tv2-cx` (větev `tv2-cx`), aby nepřepisoval soubory při měření v `richard-tv2`; commituje a pushuje Claude po kontrole.
+
+## Herní PC: spouštění hry, snímky a měření (od 2026-11-22)
+Rich rozhodl: server (stárne, grafiku mu zabírá jazykový model) drží Giteu, Codex, Hermes, mravence a noční úlohy; **Godot s oknem, snímky, videa a měření FPS běží na herním PC** `deck@192.168.1.45` (SteamOS v režimu plochy, RX 7700 XT, 144 Hz monitor).
+- Ze serveru: `tools/pc_run.sh [-b větev | -s worktree] [-i] [-H] [-E "engine args"] -- <přepínače hry>`; `@OUT@` v přepínačích = složka výsledků, ty se vrátí do `/mnt/disk3/ai/projekty/pc_out/<čas>` (nebo `-o`). Příklad: `tools/pc_run.sh -- --start=chodba --p4x=5270 --nospawn --god --shot=@OUT@/a.png --shot-delay=6` (snímek ~1 min), výkon `-- --perfprobe=jzd --perf-warm=8 --perf-secs=20 --jzd=finale --god`.
+- `-b` bere větev z Gitey (musí být pushnutá), `-s` nahraje rozdělané soubory z worktree na serveru (bez .git/.godot/.import). Po nových assetech nebo `class_name` přidej `-i` (import).
+- Na PC je samostatný worktree `~/projekty/vi-agent` (z Richova klonu `~/projekty/village-invasion`, který agenti **nemění**), Godot `~/godot/Godot_v4.7.2-stable_linux.x86_64`, SSH klíč `~/.ssh/id_ed25519_voxel_server`. Během běhu se Richovi na PC otevře okno hry; jeden běh naráz.
+- Když PC neodpovídá (vypnutý, herní režim), skript skončí kódem 3: počkej nebo se zeptej Riche, nepouštěj okenní Godot na serveru (bez přihlášené plochy jede přes llvmpipe ~17 min na snímek).
+- Klon z Gitey na PC je pomalý (~60 KB/s), proto worktree ze stávajícího klonu; `git fetch` v něm dělá skript.
