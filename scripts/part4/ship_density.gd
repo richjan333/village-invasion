@@ -161,7 +161,7 @@ static func _floor_mat() -> StandardMaterial3D:
 # ------------------------------------------------------------ one room
 static func _room(parent: Node3D, x0: float, x1: float, h: float, tag: String, rng: RandomNumberGenerator) -> void:
 	var tone := Color("54546b")
-	_wall_plates(parent, x0, x1, h, tone, rng)
+	_wall_plates(parent, x0, x1, h, tone, rng, tag in ["A", "B", "C"])
 	_floor_tiles(parent, x0, x1, tone, rng)
 	if tag != "TOWER":      # the reactor tower has its own core, floors and stairs: no girders or catwalk through them (2026-11-15: its back wall was a bare slab)
 		_ceiling(parent, x0, x1, h, rng)
@@ -170,7 +170,11 @@ static func _room(parent: Node3D, x0: float, x1: float, h: float, tag: String, r
 	_wall_fittings(parent, x0, x1, h, tag, rng)
 	_floor_clutter(parent, x0, x1, rng)
 
-static func _wall_plates(parent: Node3D, x0: float, x1: float, h: float, tone: Color, rng: RandomNumberGenerator) -> void:
+# `calm`: the corridors leave about every third bay bare (2026-11-22: the endless grid of the same plates fought the enemies and the doors for
+# attention). The skip has its own seeded generator, so the other rooms and the rest of the dressing keep their old random layout.
+static func _wall_plates(parent: Node3D, x0: float, x1: float, h: float, tone: Color, rng: RandomNumberGenerator, calm := false) -> void:
+	var skip := RandomNumberGenerator.new()
+	skip.seed = int(x0) * 31 + 7
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.7, 1.9)
 	var batches: Array[Batch] = []
@@ -181,6 +185,7 @@ static func _wall_plates(parent: Node3D, x0: float, x1: float, h: float, tone: C
 	var x := x0 + 3.0
 	while x < x1 - 3.0:
 		patch_tone = tone.lightened(rng.randf_range(-0.12, 0.1)) if rng.randf() < 0.45 else patch_tone      # patches of tone, as if panels were swapped one by one
+		var bare := calm and skip.randf() < 0.34
 		for side in 2:
 			var cx := x + 1.55 + side * 2.9
 			if cx > x1 - 1.5:
@@ -198,6 +203,8 @@ static func _wall_plates(parent: Node3D, x0: float, x1: float, h: float, tone: C
 				elif roll > 0.9:
 					v = 4
 				var t := patch_tone.lightened(rng.randf_range(-0.08, 0.08))
+				if bare:
+					continue
 				batches[v].add(Transform3D(Basis.IDENTITY, Vector3(cx, y, -5.79)), t)
 		x += 6.0
 	for i in batches.size():

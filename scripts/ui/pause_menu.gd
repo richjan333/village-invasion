@@ -85,7 +85,7 @@ func _open_save() -> void:
 func _write(slot: int) -> void:
 	if Save.write(slot):
 		_menu.pop()
-		Game.say("Hra uložena do slotu %d." % slot, 2.5)
+		Game.say("Hra uložena do slotu %d: %s." % [slot, Save.place_text(Save.read(slot))], 3.0)
 		close()
 	else:
 		_menu.confirm("Hru se nepodařilo uložit.", "Zkusit znovu", _write.bind(slot))

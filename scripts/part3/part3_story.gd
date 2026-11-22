@@ -77,8 +77,7 @@ func begin(spot := "bozenka") -> void:
 	player.velocity = Vector3.ZERO
 	checkpoints.last_position = Vector3(Part2.world_x(maxf(x, ZETOR_X)), 0.05, 0.0)
 	checkpoints.last_id = "part3"
-	while director._next < director._encs.size() and float(director._encs[director._next].x) < x:
-		director._next += 1      # fights behind the starting point are skipped
+	director.skip_to(x)      # fights behind the starting point are skipped (and stay done after a death)
 	(cam as Node).call("snap")
 	match spot:
 		"bozenka":

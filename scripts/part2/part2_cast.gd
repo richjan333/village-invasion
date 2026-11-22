@@ -402,7 +402,8 @@ func _process(delta: float) -> void:
 	var b := actors.get("bozenka") as StageActor
 	if not _jzd_entered and px >= 1736.0:
 		_jzd_entered = true
-		Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 3.8)
+		if px < 1800.0:      # only at the farm gate: parts 3-4 (a new Main after the flight, a loaded save) start past it
+			Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 3.8)
 	if b and not _bozenka_greeted and absf(px - 1814.6) < 22.0 and not (director and director.is_fighting()):
 		_bozenka_greeted = true
 		_aunt_meets_kaja(b)
