@@ -238,6 +238,8 @@ static func model(model_name: String, outline := true, tripo := false) -> Node3D
 	return inst
 
 static func _model(model_name: String, outline: bool, tripo: bool) -> Node3D:
+	if model_name == "lamp" and not "--tripo-lamp" in OS.get_cmdline_user_args():
+		return street_lamp(outline)
 	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
 	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
 	if UV_PROPS.has(model_name) and not "--legacy-uv" in OS.get_cmdline_user_args() and ResourceLoader.exists(UV_PROPS[model_name]):
@@ -362,6 +364,70 @@ static func _needles(root: Node3D) -> void:
 			var m := mi.get_surface_override_material(surface) as ShaderMaterial
 			if m != null:
 				m.set_shader_parameter("needle_amount", NEEDLE_AMOUNT)
+
+# A Czechoslovak town street lamp (2026-11-22, Rich: the Tripo "lamp" was a street lamp crossed with a power pole, stretched to 6 m and
+# squeezed to 60 % across, so its crossbar with insulators hung at head height). Built in code: a tapered concrete pole, a bent steel arm
+# along +x and a flat lamp head whose underside glows. The origin is on the ground at the pole; ~7 m high. `--tripo-lamp` restores the old model.
+static func street_lamp(outline := true) -> Node3D:
+	var root := Node3D.new()
+	var concrete := toon(Color("9c9a92"), Color.BLACK, 0.0, outline)
+	var steel := toon(Color("5d6268"), Color.BLACK, 0.0, outline)
+	var pole := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.075
+	pm.bottom_radius = 0.13
+	pm.height = 6.4
+	pm.radial_segments = 10
+	pole.mesh = pm
+	pole.position = Vector3(0, 3.2, 0)
+	pole.material_override = concrete
+	root.add_child(pole)
+	var foot := MeshInstance3D.new()
+	var fm := CylinderMesh.new()
+	fm.top_radius = 0.17
+	fm.bottom_radius = 0.2
+	fm.height = 0.5
+	fm.radial_segments = 10
+	foot.mesh = fm
+	foot.position = Vector3(0, 0.25, 0)
+	foot.material_override = concrete
+	root.add_child(foot)
+	# the arm: three straight pieces bending out and slightly down
+	var pts := [Vector3(0, 6.25, 0), Vector3(0.25, 6.75, 0), Vector3(0.8, 6.95, 0), Vector3(1.55, 6.85, 0)]
+	for i in 3:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var seg := MeshInstance3D.new()
+		var sm := CylinderMesh.new()
+		sm.top_radius = 0.045
+		sm.bottom_radius = 0.05
+		sm.height = a.distance_to(b) + 0.06
+		sm.radial_segments = 8
+		seg.mesh = sm
+		seg.material_override = steel
+		var dir := (b - a).normalized()
+		var axis := Vector3.UP.cross(dir)
+		var basis := Basis.IDENTITY if axis.length() < 0.001 else Basis(axis.normalized(), Vector3.UP.angle_to(dir))
+		seg.transform = Transform3D(basis, (a + b) * 0.5)
+		root.add_child(seg)
+	var head := MeshInstance3D.new()
+	var hm := BoxMesh.new()
+	hm.size = Vector3(0.85, 0.16, 0.34)
+	head.mesh = hm
+	head.position = Vector3(1.75, 6.8, 0)
+	head.rotation_degrees.z = -6.0
+	head.material_override = steel
+	root.add_child(head)
+	var glass := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(0.7, 0.05, 0.26)
+	glass.mesh = gm
+	glass.position = Vector3(1.75, 6.7, 0)
+	glass.rotation_degrees.z = -6.0
+	glass.material_override = toon(Color("fff1cf"), Color("ffc983"), 1.6, false)
+	glass.name = "light_glass"
+	root.add_child(glass)
+	return root
 
 # Committee (ÚV) briefing room models (tools/tripo_uv.py): static Tripo meshes with the PBR skin shader; the officials come as rigid Body / Head / ArmL / ArmR pivots.
 const LAMP_THIN := 0.6      # across the street (pole, crossbar, horn, insulators)
