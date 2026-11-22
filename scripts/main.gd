@@ -128,8 +128,8 @@ func skip_to_next_part() -> String:
 				player.velocity = Vector3.ZERO
 				player.global_position.x = Part2.world_x(float(z.x0) + 4.0)
 				cam.snap()
-				while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
-					director._next += 1      # a jump into a zone skips the fights behind the hero
+				director.skip_to(Part2.route_x(player.global_position.x))      # a jump into a zone skips the fights behind the hero
+				checkpoints.last_position = Vector3(player.global_position.x, 0.05, 0.0)      # and a death brings him back here, not to the start of part 2
 	return part
 
 # ------------------------------------------------------------------ save games (scripts/save_game.gd, the menus in scripts/ui/)
@@ -194,11 +194,13 @@ func _save_collect() -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	_save_collect_run()
+	Save.spot_is_live = false
 	if Game.state != Game.State.PLAY or player.dead or player.locked or player.riding or (director != null and director.is_fighting()):
 		return
 	var st := current_stage()
 	if st != "dum":
 		Save.note_progress(st, _hero_x())
+		Save.spot_is_live = String(Save.progress.get("stage", "")) == st
 
 # After a load: the weapons, clues and counters of the save, once the hero stands at the loaded spot.
 func _save_restore() -> void:
@@ -225,6 +227,10 @@ func _save_restore() -> void:
 			if not String(c) in evidence.found:
 				evidence.found.append(String(c))
 		evidence._refresh_folder()
+	# A save from a rest or a plain stretch of road: a death brings the hero back to the saved spot (the rests of part 2 and the spots of parts 3-4
+	# set their own points only when the hero reaches them, so after a load the last point would still be the start of part 2).
+	if Game.part2 and checkpoints != null and d.has("x") and Part2.route_x(player.global_position.x) > Part2.route_x(checkpoints.last_position.x):
+		checkpoints.last_position = Vector3(player.global_position.x, 0.05, 0.0)
 
 # Dev: `godot --headless --path . -- --skiptest` presses F5 through every part and checks where the hero ends up.
 func _skiptest() -> void:
@@ -487,10 +493,10 @@ func _ready() -> void:
 		var p4t: Node = load("res://scripts/part4/part4_tests.gd").new()
 		add_child(p4t)
 		p4t.run.call_deferred(self)
-	if _flag("--savetest") or _flag("--savetest-load"):
+	if _flag("--savetest") or _flag("--savetest-load") or _flag("--savetest-death"):
 		var st: Node = load("res://scripts/dev/save_tests.gd").new()
 		add_child(st)
-		(st.run_load if _flag("--savetest-load") else st.run).call_deferred(self)
+		(st.run_death if _flag("--savetest-death") else st.run_load if _flag("--savetest-load") else st.run).call_deferred(self)
 	if _opt("--savetest-pause=") != "":
 		var sp: Node = load("res://scripts/dev/save_tests.gd").new()
 		add_child(sp)
@@ -818,8 +824,7 @@ func _dev_part4() -> void:
 	begin_part4(spot)
 	if _opt("--p4x=") != "":      # screenshots: a route x inside the ship
 		player.global_position = Vector3(Part2.world_x(float(_opt("--p4x="))), 0.05 + (float(_opt("--p4y=")) if _opt("--p4y=") != "" else 0.0), 0.0)      # --p4y=: a floor of the reactor tower
-		while director._next < director._encs.size() and float(director._encs[director._next].x) < float(_opt("--p4x=")) + 30.0:
-			director._next += 1
+		director.skip_to(float(_opt("--p4x=")) + (0.0 if _flag("--load-exact") else 30.0))      # a loaded save keeps the fights ahead
 		cam.snap()
 
 func _dev_part3() -> void:
@@ -834,8 +839,7 @@ func _dev_part3() -> void:
 	if _opt("--p3x=") != "":      # screenshots: a route x inside part 3 (height of the tower stairs included)
 		var x := float(_opt("--p3x="))
 		player.global_position = Vector3(Part2.world_x(x), ZoneLetiste.height_at(x) + 0.05, 0.0)
-		while director._next < director._encs.size() and float(director._encs[director._next].x) < x + 30.0:
-			director._next += 1
+		director.skip_to(x + (0.0 if _flag("--load-exact") else 30.0))      # a loaded save keeps the fights ahead
 		cam.snap()
 
 func _play_uv_scene() -> void:
@@ -867,7 +871,7 @@ func _uvtest() -> void:
 		fails.append("hero kept the briefing pose (walk %.2f, arms %s, yaw %.2f)" % [player.script_speed, player.cutscene_arms, player._model.rotation.y])
 	if not player.has_gun or player.weapon_id != "e58":
 		fails.append("hero did not receive the carbine")
-	if not hud._objective.text.contains("Zapiš 3 stopy do zápisníku (0/3)"):
+	if not hud._objective.text.contains(Part2Evidence.objective(0)):
 		fails.append("new objective was not set")
 	if fails.is_empty():
 		print("UVTEST OK")
@@ -1768,8 +1772,7 @@ func _dev_part2() -> void:
 			cam.turn_finished = Part2.frame_b
 			player.global_position.x = Part2.world_x(float(z.x0) + 4.0)
 			cam.snap()
-			while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
-				director._next += 1      # a jump into a zone skips the fights behind the hero
+			director.skip_to(Part2.route_x(player.global_position.x))      # a jump into a zone skips the fights behind the hero
 	if _opt("--shot-x=") != "":      # screenshots at an exact x
 		Part2.set_frame_b(float(_opt("--shot-x=")) >= Part2.JUNCTION_X)
 		cam.turn_finished = Part2.frame_b
@@ -1777,8 +1780,7 @@ func _dev_part2() -> void:
 		if _opt("--at-y=") != "":
 			player.global_position.y = float(_opt("--at-y="))
 		cam.snap()
-		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.route_x(player.global_position.x):
-			director._next += 1
+		director.skip_to(Part2.route_x(player.global_position.x))
 
 	if _opt("--jzd=") != "":      # the jump skipped the story: replace the leftover street objective
 		hud.set_objective("JZD Rudý Říjen: zjisti, kam zmizely krávy")

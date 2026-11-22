@@ -5,7 +5,8 @@ Menu je úvodní scéna projektu (`scenes/menu.tscn`, `scripts/ui/main_menu.gd`)
 ## Co hra ukládá
 Uložená pozice = bod příběhu (`--start=` jméno části, viz `Save.STAGES` v `scripts/save_game.gd`), u rovných úseků a odpočívadel i přesné x, zbraně v ruce, nalezené stopy z 2. části (`evidence.found`), počet sestřelených a čas hraní. Po načtení má Kája plné zdraví a zásobník.
 - **Automatické uložení** (slot 0): na začátku každé nové části (`Main._save_tick`), u odpočívadel (`Part2Checkpoints.activated`) a při vstupu do letu a přistání. Nikdy nejde dozadu (návrat po cestě slot nepřepíše starším bodem).
-- **Sloty 1–3**: ručně z pauzy. Uloží se aktuální místo, pokud to jde bezpečně (ne při boji, cutscéně, smrti); jinak poslední bod. V domě (před ulicí) se neukládá.
+- **Sloty 1–3**: ručně z pauzy. Uloží se aktuální místo, pokud to jde bezpečně (ne při boji, cutscéně, smrti); jinak poslední bod. V domě (před ulicí) se neukládá. Panel ukládání to hráči napíše: „Uloží se: <místo>“, při boji „Teď to nejde přesně… uloží se poslední bezpečné místo: <místo>“, a zda po načtení stojí přesně tam, nebo na začátku úseku (`Save.save_note`, `Save.spot_is_live`).
+- **Smrt po načtení** (od 2026-11-22): boje za místem uložení se po načtení počítají jako hotové (`Part2Director.skip_to`) a smrt vrací hrdinu na uložené místo (`Main._save_restore` nastaví `checkpoints.last_position`). Dřív smrt po načtení vrátila hrdinu na začátek 2. části a znovu spustila všechny boje od sídliště. Test: `-- --savetest-death --load-slot=N --save-dir=D` (ověřeno pro les, pole, věž, hangár, letiště, chodbu, halu krav a můstek s bossem).
 - Po smrti mimo 2. část (ta má vlastní odpočívadla) Enter načte poslední automatické uložení běhu, pokud nějaké je; jinak scéna začne znovu jako dřív.
 - Soubory: `user://saves/slot_N.json` + náhled `slot_N.jpg`; zápis přes `.tmp` a přejmenování, verze formátu `Save.VERSION`. Poškozený nebo novější soubor se ignoruje.
 

@@ -215,8 +215,8 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	_room.queue_free()
 	if is_instance_valid(hud):
 		await hud.card_out(0.6)
-		hud.set_objective("Zapiš 3 stopy do zápisníku (0/3)")
-		Game.say("Tajemník: Tady máš zápisník, Kájo. Zapiš všechno, co uvidíš, ať to nahoře ví.", 5.0)
+		hud.set_objective(Part2Evidence.objective(0))
+		Game.say("Tajemník: Tady máš zápisník, Kájo. Co cestou uvidíš divného, zapiš. Nemusíš najít všechno, hlavně dojdi do JZD.", 5.0)
 		hud.show_hint("Jdi doprava ▶ a hledej svítící ?  ·  u něj stiskni E", 9.0)
 	queue_free()
 

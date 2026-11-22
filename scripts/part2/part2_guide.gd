@@ -1,6 +1,6 @@
 class_name Part2Guide
 extends Control
-# "Where do I go?" for a player who does not read: a big bobbing arrow at the edge of the screen pointing at the next clue while it is off screen,
+# "Where do I go?" for a player who does not read: a small bobbing arrow (shrunk 2026-11-22: the big one fought the scenery for attention) at the edge of the screen pointing at the next clue while it is off screen,
 # with a gold "?" in it (the same "?" that stands over the clue). Hidden during fights and while the clue is already in view.
 # Evidence drives it with update(target_world_pos or null); no text, only a short ping when the arrow appears after a pause.
 
@@ -45,11 +45,11 @@ func _draw() -> void:
 		return
 	var vp := get_viewport_rect().size
 	var pulse := 1.0 + sin(_t * 5.0) * 0.08
-	var nudge := (sin(_t * 5.0) * 0.5 + 0.5) * 22.0
-	var c := Vector2(vp.x * 0.5 + _side * (vp.x * 0.5 - 140.0 - nudge), vp.y * 0.46)
-	var col := Color(1.0, 0.82, 0.25, _alpha)
-	var dark := Color(0.2, 0.1, 0.0, _alpha)
-	var s := 74.0 * pulse
+	var nudge := (sin(_t * 5.0) * 0.5 + 0.5) * 12.0
+	var c := Vector2(vp.x * 0.5 + _side * (vp.x * 0.5 - 84.0 - nudge), vp.y * 0.46)
+	var col := Color(1.0, 0.82, 0.25, _alpha * 0.85)
+	var dark := Color(0.2, 0.1, 0.0, _alpha * 0.85)
+	var s := 40.0 * pulse
 	# the arrow: a fat chevron pointing to the side of the clue, outlined so that it reads on any background
 	var pts := PackedVector2Array([
 		c + Vector2(_side * s, 0), c + Vector2(-_side * s * 0.1, -s * 0.95), c + Vector2(-_side * s * 0.1, -s * 0.42),
@@ -58,12 +58,12 @@ func _draw() -> void:
 	var outline := PackedVector2Array(pts)
 	outline.append(pts[0])
 	draw_colored_polygon(pts, col)
-	draw_polyline(outline, dark, 8.0)
+	draw_polyline(outline, dark, 5.0)
 	# the gold "?" disc above it: the thing to look for
 	var d := c + Vector2(0, -s * 1.6)
-	draw_circle(d, 46.0, dark)
-	draw_circle(d, 40.0, col)
+	draw_circle(d, 26.0, dark)
+	draw_circle(d, 22.0, col)
 	var q := "?"
-	var fs := 64
+	var fs := 36
 	var w := _font.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string(_font, d + Vector2(-w * 0.5, 22.0), q, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, dark)
+	draw_string(_font, d + Vector2(-w * 0.5, 12.0), q, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, dark)

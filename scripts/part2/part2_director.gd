@@ -31,6 +31,15 @@ func setup(p: Player, s: Spawner) -> void:
 	for i in _encs.size():
 		(_encs[i] as Dictionary)["id"] = "enc%d" % i
 
+# The hero was put down at route x (a loaded save, F5, a story spot): the fights behind him count as done, so that a later death
+# (Part2Checkpoints._recover starts the list again from the first fight not done) does not replay them all.
+func skip_to(x: float) -> void:
+	while _next < _encs.size() and float(_encs[_next].x) < x:
+		var id: String = String(_encs[_next].get("id", ""))
+		if id != "" and not id in done_ids:
+			done_ids.append(id)
+		_next += 1
+
 func is_fighting() -> bool:
 	return not active.is_empty()
 

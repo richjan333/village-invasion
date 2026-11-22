@@ -65,6 +65,34 @@ func run_load(main: Node) -> void:
 	print("SAVETEST-LOAD ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails), "  (stage=%s x=%.1f)" % [main.current_stage(), rx])
 	get_tree().quit(0 if fails.is_empty() else 1)
 
+# Load a save, die there and check the respawn: the hero comes back at (or after) the saved spot and no fight behind the save starts again.
+#   godot --headless --path . -- --savetest-death --load-slot=N --save-dir=<dir>
+func run_death(main: Node) -> void:
+	var want := Save.read(int(_slot_arg()))
+	await get_tree().create_timer(6.0).timeout
+	var stage := String(want.get("stage", ""))
+	var spot: Variant = Part3Story.SPOTS.get(stage, Part4Story.SPOTS.get(stage, null))
+	var save_x := float(want.get("x", spot if spot != null else Part2.route_x(main.player.global_position.x)))
+	var started: Array = []
+	main.director.started.connect(func(enc: Dictionary): started.append(enc))
+	var count: int = main.checkpoints.respawns
+	main.player.god = false
+	main.player.invulnerable = false
+	main.player._hurt_cd = 0.0
+	main.player.take_damage(9999)
+	var t := 0.0
+	while main.checkpoints.respawns == count and t < 10.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_check(main.checkpoints.respawns == count + 1, "no respawn after death")
+	await get_tree().create_timer(3.0).timeout
+	var rx := Part2.route_x(main.player.global_position.x)
+	_check(rx >= save_x - 40.0, "respawn at x %.1f, far behind the save at %.1f" % [rx, save_x])
+	for enc in started:
+		_check(float(enc.x) >= save_x - 1.0, "fight %s at x %.1f behind the save (%.1f) started again" % [enc.get("id", "?"), float(enc.x), save_x])
+	print("SAVETEST-DEATH ", "OK" if fails.is_empty() else "FAIL: " + "; ".join(fails), "  (stage=%s save_x=%.1f respawn_x=%.1f fights=%d)" % [stage, save_x, rx, started.size()])
+	get_tree().quit(0 if fails.is_empty() else 1)
+
 func _slot_arg() -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--load-slot="):

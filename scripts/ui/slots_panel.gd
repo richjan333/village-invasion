@@ -19,6 +19,13 @@ func _init(p_mode: int, p_screen: MenuScreen, p_on_pick: Callable) -> void:
 func rebuild() -> void:
 	for c in get_children():
 		c.queue_free()
+	if mode == Mode.SAVE:      # what the save will hold: the hero's spot, or the older safe point during a fight
+		var note := Save.save_note()
+		if note != "":
+			var l := UiKit.label(note, 22, UiKit.INK)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 1100.0
+			add_child(l)
 	for entry in Save.slots():
 		add_child(_row(int(entry.slot), entry.data))
 	if mode == Mode.SAVE:

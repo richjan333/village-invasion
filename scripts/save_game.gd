@@ -58,6 +58,7 @@ var playtime := 0.0
 var run_has_autosave := false # this run has an autosave to retry from (after a death)
 var _args_given := false      # Main has had the start flags of the pending save (the flight and the landing come back to Main: no second start)
 var collector := Callable()   # set by Main: refreshes progress / run / hero from the live game before a write
+var spot_is_live := true     # the last write could take the hero's own spot (false: a fight / cutscene / death, the older safe point is written)
 var snapshot: Image = null    # the picture for the slot thumbnail while a menu covers the game (Pause sets it); else the live view is taken
 
 func _ready() -> void:
@@ -70,6 +71,8 @@ func _ready() -> void:
 			in_game = true
 		elif a.begins_with("--load-slot="):      # dev / tests: start the game as if this slot had been loaded from the menu
 			boot_slot = int(a.trim_prefix("--load-slot="))
+		elif a.begins_with("--perfprobe="):      # dev: frame time / draw calls (scripts/dev/perf_probe.gd), kept here so it survives scene changes
+			add_child.call_deferred(load("res://scripts/dev/perf_probe.gd").new())
 	if boot_slot >= 0 and not _prepare_load(boot_slot):
 		push_warning("--load-slot=%d: no such save" % boot_slot)
 
@@ -124,6 +127,21 @@ func checkpoint(stage: String, x: Variant = null, place := "") -> void:
 	note_progress(stage, x, place)
 	if progress != before:
 		autosave()
+
+# One line for the pause menu: what a manual save will hold and where a load of it starts.
+func save_note() -> String:
+	if not can_write():
+		return ""
+	var where := place_text(progress)
+	var info := stage_info(String(progress.get("stage", "")))
+	var txt := "Uloží se: %s." % where
+	if not spot_is_live:
+		txt = "Teď to nejde přesně (boj nebo scéna). Uloží se poslední bezpečné místo: %s." % where
+	if not progress.has("x"):
+		txt += " Po načtení začneš na začátku tohoto úseku."
+	elif bool(info.get("exact", false)):
+		txt += " Po načtení stojíš přesně tady, s plným zdravím."
+	return txt
 
 func autosave() -> bool:
 	return write(AUTO)
@@ -294,8 +312,8 @@ func start_args() -> Array:
 				out.append_array(["--skipintro", "--start-x=%s" % x])
 				return out
 			2: out.append("--shot-x=%s" % x)
-			3: out.append("--p3x=%s" % x)
-			4: out.append("--p4x=%s" % x)
+			3: out.append_array(["--p3x=%s" % x, "--load-exact"])      # --load-exact: the fights ahead of the spot stay (screenshots skip 30 m more)
+			4: out.append_array(["--p4x=%s" % x, "--load-exact"])
 	out.append("--start=" + stage)
 	return out
 

@@ -25,6 +25,10 @@ var _next_ping := 0.0
 
 # What the examine prompt says per clue, and what Kája notices when he first comes near it (one line, once): the oddity is pointed out
 # before the player has to guess that the glowing prop is something to examine with E.
+# The objective strip of part 2: the way on comes first, the clues are a bonus (each one gives ammo or health), not a duty.
+static func objective(n: int) -> String:
+	return "Po stopě krav k JZD  ·  stopy do zápisníku %d/3 (nepovinné)" % n
+
 const PROMPTS := {"d1": "Prohlédnout konev", "d2": "Přečíst kontrolní list", "d3": "Prohlédnout spálený kruh"}
 const TEASERS := {
 	"d1": "Kája: Plná konev leží na střeše promáčknuté shora.",
@@ -209,7 +213,7 @@ func _collect(cl: Dictionary) -> void:
 			player.ammo = player.max_ammo
 			player.ammo_changed.emit(player.ammo, player.max_ammo, player.reloading)
 	if hud:
-		hud.set_objective("Zapiš 3 stopy do zápisníku (%d/3)" % found.size())
+		hud.set_objective(Part2Evidence.objective(found.size()))
 	_refresh_folder()
 	if _folder_tw:
 		_folder_tw.kill()
