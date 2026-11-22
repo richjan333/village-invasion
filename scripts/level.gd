@@ -139,6 +139,7 @@ func build() -> void:
 	_milan_path_dressing()
 	OverlapFix.buildings(self)      # houses that grow into the house in front of them (side street rows) slide back; before the side streets' gardens are built
 	SideStreetPolish.build(self)      # fences, gates, paths and flower beds in the side streets
+	_milan_bushes()
 	_left_barricade()
 	OverlapFix.props(self)      # bins, barrels and crates standing inside parked cars slide out
 	OverlapFix.trees(self)      # trees inside houses move along the street to a free spot
@@ -1819,18 +1820,7 @@ func _milan_path(gx: float) -> void:
 	for i in 4:
 		var sz := -0.9 - i * 0.85
 		_box(Vector3(gx + prng.randf_range(-0.15, 0.15), 0.04, sz), Vector3(0.75, 0.04, 0.55), Color(0.62, 0.6, 0.56)).rotation_degrees.y = prng.randf_range(-12.0, 12.0)
-	var earth := Color(0.5, 0.42, 0.32)
-	var z := -4.2
-	while z > -63.0:
-		var w := 1.25 if (z > MILAN_GREEN.x or z < MILAN_GREEN.y) else 1.6
-		var x0 := gx + _path_dx(z)
-		var x1 := gx + _path_dx(z - 1.2)
-		var seg := _box(Vector3((x0 + x1) * 0.5, 0.036 + (0.003 if int(-z) % 2 == 0 else 0.0), z - 0.6), Vector3(w, 0.012, 1.32), earth.lightened(prng.randf_range(-0.05, 0.05)))
-		seg.rotation_degrees.y = rad_to_deg(atan2(x1 - x0, 1.2))
-		if prng.randf() < 0.35:      # pebbles and tufts at the edge of the path
-			var sgn := -1.0 if prng.randf() < 0.5 else 1.0
-			_box(Vector3(x0 + sgn * (w * 0.5 + 0.05), 0.05, z - prng.randf_range(0.0, 1.2)), Vector3(0.16, 0.06, 0.12), Color(0.6, 0.58, 0.54))
-		z -= 1.2
+	_milan_ribbon(gx, prng)
 	# the green: a round patch of trodden earth with grass at its rim
 	var gz := (MILAN_GREEN.x + MILAN_GREEN.y) * 0.5
 	var patch := _cyl(Vector3(gx, 0.03, gz), 6.2, 0.012, Color(0.56, 0.5, 0.38), false)      # above the alley grass (top 0.027), below the path (0.036)
@@ -1879,6 +1869,97 @@ func _milan_path(gx: float) -> void:
 		var cz := c0.z - 1.6 - k * 2.0
 		_box(Vector3(c0.x, 1.55, cz), Vector3(0.02, 0.65, 0.8 + (k % 2) * 0.3), cloth[k])
 
+# The footpath as one smooth ribbon (Rich: not brown planks): trodden earth in the middle fading into the grass at its edges, a little wider
+# where it opens onto the green, with pebbles scattered on it. It ends on the green: behind it the alley closes in a thicket.
+func _milan_ribbon(gx: float, prng: RandomNumberGenerator) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var earth := Color(0.47, 0.39, 0.29)
+	var worn := Color(0.56, 0.48, 0.36)
+	var grass := Color(0.36, 0.5, 0.3)
+	var rows: Array = []
+	var z := -3.6
+	var z_end := MILAN_GREEN.x - 6.0
+	while z >= z_end:
+		var cx := gx + _path_dx(z)
+		var w := 0.62 + 0.12 * sin(z * 0.7 + 0.4) + 0.3 * smoothstep(MILAN_GREEN.x + 6.0, MILAN_GREEN.x, z)
+		var n := sin(z * 1.9) * 0.5 + 0.5
+		rows.append([Vector3(cx - w * 1.45, 0.029, z), Vector3(cx - w, 0.034, z), Vector3(cx, 0.037, z), Vector3(cx + w, 0.034, z), Vector3(cx + w * 1.45, 0.029, z),
+			[grass, earth.lerp(worn, n * 0.5), worn.lerp(earth, n), earth.lerp(worn, 1.0 - n * 0.5), grass]])
+		z -= 0.5
+	for i in rows.size() - 1:
+		var r0: Array = rows[i]
+		var r1: Array = rows[i + 1]
+		var c0: Array = r0[5]
+		var c1: Array = r1[5]
+		for k in 4:
+			var quad := [[r0[k], c0[k]], [r0[k + 1], c0[k + 1]], [r1[k + 1], c1[k + 1]], [r1[k], c1[k]]]
+			for idx in [0, 2, 1, 0, 3, 2]:      # z decreases from r0 to r1: this order faces up (Godot front faces wind clockwise seen from the normal)
+				st.set_color(quad[idx][1])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(quad[idx][0])
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true      # the colours above are written as sRGB (else the path comes out pale grey)
+	mat.roughness = 1.0
+	st.set_material(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "MilanFootpath"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	for i in 40:      # pebbles
+		var pz := prng.randf_range(z_end, -3.6)
+		_box(Vector3(gx + _path_dx(pz) + prng.randf_range(-0.7, 0.7), 0.05, pz), Vector3(0.12, 0.05, 0.1), Color(0.62, 0.6, 0.56)).rotation_degrees.y = prng.randf_range(0, 90)
+
+# Bushes (Rich 2026-11-22): along the garden fences of the alley (not in front of the gates), in a ring round the green and as a thicket with
+# trees across the alley behind it, where the street used to go on. Called after SideStreetPolish (the gates exist). Nothing is solid.
+func _milan_bushes() -> void:
+	var gx := MilanRescue.GX
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1652
+	var gates: Array[float] = []
+	for pr: Prop in find_children("*", "Prop", true, false):
+		if pr.model == "gate_pillar" and absf(absf(pr.global_position.x - gx) - (SIDE_OUT + 0.12)) < 0.3:
+			gates.append(pr.global_position.z)
+	var gz := (MILAN_GREEN.x + MILAN_GREEN.y) * 0.5
+	# along the fences, inside the alley
+	for sgn in [-1.0, 1.0]:
+		var z := -9.0
+		while z > MILAN_GREEN.x + 1.0:
+			var free := true
+			for g in gates:
+				if absf(z - g) < 1.6:
+					free = false
+			if free and rng.randf() < 0.8:
+				var model := "bush_round" if rng.randf() < 0.65 else "hedge"
+				var b := _prop(model, Vector3(gx + sgn * (SIDE_OUT - 0.35), 0, z), rng.randf_range(0.75, 1.05), false, false)
+				if b and model == "hedge":
+					b.rotation_degrees.y = 90.0
+			z -= rng.randf_range(1.3, 2.0)
+	# a ring of bushes round the green, open toward the path from the street
+	for k in 22:
+		var ang := k * TAU / 22.0 + rng.randf_range(-0.08, 0.08)
+		var dir := Vector2(cos(ang), sin(ang))
+		if dir.y > 0.72:      # the opening where the path comes in (+z: toward the main street)
+			continue
+		var r := rng.randf_range(6.7, 7.6)
+		var p := Vector3(gx + dir.x * r, 0, gz + dir.y * r)
+		if absf(p.x - gx) < MilanRescue.HALF_W + 0.3 and p.z > gz:
+			continue
+		_prop("bush_round", p, rng.randf_range(0.9, 1.35), false, false)
+	# the thicket closing the alley behind the green, and an orchard of trees where the houses went
+	var tz := MILAN_GREEN.y - 2.5
+	while tz > -62.0:
+		var x := gx - 8.0
+		while x < gx + 8.0:
+			_prop("bush_round" if rng.randf() < 0.7 else "hedge", Vector3(x + rng.randf_range(-0.4, 0.4), 0, tz + rng.randf_range(-0.5, 0.5)), rng.randf_range(1.1, 1.6), false, false)
+			x += rng.randf_range(1.2, 1.8)
+		tz -= 2.6
+	for i in 9:
+		var model: String = ["oak", "fruit_tree", "pine"][i % 3]
+		_prop(model, Vector3(gx + rng.randf_range(-9.0, 9.0), 0, rng.randf_range(-52.0, -66.0)), rng.randf_range(0.9, 1.4) if model != "pine" else rng.randf_range(1.8, 2.6), false, false)
+
 # the footpath swings gently between the garden fences (less than a metre: it stays inside the hero's lane)
 func _path_dx(z: float) -> float:
 	return sin(z * 0.11) * 0.7 + sin(z * 0.29 + 1.3) * 0.25
@@ -1905,7 +1986,7 @@ func _milan_path_dressing() -> void:
 		for pr: Prop in _scene_root.find_children("*", "Prop", true, false):
 			var p := pr.global_position
 			var in_alley := absf(p.x - gx) < SIDE_OUT and p.z < -2.0 and p.z > -70.0
-			var round_green := FAMILY.has(pr.model) and absf(p.x - gx) > SIDE_OUT and absf(p.x - gx) < 10.0 and p.z < MILAN_GREEN.x + 3.0 and p.z > MILAN_GREEN.y - 3.0
+			var round_green := FAMILY.has(pr.model) and absf(p.x - gx) > SIDE_OUT and absf(p.x - gx) < 10.0 and p.z < MILAN_GREEN.x + 3.0      # and behind it: the alley ends in a thicket
 			if (in_alley and String(pr.model).begins_with("car")) or round_green:
 				pr.free()
 	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))      # grass between the garden fences
