@@ -1720,41 +1720,46 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 	var paved_end := -8.0 if milan_path else z1
 	var paved_zc := (z0 + paved_end) / 2.0
 	var paved_len := z0 - paved_end
-	# the road runs across the main pavement and kerb (a dropped kerb), then away between the houses
-	_box(Vector3(gx, 0.045, 0.55), Vector3(SIDE_HALF * 2.0, 0.03, 2.1), asphalt)
-	_box(Vector3(gx, 0.08, 1.64), Vector3(SIDE_HALF * 2.0, 0.16, 0.24), asphalt)
-	_box(Vector3(gx, 0.014, paved_zc), Vector3(SIDE_HALF * 2.0, 0.012, paved_len), asphalt)
-	var dz := -3.0
-	while dz > paved_end:
-		_box(Vector3(gx, 0.022, dz), Vector3(0.16, 0.01, 1.6), Color(0.7, 0.55, 0.45))
-		dz -= 5.0
+	if not milan_path:      # uncle Milan's alley gets its footpath and green in _milan_path_dressing (also over the loaded scenery)
+		# the road runs across the main pavement and kerb (a dropped kerb), then away between the houses
+		_box(Vector3(gx, 0.045, 0.55), Vector3(SIDE_HALF * 2.0, 0.03, 2.1), asphalt)
+		_box(Vector3(gx, 0.08, 1.64), Vector3(SIDE_HALF * 2.0, 0.16, 0.24), asphalt)
+		_box(Vector3(gx, 0.014, paved_zc), Vector3(SIDE_HALF * 2.0, 0.012, paved_len), asphalt)
+		var dz := -3.0
+		while dz > paved_end:
+			_box(Vector3(gx, 0.022, dz), Vector3(0.16, 0.01, 1.6), Color(0.7, 0.55, 0.45))
+			dz -= 5.0
 	for sgn in [-1.0, 1.0]:
 		var pw: float = SIDE_OUT - SIDE_HALF - 0.2
-		var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, paved_zc), Vector3(pw, 0.03, paved_len), Color(0.7, 0.69, 0.66))
-		pave.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
-		_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, paved_zc), Vector3(0.2, 0.14, paved_len), Color(0.74, 0.72, 0.68))
+		if not milan_path:
+			var pave := _box(Vector3(gx + sgn * (SIDE_HALF + 0.2 + pw / 2.0), 0.015, paved_zc), Vector3(pw, 0.03, paved_len), Color(0.7, 0.69, 0.66))
+			pave.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
+			_box(Vector3(gx + sgn * (SIDE_HALF + 0.1), 0.07, paved_zc), Vector3(0.2, 0.14, paved_len), Color(0.74, 0.72, 0.68))
 		# behind the front houses: low garden walls and hedges along the pavement, family houses facing the street
 		var wall := _box(Vector3(gx + sgn * (SIDE_OUT + 0.1), 0.3, (-8.4 + z1) / 2.0), Vector3(0.2, 0.6, -8.4 - z1), Color(0.62, 0.6, 0.57))
 		wall.set_pattern(Color(0.64, 0.62, 0.58), Color(0.56, 0.54, 0.5), 1, 0.5, false)
 		var z := -13.5
 		while z > -66.0:
-			var m := _prop(FAMILY[rng.randi() % FAMILY.size()], Vector3(gx + sgn * (SIDE_OUT + 2.3 + 0.92), 0, z), 1.0, true, false)
+			var model: String = FAMILY[rng.randi() % FAMILY.size()]
+			var m: Node3D = null
+			if not (milan_path and z < MILAN_GREEN.x and z > MILAN_GREEN.y):      # no houses round the green
+				m = _prop(model, Vector3(gx + sgn * (SIDE_OUT + 2.3 + 0.92), 0, z), 1.0, true, false)
 			if m:
 				m.rotation_degrees.y = -90.0 * sgn           # the façade (local +Z) turned toward the street
 			if rng.randf() < 0.6:
 				_prop("hedge" if rng.randf() < 0.5 else "bush_round", Vector3(gx + sgn * (SIDE_OUT + 0.7), 0, z + rng.randf_range(-2.5, 2.5)), 0.9, false, false)
 			z -= 8.4 + rng.randf_range(-0.3, 0.6)
-	# parked cars, near wheels on the pavement like on the main road
+	# parked cars, near wheels on the pavement like on the main road (none on Milan's footpath: the random draws stay, so the other streets keep their cars)
 	var cl_model: String = CARS[rng.randi() % CARS.size()]
 	if absf(gx - MilanRescue.GX) < 1.0 and cl_model == "car_teal":
 		cl_model = "car_pink"      # no turquoise car in Milan's alley (Rich's playtest)
-	var cl := _prop(cl_model, Vector3(gx - SIDE_HALF + 0.51, 0, -19.0), 1.0)
+	var cl := _prop(cl_model, Vector3(gx - SIDE_HALF + 0.51, 0, -19.0), 1.0) if not milan_path else null
 	if cl:
 		cl.rotation_degrees.y = 90.0
 	var cr_model: String = CARS[rng.randi() % CARS.size()]
 	if absf(gx - MilanRescue.GX) < 1.0 and cr_model == "car_teal":
 		cr_model = "car_wartburg"
-	var cr := _prop(cr_model, Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0)
+	var cr := _prop(cr_model, Vector3(gx + SIDE_HALF - 0.51, 0, -44.0), 1.0) if not milan_path else null
 	if cr:
 		cr.rotation_degrees.y = -90.0
 	# the invasion in the side street: aliens dash across it (never toward the main street and the hero), neighbours flee, a heavy at the far end,
@@ -1797,6 +1802,87 @@ func _side_street(gx: float, rng: RandomNumberGenerator) -> void:
 		_prop("pine", Vector3(gx + rng.randf_range(-5.0, 5.0), 0, -68.0 + rng.randf_range(-2.0, 2.0)), rng.randf_range(2.0, 3.2), false, false)
 
 
+# Uncle Milan's alley (Rich 2026-11-22: "a path between the houses and a little green, not a street"): the main pavement runs on unbroken, a worn
+# earth path winds between the garden fences, and round Milan (MilanRescue.MILAN_Z) the houses step back for a village green: trodden earth under a
+# big lime tree, a bench, a sandbox, a climbing frame and a clothes line. Nothing here is solid (MilanRescue adds the invisible walls of the fight);
+# the furniture stands outside the hero's lane (|dx| > MilanRescue.HALF_W) or is flat.
+const MILAN_GREEN := Vector2(-28.0, -46.0)      # z range of the green (the houses on both sides are left out)
+
+func _milan_path(gx: float) -> void:
+	var prng := RandomNumberGenerator.new()      # its own generator: the street's rng keeps its sequence for the houses and cars
+	prng.seed = 1651
+	# the main pavement and its kerb carry on across the mouth (no dropped kerb, no road)
+	var pv := _box(Vector3(gx, 0.04, 0.55), Vector3(SIDE_OUT * 2.0, 0.03, 2.1), Color(0.7, 0.69, 0.66))
+	pv.set_pattern(Color(0.80, 0.78, 0.74), Color(0.70, 0.68, 0.66), 9, 1.2, false, Vector2.ZERO, Vector2.ONE)
+	_box(Vector3(gx, 0.08, 1.64), Vector3(SIDE_OUT * 2.0, 0.16, 0.24), Color(0.74, 0.72, 0.68))
+	# a few stepping slabs from the pavement onto the grass, then the trodden path winding to the green and on to the end
+	for i in 4:
+		var sz := -0.9 - i * 0.85
+		_box(Vector3(gx + prng.randf_range(-0.15, 0.15), 0.04, sz), Vector3(0.75, 0.04, 0.55), Color(0.62, 0.6, 0.56)).rotation_degrees.y = prng.randf_range(-12.0, 12.0)
+	var earth := Color(0.5, 0.42, 0.32)
+	var z := -4.2
+	while z > -63.0:
+		var w := 1.25 if (z > MILAN_GREEN.x or z < MILAN_GREEN.y) else 1.6
+		var x0 := gx + _path_dx(z)
+		var x1 := gx + _path_dx(z - 1.2)
+		var seg := _box(Vector3((x0 + x1) * 0.5, 0.036 + (0.003 if int(-z) % 2 == 0 else 0.0), z - 0.6), Vector3(w, 0.012, 1.32), earth.lightened(prng.randf_range(-0.05, 0.05)))
+		seg.rotation_degrees.y = rad_to_deg(atan2(x1 - x0, 1.2))
+		if prng.randf() < 0.35:      # pebbles and tufts at the edge of the path
+			var sgn := -1.0 if prng.randf() < 0.5 else 1.0
+			_box(Vector3(x0 + sgn * (w * 0.5 + 0.05), 0.05, z - prng.randf_range(0.0, 1.2)), Vector3(0.16, 0.06, 0.12), Color(0.6, 0.58, 0.54))
+		z -= 1.2
+	# the green: a round patch of trodden earth with grass at its rim
+	var gz := (MILAN_GREEN.x + MILAN_GREEN.y) * 0.5
+	var patch := _cyl(Vector3(gx, 0.03, gz), 6.2, 0.012, Color(0.56, 0.5, 0.38), false)      # above the alley grass (top 0.027), below the path (0.036)
+	patch.rotation_degrees.z = 0.0
+	var rim := _cyl(Vector3(gx, 0.026, gz), 7.0, 0.012, Color(0.42, 0.5, 0.3), false)
+	rim.rotation_degrees.z = 0.0
+	# a big lime tree on the left with a round bench under it
+	_prop("oak", Vector3(gx - 5.2, 0, gz - 1.5), 1.25, false, true)
+	for a in 6:
+		var ang := a * TAU / 6.0
+		_box(Vector3(gx - 5.2 + cos(ang) * 1.3, 0.42, gz - 1.5 + sin(ang) * 1.3), Vector3(1.3, 0.07, 0.4), Color(0.55, 0.36, 0.22)).rotation_degrees.y = -rad_to_deg(ang) + 90.0
+	# a bench facing the path on the right, beside Milan
+	_bench_at(gx + 4.4, gz + 4.5)
+	# a sandbox with a forgotten bucket and spade (left, nearer)
+	var sb := Vector3(gx - 4.3, 0, gz + 4.0)
+	for e in [[Vector3(0, 0.15, 1.0), Vector3(2.2, 0.3, 0.14)], [Vector3(0, 0.15, -1.0), Vector3(2.2, 0.3, 0.14)], [Vector3(1.05, 0.15, 0), Vector3(0.14, 0.3, 2.1)], [Vector3(-1.05, 0.15, 0), Vector3(0.14, 0.3, 2.1)]]:
+		_box(sb + e[0], e[1], Color(0.6, 0.42, 0.25))
+	_box(sb + Vector3(0, 0.12, 0), Vector3(2.0, 0.2, 1.9), Color(0.86, 0.78, 0.55))
+	_cyl(sb + Vector3(0.4, 0.33, 0.3), 0.13, 0.22, Color(0.85, 0.2, 0.2), false)
+	_box(sb + Vector3(-0.3, 0.26, -0.2), Vector3(0.5, 0.04, 0.12), Color(0.2, 0.45, 0.8))
+	# a climbing frame of steel tubes (an arch ladder, painted red and yellow), right, further back
+	var cf := Vector3(gx + 5.0, 0, gz - 3.2)
+	for k in 7:
+		var ang := PI * k / 6.0
+		var px := cos(ang) * 1.3
+		var py := sin(ang) * 1.6
+		for side in [-0.6, 0.6]:
+			_cyl(cf + Vector3(px, py, side), 0.04, 0.12, Color(0.85, 0.2, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.2), false)
+		_cyl(cf + Vector3(px, py, 0), 0.035, 1.2, Color(0.85, 0.2, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.2), false).rotation_degrees.x = 90.0
+	for k in 6:
+		var a0 := PI * k / 6.0
+		var a1 := PI * (k + 1) / 6.0
+		for side in [-0.6, 0.6]:
+			var p0 := Vector3(cos(a0) * 1.3, sin(a0) * 1.6, side)
+			var p1 := Vector3(cos(a1) * 1.3, sin(a1) * 1.6, side)
+			var t := _cyl(cf + (p0 + p1) * 0.5, 0.04, p0.distance_to(p1), Color(0.85, 0.2, 0.18), true)
+			t.rotation_degrees.z = rad_to_deg(atan2(p1.y - p0.y, p1.x - p0.x))
+	# a clothes line between two posts behind the sandbox, with the washing still on it
+	var c0 := Vector3(gx - 6.4, 0, gz + 6.0)
+	var c1 := Vector3(gx - 6.4, 0, gz - 5.5)
+	for c in [c0, c1]:
+		_box(c + Vector3(0, 1.0, 0), Vector3(0.1, 2.0, 0.1), Color(0.45, 0.45, 0.48))
+	_box((c0 + c1) * 0.5 + Vector3(0, 1.9, 0), Vector3(0.02, 0.02, c0.distance_to(c1)), Color(0.9, 0.9, 0.9))
+	var cloth := [Color(0.95, 0.95, 0.92), Color(0.55, 0.7, 0.9), Color(0.9, 0.55, 0.55), Color(0.95, 0.85, 0.4), Color(0.95, 0.95, 0.92)]
+	for k in cloth.size():
+		var cz := c0.z - 1.6 - k * 2.0
+		_box(Vector3(c0.x, 1.55, cz), Vector3(0.02, 0.65, 0.8 + (k % 2) * 0.3), cloth[k])
+
+# the footpath swings gently between the garden fences (less than a metre: it stays inside the hero's lane)
+func _path_dx(z: float) -> float:
+	return sin(z * 0.11) * 0.7 + sin(z * 0.29 + 1.3) * 0.25
+
 # The editable scenery contains the original street blocks. Shorten only those
 # surfaces at runtime; the quest's collision solids are independent of them.
 func _milan_path_dressing() -> void:
@@ -1809,15 +1895,21 @@ func _milan_path_dressing() -> void:
 			elif absf(p.x - gx) < SIDE_OUT and absf(p.z + 35.25) < 0.05 and absf(b.size.z - 69.5) < 0.05 and b.size.y <= 0.14:
 				b.size.z = 7.5
 				b.position.z = -4.25
-	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))
-	_box(Vector3(gx, 0.032, MilanRescue.MILAN_Z), Vector3(10.0, 0.008, 6.0), Color(0.28, 0.42, 0.24))
-	_prop("oak", Vector3(gx - 3.1, 0.0, -32.5), 0.5, false, false)
-	_prop("fruit_tree", Vector3(gx - 3.1, 0.0, -39.5), 0.5, false, false)
-	for bz in [-34.0, -37.0, -39.0]:
-		_prop("bush_round", Vector3(gx - 3.0, 0.0, bz), 0.55, false, false)
-	var bench := _prop("bench", Vector3(gx - 3.0, 0.0, -36.0), 0.7, false, false)
-	if bench:
-		bench.rotation_degrees.y = 90.0
+		# 2026-11-22 (Rich: a path between the houses and a little green, not a street): the rest of the baked street goes too, the asphalt at the
+		# mouth and the first metres, the pavements and kerbs along it, the parked cars, and the houses where the green opens
+		for b: Block in _scene_root.find_children("*", "Block", true, false):
+			var p := b.global_position
+			if absf(p.x - gx) < SIDE_OUT + 0.05 and p.z < 2.6 and p.z > -70.0 and b.size.y <= 0.2 and b.size.x <= SIDE_OUT * 2.0 + 0.1:
+				b.visible = false
+				b.process_mode = Node.PROCESS_MODE_DISABLED
+		for pr: Prop in _scene_root.find_children("*", "Prop", true, false):
+			var p := pr.global_position
+			var in_alley := absf(p.x - gx) < SIDE_OUT and p.z < -2.0 and p.z > -70.0
+			var round_green := FAMILY.has(pr.model) and absf(p.x - gx) > SIDE_OUT and absf(p.x - gx) < 10.0 and p.z < MILAN_GREEN.x + 3.0 and p.z > MILAN_GREEN.y - 3.0
+			if (in_alley and String(pr.model).begins_with("car")) or round_green:
+				pr.free()
+	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))      # grass between the garden fences
+	_milan_path(gx)
 
 # One walker of a side street. Neighbours run along it, back and forth; the aliens on foot run across it from pavement to pavement and back
 # (they stay deep in the street, never coming toward the hero), the drone patrols the far half.

@@ -100,7 +100,8 @@ static func _side_with(level: Level, root: Node3D, gx: float, sgn: float, houses
 		for dz in doors:
 			if absf(z - dz) < 1.3:
 				at_door = true
-		if not at_door:
+		var green := absf(gx - MilanRescue.GX) < 1.0 and z < Level.MILAN_GREEN.x + 1.0 and z > Level.MILAN_GREEN.y - 1.0      # Milan's green stays open
+		if not at_door and not green:
 			var f := level._prop("fence_wire", Vector3(fx, 0.0, z), 1.0, true, false)
 			if f:
 				f.rotation_degrees.y = 90.0
