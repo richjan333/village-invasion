@@ -2628,6 +2628,8 @@ func _turntest() -> void:
 		if rx >= 1667.2 and not director.is_fighting():
 			player.inp.move = 0.0
 			player.velocity = Vector3.ZERO
+			player.global_position.x = Part2.world_x(1664.0)      # the hunter's prompt stands at 1664 since 69cd544 (the forest clue at 1668 is gone)
+			await get_tree().physics_frame
 			var near := level.nearest_interactable()
 			if near.get("id", "") == "hunter_talk":
 				$Part2Cast.interact(near)
