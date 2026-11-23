@@ -14,9 +14,11 @@ import bpy
 from mathutils import Vector
 
 PROJECT = Path(__file__).resolve().parent.parent
-SOURCE = PROJECT / 'assets/tripo/neighbours/villager_cap_carry.glb'
-DEST = PROJECT / 'assets/tripo/neighbours/villager_cap_rig.glb'
-WORK = PROJECT / 'work/rig-villager'
+# which villager: `... -P tools/rig_villager.py -- villager_m3` (default villager_cap, whose joints were placed by hand)
+MODEL = (sys.argv[sys.argv.index('--') + 1:] or ['villager_cap'])[0] if '--' in sys.argv else 'villager_cap'
+SOURCE = PROJECT / f'assets/tripo/neighbours/{MODEL}_carry.glb'
+DEST = PROJECT / f'assets/tripo/neighbours/{MODEL}_rig.glb'
+WORK = PROJECT / 'work/rig-villager' / MODEL
 REPORT = WORK / 'REPORT.md'
 FPS = 30
 
@@ -65,7 +67,7 @@ def create_rig(mesh):
     lo = Vector(tuple(min(p[i] for p in pts) for i in range(3)))
     hi = Vector(tuple(max(p[i] for p in pts) for i in range(3)))
     print('MEZE', tuple(lo), tuple(hi), flush=True)
-    if not (.02 > abs(lo.z) and 1.6 < hi.z < 1.85):
+    if not (.02 > abs(lo.z) and 1.45 < hi.z < 1.9):
         raise RuntimeError('Neočekávaná poloha nebo měřítko zdroje: '+str((lo, hi)))
     # Derived from measured sections; narrow windows isolate torso, tail and limbs.
     # LegL in the GLB is at negative Y, despite its name; character's left is +Y.
@@ -83,6 +85,22 @@ def create_rig(mesh):
         'hip.L': (-.25, .16, .8), 'kn.L': (-.15, .26, .45), 'an.L': (-.17, .32, .12), 'to.L': (.08, .34, .03),
         'hip.R': (-.25, -.16, .8), 'kn.R': (-.15, -.25, .45), 'an.R': (-.17, -.31, .12), 'to.R': (.08, -.33, .03),
     }
+    # Other villagers: the cap's joints carried over by the body's own measures - height scales z, the half-width at the shoulders and
+    # at the hips scales y, and the body's centre at those heights shifts x (the Tripo bodies lean and stand at different depths).
+    def band(f):
+        q = [p for p in pts if abs(p.z - f * hi.z) < 0.03]
+        return (sum(p.x for p in q) / len(q), (max(p.y for p in q) - min(p.y for p in q)) * 0.5)
+    CAP = {'h': 1.72, 'sh': (-0.02, 0.45), 'hip': (-0.30, 0.37)}
+    if MODEL != 'villager_cap':
+        sh, hp = band(0.69), band(0.48)
+        k_z = hi.z / CAP['h']
+        def carry(v):
+            x, y, z = v
+            upper = z > 0.62 * CAP['h']
+            ref, own = (CAP['sh'], sh) if upper else (CAP['hip'], hp)
+            return (x - ref[0] + own[0], y * own[1] / ref[1], z * k_z)
+        J = {k: carry(v) for k, v in J.items()}
+        print('PRENOS', MODEL, 'vyska', round(k_z, 3), 'ramena', [round(t, 3) for t in sh], 'boky', [round(t, 3) for t in hp], flush=True)
     V = {k: Vector(v) for k, v in J.items()}
     a = bpy.data.armatures.new('VillagerSkeleton')
     rig = bpy.data.objects.new('VillagerRig', a)
@@ -429,7 +447,7 @@ def main():
         export_yup=True,export_animations=False,
         export_skins=True,export_image_format='AUTO')
     preview(rig,mesh,configs)
-    REPORT.write_text(f'''# Rig souseda villager_cap
+    REPORT.write_text(f'''# Rig souseda {MODEL}
 
 Skript byl spuštěn v Blenderu {bpy.app.version_string}; exportoval `{DEST.relative_to(PROJECT)}`.
 Zdrojový GLB nebyl měněn. Síť má {triangles} trojúhelníků a kostra {len(rig.data.bones)} deformujících kostí.
