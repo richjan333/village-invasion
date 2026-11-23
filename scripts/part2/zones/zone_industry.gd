@@ -10,6 +10,12 @@ const RUST := Color("925e45")
 const TEAL := Color("426b70")
 const STEEL := Color("394b54")
 const YELLOW := Color("c2a158")
+# the 2026-11-23 rework: grey-green painted steel instead of the orange frames, sooty brick plinth, corrugated upper wall, steel windows
+const PAINTED := Color("5b6466")      # columns, trusses, racks (TileClassify -> painted_steel)
+const TRUSS := Color("4c5558")
+const SHEET := Color("6d7a74")        # upper wall (corrugated_metal)
+const BRICK := Color("7e4638")        # plinth (sooty_brick)
+const GLASS := Color("3a4a50")        # window bands (factory_window)
 const WARM := Color("e5af68")
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
@@ -84,24 +90,26 @@ static func _hall(k: Part2Kit, a: float, b: float) -> void:
 	var mid := (a + b) * 0.5
 	var length := b - a
 	c.box(Vector3(mid, 0.03, 0), Vector3(length, 0.06, 11), Color("5d5f58"))
-	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), Color("3e6a72"))
+	c.box(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38), SHEET)
 	c.solid(Vector3(mid, 3.7, -8), Vector3(length, 7.4, 0.38))
-	c.box(Vector3(mid, 0.7, -7.7), Vector3(length, 1.4, 0.15), RUST)
-	# Corrugated infill, rust repairs and pale joints break up the rear wall.
+	c.box(Vector3(mid, 0.9, -7.74), Vector3(length, 1.8, 0.12), BRICK)      # sooty brick plinth
+	c.box(Vector3(mid, 1.84, -7.66), Vector3(length, 0.1, 0.2), Color("6f726c"))      # its concrete coping
+	# the wall in 3 m bays: a steel post, a few rust-patched sheets, a window band with some panes lit from inside
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(a)
 	for n in int(length / 3):
 		var x := a + 1.5 + n * 3
-		c.box(Vector3(x, 2.6, -7.76), Vector3(2.8, 2.1, 0.07), TEAL if n % 3 else RUST)
-		for dx in [-0.9, 0.0, 0.9]:
-			c.box(Vector3(x + dx, 2.6, -7.7), Vector3(0.055, 2.1, 0.06), STEEL)
-		c.box(Vector3(x, 1.52, -7.66), Vector3(2.9, 0.08, 0.08), YELLOW)
-	# The upper half of the rear wall was one flat teal slab: clerestory windows with frames, tonal panel bands, a pipe run on brackets and a drip edge.
-	for n in int(length / 3):
-		var ux := a + 1.5 + n * 3
-		c.box(Vector3(ux, 6.75, -7.745), Vector3(2.9, 1.0, 0.04), Color("4d7e84") if n % 2 else Color("335c63"))
-		c.box(Vector3(ux, 6.78, -7.715), Vector3(1.9, 0.62, 0.03), Color("a8b8b6"))
-		c.box(Vector3(ux, 6.78, -7.695), Vector3(1.7, 0.5, 0.03), Color("26373d"))
-		c.box(Vector3(ux, 6.78, -7.68), Vector3(0.05, 0.5, 0.03), Color("a8b8b6"))
-		c.box(Vector3(ux, 4.55, -7.69), Vector3(0.08, 0.35, 0.18), STEEL)
+		c.box(Vector3(x - 1.5, 3.7, -7.75), Vector3(0.16, 7.3, 0.12), PAINTED)
+		if rng.randf() < 0.3:
+			c.box(Vector3(x + rng.randf_range(-0.6, 0.6), 2.8, -7.79), Vector3(rng.randf_range(0.8, 1.6), rng.randf_range(0.6, 1.4), 0.03), Color("7a4a36"))
+		c.box(Vector3(x, 5.0, -7.77), Vector3(2.6, 2.2, 0.05), GLASS)      # the window band
+		c.box(Vector3(x, 3.85, -7.7), Vector3(2.7, 0.1, 0.12), Color("6f726c"))      # sill
+		for p in 2:
+			if rng.randf() < 0.35:
+				c.box(Vector3(x - 0.6 + p * 1.2, 5.0 + rng.randf_range(-0.5, 0.5), -7.74), Vector3(0.38, 0.32, 0.02), Color("c9a56a"), WARM, 0.5)
+	# a works sign over the middle of the wall
+	c.box(Vector3(mid, 6.75, -7.7), Vector3(9.0, 0.75, 0.08), Color("e0d6bf"))
+	c.label(["ZÁVOD 1 · OBROBNA", "ZÁVOD 1 · MONTÁŽ", "ZÁVOD 1 · EXPEDICE"][clampi(int((a - 1168.0) / 58.0), 0, 2)], Vector3(mid, 6.75, -7.64), 72, 0.0055, Color("2e3a3e"), Color("e0d6bf"))
 	c.box(Vector3(mid, 4.6, -7.62), Vector3(length, 0.14, 0.14), Color("8a5a40"))      # pipe run along the wall
 	c.box(Vector3(mid, 7.35, -7.7), Vector3(length, 0.1, 0.22), STEEL)      # drip edge
 	# Only the rear roof strip remains, so camera and airborne enemies stay clear.
@@ -114,19 +122,17 @@ static func _hall(k: Part2Kit, a: float, b: float) -> void:
 	for n in int(length / 6) + 1:
 		var x := minf(a + n * 6, b)
 		for z in [-7.6, 3.5]:
-			c.box(Vector3(x, 3.7, z), Vector3(0.24, 7.4, 0.3), Color("b5703f"))
+			c.box(Vector3(x, 3.7, z), Vector3(0.24 if z < 0.0 else 0.18, 7.4, 0.3 if z < 0.0 else 0.2), PAINTED)      # the front column is slimmer: it stands between the camera and the fight
 		# Hazard bands remain on the rear columns, away from cover silhouettes.
 		c.box(Vector3(x, 0.95, -7.43), Vector3(0.42, 1.5, 0.04), STEEL)
 		for y in [0.5, 0.95, 1.4]:
 			var stripe := c.box(Vector3(x, y, -7.39), Vector3(0.32, 0.16, 0.035), YELLOW)
 			stripe.rotation_degrees.z = -28
 		# Open structural triangles crossing above the player's head (no collider).
-		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 8.4, -2), 0.17, RUST)
-		Life.beam(c, Vector3(x, 8.4, -2), Vector3(x, 7.2, 3.5), 0.17, RUST)
-		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 7.2, 3.5), 0.12, RUST)
-		for z in [-5.8, -2.0, 1.7]:
-			Life.beam(c, Vector3(x, 7.2, z - 1.7), Vector3(x, 8.0, z), 0.09, RUST)
-		c.box(Vector3(x + 2, 5.5, -7.76), Vector3(2.9, 1.0, 0.05), Color("a9a880"), WARM, 0.16)
+		# one plain roof truss per frame (the old web of thin orange diagonals read as clutter)
+		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 8.4, -2), 0.15, TRUSS)
+		Life.beam(c, Vector3(x, 8.4, -2), Vector3(x, 7.2, 3.5), 0.15, TRUSS)
+		Life.beam(c, Vector3(x, 7.2, -7.6), Vector3(x, 7.2, 3.5), 0.11, TRUSS)
 	for z in [-4.6, 2.9]:
 		c.box(Vector3(mid, 0.07, z), Vector3(length, 0.14, 0.12), STEEL)
 		c.box(Vector3(mid, 0.15, z), Vector3(length, 0.06, 0.2), Color("9b9d90"))
@@ -195,9 +201,9 @@ static func _gantry(k: Part2Kit, x: float) -> void:
 
 static func _rack(k: Part2Kit, x: float, z: float) -> void:
 	for dx in [-1.8, 1.8]:
-		k.box(Vector3(x + dx, 1.6, z), Vector3(0.12, 3.2, 0.8), RUST)
+		k.box(Vector3(x + dx, 1.6, z), Vector3(0.12, 3.2, 0.8), PAINTED)
 	for y in [0.15, 1.5, 2.9]:
-		k.box(Vector3(x, y, z), Vector3(3.8, 0.12, 1.1), TEAL)
+		k.box(Vector3(x, y, z), Vector3(3.8, 0.12, 1.1), Color("6b6f5e"))
 		k.prop("crate_small", Vector3(x - 0.9, y + 0.07, z), 0.65, 0, false, false)
 		k.prop("crate_small", Vector3(x + 0.8, y + 0.07, z), 0.8, 0, false, false)
 
@@ -243,23 +249,30 @@ static func _container(k: Part2Kit, x: float, z: float) -> void:
 
 static func _gate(k: Part2Kit) -> void:
 	var c := Life.chunk(k, "IndustryGate")
-	# Hollow gatehouse: the guard stands inside and is seen through the window.
-	var wall := Color("8a5a40")
+	# Hollow gatehouse: the guard stands inside and is seen through the window. Pale plaster on a brick plinth (was one brown colour).
+	var wall := Color("c9bfa5")
 	c.box(Vector3(1170, 0.08, -6), Vector3(3.8, 0.16, 3.2), Color("5c564b"))
 	c.box(Vector3(1170, 1.6, -7.5), Vector3(3.8, 3.2, 0.2), wall)
 	c.box(Vector3(1168.1, 1.6, -6), Vector3(0.2, 3.2, 3.2), wall)
 	c.box(Vector3(1171.9, 1.6, -6), Vector3(0.2, 3.2, 3.2), wall)
-	c.box(Vector3(1170, 3.3, -6), Vector3(4.1, 0.2, 3.5), Color("5f4033"))
+	c.box(Vector3(1170, 3.3, -6), Vector3(4.5, 0.2, 3.9), Color("4f5552"))      # flat roof with an overhang
+	c.box(Vector3(1170, 3.43, -4.1), Vector3(4.5, 0.08, 0.12), Color("6b6f6a"))      # its fascia
+	c.box(Vector3(1170, 0.35, -4.42), Vector3(3.9, 0.7, 0.06), BRICK)      # plinth
+	for wx in [1168.75, 1171.25]:      # window jambs and lintel in grey
+		c.box(Vector3(wx, 1.95, -4.4), Vector3(0.1, 1.5, 0.06), Color("6b6f6a"))
+	c.box(Vector3(1170, 2.72, -4.4), Vector3(2.6, 0.1, 0.06), Color("6b6f6a"))
+	c.box(Vector3(1170, 3.05, -4.37), Vector3(1.9, 0.32, 0.04), Color("e0d6bf"))
+	c.label("VRÁTNICE", Vector3(1170, 3.05, -4.33), 48, 0.0045, Color("2e3a3e"), Color("e0d6bf"))
 	c.box(Vector3(1170, 0.6, -4.5), Vector3(3.8, 1.2, 0.2), wall)
 	c.box(Vector3(1170, 2.95, -4.5), Vector3(3.8, 0.5, 0.2), wall)
 	c.box(Vector3(1168.4, 1.95, -4.5), Vector3(0.6, 1.5, 0.2), wall)
 	c.box(Vector3(1171.6, 1.95, -4.5), Vector3(0.6, 1.5, 0.2), wall)
 	c.box(Vector3(1170, 1.25, -4.35), Vector3(2.9, 0.08, 0.35), Color("3b5559"))
 	c.light(Vector3(1170, 2.8, -5.4), WARM, 1.2, 4.0)
-	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), RUST)
-	c.box(Vector3(1177.0, 1.7, -6), Vector3(6, 0.18, 0.2), Color("ddd4b6"))
-	for j in 6:
-		c.box(Vector3(1174.6 + j, 1.7, -5.88), Vector3(0.42, 0.2, 0.03), RUST)
+	c.box(Vector3(1174, 1.0, -6), Vector3(0.4, 2, 0.5), PAINTED)
+	c.box(Vector3(1177.0, 1.7, -6), Vector3(6, 0.18, 0.2), Color("e8e2d4"))
+	for j in 6:      # red and white barrier
+		c.box(Vector3(1174.6 + j, 1.7, -5.88), Vector3(0.42, 0.2, 0.03), Color("b8322a"))
 	var alien := c.prop("runner", Vector3(1178.5, 0, -5.3), 0.9, -90, false, false)
 	if alien:
 		Art.merge_static(alien, [])

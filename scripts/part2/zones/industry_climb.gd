@@ -4,7 +4,7 @@ extends RefCounted
 # Every collider here is a walkable top surface (the spawner's floor ray finds the topmost one, so aliens land on the same walkway).
 # The empty space under the walkway is sealed at both low ends, so nothing can be reached from below.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
-const RUST := Color("925e45")
+const RUST := Color("5b6466")      # painted steel like the halls (2026-11-23 rework; the name stays for the old call sites)
 const TEAL := Color("426b70")
 const STEEL := Color("394b54")
 const YELLOW := Color("c2a158")
