@@ -2201,6 +2201,13 @@ func _npcshow() -> void:
 		get_tree().quit()
 		return
 	var n: Npc = nm.people[0]
+	if _opt("--npcshow-model=") != "":      # e.g. milan: a fresh standing one of that model in place of the cap neighbour
+		var nn := Npc.new()
+		nn.setup(_opt("--npcshow-model="), false, "stand", 1)
+		nn.position = Vector3(n.global_position.x + 1.5, 0.0, 0.9)
+		level.add_child(nn)
+		n.visible = false
+		n = nn
 	var want := _opt("--npcshow-mode=")      # window / cover: the nearest neighbour posted that way, a runner nearby so he aims and fires
 	if want != "":
 		var best := INF

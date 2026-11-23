@@ -14,6 +14,8 @@ const ELBOW_DOWN := -0.75
 var head_look := 0.0      # -1..1 turn of the head (the Npc's _look)
 var gesture := [0.0, 0.0] # extra raise of the left / right arm (Npc.gesture_l / gesture_r, rad; + forward and up)
 var carry := 0.0          # 0..1 arms back out in front (the rest pose) for holding something
+var arm_down := ARM_DOWN  # how far the rest pose's arms must turn to hang (0 for a body modelled with the arms already down, like Milan)
+var elbow_down := ELBOW_DOWN
 
 static func attach_human(model: Node3D) -> HumanRig:
 	var s := model.find_children("*", "Skeleton3D", true, false)
@@ -63,8 +65,8 @@ func update(delta: float, loco: Locomotion) -> void:
 		var s: String = SIDES[k]
 		var other: float = loco.thigh[1 - k]
 		var swing := -other * float(loco.style.arm) * 0.8
-		_rot("UpperArm." + s, Z, ARM_DOWN * down + swing + float(gesture[k]) + 0.03 * sin(_t * 1.6 + k) * idle - 0.25 * fk)
-		_rot("ForeArm." + s, Z, ELBOW_DOWN * down + (0.35 + 0.5 * sn) * down * (1.0 if sn > 0.05 else 0.4) + 0.4 * float(gesture[k]) * 0.5)
+		_rot("UpperArm." + s, Z, arm_down * down + swing + float(gesture[k]) + 0.03 * sin(_t * 1.6 + k) * idle - 0.25 * fk)
+		_rot("ForeArm." + s, Z, elbow_down * down + (0.35 + 0.5 * sn) * down * (1.0 if sn > 0.05 else 0.4) + 0.4 * float(gesture[k]) * 0.5)
 		_rot("Hand." + s, Z, 0.1 * sin(_t * 2.0 + k) * idle)
 	# head: looks where the Npc looks, glances when idle, steadies against the lean
 	_rot("Neck", Y, 0.45 * head_look)

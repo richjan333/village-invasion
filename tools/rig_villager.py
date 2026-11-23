@@ -16,7 +16,7 @@ from mathutils import Vector
 PROJECT = Path(__file__).resolve().parent.parent
 # which villager: `... -P tools/rig_villager.py -- villager_m3` (default villager_cap, whose joints were placed by hand)
 MODEL = (sys.argv[sys.argv.index('--') + 1:] or ['villager_cap'])[0] if '--' in sys.argv else 'villager_cap'
-SOURCE = PROJECT / f'assets/tripo/neighbours/{MODEL}_carry.glb'
+SOURCE = PROJECT / (f'assets/tripo/neighbours/{MODEL}_carry.glb' if MODEL != 'milan' else 'assets/tripo/neighbours/milan_walk.glb')
 DEST = PROJECT / f'assets/tripo/neighbours/{MODEL}_rig.glb'
 WORK = PROJECT / 'work/rig-villager' / MODEL
 REPORT = WORK / 'REPORT.md'
@@ -91,7 +91,17 @@ def create_rig(mesh):
         q = [p for p in pts if abs(p.z - f * hi.z) < 0.03]
         return (sum(p.x for p in q) / len(q), (max(p.y for p in q) - min(p.y for p in q)) * 0.5)
     CAP = {'h': 1.72, 'sh': (-0.02, 0.45), 'hip': (-0.30, 0.37)}
-    if MODEL != 'villager_cap':
+    if MODEL == 'milan':
+        # uncle Milan from milan_walk.glb: standing straight, arms hanging - joints from its own 10 cm grid views
+        J = {
+            'hips': (-.13, 0, .74), 'sp1': (-.13, 0, .88), 'sp2': (-.12, 0, 1.02), 'sp3': (-.1, 0, 1.14),
+            'neck': (-.05, 0, 1.3), 'head_end': (.05, 0, 1.64),
+            'sh.L': (-.1, .33, 1.12), 'el.L': (-.06, .55, .84), 'wr.L': (-.04, .56, .66), 'fi.L': (-.02, .55, .5),
+            'sh.R': (-.1, -.33, 1.12), 'el.R': (-.06, -.55, .84), 'wr.R': (-.04, -.56, .66), 'fi.R': (-.02, -.55, .5),
+            'hip.L': (-.12, .13, .72), 'kn.L': (-.09, .17, .4), 'an.L': (-.1, .2, .12), 'to.L': (.15, .2, .03),
+            'hip.R': (-.12, -.13, .72), 'kn.R': (-.09, -.17, .4), 'an.R': (-.1, -.2, .12), 'to.R': (.15, -.2, .03),
+        }
+    elif MODEL != 'villager_cap':
         sh, hp = band(0.69), band(0.48)
         k_z = hi.z / CAP['h']
         def carry(v):
@@ -235,6 +245,8 @@ def geometric_weights(mesh, rig, sources):
     leg_bones = lambda side: set(bones) - other_leg('R' if side == 'L' else 'L')
     body_allowed = set(bones)
     head_z = (rig.matrix_world @ rig.data.bones['Neck'].tail_local).z - 0.02
+    hip_z = (rig.matrix_world @ rig.data.bones['Thigh.L'].head_local).z
+    has_arm_pieces = any(t.startswith('arm') for t in sources)
     sigma = .08      # a human torso needs wide blends (a jacket tears at the collar with the alien 4.5 cm)
     mesh.vertex_groups.clear()
     groups = {n: mesh.vertex_groups.new(name=n) for n in bones}
@@ -242,6 +254,11 @@ def geometric_weights(mesh, rig, sources):
         p = mesh.matrix_world @ v.co
         src = sources[v.index]
         allowed = leg_bones(src[-1]) if src.startswith('leg') else body_allowed
+        if src.startswith('arm'):      # a separate arm piece (Milan): its own arm and the chest it joins
+            allowed = {'Spine3', 'Shoulder.' + src[-1], 'UpperArm.' + src[-1], 'ForeArm.' + src[-1], 'Hand.' + src[-1]}
+
+        if not src.startswith('leg') and p.z < hip_z:      # coat tails, skirts, dressing gowns hang from the hips, not from the thighs
+            allowed = {'Hips', 'Spine1'}
         if p.z > head_z and abs(p.y) < 0.32:      # hair, curlers, ponytails, the cap: the head carries them (they tore on the spine)
             allowed = {'Head', 'Neck'}
         dist = {n: segment_distance(p, *segs[n]) for n in allowed}
@@ -437,7 +454,7 @@ def main():
     for ob in meshes:
         ys=[v.co.y for v in ob.data.vertices]
         side='L' if sum(ys)/len(ys)>0 else 'R'
-        tag=('leg'+side) if 'leg' in ob.name.lower() else 'body'      # Left_leg / Right_leg: never weighted to the other leg
+        tag=('leg'+side) if 'leg' in ob.name.lower() else (('arm'+side) if 'arm' in ob.name.lower() else 'body')      # Left_leg / Right_leg, Left_arm / Right_arm: own limb only
         ob.vertex_groups.new(name='SRC_'+tag).add(list(range(len(ob.data.vertices))),1.0,'REPLACE')
     select_only(*meshes,active=meshes[0]); bpy.ops.object.join()
     mesh=bpy.context.object; mesh.name='AlienRunnerSkin'

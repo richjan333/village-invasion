@@ -122,6 +122,9 @@ func _ready() -> void:
 	if rig_mode and "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
 		_model = Art.model(rig_name)      # skinned (tools/rig_villager.py): HumanRig moves it
 		_rig = HumanRig.attach_human(_model) if _model else null
+		if _rig and model_name == "milan":      # Milan's body is modelled standing with the arms down
+			_rig.arm_down = 0.0
+			_rig.elbow_down = 0.0
 	else:
 		_model = Art.model(model_name, true, true)
 	if _model == null:
