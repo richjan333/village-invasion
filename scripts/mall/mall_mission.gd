@@ -66,13 +66,14 @@ func _process(delta: float) -> void:
 	if state == S.WAIT and Game.state == Game.State.PLAY and absf(dx) < CALL_M and not player.dead and player.global_position.y < 3.0 \
 			and player.global_position.x > 600.0 and player.global_position.z > -3.0:
 		state = S.CALLED
-		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: ...krrr... INVENTURA... všichni zaměstnanci... krrr... [pískot] ...nevypíná se to!!!", 4.6)
-		_objective("Vedlejší: zjisti, co řve v obchodním domě (volitelné)")
+		# C4 (playtest): a person to save, not just a noise - the manager is shut in the back room and the howl draws the aliens to him
+		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: ...krrr... tady Pospíšil, vedoucí... zavřel jsem se v zázemí u ústředny... [pískot] ...ten pískot je k nám táhne!!!", 5.0)
+		_objective("Vedlejší: vedoucí Pospíšil je zavřený v obchoďáku (volitelné)")
 	if state == S.CALLED and not _busy:
 		if not _entrance_explained and absf(dx) < 6.0 and Game.state == Game.State.PLAY and not player.dead and player.global_position.y < 3.0 and player.global_position.z > -3.0:
 			_entrance_explained = true
-			Game.say("Kája: Siréna svolává vetřelce k lidem. Musím ji vypnout, než přijde další vlna.", 4.5)
-			_objective("Vedlejší: vypni sirénu v zázemí obchoďáku, ať nesvolává vetřelce")
+			Game.say("Kája: Ten pískot svolává vetřelce k panu Pospíšilovi. Musím se k ústředně dostat dřív než oni.", 4.5)
+			_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot")
 		var want := absf(dx) < PROMPT_M and Game.state == Game.State.PLAY
 		var has := _has_prompt(ID_ENTER)
 		if want and not has:
@@ -164,7 +165,7 @@ func _enter() -> void:
 	cam.set("street_yaw", 0.0)
 	cam.set("street_t", 1.0)
 	cam.call("snap")
-	_objective("Vedlejší: vypni sirénu v zázemí obchoďáku, ať nesvolává vetřelce")
+	_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot")
 	Sfx.play("siren", -16.0, 1.4)
 	await _fade(1.0, 0.0, 0.5)
 	player.locked = false
