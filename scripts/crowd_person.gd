@@ -28,6 +28,7 @@ var _cur := 0.0
 var _arm: Node3D
 var _rest_arm: Node3D
 var _panic_mesh := false      # Tripo sprint pose: a single rigid mesh, only bobbing and leaning
+var _rig: HumanRig             # skinned villager (opt-in --rig-villager)
 var _step_in := randf_range(0.0, 0.5)
 var _bubble_open := false
 var _down := 0.0            # >0: lying on the ground (seconds left)
@@ -87,6 +88,15 @@ static func spawn_group(parent: Node, count: int) -> void:
 func _ready() -> void:
 	add_to_group("crowd")
 	var pick: String = MODELS[randi() % MODELS.size()]
+	if "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(pick + "_rig"):
+		_model = Art.model(pick + "_rig", false)      # skinned: a real run with the arms thrown up (HumanRig), not a bobbing statue
+		_rig = HumanRig.attach_human(_model) if _model else null
+		if _rig:
+			for m in _model.find_children("*", "GeometryInstance3D", true, false):
+				(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(_model)
+			_loco = Locomotion.new(_model, "panic")
+			return
 	_panic_mesh = PANIC_MESH and Art.has_tripo_carrier(pick + "_panic")
 	_model = Art.model(pick + "_panic" if _panic_mesh else pick, false)      # no outline pass: halves the draw calls of a crowd
 	if _model == null:
@@ -152,6 +162,12 @@ func _physics_process(delta: float) -> void:
 		var hop := absf(sin(_t * 9.0)) * 0.07 * clampf(_cur / _speed, 0.0, 1.0)
 		_model.position.y = lerpf(_model.position.y, hop, minf(delta * 20.0, 1.0))
 		_model.rotation.z = lerpf(_model.rotation.z, -0.10 * clampf(_cur / _speed, 0.0, 1.0) + sin(_t * 9.0) * 0.04, minf(delta * 10.0, 1.0))
+	elif _rig:
+		_loco.update(delta, _cur, true, 0.0)
+		var fl := 0.45 + 0.55 * clampf(_cur / maxf(_speed, 0.1), 0.0, 1.0)
+		_rig.gesture = [2.3 + sin(_t * 11.0) * 0.5 * fl, 2.1 + sin(_t * 11.0 + 0.7) * 0.45 * fl]      # both arms up and flailing
+		_rig.update(delta, _loco)
+		_model.position.y = _loco.body_y
 	else:
 		_loco.update(delta, _cur, true, 0.0)
 		_loco.apply(1.0)
