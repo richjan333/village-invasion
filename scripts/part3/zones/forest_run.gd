@@ -58,10 +58,16 @@ static func jump_points() -> Array:
 	for l in LEDGES:
 		out.append(l - 1.1)
 		out.append(l + 0.35)
+	# the ford: the walk only knows the full held jump (~3.1 m: the stone tops are only ~0.13 m above the bank), so every take-off is placed
+	# so the first take-off is that far before the middle of the first stone and every next one just past the middle of the stone it stands on. (The old take-offs at the bank's
+	# edge and at each stone's far edge were set for the logs and carried the walk over the first stone into the water.)
 	for pd in Nature.PONDS3:
-		out.append(pd[0] + 0.25)
-		for s in steps(pd):
-			out.append(s[3] - 0.15)
+		var st := steps(pd)
+		if st.is_empty():
+			continue
+		out.append(float(st[0][1]) - 3.35)      # from the bank, a full jump: lands a little before the middle of the first stone (its top is only ~0.13 m up)
+		for i in st.size():
+			out.append(float(st[i][3]) - 0.3)      # stone to stone a SHORT hop (~2.1 m, the walk lets go of jump over the water): from near the far edge onto the next one
 	return out
 
 static func build(k: Part2Kit) -> void:
