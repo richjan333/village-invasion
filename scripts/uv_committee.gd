@@ -87,6 +87,9 @@ func register(kind: String, root: Node3D) -> void:
 		o.body_y = o.body.position.y - TRIPO_RISE
 		o.arm_y = o.arm_l.position.y - TRIPO_RISE
 	o.blink_in = 1.0 + absf(o.x) * 0.3 + randf() * 2.0
+	if root.has_meta("tripo_official") and not "--no-uv-elbows" in OS.get_cmdline_user_args():
+		Rig.split_arm(o.arm_l)      # N1 (playtest): the baked arms get an elbow (after the Stamp lookup: it moves onto the forearm)
+		Rig.split_arm(o.arm_r)
 	officials[kind] = o
 
 func rise_all() -> void:
@@ -175,6 +178,10 @@ func process(delta: float) -> void:
 		o.arm_r.rotation.x = lerpf(o.arm_r.rotation.x, rest_r + o.gr + idle_r + 0.25 * o.flinch, lk)
 		o.arm_l.rotation.y = lerpf(o.arm_l.rotation.y, o.sl, lk)
 		o.arm_r.rotation.y = lerpf(o.arm_r.rotation.y, o.sr + side_r, lk)
+		# elbows: lowered toward the lap the upper arm hangs and the forearm stays out along the table; raised, the forearm lifts further
+		for arm in [o.arm_l, o.arm_r]:
+			var rx: float = arm.rotation.x
+			Rig.set_elbow(arm, maxf(rx, 0.0) * 0.45 + maxf(-rx, 0.0) * 0.45)
 	_turn_pages(delta)
 
 # eyes blink every few seconds (twice in a row now and then), the mouth opens on syllables
