@@ -62,6 +62,7 @@ var cutscene_head := 0.0     # cutscene: extra head pitch (+ looks up at a shelf
 var cutscene_squat := 0.0    # cutscene: 0 standing .. 1 down on his haunches (thighs forward, knees folded, hips lowered; the feet stay put)
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
 var has_gun := true
+var carry_slow := 1.0      # < 1 while carrying something in both hands (NeighborMissions box)
 const SLING_ANGLE := 2.35      # the rifle over the shoulder: barrel up and behind (radians in the gun pivot's plane)
 var slung := false:      # the rifle hangs on the shoulder (walking through the house): no aiming, no shooting, both arms swing
 	set(v):
@@ -238,7 +239,7 @@ func _move(delta: float) -> void:
 		crouching = want_crouch
 		_cap.height = CROUCH_HEIGHT if crouching else STAND_HEIGHT
 		_shape.position.y = _cap.height / 2.0
-	var top := CROUCH_SPEED if crouching else SPEED
+	var top := (CROUCH_SPEED if crouching else SPEED) * carry_slow
 	var move_in := float(inp.move)
 	if dashing:
 		top = COVER_DASH_SPEED

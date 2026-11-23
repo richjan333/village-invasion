@@ -69,7 +69,8 @@ def main():
     for name in names:
         a = np.array(Image.open(os.path.join(RAW, name + ".png")).convert("RGB"))
         before = seam_score(a)
-        if name in STRUCTURED:
+        # Preserve the requested full 6x4 window layout rather than reducing it to a smaller repeat.
+        if name in STRUCTURED and name != "factory_window":
             px = best_period(a, 1)
             py = best_period(a, 0)
             cropped = a[:py, :px]

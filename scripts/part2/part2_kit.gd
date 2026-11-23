@@ -31,9 +31,9 @@ func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, ene
 			kind = (3 if color.r < .42 else 0) if neutral else 4
 			rough = .94
 		var mat := Art.visual.material(color, rough, metal, kind)
-		if kind in [0, 1]:      # flat painted / timber boxes get the same matte tile grain as the part-1 surfaces
+		if kind in [0, 1, 3]:      # flat painted / timber boxes get the same matte tile grain as the part-1 surfaces
 			var pick: Dictionary = TileClassify.classify(color, size, pos.x)
-			if pick.preset != "":
+			if pick.preset != "" and (kind != 3 or pick.preset == "factory_floor"):      # dark floor slabs: only the factory hall floor (2026-11-23)
 				mat = Art.visual.tiled(mat, pick.preset, pick.scale)
 		b.material_override = mat
 	# Slučování čte materiály povrchů, Block používá override.

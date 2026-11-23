@@ -531,6 +531,10 @@ func _ready() -> void:
 		_npcshow.call_deferred()
 	if _flag("--runnershow"):
 		_runnershow.call_deferred()
+	if _flag("--pantrytest"):
+		PantryMission.dev_test.call_deferred(self)
+	if _flag("--boxtest"):
+		NeighborMissions.dev_box_test.call_deferred(self)
 	if _flag("--cattest"):
 		CatMission.dev_test.call_deferred(self)
 	if _flag("--bolttest"):
