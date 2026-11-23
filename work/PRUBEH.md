@@ -27,6 +27,14 @@ Aktualizuji průběžně. „Běží“ = proces na pozadí, „Čeká“ = fron
 6. Runner a heavy s kostrou: Rich ověří ve hře (`--rig-runner --rig-heavy`) → zapnout jako výchozí.
 7. Na úplný konec: analýza práce v této session a její výhody (aby šla aplikovat jinde, v pracovním Claude).
 
+## Hotovo dnes večer (Claude samostatně, Rich: „pokračuj dle uvážení“)
+- bb76b10 Milan s kostrou; kabáty/sukně visí od boků
+- 7b49df9 Obchoďák R8: dobové nápisy, cenovky v Kčs, POKLADNY, košíky
+- 9fcfad8 ÚV N1: funkcionáři mají lokty (Rig.split_arm)
+- 12fbbfa Dav na náměstí na kostrových sousedech (běží, ruce nahoře)
+- a965178 Nosiči barikád na kostrových sousedech (RigCarrierPose)
+- Sada testů hotová: žádná regrese z odbocky; 6 testů padá už na testing-v3 (finale, card, phase, turn, part3, vb), navtest nestabilní – viz docs/PLAYTEST_2026-11-23.md
+
 ## Hotovo (commity na `odbocky`)
 - b764592 Mise Micka (kočka) do hloubky, `--cattest`
 - 9bab9d9 / ca0a035 / ff5f1a9 Runner a heavy s kostrou (opt-in), ragdoll podle rešerše, křižovatka v polích
