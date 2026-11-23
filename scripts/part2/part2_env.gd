@@ -140,10 +140,10 @@ static func preset(zone_id: String) -> Dictionary:
 		"forest", "jzd":
 			p.sun_rotation=Vector3(-40,-125,0)
 			p.sun_color=Color("8aafef")
-			p.sun_energy=0.42 if zone_id=="forest" else 0.48
+			p.sun_energy=0.42 if zone_id=="forest" else 0.6      # JZD: a brighter moon and ambient (2026-11-23) so the textured walls and the yard read at night
 			p.fill_energy=0.06
 			p.ambient_light_color=Color("40516a")
-			p.ambient_light_energy=0.20 if zone_id=="forest" else 0.24
+			p.ambient_light_energy=0.20 if zone_id=="forest" else 0.34
 			p.fog_light_color=Color("41627b")
 			p.fog_density=0.004
 			if zone_id=="forest":      # moonlight a little stronger, so the trees and the hero leave visible shadows on the track
