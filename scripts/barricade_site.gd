@@ -183,6 +183,12 @@ func _make_carrier(kind: String, model_name := "") -> Node3D:
 	var base_name: String = model_name if model_name != "" else CARRIERS[_rng.randi() % CARRIERS.size()]
 	# the "tuck" body walks with elbows bent and the load against the belly; the older "carry" body (arms straight out) is only a fallback
 	var model: Node3D = null
+	var rig: HumanRig = null
+	if "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(base_name + "_rig") and kind != "barrow":
+		model = Art.model(base_name + "_rig")      # skinned: walks for real with the load in its hands (RigCarrierPose)
+		rig = HumanRig.attach_human(model) if model else null
+		if rig == null:
+			model = null
 	for suffix in ["_tuck", "_carry"]:
 		if model == null and Art.has_tripo_carrier(base_name + suffix):
 			model = Art.model(base_name + suffix)
@@ -202,7 +208,7 @@ func _make_carrier(kind: String, model_name := "") -> Node3D:
 	c.set_meta("junk", junk)
 	_hide_carrier_props(model)
 	level.add_child(c)
-	var pose := CarrierPose.new(model,junk,kind)
+	var pose: CarrierPose = RigCarrierPose.new(model, junk, kind, rig) if rig else CarrierPose.new(model,junk,kind)
 	c.set_meta("pose",pose)
 	pose.apply(0.0,c.get_meta("loco"),0.0)
 	_carriers.append(c)
