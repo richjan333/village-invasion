@@ -2201,6 +2201,30 @@ func _npcshow() -> void:
 		get_tree().quit()
 		return
 	var n: Npc = nm.people[0]
+	var want := _opt("--npcshow-mode=")      # window / cover: the nearest neighbour posted that way, a runner nearby so he aims and fires
+	if want != "":
+		var best := INF
+		for c in get_tree().get_nodes_in_group("npc"):
+			var cn := c as Npc
+			if cn and cn.mode == want and cn.armed and absf(cn.global_position.x - 70.0) < best:
+				best = absf(cn.global_position.x - 70.0)
+				n = cn
+		player.global_position = Vector3(n.global_position.x - 4.0, 0.2, 0.0)
+		var cam_w := Camera3D.new()
+		cam_w.fov = 30.0
+		add_child(cam_w)
+		cam_w.make_current()
+		var c0 := n.global_position + Vector3(0, 0.9, 0)
+		cam_w.global_position = Vector3(c0.x + 1.5, c0.y + 0.6, maxf(c0.z, 0.0) + 7.0)
+		cam_w.look_at(c0)
+		var e := Enemy.new()
+		e.setup("runner")
+		e.position = Vector3(n.global_position.x + 9.0, 0.1, 0.0)
+		add_child(e)
+		e.hp = 100000
+		await get_tree().create_timer(9.0).timeout
+		get_tree().quit()
+		return
 	n.global_position.z = 0.9      # out on the pavement, in front of the garden fence
 	player.global_position = Vector3(n.global_position.x - 6.0, 0.2, 0.0)
 	var dc := Camera3D.new()

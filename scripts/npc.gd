@@ -67,6 +67,8 @@ var gesture_r := 0.0
 var _last_pos := Vector3.ZERO
 var _have_x := false
 var _rig: HumanRig               # skinned neighbour (opt-in --rig-villager): bones instead of rigid parts
+var _rig_ik: TwoBoneIK3D        # skinned armed neighbour: both hands on the gun
+var _rig_hip_y := 0.8
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
 var _look_t := randf() * 20.0
 var _look_goal := 0.0
@@ -116,7 +118,8 @@ func _ready() -> void:
 	Game.npcs_total += 1
 	Game.npcs_alive += 1
 	var rig_name := model_name + "_rig"
-	if mode == "stand" and "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
+	var rig_mode := mode == "stand" or (armed and mode in ["window", "cover"])
+	if rig_mode and "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
 		_model = Art.model(rig_name)      # skinned (tools/rig_villager.py): HumanRig moves it
 		_rig = HumanRig.attach_human(_model) if _model else null
 	else:
@@ -129,9 +132,13 @@ func _ready() -> void:
 		_scale_k = BALCONY_SCALE
 		_model.scale = Vector3(float(facing), 1.0, 1.0) * _scale_k
 	_gun_pivot = _model.get_node_or_null("GunPivot") as Node3D
+	if _rig:
+		if armed and mode != "stand":
+			_rig_gun()
+		_loco_idle = Locomotion.new(_model, "villager")      # the skinned body breathes and shifts its weight in every mode
 	_arm_b = _model.get_node_or_null("ArmB") as Node3D
 	_head = _model.get_node_or_null("Head") as Node3D
-	if not armed:
+	if not armed and not _rig:
 		Art.set_civilian_pose(_model, true)
 	if mode == "stand":
 		_loco_idle = Locomotion.new(_model, "panic" if model_name == "milan" else "villager")
@@ -148,6 +155,14 @@ func _ready() -> void:
 				legs += 1
 				leg.hide()
 		if legs > 0: _window_hip.y = hips / legs
+		if _rig:
+			_window_hip.y = _rig_hip_y
+			for side in ["L", "R"]:      # one skinned mesh: the legs fold away into the hips (they used to be separate nodes, hidden)
+				var ti := _rig.skel.find_bone("Thigh." + side)
+				if ti < 0:
+					ti = _rig.skel.find_bone("Thigh_" + side)
+				if ti >= 0:
+					_rig.skel.set_bone_pose_scale(ti, Vector3.ONE * 0.001)
 		# Cache conservative torso mesh bounds, including belly/belt: hip anchoring alone
 		# says nothing about the flesh below the sill during a turn.
 		for part in _model.get_children():
@@ -184,7 +199,7 @@ func _ready() -> void:
 	_dmg = w[1]
 	_interval = w[2]
 	_reload_time = w[3]
-	if _gun_pivot:
+	if _gun_pivot and not _rig:
 		var barrel := _gun_pivot.find_child("barrel", true, false) as Node3D
 		var stock := _gun_pivot.find_child("stock", true, false) as Node3D
 		if stock:
@@ -219,6 +234,56 @@ func _ready() -> void:
 	_set_duck(0.0 if mode == "stand" else IDLE_DUCK)
 	if mode == "window": _window_pose(0.0, 1.0)
 
+# The skinned neighbour's gun: the old hunting gun in a GunPivot by the right shoulder (the aim code turns it), the hands put on its grip
+# and fore-end by a TwoBoneIK3D per arm, elbows down and out.
+func _rig_gun() -> void:
+	var skel := _rig.skel
+	var to_model := _model.global_transform.affine_inverse() * skel.global_transform
+	var bone_at := func(n: String) -> Vector3:
+		var i := skel.find_bone(n)
+		if i < 0:
+			i = skel.find_bone(n.replace(".", "_"))
+		return to_model * skel.get_bone_global_rest(i).origin if i >= 0 else Vector3.ZERO
+	var sh_r: Vector3 = bone_at.call("UpperArm.R")
+	var sh_l: Vector3 = bone_at.call("UpperArm.L")
+	_rig_hip_y = (bone_at.call("Hips") as Vector3).y
+	_gun_pivot = Node3D.new()
+	_gun_pivot.name = "GunPivot"
+	_gun_pivot.position = Vector3(sh_r.x + 0.1, sh_r.y + 0.03, lerpf(sh_r.z, sh_l.z, 0.4))
+	_model.add_child(_gun_pivot)
+	var gun := Art.model("flintlock")
+	if gun == null:
+		return
+	gun.scale = Vector3.ONE * 0.8
+	gun.position = Vector3(0.4, 0.0, 0.0)      # the butt (x -0.5 on the model) at the shoulder
+	_gun_pivot.add_child(gun)
+	var grip_r := Node3D.new()
+	grip_r.position = Vector3(-0.3, -0.06, 0.0)      # behind the hammer
+	gun.add_child(grip_r)
+	var grip_l := Node3D.new()
+	grip_l.position = Vector3(0.05, -0.05, 0.0)      # the fore-end
+	gun.add_child(grip_l)
+	var poles := []
+	for k in 2:
+		var pole := Node3D.new()
+		var side := sh_r if k == 1 else sh_l
+		pole.position = Vector3(side.x - 0.1, side.y - 0.45, side.z * 2.0)
+		_model.add_child(pole)
+		poles.append(pole)
+	_rig_ik = TwoBoneIK3D.new()
+	_rig_ik.name = "HandsOnGun"
+	skel.add_child(_rig_ik)
+	_rig_ik.set_setting_count(2)
+	for k in 2:
+		var s: String = ["L", "R"][k]
+		for part in [["root", "UpperArm."], ["middle", "ForeArm."], ["end", "Hand."]]:
+			var i := skel.find_bone(String(part[1]) + s)
+			if i < 0:
+				i = skel.find_bone(String(part[1]) + "_" + s)
+			_rig_ik.call("set_%s_bone" % part[0], k, i)
+		_rig_ik.set_target_node(k, _rig_ik.get_path_to(grip_l if k == 0 else grip_r))
+		_rig_ik.set_pole_node(k, _rig_ik.get_path_to(poles[k]))
+
 func can_be_hit() -> bool:
 	return not dead and not dormant and not protected and _duck < HIT_DUCK and (mode != "window" or _window_exposure > .6)
 
@@ -243,7 +308,18 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 		_gun_pivot.visible = false
 	if _arm_b:
 		_arm_b.visible = false
-	Art.set_civilian_pose(_model, true)
+	if _rig_ik:
+		_rig_ik.active = false      # the gun is dropped: the hands are free to swing
+	if not _rig:
+		Art.set_civilian_pose(_model, true)
+	else:
+		for side in ["L", "R"]:      # a window neighbour gets his legs back to run
+			var ti := _rig.skel.find_bone("Thigh." + side)
+			if ti >= 0:
+				_rig.skel.set_bone_pose_scale(ti, Vector3.ONE)
+		if _loco_idle == null:
+			_loco_idle = Locomotion.new(_model, "panic")
+		_rig.carry = 0.0
 	say("Do baráku!", 1.6)
 	var dir := signf(door_x - global_position.x)
 	_model.scale = Vector3(dir if dir != 0.0 else float(facing), 1.0, 1.0) * _scale_k
@@ -263,6 +339,10 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 		var sw := sin(t * dur * 16.0) * 0.9
 		if legl: legl.rotation.z = sw
 		if legr: legr.rotation.z = -sw
+		if _rig and _loco_idle:      # the skinned body runs for real (physics process is off while fleeing)
+			var d := get_process_delta_time()
+			_loco_idle.update(d, 5.5, true, 0.0)
+			_rig.update(d, _loco_idle)
 		_model.position.y = absf(cos(t * dur * 16.0)) * 0.08
 		_model.rotation.z = -0.12 * dir, 0.0, 1.0, dur)
 	tw.tween_callback(func():
@@ -442,9 +522,11 @@ func _life(delta: float) -> void:
 		if _rig:
 			_rig.head_look = _look / 0.7
 			_rig.gesture = [gesture_l, gesture_r]
+			_rig.carry = 1.0 if _rig_ik else 0.0      # aiming: the arms stay out front, the IK puts the hands on the gun
 			_rig.update(delta, _loco_idle)
-			_model.position.y = _loco_idle.body_y
-			_model.rotation.z += -_loco_idle.lean * float(facing) * clampf(absf(spd) / 3.0, 0.0, 1.0)
+			if mode == "stand":      # window and cover place the whole model themselves
+				_model.position.y = _loco_idle.body_y
+				_model.rotation.z += -_loco_idle.lean * float(facing) * clampf(absf(spd) / 3.0, 0.0, 1.0)
 			return
 		var ll := _model.get_node_or_null("LegL") as Node3D
 		var lr := _model.get_node_or_null("LegR") as Node3D
