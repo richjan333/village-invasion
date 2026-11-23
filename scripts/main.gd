@@ -527,6 +527,8 @@ func _ready() -> void:
 		_deathtest.call_deferred()
 	if _flag("--emergetest"):
 		_emergetest.call_deferred()
+	if _flag("--npcshow"):
+		_npcshow.call_deferred()
 	if _flag("--runnershow"):
 		_runnershow.call_deferred()
 	if _flag("--cattest"):
@@ -2184,6 +2186,43 @@ func _deathtest() -> void:
 		for reason in failures:
 			print("DEATHTEST FAIL: ", reason)
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+# Dev: a close camera on the neighbour with the cap from the side missions (x 110, stand mode): he looks round, waves, walks a few
+# metres, turns, walks back and runs (use with --rig-villager to see the skinned HumanRig; needs a window).
+func _npcshow() -> void:
+	spawner.active = false
+	await get_tree().create_timer(1.0).timeout
+	var nm := level.get_node_or_null("NeighborMissions")
+	if nm == null:
+		get_tree().quit()
+		return
+	var n: Npc = nm.people[0]
+	n.global_position.z = 0.9      # out on the pavement, in front of the garden fence
+	player.global_position = Vector3(n.global_position.x - 6.0, 0.2, 0.0)
+	var dc := Camera3D.new()
+	dc.fov = 35.0
+	add_child(dc)
+	dc.make_current()
+	var follow := func():
+		var c := n.global_position + Vector3(0, 0.9, 0)
+		dc.global_position = c + Vector3(1.2, 0.3, 4.2)
+		dc.look_at(c)
+	var x0 := n.global_position.x
+	var steps := [[1.5, 0.0, 0.0], [1.5, 0.0, 1.4], [0.6, 0.0, 0.0], [2.5, 3.0, 0.0], [0.6, 3.0, 0.0], [2.5, 0.0, 0.0], [1.5, 5.0, 0.0], [1.0, 5.0, 0.0]]      # [seconds, x offset to reach, right-arm wave]
+	for st in steps:
+		var t := 0.0
+		var from := n.global_position.x
+		var to := x0 + float(st[1])
+		if absf(to - from) > 0.1:
+			n.facing = 1 if to > from else -1
+		while t < float(st[0]):
+			await get_tree().process_frame
+			var d := get_process_delta_time()
+			t += d
+			n.global_position.x = lerpf(from, to, smoothstep(0.0, 1.0, t / float(st[0])))
+			n.gesture_r = float(st[2]) * (0.8 + 0.4 * sin(t * 9.0)) if float(st[2]) > 0.0 else 0.0
+			follow.call()
+	get_tree().quit()
 
 # Dev: a close camera on one runner (the skinned AlienRig model): it runs in to the hero, swipes, is hit twice and dies (needs a window, use with --god).
 func _runnershow() -> void:

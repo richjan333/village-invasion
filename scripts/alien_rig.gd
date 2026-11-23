@@ -38,8 +38,11 @@ static func attach(model: Node3D) -> AlienRig:
 	r._setup(model)
 	return r
 
+func _bone_names() -> Array:
+	return BONES
+
 func _setup(model: Node3D) -> void:
-	for n in BONES:
+	for n in _bone_names():
 		var i := skel.find_bone(n)
 		if i < 0:
 			i = skel.find_bone(n.replace(".", "_"))

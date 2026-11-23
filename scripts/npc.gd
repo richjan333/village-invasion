@@ -66,6 +66,7 @@ var gesture_l := 0.0            # scripted arm angles (rad, ArmL / ArmR rotation
 var gesture_r := 0.0
 var _last_pos := Vector3.ZERO
 var _have_x := false
+var _rig: HumanRig               # skinned neighbour (opt-in --rig-villager): bones instead of rigid parts
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
 var _look_t := randf() * 20.0
 var _look_goal := 0.0
@@ -114,7 +115,12 @@ func _ready() -> void:
 	collision_mask = 0
 	Game.npcs_total += 1
 	Game.npcs_alive += 1
-	_model = Art.model(model_name, true, true)
+	var rig_name := model_name + "_rig"
+	if mode == "stand" and "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
+		_model = Art.model(rig_name)      # skinned (tools/rig_villager.py): HumanRig moves it
+		_rig = HumanRig.attach_human(_model) if _model else null
+	else:
+		_model = Art.model(model_name, true, true)
 	if _model == null:
 		_model = Node3D.new()
 	add_child(_model)
@@ -433,6 +439,13 @@ func _life(delta: float) -> void:
 		_have_x = true
 		var accel := (spd - _loco_idle._speed_s) / maxf(delta, 0.001)
 		_loco_idle.update(delta, spd, true, 0.0, 0.0, clampf(accel, -20.0, 20.0))
+		if _rig:
+			_rig.head_look = _look / 0.7
+			_rig.gesture = [gesture_l, gesture_r]
+			_rig.update(delta, _loco_idle)
+			_model.position.y = _loco_idle.body_y
+			_model.rotation.z += -_loco_idle.lean * float(facing) * clampf(absf(spd) / 3.0, 0.0, 1.0)
+			return
 		var ll := _model.get_node_or_null("LegL") as Node3D
 		var lr := _model.get_node_or_null("LegR") as Node3D
 		if ll:
