@@ -527,6 +527,8 @@ func _ready() -> void:
 		_deathtest.call_deferred()
 	if _flag("--emergetest"):
 		_emergetest.call_deferred()
+	if _flag("--runnershow"):
+		_runnershow.call_deferred()
 	if _flag("--cattest"):
 		CatMission.dev_test.call_deferred(self)
 	if _flag("--bolttest"):
@@ -2131,6 +2133,18 @@ func _deathtest() -> void:
 		waited += get_process_delta_time()
 		for i in 2:
 			var enemy := made[i]
+			if not checked.has(i) and is_instance_valid(enemy) and enemy._bone_sim and enemy._ragdoll_done:
+				# skinned runner: the physical bones lie on the floor, the hips not hovering, nothing sunk through
+				checked[i] = true
+				var bk: String = ["runner", "heavy", "drone"][i]
+				for bn in enemy._bone_phys:
+					var by: float = (enemy._bone_phys[bn] as PhysicalBone3D).global_position.y
+					if by < enemy._floor_y - 0.2:
+						failures.append("bone %s below floor %.2f < %.2f (bones, %s)" % [bn, by, enemy._floor_y, bk])
+				var hy: float = (enemy._bone_phys["Hips"] as PhysicalBone3D).global_position.y
+				if hy > enemy._floor_y + 0.8:
+					failures.append("hips hang in the air %.2f (bones, %s)" % [hy, bk])
+				continue
 			if checked.has(i) or not is_instance_valid(enemy) or enemy._ragdoll_bodies.is_empty():
 				continue
 			var all_frozen := true
@@ -2170,6 +2184,38 @@ func _deathtest() -> void:
 		for reason in failures:
 			print("DEATHTEST FAIL: ", reason)
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+# Dev: a close camera on one runner (the skinned AlienRig model): it runs in to the hero, swipes, is hit twice and dies (needs a window, use with --god).
+func _runnershow() -> void:
+	spawner.active = false
+	await get_tree().create_timer(1.0).timeout
+	for e in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	player.locked = true
+	var e := Enemy.new()
+	e.setup("runner")
+	e.position = player.global_position + Vector3(9.0, 0.1, 0.0)
+	add_child(e)
+	e.hp = 100000      # the neighbours in the windows shoot too: only the scripted hits count
+	var dc := Camera3D.new()
+	dc.fov = 40.0
+	add_child(dc)
+	dc.make_current()
+	var t := 0.0
+	var hit := [2.6, 3.4]
+	while t < 8.5 and is_instance_valid(e):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var c := e.global_position + Vector3(0, 0.9, e._vz)
+		dc.global_position = dc.global_position.lerp(c + Vector3(0.0, 0.6, 5.5), 0.2) if t > 0.05 else c + Vector3(0.0, 0.6, 5.5)
+		dc.look_at(c)
+		if not hit.is_empty() and t > float(hit[0]):
+			hit.pop_front()
+			e.take_damage(6, "", player)
+		if t > 5.0 and not e.dead:
+			e.hp = 1
+			e.take_damage(9999, "", player)
+	get_tree().quit()
 
 # Dev: aliens running out of a side street (Spawner._spawn_from_side_street / Enemy.emerge_from): out of reach on the way, on the lane afterwards.
 func _emergetest() -> void:
