@@ -110,7 +110,12 @@ static func _machine_shed(d: Batch, g: Batch, x: float, z: float, combine := tru
 	# Open-front shed: concrete pillars, tin roof, back wall, a combine and a seeder inside.
 	for i in 6:
 		d.box(Vector3(x - 15 + i * 6, 2.6, z + 4), Vector3(0.45, 5.2, 0.45), CONCRETE)
+		d.box(Vector3(x - 15 + i * 6, 0.2, z + 4), Vector3(0.7, 0.4, 0.7), Color("7c807a"))      # footing
 	d.box(Vector3(x, 2.6, z - 4), Vector3(31, 5.2, 0.3), Color("6d736e"))
+	d.box(Vector3(x, 5.05, z + 4.5), Vector3(32.2, 0.18, 0.12), Color("4f5552"))      # the roof's front edge
+	for i in 9:      # tools and coils of wire hung on the back wall
+		var hx := x - 13.5 + i * 3.3 + d.rng.randf_range(-0.5, 0.5)
+		d.box(Vector3(hx, 2.2 + d.rng.randf_range(-0.3, 0.4), z - 3.82), Vector3(d.rng.randf_range(0.15, 0.9), d.rng.randf_range(0.3, 1.1), 0.06), Color("3c3a35") if i % 2 else Color("7a5a3a"))
 	d.box(Vector3(x, 5.35, z), Vector3(32, 0.3, 9.4), TIN, 0.0, Basis(Vector3.RIGHT, deg_to_rad(-4)))
 	d.box(Vector3(x, 0.02, z), Vector3(30, 0.04, 8), Color("4d524f"))
 	if combine:
@@ -149,6 +154,22 @@ static func _cowshed(d: Batch, g: Batch, x: float, z: float) -> void:
 		else:
 			d.box(Vector3(wx, 3.0, z + 5.03), Vector3(1.6, 0.7, 0.05), Color("2b3138"))
 	d.box(Vector3(x + 8, 1.6, z + 5.04), Vector3(3.2, 3.2, 0.06), DARK_WOOD)
+	# middle detail (docs/JZD_STREDNI_MODELY.md): a rough grey plinth, pilasters every 6.6 m, a gutter with downpipes, damp streaks under the
+	# windows and vent cowls on the ridge - the long white wall stops reading as one slab
+	d.box(Vector3(x, 0.4, z + 5.06), Vector3(40.1, 0.8, 0.08), Color("8c8a80"))
+	for i in 7:
+		var px := x - 19.8 + i * 6.6
+		d.box(Vector3(px, 2.2, z + 5.1), Vector3(0.35, 4.4, 0.12), Color("c6c2b2"))
+		if i % 2 == 1:
+			d.box(Vector3(px + 0.4, 2.2, z + 5.16), Vector3(0.1, 4.3, 0.1), Color("5d6266"))      # downpipe
+	d.box(Vector3(x, 4.42, z + 5.35), Vector3(40.6, 0.14, 0.22), Color("5d6266"))      # gutter
+	for i in 12:
+		if d.rng.randf() < 0.5:
+			d.box(Vector3(x - 18 + i * 3.3 + d.rng.randf_range(-0.4, 0.4), 2.0, z + 5.065), Vector3(0.22, d.rng.randf_range(0.6, 1.3), 0.02), Color("9e9a88"))
+	for i in 5:
+		var vx := x - 16 + i * 8
+		d.box(Vector3(vx, 6.0, z), Vector3(0.7, 0.9, 0.7), Color("8e8a80"))
+		d.box(Vector3(vx, 6.55, z), Vector3(1.1, 0.12, 1.1), Color("5a3431"))
 	# Silage tower pair at its end.
 	for i in 2:
 		var sx := x + 23 + i * 5.5

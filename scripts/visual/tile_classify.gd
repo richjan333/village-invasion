@@ -6,6 +6,10 @@ extends RefCounted
 # small bits. Ship interior (x >= SHIP_X) keeps its own plate textures. Dev: `-- --no-tile-blocks` switches it off for before/after shots.
 const PART2_X := 1000.0      # part 1 (the village streets) is tuned by hand, only what comes after is classified
 const SHIP_X := 4000.0
+const INDUSTRY_X0 := 1168.0
+const INDUSTRY_X1 := 1348.0
+const JZD_X0 := 1728.0
+const JZD_X1 := 1948.0
 const MIN_EXTENT := 0.7
 static var enabled := not OS.get_cmdline_user_args().has("--no-tile-blocks")
 # Exact authored farm-machine colours; saturated signs must keep their flat fill.
@@ -18,6 +22,19 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 		return none
 	var big := maxf(size.x, maxf(size.y, size.z))
 	var small := minf(size.x, minf(size.y, size.z))
+	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	# Exact authored industry colours, including thin floor slabs and narrow beams.
+	if world_x >= INDUSTRY_X0 and world_x < INDUSTRY_X1:
+		if col == Color("5b6466"):
+			return {"preset": "painted_steel", "scale": scale}
+		if col == Color("6d7a74"):
+			return {"preset": "corrugated_metal", "scale": scale}
+		if col == Color("7e4638"):
+			return {"preset": "sooty_brick", "scale": scale}
+		if col == Color("3a4a50"):
+			return {"preset": "factory_window", "scale": scale}
+		if col == Color("5d5f58"):
+			return {"preset": "factory_floor", "scale": scale}
 	if big < MIN_EXTENT or small < 0.03:
 		return none
 	var s := col.s
@@ -25,7 +42,19 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 	var h := col.h
 	if v < 0.12 or v > 0.93:
 		return none
-	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	# Exact authored JZD colours, before generic farm/roof rules. The depth batch
+	# and cylinders use separate render paths and do not call this classifier.
+	if world_x >= JZD_X0 and world_x < JZD_X1:
+		if col == Color("89928a"):
+			return {"preset": "formwork_concrete", "scale": scale}
+		if col == Color("b9b5a4"):
+			return {"preset": "whitewash_lime", "scale": scale}
+		if col == Color("56606a") and size.y < 0.6 and big > 3.0:
+			return {"preset": "corrugated_metal", "scale": scale}
+		if col == Color("5d7a77"):
+			return {"preset": "riveted_tank", "scale": scale}
+		if col == Color("777b76") and size.y < 0.15 and big > 4.0:
+			return {"preset": "yard_concrete_muck", "scale": scale}
 	if col in MACHINE_PAINT:
 		return {"preset": "painted_sheet", "scale": scale}
 	# Known grey barn roofing; avoid classifying arbitrary thin ground slabs as roofs.

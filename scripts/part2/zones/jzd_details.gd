@@ -125,6 +125,7 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 		k.prop("hay", Vector3(x + 2, 0, -12), 1.2, 0, false, false)
 		k.prop("fence_wire", Vector3(x, 0, -16), 1.4, 0, false, false)
 		drain(k, x + 3)
+		_silage_bay(k, x)
 	if x0 == 1832:
 		# Tall silo establishes the farm silhouette beside the future arena.
 		if k.prop("silo", Vector3(1832, 0, -16), 0.95, 90.0, false, true) == null:
@@ -141,6 +142,33 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 		tractor(k, Vector3(1933, 0, -6), 160, 1.1)
 		for i in range(5):
 			k.prop("hay", Vector3(1927 + i * 3, 0, -12), 1.25, 0, false, false)
+
+# The bay as a farm would have it (docs/JZD_STREDNI_MODELY.md): panel joints with rust and water streaks on the rear wall, a cap on the divider,
+# and the silage clamp itself - a low mound under a black plastic sheet held down by old tyres. All behind z -4, no colliders.
+static func _silage_bay(k: Part2Kit, x: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x) * 7919
+	for i in 5:      # wall panels 2 m wide: a dark joint between them, a streak below some of the joints
+		var jx := x - 4.0 + i * 2.0
+		k.box(Vector3(jx, 1.0, -9.78), Vector3(0.05, 1.96, 0.02), Color("4c4f45"))
+		if rng.randf() < 0.6:
+			k.box(Vector3(jx + rng.randf_range(0.2, 0.8), 1.35, -9.785), Vector3(0.12, rng.randf_range(0.6, 1.1), 0.015), Color("6a5a3e") if rng.randf() < 0.5 else Color("4a4d44"))
+	k.box(Vector3(x - 4.8, 1.74, -7), Vector3(0.5, 0.1, 6.1), EDGE)      # cap on the divider
+	# the clamp: three stepped layers of silage, the sheet laid over them a little wider and sagging at the front
+	var silage := Color("6f6a3c")
+	for l in 3:
+		k.box(Vector3(x + 0.3, 0.6 + l * 0.32, -7.4 + l * 0.35), Vector3(8.2 - l * 1.4, 0.34, 4.4 - l * 1.1), silage)
+	var sheet := Color("1c1f22")
+	k.box(Vector3(x + 0.3, 1.52, -7.0), Vector3(5.9, 0.04, 2.5), sheet)
+	k.box(Vector3(x + 0.3, 1.2, -5.55), Vector3(7.0, 0.04, 0.9), sheet).rotation.x = -0.55
+	k.box(Vector3(x + 0.3, 0.82, -4.98), Vector3(8.3, 0.04, 0.6), sheet).rotation.x = -0.9
+	# a frayed corner where the silage shows, and the tyres that weigh the sheet down
+	k.box(Vector3(x + 3.6, 0.95, -5.3), Vector3(0.9, 0.3, 0.8), Color("8a8046"))
+	for t in 7:
+		var tx := x + 0.3 + rng.randf_range(-2.6, 2.6)
+		var tz := -7.0 + rng.randf_range(-1.0, 1.0)
+		k.cyl(Vector3(tx, 1.6, tz), 0.33, 0.16, Color("202020"), false)
+		k.cyl(Vector3(tx, 1.69, tz), 0.17, 0.02, Color("3a3a36"), false)      # the hole, a lighter ring of dust
 
 static func trough(k: Part2Kit, x: float) -> void:
 	# Permanent concrete cover in the depth layer; the heavy's x route stays open.

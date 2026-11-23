@@ -19,6 +19,15 @@ const PRESETS := {
 	"fiber_roof": {"file": "fiber_roof", "metres": 2.8, "amount": 0.65},
 	"barn_boards": {"file": "barn_boards", "metres": 2.4, "amount": 0.65},
 	"damp_plaster": {"file": "damp_plaster", "metres": 3.6, "amount": 0.55},
+	"formwork_concrete": {"file": "formwork_concrete", "metres": 1.9, "amount": 1.6},
+	"whitewash_lime": {"file": "whitewash_lime", "metres": 2.4, "amount": 1.4},
+	"corrugated_metal": {"file": "corrugated_metal", "metres": 1.4, "amount": 1.0},
+	"riveted_tank": {"file": "riveted_tank", "metres": 1.8, "amount": 1.1},
+	"yard_concrete_muck": {"file": "yard_concrete_muck", "metres": 2.4, "amount": 1.3},
+	"painted_steel": {"file": "painted_steel", "metres": 1.8, "amount": 1.2},
+	"factory_window": {"file": "factory_window", "metres": 2.4, "amount": 1.0},
+	"sooty_brick": {"file": "sooty_brick", "metres": 1.2, "amount": 1.0},
+	"factory_floor": {"file": "factory_floor", "metres": 3.0, "amount": 1.2},
 }
 static var enabled := not OS.get_cmdline_user_args().has("--no-tiles")
 static var _tex := {}
