@@ -100,6 +100,11 @@ def create_rig(mesh):
             ref, own = (CAP['sh'], sh) if upper else (CAP['hip'], hp)
             return (x - ref[0] + own[0], y * own[1] / ref[1], z * k_z)
         J = {k: carry(v) for k, v in J.items()}
+        # the head is not where the shoulders say: the neck sits under the head's own centre (f2 and f3 lean their heads forward)
+        hx = band(0.88)[0]
+        J['neck'] = (hx - 0.05, J['neck'][1], J['neck'][2])
+        J['head_end'] = (hx + 0.05, J['head_end'][1], J['head_end'][2])
+        J['sp3'] = ((J['sp2'][0] + J['neck'][0]) * 0.5, J['sp3'][1], J['sp3'][2])
         print('PRENOS', MODEL, 'vyska', round(k_z, 3), 'ramena', [round(t, 3) for t in sh], 'boky', [round(t, 3) for t in hp], flush=True)
     V = {k: Vector(v) for k, v in J.items()}
     a = bpy.data.armatures.new('VillagerSkeleton')
@@ -229,6 +234,7 @@ def geometric_weights(mesh, rig, sources):
     other_leg = lambda side: {'Thigh.' + side, 'Shin.' + side, 'Foot.' + side}
     leg_bones = lambda side: set(bones) - other_leg('R' if side == 'L' else 'L')
     body_allowed = set(bones)
+    head_z = (rig.matrix_world @ rig.data.bones['Neck'].tail_local).z - 0.02
     sigma = .08      # a human torso needs wide blends (a jacket tears at the collar with the alien 4.5 cm)
     mesh.vertex_groups.clear()
     groups = {n: mesh.vertex_groups.new(name=n) for n in bones}
@@ -236,6 +242,8 @@ def geometric_weights(mesh, rig, sources):
         p = mesh.matrix_world @ v.co
         src = sources[v.index]
         allowed = leg_bones(src[-1]) if src.startswith('leg') else body_allowed
+        if p.z > head_z and abs(p.y) < 0.32:      # hair, curlers, ponytails, the cap: the head carries them (they tore on the spine)
+            allowed = {'Head', 'Neck'}
         dist = {n: segment_distance(p, *segs[n]) for n in allowed}
         best = min(dist, key=dist.get)
         d0 = dist[best]
