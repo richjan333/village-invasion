@@ -527,6 +527,8 @@ func _ready() -> void:
 		_deathtest.call_deferred()
 	if _flag("--emergetest"):
 		_emergetest.call_deferred()
+	if _flag("--cattest"):
+		CatMission.dev_test.call_deferred(self)
 	if _flag("--bolttest"):
 		_bolttest.call_deferred()
 	if _opt("--tour=") != "":
@@ -2113,10 +2115,11 @@ func _navtest() -> void:
 func _deathtest() -> void:
 	spawner.active = false
 	var made: Array[Enemy] = []
+	var near := float(_opt("--death-x=")) if _opt("--death-x=") != "" else 16.0      # --death-x=5 drops them in view for a video
 	for i in 3:
 		var enemy := Enemy.new()
 		enemy.setup(["runner", "heavy", "drone"][i])
-		enemy.position = player.global_position + Vector3(16.0 + i * 3.0, 1.8, 0.0)      # clear street: no ladder shaft in the ground
+		enemy.position = player.global_position + Vector3(near + i * 3.0, 1.8, 0.0)      # clear street: no ladder shaft in the ground
 		add_child(enemy)
 		made.append(enemy)
 		call_deferred("_kill_test_enemy", enemy)

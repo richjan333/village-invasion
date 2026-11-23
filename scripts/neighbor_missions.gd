@@ -8,7 +8,8 @@ var people: Array[Npc] = []
 var marks: Dictionary = {}
 var states := [0, 0, 0] # available, active, done
 var enemies: Array[Enemy] = []
-var cat: MeshInstance3D
+var cat_mission: CatMission
+var _call_cd := [0.0, 0.0, 0.0]
 var carried: Node3D
 var destination := 0.0
 var saved_objective := ""
@@ -35,24 +36,17 @@ func build() -> void:
 		Game.npcs_alive -= 1
 		people.append(npc)
 		_marker(IDS[i], npc.position + Vector3(0, 2.5, 0))
-	var tree := Art.model("fruit_tree", true)
-	if tree:
-		tree.position = Vector3(267.0, 0, -1.8)
-		tree.scale = Vector3.ONE * 0.55
-		add_child(tree)
-	cat = MeshInstance3D.new()
-	cat.mesh = Animals.cat_sit(Color("a4764d"), Color("e8d0ad"), Color("eee0ce"))
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	cat.material_override = mat
-	cat.position = Vector3(267.0, 2.0, -1.6)
-	cat.scale = Vector3.ONE * 1.5
-	add_child(cat)
+	cat_mission = CatMission.new()
+	cat_mission.name = "CatMission"
+	cat_mission.owner_missions = self
+	cat_mission.level = level
+	add_child(cat_mission)
+	cat_mission.build()
 
 func _marker(id: String, pos: Vector3) -> void:
 	var mark := Label3D.new()
-	mark.text = "?"
-	mark.font_size = 72
+	mark.text = "!"
+	mark.font_size = 120
 	mark.pixel_size = 0.006
 	mark.modulate = Color(1.0, 0.9, 0.3)
 	mark.outline_size = 16
@@ -74,6 +68,9 @@ func _process(delta: float) -> void:
 	for i in 3:
 		if states[i] == 0:
 			_prompt(IDS[i], people[i].position.x)
+			_call_out(i, delta)
+	if states[2] == 1 and cat_mission.stage == CatMission.Stage.DONE:
+		states[2] = 2
 	if states[1] == 1:
 		_prompt(DELIVERY, destination)
 	if states[0] == 1:
@@ -88,6 +85,22 @@ func _process(delta: float) -> void:
 		done_timer -= delta
 		if done_timer <= 0.0:
 			_restore_objective()
+
+const CALLS := ["Soused: Hej, mladej! Pojď sem, potřebuju pomoct!", "Soused: Kájo! Na chvilku, prosím tě!", "Paní: Kájo! Kájo, pomoz mi, prosím!"]
+
+# A giver who still has a job waves the hero over: the marker pulses and once he is near, the neighbour calls out to him.
+func _call_out(i: int, delta: float) -> void:
+	var mark := marks.get(IDS[i]) as Label3D
+	if mark:
+		mark.scale = Vector3.ONE * (1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.006))
+	var pl := Game.player as Node3D
+	if pl == null:
+		return
+	_call_cd[i] -= delta
+	var d := absf(pl.global_position.x - people[i].position.x)
+	if d < 16.0 and d > 2.5 and _call_cd[i] <= 0.0:
+		_call_cd[i] = 14.0
+		Game.say(CALLS[i], 2.8)
 
 func _hud() -> Hud:
 	return level.get_parent().get("hud") as Hud
@@ -112,6 +125,9 @@ func _restore_objective() -> void:
 		if states[0] == 1:
 			objective_text = "Vedlejší: vyžeň vetřelce z komory"
 			hud.set_objective(objective_text)
+			return
+		if states[2] == 1 and cat_mission.stage != CatMission.Stage.DONE:
+			cat_mission._objective()
 			return
 		hud.set_objective(saved_objective)
 	objective_text = ""
@@ -176,15 +192,10 @@ func interact(near: Dictionary) -> bool:
 		_finish("Soused: Díky, bude to držet.")
 		return true
 	if id == IDS[2] and states[2] == 0:
-		states[2] = 2
+		states[2] = 1
 		_remove(id)
-		Game.say("Paní: Kočka se mi zasekla na stromě!", 2.5)
-		_objective("Vedlejší: zachraň kočku ze stromu")
-		var tw := create_tween()
-		tw.tween_property(cat, "position", Vector3(268.0, 0.1, -1.3), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(func(): cat.mesh = Animals.cat_walk(Color("a4764d"), Color("e8d0ad"), Color("eee0ce")))
-		tw.tween_property(cat, "position", Vector3(275.0, 0.1, -1.3), 1.3)
-		tw.tween_callback(cat.queue_free)
-		tw.tween_callback(func(): _finish("Paní: Děkuju, Kájo!"))
+		cat_mission.start()
+		return true
+	if states[2] == 1 and cat_mission.interact(near):
 		return true
 	return false

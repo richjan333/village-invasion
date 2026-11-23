@@ -349,8 +349,31 @@ def crowd_scream(k):
 def crowd_screams():
     for k in range(3): crowd_scream(k)
 
+def meow():
+    # A cat's "mňau": the pitch climbs on the vowel and falls away, a nasal formant from a fast vibrato and a breathy edge.
+    L = n(0.62); out = []; ph = 0.0
+    for i in range(L):
+        t = i / SR; u = t / (L / SR)
+        f = 560 + 380 * math.sin(math.pi * min(1.0, u * 1.15)) - 160 * u
+        ph += f / SR * (1.0 + 0.025 * sine(t * 23.0))
+        env = min(1.0, t / 0.04) * max(0.0, 1.0 - u) ** 0.8
+        v = saw(ph) * 0.35 + sine(ph * 2) * 0.45 + sine(ph * 3) * 0.25 * (1.0 - u) + noise() * 0.06
+        out.append(v * env)
+    save("meow", lowpass(out, 0.35), 0.55)
+
+def hiss():
+    # The cat hisses as it bolts: a short burst of high breath noise.
+    L = n(0.4); out = []
+    for i in range(L):
+        t = i / SR
+        out.append(noise() * min(1.0, t / 0.02) * math.exp(-t * 6.0))
+    hp = []; prev = 0.0
+    for x in out:      # crude high-pass: the sharp edge of the hiss
+        hp.append(x - prev * 0.85); prev = x
+    save("hiss", hp, 0.4)
+
 import sys
-for f in (shot, npc_shot, reload, reload_out, reload_in, reload_bolt, hit, explode, zap, hurt, jump, pickup, siren, phone, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams):
+for f in (shot, npc_shot, reload, reload_out, reload_in, reload_bolt, hit, explode, zap, hurt, jump, pickup, siren, phone, win, lose, music, door, rummage, bag_break, barricade_break, enemy_death, crowd_step, crowd_screams, meow, hiss):
     if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
         continue
     f()
