@@ -60,9 +60,9 @@ static func _front_clutter(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x
 				for r in 3:
 					for c in 3 - r:
 						k.box(Vector3(x + c * 0.62 + r * 0.31, 0.28 + r * 0.52, CZ + 4.3), Vector3(0.58, 0.5, 0.5), Color("b8955a") if (r + c) % 2 == 0 else Color("a8854c"))
-				if id in ["hall", "elektro", "textil"]:
-					k.box(Vector3(x + 0.6, 1.9, CZ + 4.05), Vector3(1.5, 0.4, 0.04), Color("e0b23a"))
-					_lbl(k, "AKCE", Vector3(x + 0.6, 1.9, CZ + 4.09), 70, 0.0055, Color("a02020"), Color("f0f0f0"))
+				if id in ["hall", "elektro", "textil"]:      # a hand-lettered price card, as a shop of the time would have
+					k.box(Vector3(x + 0.6, 1.9, CZ + 4.05), Vector3(1.1, 0.4, 0.04), Color("f0ead8"))
+					_lbl(k, ["4,50 Kčs", "12,- Kčs", "2,80 Kčs"][["hall", "elektro", "textil"].find(id)], Vector3(x + 0.6, 1.9, CZ + 4.09), 64, 0.0055, Color("1e3a8a"), Color("f0ead8"))
 			1:      # a planter with a plant
 				k.box(Vector3(x, 0.28, CZ + 4.4), Vector3(1.1, 0.56, 0.6), CONCRETE_PLANTER)
 				k.prop("plant", Vector3(x, 0.5, CZ + 4.4), 1.2, rng.randf_range(0, 360.0))
@@ -233,6 +233,11 @@ static func _checkout(k: Part2Kit, ak: Part2Kit, x: float, z: float, n: int) -> 
 	k.box(Vector3(x + 0.7, 3.4, z - 0.2), Vector3(0.5, 0.45, 0.14), lampc, lampc, 1.2)
 	_lbl(k, "%d" % n, Vector3(x + 0.7, 3.4, z - 0.1), 80, 0.006, Color("ffffff"), Color("401010"))
 	k.box(Vector3(x - 1.3, 0.35, z - 0.9), Vector3(0.5, 0.7, 0.5), Color("e0b23a"))      # a bin
+	if n == 1:      # one sign over the row of tills, and the stack of wire baskets the customers take
+		k.box(Vector3(x + 2.6, 4.2, z - 0.2), Vector3(4.6, 0.55, 0.06), Color("1e3a8a"))
+		_lbl(k, "POKLADNY", Vector3(x + 2.6, 4.2, z - 0.16), 72, 0.0055, Color("ffffff"), Color("1e3a8a"))
+		for b in 5:
+			k.box(Vector3(x - 2.2, 0.15 + b * 0.09, z + 0.2), Vector3(0.55, 0.12, 0.38), Color("b33a2a"))
 
 static func _produce_stall(k: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -> void:
 	_ao(k, x + 1.5, z, 5.0, 1.4)
@@ -922,10 +927,11 @@ static func wall_upper(k: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: f
 	var y := 5.4
 	match id:
 		"hall":
-			for i in 7:      # tinned-food promotion banners and framed price lists
-				var bx := x0 + 3.0 + i * 5.0
-				k.box(Vector3(bx, 5.6, BACK + 0.1), Vector3(2.4, 0.9, 0.04), PALETTE[i % PALETTE.size()])
-				_lbl(k, ["CHLEBA", "KONZERVY", "LEVNĚ!", "MLÉKO", "NOVINKA", "ČERSTVÉ", "AKCE"][i], Vector3(bx, 5.6, BACK + 0.14), 60, 0.0055, Color("ffffff"), Color("202020"))
+			# R8 (playtest): four period banners instead of seven shouting Western-style "LEVNĚ! / NOVINKA / AKCE" boards
+			for i in 4:
+				var bx := x0 + 4.0 + i * 8.5
+				k.box(Vector3(bx, 5.6, BACK + 0.1), Vector3(3.6, 0.9, 0.04), PALETTE[i % PALETTE.size()])
+				_lbl(k, ["ZBOŽÍ DENNÍ POTŘEBY", "OBSLUHUJTE SE SAMI", "NAKUPUJTE S KOŠÍKEM", "DĚKUJEME ZA NÁKUP"][i], Vector3(bx, 5.6, BACK + 0.14), 56, 0.0055, Color("ffffff"), Color("202020"))
 		"textil":
 			for i in 5:      # fashion plates: framed coloured silhouettes
 				var bx := x0 + 3.0 + i * 6.2
