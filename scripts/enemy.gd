@@ -78,7 +78,7 @@ func is_emerging() -> bool:
 
 func _emerge_step(delta: float) -> void:
 	if _loco == null:
-		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
+		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else "heavy")
 		_loco.squash = 0.65
 	var speed := maxf(float(cfg.speed), EMERGE_SPEED)
 	_vz = minf(_vz + speed * delta, LANE_Z)
@@ -87,6 +87,7 @@ func _emerge_step(delta: float) -> void:
 	_loco.update(delta, speed, true, 0.0)
 	_loco.apply(1.0)
 	if _rig:
+		_model.scale = Vector3.ONE
 		_rig.update(delta, _loco)
 	if _vz >= LANE_Z - 0.01:
 		_emerging = false
@@ -622,7 +623,7 @@ func _animate_walk(delta: float) -> void:
 	if cfg.flying:
 		return
 	if _loco == null:
-		_loco = Locomotion.new(_model, "runner" if kind == "runner" else "heavy")
+		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else "heavy")
 		_loco.squash = 0.65          # pops up out of the street when it appears
 		_face_d = _face
 	var sp := Vector2(velocity.x, velocity.z).length()
@@ -639,8 +640,16 @@ func _animate_walk(delta: float) -> void:
 	_face_d = move_toward(_face_d, _face, delta * 8.0)
 	var fd := _face_d if absf(_face_d) > 0.05 else 0.05 * _face
 	_turn_yaw = 0.0 if arena else -signf(fd) * (1.0 - minf(absf(fd), 1.0)) * (PI / 2.0)
-	_loco.apply(1.0 if arena else signf(fd))
-	if not arena and not cfg.get("ranged", false):
+	if _rig:
+		# skinned: unit scale always (squash/stretch read as rubber, and physics cannot take a mirrored body); facing is a yaw that
+		# swings through facing the camera
+		_loco.apply(1.0)
+		_model.scale = Vector3.ONE
+		if not arena:
+			_model.rotation.y = -(1.0 - clampf(fd, -1.0, 1.0)) * PI * 0.5
+	else:
+		_loco.apply(1.0 if arena else signf(fd))
+	if not arena and not cfg.get("ranged", false) and not _rig:
 		if absf(_turn_yaw) > 0.001:
 			_model.rotation.y = _turn_yaw
 			_turning = true
@@ -752,6 +761,7 @@ func _die() -> void:
 		if absf(_death_horizontal_speed) < 0.8:
 			_death_horizontal_speed = -_face * 2.2
 		_death_roll_speed = randf_range(2.0, 4.0) * (-1.0 if randf() < 0.5 else 1.0)
+	_death_velocity = velocity
 	velocity = Vector3.ZERO
 	_death_landed = false
 	_death_elapsed = 0.0
@@ -975,21 +985,22 @@ func _start_ragdoll() -> void:
 
 # --- skinned ragdoll (the runner with a skeleton): physical bones on the main bones, cone joints, its own floor slab under the lane
 const RAGDOLL_FLOOR := 1 << 18      # collision layer of the temporary slab: the drawn lane (z 3.7) lies beyond the street's colliders
-const BONE_PHYS := {"Hips": [0.16, 1.6], "Spine1": [0.15, 1.3], "Spine2": [0.16, 1.2], "Spine3": [0.17, 1.2], "Neck": [0.08, 0.7], "Head": [0.12, 0.8],
-	"UpperArm.L": [0.06, 0.6], "UpperArm.R": [0.06, 0.6], "ForeArm.L": [0.05, 0.5], "ForeArm.R": [0.05, 0.5],
-	"Thigh.L": [0.08, 0.8], "Thigh.R": [0.08, 0.8], "Shin.L": [0.06, 0.6], "Shin.R": [0.06, 0.6],
-	"Tail1": [0.08, 0.6], "Tail2": [0.06, 0.5], "Tail3": [0.045, 0.4]}      # radius, mass (kept within ~4x of each other: big ratios let the joints drift apart)
+# Few, firm pieces (work/rig-runner/RESERSE.md): one torso from the hips to the neck, the head, upper / lower arms and legs. The spine,
+# neck and tail are not simulated: they keep their last pose and ride on the torso. [radius, mass, the bone the capsule reaches to, swing, twist]
+const BONE_PHYS := {"Hips": [0.2, 3.0, "Neck", 0.0, 0.0], "Head": [0.12, 0.8, "", 25.0, 12.0],
+	"UpperArm.L": [0.06, 0.6, "ForeArm.L", 45.0, 20.0], "UpperArm.R": [0.06, 0.6, "ForeArm.R", 45.0, 20.0],
+	"ForeArm.L": [0.05, 0.4, "Hand.L", 60.0, 5.0], "ForeArm.R": [0.05, 0.4, "Hand.R", 60.0, 5.0],
+	"Thigh.L": [0.09, 1.0, "Shin.L", 45.0, 20.0], "Thigh.R": [0.09, 1.0, "Shin.R", 45.0, 20.0],
+	"Shin.L": [0.07, 0.7, "Foot.L", 60.0, 5.0], "Shin.R": [0.07, 0.7, "Foot.R", 60.0, 5.0]}
+var _death_velocity := Vector3.ZERO      # the body's velocity at the moment of death: the ragdoll carries it on
+var _still_t := 0.0
 var _bone_sim: PhysicalBoneSimulator3D
 var _bone_phys := {}
 var _floor_slab: StaticBody3D
 
 func _start_bone_ragdoll() -> void:
 	var skel := _rig.skel
-	# physics cannot take the mirrored / squashed model (scale.x = -1 faces left): face left by a half turn instead, at unit scale
-	var flip := _model.scale.x < 0.0
-	_model.scale = Vector3.ONE
-	if flip:
-		_model.rotation.y += PI
+	_model.scale = Vector3.ONE      # the skinned runner is never mirrored (it turns by yaw), physics needs unit scale
 	skel.force_update_all_bone_transforms()
 	_bone_sim = PhysicalBoneSimulator3D.new()
 	_bone_sim.name = "BoneRagdoll"
@@ -1005,28 +1016,30 @@ func _start_bone_ragdoll() -> void:
 		pb.bone_name = skel.get_bone_name(i)
 		pb.mass = float(BONE_PHYS[n][1])
 		pb.friction = 0.9
-		pb.bounce = 0.1
-		pb.linear_damp = 0.4
-		pb.angular_damp = 2.5
+		pb.bounce = 0.0
+		pb.linear_damp = 0.6
+		pb.angular_damp = 3.0
 		pb.collision_layer = 0
 		pb.collision_mask = 1 | RAGDOLL_FLOOR
+		var spec: Array = BONE_PHYS[n]
 		pb.joint_type = PhysicalBone3D.JOINT_TYPE_CONE if n != "Hips" else PhysicalBone3D.JOINT_TYPE_NONE
 		if pb.joint_type == PhysicalBone3D.JOINT_TYPE_CONE:
-			var knee: bool = String(n).begins_with("Shin") or String(n).begins_with("ForeArm")
-			pb.set("joint_constraints/swing_span", 60.0 if knee else 40.0)
-			pb.set("joint_constraints/twist_span", 10.0 if knee else 25.0)
-			pb.set("joint_constraints/bias", 0.3)      # stiffer (0.9) makes the cone joints blow up; the skin cannot stretch anyway (_pose_from_bones)
+			pb.set("joint_constraints/swing_span", float(spec[3]))
+			pb.set("joint_constraints/twist_span", float(spec[4]))
+			pb.set("joint_constraints/bias", 0.3)
 			pb.set("joint_constraints/softness", 0.8)
 			pb.set("joint_constraints/relaxation", 1.0)
-		# the capsule runs from the bone's head towards its child (or on along the bone for the ends)
-		var dir := Vector3(0, 0.2, 0)
-		var kids := skel.get_bone_children(i)
-		if kids.size() > 0:
-			dir = skel.get_bone_rest(kids[0]).origin
+		# the capsule runs from the bone's head to the named bone (in this bone's rest frame), or 0.3 m along it for the head
+		var dir := Vector3(0, 0.3, 0)
+		var to := skel.find_bone(String(spec[2]).replace(".", "_")) if String(spec[2]) != "" else -1
+		if String(spec[2]) != "" and skel.find_bone(String(spec[2])) >= 0:
+			to = skel.find_bone(String(spec[2]))
+		if to >= 0:
+			dir = skel.get_bone_global_rest(i).affine_inverse() * skel.get_bone_global_rest(to).origin
 		var shape := CollisionShape3D.new()
 		var cap := CapsuleShape3D.new()
-		cap.radius = float(BONE_PHYS[n][0])
-		cap.height = maxf(dir.length(), cap.radius * 2.0 + 0.01)
+		cap.radius = float(spec[0])
+		cap.height = maxf(dir.length() - 0.03, cap.radius * 2.0 + 0.01)      # a little short of the next joint: neighbours never start overlapping
 		shape.shape = cap
 		shape.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())), dir * 0.5)
 		pb.add_child(shape)
@@ -1047,20 +1060,19 @@ func _start_bone_ragdoll() -> void:
 		_floor_slab.global_position = Vector3(global_position.x, _floor_y - 0.1, _vz)
 	_bone_sim.physical_bones_start_simulation()
 	_bone_sim.influence = 0.0      # the simulator would copy whole transforms (stretching the skin where a joint gives): _pose_from_bones copies rotations only
-	var push := velocity + Vector3(0, 2.4, 0)
+	# every piece takes the same velocity (the body's own at death, plus a small nudge away from the shot): differing kicks between
+	# jointed pieces are what made the body fly apart
 	var away := Vector3(-1 if _face > 0 else 1, 0, 0)
 	if Game.player:
 		away = global_position - (Game.player as Node3D).global_position
 		away.y = 0.0
-		away.z = 0.0 if not arena else away.z
-	if away.length() > 0.01:
-		push += away.normalized() * 2.6
+		if not arena:
+			away.z = 0.0
+	var v0 := _death_velocity * 0.6 + (away.normalized() * 0.9 if away.length() > 0.01 else Vector3.ZERO) + Vector3(0, 0.5, 0)
 	for n in _bone_phys:
 		var pb: PhysicalBone3D = _bone_phys[n]
-		var k := 1.0 if (String(n).begins_with("Hips") or String(n).begins_with("Spine")) else 0.7
-		pb.apply_central_impulse(push * pb.mass * k)
-		if n == "Spine3" or n == "Head":
-			pb.angular_velocity = Vector3(0, 0, -signf(away.x) * 3.0)      # the chest snaps back from the hit
+		pb.linear_velocity = v0
+		pb.angular_velocity = Vector3.ZERO
 	_ragdolls.append(self)
 
 # The skeleton follows the physical bones by rotation only: every bone keeps its rest length and its place at the parent's joint,
@@ -1118,9 +1130,13 @@ func _update_ragdoll(delta: float) -> void:
 	_ragdoll_elapsed += delta
 	if _bone_sim:
 		_pose_from_bones()
-		var hips := _bone_phys.get("Hips") as PhysicalBone3D
-		var still: bool = hips != null and _ragdoll_elapsed > 0.5 and hips.linear_velocity.length() < 0.2 and hips.angular_velocity.length() < 0.4
-		if _ragdoll_elapsed >= 2.2 or still:
+		var calm := _ragdoll_elapsed > 0.4
+		for n in _bone_phys:
+			var pb: PhysicalBone3D = _bone_phys[n]
+			if pb.linear_velocity.length() > 0.2 or pb.angular_velocity.length() > 0.5:
+				calm = false
+		_still_t = _still_t + delta if calm else 0.0
+		if _ragdoll_elapsed >= 3.0 or _still_t > 0.4:
 			_freeze_ragdoll()
 			_death_landed = true
 			_death_impact()

@@ -288,7 +288,8 @@ static func _build_junction(k: Part2Kit, _second := false) -> void:
 	sign.rotation.y = PI / 2
 	var sk := Part2Kit.new(sign)
 	sk.cyl(Vector3(0, 1.5, 0), 0.12, 3, Color("65563f"), false)
-	sk.box(Vector3(0, 2.6, 0), Vector3(5.4, 0.75, 0.14), Color("d1bd82"))
-	sk.label("JZD Rudý Říjen →", Vector3(0, 2.6, 0.08), 64, 0.004, Color("343e32"), Color("dbc999"))
+	sk.box(Vector3(0, 2.6, 0), Vector3(5.4, 0.75, 0.14), Color("e2d3a2"), Color("e2d3a2"), 0.15)      # a faint glow: readable against the low sun
+	sk.label("JZD Rudý Říjen →", Vector3(0, 2.6, 0.08), 64, 0.004, Color("2e3328"), Color("e2d3a2"))
+	preload("res://scripts/part2/zones/fields_crossroads.gd").build(k, 0.0, JUNCTION_X)      # shrine and limes, signpost, churn stand, puddles, the dropped bicycle
 	# Batch this shared static patch just like the zone author's scenery chunks.
 	ZoneFields.Scenery._merge(k)

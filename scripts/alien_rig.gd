@@ -103,12 +103,13 @@ func update(delta: float, loco: Locomotion) -> void:
 	# --- body: hips roll with the stride, the chest counter-twists, the spine pumps with the bob; flinch throws it back
 	_flinch = move_toward(_flinch, 0.0, delta * 3.2)
 	var fk := sin(minf(_flinch, 1.0) * PI * 0.5)
-	_rot("Hips", Y, 0.14 * stride * sn)
-	_rot("Hips", X, 0.06 * stride * sn)
-	_rot("Spine1", Z, -0.05 * bob * sn + 0.35 * fk - 0.12 * loco.windup)
-	_rot("Spine2", Z, -0.06 * bob * sn + 0.25 * fk + 0.03 * sin(_t * 2.2) * idle)
-	_rot("Spine3", Y, -0.2 * stride * sn)
-	_rot("Spine3", Z, -0.04 * bob * sn + 0.15 * fk + 0.02 * sin(_t * 2.2 - 0.4) * idle)
+	# the spine stays nearly rigid (three bent bones read as rubber): a small hip yaw / roll with the stride, a little chest counter-twist,
+	# breathing when idle; the flinch is one stiff tilt of the chest
+	_rot("Hips", Y, 0.04 * stride * sn)
+	_rot("Hips", X, 0.02 * stride * sn)
+	_rot("Spine2", Z, 0.02 * sin(_t * 2.2) * idle + 0.12 * fk - 0.08 * loco.windup)
+	_rot("Spine3", Y, -0.04 * stride * sn)
+	_rot("Spine3", Z, 0.08 * fk)
 	# --- arms: swing against the legs, forearms bent more when running; a claw swipe when striking
 	var swipe := [0.0, 0.0]
 	if _strike_t >= 0.0:
@@ -124,15 +125,15 @@ func update(delta: float, loco: Locomotion) -> void:
 		var s: String = SIDES[k]
 		var other: float = loco.thigh[1 - k]
 		_rot("Shoulder." + s, Z, 0.08 * stride * sn * (1.0 if k == 0 else -1.0))
-		_rot("UpperArm." + s, Z, -other * 0.55 * sn + swipe[k] * 0.9 - 0.4 * fk + 0.05 * sin(_t * 1.7 + k) * idle - 0.35 * loco.windup)
-		_rot("ForeArm." + s, Z, 0.25 * sn + 0.2 * maxf(0.0, -other) + swipe[k] * 0.6 + 0.04 * sin(_t * 2.1 + k) * idle)
+		_rot("UpperArm." + s, Z, -other * 0.45 * sn + swipe[k] * 0.9 - 0.2 * fk + 0.04 * sin(_t * 1.7 + k) * idle - 0.3 * loco.windup)
+		_rot("ForeArm." + s, Z, 0.2 * sn + 0.12 * maxf(0.0, -other) + swipe[k] * 0.6 + 0.03 * sin(_t * 2.1 + k) * idle)
 		_rot("Hand." + s, Z, 0.15 * sin(_t * 3.0 + k) * idle - swipe[k] * 0.4)
 	# --- head: holds level against the lean and the bob, looks around when idle, turns to the target
 	var lean: float = loco.lean
-	_rot("Neck", Z, lean * 0.6 + 0.05 * bob * sn - 0.2 * fk)
+	_rot("Neck", Z, lean * 0.6 + 0.02 * bob * sn - 0.1 * fk)
 	_rot("Neck", Y, 0.3 * look + 0.25 * sin(_t * 0.6) * idle)
-	_rot("Head", Z, 0.04 * sin(_t * 1.1) * idle - 0.25 * fk)
-	_rot("Head", X, 0.08 * sin(_t * 0.8) * idle + 0.12 * fk)
+	_rot("Head", Z, 0.04 * sin(_t * 1.1) * idle - 0.1 * fk)
+	_rot("Head", X, 0.06 * sin(_t * 0.8) * idle + 0.05 * fk)
 	# --- jaw: a snarl now and then, wide open with the swipe and the flinch
 	_snarl_cd -= delta
 	if _snarl_cd <= 0.0:
@@ -143,12 +144,12 @@ func update(delta: float, loco: Locomotion) -> void:
 	# --- tail: side sway trailing the stride down the chain, lifts with speed, lags behind the body's bob on a spring
 	var dy: float = (loco.body_y - _prev_body_y) / maxf(delta, 0.001)
 	_prev_body_y = loco.body_y
-	_tail_v += (-_tail_y * 160.0 - _tail_v * 9.0 - dy * 6.0) * delta
+	_tail_v += (-_tail_y * 160.0 - _tail_v * 14.0 - dy * 3.0) * delta
 	_tail_y += _tail_v * delta
 	for i in 4:
 		var bone := "Tail%d" % (i + 1)
 		var lag := float(i) * 0.7
-		var amp := 0.06 + 0.1 * sn + 0.06 * idle
+		var amp := 0.04 + 0.06 * sn + 0.05 * idle
 		_rot(bone, Y, amp * sin(TAU * ph - lag) * (0.6 + 0.4 * sn) + 0.08 * sin(_t * 1.3 - lag) * idle)
 		_rot(bone, Z, (0.1 * sn - 0.15 * fk) * (1.0 if i == 0 else 0.5) + clampf(_tail_y, -0.4, 0.4) * (0.4 + 0.25 * i) + 0.05 * sin(_t * 1.9 - lag) * idle)
 	# --- write the poses
