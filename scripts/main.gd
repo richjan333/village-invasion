@@ -2193,7 +2193,7 @@ func _runnershow() -> void:
 		e.queue_free()
 	player.locked = true
 	var e := Enemy.new()
-	e.setup("runner")
+	e.setup(_opt("--showkind=") if _opt("--showkind=") != "" else "runner")      # --showkind=heavy
 	e.position = player.global_position + Vector3(9.0, 0.1, 0.0)
 	add_child(e)
 	e.hp = 100000      # the neighbours in the windows shoot too: only the scripted hits count

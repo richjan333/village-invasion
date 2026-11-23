@@ -19,6 +19,7 @@ const STYLES := {
 	"runner":  {"amp": 1.15, "knee": 1.9, "cpm": 0.42, "bob": 0.09, "lean": 0.30, "arm": 0.9, "squash": 1.1, "top": 4.2},
 	# the skinned runner (AlienRig): shorter swing, less bob and lean, no squash - the bones carry the motion, the body stays firm
 	"runner_rig": {"amp": 0.82, "knee": 1.25, "cpm": 0.42, "bob": 0.03, "lean": 0.18, "arm": 0.9, "squash": 0.0, "top": 4.2, "stretch": 0.0},
+	"heavy_rig": {"amp": 0.5, "knee": 0.8, "cpm": 0.7, "bob": 0.06, "lean": 0.05, "arm": 0.3, "squash": 0.0, "top": 1.5, "stretch": 0.0},
 	"heavy":   {"amp": 0.6, "knee": 0.9, "cpm": 0.7, "bob": 0.12, "lean": 0.06, "arm": 0.35, "squash": 1.4, "top": 1.5},
 }
 

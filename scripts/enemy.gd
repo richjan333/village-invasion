@@ -78,7 +78,7 @@ func is_emerging() -> bool:
 
 func _emerge_step(delta: float) -> void:
 	if _loco == null:
-		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else "heavy")
+		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else ("heavy_rig" if _rig else "heavy"))
 		_loco.squash = 0.65
 	var speed := maxf(float(cfg.speed), EMERGE_SPEED)
 	_vz = minf(_vz + speed * delta, LANE_Z)
@@ -131,6 +131,9 @@ func _ready() -> void:
 		_model = preload("res://scripts/part2/enemies/ground_models.gd").make(kind)
 	elif kind == "runner" and "--rig-runner" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["runner_rig"]):
 		_model = Art.model("runner_rig")      # skinned, with a skeleton (tools/rig_alien_runner.py); AlienRig moves it
+		_rig = AlienRig.attach(_model) if _model else null
+	elif kind == "heavy" and "--rig-heavy" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["heavy_rig"]):
+		_model = Art.model("heavy_rig")      # skinned (tools/rig_alien_heavy.py)
 		_rig = AlienRig.attach(_model) if _model else null
 	else:
 		_model = Art.model(cfg.model)
@@ -454,6 +457,10 @@ func _fire_projectile() -> void:
 		ctw.tween_property(_cannon, "position:x", _cannon_x, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		if _loco:
 			_loco.recoil(0.7)
+	if _rig and kind == "heavy":      # the skinned heavy has no Cannon node: the shot kicks the body back
+		_rig.flinch(0.35)
+		if _loco:
+			_loco.recoil(0.7)
 	var p := Projectile.make()
 	p.damage = cfg.dmg
 	p.arena = arena
@@ -623,7 +630,7 @@ func _animate_walk(delta: float) -> void:
 	if cfg.flying:
 		return
 	if _loco == null:
-		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else "heavy")
+		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else ("heavy_rig" if _rig else "heavy"))
 		_loco.squash = 0.65          # pops up out of the street when it appears
 		_face_d = _face
 	var sp := Vector2(velocity.x, velocity.z).length()
@@ -1014,7 +1021,8 @@ func _start_bone_ragdoll() -> void:
 		var pb := PhysicalBone3D.new()
 		pb.name = n.replace(".", "_")
 		pb.bone_name = skel.get_bone_name(i)
-		pb.mass = float(BONE_PHYS[n][1])
+		var big := 1.6 if kind == "heavy" else 1.0      # the heavy is 2.4 m tall and broad
+		pb.mass = float(BONE_PHYS[n][1]) * big * big
 		pb.friction = 0.9
 		pb.bounce = 0.0
 		pb.linear_damp = 0.6
@@ -1038,7 +1046,7 @@ func _start_bone_ragdoll() -> void:
 			dir = skel.get_bone_global_rest(i).affine_inverse() * skel.get_bone_global_rest(to).origin
 		var shape := CollisionShape3D.new()
 		var cap := CapsuleShape3D.new()
-		cap.radius = float(spec[0])
+		cap.radius = float(spec[0]) * big
 		cap.height = maxf(dir.length() - 0.03, cap.radius * 2.0 + 0.01)      # a little short of the next joint: neighbours never start overlapping
 		shape.shape = cap
 		shape.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())), dir * 0.5)
