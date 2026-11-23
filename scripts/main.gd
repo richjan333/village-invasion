@@ -1330,8 +1330,10 @@ func _phasetest() -> void:
 	if hidden < 40:
 		fails.append("too few phase-2 nodes hidden: %d" % hidden)
 	for n in get_tree().get_nodes_in_group("npc"):
+		if n.get_parent() is NeighborMissions or n.name == "MilanRescue":
+			continue      # the side-mission givers and Milan in his side street stand there from the start; they are not barricade neighbours
 		if (n as Npc).protected and (n as Npc).global_position.y < 2.0 and (n as Npc).global_position.x > 10.0 and (n as Npc).visible:
-			fails.append("a barricade neighbour is active in phase 1")
+			fails.append("a barricade neighbour is active in phase 1: %s at x %.0f" % [n.name, (n as Npc).global_position.x])
 			break
 	Game.time = Phases.PHASE2_AT - 0.2
 	await get_tree().create_timer(1.0).timeout
