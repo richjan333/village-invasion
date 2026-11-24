@@ -581,6 +581,8 @@ func _build() -> void:
 	_rng.seed = 841984
 	_vrng.seed = 7777
 	_prop_mat = _shader_mat("res://shaders/ambient_prop.gdshader")
+	# cars, buses, tractors and trains vanish in the gap of the far road / railway round Milan's green instead of driving across it (Rich 2026-11-24)
+	_prop_mat.set_shader_parameter("hide_box", Vector4(MilanRescue.GX - MILAN_CLEAR, MilanRescue.GX + MILAN_CLEAR, RAIL_Z - 6.0, ROAD_Z + 4.0))
 	var outline := _shader_mat("res://shaders/ambient_figure_outline.gdshader")
 	_fig_mat = _shader_mat("res://shaders/ambient_figure.gdshader")
 	_fig_mat.next_pass = outline

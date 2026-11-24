@@ -1823,10 +1823,7 @@ func _milan_path(gx: float) -> void:
 	_milan_ribbon(gx, prng)
 	# the green: a round patch of trodden earth with grass at its rim
 	var gz := (MILAN_GREEN.x + MILAN_GREEN.y) * 0.5
-	var patch := _cyl(Vector3(gx, 0.03, gz), 6.2, 0.012, Color(0.56, 0.5, 0.38), false)      # above the alley grass (top 0.027), below the path (0.036)
-	patch.rotation_degrees.z = 0.0
-	var rim := _cyl(Vector3(gx, 0.026, gz), 7.0, 0.012, Color(0.42, 0.5, 0.3), false)
-	rim.rotation_degrees.z = 0.0
+	_milan_patch(gx, gz, prng)      # trodden earth that fades into the grass with an uneven edge (was a hard 8-sided disc)
 	# a big lime tree on the left with a round bench under it
 	_prop("oak", Vector3(gx - 5.2, 0, gz - 1.5), 1.25, false, true)
 	for a in 6:
@@ -1868,6 +1865,56 @@ func _milan_path(gx: float) -> void:
 	for k in cloth.size():
 		var cz := c0.z - 1.6 - k * 2.0
 		_box(Vector3(c0.x, 1.55, cz), Vector3(0.02, 0.65, 0.8 + (k % 2) * 0.3), cloth[k])
+	# a lamp at the edge of the green, a ball left in the grass, a worn spot under the bench and a few tufts round the rim
+	_prop("lamp", Vector3(gx + 6.6, 0, gz + 1.0), 0.8, false, true)
+	_cyl(Vector3(gx + 2.6, 0.13, gz + 5.6), 0.13, 0.26, Color(0.85, 0.2, 0.2), false).rotation_degrees.z = 0.0
+	for k in 14:
+		var ang := prng.randf_range(0.0, TAU)
+		var r := 6.6 + prng.randf_range(-0.3, 0.6)
+		var tx := gx + cos(ang) * r
+		var tz := gz + sin(ang) * r * 0.85
+		for b in 3:
+			_box(Vector3(tx + prng.randf_range(-0.15, 0.15), 0.12, tz + prng.randf_range(-0.15, 0.15)), Vector3(0.05, 0.24 + prng.randf_range(0.0, 0.12), 0.05), Color(0.4, 0.56, 0.3).lerp(Color(0.62, 0.62, 0.36), prng.randf())).rotation_degrees = Vector3(prng.randf_range(-15, 15), prng.randf_range(0, 90), prng.randf_range(-15, 15))
+
+# The green's trodden earth as one mesh: worn light earth in the middle, darker toward the edge, a noisy rim that blends into the grass
+# (vertex colours, no texture), just above the alley grass and below the footpath.
+func _milan_patch(gx: float, gz: float, prng: RandomNumberGenerator) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre_c := Color(0.6, 0.53, 0.4)
+	var earth := Color(0.5, 0.43, 0.32)
+	var grass := Color(0.36, 0.5, 0.3)
+	var seg := 48
+	var radii: Array = []
+	for i in seg:
+		var a := TAU * i / seg
+		radii.append(5.6 + 0.55 * sin(a * 3.0 + 0.7) + 0.35 * sin(a * 7.0 + 2.1) + prng.randf_range(-0.15, 0.15))
+	var rings := [[0.0, centre_c, 0.031], [0.55, earth.lerp(centre_c, 0.5), 0.031], [0.92, earth, 0.03], [1.18, grass, 0.027]]      # fraction of the radius, colour, height
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var r0: float = radii[i]
+		var r1: float = radii[(i + 1) % seg]
+		for k in rings.size() - 1:
+			var f0: float = rings[k][0]
+			var f1: float = rings[k + 1][0]
+			var pts := [Vector3(gx + cos(a0) * r0 * f0, rings[k][2], gz + sin(a0) * r0 * f0 * 0.85), Vector3(gx + cos(a1) * r1 * f0, rings[k][2], gz + sin(a1) * r1 * f0 * 0.85),
+				Vector3(gx + cos(a1) * r1 * f1, rings[k + 1][2], gz + sin(a1) * r1 * f1 * 0.85), Vector3(gx + cos(a0) * r0 * f1, rings[k + 1][2], gz + sin(a0) * r0 * f1 * 0.85)]
+			var cols := [rings[k][1], rings[k][1], rings[k + 1][1], rings[k + 1][1]]
+			for idx in [0, 2, 1, 0, 3, 2]:
+				st.set_color(cols[idx])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(pts[idx])
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 1.0
+	st.set_material(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "MilanGreen"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 # The footpath as one smooth ribbon (Rich: not brown planks): trodden earth in the middle fading into the grass at its edges, a little wider
 # where it opens onto the green, with pebbles scattered on it. It ends on the green: behind it the alley closes in a thicket.
