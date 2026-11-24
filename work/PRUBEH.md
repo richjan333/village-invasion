@@ -33,7 +33,7 @@ Aktualizuji průběžně. „Běží“ = proces na pozadí, „Čeká“ = fron
 - 9fcfad8 ÚV N1: funkcionáři mají lokty (Rig.split_arm)
 - 12fbbfa Dav na náměstí na kostrových sousedech (běží, ruce nahoře)
 - a965178 Nosiči barikád na kostrových sousedech (RigCarrierPose)
-- Sada testů hotová: žádná regrese z odbocky; 6 testů padá už na testing-v3 (finale, card, phase, turn, part3, vb), navtest nestabilní – viz docs/PLAYTEST_2026-11-23.md
+- Sada testů hotová: žádná regrese z odbocky; opraveny zastaralé phasetest, turntest, part3test; card/vb jen jinak spouštěné; padá jen finaletest (rozhodnutí Richa), navtest nestabilní – viz docs/PLAYTEST_2026-11-23.md
 
 ## Hotovo (commity na `odbocky`)
 - b764592 Mise Micka (kočka) do hloubky, `--cattest`
