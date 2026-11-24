@@ -1830,7 +1830,12 @@ func _milan_path(gx: float) -> void:
 		var ang := a * TAU / 6.0
 		_box(Vector3(gx - 5.2 + cos(ang) * 1.3, 0.42, gz - 1.5 + sin(ang) * 1.3), Vector3(1.3, 0.07, 0.4), Color(0.55, 0.36, 0.22)).rotation_degrees.y = -rad_to_deg(ang) + 90.0
 	# a bench facing the path on the right, beside Milan
-	_bench_at(gx + 4.4, gz + 4.5)
+	var bench_p := Vector3(gx + 4.2, 0, gz + 3.6)
+	var bench := _prop("bench", bench_p, 1.0, false, true)      # the Tripo park bench, turned to face the middle of the green
+	if bench:
+		bench.rotation.y = atan2(gx - bench_p.x, gz - bench_p.z) - PI * 0.5
+	else:
+		_bench_at(bench_p.x, bench_p.z)
 	# a sandbox with a forgotten bucket and spade (left, nearer)
 	var sb := Vector3(gx - 4.3, 0, gz + 4.0)
 	for e in [[Vector3(0, 0.15, 1.0), Vector3(2.2, 0.3, 0.14)], [Vector3(0, 0.15, -1.0), Vector3(2.2, 0.3, 0.14)], [Vector3(1.05, 0.15, 0), Vector3(0.14, 0.3, 2.1)], [Vector3(-1.05, 0.15, 0), Vector3(0.14, 0.3, 2.1)]]:
@@ -1839,22 +1844,22 @@ func _milan_path(gx: float) -> void:
 	_cyl(sb + Vector3(0.4, 0.33, 0.3), 0.13, 0.22, Color(0.85, 0.2, 0.2), false)
 	_box(sb + Vector3(-0.3, 0.26, -0.2), Vector3(0.5, 0.04, 0.12), Color(0.2, 0.45, 0.8))
 	# a climbing frame of steel tubes (an arch ladder, painted red and yellow), right, further back
-	var cf := Vector3(gx + 5.0, 0, gz - 3.2)
+	var cf := Vector3(gx + 3.6, 0, gz - 3.6)      # inside the bush ring (it hid the frame at +5), still outside the hero's lane (|dx| > HALF_W)
 	for k in 7:
 		var ang := PI * k / 6.0
 		var px := cos(ang) * 1.3
 		var py := sin(ang) * 1.6
 		for side in [-0.6, 0.6]:
 			_cyl(cf + Vector3(px, py, side), 0.04, 0.12, Color(0.85, 0.2, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.2), false)
-		_cyl(cf + Vector3(px, py, 0), 0.035, 1.2, Color(0.85, 0.2, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.2), false).rotation_degrees.x = 90.0
+		_cyl(cf + Vector3(px, py, 0), 0.035, 1.2, Color(0.85, 0.2, 0.18) if k % 2 == 0 else Color(0.95, 0.78, 0.2), false).rotation = Vector3(PI * 0.5, 0, 0)
 	for k in 6:
 		var a0 := PI * k / 6.0
 		var a1 := PI * (k + 1) / 6.0
 		for side in [-0.6, 0.6]:
 			var p0 := Vector3(cos(a0) * 1.3, sin(a0) * 1.6, side)
 			var p1 := Vector3(cos(a1) * 1.3, sin(a1) * 1.6, side)
-			var t := _cyl(cf + (p0 + p1) * 0.5, 0.04, p0.distance_to(p1), Color(0.85, 0.2, 0.18), true)
-			t.rotation_degrees.z = rad_to_deg(atan2(p1.y - p0.y, p1.x - p0.x))
+			var t := _cyl(cf + (p0 + p1) * 0.5, 0.04, p0.distance_to(p1) + 0.04, Color(0.85, 0.2, 0.18), false)      # an upright tube turned into the segment's direction
+			t.rotation = Vector3(0, 0, atan2(p1.y - p0.y, p1.x - p0.x) - PI * 0.5)
 	# a clothes line between two posts behind the sandbox, with the washing still on it
 	var c0 := Vector3(gx - 6.4, 0, gz + 6.0)
 	var c1 := Vector3(gx - 6.4, 0, gz - 5.5)
@@ -1865,9 +1870,41 @@ func _milan_path(gx: float) -> void:
 	for k in cloth.size():
 		var cz := c0.z - 1.6 - k * 2.0
 		_box(Vector3(c0.x, 1.55, cz), Vector3(0.02, 0.65, 0.8 + (k % 2) * 0.3), cloth[k])
+	# marigolds and daisies in little clumps along the inside of the bush ring
+	for k in 9:
+		var ang := PI * 0.15 + k * PI * 1.35 / 8.0
+		var fx := gx + cos(ang) * 5.4
+		var fz := gz - absf(sin(ang)) * 4.7
+		if absf(fx - gx) < MilanRescue.HALF_W + 0.2:
+			continue
+		for f in 5:
+			var fp := Vector3(fx + prng.randf_range(-0.35, 0.35), 0.0, fz + prng.randf_range(-0.3, 0.3))
+			_box(fp + Vector3(0, 0.12, 0), Vector3(0.03, 0.24, 0.03), Color(0.3, 0.5, 0.25))
+			_box(fp + Vector3(0, 0.25, 0), Vector3(0.11, 0.05, 0.11), [Color(0.98, 0.7, 0.15), Color(0.97, 0.96, 0.9), Color(0.92, 0.4, 0.2)][(k + f) % 3])
 	# a lamp at the edge of the green, a ball left in the grass, a worn spot under the bench and a few tufts round the rim
-	_prop("lamp", Vector3(gx + 6.6, 0, gz + 1.0), 0.8, false, true)
-	_cyl(Vector3(gx + 2.6, 0.13, gz + 5.6), 0.13, 0.26, Color(0.85, 0.2, 0.2), false).rotation_degrees.z = 0.0
+	_park_lamp(Vector3(gx - 3.4, 0, gz - 4.6))
+	# a small sign where the path enters the green
+	var sgn_p := Vector3(gx - 3.1, 0, gz + 5.4)
+	_box(sgn_p + Vector3(0, 0.55, 0), Vector3(0.07, 1.1, 0.07), Color(0.35, 0.27, 0.2))
+	_box(sgn_p + Vector3(0, 1.15, 0.0), Vector3(0.95, 0.38, 0.05), Color(0.93, 0.9, 0.8))
+	var lbl := Label3D.new()
+	lbl.text = "DĚTSKÉ HŘIŠTĚ\nPSŮM VSTUP ZAKÁZÁN"
+	lbl.font_size = 40
+	lbl.pixel_size = 0.0035
+	lbl.modulate = Color(0.2, 0.25, 0.3)
+	lbl.outline_size = 0
+	lbl.position = sgn_p + Vector3(0, 1.15, 0.03)
+	add_child(lbl)
+	var ball := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.12
+	sph.height = 0.24
+	ball.mesh = sph
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.85, 0.2, 0.18)
+	ball.material_override = bm
+	ball.position = Vector3(gx + 2.1, 0.12, gz + 4.9)
+	add_child(ball)
 	for k in 14:
 		var ang := prng.randf_range(0.0, TAU)
 		var r := 6.6 + prng.randf_range(-0.3, 0.6)
@@ -1876,6 +1913,26 @@ func _milan_path(gx: float) -> void:
 		for b in 3:
 			_box(Vector3(tx + prng.randf_range(-0.15, 0.15), 0.12, tz + prng.randf_range(-0.15, 0.15)), Vector3(0.05, 0.24 + prng.randf_range(0.0, 0.12), 0.05), Color(0.4, 0.56, 0.3).lerp(Color(0.62, 0.62, 0.36), prng.randf())).rotation_degrees = Vector3(prng.randf_range(-15, 15), prng.randf_range(0, 90), prng.randf_range(-15, 15))
 
+# A park lamp of the time: a slim green pole, a curved arm and a white glass globe.
+func _park_lamp(at: Vector3) -> void:
+	var pole := Color(0.22, 0.32, 0.26)
+	_cyl(at + Vector3(0, 1.6, 0), 0.05, 3.2, pole, false)
+	_cyl(at + Vector3(0, 0.12, 0), 0.11, 0.24, pole, false)
+	_box(at + Vector3(0.22, 3.15, 0), Vector3(0.45, 0.05, 0.05), pole)
+	var globe := MeshInstance3D.new()
+	var gs := SphereMesh.new()
+	gs.radius = 0.17
+	gs.height = 0.3
+	globe.mesh = gs
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.95, 0.93, 0.85)
+	gm.emission_enabled = true
+	gm.emission = Color(1.0, 0.9, 0.7)
+	gm.emission_energy_multiplier = 0.4
+	globe.material_override = gm
+	globe.position = at + Vector3(0.42, 2.98, 0)
+	add_child(globe)
+
 # The green's trodden earth as one mesh: worn light earth in the middle, darker toward the edge, a noisy rim that blends into the grass
 # (vertex colours, no texture), just above the alley grass and below the footpath.
 func _milan_patch(gx: float, gz: float, prng: RandomNumberGenerator) -> void:
@@ -1883,13 +1940,12 @@ func _milan_patch(gx: float, gz: float, prng: RandomNumberGenerator) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var centre_c := Color(0.6, 0.53, 0.4)
 	var earth := Color(0.5, 0.43, 0.32)
-	var grass := Color(0.36, 0.5, 0.3)
 	var seg := 48
 	var radii: Array = []
 	for i in seg:
 		var a := TAU * i / seg
 		radii.append(5.6 + 0.55 * sin(a * 3.0 + 0.7) + 0.35 * sin(a * 7.0 + 2.1) + prng.randf_range(-0.15, 0.15))
-	var rings := [[0.0, centre_c, 0.031], [0.55, earth.lerp(centre_c, 0.5), 0.031], [0.92, earth, 0.03], [1.18, grass, 0.027]]      # fraction of the radius, colour, height
+	var rings := [[0.0, centre_c, 0.031], [0.55, earth.lerp(centre_c, 0.5), 0.031], [0.92, earth, 0.03], [1.2, Color(earth, 0.0), 0.03]]      # fraction of the radius, colour, height; the rim fades out over the grass
 	for i in seg:
 		var a0 := TAU * i / seg
 		var a1 := TAU * (i + 1) / seg
@@ -1909,6 +1965,7 @@ func _milan_patch(gx: float, gz: float, prng: RandomNumberGenerator) -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.roughness = 1.0
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	st.set_material(mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "MilanGreen"
@@ -1994,6 +2051,9 @@ func _milan_bushes() -> void:
 		var p := Vector3(gx + dir.x * r, 0, gz + dir.y * r)
 		if absf(p.x - gx) < MilanRescue.HALF_W + 0.3 and p.z > gz:
 			continue
+		var gzz := (MILAN_GREEN.x + MILAN_GREEN.y) * 0.5
+		if Vector2(p.x - (gx + 3.6), p.z - (gzz - 3.6)).length() < 2.6 or Vector2(p.x - (gx - 3.4), p.z - (gzz - 4.6)).length() < 1.4:
+			continue      # leave the climbing frame and the lamp in the open
 		_prop("bush_round", p, rng.randf_range(0.9, 1.35), false, false)
 	# the thicket closing the alley behind the green, and an orchard of trees where the houses went
 	var tz := MILAN_GREEN.y - 2.5
@@ -2058,7 +2118,9 @@ func _milan_path_dressing() -> void:
 			var in_alley := absf(p.x - gx) < SIDE_OUT and p.z < -2.0 and p.z > -70.0
 			var round_green := FAMILY.has(pr.model) and absf(p.x - gx) > SIDE_OUT and absf(p.x - gx) < 10.0 and p.z < MILAN_GREEN.x + 3.0      # and behind it: the alley ends in a thicket
 			var pale_hill := pr.model == "hill" and absf(p.x - gx) < 45.0 and p.z < -50.0      # the turned camera saw their flat pale tops as a long white roof behind the green
-			if (in_alley and String(pr.model).begins_with("car")) or round_green or pale_hill:
+			var on_green := String(pr.model).begins_with("hedge") or String(pr.model).begins_with("bush")
+			on_green = on_green and absf(p.x - gx) < 6.8 and p.z < MILAN_GREEN.x - 1.0 and p.z > MILAN_GREEN.y - 2.0      # the green has its own ring of bushes; these stood in the climbing frame
+			if (in_alley and String(pr.model).begins_with("car")) or round_green or pale_hill or on_green:
 				pr.free()
 	_box(Vector3(gx, 0.018, -39.0), Vector3(SIDE_OUT * 2.0, 0.018, 62.0), Color(0.36, 0.52, 0.30))      # grass between the garden fences
 	_milan_path(gx)
