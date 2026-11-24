@@ -3,6 +3,10 @@
 Aktualizuji průběžně. „Běží“ = proces na pozadí, „Čeká“ = fronta, „Hotovo“ = commitnuto.
 
 ## Běží (pozadí)
+- Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.
+- [x] Letiště 6d18d64: Haiku fotil se špatným přepínačem (všech 13 snímků z 2594 m, popis z velké části vymyšlený) → Claude přefotil s `--p3x=`; uklizené popředí, kužely, hangár, cedule ZAMČENO; Codex: klasifikace barev letiště na existující textury
+- [x] 4ff4947 Milanův plácek ve 3 kolech podle snímků (keře scenérie z prolézačky pryč, Tripo lavička, míč, lampa, rozmazaný okraj, prolézačka opravena, cedulka, květiny)
+- [x] b91c2de Milanův plácek: auta/vlaky v mezeře silnice mizí (shader hide_box), měkká hlína s nepravidelným okrajem, trsy, lampa, míč – ověřeno nahrávkou mise
 - Codex průmysl: Hotovo částečně: 4 textury (ocel 1,08/1,25; okno 0,97/1,64; cihla 1,07/1,50; podlaha 1,18/0,89); presety a klasifikace pěti barev pro x 1168–1348, Godot test prošel. Podlaha ve hře zatím texturu nedostane: Part2Kit ji jako kind 3 nepředává klasifikátoru; oprava vyžaduje změnu mimo povolené soubory.
 - Codex: Hotovo částečně: 5 textur (bednění 1,21/0,77; vápno 1,24/0,90; vlnitý plech 0,64/1,16; nádrž 0,94/0,70; dvůr 0,94/0,87); presety a klasifikace pro x 1728–1948, zapojeny kvádry žlabů a pás dvora; dávky kravína/kůlny, válec nádrže a vlastní shader podlahy klasifikátor obcházejí. Godot test a noční vzhled ověří Claude; sdílený plech mění i dávky mimo JZD.
 - [x] Snímky průmyslu po přestavbě geometrie (hotovo, commit 8a41be7)
@@ -43,4 +47,5 @@ Aktualizuji průběžně. „Běží“ = proces na pozadí, „Čeká“ = fron
 - Po přidání nové `class_name` vždy `godot --headless --path . --import`, jinak skripty nenajdou třídu.
 - `pkill -f vzor` nesmí obsahovat text z vlastního příkazu (zabije i sebe).
 - Čekací smyčky: nikdy `pgrep -f` na text, který je v příkazu smyčky (najde sám sebe a čeká navždy).
+- Snímky části 3: `--start=<zóna> --p3x=<route x>` (ne `--shot-x`, to bere světové x a start ho přebije). Delegovaný agent: dát mu přesný příkaz a ověřit, že se snímky liší.
 - Codex lokálně: `codex --search exec -m gpt-6.1-terra -s workspace-write …`; Blender v sandboxu Codexu nejde, skripty spouštím já.
