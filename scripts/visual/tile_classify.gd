@@ -10,6 +10,8 @@ const INDUSTRY_X0 := 1168.0
 const INDUSTRY_X1 := 1348.0
 const JZD_X0 := 1728.0
 const JZD_X1 := 1948.0
+const LETISTE_X0 := 2590.0
+const LETISTE_X1 := 2800.0
 const MIN_EXTENT := 0.7
 static var enabled := not OS.get_cmdline_user_args().has("--no-tile-blocks")
 # Exact authored farm-machine colours; saturated signs must keep their flat fill.
@@ -23,6 +25,21 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 	var big := maxf(size.x, maxf(size.y, size.z))
 	var small := minf(size.x, minf(size.y, size.z))
 	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	# Part2Kit.box passes coordinates local to its root, not world coordinates.
+	# Airfield chunks use route x; the movable door nodes use their own local x.
+	if world_x >= LETISTE_X0 and world_x < LETISTE_X1 and big >= MIN_EXTENT and small >= 0.019:
+		if col in [Color("8f9a96"), Color("6d7774"), Color("5f655f"), Color("414e51")]:
+			return {"preset": "corrugated_metal", "scale": scale}
+		if col in [Color("93a39d"), Color("6a7771"), Color("7d8b86")]:
+			return {"preset": "painted_sheet", "scale": scale}
+		if col == Color("8d8f88"):
+			return {"preset": "concrete", "scale": scale}
+		if col == Color("777a74"):
+			return {"preset": "factory_floor", "scale": scale}
+		if col in [Color("a9a69a"), Color("b8b19a"), Color("b9b39b"), Color("b7b19d")]:
+			return {"preset": "damp_plaster", "scale": scale}
+		if col in [Color("6b5d45"), Color("976b52")]:
+			return {"preset": "barn_boards", "scale": scale}
 	# Exact authored industry colours, including thin floor slabs and narrow beams.
 	if world_x >= INDUSTRY_X0 and world_x < INDUSTRY_X1:
 		if col == Color("5b6466"):

@@ -114,18 +114,19 @@ static func _foreground(k: Part2Kit, x0: float, x1: float) -> void:
 	var c := Life.chunk(k, "AirfieldFront")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7302
-	for i in 55:
-		var x := x0 + 2.0 + i * ((x1 - x0 - 4.0) / 54.0) + rng.randf_range(-2.0, 2.0)
-		var z := rng.randf_range(3.4, 6.0)
-		match i % 5:
+	# (2026-11-24: the strip read as a junk yard - 55 loose stones, cones, crates and tyres; now a mown verge with a few stakes, cones
+	# and flowers, the clutter is grouped in ApronProps)
+	for i in 24:
+		var x := x0 + 3.0 + i * ((x1 - x0 - 6.0) / 23.0) + rng.randf_range(-1.5, 1.5)
+		var z := rng.randf_range(3.6, 5.8)
+		match [1, 3, 1, 3, 2, 3][i % 6]:
 			0:
 				c.box(Vector3(x, 0.12, z), Vector3(rng.randf_range(0.4, 0.9), 0.24, rng.randf_range(0.3, 0.6)), Color("8a8c82")).rotation_degrees.y = rng.randf_range(0, 90)      # a fieldstone
 			1:
 				c.box(Vector3(x, 0.35, z), Vector3(0.07, 0.7, 0.07), Color("7a5a3a"))      # a marker stake with a ribbon
 				c.box(Vector3(x + 0.12, 0.62, z), Vector3(0.22, 0.12, 0.02), Color("d8463c") if i % 2 else Color("e8c43a"))
 			2:
-				c.cyl(Vector3(x, 0.2, z), 0.17, 0.4, Color("e8742a"), false)      # a traffic cone
-				c.cyl(Vector3(x, 0.05, z), 0.24, 0.08, Color("e8742a"), false)
+				_cone(c, Vector3(x, 0.0, z))      # a traffic cone
 			3:
 				for j in 4:      # flower tuft
 					c.box(Vector3(x + rng.randf_range(-0.3, 0.3), 0.18, z + rng.randf_range(-0.2, 0.2)), Vector3(0.09, 0.09, 0.09), [Color("f2efe6"), Color("e8c43a"), Color("c0527a"), Color("7a8ed8")][j])
@@ -133,6 +134,35 @@ static func _foreground(k: Part2Kit, x0: float, x1: float) -> void:
 			4:
 				c.prop("junk_tire" if i % 2 else "crate_small", Vector3(x, 0, z), 0.8, rng.randf_range(0, 360), false, false)
 	Life.finish(c)
+
+# A traffic cone: orange, tapering, a white reflective band and a square foot (it was an orange cylinder that read as a log stub).
+static func _cone(k: Part2Kit, at: Vector3) -> void:
+	k.box(at + Vector3(0, 0.025, 0), Vector3(0.42, 0.05, 0.42), Color("d8642a"))
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.035
+	cm.bottom_radius = 0.16
+	cm.height = 0.5
+	cm.radial_segments = 10
+	mi.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("e8742a")
+	m.roughness = 0.8
+	mi.material_override = m
+	mi.position = at + Vector3(0, 0.3, 0)
+	k.root.add_child(mi)
+	var band := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.085
+	bm.bottom_radius = 0.105
+	bm.height = 0.08
+	bm.radial_segments = 10
+	band.mesh = bm
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color("f2efe6")
+	band.material_override = wm
+	band.position = at + Vector3(0, 0.36, 0)
+	k.root.add_child(band)
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
@@ -488,7 +518,13 @@ static func _hangar(k: Part2Kit) -> void:
 		_hangar_door_detail(dk, side, w)
 		Art.merge_static(door, [])      # the leaf's boxes become a few draw calls; it still slides as one node
 		hangar_doors.append(door)
-	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.6, HANGAR_Z + 0.3), 96, 0.006, Color("ffd060"))
+	lock_label = k.label("ZAMČENO", Vector3(HANGAR_DOOR_X, 2.6, HANGAR_Z + 0.36), 110, 0.0062, Color("1e1e1e"), Color("f2d24a"))
+	var plate := Part2Kit.new(lock_label)      # a painted board on the doors, a chain across the meeting edge and a padlock
+	plate.box(Vector3(0, 0, -0.03), Vector3(3.0, 0.8, 0.04), Color("f2d24a"))
+	plate.box(Vector3(0, 0, -0.05), Vector3(3.15, 0.95, 0.03), Color("1e1e1e"))
+	for i in 9:
+		plate.box(Vector3(-0.9 + i * 0.225, -0.75, 0.0), Vector3(0.16, 0.08, 0.05), Color("8a8c86"))
+	plate.box(Vector3(0, -0.95, 0.03), Vector3(0.22, 0.26, 0.1), Color("b8902a"))
 	# The Čmelák inside: the flight's grey-box plane, at a believable size.
 	plane = FlightPlane.new()
 	plane.name = "Cmelak"
@@ -501,7 +537,7 @@ static func _hangar(k: Part2Kit) -> void:
 static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
 	var half := w * 0.25
 	for i in 12:      # corrugated bands across the leaf, alternating tones (the leaf was one flat colour)
-		dk.box(Vector3(0, 0.3 + i * 0.6, 0.14), Vector3(w * 0.5 - 0.4, 0.5, 0.02), Color("93a39d") if i % 2 == 0 else Color("6a7771"))
+		dk.box(Vector3(0, 0.3 + i * 0.6, 0.14), Vector3(w * 0.5 - 0.4, 0.5, 0.02), Color("a9b5ae") if i % 2 == 0 else Color("85928c"))
 	for i in range(1, 8):      # vertical panel seams
 		dk.box(Vector3(-half + i * (w * 0.5 / 8.0), 3.7, 0.15), Vector3(0.06, 7.2, 0.03), Color("9aa59f"))
 	dk.box(Vector3(0, 0.45, 0.15), Vector3(w * 0.5 - 0.3, 0.9, 0.04), Color("4f5a56"))      # kick plate
@@ -536,13 +572,11 @@ static func _hangar_front_detail(c: Part2Kit, w: float, mid: float) -> void:
 	# big structure on the front: steel columns with base plates, a rust-red pipe run on brackets, X-bracing in the lintel, a cabinet with conduit, a caged ladder
 	for i in 7:
 		var cx := HANGAR_X0 + 0.5 + i * ((w - 1.0) / 6.0)
-		if absf(cx - HANGAR_DOOR_X) < 2.6:
-			continue      # the ZAMČENO sign hangs here
+		if absf(cx - HANGAR_DOOR_X) < 2.6 or (cx > HANGAR_X0 + 2.0 and cx < HANGAR_X1 - 2.0):
+			continue      # only the corner columns: the ones in front of the doors hid them behind dark bars
 		c.box(Vector3(cx, 4.5, z + 0.32), Vector3(0.38, 9.0, 0.3), Color("55615d"))
 		c.box(Vector3(cx, 0.12, z + 0.34), Vector3(0.6, 0.24, 0.5), Color("3f4845"))
-	c.box(Vector3(mid, 6.95, z + 0.55), Vector3(w * 0.7, 0.18, 0.18), Color("a8503a"))      # pipe run above the doors
-	for i in 9:
-		c.box(Vector3(mid - w * 0.33 + i * (w * 0.66 / 8.0), 6.95, z + 0.42), Vector3(0.08, 0.3, 0.2), Color("3f4845"))
+	# (the rust-red pipe run over the doors crossed the HANGÁR 1 sign from the game camera: removed)
 	for i in 3:      # X-bracing in the lintel bays
 		var bx := mid + (i - 1) * 11.0
 		for sgn in [-1.0, 1.0]:
@@ -633,8 +667,7 @@ static func _apron_polish(k: Part2Kit, x0: float, x1: float) -> void:
 					tyre.rotation_degrees.y = t * 20.0
 			1:      # a row of traffic cones
 				for t in 4:
-					p.cyl(Vector3(px + t * 0.9, 0.23, z), 0.18, 0.46, Color("e8743a"), false)
-					p.cyl(Vector3(px + t * 0.9, 0.3, z), 0.13, 0.08, Color("f2efe6"), false)
+					_cone(p, Vector3(px + t * 0.9, 0.0, z))
 			2:      # fuel drums and jerrycans
 				p.cyl(Vector3(px, 0.45, z), 0.32, 0.9, Color("3f6a4f"), false)
 				p.cyl(Vector3(px + 0.7, 0.45, z + 0.2), 0.32, 0.9, Color("a8503a"), false)

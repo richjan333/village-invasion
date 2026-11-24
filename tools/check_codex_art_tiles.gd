@@ -28,6 +28,24 @@ func _initialize() -> void:
 	expect("ffcc00", large, 1750, "")
 	expect("ffffff", large, 1750, "")
 	if Classifier.enabled:
+		for col: String in ["8f9a96", "6d7774", "5f655f", "414e51"]:
+			expect(col, large, 2750, "corrugated_metal")
+		for col: String in ["93a39d", "6a7771", "7d8b86"]:
+			expect(col, Vector3(20, 0.5, 0.02), 2750, "painted_sheet")
+		expect("8d8f88", Vector3(210, 0.05, 5.4), 2695, "concrete")
+		expect("777a74", Vector3(42, 0.04, 17), 2751, "factory_floor")
+		for col: String in ["a9a69a", "b8b19a", "b9b39b", "b7b19d"]:
+			expect(col, large, 2660, "damp_plaster")
+		for col: String in ["6b5d45", "976b52"]:
+			expect(col, large, 2718, "barn_boards")
+		expect("8f9a96", large, 2590, "corrugated_metal")
+		expect("8f9a96", large, 2589.9, "concrete")
+		expect("8f9a96", large, 2800, "concrete")
+		expect("7d8b86", large, 0, "") # door-local x does not identify the airfield
+		expect("93a39d", Vector3(20, 0.5, 0.01), 2750, "")
+		expect("d6a93c", Vector3(4, 0.12, 0.02), 2750, "")
+		expect("8f9a96", large, 100, "")
+		expect("8f9a96", large, 4000, "")
 		expect("5b6466", large, 1168, "painted_steel")
 		expect("6d7a74", large, 1250, "corrugated_metal")
 		expect("7e4638", large, 1250, "sooty_brick")
