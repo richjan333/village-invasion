@@ -5,6 +5,7 @@ extends RefCounted
 # nursery school with a fenced garden, a single-storey shopping centre, a row of lock-up garages, and lines of trees. Batched: one solid, one glow
 # mesh per 40 m; only the cars are props. No colliders, nothing near the hero's lane.
 const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
+const Nature = preload("res://scripts/part2/zones/nature.gd")
 const ASPHALT := Color("5d6066")
 const KERB := Color("a7a59c")
 const BRICK := Color("8a4c3c")
@@ -23,7 +24,6 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var d := Batch.new(int(a) * 13 + 5)
 		var g := Batch.new(int(a) * 13 + 6)
 		_street(d, g, a, b)
-		_trees(d, a, b)
 		d.commit(k.root, "EstateMid%d" % int(a))
 		g.commit(k.root, "EstateMidGlow%d" % int(a), "glow")
 		a = b
@@ -36,6 +36,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	d2.commit(k.root, "EstateMidBuildings")
 	g2.commit(k.root, "EstateMidBuildingsGlow", "glow")
 	_cars(k)
+	_trees(k, x0, x1)
 
 # The back street: asphalt, kerbs, a pavement on the near side, lamp posts every 14 m with a warm head.
 static func _street(d: Batch, g: Batch, a: float, b: float) -> void:
@@ -57,21 +58,29 @@ static func _street(d: Batch, g: Batch, a: float, b: float) -> void:
 		g.box(Vector3(x, 6.35, lz - 1.2), Vector3(0.55, 0.16, 0.3), LIT)
 		x += 14.0
 
-# Lines of round crowns along both sides of the back street, a few birches, skipping the buildings.
-static func _trees(d: Batch, a: float, b: float) -> void:
-	var x := a + d.rng.randf_range(1.0, 4.0)
-	while x < b:
+# Lines of trees along both sides of the back street, skipping the buildings: the Tripo oak instanced in one MultiMesh (Rich: the faceted
+# low-poly crowns stood out), with a few Tripo pines as props for variety.
+static func _trees(k: Part2Kit, x0: float, x1: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9103
+	var xf: Array[Transform3D] = []
+	var tints := PackedColorArray()
+	var pines := 0
+	var x := x0 - 8.0 + rng.randf_range(1.0, 4.0)
+	while x < x1 + 8.0:
 		for side in [STREET_Z + 5.2, STREET_Z - 5.0]:
 			if _in_building(x, side):
 				continue
-			var p := Vector3(x + d.rng.randf_range(-0.8, 0.8), 0, side + d.rng.randf_range(-0.6, 0.6))
-			var h := d.rng.randf_range(3.0, 4.6)
-			var birch := d.rng.randf() < 0.25
-			d.frustum(p, 0.18, 0.12, h, Color("e8e4d8") if birch else TRUNK, 6)
-			var r := d.rng.randf_range(1.8, 2.8)
-			var greens := [Color("5a8a45"), Color("6b9a4c"), Color("4f7d40"), Color("7aa456")]
-			d.blob(p + Vector3(0, h + r * 0.55, 0), Vector3(r, r * (1.25 if birch else 0.95), r), greens[d.rng.randi() % greens.size()], 12, 0.15, 4)
-		x += d.rng.randf_range(5.5, 8.0)
+			var p := Vector3(x + rng.randf_range(-0.8, 0.8), -0.05, side + rng.randf_range(-0.6, 0.6))
+			if rng.randf() < 0.18 and pines < 8:
+				k.prop("pine", p, rng.randf_range(1.1, 1.5), rng.randf_range(0.0, 360.0), false, false)
+				pines += 1
+				continue
+			var sc := rng.randf_range(5.5, 7.5)
+			xf.append(Nature.xform(p, rng.randf() * TAU, sc, sc))
+			tints.append([Color("ffffff"), Color("f3e6a8"), Color("d9efb0")][rng.randi() % 3])
+		x += rng.randf_range(5.5, 8.0)
+	Nature.scatter(k.root, "tree_oak", xf, tints, "EstateMidTrees", 0.02)
 
 static func _in_building(x: float, z: float) -> bool:
 	return z < STREET_Z - 3.0 and ((absf(x - 1046.0) < 9.0) or (absf(x - 1087.0) < 13.0) or (absf(x - 1126.0) < 10.0) or (x > 1140.0 and x < 1166.0))
