@@ -50,7 +50,7 @@ static func build(k: Part2Kit, x0: float, x1: float, z_shift := 0.0, margin_a :=
 				var r: float = rng.randf_range(1.8, 3.2)
 				var th: float = rng.randf_range(4.5, 8.0)
 				trees.frustum(tp, 0.2, 0.15, 1.6, Color("4d3b2d"), 5, Vector3.UP, false)
-				trees.blob(tp + Vector3(0, 1.6 + th * 0.5, 0), Vector3(r, th * 0.5, r), Color("3f5a39").lerp(row.b, 0.25 * (ri + 1) / 3.0), 7, 0.2)
+				trees.blob(tp + Vector3(0, 1.6 + th * 0.5, 0), Vector3(r, th * 0.5, r), Color("4f7a3f").lerp(row.b, 0.18 * (ri + 1) / 3.0), 12, 0.15)      # rounder and greener: 7-sided grey crowns read as rocks
 			x += row.step * rng.randf_range(0.9, 1.15)
 			k_idx += 1
 		trees.commit(root, "EstateBackdropTrees%d" % ri)

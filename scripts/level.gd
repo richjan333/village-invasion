@@ -131,6 +131,7 @@ func build() -> void:
 		EstatePolish.strip_old(_scene_root)      # tractor, chapel, old flat, old shops and kiosk; bigger fire station, playground off the pavement
 		FenceDamage.tag(_scene_root)      # garden fences take stray alien bolts
 		EstatePolish.build(self)      # new flat, Tuzex, butcher's and kiosk shop fronts
+		_vary_parked_cars()      # the estate car parks were nearly all pink Trabants
 	if use_scenery and _scene_root != null:
 		var pavement := _box(Vector3(768.5, .055, .55), Vector3(177, .03, 2), Color("a6a297"))
 		pavement.set_pattern(Color("b5afa2"), Color("a49f93"), 9, 1.2, true)
@@ -684,6 +685,43 @@ func _bench_at(x: float, z: float) -> void:
 	for lx in [-0.7, 0.7]:
 		_box(Vector3(x + lx, 0.22, z), Vector3(0.08, 0.44, 0.4), Color(0.25, 0.25, 0.3))
 
+# Parked cars of the baked scenery in the estates and estate II (deeper than the kerb): model and paint chosen from the position, so the
+# lots mix Škodas, Wartburgs and fewer Trabants in several colours. The kerbside cars (cover for the hero, z > -3.5) keep theirs.
+func _vary_parked_cars() -> void:
+	for pr: Prop in _scene_root.find_children("*", "Prop", true, false):
+		if not String(pr.model).begins_with("car_") or pr.model == "car_vb":
+			continue
+		var p := pr.global_position
+		if p.z > -3.5 or p.x < ES_START or p.x > 400.0 + EX + ES:
+			continue
+		var h := absi(int(p.x * 7.3) * 31 + int(p.z * 3.7) * 17)
+		var r := float(h % 100) / 100.0
+		var want := "car_teal" if r < 0.42 else ("car_wartburg" if r < 0.8 else "car_pink")
+		if pr.model != want:
+			pr.model = want
+		var inst: Node3D = pr.get_child(pr.get_child_count() - 1) as Node3D
+		if inst:
+			_tint_car(inst, CAR_TINTS[(h / 7) % CAR_TINTS.size()])
+
+# Parked cars of one model get a different paint: the skin's base colour multiplies the texture (white, sky blue, beige, sage, ivory, grey).
+const CAR_TINTS := [Color(1, 1, 1), Color(0.78, 0.88, 1.0), Color(1.0, 0.9, 0.74), Color(0.8, 0.9, 0.78), Color(1.0, 0.97, 0.88), Color(0.78, 0.78, 0.8)]
+
+func _tint_car(car: Node3D, tint: Color) -> void:
+	if tint == Color(1, 1, 1):
+		return
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(si)
+			if m == null:
+				m = mi.mesh.surface_get_material(si)
+			if m is ShaderMaterial and (m as ShaderMaterial).get_shader_parameter("base_color") != null:
+				var d := (m as ShaderMaterial).duplicate() as ShaderMaterial
+				var bc: Color = d.get_shader_parameter("base_color")
+				d.set_shader_parameter("base_color", Color(bc.r * tint.r, bc.g * tint.g, bc.b * tint.b, bc.a))
+				mi.set_surface_override_material(si, d)
+
 func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 	var cx := x0 + len / 2.0
 	var asphalt := Color(0.28, 0.27, 0.31)
@@ -695,9 +733,12 @@ func _car_park(x0: float, len: float, rng: RandomNumberGenerator) -> void:
 			_box(Vector3(bx0 + i * 2.6, 0.03, row[0]), Vector3(0.08, 0.01, 5.0), Color(0.85, 0.85, 0.8))
 		for i in bays:
 			if rng.randf() < 0.62:
-				var c := _prop(CARS[rng.randi() % CARS.size()], Vector3(bx0 + (i + 0.5) * 2.6, 0, row[0]), 1.0, true, false)
+				var r := rng.randf()      # fewer pink Trabants: the lots read as all one colour (2026-11-24)
+				var model := "car_teal" if r < 0.42 else ("car_wartburg" if r < 0.8 else "car_pink")
+				var c := _prop(model, Vector3(bx0 + (i + 0.5) * 2.6, 0, row[0]), 1.0, true, false)
 				if c:
-					c.rotation_degrees.y = 90.0 if rng.randf() < 0.5 else -90.0
+					c.rotation_degrees.y = (90.0 if rng.randf() < 0.5 else -90.0) + rng.randf_range(-6.0, 6.0)
+					_tint_car(c, CAR_TINTS[rng.randi() % CAR_TINTS.size()])
 	# the sign, a barrier at the entrance, a lamp, and a few cars at the kerb: those are cover for the hero
 	var plate := _box(Vector3(x0 + 2.0, 2.7, -3.035), Vector3(1.3, 1.6, .045), Color("123a7a"))
 	var sign_ := _street_label("P", Vector3(x0 + 2.0, 2.7, -3.0), 120, 0.008, Color(1, 1, 1), Color(0.1, 0.25, 0.7))

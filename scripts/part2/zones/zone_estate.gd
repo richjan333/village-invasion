@@ -269,6 +269,17 @@ static func _uv_rear(k: Part2Kit, x0: float) -> void:
 			c.box(Vector3(wx, wy, z + 0.1), Vector3(1.7, 0.08, 0.08), Color("5e5c56"))
 			c.box(Vector3(wx, wy - 0.85, z + 0.2), Vector3(1.8, 0.1, 0.3), Color("7d7b73"))      # sill
 			c.box(Vector3(wx, wy, z + 0.1), Vector3(0.06, 1.7, 0.08), Color("5e5c56"))
+	# the end wall facing the estate (seen at a slant from the lane) was a bare slab: slab joints, a window column per floor, a drainpipe
+	var ex := xb + 0.03
+	for i in 3:
+		c.box(Vector3(ex, 4.6 + i * 3.6, z - 3.0), Vector3(0.06, 0.1, 6.0), Color("8e8b82"))
+	for fl in 4:
+		for wz in [z - 1.6, z - 4.4]:
+			var wy := 2.4 + fl * 3.6
+			c.box(Vector3(ex + 0.02, wy, wz), Vector3(0.08, 1.7, 1.3), Color("3d4852") if (fl + int(wz)) % 3 else Color("e8c98a"), Color.BLACK if (fl + int(wz)) % 3 else Color("e8c98a"), 0.0 if (fl + int(wz)) % 3 else 0.7)
+			c.box(Vector3(ex + 0.06, wy, wz), Vector3(0.06, 1.7, 0.06), Color("5e5c56"))
+			c.box(Vector3(ex + 0.12, wy - 0.85, wz), Vector3(0.3, 0.1, 1.45), Color("7d7b73"))
+	c.cyl(Vector3(ex + 0.15, 7.5, z - 0.3), 0.09, 15.0, Color("6a6f73"), false)
 	# the service door under a canopy, a lamp, a number plate
 	var dx := x0 - 4.0
 	c.box(Vector3(dx, 1.35, z + 0.08), Vector3(1.9, 2.4, 0.12), Color("46535a"))

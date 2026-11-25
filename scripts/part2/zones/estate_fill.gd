@@ -316,6 +316,6 @@ static func _rear_infill(k: Part2Kit) -> void:
 			solid.box(Vector3(x + 8.2, 0.02, z + 4.5), Vector3(3.0, 0.04, 5.0), PATH)
 			var tp := Vector3(x + 8.5, 0, z + 5.0)
 			solid.frustum(tp, 0.2, 0.15, 1.6, Color("4d3b2d"), 5, Vector3.UP, false)
-			solid.blob(tp + Vector3(0, 4.0, 0), Vector3(2.2, 2.8, 2.2), Color("3f5a39"), 7, 0.2)
+			solid.blob(tp + Vector3(0, 4.0, 0), Vector3(2.2, 2.8, 2.2), Color("4f7a3f"), 12, 0.15)
 		solid.commit(k.root, "EstateInfill%d" % chunk)
 		glow.commit(k.root, "EstateInfillWindows%d" % chunk, "glow")
