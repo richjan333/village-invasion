@@ -265,7 +265,9 @@ static func _uv_rear(k: Part2Kit, x0: float) -> void:
 				continue
 			var wy := 3.2 + row * 3.6
 			var lit := (row * 7 + col) % 3 == 0
-			c.box(Vector3(wx, wy, z + 0.05), Vector3(1.5, 1.7, 0.08), Color("e8c98a") if lit else Color("3d4852"), Color("e8c98a") if lit else Color.BLACK, 0.7 if lit else 0.0)
+			# a lit window is a warm glow behind a net curtain, not a white slab (the 0.7 emission blew it out against the camera)
+			c.box(Vector3(wx, wy, z + 0.05), Vector3(1.5, 1.7, 0.08), Color("c9a46a") if lit else Color("3d4852"), Color("d9a860") if lit else Color.BLACK, 0.22 if lit else 0.0)
+			c.box(Vector3(wx, wy + 0.45, z + 0.09), Vector3(1.4, 0.55, 0.02), Color("e6dccb") if lit else Color("5a6670"))      # the net curtain's upper half
 			c.box(Vector3(wx, wy, z + 0.1), Vector3(1.7, 0.08, 0.08), Color("5e5c56"))
 			c.box(Vector3(wx, wy - 0.85, z + 0.2), Vector3(1.8, 0.1, 0.3), Color("7d7b73"))      # sill
 			c.box(Vector3(wx, wy, z + 0.1), Vector3(0.06, 1.7, 0.08), Color("5e5c56"))

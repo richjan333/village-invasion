@@ -61,6 +61,8 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 		return none
 	# Exact authored JZD colours, before generic farm/roof rules. The depth batch
 	# and cylinders use separate render paths and do not call this classifier.
+	if col == Color("aaa698") and world_x >= 900.0 and world_x < 1060.0 and big > 6.0:
+		return {"preset": "damp_plaster", "scale": scale}      # the rear of the Central Committee building (ZoneEstate._uv_rear): a plain slab without it
 	if world_x >= JZD_X0 and world_x < JZD_X1:
 		if col == Color("89928a"):
 			return {"preset": "formwork_concrete", "scale": scale}
