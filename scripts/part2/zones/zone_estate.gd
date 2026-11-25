@@ -66,6 +66,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	_uv_rear(k, x0)
 	# signs of life in the windows and on the loggias of the blocks (block 2, floor 1, left window is hidden behind Hubáček's balcony)
 	MechLife.estate(k, blocks, [[2, 1, 0]])
+	preload("res://scripts/part2/zones/estate_scorch.gd").build(k, blocks)      # battle damage on the fronts (decals)
 
 static func _surface(k: Part2Kit, a: float, b: float, index: int) -> void:
 	var mid := (a + b) * 0.5
