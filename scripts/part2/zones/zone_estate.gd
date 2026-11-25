@@ -7,9 +7,12 @@ const WARM := Color("e5af68")
 const CONCRETE := Color("8d8c84")
 const STEEL := Color("56616f")
 
+const GLASS_DARK := Color("3d4852")
+
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").estate(k)
 	preload("res://scripts/part2/zones/estate_backdrop.gd").build(k, x0, x1)
+	preload("res://scripts/part2/zones/estate_midlayer.gd").build(k, x0, x1)      # the middle layer between the blocks and the backdrop
 	k.ground(x0, x1, Color("727477"), -40, 12)
 	preload("res://scripts/part2/zones/route_foreground.gd").estate(k, x0, x1)
 	var life := Life.new()
@@ -248,115 +251,84 @@ static func evidence() -> Dictionary:
 # The back of the Central Committee building closes the start of the part (instead of an abrupt cut to the estate): concrete wall, service door with a lamp,
 # windows with curtains, a fire stair, downpipes, a skip and a couple of crates in the service yard.
 static func _uv_rear(k: Part2Kit, x0: float) -> void:
+	# 2026-11-25 rebuild (Rich: "přestav to"): the old rear was a plain slab hung with random clutter (air-conditioners, curtains, bars, streaks)
+	# that read as noise from the close camera. Now one calm order: a brick plinth, pilasters in a 3.4 m rhythm, deep window reveals with a transom,
+	# one slogan band, a service entrance and a loading bay, roof gear behind the parapet.
 	var c := Life.chunk(k, "UvRear")
 	var xa := x0 - 22.0
 	var xb := x0 + 6.0
 	var cx := (xa + xb) / 2.0
 	var z := -3.6
-	c.box(Vector3(cx, 7.5, z - 3.0), Vector3(xb - xa, 15.0, 6.0), Color("aaa698"), Color.BLACK, 0.0, true)
-	c.box(Vector3(cx, 0.45, z + 0.05), Vector3(xb - xa, 0.9, 0.2), Color("7d7b73"))      # plinth
-	c.box(Vector3(cx, 15.1, z - 2.6), Vector3(xb - xa + 0.6, 0.35, 6.6), Color("6d6a64"))      # cornice
-	for i in 3:
-		c.box(Vector3(cx, 4.6 + i * 3.6, z + 0.03), Vector3(xb - xa, 0.1, 0.06), Color("8e8b82"))      # slab joints
+	var wall := Color("aaa698")
+	var pil := Color("b8b4a6")
+	var reveal := Color("6d6a62")
+	c.box(Vector3(cx, 7.5, z - 3.0), Vector3(xb - xa, 15.0, 6.0), wall, Color.BLACK, 0.0, true)
+	c.box(Vector3(cx, 0.6, z + 0.06), Vector3(xb - xa, 1.2, 0.22), Color("8a7f6e"))      # plinth
+	c.box(Vector3(cx, 1.25, z + 0.12), Vector3(xb - xa, 0.1, 0.3), Color("6d6a64"))      # its coping
+	c.box(Vector3(cx, 14.9, z + 0.1), Vector3(xb - xa + 0.4, 0.5, 0.35), Color("8e8a7e"))      # parapet band
+	c.box(Vector3(cx, 15.25, z - 2.6), Vector3(xb - xa + 0.6, 0.35, 6.6), Color("6d6a64"))      # cornice
+	for i in 8:      # pilasters between the window columns
+		c.box(Vector3(xa + 1.3 + i * 3.4, 8.0, z + 0.08), Vector3(0.5, 13.4, 0.16), pil)
+	var door_x := x0 - 4.0
 	for row in 3:
 		for col in 7:
 			var wx := xa + 3.0 + col * 3.4
-			if row == 0 and absf(wx - (x0 - 4.0)) < 2.4:
+			if row == 0 and absf(wx - door_x) < 2.4:
 				continue
-			var wy := 3.2 + row * 3.6
-			var lit := (row * 7 + col) % 3 == 0
-			# a lit window is a warm glow behind a net curtain, not a white slab (the 0.7 emission blew it out against the camera)
-			c.box(Vector3(wx, wy, z + 0.05), Vector3(1.5, 1.7, 0.08), Color("c9a46a") if lit else Color("3d4852"), Color("d9a860") if lit else Color.BLACK, 0.22 if lit else 0.0)
-			c.box(Vector3(wx, wy + 0.45, z + 0.09), Vector3(1.4, 0.55, 0.02), Color("e6dccb") if lit else Color("5a6670"))      # the net curtain's upper half
-			c.box(Vector3(wx, wy, z + 0.1), Vector3(1.7, 0.08, 0.08), Color("5e5c56"))
-			c.box(Vector3(wx, wy - 0.85, z + 0.2), Vector3(1.8, 0.1, 0.3), Color("7d7b73"))      # sill
-			c.box(Vector3(wx, wy, z + 0.1), Vector3(0.06, 1.7, 0.08), Color("5e5c56"))
-	# the end wall facing the estate (seen at a slant from the lane) was a bare slab: slab joints, a window column per floor, a drainpipe
+			var wy := 3.4 + row * 3.6
+			var lit := (row * 7 + col) % 4 == 1
+			c.box(Vector3(wx, wy, z + 0.04), Vector3(1.9, 2.1, 0.06), reveal)      # the reveal: a dark frame around the pane
+			c.box(Vector3(wx, wy, z + 0.08), Vector3(1.6, 1.8, 0.04), Color("c9a46a") if lit else GLASS_DARK, Color("d9a860") if lit else Color.BLACK, 0.2 if lit else 0.0)
+			if lit:
+				c.box(Vector3(wx, wy + 0.25, z + 0.1), Vector3(1.5, 0.9, 0.02), Color("e6dccb"))      # net curtain
+			c.box(Vector3(wx, wy + 0.45, z + 0.12), Vector3(1.6, 0.07, 0.05), Color("e2ddd0"))      # transom
+			c.box(Vector3(wx, wy - 0.15, z + 0.12), Vector3(0.07, 1.2, 0.05), Color("e2ddd0"))      # mullion
+			c.box(Vector3(wx, wy - 1.0, z + 0.18), Vector3(2.0, 0.1, 0.3), Color("8e8a7e"))      # sill
+	# the slogan band over the ground floor
+	c.box(Vector3(cx - 2.0, 5.15, z + 0.12), Vector3(14.0, 0.75, 0.05), Color("8f2f2a"))
+	c.label("PRÁCE · MÍR · SOCIALISMUS", Vector3(cx - 2.0, 5.15, z + 0.16), 64, 0.0062, Color("f2e6c8"), Color("5a1c18"))
+	# the service entrance: a steel door under a canopy on two posts, a lamp, a number plate
+	c.box(Vector3(door_x, 1.25, z + 0.1), Vector3(2.0, 2.5, 0.08), reveal)
+	c.box(Vector3(door_x, 1.2, z + 0.14), Vector3(1.6, 2.3, 0.06), Color("46535a"))
+	c.box(Vector3(door_x + 0.55, 1.2, z + 0.19), Vector3(0.06, 0.5, 0.05), Color("c8c8c8"))
+	c.box(Vector3(door_x, 2.8, z + 0.75), Vector3(3.0, 0.14, 1.5), Color("6d6a64"))
+	for sx in [-1.4, 1.4]:
+		c.box(Vector3(door_x + sx, 1.4, z + 1.4), Vector3(0.1, 2.8, 0.1), Color("6d6a64"))
+	c.box(Vector3(door_x, 2.6, z + 0.2), Vector3(0.4, 0.16, 0.22), Color("55585c"), WARM, 1.2)
+	c.box(Vector3(door_x + 1.6, 2.2, z + 0.14), Vector3(0.4, 0.3, 0.03), Color("2c4f9a"))      # number plate
+	# a loading bay with a roller shutter at the left end, bollards in front
+	var lx := xa + 3.5
+	c.box(Vector3(lx, 1.6, z + 0.1), Vector3(3.4, 3.2, 0.08), reveal)
+	for r in 10:
+		c.box(Vector3(lx, 0.2 + r * 0.29, z + 0.16), Vector3(3.0, 0.22, 0.04), Color("8e9296") if r % 2 == 0 else Color("7e8286"))
+	c.box(Vector3(lx, 0.25, z + 0.9), Vector3(3.6, 0.5, 1.4), Color("8e8a7e"))      # the dock
+	for bx in [lx - 2.2, lx + 2.2]:
+		c.cyl(Vector3(bx, 0.45, z + 1.8), 0.1, 0.9, Color("d6a93c"), false)
+	# a fire stair at the right end, with rails
+	for lv in 3:
+		c.box(Vector3(xb - 2.0, 2.4 + lv * 3.6, z + 0.7), Vector3(2.6, 0.1, 1.2), STEEL)
+		c.box(Vector3(xb - 2.0, 3.0 + lv * 3.6, z + 1.28), Vector3(2.6, 0.05, 0.05), STEEL)
+		for px in [-1.25, 0.0, 1.25]:
+			c.box(Vector3(xb - 2.0 + px, 2.7 + lv * 3.6, z + 1.28), Vector3(0.05, 0.6, 0.05), STEEL)
+	for px in [xa + 6.2, xa + 17.4]:
+		c.cyl(Vector3(px, 7.0, z + 0.22), 0.09, 14.0, Color("6a6f73"), false)      # downpipes
+	# the end wall facing the estate (seen at a slant from the lane): the same windows
 	var ex := xb + 0.03
-	for i in 3:
-		c.box(Vector3(ex, 4.6 + i * 3.6, z - 3.0), Vector3(0.06, 0.1, 6.0), Color("8e8b82"))
 	for fl in 4:
 		for wz in [z - 1.6, z - 4.4]:
 			var wy := 2.4 + fl * 3.6
-			c.box(Vector3(ex + 0.02, wy, wz), Vector3(0.08, 1.7, 1.3), Color("3d4852") if (fl + int(wz)) % 3 else Color("e8c98a"), Color.BLACK if (fl + int(wz)) % 3 else Color("e8c98a"), 0.0 if (fl + int(wz)) % 3 else 0.7)
-			c.box(Vector3(ex + 0.06, wy, wz), Vector3(0.06, 1.7, 0.06), Color("5e5c56"))
-			c.box(Vector3(ex + 0.12, wy - 0.85, wz), Vector3(0.3, 0.1, 1.45), Color("7d7b73"))
-	c.cyl(Vector3(ex + 0.15, 7.5, z - 0.3), 0.09, 15.0, Color("6a6f73"), false)
-	# the service door under a canopy, a lamp, a number plate
-	var dx := x0 - 4.0
-	c.box(Vector3(dx, 1.35, z + 0.08), Vector3(1.9, 2.4, 0.12), Color("46535a"))
-	c.box(Vector3(dx - 0.55, 1.3, z + 0.16), Vector3(0.06, 0.8, 0.06), Color("c8c8c8"))
-	c.box(Vector3(dx, 2.75, z + 0.7), Vector3(3.0, 0.14, 1.5), Color("6d6a64"))
-	for sx in [-1.4, 1.4]:
-		c.box(Vector3(dx + sx, 1.4, z + 0.7), Vector3(0.1, 2.8, 0.1), Color("6d6a64"))
-	c.box(Vector3(dx + 2.2, 2.4, z + 0.12), Vector3(0.22, 0.3, 0.2), Color("55585c"), WARM, 1.4)      # lamp
-	# a fire stair zig-zagging up the right end
-	for lv in 3:
-		c.box(Vector3(xb - 2.0, 2.4 + lv * 3.6, z + 0.7), Vector3(2.6, 0.1, 1.2), STEEL)
-		c.box(Vector3(xb - 2.0, 2.9 + lv * 3.6, z + 1.28), Vector3(2.6, 0.9, 0.05), STEEL)
-	for px in [xa + 6.2, xa + 17.4]:
-		c.cyl(Vector3(px, 7.0, z + 0.18), 0.09, 14.0, Color("6a6f73"), false)      # downpipes
-	# the service yard: a skip, crates and a stack of pallets against the wall
+			c.box(Vector3(ex + 0.01, wy, wz), Vector3(0.06, 2.1, 1.6), reveal)
+			c.box(Vector3(ex + 0.04, wy, wz), Vector3(0.05, 1.8, 1.3), GLASS_DARK)
+			c.box(Vector3(ex + 0.08, wy - 1.0, wz), Vector3(0.3, 0.1, 1.7), Color("8e8a7e"))
+	# the service yard: a skip and a pallet stack, tidy against the plinth
 	c.box(Vector3(x0 - 9.5, 0.7, z + 1.2), Vector3(2.8, 1.2, 1.4), Color("3f6a4f"), Color.BLACK, 0.0, true)
 	c.box(Vector3(x0 - 9.5, 1.35, z + 1.2), Vector3(3.0, 0.1, 1.6), Color("2f4f3a"))
-	c.box(Vector3(x0 - 7.0, 0.3, z + 1.3), Vector3(0.9, 0.6, 0.9), Color("a47b4a"))
-	c.box(Vector3(x0 - 7.0, 0.85, z + 1.3), Vector3(0.7, 0.5, 0.7), Color("b98c58"))
-	c.box(Vector3(x0 - 1.5, 0.15, z + 1.3), Vector3(1.4, 0.3, 1.0), Color("9a7648"))
-	_uv_rear_extras(c, xa, xb, z, x0)
-	Life.finish(c)
-
-# 2026-11-15 (rated 6.5-7 of 10: "a bare facade on the left"): the back of the Committee gets what a real socialist office block collects over the years -
-# air-conditioners and cable runs under some windows, bars on the ground floor, flower pots and curtains, wall lamps, a painted slogan band, notice boards, a
-# red star, roof gear (aerials, a water tank, a chimney) and rain streaks. All flat or small, no colliders.
-static func _uv_rear_extras(c: Part2Kit, xa: float, xb: float, z: float, x0: float) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2611
-	for row in 3:
-		for col in 7:
-			var wx := xa + 3.0 + col * 3.4
-			if row == 0 and absf(wx - (x0 - 4.0)) < 2.4:
-				continue
-			var wy := 3.2 + row * 3.6
-			var roll := rng.randi() % 6
-			if row == 0:      # bars on the ground floor: a grid in front of the pane
-				for b in 4:
-					c.box(Vector3(wx - 0.6 + b * 0.4, wy, z + 0.16), Vector3(0.04, 1.7, 0.04), Color("3a3d40"))
-				c.box(Vector3(wx, wy + 0.3, z + 0.16), Vector3(1.6, 0.04, 0.04), Color("3a3d40"))
-			elif roll == 0:      # an air-conditioner on a bracket under the sill, a cable running up to the window
-				c.box(Vector3(wx + 0.3, wy - 1.35, z + 0.3), Vector3(0.9, 0.55, 0.45), Color("d8d4c6"))
-				c.box(Vector3(wx + 0.3, wy - 1.35, z + 0.54), Vector3(0.7, 0.3, 0.03), Color("5a5e62"))
-				c.box(Vector3(wx + 0.3, wy - 0.85, z + 0.12), Vector3(0.05, 0.7, 0.04), Color("1c1f24"))
-			elif roll == 1:      # flower pots on the sill
-				for f in 3:
-					c.cyl(Vector3(wx - 0.5 + f * 0.5, wy - 0.72, z + 0.3), 0.12, 0.2, Color("b0623a"), false)
-					c.box(Vector3(wx - 0.5 + f * 0.5, wy - 0.55, z + 0.3), Vector3(0.22, 0.18, 0.2), Color("4f8a4b") if f != 1 else Color("c8402f"))
-			elif roll == 2:      # a curtain, drawn halfway
-				c.box(Vector3(wx - 0.5, wy, z + 0.13), Vector3(0.5, 1.6, 0.04), [Color("c8402f"), Color("e0b23a"), Color("d98ab0")][rng.randi() % 3])
-			elif roll == 3:      # a wall lamp above the window
-				c.box(Vector3(wx, wy + 1.1, z + 0.18), Vector3(0.3, 0.14, 0.2), Color("55585c"))
-				c.box(Vector3(wx, wy + 1.0, z + 0.2), Vector3(0.22, 0.06, 0.14), Color("ffd890"), Color("ffd890"), 1.0)
-	# a painted slogan band between the first and second floors, with a red star beside it
-	c.box(Vector3(xa + 13.0, 5.0, z + 0.04), Vector3(11.0, 0.9, 0.04), Color("8a443c"))
-	for a in 5:      # the star: five bars
-		var bar := c.box(Vector3(xa + 4.0, 5.0, z + 0.06), Vector3(1.8, 0.16, 0.04), Color("c82c2d"))
-		bar.rotation.z = a * PI / 5.0
-	# notice boards by the door and the corner
-	for nx in [x0 - 7.8, xa + 19.0]:
-		c.box(Vector3(nx, 1.9, z + 0.1), Vector3(1.3, 1.0, 0.06), Color("6a4a30"))
-		for sheet in 4:
-			c.box(Vector3(nx - 0.45 + sheet * 0.3, 1.9 + (sheet % 2) * 0.1, z + 0.14), Vector3(0.24, 0.32, 0.02), Color("f0e8cf") if sheet % 2 else Color("e0b23a"))
-	# the roof: aerials, a water tank on legs, a chimney, a satellite dish
-	for ax in [xa + 4.0, xa + 11.0, xa + 22.0]:
+	for pl in 3:
+		c.box(Vector3(x0 - 1.5, 0.08 + pl * 0.16, z + 1.3), Vector3(1.2, 0.12, 1.0), Color("9a7648"))
+	# roof gear behind the parapet: two aerials, a lift-motor room, a water tank
+	for ax in [xa + 6.0, xa + 20.0]:
 		c.cyl(Vector3(ax, 17.2, z - 2.5), 0.06, 4.0, Color("6a6f73"), false)
 		c.box(Vector3(ax, 18.4, z - 2.5), Vector3(1.4, 0.06, 0.06), Color("6a6f73"))
-		c.box(Vector3(ax, 17.6, z - 2.5), Vector3(0.9, 0.06, 0.06), Color("6a6f73"))
+	c.box(Vector3(xa + 13.0, 16.6, z - 3.5), Vector3(4.0, 2.4, 3.0), Color("9e9a8c"))
 	c.cyl(Vector3(xb - 7.0, 17.0, z - 2.5), 1.0, 1.8, Color("7d6a50"), false)
-	for lx in [-0.7, 0.7]:
-		c.cyl(Vector3(xb - 7.0 + lx, 16.3, z - 2.5), 0.06, 1.0, Color("6a6f73"), false)
-	c.box(Vector3(xa + 17.0, 17.4, z - 3.2), Vector3(1.0, 2.6, 1.0), Color("8a6a5a"))
-	var dish := c.cyl(Vector3(xb - 12.0, 16.4, z - 1.2), 0.6, 0.1, Color("d8dce0"), false)
-	dish.rotation_degrees.x = 70.0
-	# rain streaks down from the sills and the cornice
-	for i in 14:
-		var sx := xa + 1.5 + rng.randf() * (xb - xa - 3.0)
-		c.box(Vector3(sx, 7.0 + rng.randf_range(-3.0, 3.0), z + 0.035), Vector3(0.12, rng.randf_range(2.0, 6.0), 0.02), Color("807d72"))
+	Life.finish(c)

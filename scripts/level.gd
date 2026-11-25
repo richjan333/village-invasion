@@ -707,6 +707,9 @@ func _vary_parked_cars() -> void:
 const CAR_TINTS := [Color(1, 1, 1), Color(0.78, 0.88, 1.0), Color(1.0, 0.9, 0.74), Color(0.8, 0.9, 0.78), Color(1.0, 0.97, 0.88), Color(0.78, 0.78, 0.8)]
 
 func _tint_car(car: Node3D, tint: Color) -> void:
+	_tint_car_static(car, tint)
+
+static func _tint_car_static(car: Node3D, tint: Color) -> void:
 	if tint == Color(1, 1, 1):
 		return
 	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
