@@ -70,7 +70,10 @@ static func hut(k: Part2Kit, x: float, title: String, lamp := true, phys := fals
 	k.box(Vector3(x + 1.5, 1.55, -3.1), Vector3(0.06, 0.62, 0.05), Color("2a2118"))
 	k.box(Vector3(x, 1.1, -3.13), Vector3(1.1, 2.2, 0.04), Color("141a1a"))
 	k.box(Vector3(x - 0.55, 1.1, -3.08), Vector3(0.1, 2.2, 0.08), Color("293a3c"))
-	k.label(title, Vector3(x, 2.5, -3.08), 48, 0.0035)
+	# the name on a small enamel plate beside the door (over the door it ran into the checkpoint's ODPOČÍVADLO above the eaves)
+	k.box(Vector3(x - 1.3, 1.75, -3.1), Vector3(1.1, 0.36, 0.03), Color("e8e4d8"))
+	k.box(Vector3(x - 1.3, 1.75, -3.115), Vector3(1.18, 0.44, 0.02), Color("2f4a3a"))
+	k.label(title, Vector3(x - 1.3, 1.75, -3.075), 40, 0.0032, Color("1e2a22"), Color(0, 0, 0, 0))
 	if lamp:
 		k.box(Vector3(x, 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)
 	# board battens, shutters and a sill, a door handle and step, a bench, a rain barrel and a crate: the hut front was a bare wall

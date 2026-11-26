@@ -6,6 +6,7 @@ extends RefCounted
 # with the hangar key, the hangar doors and boarding; this file only builds them and keeps the nodes it needs in static vars.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const LetisteSite = preload("res://scripts/part3/zones/letiste_site.gd")
+const LetisteTower = preload("res://scripts/part3/zones/letiste_tower.gd")
 const CONCRETE := Color("8d8f88")
 const STEEL := Color("56616f")
 const YELLOW := Color("c2a158")
@@ -63,6 +64,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	_gate(k)
 	_office(k)
 	_tower(k)
+	LetisteTower.dress(k)
 	P3Build.hut(k, WORKSHOP_X, "DÍLNA")
 	_hangar(k)
 	_windsock(k, Vector3(2708, 0, -9.5))
@@ -168,11 +170,7 @@ static func _cone(k: Part2Kit, at: Vector3) -> void:
 
 static func _runway(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.03, -34.0), Vector3(x1 - x0 + 60.0, 0.03, 14.0), Color("8aa45e"))
-	var x := x0 - 20.0
-	while x < x1 + 30.0:
-		for z in [-27.3, -40.7]:
-			k.box(Vector3(x, 0.15, z), Vector3(1.2, 0.3, 0.5), Color("e8e4d8"))
-		x += 18.0
+	# (the small white edge blocks are LetisteSite's standing boards now)
 
 static func _gate(k: Part2Kit) -> void:
 	var gx := 2596.0
@@ -326,7 +324,7 @@ static func _tower(k: Part2Kit) -> void:
 		for sx in [XL - 0.25, XR + 0.25]:
 			var bottom: float = FLOOR_Y[lvl] + (2.7 if lvl == 0 else 0.0)
 			var h: float = FLOOR_Y[lvl + 1] - 0.4 - bottom
-			c.box(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 4.1), CONCRETE)
+			c.box(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 4.1), Color("b9b39b"))      # plaster, like the back wall (concrete grey made it a bunker)
 			c.solid(Vector3(sx, bottom + h * 0.5, -0.45), Vector3(0.5, h, 3.0))
 	# the outer faces of the side walls were two bare slabs: floor bands, small windows with frames, downpipes and a plinth
 	for side in [-1.0, 1.0]:

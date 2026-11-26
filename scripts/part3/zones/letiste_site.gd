@@ -17,8 +17,9 @@ const WHITE := Color("eeebe0")
 const RED := Color("b8382e")
 const YELLOW := Color("d6a93c")
 const MOWN := Color("7d9a55")
-const RUNWAY_A := Color("8fac62")
-const RUNWAY_B := Color("819e57")
+const RUNWAY_A := Color("a6bc70")      # clearly lighter than the field: from the low game camera the runway is a thin band, colour is what shows it
+const RUNWAY_B := Color("9bb267")
+const ORANGE := Color("e8642a")
 const PAD_X0 := 2613.0
 const PAD_X1 := 2651.0
 const PAD_Z0 := -9.0
@@ -65,9 +66,20 @@ static func _ground(c: Part2Kit) -> void:
 	for tx: float in [2574.0, 2806.0]:      # threshold bars (painted on the grass with lime)
 		for j in 7:
 			c.box(Vector3(tx, 0.08, -28.6 - j * 1.8), Vector3(5.0, 0.02, 0.7), WHITE)
+	var bx := 2531.0
+	while bx < 2850.0:      # edge boards: white-and-orange boards standing on both edges, what a grass strip is seen by
+		for bz: float in [-26.9, -41.1]:
+			_edge_board(c, Vector3(bx, 0.0, bz))
+		bx += 24.0
 	for tx: float in [2586.0, 2794.0]:      # the aiming marks
 		for zz: float in [-30.5, -37.5]:
 			c.box(Vector3(tx, 0.08, zz), Vector3(7.0, 0.02, 1.0), WHITE)
+
+static func _edge_board(c: Part2Kit, p: Vector3) -> void:
+	for lx in [-0.8, 0.8]:
+		c.box(p + Vector3(lx, 0.35, 0.0), Vector3(0.08, 0.7, 0.08), IRON)
+	for i in 4:
+		c.box(p + Vector3(-0.75 + i * 0.5, 0.95, 0.0), Vector3(0.5, 0.7, 0.06), WHITE if i % 2 == 0 else ORANGE)
 
 # A mown band across the field, cut around the floors it would cover (the tower's paving, the hangar floor, the depot, the pad).
 static func _band(c: Part2Kit, x0: float, x1: float, z: float, d: float, col: Color) -> void:
