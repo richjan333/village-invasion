@@ -46,6 +46,7 @@ func build() -> void:
 	_puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	_puff_mat.billboard_keep_scale = true
 	_puff_mat.vertex_color_use_as_albedo = true
+	_puff_mat.vertex_color_is_srgb = true      # (read as linear, every grey shadow came out near white and the clouds lost their form)
 	_puff_mat.albedo_texture = _cloud_tex()
 	_puff_mat.disable_fog = true      # sky objects keep their colour (the storm stays dark); the fog is for the ground
 	_puff_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
@@ -227,8 +228,8 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
 		var s := size * rng.randf_range(0.5, 0.95)
 		var shade := clampf(0.2 + u.y * 1.0, 0.0, 1.0)      # (from 0.4: nearly every puff came out lit and the sea read as a white wall)
-		var lit := Color(0.93, 0.93, 0.94).lerp(Color(0.86, 0.5, 0.3), dusk)      # unshaded: at full 1.0 red the dusk tops burnt out to cream (red channel at 255)
-		var dark := Color(0.54, 0.6, 0.78).lerp(Color(0.3, 0.22, 0.44), dusk)      # (day: 1.0 white tops and pale shadows made a white-out where the sea begins)
+		var lit := Color(0.95, 0.95, 0.96).lerp(Color(0.98, 0.74, 0.6), dusk)      # unshaded: at full 1.0 red the dusk tops burnt out to cream (red channel at 255)
+		var dark := Color(0.66, 0.71, 0.85).lerp(Color(0.5, 0.4, 0.62), dusk)      # (day: 1.0 white tops and pale shadows made a white-out where the sea begins)
 		var c := dark.lerp(lit, shade)
 		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:
@@ -331,7 +332,7 @@ func _build_storm() -> void:
 		for j in 7:      # a column from the dark foot to the crest
 			var f := float(j) / 6.0
 			var p := Vector3(x + rng.randf_range(-12.0, 12.0), base + f * height + rng.randf_range(-8.0, 8.0), z + rng.randf_range(-25.0, 25.0))
-			var c := Color(0.13, 0.14, 0.2).lerp(Color(0.46, 0.48, 0.58), f)
+			var c := Color(0.24, 0.25, 0.32).lerp(Color(0.6, 0.62, 0.7), f)
 			if j == 6:
 				c = Color(0.62, 0.62, 0.68).lerp(Color(0.92, 0.88, 0.84), rng.randf())      # the crests catch the sun
 			c.a = 0.95

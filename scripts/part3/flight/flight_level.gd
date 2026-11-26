@@ -359,7 +359,7 @@ func _dusk_tick() -> void:
 		if section == 2:
 			env.fog_density = lerpf(0.0008, 0.0006, d)      # (0.0013 whitened the whole cloud sea into one cream sheet)
 		env.adjustment_enabled = true      # filmic tonemapping greys the dusk colours; give them back some punch
-		env.adjustment_saturation = lerpf(1.0, 1.3, d)
+		env.adjustment_saturation = lerpf(1.0, 1.12, d)
 		env.adjustment_contrast = lerpf(1.0, 1.05, d)
 
 # The closing shot of part 3 (2026-11-26, Rich: "závěrečný záběr přistání"; it cut to black 2.5 s after touchdown): the plane rolls out, the
