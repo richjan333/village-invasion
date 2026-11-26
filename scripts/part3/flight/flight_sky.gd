@@ -2,7 +2,7 @@ class_name FlightSky
 extends Node3D
 # The sky of the flight (2026-11-06, round 8 of the part 3/4 density work), a child of FlightScenery. The middle section used to be a few flat
 # translucent ellipsoids (about 5 objects per 100 m against ~2500 in part 1). Now: fluffy cloud masses made of soft puff sprites (chunked by
-# route x so they cull), thin wisps that rush past the camera, high cirrus streaks, a rainbow, a thunderstorm cell with lightning
+# route x so they cull), thin wisps that rush past the camera, high cirrus streaks, a rainbow, a storm wall with lightning
 # and rain, an airliner with a contrail high above. The far cloud walls are fogged white on purpose (the section's fog is the cloud itself).
 # Decoration only: the near banks are thin (alpha) so the plane and the enemies in them stay readable.
 
@@ -10,7 +10,11 @@ const X0 := 1500.0
 const X1 := 6500.0      # the chunks reach over the cloud sea to the mother ship
 const CLOUDS_END := 3950.0
 const CHUNK := 300.0
-const STORM := Vector3(3050.0, 0.0, -210.0)
+const STORM_X0 := 2300.0      # the storm wall along the middle section, behind its clouds
+const STORM_X1 := 3500.0
+const STORM_PEAK := 2950.0
+const STORM_Z := -290.0
+const STORM_SEGS := 5
 const RAINBOW_X := 2450.0
 
 var _chunks: Dictionary = {}      # chunk index -> {"pos": Array[Transform3D], "col": Array[Color]}
@@ -20,7 +24,12 @@ var _wisp_base: Array[Vector3] = []
 var _rainbow: MeshInstance3D
 var _storm_light: OmniLight3D
 var _bolt: Node3D
-var _rain: MeshInstance3D
+var _bolt_mat: StandardMaterial3D
+var _rains: Array[MeshInstance3D] = []
+var _storm_mats: Array[StandardMaterial3D] = []
+var _flash_seg := 0
+var _flash_bolt := false
+var _force_flash := "--storm-flash" in OS.get_cmdline_user_args()      # dev: strike after strike, for screenshots
 var _liner: Node3D
 var _patrol: Array[Node3D] = []      # 2026-11-15: alien scouts and spires in the cloud sea (it was cloud and nothing else)
 var _patrol_base: Array[Vector3] = []
@@ -287,93 +296,148 @@ func _build_rainbow() -> void:
 	_rainbow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rainbow)
 
+# The storm wall (2026-11-26, Rich: "bouřková stěna s blesky"; it was one 300 m cell): a long bank of cumulonimbus behind the clouds of the
+# middle section, dark at the foot, sunlit at the crests, an anvil spreading round its peak and curtains of rain beneath. It is cut into
+# segments, each with its own material, so a flash lights the wall from inside where the bolt is and only a little round it.
 func _build_storm() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
-	var cy := FlightRoute.cruise_y(STORM.x)
-	var pos: Array[Transform3D] = []
-	var col: Array[Color] = []
-	for i in 60:
-		var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.6, 0.8), rng.randfn(0.0, 0.35)).limit_length(1.0)
-		var p := Vector3(STORM.x + u.x * 150.0, cy + 10.0 + u.y * 70.0, STORM.z + u.z * 50.0)
-		pos.append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(35.0, 70.0)), p))
-		var c := Color(0.32, 0.33, 0.4).lerp(Color(0.6, 0.62, 0.68), clampf(0.3 + u.y * 0.8, 0.0, 1.0))
-		c.a = 0.85
-		col.append(c)
-	var mi := MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	var seg_pos: Array = []
+	var seg_col: Array = []
+	for i in STORM_SEGS:
+		seg_pos.append([] as Array[Transform3D])
+		seg_col.append([] as Array[Color])
+	var x := STORM_X0
+	while x < STORM_X1:
+		var t := (x - STORM_X0) / (STORM_X1 - STORM_X0)
+		var k := clampi(int(t * STORM_SEGS), 0, STORM_SEGS - 1)
+		var base := FlightRoute.cruise_y(x) - 55.0
+		var height := 110.0 + 120.0 * exp(-pow((x - STORM_PEAK) / 260.0, 2.0)) + rng.randf_range(-15.0, 20.0)
+		var z := STORM_Z + rng.randf_range(-40.0, 40.0)
+		for j in 7:      # a column from the dark foot to the crest
+			var f := float(j) / 6.0
+			var p := Vector3(x + rng.randf_range(-12.0, 12.0), base + f * height + rng.randf_range(-8.0, 8.0), z + rng.randf_range(-25.0, 25.0))
+			var c := Color(0.13, 0.14, 0.2).lerp(Color(0.46, 0.48, 0.58), f)
+			if j == 6:
+				c = Color(0.62, 0.62, 0.68).lerp(Color(0.92, 0.88, 0.84), rng.randf())      # the crests catch the sun
+			c.a = 0.95
+			seg_pos[k].append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(55.0, 90.0) * (1.0 - 0.25 * f)), p))
+			seg_col[k].append(c)
+		x += rng.randf_range(14.0, 22.0)
+	for i in 70:      # the anvil: a flat spread of grey puffs over the peak, overhanging the wall on both sides
+		var ax := STORM_PEAK + rng.randfn(0.0, 220.0)
+		var k := clampi(int((ax - STORM_X0) / (STORM_X1 - STORM_X0) * STORM_SEGS), 0, STORM_SEGS - 1)
+		var ay := FlightRoute.cruise_y(STORM_PEAK) - 55.0 + 230.0 + rng.randf_range(-12.0, 14.0)
+		var c := Color(0.5, 0.52, 0.6).lerp(Color(0.78, 0.76, 0.78), rng.randf())
+		c.a = 0.9
+		seg_pos[k].append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(40.0, 65.0)), Vector3(ax, ay, STORM_Z + rng.randf_range(-30.0, 30.0))))
+		seg_col[k].append(c)
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
-	mm.mesh = quad
-	mm.instance_count = pos.size()
-	for i in pos.size():
-		mm.set_instance_transform(i, pos[i])
-		mm.set_instance_color(i, col[i])
-	mi.multimesh = mm
-	mi.material_override = _puff_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	# rain under it: a soft curtain
-	_rain = MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(190.0, 90.0)
-	_rain.mesh = q
 	var rm := StandardMaterial3D.new()
 	rm.albedo_texture = RouteLife._puff()
 	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rm.albedo_color = Color(0.7, 0.75, 0.85, 0.5)
+	rm.albedo_color = Color(0.3, 0.32, 0.4, 0.55)
 	rm.disable_fog = true
 	rm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_rain.material_override = rm
-	_rain.position = Vector3(STORM.x, cy - 35.0, STORM.z + 40.0)
-	add_child(_rain)
-	# lightning
+	for k in STORM_SEGS:
+		var mat := _puff_mat.duplicate() as StandardMaterial3D
+		var mi := MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = quad
+		mm.instance_count = seg_pos[k].size()
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, seg_pos[k][i])
+			mm.set_instance_color(i, seg_col[k][i])
+		mi.multimesh = mm
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_storm_mats.append(mat)
+		var sx := lerpf(STORM_X0, STORM_X1, (k + 0.5) / STORM_SEGS)
+		for r in 2:      # curtains of rain under the wall's foot
+			var rain := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2(rng.randf_range(140.0, 200.0), 110.0)
+			rain.mesh = q
+			rain.material_override = rm
+			rain.position = Vector3(sx + (r - 0.5) * 130.0 + rng.randf_range(-20.0, 20.0), FlightRoute.cruise_y(sx) - 95.0, STORM_Z + 45.0)
+			add_child(rain)
+			_rains.append(rain)
 	_storm_light = OmniLight3D.new()
-	_storm_light.omni_range = 500.0
+	_storm_light.omni_range = 600.0
 	_storm_light.light_energy = 0.0
 	_storm_light.light_color = Color(0.8, 0.85, 1.0)
-	_storm_light.position = Vector3(STORM.x, cy + 20.0, STORM.z + 60.0)
 	add_child(_storm_light)
 	_bolt = Node3D.new()
 	_bolt.visible = false
 	add_child(_bolt)
-	var bm := StandardMaterial3D.new()
-	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bm.albedo_color = Color(0.95, 0.97, 1.0)
-	bm.disable_fog = true
-	var p := Vector3(STORM.x - 20.0, cy + 40.0, STORM.z + 55.0)
-	for i in 9:
-		var seg := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(1.0, 14.0, 0.5)
-		seg.mesh = b
-		seg.material_override = bm
-		seg.position = p + Vector3(0, -i * 11.0, 0)
-		seg.rotation.z = (-0.5 if i % 2 == 0 else 0.5)
-		p.x += (3.0 if i % 2 == 0 else -2.0) + rng.randf_range(-1.0, 3.0)
-		_bolt.add_child(seg)
+	_bolt_mat = StandardMaterial3D.new()
+	_bolt_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_bolt_mat.albedo_color = Color(1.6, 1.7, 2.0)      # over 1.0 on purpose: the bolt outshines everything
+	_bolt_mat.disable_fog = true
+
+# A new bolt for each flash: a jagged line from the dark of the wall down to the ground, with a branch or two.
+func _make_bolt(top: Vector3, rng: RandomNumberGenerator) -> void:
+	for c in _bolt.get_children():
+		c.queue_free()
+	var p := top
+	for i in 11:
+		var q := p + Vector3(rng.randf_range(-10.0, 10.0), -rng.randf_range(10.0, 15.0), rng.randf_range(-3.0, 3.0))      # from the dark mass down to the ground
+		_bolt_seg(p, q, 2.6 if i < 6 else 1.8)
+		if i in [3, 6] and rng.randf() < 0.8:      # a branch that dies out
+			var b := p
+			var side := -1.0 if rng.randf() < 0.5 else 1.0
+			for j in 4:
+				var bq := b + Vector3(side * rng.randf_range(6.0, 12.0), -rng.randf_range(5.0, 9.0), 0.0)
+				_bolt_seg(b, bq, 1.3 - j * 0.2)
+				b = bq
+		p = q
+
+func _bolt_seg(a: Vector3, b: Vector3, w: float) -> void:
+	var seg := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(w, a.distance_to(b), w * 0.5)
+	seg.mesh = bm
+	seg.material_override = _bolt_mat
+	var up := (a - b).normalized()
+	var side := up.cross(Vector3.BACK).normalized()
+	seg.transform = Transform3D(Basis(side, up, side.cross(up)), (a + b) * 0.5)
+	_bolt.add_child(seg)
 
 func _flash_tick(cam: Vector3, clock: float) -> void:
-	var near := absf(cam.x - STORM.x) < 800.0
-	_rain.visible = near
+	var near := cam.x > STORM_X0 - 700.0 and cam.x < STORM_X1 + 500.0
+	for r in _rains:
+		r.visible = near
 	if not near:
 		_storm_light.light_energy = 0.0
 		_bolt.visible = false
 		return
-	if clock > _next_flash and _flash <= 0.0:
-		_flash = 0.35
-		_next_flash = clock + randf_range(3.0, 8.0)
+	if (clock > _next_flash or _force_flash) and _flash <= 0.0:
+		_flash = 0.4
+		_next_flash = clock + randf_range(1.6, 4.5)
+		var sx := clampf(cam.x + randf_range(-120.0, 260.0), STORM_X0 + 20.0, STORM_X1 - 20.0)      # where the player sees it (anywhere on the 1.2 km wall was mostly off screen)
+		_flash_seg = clampi(int((sx - STORM_X0) / (STORM_X1 - STORM_X0) * STORM_SEGS), 0, STORM_SEGS - 1)
+		_flash_bolt = randf() < 0.65      # otherwise only the cloud lights up from inside
+		if _flash_bolt:
+			_make_bolt(Vector3(sx, FlightRoute.cruise_y(sx) + 35.0, STORM_Z + 95.0), RandomNumberGenerator.new())      # in front of the wall: inside it the puffs drew over the bolt
+		_storm_light.position = Vector3(sx, FlightRoute.cruise_y(sx) + 10.0, STORM_Z + 90.0)
+	var glow := 0.0
 	if _flash > 0.0:
 		_flash -= get_process_delta_time()
-		var on := fposmod(_flash * 14.0, 1.0) > 0.35 or _flash > 0.25
-		_storm_light.light_energy = 3.0 if on else 0.4
-		_bolt.visible = on
+		var on := fposmod(_flash * 14.0, 1.0) > 0.35 or _flash > 0.3      # a strike flickers
+		glow = 1.0 if on else 0.25
+		_storm_light.light_energy = 3.0 * glow
+		_bolt.visible = on and _flash_bolt
 	else:
 		_storm_light.light_energy = 0.0
 		_bolt.visible = false
+	for k in _storm_mats.size():
+		var g := glow * (1.0 if k == _flash_seg else (0.25 if absi(k - _flash_seg) == 1 else 0.0))
+		_storm_mats[k].albedo_color = Color(1.0 + 0.8 * g, 1.0 + 0.9 * g, 1.0 + 1.3 * g)      # (x3 burnt the whole segment out to white)
 
 func _build_liner() -> void:
 	_liner = Node3D.new()
