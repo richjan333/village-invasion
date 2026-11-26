@@ -7,6 +7,7 @@ extends RefCounted
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
 const LetisteSite = preload("res://scripts/part3/zones/letiste_site.gd")
 const LetisteTower = preload("res://scripts/part3/zones/letiste_tower.gd")
+const LetisteHangar = preload("res://scripts/part3/zones/letiste_hangar.gd")
 const CONCRETE := Color("8d8f88")
 const STEEL := Color("56616f")
 const YELLOW := Color("c2a158")
@@ -489,12 +490,9 @@ static func _hangar(k: Part2Kit) -> void:
 	c.box(Vector3(mid, 4.5, -20.5), Vector3(w, 9.0, 0.4), shell)                         # back wall
 	for x in [HANGAR_X0, HANGAR_X1]:
 		c.box(Vector3(x, 4.5, -12.0), Vector3(0.4, 9.0, 17.2), shell)                      # gable walls
-	for i in 5:      # a stepped arch for the roof
-		var y := 9.0 + sin(PI * (i + 0.5) / 5.0) * 2.6
-		c.box(Vector3(mid, y, -4.0 - i * 3.4), Vector3(w + 0.6, 0.3, 3.5), Color("6d7774"))
+	# (the stepped roof is LetisteHangar's barrel vault now)
 	c.box(Vector3(mid, 8.2, HANGAR_Z), Vector3(w, 1.6, 0.3), shell)                         # lintel over the doors
 	c.box(Vector3(mid, 0.02, -12.0), Vector3(w, 0.04, 17.0), Color("777a74"))               # concrete floor inside
-	c.label("HANGÁR 1", Vector3(mid, 8.2, HANGAR_Z + 0.3), 110, 0.006, Color("f2efe6"))
 	FacadeDamage.add(HANGAR_X0, HANGAR_X1, 0.0, 9.0, HANGAR_Z + 0.14)
 	for i in 3:
 		c.box(Vector3(HANGAR_X0 + 6 + i * 14, 7.2, -12.0), Vector3(0.4, 0.2, 0.4), Color("ffe6b0"), Color("ffe6b0"), 1.2)
@@ -539,6 +537,12 @@ static func _hangar(k: Part2Kit) -> void:
 	plane.scale = Vector3.ONE * 1.4      # wing tips stay behind the doors
 	k.root.add_child(plane)
 	plane.set_physics_process(false)
+	LetisteHangar.dress(k)
+	if "--hangar-open" in OS.get_cmdline_user_args():      # dev: shots of the inside with the doors slid apart (as Part3Story._open_hangar leaves them)
+		for door in hangar_doors:
+			var side := signf(door.position.x - mid)
+			door.position.x = mid + side * w * 0.75 - side * 1.0
+		lock_label.visible = false
 
 # Door leaf: panel seams, a dark kick plate, rivet rows, porthole windows and hazard stripes on the meeting edges (local coordinates of the door node).
 static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
@@ -561,7 +565,7 @@ static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
 # Hangar front above and beside the doors: clerestory windows, pilasters, a gutter with down pipes, wall lamps, and the clutter at the foot of the wall.
 static func _hangar_front_detail(c: Part2Kit, w: float, mid: float) -> void:
 	var z := HANGAR_Z + 0.2
-	for i: int in [0, 1, 4, 5]:      # clerestory windows in the lintel, the middle stays free for the HANGÁR 1 sign
+	for i in 6:      # clerestory windows in the lintel (the HANGÁR 1 sign moved up into the arched gable)
 		var wx := HANGAR_X0 + 4.0 + i * ((w - 8.0) / 5.0)
 		c.box(Vector3(wx, 8.2, z), Vector3(2.6, 0.7, 0.05), Color("3a4a52"))
 		c.box(Vector3(wx, 8.2, z - 0.02), Vector3(2.9, 0.95, 0.04), Color("6d7774"))
