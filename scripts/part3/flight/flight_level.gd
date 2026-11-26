@@ -325,7 +325,7 @@ func _update_section() -> void:
 	_section_left = 3.0
 	match String(FlightRoute.SECTIONS[i].id):
 		"fields":
-			env.fog_density = 0.0011      # (0.0015 washed the fields out to pastel)
+			env.fog_density = 0.0009      # (0.0015 washed the fields out to pastel; 0.0011 still read as an overcast morning)
 			env.fog_light_color = Color(0.75, 0.82, 0.9)
 		"clouds":
 			env.fog_density = 0.0038      # (0.0055 left a white-out with the ground gone)
@@ -344,8 +344,8 @@ func _gap_tick() -> void:
 
 func _dusk_tick() -> void:
 	var d := smoothstep(3000.0, 5200.0, plane.position.x)
-	_sky_mat.set_shader_parameter("top_color", Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d))
-	_sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d))
+	_sky_mat.set_shader_parameter("top_color", Color(0.26, 0.5, 0.88).lerp(Color(0.27, 0.3, 0.6), d))
+	_sky_mat.set_shader_parameter("horizon_color", Color(0.74, 0.83, 0.92).lerp(Color(1.0, 0.6, 0.38), d))
 	_sky_mat.set_shader_parameter("ground_color", Color(0.7, 0.68, 0.6).lerp(Color(1.0, 0.6, 0.38), d))
 	_sky_mat.set_shader_parameter("space", 0.0)
 	_sky_mat.set_shader_parameter("dusk", d)      # the shader's dusk: burning horizon, rose, indigo, the sun's glow, lit streaks of high cloud
@@ -355,7 +355,7 @@ func _dusk_tick() -> void:
 	env.ambient_light_energy = lerpf(0.8, 0.6, d)
 	if d > 0.0:
 		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(0.82, 0.56, 0.62), d)      # the distance goes rose-violet, not beige
-		env.fog_sky_affect = lerpf(0.2, 0.0, d)      # the rose fog laid over the sky paled the burning horizon into pastel
+		env.fog_sky_affect = lerpf(0.08, 0.0, d)      # the rose fog laid over the sky paled the burning horizon into pastel
 		if section == 2:
 			env.fog_density = lerpf(0.0008, 0.0006, d)      # (0.0013 whitened the whole cloud sea into one cream sheet)
 		env.adjustment_enabled = true      # filmic tonemapping greys the dusk colours; give them back some punch
@@ -545,7 +545,7 @@ func _build_world() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_density = 0.0011
-	env.fog_sky_affect = 0.2
+	env.fog_sky_affect = 0.08      # a clear summer morning: 0.2 greyed the blue sky
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
