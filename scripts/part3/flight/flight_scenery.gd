@@ -23,6 +23,7 @@ var _tree_mm: Array[MultiMeshInstance3D] = []
 var _ground_mat: StandardMaterial3D
 var _beams: Array[Dictionary] = []
 var _far_ship: Node3D
+var _wands: Array[MeshInstance3D] = []      # the deck marshallers' lit wands, waving the plane in
 var _house_mm: Array[MultiMeshInstance3D] = []
 var _stack_mm: Array[MultiMeshInstance3D] = []
 var _pole_mm: Array[MultiMeshInstance3D] = []
@@ -96,6 +97,9 @@ func build() -> void:
 		_far_ship.add_child(far_model)
 
 func update(cam: Vector3, clock: float) -> void:
+	for i in _wands.size():
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_wands[i].rotation_degrees.z = -side * (35.0 + 30.0 * sin(clock * 4.0 + float(i / 2) * 1.3))
 	var first := int(floor((cam.x - TILE * 0.75) / TILE))
 	for k in range(first, first + TILES):
 		if k in _tile_index:
@@ -643,11 +647,47 @@ func _build_ship() -> void:
 	var glow := _flat(Color(0.3, 1.0, 0.85), 2.2)
 	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 0.25, 6.05), Vector3(deck_len, 0.25, 0.12), glow)      # a lit edge along the deck's front
 	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 3.6, 6.05), Vector3(deck_len, 0.2, 0.12), glow)
+	# Under the deck a stepped-back hull going down into the cloud sea (the deck floated over it like a plank), with a row of lit portholes.
+	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + deck_len * 0.5, top - 10.0, -12.0), Vector3(deck_len - 10.0, 12.0, 28.0), _flat(Color(0.2, 0.21, 0.26), 0.0))
+	var port_warm := _flat(Color(1.0, 0.66, 0.36), 1.6)
+	var port_cyan := _flat(Color(0.3, 1.0, 0.85), 1.6)
+	var px := FlightRoute.DECK_X0 + 2.0
+	var k := 0
+	while px <= FlightRoute.DECK_X1 - 8.0:
+		FlightPlane._box(deck, Vector3(px, top - 7.0, 2.06), Vector3(1.2, 0.8, 0.1), port_cyan if k % 4 == 3 else port_warm)
+		px += 7.0
+		k += 1
+	var win := _flat(Color(0.95, 0.62, 0.34), 0.7)
 	var rx := FlightRoute.DECK_X0
-	while rx <= FlightRoute.DECK_X1:      # ribs and hatch frames on the deck's face
+	while rx <= FlightRoute.DECK_X1:      # ribs on the deck's face, between them a band of lit windows (dark hatches read as holes at dusk)
 		FlightPlane._box(deck, Vector3(rx, top - 2.0, 6.05), Vector3(0.7, 3.8, 0.2), rib)
-		FlightPlane._box(deck, Vector3(rx + 10.0, top - 2.0, 6.04), Vector3(7.0, 2.2, 0.08), rib)
+		FlightPlane._box(deck, Vector3(rx + 10.0, top - 1.9, 6.04), Vector3(7.0, 2.2, 0.08), rib)
+		for wi in 3:
+			FlightPlane._box(deck, Vector3(rx + 8.0 + wi * 2.0, top - 1.9, 6.1), Vector3(1.3, 0.8, 0.06), win)
 		rx += 20.0
+	for li in 5:      # floodlights over the deck: pools of warm light the plane rolls through
+		var o := OmniLight3D.new()
+		o.position = Vector3(FlightRoute.DECK_X0 + 30.0 + li * 85.0, top + 9.0, -8.0)
+		o.light_color = Color(1.0, 0.84, 0.62)
+		o.light_energy = 2.0
+		o.omni_range = 34.0
+		o.shadow_enabled = false
+		deck.add_child(o)
+	# The ground crew: aliens at the back edge of the deck (out of the landing lane), two waving lit wands at the touchdown zone.
+	var wand := _flat(Color(1.0, 0.45, 0.1), 4.0)
+	for ci in 4:
+		var crew := _fit_model("runner", 1.0)
+		if crew == null:
+			break
+		var cx: float = FlightRoute.DECK_X0 + float([48.0, 70.0, 140.0, 300.0][ci])
+		crew.position += Vector3(cx, top + 1.15, -27.5 + (ci % 2) * 0.8)
+		crew.rotation_degrees.y = float([-20.0, 10.0, 30.0, -10.0][ci])
+		deck.add_child(crew)
+		if ci < 2:      # the marshallers' wands, held up in a V
+			for side: float in [-1.0, 1.0]:
+				var wd := FlightPlane._box(deck, Vector3(cx + side * 0.55, top + 2.6, -26.6), Vector3(0.14, 0.9, 0.14), wand)
+				wd.rotation_degrees.z = -side * 30.0
+				_wands.append(wd)
 	FlightPlane._box(deck, Vector3(FlightRoute.DECK_X0 + 60.0, top + 0.02, 0.0), Vector3(90.0, 0.05, 6.0), _flat(Color(0.95, 0.85, 0.2), 0.6))
 	var edge := _flat(Color(1.0, 0.55, 0.15), 3.0)
 	var x := FlightRoute.DECK_X0
