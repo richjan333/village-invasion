@@ -199,9 +199,9 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var u := Vector3(rng.randfn(0.0, 0.5), rng.randf_range(-0.2, 0.8), rng.randfn(0.0, 0.35)).limit_length(1.0)
 		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
 		var s := size * rng.randf_range(0.5, 0.95)
-		var shade := clampf(0.4 + u.y * 0.9, 0.0, 1.0)
-		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.76, 0.58), dusk)
-		var dark := Color(0.72, 0.76, 0.88).lerp(Color(0.62, 0.52, 0.72), dusk)
+		var shade := clampf(0.2 + u.y * 1.0, 0.0, 1.0)      # (from 0.4: nearly every puff came out lit and the sea read as a white wall)
+		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.74, 0.52), dusk)
+		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.56, 0.46, 0.66), dusk)
 		var c := dark.lerp(lit, shade)
 		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:
@@ -485,25 +485,62 @@ func _build_patrol() -> void:
 		add_child(sc)
 		_patrol.append(sc)
 		_patrol_base.append(base)
-	for i in 6:      # spires with a lamp
+	# (2026-11-26: the 120 m spires stood in the cloud sea like factory chimneys) - alien navigation buoys: a dark spindle hovering over the sea,
+	# glowing rings round its waist, a pink beacon on top and a faint beam down into the clouds, in a line that leads on to the mother ship
+	var beam := StandardMaterial3D.new()
+	beam.albedo_color = Color(1.0, 0.45, 0.75, 0.16)
+	beam.emission_enabled = true
+	beam.emission = Color(1.0, 0.45, 0.75)
+	beam.emission_energy_multiplier = 0.8
+	beam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.disable_fog = true
+	for i in 6:
 		var x := 3500.0 + i * 280.0 + rng.randf_range(-50.0, 50.0)
-		var sp := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 2.2
-		cm.bottom_radius = 5.0
-		cm.height = 120.0
-		sp.mesh = cm
-		sp.material_override = steel
-		sp.position = Vector3(x, FlightRoute.cruise_y(x) + 30.0, -rng.randf_range(160.0, 260.0))
-		add_child(sp)
+		var buoy := Node3D.new()
+		buoy.position = Vector3(x, FlightRoute.CLOUD_DECK_Y + 34.0 + rng.randf_range(-4.0, 8.0), -rng.randf_range(170.0, 250.0))
+		add_child(buoy)
+		for half in [-1.0, 1.0]:      # the spindle: two cones tip to tip
+			var cone := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.2 if half > 0.0 else 3.2
+			cm.bottom_radius = 3.2 if half > 0.0 else 0.2
+			cm.height = 11.0 if half > 0.0 else 7.0
+			cm.radial_segments = 8
+			cone.mesh = cm
+			cone.material_override = hull
+			cone.position.y = half * (5.5 if half > 0.0 else 3.5)
+			buoy.add_child(cone)
+		for r in 2:
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 4.2 + r * 1.6
+			tm.outer_radius = 4.6 + r * 1.6
+			ring.mesh = tm
+			ring.material_override = glow if r == 0 else pink
+			ring.position.y = 0.4 - r * 0.9
+			ring.rotation_degrees.x = 8.0 - r * 14.0
+			buoy.add_child(ring)
 		var lamp := MeshInstance3D.new()
 		var lm := SphereMesh.new()
-		lm.radius = 3.0
-		lm.height = 6.0
+		lm.radius = 1.4
+		lm.height = 2.8
 		lamp.mesh = lm
 		lamp.material_override = pink
-		lamp.position.y = 62.0
-		sp.add_child(lamp)
+		lamp.position.y = 11.8
+		buoy.add_child(lamp)
+		var col := MeshInstance3D.new()
+		var bm := CylinderMesh.new()
+		bm.top_radius = 1.2
+		bm.bottom_radius = 5.0
+		bm.height = 40.0
+		col.mesh = bm
+		col.material_override = beam
+		col.position.y = -7.0 - 20.0
+		buoy.add_child(col)
+		_patrol.append(buoy)
+		_patrol_base.append(buoy.position)
 
 func _patrol_tick(cam: Vector3, clock: float) -> void:
 	for i in _patrol.size():

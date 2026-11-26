@@ -12,6 +12,7 @@ const TILES := 4
 const STEP := 4.0
 const Z_FAR := -70.0
 const Z_NEAR := 10.0
+const Z_VERGE := 34.0
 const SHIP_X := 5450.0
 const SHIP_Z := -300.0
 const SHIP_R := 285.0
@@ -126,31 +127,50 @@ func update(cam: Vector3, clock: float) -> void:
 		_patrol[i].position = Vector3(SHIP_X - 260.0 + cos(a) * 420.0, FlightRoute.DECK_Y + 30.0 + 18.0 * sin(a * 2.0 + i), SHIP_Z + 180.0 + sin(a) * 140.0)
 	# Far silhouette: rides with the camera, closer and bigger with progress, gone once the real ship is in view.
 	var p := clampf(cam.x / FlightRoute.SECTIONS[2].x0, 0.0, 1.0)
-	_far_ship.visible = cam.x < FlightRoute.SECTIONS[2].x0 + 300.0
+	_far_ship.visible = cam.x < 4950.0      # (it vanished at 3900 and the ship section showed only clouds until the deck)
 	_far_ship.position = Vector3(cam.x + lerpf(900.0, 420.0, p), lerpf(260.0, 150.0, p), -1400.0)
 	_far_ship.scale = Vector3.ONE * lerpf(0.7, 1.6, p)
+	if cam.x > FlightRoute.SECTIONS[2].x0:      # over the sea it closes in on the real ship's place and size, sliding off to the right as it should
+		var t := smoothstep(FlightRoute.SECTIONS[2].x0, 4950.0, cam.x)
+		_far_ship.position = _far_ship.position.lerp(Vector3(SHIP_X, FlightRoute.DECK_Y - 8.0, SHIP_Z), t * t)
+		_far_ship.scale = Vector3.ONE * lerpf(1.6, SHIP_R * 2.0 / 120.0, t * t)
 
 func _fill_tile(slot: int, k: int) -> void:
 	_tile_index[slot] = k
 	var x0 := k * TILE
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows := [Z_NEAR, 2.0, -8.0, -22.0, -40.0, Z_FAR]
+	var rows := [Z_VERGE, Z_NEAR, 2.0, -8.0, -22.0, -40.0, Z_FAR]      # a grass verge in front of the field road (the road was the edge of the world at the frame's foot)
 	var n := int(TILE / STEP)
 	for i in n:
 		var xa := x0 + i * STEP
 		var xb := xa + STEP
-		for r in rows.size() - 1:
-			var za: float = rows[r]
-			var zb: float = rows[r + 1]
+		for rv in rows.size() - 1:
+			var za: float = rows[rv]
+			var zb: float = rows[rv + 1]
+			if rv == 0:
+				for s in 3:      # the verge: three mown bands
+					var z0 := lerpf(za, zb, s / 3.0)
+					var z1 := lerpf(za, zb, (s + 1) / 3.0)
+					st.set_color(Color(0.44, 0.56, 0.26).lightened(0.05 * s) if posmod(int(floor(xa / 12.0)), 2) == 0 else Color(0.42, 0.54, 0.25).lightened(0.05 * s))
+					var va := Vector3(xa, FlightRoute.ground(xa), z0)
+					var vb := Vector3(xb, FlightRoute.ground(xb), z0)
+					var vc := Vector3(xb, FlightRoute.ground(xb), z1)
+					var vd := Vector3(xa, FlightRoute.ground(xa), z1)
+					for v in [va, vc, vb, va, vd, vc]:
+						st.add_vertex(v)
+				continue
+			var r := rv - 1
 			# Crop rows: every field strip is cut into 2-4 m bands that alternate in tone; every other field has its rows across the flight.
 			var field := int(floor(xa / 44.0))
 			var across := r > 0 and posmod(field, 2) == 1
-			var sub := 1 if r == 0 or across else maxi(1, int(round((za - zb) / (2.2 + 0.4 * r))))
+			var sub := 5 if r == 0 else (1 if across else maxi(1, int(round((za - zb) / (2.2 + 0.4 * r)))))      # the road: verge, rut, grass crown, rut, verge
 			for s in sub:
 				var z0 := lerpf(za, zb, float(s) / sub)
 				var z1 := lerpf(za, zb, float(s + 1) / sub)
 				var col := _field_color(xa, r)
+				if r == 0:
+					col = [Color(0.43, 0.55, 0.26), Color(0.5, 0.42, 0.3), Color(0.47, 0.56, 0.29), Color(0.48, 0.4, 0.29), Color(0.41, 0.53, 0.25)][s]
 				if r > 0:
 					var odd := (posmod(int(floor(xa / STEP)), 2) if across else s % 2) == 1
 					col = col.darkened(0.07) if odd else col.lightened(0.04)
@@ -527,13 +547,50 @@ func _build_lifts() -> void:
 			cows.append(cow)
 		_lifts.append({"x": x, "root": root, "cows": cows, "top": top})
 
+# Under the puffs of the sea (FlightSky._build_sea) a floor of cloud: it was one flat white plane, and from the climb its front edge showed as a
+# hard cut across the fields. Now a grid with vertex colours - lit crests and blue-grey hollows in soft noise, warming toward dusk along the route -
+# whose leading edge rolls down into the haze below, so the sea begins as a cloud bank, not a sheet.
 func _build_cloud_sea() -> void:
+	var x0 := 3420.0      # behind the front of the puff carpet (3250), which hides where the floor starts
+	var x1 := 6350.0
+	var z0 := -1300.0
+	var z1 := 60.0
+	var nx := 96
+	var nz := 30
+	var noise := FastNoiseLite.new()
+	noise.seed = 707
+	noise.frequency = 0.012
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array[Vector3] = []
+	var cols: Array[Color] = []
+	for j in nz + 1:
+		for i in nx + 1:
+			var x := lerpf(x0, x1, float(i) / nx)
+			var z := lerpf(z0, z1, float(j) / nz)
+			var n := noise.get_noise_2d(x, z)
+			var front := smoothstep(x0, x0 + 300.0, x)      # the bank rolls down at its leading edge
+			var y := FlightRoute.CLOUD_DECK_Y - 2.5 + n * 3.0 - (1.0 - front) * 45.0
+			var dusk := smoothstep(3800.0, 5400.0, x)
+			var lit := Color(0.97, 0.97, 0.99).lerp(Color(1.0, 0.8, 0.66), dusk)
+			var hollow := Color(0.66, 0.7, 0.82).lerp(Color(0.6, 0.5, 0.68), dusk)
+			pts.append(Vector3(x, y, z))
+			cols.append(hollow.lerp(lit, clampf(0.5 + n * 1.4, 0.0, 1.0)))
+	for j in nz:
+		for i in nx:
+			var a := j * (nx + 1) + i
+			for idx in [a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1]:
+				st.set_color(cols[idx])
+				st.add_vertex(pts[idx])
 	var sea := MeshInstance3D.new()
-	var p := PlaneMesh.new()
-	p.size = Vector2(3200.0, 1400.0)
-	sea.mesh = p
-	sea.material_override = _flat(Color(0.95, 0.95, 0.97), 0.0)
-	sea.position = Vector3(4750.0, FlightRoute.CLOUD_DECK_Y - 1.0, -600.0)
+	sea.name = "CloudSeaFloor"
+	sea.mesh = st.commit()
+	var m := _flat(Color.WHITE, 0.0)
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED      # the vertex colours carry the light and shade of the cloud tops
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sea.material_override = m
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 
 # The mothership: a huge disc in the cloud sea, a dome, rim lights, and a landing deck that reaches the flight plane.

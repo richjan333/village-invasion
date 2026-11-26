@@ -53,6 +53,7 @@ var _msg_left := 0.0
 var _section_left := 0.0
 var _down_left := 0.0
 var _cam_y := 0.0
+var _dev_cam := Vector2.ZERO      # dev screenshots: --flight-cam=back,up pulls the camera back and up (overviews of the ship and the sea)
 
 func _exit_tree() -> void:
 	if DisplayServer.get_name() != "headless":
@@ -72,6 +73,10 @@ func _ready() -> void:
 	cam.current = true
 	_build_hud()
 	reset_to(0.0, FlightRoute.ground(0.0) + 8.0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--flight-cam="):
+			var v := a.trim_prefix("--flight-cam=").split(",")
+			_dev_cam = Vector2(float(v[0]), float(v[1]) if v.size() > 1 else 0.0)
 	say("Míř myší, karabina střílí do všech stran. Shift = postřik.", 5.0)
 
 # Puts the plane at route x / height with a clean sky: no enemies or shots, spawns continue from here.
@@ -304,10 +309,10 @@ func _update_section() -> void:
 	_section_left = 3.0
 	match String(FlightRoute.SECTIONS[i].id):
 		"fields":
-			env.fog_density = 0.0015
+			env.fog_density = 0.0011      # (0.0015 washed the fields out to pastel)
 			env.fog_light_color = Color(0.75, 0.82, 0.9)
 		"clouds":
-			env.fog_density = 0.0055
+			env.fog_density = 0.0038      # (0.0055 left a white-out with the ground gone)
 			env.fog_light_color = Color(0.86, 0.88, 0.9)
 		"ship":
 			env.fog_density = 0.0008
@@ -330,7 +335,7 @@ func _place_camera(delta: float) -> void:
 	var p := plane.position
 	var t := 1.0 - exp(-4.0 * delta)
 	_cam_y = lerpf(_cam_y, p.y + 1.5, t)
-	cam.position = Vector3(p.x + 9.0 + (plane.speed - FlightRoute.CRUISE) * 0.25, _cam_y, 32.0)
+	cam.position = Vector3(p.x + 9.0 + (plane.speed - FlightRoute.CRUISE) * 0.25, _cam_y + _dev_cam.y, 32.0 + _dev_cam.x)
 	cam.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
 
 func say(text: String, seconds: float) -> void:
@@ -408,7 +413,7 @@ func _build_world() -> void:
 	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_density = 0.0015
+	env.fog_density = 0.0011
 	env.fog_sky_affect = 0.2
 	var we := WorldEnvironment.new()
 	we.environment = env
