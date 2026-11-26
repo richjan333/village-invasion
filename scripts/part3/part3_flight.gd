@@ -74,7 +74,14 @@ func _physics_process(_delta: float) -> void:
 		_bot.drive()
 
 func _on_landed() -> void:
-	await get_tree().create_timer(2.5).timeout
+	for a in OS.get_cmdline_user_args():      # dev: --finale-shots=<path with %t> takes pictures of the closing shot at 1, 3, 5 and 6.5 s
+		if a.begins_with("--finale-shots="):
+			for st in [1.0, 3.0, 5.0, 6.5]:
+				await get_tree().create_timer(st - (level.finale_t)).timeout
+				get_viewport().get_texture().get_image().save_png(a.trim_prefix("--finale-shots=").replace("%t", "%.1f" % st))
+			get_tree().quit()
+			return
+	await get_tree().create_timer(FlightLevel.FINALE_LEN - 1.0).timeout      # the closing shot (FlightLevel._finale_tick) plays out first
 	_over.text = "KONEC 3. ČÁSTI\n\nČmelák dosedl na hřbet talíře.\nKrávy jsou někde uvnitř."
 	var tw := create_tween()
 	tw.tween_property(_dim, "color:a", 1.0, 1.0)

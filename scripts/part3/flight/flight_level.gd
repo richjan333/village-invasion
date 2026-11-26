@@ -53,6 +53,12 @@ var _msg_left := 0.0
 var _section_left := 0.0
 var _down_left := 0.0
 var _cam_y := 0.0
+var finale_t := -1.0          # seconds since touchdown (-1: still flying): the closing shot of part 3
+var _stop_x := 0.0
+var _hatch: Node3D
+var _hatch_rim: Array[MeshInstance3D] = []
+var _hatch_lamps: Array[StandardMaterial3D] = []
+var _hatch_shaft: MeshInstance3D
 var _dev_cam := Vector2.ZERO      # dev screenshots: --flight-cam=back,up pulls the camera back and up (overviews of the ship and the sea)
 
 func _exit_tree() -> void:
@@ -92,6 +98,12 @@ func reset_to(x: float, y: float) -> void:
 		_drop(_puffs, _puffs.size() - 1, _puff_pool)
 	plane.restore()
 	plane.position = Vector3(x, y, 0.0)
+	finale_t = -1.0
+	plane.visible = true
+	hud_text.visible = true
+	if _hatch:
+		_hatch.queue_free()
+		_hatch = null
 	down = false
 	_spawn_i = 0
 	while _spawn_i < FlightRoute.SPAWNS.size() and float(FlightRoute.SPAWNS[_spawn_i].x) < x:
@@ -154,6 +166,7 @@ func _physics_process(delta: float) -> void:
 		_down_left = RESPAWN_DELAY
 		say("Čmelák to schytal!", RESPAWN_DELAY)
 	_place_camera(delta)
+	_finale_tick(delta)
 	scenery.update(cam.global_position, clock)
 	_gap_tick()
 	_dusk_tick()
@@ -170,11 +183,13 @@ func _apply_bounds() -> void:
 	if plane.position.y < fl + CLEARANCE:
 		var on_deck := x >= FlightRoute.DECK_X0 and x <= FlightRoute.DECK_X1
 		if plane.landed:
-			plane.position.y = fl + CLEARANCE
+			if finale_t < FINALE_SINK_AT:      # (then the lift takes the plane down)
+				plane.position.y = fl + CLEARANCE
 		elif on_deck and plane.speed <= FlightRoute.LAND_SPEED and plane.vy >= -FlightRoute.LAND_SINK and x <= FlightRoute.DECK_X1 - 60.0:
 			plane.position.y = fl + CLEARANCE
 			plane.landed = true
-			say("Dosednuto na talíři! Konec 3. části.", 6.0)
+			say("Dosednuto na talíři!", 2.5)
+			_start_finale()
 			landed_on_ship.emit()
 		elif on_deck:
 			plane.position.y = fl + CLEARANCE
@@ -346,6 +361,106 @@ func _dusk_tick() -> void:
 		env.adjustment_enabled = true      # filmic tonemapping greys the dusk colours; give them back some punch
 		env.adjustment_saturation = lerpf(1.0, 1.3, d)
 		env.adjustment_contrast = lerpf(1.0, 1.05, d)
+
+# The closing shot of part 3 (2026-11-26, Rich: "závěrečný záběr přistání"; it cut to black 2.5 s after touchdown): the plane rolls out, the
+# camera draws back and up to a wide shot of the deck in the dusk, a hatch lights up round the plane, the warning lamps blink and the lift
+# takes the plane down into the ship, a cyan glow rising from the shaft. Part3Flight fades to black after FINALE_LEN.
+const FINALE_HATCH_AT := 1.6
+const FINALE_SINK_AT := 3.4
+const FINALE_LEN := 7.5
+const HATCH_SIZE := Vector2(17.0, 13.0)      # x by z; the deck's front edge is at z 6
+
+func _start_finale() -> void:
+	finale_t = 0.0
+	_stop_x = plane.position.x + plane.speed * plane.speed / 18.0      # where the roll-out ends (FlightPlane.step brakes at 9 m/s²)
+	hud_text.visible = false
+	if _reticle:
+		_reticle.visible = false
+	for e in enemies:
+		e.queue_free()
+	enemies.clear()
+	_build_hatch()
+
+func _build_hatch() -> void:
+	if _hatch:
+		_hatch.queue_free()
+	_hatch_rim.clear()
+	_hatch_lamps.clear()
+	_hatch = Node3D.new()
+	_hatch.position = Vector3(_stop_x, FlightRoute.DECK_Y, -0.5)
+	add_child(_hatch)
+	var rim := FlightScenery._flat(Color(0.3, 1.0, 0.85), 3.0)
+	var hx := HATCH_SIZE.x * 0.5
+	var hz := HATCH_SIZE.y * 0.5
+	for e in [[Vector3(0, 0.1, -hz), Vector3(HATCH_SIZE.x, 0.12, 0.35)], [Vector3(0, 0.1, hz), Vector3(HATCH_SIZE.x, 0.12, 0.35)],
+			[Vector3(-hx, 0.1, 0), Vector3(0.35, 0.12, HATCH_SIZE.y)], [Vector3(hx, 0.1, 0), Vector3(0.35, 0.12, HATCH_SIZE.y)]]:
+		var b := FlightPlane._box(_hatch, e[0], e[1], rim)
+		b.visible = false
+		_hatch_rim.append(b)
+	for cx in [-hx - 0.8, hx + 0.8]:      # warning lamps on the corners
+		for cz in [-hz, hz - 0.6]:
+			var m := FlightScenery._flat(Color(1.0, 0.5, 0.1), 0.01)      # (glow 0 leaves emission off; the tick drives it)
+			FlightPlane._box(_hatch, Vector3(cx, 0.4, cz), Vector3(0.7, 0.8, 0.7), m)
+			_hatch_lamps.append(m)
+	var hole := MeshInstance3D.new()      # the open shaft: dark, drawn over everything that sinks below the deck
+	var pm := PlaneMesh.new()
+	pm.size = HATCH_SIZE
+	hole.mesh = pm
+	hole.position.y = 0.1      # over the deck's stripes and chevrons (up to +0.07)
+	hole.material_override = FlightScenery._flat(Color(0.02, 0.07, 0.09), 0.0)
+	hole.visible = false
+	hole.name = "Hole"
+	_hatch.add_child(hole)
+	_hatch_shaft = MeshInstance3D.new()      # the cyan glow rising out of it
+	var q := QuadMesh.new()
+	q.size = Vector2(HATCH_SIZE.x, 22.0)
+	_hatch_shaft.mesh = q
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = RouteLife._puff()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	sm.albedo_color = Color(0.3, 1.0, 0.85, 0.0)
+	sm.disable_fog = true
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_hatch_shaft.material_override = sm
+	_hatch_shaft.position = Vector3(0.0, 6.0, 0.5)
+	_hatch.add_child(_hatch_shaft)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.4, 1.0, 0.9)
+	glow.light_energy = 0.0
+	glow.omni_range = 26.0
+	glow.position.y = 3.0
+	glow.name = "Glow"
+	_hatch.add_child(glow)
+
+func _finale_tick(delta: float) -> void:
+	if finale_t < 0.0:
+		return
+	finale_t += delta
+	var t := finale_t
+	var lit := t >= FINALE_HATCH_AT
+	for b in _hatch_rim:
+		b.visible = lit and (t > FINALE_HATCH_AT + 0.6 or fmod(t, 0.2) < 0.12)      # the rim flickers on
+	for i in _hatch_lamps.size():
+		_hatch_lamps[i].emission_energy_multiplier = (4.0 if fmod(t * 2.5 + i * 0.5, 1.0) < 0.5 else 0.2) if lit else 0.0
+	var sink := smoothstep(FINALE_SINK_AT, FINALE_SINK_AT + 3.2, t)
+	if t >= FINALE_SINK_AT:
+		plane.speed = 0.0
+		plane.position.y = FlightRoute.DECK_Y + CLEARANCE - sink * 5.5      # deep enough to vanish under the hole (14 m showed a wing tip under the deck)
+		plane.visible = sink < 0.97
+	(_hatch.get_node("Hole") as MeshInstance3D).visible = t >= FINALE_SINK_AT + 0.15
+	var g := smoothstep(FINALE_SINK_AT, FINALE_SINK_AT + 1.5, t)
+	(_hatch_shaft.material_override as StandardMaterial3D).albedo_color.a = 0.45 * g
+	(_hatch.get_node("Glow") as OmniLight3D).light_energy = 2.5 * g
+	# the camera: from the chase position back and up to a wide shot of the deck, looking down at the hatch
+	var f := smoothstep(0.0, 3.6, t)
+	var wide := Vector3(_stop_x + 16.0, FlightRoute.DECK_Y + 24.0, 62.0)
+	var look := Vector3(_stop_x - 4.0, FlightRoute.DECK_Y + 2.0, -6.0)
+	var wide_b := Basis.looking_at(look - wide, Vector3.UP)
+	cam.position = cam.position.lerp(wide, f)
+	cam.basis = Basis(cam.basis.get_rotation_quaternion().slerp(wide_b.get_rotation_quaternion(), f))
 
 func _place_camera(delta: float) -> void:
 	var p := plane.position
