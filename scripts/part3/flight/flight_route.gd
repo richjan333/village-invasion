@@ -97,6 +97,7 @@ const RADIO := [
 	[1720.0, "Operátor: Stoupej do mraků, Čmeláku. Tam tě talíře hůř uvidí.", 3.5],
 	[2110.0, "Díra v mracích! Dole je vidět celé družstvo.", 3.0],
 	[2330.0, "Operátor: Na jihu je bouřka. Do té nelez!", 3.0],
+	[2470.0, "Pozor, dopravák! Ten má štěstí, letí do Prahy.", 3.0],
 	[2930.0, "Pod bouřkou je zase vidět zem. Drž kurz!", 3.0],
 	[3480.0, "Nad mraky! Talíř musí být někde před tebou.", 3.5],
 	[4300.0, "Operátor: Slunce zapadá. Na talíř to stihneš akorát.", 3.5],

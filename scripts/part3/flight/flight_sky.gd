@@ -17,6 +17,7 @@ const STORM_PEAK := 2950.0
 const STORM_Z := -290.0
 const STORM_SEGS := 5
 const RAINBOW_X := 2450.0
+const LINER_PASS := Vector2(2380.0, 2740.0)      # camera x window of the airliner's close head-on pass (it was only ever a speck 380 m off); they meet in the second gap, where no clouds hide it
 
 var _chunks: Dictionary = {}      # chunk index -> {"pos": Array[Transform3D], "col": Array[Color]}
 var _chunk_nodes: Array[MultiMeshInstance3D] = []
@@ -82,7 +83,13 @@ func update(cam: Vector3, clock: float) -> void:
 	_rainbow.visible = absf(cam.x - RAINBOW_X) < 900.0
 	_liner.visible = cam.x > 1700.0 and cam.x < 3700.0
 	_patrol_tick(cam, clock)
-	_liner.position = Vector3(cam.x + lerpf(-420.0, 420.0, fposmod(clock / 70.0, 1.0)), FlightRoute.cruise_y(cam.x) + 120.0, -380.0)
+	if cam.x > LINER_PASS.x and cam.x < LINER_PASS.y:      # the close pass: head-on along the route, by the second gap, so the two planes meet
+		var lx := 2.0 * 2560.0 - cam.x      # closing at twice the plane's speed, level with the camera at 2560
+		_liner.position = Vector3(lx, FlightRoute.cruise_y(lx) + 20.0, -160.0)      # (+40 ran along the top edge under the HUD)
+		_liner.rotation.y = PI
+	else:
+		_liner.position = Vector3(cam.x + lerpf(-420.0, 420.0, fposmod(clock / 70.0, 1.0)), FlightRoute.cruise_y(cam.x) + 120.0, -380.0)
+		_liner.rotation.y = 0.0
 	_flash_tick(cam, clock)
 
 # ------------------------------------------------------------ cloud masses
@@ -524,6 +531,32 @@ func _build_liner() -> void:
 	tailplane.position = Vector3(-22.0, 1.0, 0)
 	tailplane.material_override = white
 	_liner.add_child(tailplane)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.12, 0.16, 0.22)
+	glass.disable_fog = true
+	for i in 16:      # a row of cabin windows on each side
+		for zs: float in [-2.45, 2.45]:
+			var w := MeshInstance3D.new()
+			var wbm := BoxMesh.new()
+			wbm.size = Vector3(0.7, 0.55, 0.2)
+			w.mesh = wbm
+			w.position = Vector3(15.0 - i * 1.9, 1.0, zs)
+			w.material_override = glass
+			_liner.add_child(w)
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.62, 0.64, 0.68)
+	grey.disable_fog = true
+	for e in 4:      # four engines at the tail, two on each side
+		var eng := MeshInstance3D.new()
+		var em := CylinderMesh.new()
+		em.top_radius = 1.0
+		em.bottom_radius = 1.0
+		em.height = 6.0
+		eng.mesh = em
+		eng.rotation_degrees.z = 90.0
+		eng.position = Vector3(-14.0, 1.4 + (e / 2) * 2.1, (-1.0 if e % 2 == 0 else 1.0) * 3.8)
+		eng.material_override = grey
+		_liner.add_child(eng)
 	var trail := MeshInstance3D.new()
 	var trb := BoxMesh.new()
 	trb.size = Vector3(500.0, 1.4, 1.4)
