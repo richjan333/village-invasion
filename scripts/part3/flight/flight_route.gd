@@ -91,6 +91,18 @@ static func floor_y(x: float) -> float:
 
 const CLIMB_X := 3100.0
 
+# Gaps in the clouds of the middle section (2026-11-26, Rich: "mezery v mracích s výhledem na krajinu"): no near clouds, the fog thins and the
+# land below comes out sharp and sunlit, framed by bright banks. Centre x and width.
+const GAPS := [[2150.0, 170.0], [2560.0, 190.0], [2960.0, 200.0]]
+
+# How open the clouds are at x: 1 in the middle of a gap, 0 outside, a smooth edge.
+static func gap_open(x: float) -> float:
+	var o := 0.0
+	for g in GAPS:
+		var d := absf(x - float(g[0])) - float(g[1]) * 0.5
+		o = maxf(o, 1.0 - smoothstep(-40.0, 30.0, d))
+	return o
+
 # Is this floor soft (cloud) or hard (ground, deck)? Hitting a hard floor costs health.
 static func floor_hard(x: float) -> bool:
 	return x < CLIMB_X or (x >= DECK_X0 and x <= DECK_X1)

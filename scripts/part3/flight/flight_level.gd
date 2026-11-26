@@ -155,6 +155,7 @@ func _physics_process(delta: float) -> void:
 		say("Čmelák to schytal!", RESPAWN_DELAY)
 	_place_camera(delta)
 	scenery.update(cam.global_position, clock)
+	_gap_tick()
 	_dusk_tick()
 	_update_hud(delta)
 
@@ -321,6 +322,11 @@ func _update_section() -> void:
 
 # The flight runs from morning into dusk: from the clouds on the sky warms, the sun light goes orange and the fog follows. The mother ship floats
 # in the cloud sea under a dusk sky (the shader's `space` stays 0: no stars, no planet).
+# In a gap in the clouds the fog thins so the land below shows sharp and sunlit (0.0038 is the cloud itself).
+func _gap_tick() -> void:
+	if section == 1:
+		env.fog_density = lerpf(0.0038, 0.0011, FlightRoute.gap_open(plane.position.x))
+
 func _dusk_tick() -> void:
 	var d := smoothstep(3000.0, 5200.0, plane.position.x)
 	_sky_mat.set_shader_parameter("top_color", Color(0.36, 0.55, 0.82).lerp(Color(0.27, 0.3, 0.6), d))

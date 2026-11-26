@@ -60,6 +60,7 @@ func build() -> void:
 	_build_wisps(rng)
 	_build_rainbow()
 	_build_storm()
+	_build_rays(rng)
 	_build_liner()
 	_build_patrol()
 
@@ -110,6 +111,9 @@ func _build_masses(rng: RandomNumberGenerator) -> void:
 	while x < CLOUDS_END:
 		var layer := rng.randf()
 		var cy := FlightRoute.cruise_y(x)
+		if FlightRoute.gap_open(x) > 0.05 and layer < 0.8:      # a gap: nothing near or in the middle distance, only the far towers frame it
+			x += rng.randf_range(20.0, 46.0)
+			continue
 		if layer < 0.45:      # the near banks: thin, in and around the flight plane
 			_mass(x, cy + rng.randf_range(-18.0, 12.0), rng.randf_range(-30.0, 4.0), rng.randf_range(8.0, 15.0), 14, 0.3, rng)
 		elif layer < 0.8:      # mid distance
@@ -117,6 +121,12 @@ func _build_masses(rng: RandomNumberGenerator) -> void:
 		else:      # big towers far back
 			_mass(x, cy + rng.randf_range(-60.0, 70.0), rng.randf_range(-320.0, -190.0), rng.randf_range(50.0, 90.0), 30, 0.9, rng)
 		x += rng.randf_range(20.0, 46.0)
+	for g in FlightRoute.GAPS:      # the gap's walls: bright dense banks at both edges, a little lower and higher than the flight plane
+		for side: float in [-1.0, 1.0]:
+			var ex: float = float(g[0]) + side * (float(g[1]) * 0.5 + 25.0)
+			var ecy := FlightRoute.cruise_y(ex)
+			_mass(ex, ecy + rng.randf_range(10.0, 25.0), rng.randf_range(-60.0, -20.0), rng.randf_range(26.0, 34.0), 26, 0.95, rng)
+			_mass(ex + side * 30.0, ecy - rng.randf_range(20.0, 35.0), rng.randf_range(-90.0, -40.0), rng.randf_range(28.0, 38.0), 26, 0.95, rng)
 
 # One cloud: puffs scattered in a flat ellipsoid, shaded dark underneath and white on top.
 func _mass(cx: float, cy: float, cz: float, size: float, n: int, alpha: float, rng: RandomNumberGenerator) -> void:
@@ -184,6 +194,8 @@ func _build_wisps(rng: RandomNumberGenerator) -> void:
 	mm.instance_count = 70
 	for i in mm.instance_count:
 		var x := rng.randf_range(X0 + 300.0, CLOUDS_END - 200.0)
+		while FlightRoute.gap_open(x) > 0.0:      # no wisps rushing past in a gap
+			x = rng.randf_range(X0 + 300.0, CLOUDS_END - 200.0)
 		_wisp_base.append(Vector3(x, FlightRoute.cruise_y(x) + rng.randf_range(-12.0, 10.0), rng.randf()))
 		mm.set_instance_color(i, Color(1, 1, 1, rng.randf_range(0.1, 0.2)))
 	_wisps.multimesh = mm
@@ -438,6 +450,32 @@ func _flash_tick(cam: Vector3, clock: float) -> void:
 	for k in _storm_mats.size():
 		var g := glow * (1.0 if k == _flash_seg else (0.25 if absi(k - _flash_seg) == 1 else 0.0))
 		_storm_mats[k].albedo_color = Color(1.0 + 0.8 * g, 1.0 + 0.9 * g, 1.0 + 1.3 * g)      # (x3 burnt the whole segment out to white)
+
+# Shafts of sunlight falling through each gap to the fields: long soft additive quads leaning with the sun.
+func _build_rays(rng: RandomNumberGenerator) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = RouteLife._puff()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(1.0, 0.9, 0.65, 0.22)
+	m.disable_fog = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	for g in FlightRoute.GAPS:
+		var gx: float = float(g[0])
+		var top := FlightRoute.cruise_y(gx) + 70.0
+		var bottom := FlightRoute.ground(gx)
+		for i in 4:
+			var ray := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2(rng.randf_range(12.0, 26.0), top - bottom)
+			ray.mesh = q
+			ray.material_override = m
+			ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ray.position = Vector3(gx + rng.randf_range(-0.35, 0.35) * float(g[1]), (top + bottom) * 0.5, rng.randf_range(-140.0, -50.0))
+			ray.rotation.z = deg_to_rad(18.0)      # leaning with the sun (high, behind the camera's left)
+			add_child(ray)
 
 func _build_liner() -> void:
 	_liner = Node3D.new()
