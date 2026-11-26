@@ -11,7 +11,7 @@ const X1 := 6500.0      # the chunks reach over the cloud sea to the mother ship
 const CLOUDS_END := 3950.0
 const CHUNK := 300.0
 const STORM_X0 := 2300.0      # the storm wall along the middle section, behind its clouds
-const STORM_X1 := 3500.0
+const STORM_X1 := 3350.0      # (3500 stood as a dark cliff right in front of the white cloud sea)
 const STORM_PEAK := 2950.0
 const STORM_Z := -290.0
 const STORM_SEGS := 5
@@ -324,7 +324,8 @@ func _build_storm() -> void:
 		var t := (x - STORM_X0) / (STORM_X1 - STORM_X0)
 		var k := clampi(int(t * STORM_SEGS), 0, STORM_SEGS - 1)
 		var base := FlightRoute.cruise_y(x) - 55.0
-		var height := 110.0 + 120.0 * exp(-pow((x - STORM_PEAK) / 260.0, 2.0)) + rng.randf_range(-15.0, 20.0)
+		var taper := smoothstep(STORM_X0, STORM_X0 + 180.0, x) * (1.0 - smoothstep(STORM_X1 - 220.0, STORM_X1, x))      # the wall thins out at both ends
+		var height := (40.0 + 70.0 * taper) + 120.0 * exp(-pow((x - STORM_PEAK) / 260.0, 2.0)) + rng.randf_range(-15.0, 20.0)
 		var z := STORM_Z + rng.randf_range(-40.0, 40.0)
 		for j in 7:      # a column from the dark foot to the crest
 			var f := float(j) / 6.0

@@ -574,7 +574,7 @@ func _build_cloud_sea() -> void:
 			var z := lerpf(z0, z1, float(j) / nz)
 			var n := noise.get_noise_2d(x, z)
 			var front := smoothstep(x0, x0 + 300.0, x)      # the bank rolls down at its leading edge
-			var y := FlightRoute.CLOUD_DECK_Y - 2.5 + n * 3.0 - (1.0 - front) * 45.0
+			var y := FlightRoute.CLOUD_DECK_Y - 2.5 + n * 3.0 - pow(1.0 - front, 1.5) * 90.0      # down into the ground (45 m left a sharp edge in the air)
 			var dusk := smoothstep(3200.0, 5000.0, x)
 			var lit := Color(0.97, 0.97, 0.99).lerp(Color(0.84, 0.54, 0.38), dusk)
 			var hollow := Color(0.66, 0.7, 0.82).lerp(Color(0.36, 0.28, 0.48), dusk)
