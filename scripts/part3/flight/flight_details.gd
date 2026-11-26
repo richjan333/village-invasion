@@ -19,11 +19,18 @@ const VEHICLES := [      # base x, kind, row z, half swing (m), speed (m/s)
 const MM_NAMES := ["kravin", "bush", "poplar", "blossom", "fence", "farmstead", "far_house", "far_church", "far_tree", "wire_bird"]
 const MM_TINTED := ["bush", "blossom", "far_tree"]
 const CLR_HAY := Color(0.8, 0.68, 0.36)
+const RAIL_Z := -63.0      # the railway between the near fields (to -60) and the far rows (from -70)
+const RAIL_X0 := -150.0
+const RAIL_X1 := 2050.0
+const TRAIN_SPEED := 17.0      # slower than the plane (30 m/s): it overtakes the train along the fields
+const TRAIN_CARS := 5
 
 var _slots: Array[Dictionary] = []      # per tile slot: {"mm": {name: MultiMeshInstance3D}, "far": MeshInstance3D, "herd": Node3D, "cows": [Node3D]}
 var _blinkers: Array[StandardMaterial3D] = []      # red warning lamps of the masts
 var _vehicles: Array[Dictionary] = []
 var _vmat: StandardMaterial3D
+var _train: Array[Node3D] = []      # locomotive first, then the coaches
+var _train_here := "--train-here" in OS.get_cmdline_user_args()      # dev: the train runs alongside the camera, for shots
 
 func build(tiles: int) -> void:
 	_vmat = StandardMaterial3D.new()
@@ -63,8 +70,10 @@ func build(tiles: int) -> void:
 	_build_ridges()
 	_build_landmarks()
 	_build_vehicles()
+	_build_railway()
 
 func update(cam: Vector3, clock: float) -> void:
+	_train_tick(cam, clock)
 	for i in _blinkers.size():
 		_blinkers[i].emission_energy_multiplier = 4.0 if sin(clock * 2.2 + i * 1.5) > 0.0 else 0.2
 	for v in _vehicles:
@@ -427,6 +436,87 @@ func _chimney(at: Vector3) -> void:
 	smoke.position = at + Vector3(0, 47.0, 0)
 	smoke.scale = Vector3.ONE * 3.0
 	smoke.emitting = true
+
+# ------------------------------------------------------------ the railway (2026-11-26: the fields had no train)
+static func _rail_y(x: float) -> float:
+	return FlightRoute.ground(x) + FlightScenery._bump(x, RAIL_Z) + 0.6
+
+# A ballast bank with two rails along the whole fields section, and a diesel with five green coaches running along it.
+func _build_railway() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ballast := Color(0.45, 0.42, 0.38)
+	var rail := Color(0.25, 0.23, 0.22)
+	var x := RAIL_X0
+	while x < RAIL_X1:
+		var x2 := x + 8.0
+		var ya := _rail_y(x)
+		var yb := _rail_y(x2)
+		# strips across the bank: [z from, z to, height at from, height at to, colour]; the slopes fall 1.2 m to the field
+		for q in [[-2.2, 2.2, 0.0, 0.0, ballast], [-4.0, -2.2, -1.2, 0.0, ballast], [2.2, 4.0, 0.0, -1.2, ballast], [-0.9, -0.7, 0.18, 0.18, rail], [0.7, 0.9, 0.18, 0.18, rail]]:
+			var z0: float = RAIL_Z + float(q[0])
+			var z1: float = RAIL_Z + float(q[1])
+			var h0: float = q[2]
+			var h1: float = q[3]
+			var c: Color = q[4]
+			var a := Vector3(x, ya + h0, z0)
+			var b := Vector3(x2, yb + h0, z0)
+			var cc := Vector3(x2, yb + h1, z1)
+			var d := Vector3(x, ya + h1, z1)
+			for v in [a, b, cc, a, cc, d]:
+				st.set_color(c)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+		x = x2
+	var bank := MeshInstance3D.new()
+	bank.mesh = st.commit()
+	bank.material_override = _vmat
+	bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bank)
+	var dark := FlightScenery._flat(Color(0.12, 0.12, 0.13), 0.0)
+	var glass := FlightScenery._flat(Color(0.2, 0.26, 0.3), 0.0)
+	var red := FlightScenery._flat(Color(0.72, 0.16, 0.12), 0.0)
+	var cream := FlightScenery._flat(Color(0.92, 0.86, 0.68), 0.0)
+	var green := FlightScenery._flat(Color(0.2, 0.38, 0.26), 0.0)
+	var roof := FlightScenery._flat(Color(0.42, 0.43, 0.44), 0.0)
+	var lamp := FlightScenery._flat(Color(1.0, 0.95, 0.75), 2.5)
+	for i in TRAIN_CARS + 1:
+		var car := Node3D.new()
+		var loco := i == 0
+		var length := 16.5 if loco else 24.0
+		FlightPlane._box(car, Vector3(0, 0.55, 0), Vector3(length - 1.0, 0.7, 2.6), dark)      # frame
+		for bx: float in [-length * 0.32, length * 0.32]:      # bogies
+			FlightPlane._box(car, Vector3(bx, 0.35, 0), Vector3(2.8, 0.7, 2.4), dark)
+		if loco:      # a red diesel with a cream band and a cab at each end
+			FlightPlane._box(car, Vector3(0, 2.2, 0), Vector3(length, 2.6, 3.0), red)
+			FlightPlane._box(car, Vector3(0, 2.1, 0), Vector3(length + 0.04, 0.35, 3.04), cream)
+			for cx: float in [-length * 0.5 + 1.6, length * 0.5 - 1.6]:
+				FlightPlane._box(car, Vector3(cx, 3.0, 0), Vector3(2.2, 0.8, 3.06), glass)
+			FlightPlane._box(car, Vector3(0, 3.6, 0), Vector3(length - 4.0, 0.4, 2.4), roof)
+			FlightPlane._box(car, Vector3(length * 0.5 + 0.02, 1.4, 0.9), Vector3(0.1, 0.3, 0.3), lamp)
+			FlightPlane._box(car, Vector3(length * 0.5 + 0.02, 1.4, -0.9), Vector3(0.1, 0.3, 0.3), lamp)
+		else:      # a green coach with a band of windows and a grey roof
+			FlightPlane._box(car, Vector3(0, 2.2, 0), Vector3(length, 2.6, 2.9), green)
+			FlightPlane._box(car, Vector3(0, 2.7, 0), Vector3(length - 2.0, 0.85, 2.94), glass)
+			FlightPlane._box(car, Vector3(0, 3.65, 0), Vector3(length, 0.3, 2.6), roof)
+		car.set_meta("len", length)
+		add_child(car)
+		_train.append(car)
+
+func _train_tick(cam: Vector3, clock: float) -> void:
+	var head := RAIL_X0 + fposmod(380.0 + clock * TRAIN_SPEED, RAIL_X1 - RAIL_X0)      # it starts a little ahead of the plane
+	if _train_here:
+		head = cam.x + 70.0
+	var x := head
+	for car in _train:
+		var l: float = car.get_meta("len")
+		var cx := x - l * 0.5
+		var ya := _rail_y(cx - l * 0.4)
+		var yb := _rail_y(cx + l * 0.4)
+		car.position = Vector3(cx, (ya + yb) * 0.5 + 0.18, RAIL_Z)
+		car.rotation.z = atan2(yb - ya, l * 0.8)
+		car.visible = absf(cx - cam.x) < 300.0 and cx > RAIL_X0 + 10.0
+		x -= l + 0.8
 
 func _build_vehicles() -> void:
 	for v in VEHICLES:
