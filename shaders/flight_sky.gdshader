@@ -6,6 +6,10 @@ uniform vec3 ground_color : source_color = vec3(0.7, 0.68, 0.6);
 uniform float space : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 planet_dir = vec3(0.0, -1.0, -0.3);
 uniform float planet_size = 0.95;      // angular radius, radians
+// Dusk at the mother ship (2026-11-26, Rich: "dramatičtější soumraková obloha"): a burning band on the horizon, rose over it, indigo above,
+// a wide glow round the low sun and long streaks of high cloud lit from below on the sun's side.
+uniform float dusk : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 sun_dir = vec3(0.37, 0.05, -0.93);
 
 float h13(vec3 p) {
 	return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -24,6 +28,28 @@ void sky() {
 	float up = d.y;
 	vec3 day = up > 0.0 ? mix(horizon_color, top_color, pow(clamp(up, 0.0, 1.0), 0.5)) : mix(horizon_color, ground_color, smoothstep(0.0, 0.4, -up));
 	vec3 dark = mix(vec3(0.02, 0.03, 0.08), vec3(0.003, 0.005, 0.016), smoothstep(-0.3, 0.7, up));
+	if (dusk > 0.001) {
+		vec3 sd0 = normalize(sun_dir);
+		float toward = max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(sd0.x, 0.0, sd0.z))), 0.0);      // the sun's side of the sky
+		float h = clamp(up, 0.0, 1.0);
+		vec3 burn = mix(vec3(0.98, 0.42, 0.16), vec3(1.0, 0.62, 0.26), toward);
+		vec3 rose = mix(vec3(0.62, 0.3, 0.46), vec3(0.86, 0.42, 0.42), toward);
+		vec3 indigo = vec3(0.12, 0.12, 0.3);
+		vec3 dsky = mix(burn, rose, smoothstep(0.0, 0.12, h));
+		dsky = mix(dsky, indigo, smoothstep(0.1, 0.55, h));
+		if (up < 0.0) {
+			dsky = mix(burn, vec3(0.5, 0.3, 0.4), smoothstep(0.0, 0.3, -up));
+		}
+		float sdot = max(dot(d, sd0), 0.0);
+		dsky += vec3(1.0, 0.55, 0.25) * (pow(sdot, 6.0) * 0.55 + pow(sdot, 60.0) * 0.8);      // the glow round the sun
+		// long streaks of high cloud: stretched noise, a dark violet underside, lit orange-pink toward the sun
+		vec2 uv = vec2(d.x, d.z) / max(up, 0.03);
+		float n = vnoise(vec3(uv.x * 0.6, uv.y * 4.0, 1.7)) * 0.65 + vnoise(vec3(uv.x * 1.6, uv.y * 11.0, 4.1)) * 0.35;
+		float streak = smoothstep(0.52, 0.78, n) * smoothstep(0.04, 0.12, up) * (1.0 - smoothstep(0.35, 0.7, up));
+		vec3 cl = mix(vec3(0.36, 0.22, 0.4), vec3(1.0, 0.55, 0.38), pow(toward, 2.0) * (0.4 + 0.6 * sdot));
+		dsky = mix(dsky, cl, streak * 0.85);
+		day = mix(day, dsky, dusk);
+	}
 	vec3 col = mix(day, dark, space);
 	// stars: a hashed grid, each cell has at most one, twinkling a little
 	vec3 sd = d * 220.0;

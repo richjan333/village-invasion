@@ -132,7 +132,10 @@ func _build_cirrus(rng: RandomNumberGenerator) -> void:
 			if not _chunks.has(k):
 				_chunks[k] = {"pos": [] as Array[Transform3D], "col": [] as Array[Color]}
 			_chunks[k].pos.append(Transform3D(Basis.from_scale(Vector3(rng.randf_range(40.0, 70.0), rng.randf_range(5.0, 9.0), 1.0)), p))
-			_chunks[k].col.append(Color(1, 1, 1, rng.randf_range(0.18, 0.32)))
+			var dk := smoothstep(3600.0, 5200.0, p.x)      # at dusk the high streaks catch the sun: rose-gold, and more of them show
+			var cc := Color(1, 1, 1).lerp(Color(1.0, 0.6, 0.5), dk)
+			cc.a = rng.randf_range(0.18, 0.32) + 0.2 * dk
+			_chunks[k].col.append(cc)
 		x += rng.randf_range(80.0, 160.0)
 
 func _flush_chunks() -> void:
@@ -200,8 +203,8 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
 		var s := size * rng.randf_range(0.5, 0.95)
 		var shade := clampf(0.2 + u.y * 1.0, 0.0, 1.0)      # (from 0.4: nearly every puff came out lit and the sea read as a white wall)
-		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.74, 0.52), dusk)
-		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.56, 0.46, 0.66), dusk)
+		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.68, 0.44), dusk)
+		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.44, 0.35, 0.56), dusk)
 		var c := dark.lerp(lit, shade)
 		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:
@@ -244,7 +247,8 @@ func _build_sun() -> void:
 
 func _sun_tick(cam: Vector3) -> void:
 	_sun.visible = cam.x > 3300.0
-	_sun.position = Vector3(cam.x + 700.0, 90.0 + 30.0, -1700.0)
+	_sun.position = Vector3(cam.x + 700.0, FlightRoute.CLOUD_DECK_Y + 46.0, -1700.0)      # low, just over the cloud sea
+	_sun.scale = Vector3.ONE * lerpf(1.0, 1.5, smoothstep(3600.0, 5200.0, cam.x))
 
 # ------------------------------------------------------------ rainbow, storm, airliner
 func _build_rainbow() -> void:

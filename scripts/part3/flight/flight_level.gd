@@ -327,9 +327,15 @@ func _dusk_tick() -> void:
 	_sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.8, 0.72).lerp(Color(1.0, 0.6, 0.38), d))
 	_sky_mat.set_shader_parameter("ground_color", Color(0.7, 0.68, 0.6).lerp(Color(1.0, 0.6, 0.38), d))
 	_sky_mat.set_shader_parameter("space", 0.0)
-	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.7, 0.45), d)
+	_sky_mat.set_shader_parameter("dusk", d)      # the shader's dusk: burning horizon, rose, indigo, the sun's glow, lit streaks of high cloud
+	_sky_mat.set_shader_parameter("sun_dir", Vector3(0.37, 0.03, -0.93))
+	_sun_light.light_color = Color(1.0, 0.94, 0.84).lerp(Color(1.0, 0.56, 0.3), d)
+	_sun_light.rotation_degrees = Vector3(lerpf(-38.0, -14.0, d), lerpf(-30.0, -10.0, d), 0.0)      # the low sun skims the cloud tops
+	env.ambient_light_energy = lerpf(0.8, 0.6, d)
 	if d > 0.0:
-		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(1.0, 0.72, 0.55), d)
+		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(0.82, 0.56, 0.62), d)      # the distance goes rose-violet, not beige
+		if section == 2:
+			env.fog_density = lerpf(0.0008, 0.0013, d)
 
 func _place_camera(delta: float) -> void:
 	var p := plane.position
