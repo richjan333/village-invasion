@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		_update_hud(delta)
 		return
 	plane.read_player_input()
-	if _reticle and not plane.bot and DisplayServer.get_name() != "headless":
+	if _reticle and not plane.bot and finale_t < 0.0 and DisplayServer.get_name() != "headless":      # (the closing shot keeps it hidden)
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		_reticle.position = get_viewport().get_mouse_position()
 		_reticle.visible = true
