@@ -206,9 +206,10 @@ func _rabbit_lamps() -> void:
 		var x := FlightRoute.DECK_X0 - 420.0 + i * 22.0
 		var y := FlightRoute.CLOUD_DECK_Y
 		var h := 3.0 + i * 0.35
-		FlightPlane._box(self, Vector3(x, y + h * 0.5, -6.0), Vector3(0.3, h, 0.3), steel)
-		var m := FlightScenery._flat(Color(1.0, 0.95, 0.8), 5.0)
-		FlightPlane._box(self, Vector3(x, y + h + 0.3, -6.0), Vector3(0.9, 0.5, 0.9), m)
+		FlightPlane._box(self, Vector3(x, y + h * 0.5 - 5.0, -6.0), Vector3(0.3, h + 10.0, 0.3), steel)      # the post rises out of the sea (the lowered puffs bared its foot)
+		var m := FlightScenery._flat(Color(1.0, 0.5, 0.16), 5.0)      # amber: a white head (even 1.8 m) read as a white box from the chase camera
+		FlightPlane._box(self, Vector3(x, y + h + 0.45, -6.0), Vector3(1.1, 0.8, 1.1), m)
+		FlightPlane._box(self, Vector3(x, y + h - 0.05, -6.0), Vector3(1.6, 0.2, 1.6), steel)
 		_rabbit.append(m)
 
 func _beams() -> void:

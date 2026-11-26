@@ -188,13 +188,15 @@ func _build_sea(rng: RandomNumberGenerator) -> void:
 	var x := 3250.0
 	var base := FlightRoute.CLOUD_DECK_Y
 	while x < X1 - 100.0:      # the carpet runs on under the mother ship
-		var dusk := smoothstep(3800.0, 5400.0, x)
+		var dusk := smoothstep(3200.0, 5000.0, x)      # a little ahead of the sky's dusk (3000-5200), so the puffs never stay white under a rose sky
 		for i in 7:      # the carpet: 7 mounds per step, in rows from the flight plane to the far horizon
 			var z: float = [rng.randf_range(-30.0, 6.0), rng.randf_range(-60.0, -25.0), rng.randf_range(-110.0, -55.0), rng.randf_range(-190.0, -100.0), rng.randf_range(-300.0, -180.0), rng.randf_range(-450.0, -280.0), rng.randf_range(-600.0, -420.0)][i]
 			var size := rng.randf_range(10.0, 18.0) * (1.0 + 0.9 * i)
-			_sea_mass(x + rng.randf_range(-25.0, 25.0), base + rng.randf_range(-4.0, 2.0), z, size, 8 + i, dusk, rng)
+			var sink: float = size * float([0.35, 0.3, 0.38, 0.48, 0.58, 0.64, 0.7][i])      # tops stay near the flight plane: the far rows (up to ~110 m) stood 10 deg over the horizon and hid the sky
+			_sea_mass(x + rng.randf_range(-25.0, 25.0), base + rng.randf_range(-4.0, 2.0) - sink, z, size, 8 + i, dusk, rng)
 		if rng.randf() < 0.25:      # a broad hump standing out of the sea (wide, never a column)
-			_sea_mass(x, base + rng.randf_range(4.0, 14.0), rng.randf_range(-400.0, -150.0), rng.randf_range(45.0, 80.0), 24, dusk, rng)
+			var hs := rng.randf_range(45.0, 80.0)
+			_sea_mass(x, base + rng.randf_range(4.0, 14.0) - hs * 0.45, rng.randf_range(-400.0, -150.0), hs, 24, dusk, rng)
 		x += rng.randf_range(14.0, 26.0)
 
 func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float, rng: RandomNumberGenerator) -> void:
@@ -203,8 +205,8 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
 		var s := size * rng.randf_range(0.5, 0.95)
 		var shade := clampf(0.2 + u.y * 1.0, 0.0, 1.0)      # (from 0.4: nearly every puff came out lit and the sea read as a white wall)
-		var lit := Color(1.0, 0.99, 0.96).lerp(Color(1.0, 0.68, 0.44), dusk)
-		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.44, 0.35, 0.56), dusk)
+		var lit := Color(1.0, 0.99, 0.96).lerp(Color(0.86, 0.5, 0.3), dusk)      # unshaded: at full 1.0 red the dusk tops burnt out to cream (red channel at 255)
+		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.3, 0.22, 0.44), dusk)
 		var c := dark.lerp(lit, shade)
 		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:

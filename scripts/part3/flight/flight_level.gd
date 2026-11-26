@@ -334,8 +334,12 @@ func _dusk_tick() -> void:
 	env.ambient_light_energy = lerpf(0.8, 0.6, d)
 	if d > 0.0:
 		env.fog_light_color = Color(0.86, 0.88, 0.9).lerp(Color(0.82, 0.56, 0.62), d)      # the distance goes rose-violet, not beige
+		env.fog_sky_affect = lerpf(0.2, 0.0, d)      # the rose fog laid over the sky paled the burning horizon into pastel
 		if section == 2:
-			env.fog_density = lerpf(0.0008, 0.0013, d)
+			env.fog_density = lerpf(0.0008, 0.0006, d)      # (0.0013 whitened the whole cloud sea into one cream sheet)
+		env.adjustment_enabled = true      # filmic tonemapping greys the dusk colours; give them back some punch
+		env.adjustment_saturation = lerpf(1.0, 1.3, d)
+		env.adjustment_contrast = lerpf(1.0, 1.05, d)
 
 func _place_camera(delta: float) -> void:
 	var p := plane.position
