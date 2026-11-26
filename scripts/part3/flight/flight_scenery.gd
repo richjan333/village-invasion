@@ -576,8 +576,8 @@ func _build_cloud_sea() -> void:
 			var front := smoothstep(x0, x0 + 300.0, x)      # the bank rolls down at its leading edge
 			var y := FlightRoute.CLOUD_DECK_Y - 2.5 + n * 3.0 - pow(1.0 - front, 1.5) * 90.0      # down into the ground (45 m left a sharp edge in the air)
 			var dusk := smoothstep(3200.0, 5000.0, x)
-			var lit := Color(0.97, 0.97, 0.99).lerp(Color(0.84, 0.54, 0.38), dusk)
-			var hollow := Color(0.66, 0.7, 0.82).lerp(Color(0.36, 0.28, 0.48), dusk)
+			var lit := Color(0.9, 0.91, 0.94).lerp(Color(0.84, 0.54, 0.38), dusk)
+			var hollow := Color(0.54, 0.6, 0.78).lerp(Color(0.36, 0.28, 0.48), dusk)
 			pts.append(Vector3(x, y, z))
 			cols.append(hollow.lerp(lit, clampf(0.5 + n * 1.4, 0.0, 1.0)))
 	for j in nz:
@@ -591,6 +591,7 @@ func _build_cloud_sea() -> void:
 	sea.mesh = st.commit()
 	var m := _flat(Color.WHITE, 0.0)
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true      # (read as linear, the mid tones came out near white and the floor washed the sea out)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED      # the vertex colours carry the light and shade of the cloud tops
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	sea.material_override = m

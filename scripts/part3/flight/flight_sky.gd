@@ -9,6 +9,7 @@ extends Node3D
 const X0 := 1500.0
 const X1 := 6500.0      # the chunks reach over the cloud sea to the mother ship
 const CLOUDS_END := 3950.0
+const NEAR_END := 3500.0      # the near and mid veils stop here: over the cloud sea they laid a milky film between the camera and the sea
 const CHUNK := 300.0
 const STORM_X0 := 2300.0      # the storm wall along the middle section, behind its clouds
 const STORM_X1 := 3350.0      # (3500 stood as a dark cliff right in front of the white cloud sea)
@@ -111,7 +112,7 @@ func _build_masses(rng: RandomNumberGenerator) -> void:
 	while x < CLOUDS_END:
 		var layer := rng.randf()
 		var cy := FlightRoute.cruise_y(x)
-		if FlightRoute.gap_open(x) > 0.05 and layer < 0.8:      # a gap: nothing near or in the middle distance, only the far towers frame it
+		if (FlightRoute.gap_open(x) > 0.05 or x > NEAR_END) and layer < 0.8:      # a gap: nothing near or in the middle distance, only the far towers frame it
 			x += rng.randf_range(20.0, 46.0)
 			continue
 		if layer < 0.45:      # the near banks: thin, in and around the flight plane
@@ -226,8 +227,8 @@ func _sea_mass(cx: float, cy: float, cz: float, size: float, n: int, dusk: float
 		var p := Vector3(cx + u.x * size * 1.6, cy + u.y * size * 0.5, cz + u.z * size * 0.7)
 		var s := size * rng.randf_range(0.5, 0.95)
 		var shade := clampf(0.2 + u.y * 1.0, 0.0, 1.0)      # (from 0.4: nearly every puff came out lit and the sea read as a white wall)
-		var lit := Color(1.0, 0.99, 0.96).lerp(Color(0.86, 0.5, 0.3), dusk)      # unshaded: at full 1.0 red the dusk tops burnt out to cream (red channel at 255)
-		var dark := Color(0.66, 0.7, 0.84).lerp(Color(0.3, 0.22, 0.44), dusk)
+		var lit := Color(0.93, 0.93, 0.94).lerp(Color(0.86, 0.5, 0.3), dusk)      # unshaded: at full 1.0 red the dusk tops burnt out to cream (red channel at 255)
+		var dark := Color(0.54, 0.6, 0.78).lerp(Color(0.3, 0.22, 0.44), dusk)      # (day: 1.0 white tops and pale shadows made a white-out where the sea begins)
 		var c := dark.lerp(lit, shade)
 		c.a = rng.randf_range(0.85, 1.0)
 		if c.a < 0.03:
