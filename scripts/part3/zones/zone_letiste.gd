@@ -5,6 +5,7 @@ extends RefCounted
 # workshop (rest) → the hangar with the Čmelák. Part3Story runs the operator, the drawer
 # with the hangar key, the hangar doors and boarding; this file only builds them and keeps the nodes it needs in static vars.
 const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const LetisteSite = preload("res://scripts/part3/zones/letiste_site.gd")
 const CONCRETE := Color("8d8f88")
 const STEEL := Color("56616f")
 const YELLOW := Color("c2a158")
@@ -57,6 +58,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	k.box(Vector3((x0 + x1) * 0.5, 0.0, -24.0), Vector3(x1 - x0 + 40.0, 0.06, 74.0), Color("6f8a4c"))     # mown grass of the airfield
 	k.box(Vector3((x0 + x1) * 0.5, 0.025, -0.6), Vector3(x1 - x0, 0.05, 5.4), CONCRETE)                  # the apron road
 	_runway(k, x0, x1)
+	LetisteSite.build(k)
 	_apron_polish(k, x0, x1)
 	_gate(k)
 	_office(k)
@@ -238,16 +240,25 @@ static func _gate(k: Part2Kit) -> void:
 		for bxx in [gx - 1.6, gx + 1.6]:
 			k.cyl(Vector3(bxx, 0.45, bz), 0.13, 0.9, Color("c0392b"), false)
 			k.cyl(Vector3(bxx, 0.62, bz), 0.135, 0.18, Color("f1eee4"), false)
-	P3Build.signpost(k, gx + 7.6, -5.4, "STOP – KONTROLA\nPRŮKAZ NA POŽÁDÁNÍ", Color("e0c050"), Color("2a2210"))
+	P3Build.signpost(k, gx - 12.0, -4.6, "STOP – KONTROLA\nPRŮKAZ NA POŽÁDÁNÍ", Color("e0c050"), Color("2a2210"))
 	# the fence: concrete posts with slanted arms, three strands of barbed wire
-	var fx := 2560.0
-	while fx < 2800.0:
-		if absf(fx - gx) > 8.5:
+	# (it ran straight through the tower's shaft and the hangar: now it runs into their walls, and leaves a gate for the taxiway)
+	var runs := [Vector2(2560.0, gx - 8.5), Vector2(gx + 8.5, 2647.5), Vector2(2678.5, HANGAR_X0 - 0.3), Vector2(HANGAR_X1 + 0.3, LetisteSite.TAXI_X - 4.0), Vector2(LetisteSite.TAXI_X + 4.0, END_X)]
+	for r: Vector2 in runs:
+		var n := maxi(1, ceili((r.y - r.x) / 4.0))
+		for i in n + 1:
+			var fx := r.x + i * (r.y - r.x) / n
 			k.box(Vector3(fx, 1.0, -6.6), Vector3(0.12, 2.0, 0.12), Color("8a8d86"))
 			k.box(Vector3(fx + 0.14, 2.05, -6.6), Vector3(0.4, 0.06, 0.06), Color("8a8d86")).rotation_degrees.z = 35.0
-		fx += 4.0
-	for wy in [0.5, 1.2, 1.95]:
-		k.box(Vector3(2680.0, wy, -6.6), Vector3(240.0, 0.025, 0.025), Color("9a9d98"))
+		for wy in [0.5, 1.2, 1.95]:
+			k.box(Vector3((r.x + r.y) * 0.5, wy, -6.6), Vector3(r.y - r.x, 0.025, 0.025), Color("9a9d98"))
+	for side in [-1.0, 1.0]:      # the taxiway gate: two mesh leaves swung open
+		var hx: float = LetisteSite.TAXI_X + side * 4.0
+		k.box(Vector3(hx, 1.2, -6.6), Vector3(0.22, 2.4, 0.22), Color("6e7470"))
+		var leaf := k.box(Vector3(hx - side * 0.2, 1.0, -8.5), Vector3(0.05, 1.8, 3.8), Color("aeb2ac"))
+		leaf.material_override = _wire_mat()
+		k.box(Vector3(hx - side * 0.2, 1.9, -8.5), Vector3(0.06, 0.06, 3.8), Color("7c7f7a"))
+		k.box(Vector3(hx - side * 0.2, 0.1, -8.5), Vector3(0.06, 0.06, 3.8), Color("7c7f7a"))
 
 static func _wire_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -501,8 +512,6 @@ static func _hangar(k: Part2Kit) -> void:
 	c.box(Vector3(HANGAR_X0 + 2.2, 1.35, HANGAR_Z + 0.28), Vector3(0.55, 0.7, 0.02), Color("e8e4d8"))
 	c.box(Vector3(HANGAR_X1 - 2.6, 1.15, HANGAR_Z + 0.2), Vector3(1.0, 2.3, 0.14), Color("4a5a56"))      # a side door
 	c.box(Vector3(HANGAR_X1 - 2.6, 2.45, HANGAR_Z + 0.22), Vector3(1.2, 0.15, 0.2), Color("6d7774"))
-	for i in 8:      # hazard stripe along the foot of the wall
-		c.box(Vector3(HANGAR_X0 + 3.0 + i * ((w - 6.0) / 8.0), 0.55, HANGAR_Z + 0.3), Vector3((w - 6.0) / 16.0, 0.12, 0.02), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
 	_hangar_front_detail(c, w, mid)
 	Life.finish(c)
 	hangar_doors.clear()
@@ -512,9 +521,9 @@ static func _hangar(k: Part2Kit) -> void:
 		door.position = Vector3(mid + side * w * 0.25, 0.0, HANGAR_Z)
 		k.root.add_child(door)
 		var dk := Part2Kit.new(door)
-		dk.box(Vector3(0, 3.7, 0), Vector3(w * 0.5, 7.4, 0.25), Color("7d8b86"))
-		for r in 5:
-			dk.box(Vector3(0, 0.8 + r * 1.5, 0.14), Vector3(w * 0.5 - 0.4, 0.08, 0.04), Color("5f6b67"))
+		dk.box(Vector3(0, 3.7, 0), Vector3(w * 0.5, 7.4, 0.25), Color("5f6b67"))      # the leaf's frame shows between the panels
+		for ry: float in [0.9, 6.95]:
+			dk.box(Vector3(0, ry, 0.14), Vector3(w * 0.5 - 0.4, 0.12, 0.04), Color("4f5a56"))
 		_hangar_door_detail(dk, side, w)
 		Art.merge_static(door, [])      # the leaf's boxes become a few draw calls; it still slides as one node
 		hangar_doors.append(door)
@@ -536,13 +545,12 @@ static func _hangar(k: Part2Kit) -> void:
 # Door leaf: panel seams, a dark kick plate, rivet rows, porthole windows and hazard stripes on the meeting edges (local coordinates of the door node).
 static func _hangar_door_detail(dk: Part2Kit, side: int, w: float) -> void:
 	var half := w * 0.25
-	for i in 12:      # corrugated bands across the leaf, alternating tones (the leaf was one flat colour)
-		dk.box(Vector3(0, 0.3 + i * 0.6, 0.14), Vector3(w * 0.5 - 0.4, 0.5, 0.02), Color("a9b5ae") if i % 2 == 0 else Color("85928c"))
-	for i in range(1, 8):      # vertical panel seams
-		dk.box(Vector3(-half + i * (w * 0.5 / 8.0), 3.7, 0.15), Vector3(0.06, 7.2, 0.03), Color("9aa59f"))
+	# (2026-11-26: twelve alternating bands, seams and a waist stripe made the doors a striped wall; now six framed panels in one calm paint)
+	var pw := (w * 0.5 - 0.4) / 6.0
+	for i in 6:
+		dk.box(Vector3(-half + 0.2 + pw * (i + 0.5), 3.92, 0.14), Vector3(pw - 0.16, 5.9, 0.02), Color("8a9893") if i % 2 == 0 else Color("84928d"))
+		dk.box(Vector3(-half + 0.2 + pw * (i + 0.5), 3.92, 0.155), Vector3(0.05, 5.9, 0.02), Color("76847f"))      # a stiffener down the panel
 	dk.box(Vector3(0, 0.45, 0.15), Vector3(w * 0.5 - 0.3, 0.9, 0.04), Color("4f5a56"))      # kick plate
-	for i in 14:      # safety stripe across the leaf at waist height
-		dk.box(Vector3(-half + 0.5 + i * ((w * 0.5 - 1.0) / 13.0), 2.0, 0.16), Vector3((w * 0.5 - 1.0) / 26.0, 0.3, 0.03), Color("d6a93c") if i % 2 == 0 else Color("2a2a2a"))
 	for i in 18:      # rivets along the top rail
 		dk.box(Vector3(-half + 0.6 + i * ((w * 0.5 - 1.2) / 17.0), 7.05, 0.16), Vector3(0.1, 0.1, 0.03), Color("9aa49f"))
 	for i in 4:      # a row of portholes at head height
@@ -687,5 +695,5 @@ static func _apron_polish(k: Part2Kit, x0: float, x1: float) -> void:
 				p.cyl(Vector3(px + 1.2, 0.3, z), 0.1, 0.6, Color("c8423a"), false)
 				p.box(Vector3(px + 1.2, 0.8, z), Vector3(0.5, 0.35, 0.04), Color("f2efe6"))
 		n += 1
-		px += rng.randf_range(7.0, 11.0)
+		px += rng.randf_range(16.0, 24.0)      # (every 7-11 m it was a junk yard)
 	Life.finish(p)

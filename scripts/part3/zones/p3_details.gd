@@ -185,10 +185,10 @@ static func letiste(k: Part2Kit) -> void:
 		d.box(Vector3(2622.0, 1.2, -17.0), Vector3(5.5, 1.1, 1.1), Color("e2b23a"))
 	for dx in [-1.0, 1.2]:
 		d.box(Vector3(2622.0 + dx, 0.18, -17.0), Vector3(0.6, 0.36, 2.6), WOOD)
-	D.sign_post(d, Vector3(2617.0, 0, -14.0), "MIMO PROVOZ\nČEKÁ NA DÍLY", 1.5, 0.6, Color("e8e4d8"), Color("8a2a24"))
+	D.sign_post(d, Vector3(2632.0, 0.1, -10.6), "MIMO PROVOZ\nČEKÁ NA DÍLY", 1.5, 0.6, Color("e8e4d8"), Color("8a2a24"))
 	# the fuel bowser
 	var bx := 2640.0      # between the gate and the tower (the new tower stairs hid it at 2688)
-	if d.prop("fuel_bowser", Vector3(bx, 0.0, -13.0), 1.0, 0.0, false, false) == null:      # the Tripo bowser; the cylinder below is the fallback
+	if d.prop("fuel_bowser", Vector3(bx, 0.1, -13.0), 1.0, 0.0, false, false) == null:      # the Tripo bowser; the cylinder below is the fallback
 		d.cyl(Vector3(bx, 1.5, -13.0), 1.0, 4.8, Color("c8423a"))
 		for e in [-2.4, 2.4]:
 			d.cyl(Vector3(bx + e, 1.5, -13.0), 1.02, 0.08, Color("8a2a24"))
@@ -211,19 +211,20 @@ static func letiste(k: Part2Kit) -> void:
 		d.box(Vector3(px, 0.08, 4.0), Vector3(1.2, 0.16, 1.0), WOOD)
 		for j in 6:
 			d.box(Vector3(px + (j % 2) * 0.5 - 0.25, 0.3 + (j / 2) * 0.24, 4.0), Vector3(0.48, 0.22, 0.85), Color("e6e2d6"))
-	# the loading conveyor that fills the hopper, past the end of the hangar
-	var conv := d.box(Vector3(2792.0, 1.6, -11.0), Vector3(6.0, 0.3, 0.8), Color("c2a158"))
-	conv.rotation_degrees.z = 22
+	# the loading conveyor on the pad, up to the hopper of the Čmelák on the second stand (it stood across the chemical store's front)
+	var conv := d.box(Vector3(2648.6, 1.6, -18.5), Vector3(6.0, 0.3, 0.8), Color("c2a158"))
+	conv.rotation_degrees.z = -22
 	for cx in [-2.0, 2.0]:
-		d.box(Vector3(2792.0 + cx, 0.4 + (cx + 2.0) * 0.55, -11.0), Vector3(0.12, 0.8 + (cx + 2.0) * 1.1, 0.12), IRON)
+		d.box(Vector3(2648.6 + cx, 0.1 + 0.4 + (2.0 - cx) * 0.55, -18.5), Vector3(0.12, 0.8 + (2.0 - cx) * 1.1, 0.12), IRON)
+	d.box(Vector3(2651.3, 0.55, -18.5), Vector3(1.2, 0.9, 1.2), Color("c2a158"))      # the feed hopper at its foot
 	# runway edge lights and the landing T
 	var x := 2580.0
 	while x < 2830.0:
 		for z: float in [-26.4, -41.6]:
 			d.box(Vector3(x + 9.0, 0.25, z), Vector3(0.25, 0.3, 0.25), Color("ffd060"), Color("ffc040"), 1.4)
 		x += 18.0
-	d.box(Vector3(2645.0, 0.04, -33.0), Vector3(8.0, 0.05, 1.2), Color("f2efe6"))
-	d.box(Vector3(2648.5, 0.04, -33.0), Vector3(1.2, 0.05, 6.0), Color("f2efe6"))
+	d.box(Vector3(2645.0, 0.09, -33.0), Vector3(8.0, 0.02, 1.2), Color("f2efe6"))
+	d.box(Vector3(2648.5, 0.09, -33.0), Vector3(1.2, 0.02, 6.0), Color("f2efe6"))
 	# crows on the fence
 	for i in 5:
 		var cx := 2602.0 + i * 37.0 + rng.randf_range(-3.0, 3.0)
@@ -279,7 +280,7 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 		var fg := 3.4 + _rx(rng, 0.0, 1.8)
 		if x > 2622.0 and x < 2700.0 and fg < 4.2:      # the tower's stair foot stands here: keep it clear
 			fg = 4.4
-		match rng.randi() % 8:
+		match [0, 5, 5, 6, 5, 2][rng.randi() % 6]:      # (2026-11-26: only tufts, stains, a hose and tyres; drums, barrows and litter made it a junk yard)
 			0:
 				for j in 3:      # a stack of old tyres (the loose yellow blocks that stood here had no context)
 					d.cyl(Vector3(x, 0.13 + j * 0.24, fg), 0.38, 0.22, Color("232527"), false)
@@ -317,7 +318,7 @@ static func _apron_front(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb:
 				d.box(Vector3(x + 0.3, 0.02, fg + 0.2), Vector3(0.3, 0.02, 0.05), IRON).rotation_degrees.y = _rx(rng, 0, 180)
 			_:
 				D.litter(d, rng, x, fg, 3, 1.4)
-		x += _rx(rng, 4.5, 7.5)
+		x += _rx(rng, 6.5, 10.0)
 
 # ------------------------------------------------------------ round 4: the neighbours who stayed, and the tower's rooms
 # Neighbours who did not leave: the gamekeeper at his hut, a forest worker, a farmer and his old father by the field shed, a tractor
@@ -423,10 +424,7 @@ static func _airfield_backdrop(k: Part2Kit) -> void:
 		d.prop(["oak", "pine", "oak2", "pine2"][rng.randi() % 4], Vector3(x, 0.0, z), rng.randf_range(2.4, 3.3), rng.randf_range(0.0, 360.0), false, false)
 		x += rng.randf_range(6.0, 11.0)
 	# the farm's barns and silo behind the runway
-	for b in [[2612.0, 14.0, Color("a8483a")], [2632.0, 10.0, Color("b9a07a")]]:
-		d.box(Vector3(float(b[0]), 3.0, -50.0), Vector3(float(b[1]), 6.0, 8.0), b[2])
-		var roof := d.box(Vector3(float(b[0]), 6.6, -50.0), Vector3(float(b[1]) + 0.8, 0.4, 8.8), Color("5a5f68"))
-		roof.rotation_degrees.x = 0.0
+	# (the two plain boxes of the farm are LetisteSite._farm now: a cowshed and a barn with gabled roofs)
 	if k.prop("silo", Vector3(2645.0, 0.0, -52.0), 0.95, 0.0, false, true) == null:
 		d.cyl(Vector3(2645.0, 6.0, -52.0), 2.4, 12.0, Color("b8b4a8"), false)
 		d.cyl(Vector3(2645.0, 12.4, -52.0), 2.5, 0.8, Color("8a8f96"), false)
@@ -445,12 +443,12 @@ static func _airfield_backdrop(k: Part2Kit) -> void:
 			PowerLines.span(d, px, px + 36.0, -46.0, 9.0)
 		px += 36.0
 	Life.finish(d)
-	for i in 2:      # two retired Čmeláks parked at the far end of the runway
-		var pl := k.prop("cmelak", Vector3(2700.0 + i * 16.0, 0.0, -36.0 - i * 2.0), 1.3, 160.0 + i * 30.0, false, false)
+	for i in 2:      # one Čmelák on the loading pad's second stand (LetisteSite), one left out on the runway when they came
+		var pl := k.prop("cmelak", [Vector3(2642.0, 0.1, -20.0), Vector3(2716.0, 0.07, -35.0)][i], 1.3, [180.0, 205.0][i], false, false)
 		if pl:
 			Art.cmelak_blade(pl)
 		if pl:
-			pl.position.y = -_lowest(pl)
+			pl.position.y += -_lowest(pl)
 
 # ------------------------------------------------------------ pieces
 # Height of a placed model's lowest point above its own origin (world units, with the model's scale).

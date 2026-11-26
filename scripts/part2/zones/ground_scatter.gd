@@ -23,7 +23,7 @@ const PROFILE := {
 	"zetor": {"n": [1.38, 2.25, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a7452", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "d6c36a"], "flat": ["c9b06a", "b09a58", "6a5a3c"], "lane": {"y": 0.004, "n": [0.05, 0.3], "rut": ["6a5a42", "5a4a36"], "patch": ["7a6246", "5a4a36", "8a7a5a", "4a5a6a"]}},
 	"les3": {"n": [1.25, 2.0, 2.25, 1.4], "fern": ["3f6a3a", "4f7a3c", "5a8a44", "2f5a34"], "ground": "nature", "amp": 1.0, "rock": ["6c6a5c", "5a5848", "7a5e40"], "tuft": ["4f7a3c", "6a8a44", "4f7a3c", "7a5e8a"], "flat": ["8a5a2c", "a06a30", "5a4630", "6a6a3a"], "lane": {"y": 0.004, "n": [0.06, 0.4], "rut": ["4a3a2c", "3a3026"], "patch": ["5a4630", "3a3026", "6a5a3a", "3a4a58"]}},
 	"pole3": {"n": [1.25, 2.5, 1.5], "ground": "nature", "amp": 0.85, "rock": ["7a6246", "8a8c82", "6a5a42"], "tuft": ["8aa04e", "a2b05a", "8aa04e", "a2b05a", "f2efe6"], "flat": ["c9b06a", "b09a58", "7a6e44"], "lane": {"y": 0.004, "n": [0.05, 0.3], "rut": ["6a5a42", "5a4a36"], "patch": ["7a6246", "5a4a36", "8a7a5a", "4a5a6a"]}},
-	"letiste": {"n": [0.3, 2.25, 1.0], "ground": 0.03, "rock": ["8a8c82", "7a7c72", "a09a8a"], "tuft": ["8aa04e", "6f8a4c", "8aa04e", "a2b05a"], "flat": ["5f6a46", "b9a15f", "7a6e44"]},      # (no white tufts: they read as shards)
+	"letiste": {"n": [0.15, 2.25, 0.4], "ground": 0.03, "rock": ["8a8c82", "7a7c72", "a09a8a"], "tuft": ["8aa04e", "6f8a4c", "8aa04e", "a2b05a"], "flat": ["6f8448", "9a9658", "7d8450"]},      # (no white tufts: they read as shards)
 }
 
 static var _meshes := {}
