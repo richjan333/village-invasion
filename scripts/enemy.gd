@@ -484,7 +484,9 @@ func _arena_think(delta: float) -> void:
 	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
 	var speed: float = cfg.speed * _speed_mul * _speed_mul_damage()
 	var hover := _scan_ahead(dirv) if cfg.flying else 0.0
-	if target and (not cfg.flying or hover > DRONE_CEIL):
+	if cfg.flying:      # once a drone sees cover too tall to fly over it keeps routing a while: turning along the path its scan saw open ground,
+		_tall_hold = 1.2 if hover > DRONE_CEIL else _tall_hold - delta      # it dropped the route, turned back into the wall and stuck there (navtest)
+	if target and (not cfg.flying or _tall_hold > 0.0):
 		dirv = _steer(dirv, delta)      # walkers always route around cover; a drone only when the obstacle is too tall to fly over
 	var side := Vector3(-dirv.z, 0.0, dirv.x)
 	var want := Vector3.ZERO
@@ -552,6 +554,7 @@ func _arena_think(delta: float) -> void:
 const DRONE_CEIL := 3.2        # cover up to this height is flown over, anything taller is routed around
 const DRONE_CLEAR := 1.1       # how far above the top of the cover the drone hovers
 var _fly_y := 1.35
+var _tall_hold := 0.0      # seconds a drone keeps routing around tall cover after it last saw it
 var _path := PackedVector3Array()
 var _path_in := 0.0
 var _path_i := 0
