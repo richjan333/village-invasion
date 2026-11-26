@@ -91,6 +91,18 @@ static func floor_y(x: float) -> float:
 
 const CLIMB_X := 3100.0
 
+# The radio along the route (2026-11-26): the operator at the tower and the pilot's own remarks, once each as the plane passes x.
+const RADIO := [
+	[900.0, "Operátor: Vidíš ten vlak? Osobák do Pardubic. Zase má zpoždění.", 3.5],
+	[1720.0, "Operátor: Stoupej do mraků, Čmeláku. Tam tě talíře hůř uvidí.", 3.5],
+	[2110.0, "Díra v mracích! Dole je vidět celé družstvo.", 3.0],
+	[2330.0, "Operátor: Na jihu je bouřka. Do té nelez!", 3.0],
+	[2930.0, "Pod bouřkou je zase vidět zem. Drž kurz!", 3.0],
+	[3480.0, "Nad mraky! Talíř musí být někde před tebou.", 3.5],
+	[4300.0, "Operátor: Slunce zapadá. Na talíř to stihneš akorát.", 3.5],
+	[4980.0, "Na palubě mávají světly. Zpomal (←) a klesej zvolna!", 4.0],
+]
+
 # Gaps in the clouds of the middle section (2026-11-26, Rich: "mezery v mracích s výhledem na krajinu"): no near clouds, the fog thins and the
 # land below comes out sharp and sunlit, framed by bright banks. Centre x and width.
 const GAPS := [[2150.0, 170.0], [2560.0, 190.0], [2960.0, 200.0]]

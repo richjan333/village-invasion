@@ -41,6 +41,7 @@ var go_arounds := 0
 var bounces := 0
 var down := false             # shot down, waiting for the respawn
 var _spawn_i := 0
+var _radio_i := 0      # next line of FlightRoute.RADIO
 var _bullets: Array[Dictionary] = []
 var orbs: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
@@ -108,6 +109,9 @@ func reset_to(x: float, y: float) -> void:
 	_spawn_i = 0
 	while _spawn_i < FlightRoute.SPAWNS.size() and float(FlightRoute.SPAWNS[_spawn_i].x) < x:
 		_spawn_i += 1
+	_radio_i = 0
+	while _radio_i < FlightRoute.RADIO.size() and float(FlightRoute.RADIO[_radio_i][0]) < x:
+		_radio_i += 1
 	section = -1
 	_update_section()
 	_cam_y = y
@@ -156,6 +160,9 @@ func _physics_process(delta: float) -> void:
 			var s: Dictionary = FlightRoute.SPAWNS[_spawn_i]
 			spawn(String(s.kind), s.slot)
 			_spawn_i += 1
+	while _radio_i < FlightRoute.RADIO.size() and plane.position.x >= float(FlightRoute.RADIO[_radio_i][0]):
+		say(String(FlightRoute.RADIO[_radio_i][1]), float(FlightRoute.RADIO[_radio_i][2]))
+		_radio_i += 1
 	_step_enemies(delta)
 	_step_shots(delta)
 	_step_puffs(delta)
