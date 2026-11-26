@@ -60,6 +60,7 @@ var _hatch: Node3D
 var _hatch_rim: Array[MeshInstance3D] = []
 var _hatch_lamps: Array[StandardMaterial3D] = []
 var _hatch_shaft: MeshInstance3D
+var _hatch_wands: Array[MeshInstance3D] = []      # two marshallers at the hatch's front corners wave the plane onto the lift
 var _dev_cam := Vector2.ZERO      # dev screenshots: --flight-cam=back,up pulls the camera back and up (overviews of the ship and the sea)
 
 func _exit_tree() -> void:
@@ -409,6 +410,18 @@ func _build_hatch() -> void:
 			var m := FlightScenery._flat(Color(1.0, 0.5, 0.1), 0.01)      # (glow 0 leaves emission off; the tick drives it)
 			FlightPlane._box(_hatch, Vector3(cx, 0.4, cz), Vector3(0.7, 0.8, 0.7), m)
 			_hatch_lamps.append(m)
+	_hatch_wands.clear()
+	var wand := FlightScenery._flat(Color(1.0, 0.45, 0.1), 4.0)
+	for side: float in [-1.0, 1.0]:      # the deck crew at the hatch (the landing lane is free now)
+		var crew := FlightScenery._fit_model("runner", 1.0)
+		if crew == null:
+			break
+		crew.position += Vector3(side * (hx + 2.4), 1.15, hz - 1.5)
+		crew.rotation_degrees.y = -side * 35.0
+		_hatch.add_child(crew)
+		for arm: float in [-1.0, 1.0]:
+			var wd := FlightPlane._box(_hatch, Vector3(side * (hx + 2.4) + arm * 0.55, 2.6, hz - 1.0), Vector3(0.14, 0.9, 0.14), wand)
+			_hatch_wands.append(wd)
 	var hole := MeshInstance3D.new()      # the open shaft: dark, drawn over everything that sinks below the deck
 	var pm := PlaneMesh.new()
 	pm.size = HATCH_SIZE
@@ -452,6 +465,10 @@ func _finale_tick(delta: float) -> void:
 		b.visible = lit and (t > FINALE_HATCH_AT + 0.6 or fmod(t, 0.2) < 0.12)      # the rim flickers on
 	for i in _hatch_lamps.size():
 		_hatch_lamps[i].emission_energy_multiplier = (4.0 if fmod(t * 2.5 + i * 0.5, 1.0) < 0.5 else 0.2) if lit else 0.0
+	for i in _hatch_wands.size():      # wands crossing over the head, then pointing down at the lift
+		var arm := -1.0 if i % 2 == 0 else 1.0
+		var swing := 40.0 + 35.0 * sin(t * 5.0) if t < FINALE_SINK_AT else 150.0
+		_hatch_wands[i].rotation_degrees.z = -arm * swing
 	var sink := smoothstep(FINALE_SINK_AT, FINALE_SINK_AT + 3.2, t)
 	if t >= FINALE_SINK_AT:
 		plane.speed = 0.0
