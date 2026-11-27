@@ -184,7 +184,7 @@ func _make_carrier(kind: String, model_name := "") -> Node3D:
 	# the "tuck" body walks with elbows bent and the load against the belly; the older "carry" body (arms straight out) is only a fallback
 	var model: Node3D = null
 	var rig: HumanRig = null
-	if "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(base_name + "_rig") and kind != "barrow":
+	if not "--no-rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(base_name + "_rig") and kind != "barrow":
 		model = Art.model(base_name + "_rig")      # skinned: walks for real with the load in its hands (RigCarrierPose)
 		rig = HumanRig.attach_human(model) if model else null
 		if rig == null:

@@ -28,7 +28,7 @@ var _cur := 0.0
 var _arm: Node3D
 var _rest_arm: Node3D
 var _panic_mesh := false      # Tripo sprint pose: a single rigid mesh, only bobbing and leaning
-var _rig: HumanRig             # skinned villager (opt-in --rig-villager)
+var _rig: HumanRig             # skinned villager (default; --no-rig-villager for the rigid parts)
 var _step_in := randf_range(0.0, 0.5)
 var _bubble_open := false
 var _down := 0.0            # >0: lying on the ground (seconds left)
@@ -88,7 +88,7 @@ static func spawn_group(parent: Node, count: int) -> void:
 func _ready() -> void:
 	add_to_group("crowd")
 	var pick: String = MODELS[randi() % MODELS.size()]
-	if "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(pick + "_rig"):
+	if not "--no-rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(pick + "_rig"):
 		_model = Art.model(pick + "_rig", false)      # skinned: a real run with the arms thrown up (HumanRig), not a bobbing statue
 		_rig = HumanRig.attach_human(_model) if _model else null
 		if _rig:

@@ -2194,7 +2194,7 @@ func _deathtest() -> void:
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 # Dev: a close camera on the neighbour with the cap from the side missions (x 110, stand mode): he looks round, waves, walks a few
-# metres, turns, walks back and runs (use with --rig-villager to see the skinned HumanRig; needs a window).
+# metres, turns, walks back and runs (the skinned HumanRig is the default, --no-rig-villager for the rigid one; needs a window).
 func _npcshow() -> void:
 	spawner.active = false
 	await get_tree().create_timer(1.0).timeout

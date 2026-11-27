@@ -66,7 +66,7 @@ var gesture_l := 0.0            # scripted arm angles (rad, ArmL / ArmR rotation
 var gesture_r := 0.0
 var _last_pos := Vector3.ZERO
 var _have_x := false
-var _rig: HumanRig               # skinned neighbour (opt-in --rig-villager): bones instead of rigid parts
+var _rig: HumanRig               # skinned neighbour (default; --no-rig-villager for the rigid parts): bones instead of rigid parts
 var _rig_ik: TwoBoneIK3D        # skinned armed neighbour: both hands on the gun
 var _rig_hip_y := 0.8
 var _loco_idle: Locomotion       # standing neighbours shift their weight (legs only; the rest is driven here)
@@ -119,7 +119,7 @@ func _ready() -> void:
 	Game.npcs_alive += 1
 	var rig_name := model_name + "_rig"
 	var rig_mode := mode == "stand" or (armed and mode in ["window", "cover"])
-	if rig_mode and "--rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
+	if rig_mode and not "--no-rig-villager" in OS.get_cmdline_user_args() and Art.TRIPO_PROPS.has(rig_name) and ResourceLoader.exists(Art.TRIPO_PROPS[rig_name]):
 		_model = Art.model(rig_name)      # skinned (tools/rig_villager.py): HumanRig moves it
 		_rig = HumanRig.attach_human(_model) if _model else null
 		if _rig and model_name == "milan":      # Milan's body is modelled standing with the arms down

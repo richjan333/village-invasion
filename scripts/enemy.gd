@@ -129,10 +129,10 @@ func _ready() -> void:
 	if kind in ["rider", "burrower"]:
 		_vz = 0.0
 		_model = preload("res://scripts/part2/enemies/ground_models.gd").make(kind)
-	elif kind == "runner" and "--rig-runner" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["runner_rig"]):
+	elif kind == "runner" and not "--no-rig-runner" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["runner_rig"]):
 		_model = Art.model("runner_rig")      # skinned, with a skeleton (tools/rig_alien_runner.py); AlienRig moves it
 		_rig = AlienRig.attach(_model) if _model else null
-	elif kind == "heavy" and "--rig-heavy" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["heavy_rig"]):
+	elif kind == "heavy" and not "--no-rig-heavy" in OS.get_cmdline_user_args() and ResourceLoader.exists(Art.TRIPO_PROPS["heavy_rig"]):
 		_model = Art.model("heavy_rig")      # skinned (tools/rig_alien_heavy.py)
 		_rig = AlienRig.attach(_model) if _model else null
 	else:

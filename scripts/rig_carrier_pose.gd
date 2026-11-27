@@ -1,6 +1,6 @@
 class_name RigCarrierPose
 extends CarrierPose
-# CarrierPose for a skinned villager (opt-in --rig-villager): the rig's rest pose IS the carry pose (arms out in front, hands cupped), so
+# CarrierPose for a skinned villager (default; --no-rig-villager for the rigid parts): the rig's rest pose IS the carry pose (arms out in front, hands cupped), so
 # the load sits at the hands of the skeleton and HumanRig walks the body - real steps, a twisting chest, the head looking ahead -
 # instead of a rigid body with legs. Putting down: the whole body bends at the hips as before; releasing lowers the arms (carry -> 0).
 
