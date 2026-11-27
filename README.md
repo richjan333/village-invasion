@@ -23,6 +23,10 @@ Předání pro další práci: [docs/CLAUDE_KAJA_TRIPO_HANDOFF.md](docs/CLAUDE_K
 Vývojové porovnání s původním tělem: `godot --path . -- --legacy-hero`.
 
 ## Spuštění
+**Windows:** stáhni Godot 4.7.x, rozbal ho do složky projektu a spusť `spustit_windows.bat` – podrobně v [docs/WINDOWS.md](docs/WINDOWS.md).
+
+Linux / vývoj:
+
     godot --path .            # hlavní menu (Pokračovat, Nová hra, Načíst, Nastavení, Konec); vývojové přepínače za `--` menu přeskočí a hra začne rovnou
     godot --path . -- --skipintro     # bez úvodní scény
     godot --path . -- --start=<část>  # start na začátku části hry (dum ulice rodinne sidliste stara tuzex sidliste2 okraj namesti uv za-uv prumysl pole les jzd bozenka zetor les3 pole3 letiste vez hangar let; `--start=list` je vypíše)

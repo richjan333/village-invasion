@@ -4,3 +4,6 @@ docs/analysis/shots/
 .claude/worktrees/
 scenes/world_baked.scn
 work/shots/
+# Godot binaries dropped into the project for spustit_windows.bat
+Godot*.exe
+Godot*.zip
