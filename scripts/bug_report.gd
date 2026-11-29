@@ -45,6 +45,11 @@ static func build() -> String:
 		return FileAccess.get_file_as_string("res://version.txt").strip_edges()
 	return "vývojová verze"
 
+func _input(e: InputEvent) -> void:
+	if _box != null and e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		get_viewport().set_input_as_handled()
+		_finish()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if _box != null:
 		return
@@ -90,7 +95,23 @@ func _open(shot: Image = null) -> void:
 			_edit.accept_event()
 			_finish())
 	v.add_child(_edit)
-	_edit.grab_focus.call_deferred()
+	var row := HBoxContainer.new()      # for a gamepad (the box can be opened from the pause menu): A on a button, B = save without a note
+	row.add_theme_constant_override("separation", 16)
+	var ok := UiKit.big_button("Uložit hlášení")
+	ok.custom_minimum_size = Vector2(360, 60)
+	ok.pressed.connect(_finish)
+	row.add_child(ok)
+	var skip := UiKit.big_button("Bez popisu")
+	skip.custom_minimum_size = Vector2(300, 60)
+	skip.pressed.connect(func():
+		_edit.text = ""
+		_finish())
+	row.add_child(skip)
+	v.add_child(row)
+	if Input.get_connected_joypads().is_empty():
+		_edit.grab_focus.call_deferred()
+	else:
+		ok.grab_focus.call_deferred()
 
 func _finish() -> void:
 	if _box == null:
