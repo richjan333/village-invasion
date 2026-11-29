@@ -436,7 +436,9 @@ func _process(delta: float) -> void:
 		route_position = float(player.get_meta("hud_x"))
 	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
-	if Game.part2:      # the villagers to protect are part 1's; behind the Committee the counter only stood still
+	if Part4Story.active:      # inside the mother ship the road's metres mean nothing
+		_stats_label.text = "SESTŘELENO %d" % Game.kills
+	elif Game.part2:      # the villagers to protect are part 1's; behind the Committee the counter only stood still
 		_stats_label.text = "SESTŘELENO %d\nVZDÁLENOST %d m" % [Game.kills, metres]
 	else:
 		_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]

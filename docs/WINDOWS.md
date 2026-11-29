@@ -1,6 +1,9 @@
 # Spuštění pod Windows
 
-Hra běží přímo z projektu v Godotu, nic se nekompiluje ani neinstaluje.
+**Testeři:** stačí ZIP s hotovou hrou (`Invaze.exe` + `Invaze.pck`), Godot není potřeba – návod je v [PRO_TESTERY.txt](PRO_TESTERY.txt).
+ZIP se vyrábí na Linuxu skriptem `tools/export_windows.sh` (větev `testing-C1` a novější).
+
+Níže je postup pro spuštění **z projektu** (vývoj): hra běží přímo v Godotu, nic se nekompiluje ani neinstaluje.
 
 ## Co je potřeba
 - **Windows 10 / 11, 64bit.**
