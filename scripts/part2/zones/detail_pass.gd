@@ -24,7 +24,7 @@ static var _crosses := 0
 # Landmarks behind the field lane (playtest C1: two shrines a few metres apart beside the signpost read as copy-paste):
 # the last x each was put at; a closer roll becomes plain field markers instead.
 static var _landmark_x := {}
-const LANDMARK_GAP := {"shrine": 120.0, "scarecrow": 45.0, "beehives": 70.0}
+const LANDMARK_GAP := {"shrine": 120.0, "scarecrow": 45.0, "beehives": 70.0, "estate_bike": 30.0, "estate_bench": 14.0, "estate_shrubs": 14.0, "forest_cross": 150.0}
 
 static func _landmark_ok(kind: String, x: float) -> bool:
 	# the fills run forward in x; an x behind the last one is a new build of the world (a reload), not a neighbour
@@ -163,7 +163,10 @@ static func estate(k: Part2Kit) -> void:
 		var x := xa + 1.5
 		while x < xb:
 			var fg := 3.4 + _rx(rng, 0.0, 1.3)
-			match rng.randi() % 9:
+			var roll := rng.randi() % 9
+			if (roll == 0 and not _landmark_ok("estate_bench", x)) or (roll == 3 and not _landmark_ok("estate_shrubs", x)) or (roll == 4 and not _landmark_ok("estate_bike", x)):
+				roll = 1      # C1: the same set twice in one view (a red bike with a bucket) read as copy-paste
+			match roll:
 				0:
 					bench(d, Vector3(x, 0, fg), Color("a07a4a"))
 					litter(d, rng, x + 1.5, fg + 0.3, 3)
@@ -537,6 +540,8 @@ static func forest_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 				pick = 3
 			elif pick == 5 and _crosses >= 1:
 				pick = 3
+		elif pick == 5 and not _landmark_ok("forest_cross", x):      # C1: the morning forest (part 3) had a wayside cross every ~35 m, like a graveyard
+			pick = 3
 		if pick == 0 or pick == 2:
 			pick = 4      # no bare marker posts and bird-house poles in any forest: they read as stray pillars under the trees (the crowns are out of the frame)
 		match pick:

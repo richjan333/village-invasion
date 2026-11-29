@@ -25,6 +25,7 @@ var _said_zones := {}
 var level: Level
 var hud: Hud
 var _next := 0
+var _part1_text_checked := false
 
 func _ready() -> void:
 	Game.zone_changed.connect(_on_zone)
@@ -38,10 +39,16 @@ func _on_zone(zone_name: String) -> void:
 		Sfx.play("siren", -18.0, 1.5)
 
 func _process(_delta: float) -> void:
-	if Game.state != Game.State.PLAY or Game.phase >= 2:
+	if Game.state != Game.State.PLAY:
+		return
+	if Game.part2 and Game.phase >= 2 and not _part1_text_checked:      # the jump past the first streets may have set part 1's objective a frame before part 2 began
+		_part1_text_checked = true
+		if hud._objective.text.contains("Dojdi na konec obce"):
+			hud.set_objective("" if Game.part3 else Part2Evidence.objective(0))
+	if Game.phase >= 2:
 		return
 	if Game.part2:      # a start further on (Kapitoly, a load, --start=): the village's first minute does not apply, its countdown must not stay up
-		if hud._objective.text.contains("Sousedé staví"):
+		if hud._objective.text.contains("Sousedé staví") or hud._objective.text.contains("Dojdi na konec obce"):
 			hud.set_objective("" if Game.part3 else Part2Evidence.objective(0))
 		return
 	var t := Game.time

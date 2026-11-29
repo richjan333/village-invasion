@@ -75,12 +75,21 @@ func _process(delta: float) -> void:
 			_entrance_explained = true
 			Game.say("Kája: Ten pískot svolává vetřelce k panu Pospíšilovi. Musím se k ústředně dostat dřív než oni.", 4.5)
 			_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot")
+		# C1: walking on past the shop (the side job is optional) gives back the main objective; coming back offers the side job again
+		if absf(dx) > 55.0 and _side_shown:
+			_side_shown = false
+			_objective("Dojdi na konec obce – na ÚV")
+		elif absf(dx) < PROMPT_M and not _side_shown:
+			_side_shown = true
+			_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot" if _entrance_explained else "Vedlejší: vedoucí Pospíšil je zavřený v obchoďáku (volitelné)")
 		var want := absf(dx) < PROMPT_M and Game.state == Game.State.PLAY
 		var has := _has_prompt(ID_ENTER)
 		if want and not has:
 			level.add_interactable(ID_ENTER, DOOR_X, 0.0, 2.6, "vstoupit do obchoďáku")
 		elif not want and has:
 			level.remove_interactable(ID_ENTER)
+
+var _side_shown := true      # the side job's objective is on the HUD (set by the call)
 
 func interior_active() -> bool:
 	return interior != null and state == S.INSIDE

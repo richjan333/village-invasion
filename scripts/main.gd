@@ -851,6 +851,22 @@ func _dev_part3() -> void:
 		player.global_position = Vector3(Part2.world_x(x), ZoneLetiste.height_at(x) + 0.05, 0.0)
 		director.skip_to(x + (0.0 if _flag("--load-exact") else 30.0))      # a loaded save keeps the fights ahead
 		cam.snap()
+		# C1: the forest behind the farm has hills: at y 0.05 a loaded save (or a shot) put the hero inside one and he fell through.
+		# Once the colliders are in the physics space, stand him on whatever ground is under that x.
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var ground := ground_y_at(player.global_position.x, player.global_position.y + 8.0) if x >= Part2.P3_FOREST_X0 and x <= 2420.0 else NAN
+		if not is_nan(ground) and ground > player.global_position.y - 0.3:
+			player.global_position.y = ground + 0.05
+			player.velocity = Vector3.ZERO
+			cam.snap()
+
+# The top of the walkable ground at world x on the lane (NAN when there is none): a ray down from from_y.
+func ground_y_at(wx: float, from_y := 40.0) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(wx, from_y, 0.0), Vector3(wx, -20.0, 0.0), 1)
+	q.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
 
 func _play_uv_scene() -> void:
 	if _uv_scene_started:

@@ -58,8 +58,9 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		var lp := Vector3(d.rng.randf_range(a + 4, b - 4), -0.12, d.rng.randf_range(5.5, 7.5))
 		var ll := d.rng.randf_range(3, 4.5)
 		var lyaw := d.rng.randf_range(-15, 15)
-		if not _prop(k, root, "log", lp + Vector3(0, 0.12, 0), ll / 4.0, lyaw):
-			Depth.fallen_log(d, lp, ll, lyaw)
+		if section % 2 == 0 or d.rng.randf() < 0.3:      # C1: not in every 30 m section (the same log kept turning up at the same spot of the frame)
+			if not _prop(k, root, "log", lp + Vector3(0, 0.12, 0), ll / 4.0, lyaw):
+				Depth.fallen_log(d, lp, ll, lyaw)
 		# Near silhouettes: dark, DOF-blurred undergrowth right in front of the lens. Only its
 		# tops enter the bottom ~15 % of the picture, never the hero or the lane.
 		var near := Batch.new(911 + section)
