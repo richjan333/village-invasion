@@ -1,5 +1,10 @@
 # R1: diagnostika blikajících bodů
 
+## VYŘEŠENO 2026-11-29 večer
+Příčina: `shaders/ground_organic.gdshader` – `pow(COLOR.rgb, vec3(2.2))` s barvou vrcholu lehce pod 0 dával NaN; bloom ho rozmazal.
+Oprava: `pow(max(COLOR.rgb, 0.0), 2.2)` a `ALBEDO = clamp(...)`. Měření `tools/blink_ab.sh ""`: pole 23 → 0 / 160 snímků, les 1 → 0, pole3 0.
+Bisekce: `--hide-vis=Part2World` 0, `--hide-vis=FieldsTerrain` 12 (zbytek dělal ostatní terén se stejným shaderem).
+
 ## Nález 2026-11-29 (Claude): zdroj je bloom
 Měření: `--write-movie` 300 snímků (30 fps), chůze po poli (`--start=fields --nospawn --god --perfprobe=walk --perf-walk=1`),
 detektor „tyrkysová/černá tečka v bílé záři“ na snímcích 140–300 (`tools/blink_detect.py`, A/B běh `tools/blink_ab.sh <přepínač>`).
