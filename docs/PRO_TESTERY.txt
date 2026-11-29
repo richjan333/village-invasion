@@ -9,8 +9,7 @@ SPUŠTĚNÍ
 2. Spusť Invaze.exe.
    - Windows může ukázat „Systém Windows ochránil váš počítač“ (hra není podepsaná):
      klikni „Další informace“ → „Přesto spustit“.
-   - Invaze.console.exe spustí totéž s černým oknem výpisů – použij ho, když hra hned spadne,
-     a pošli nám, co v okně je.
+   - Invaze.exe a Invaze.pck musí zůstat ve stejné složce.
 3. Potřebuješ Windows 10/11 64bit a grafiku s Vulkanem nebo DirectX 12
    (zhruba GeForce GTX 900 / Radeon RX 400 / Intel UHD 600 a novější).
 
@@ -62,6 +61,8 @@ Uložené hry a nastavení jsou ve stejné složce jako hlášení (viz výše).
 
 PROBLÉMY
 --------
+- Hra spadne: pošli nám soubor godot.log ze složky
+      %APPDATA%\Godot\app_userdata\Invaze nad Lhotou (ČSSR 1984)\logs\
 - Hra se hned zavře / chyba Vulkanu: aktualizuj ovladače grafiky. Pak zkus spustit z příkazové řádky:
       Invaze.exe --rendering-method gl_compatibility
   (jednodušší vykreslování, horší vzhled, ale jede i na starší grafice).

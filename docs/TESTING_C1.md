@@ -4,7 +4,7 @@ Větev `testing-C1` vznikla z `testing-v4` (celá hra). Claude samostatně, zad�
 návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, příprava pro testery na Windows.
 
 ## Balíček pro testery
-- `tools/export_windows.sh` → `build/Invaze_testing-C1_<datum>.zip` (Invaze.exe, Invaze.console.exe, Invaze.pck, PRO_TESTERY.txt).
+- `tools/export_windows.sh` → `build/Invaze_testing-C1_<datum>.zip` (Invaze.exe, Invaze.pck, PRO_TESTERY.txt).
   Šablony exportu Godot 4.7.1 jsou v `~/.var/app/org.godotengine.Godot/data/godot/export_templates/4.7.1.stable/` (staženy z GitHubu Godotu).
 - Vývojové složky (`work/`, `docs/`, `tools/`, `experiments/`, `addons/`) do balíčku nejdou (`export_presets.cfg`).
 - Návod pro testery: [PRO_TESTERY.txt](PRO_TESTERY.txt) (spuštění, ovládání, F12, Kapitoly, co testovat, problémy).

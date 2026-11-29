@@ -10,7 +10,7 @@ DATE=$(date +%Y-%m-%d)
 DIRTY=$(git diff --quiet HEAD -- scripts scenes shaders assets project.godot || echo "+změny")
 echo "$BRANCH $SHA$DIRTY ($DATE)" > version.txt
 mkdir -p build/windows
-rm -f build/windows/Invaze.exe build/windows/Invaze.pck build/windows/Invaze.console.exe
+rm -f build/windows/Invaze.exe build/windows/Invaze.pck
 godot --headless --path . --export-release "Windows" build/windows/Invaze.exe
 [ -f build/windows/Invaze.pck ] || { echo "export failed"; exit 1; }
 cp docs/PRO_TESTERY.txt build/windows/PRO_TESTERY.txt
@@ -18,7 +18,7 @@ cp docs/PRO_TESTERY.txt build/windows/PRO_TESTERY.txt
 sed -i 's/$/\r/' build/windows/PRO_TESTERY.txt
 ZIP="build/Invaze_${BRANCH}_${DATE}.zip"
 rm -f "$ZIP"
-(cd build/windows && zip -q -9 -r "../$(basename "$ZIP")" Invaze.exe Invaze.console.exe Invaze.pck PRO_TESTERY.txt)
+(cd build/windows && zip -q -9 -r "../$(basename "$ZIP")" Invaze.exe Invaze.pck PRO_TESTERY.txt)
 if [ "$1" = "--linux" ]; then
 	mkdir -p build/linux
 	godot --headless --path . --export-release "Linux" build/linux/Invaze.x86_64

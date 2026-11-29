@@ -135,7 +135,12 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 	_conduits(d, x0, x1, Part4Build.WALL_H)
 	var x := x0 + 5.0
 	var i := 0
+	var kind := -1      # C1: what stands at the wall's foot, picked at random without repeats (was i % 4: the same crate stack every 28 m)
 	while x < x1 - 4.0:
+		var next := rng.randi() % 4
+		if next == kind:
+			next = (next + 1 + rng.randi() % 3) % 4
+		kind = next
 		# lamps by the ribs, a vent in the floor every other bay, clutter at the wall's foot
 		life.lamp(lk, Vector3(x + 0.6, 2.0, -5.55), [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA][i % 3], 1.5 + (i % 3) * 0.9)
 		if i % 2 == 0:
@@ -144,9 +149,9 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 		d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
 		d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
 		d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
-		match i % 4:
+		match kind:
 			0:
-				_crates(d, x + 5.0, -4.6, 4 + (i % 3), "ZEMĚ – KRÁVY\nNEKLOPIT")
+				_crates(d, x + 5.0 + rng.randf_range(-0.6, 0.6), -4.6, 3 + rng.randi() % 4, ["ZEMĚ – KRÁVY\nNEKLOPIT", "ZEMĚ – SENO\nSUCHÉ", "VZORKY Č. %d\nKŘEHKÉ" % rng.randi_range(2, 40)][rng.randi() % 3])
 			1:
 				# the janitor's cart: a bucket, a mop and a bin bag
 				d.box(Vector3(x + 5.5, 0.45, -4.4), Vector3(1.2, 0.7, 0.7), Color("6a8a9a"))
@@ -154,7 +159,7 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 				d.cyl(Vector3(x + 6.0, 1.3, -4.4), 0.03, 2.0, Color("c9d0da"), false).rotation_degrees.z = 12
 				d.box(Vector3(x + 6.2, 0.3, -4.3), Vector3(0.6, 0.6, 0.5), Color("1c2028"))
 			2:
-				if i % 8 == 2:
+				if rng.randf() < 0.5:
 					_screen(d, x + 5.0, 2.9, "PLÁN SBĚRU\n112 %" if tag != "C" else "KURZ: DOMŮ", 3.2, 1.7)
 			_:
 				# a stolen tractor tyre and a stack of milk churns from the farm
@@ -167,7 +172,7 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 		d.box(Vector3(x + 2.0, 0.015, fz), Vector3(1.6, 0.03, 1.0), Color("2e3542"))
 		if rng.randf() < 0.5:
 			D.puddle(d, Vector3(x + 7.0, 0.0, fz), rng.randf_range(0.5, 0.9), Color("1d4a52"))
-		x += 7.0
+		x += rng.randf_range(6.0, 9.0)
 		i += 1
 	if tag == "B":      # hay strewn along the corridor towards the hall
 		for j in 30:
