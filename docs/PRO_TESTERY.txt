@@ -25,14 +25,17 @@ OVLÁDÁNÍ                    klávesnice + myš          gamepad
   přebití                   R                         X
   změna zbraně              Q / kolečko myši          šipka nahoru
   pauza a menu              Esc                       Start
-  HLÁŠENÍ CHYBY             F12
+  HLÁŠENÍ CHYBY             F12                       pauza → Nahlásit chybu
+
+Nastavení → Hra: obtížnost (Snadná / Normální / Těžká), značky zásahu a šipky k vetřelcům
+mimo obrazovku.
 
 Klávesy se dají přenastavit v Nastavení → Ovládání.
 
 JAK NAHLÁSIT CHYBU
 ------------------
-Kdykoli ve hře (i v menu) stiskni F12. Hra uloží snímek obrazovky, místo, kde Kája stojí,
-a záznam hry. Do okénka napiš jednou větou, co se stalo, a dej Enter.
+Kdykoli ve hře (i v menu) stiskni F12 – nebo v pauze (Esc / Start) zvol „Nahlásit chybu“.
+Hra uloží snímek obrazovky, místo, kde Kája stojí, a záznam hry. Do okénka napiš jednou větou, co se stalo, a dej Enter.
 Otevře se složka s hlášením – celou ji pošli (nebo zazipuj a pošli).
 Hlášení jsou v:  %APPDATA%\Godot\app_userdata\Invaze nad Lhotou (ČSSR 1984)\hlaseni\
 
