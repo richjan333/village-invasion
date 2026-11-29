@@ -343,7 +343,8 @@ func _weapon(delta: float) -> void:
 		reloading = false
 		_end_reload()
 		ammo_changed.emit(ammo, max_ammo, false)
-	_upper.reload_p = reload_progress()      # the tipped gun and the lean come from HeroUpperBody, the hand path from KajaTripo
+	_upper.reload_p = reload_progress()
+	_upper.reload_kind = _reload_kind()      # the tipped gun and the lean come from HeroUpperBody, the hand path from KajaTripo
 	if not has_gun:
 		return
 	if bool(inp.get("switch", false)) and owned.size() > 1:
