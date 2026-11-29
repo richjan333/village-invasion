@@ -2645,6 +2645,9 @@ func _west_backyards() -> void:
 	for hx in [-18.0, -15.5, -6.0]:
 		_bg_prop("hay", Vector3(hx, 0, -31.0 + rng.randf_range(-1.0, 1.0)), 1.0, false, false)
 	_bg_prop("well", Vector3(-30.0, 0, -15.5), 1.0, false, false)
+	var stork := _bg_prop("stork_nest", Vector3(-6.0, 0, -21.0), 1.0, true, false)      # tools/make_stork.py: seen over the roofs from the first street
+	if stork:
+		stork.rotation_degrees.y = 200.0
 	_bg_prop("tractor", Vector3(4.0, 0, -32.0), 0.9, false, false)
 
 # Beyond the west wall of the level (the hero never gets there) the street goes on with a few houses, fences and trees, so the first screen is not an empty plain.

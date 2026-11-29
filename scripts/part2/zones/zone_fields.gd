@@ -35,6 +35,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			Art.merge_static(prop, [])
 		kit.solid(Vector3(x, 0.46, 1.5), Vector3(2.6, 0.92, 0.85))
 		world.register_cover(Vector2(x - 1.3, x + 1.3))
+	# a stork's nest on an old electricity pole out in the field (tools/make_stork.py), a landmark between the covers
+	kit.prop("stork_nest", Vector3(1398.0, Nature.height(1398.0, -16.0, Dressing.AMP_F), -16.0), 1.0, 200.0, true, false)
 	preload("res://scripts/part2/zones/route_details.gd").fields(kit)
 	preload("res://scripts/part2/zones/zone_border.gd").build(kit)
 	world.finish()

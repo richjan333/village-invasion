@@ -50,6 +50,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	# The forest begins at the end of the road.
 	P3Build.tree_rows(k, 2215.0, x1, 2240, ["oak", "pine", "oak2"], 2)
 	P3Details.zetor(k)
+	k.prop("stork_nest", Vector3(1984.0, Nature.height(1984.0, -11.0, Dressing.AMP_F), -11.0), 1.0, 160.0, true, false)      # the morning after: the stork is still there
 	Art.matte_all(k.root)      # Tripo trees and props are never shiny
 
 # Kája may shoot from the seat; the director runs encounters in sequence.
