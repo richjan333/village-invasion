@@ -61,6 +61,7 @@ var cutscene_lean := 0.0     # cutscene: extra spine pitch (- bends forward over
 var cutscene_head := 0.0     # cutscene: extra head pitch (+ looks up at a shelf / out of the window)
 var cutscene_squat := 0.0    # cutscene: 0 standing .. 1 down on his haunches (thighs forward, knees folded, hips lowered; the feet stay put)
 var cutscene_arms := Vector2.ZERO   # cutscene gestures of the unarmed hero: extra forward swing of the near (x) and far (y) arm, rad
+var cutscene_ear := 0.0             # 0..1: the near hand goes up to the ear (the phone call) instead of swinging (KajaTripo)
 var has_gun := true
 var carry_slow := 1.0      # < 1 while carrying something in both hands (NeighborMissions box)
 const SLING_ANGLE := 2.35      # the rifle over the shoulder: barrel up and behind (radians in the gun pivot's plane)

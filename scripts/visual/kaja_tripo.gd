@@ -191,6 +191,12 @@ func pose() -> void:
 			var reach := _arm_length(arm) * to_model.basis.get_scale().x * (0.94 - 0.2 * bend)
 			# a chubby lad: the arms hang a touch behind and outside the belly, so the swing reads from the side
 			target = shoulder + Basis(Vector3(0, 0, 1), swing - 0.12) * Vector3(0.12 * bend, -reach, 0) + Vector3(0, 0, 0.05 if i == 0 else -0.05)
+			var pl_ear := Game.player as Player
+			if i == 0 and pl_ear and pl_ear._model == model and pl_ear.cutscene_ear > 0.001 and not neck.is_empty():
+				# C1 (Rich: "telefon drží divně"): the hand at the ear on the near side of the head, elbow out, not the arm swung up over the head
+				var head := to_model * skeleton.get_bone_global_pose(neck[neck.size() - 1]).origin
+				var ear := head + Vector3(0.0, 0.07, 0.13)      # beside the ear (the head bone sits at the base of the skull, the face is +x)
+				target = target.lerp(ear, pl_ear.cutscene_ear)
 		arm["target"] = target
 		_solve_arm(arm, to_model.affine_inverse() * target, i == 0, not gun.visible)
 		if reload_prop and i == 1:      # the fresh magazine rides in the hand that was actually reached, not at the (maybe too far) goal
@@ -282,6 +288,9 @@ func _solve_arm(arm: Dictionary, target: Vector3, near: bool, free := false) -> 
 	var down := (to_model.basis.inverse() * Vector3(-0.1, -1, 1.5 if near else -1.0)).normalized()
 	if free:
 		down = (to_model.basis.inverse() * Vector3(-1.0, -0.2, 0.25 if near else -0.25)).normalized()      # hanging arms: elbows bend backwards
+		var pl := Game.player as Player
+		if near and pl and pl._model == model and pl.cutscene_ear > 0.001:      # the hand at the ear: the elbow out to the front and the side, not behind the back
+			down = down.lerp((to_model.basis.inverse() * Vector3(0.5, -1.0, 0.5)).normalized(), pl.cutscene_ear).normalized()
 	var bend := down - direction * down.dot(direction)
 	if bend.length_squared() < 0.001:
 		bend = to_model.basis.inverse() * Vector3(-1, 0, 0)

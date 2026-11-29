@@ -161,10 +161,10 @@ func begin() -> void:
 		return
 	_cine = false
 	var ear := create_tween()
-	ear.tween_property(player, "cutscene_arms:x", 2.9, 0.4)      # the hand goes up to the receiver
+	ear.tween_property(player, "cutscene_ear", 1.0, 0.4)      # the hand goes up to the ear with the receiver
 	_make_handset()
 	await _answer_phone()
-	create_tween().tween_property(player, "cutscene_arms:x", 0.0, 0.4)
+	create_tween().tween_property(player, "cutscene_ear", 0.0, 0.4)
 	_drop_handset()
 	var step_back := create_tween()
 	step_back.tween_property(player, "global_position:z", 0.0, 0.5)      # off the table, back into the lane of the house
@@ -503,8 +503,9 @@ func _process(_delta: float) -> void:
 	if _handset != null and is_instance_valid(_handset):
 		var pose := player._model.get_node_or_null("TripoPose")
 		var at := Vector3(0.1, 1.25, 0.12)      # without the Tripo rig: beside the head
-		if pose and pose.arms[0].has("target"):
-			at = pose.arms[0].target + Vector3(0.03, -0.08, 0.04)      # the near hand, which the pose driver puts at the ear; the cup on top sits at the ear
+		if pose and not pose.arms.is_empty() and pose.arms[0].has("target"):
+			# the near hand's goal, which the pose driver puts at the ear (cutscene_ear): the handset sits in the palm, a hair toward the camera
+			at = pose.arms[0].target + Vector3(0.0, -0.01, 0.04)
 		_handset_t += _delta
 		_handset.position = _handset_from.lerp(at, smoothstep(0.0, 0.4, _handset_t))
 	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE) or GameInput.joy_confirm()):

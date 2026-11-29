@@ -10,9 +10,9 @@ const HOUSE_X := -8.7
 const SKY_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
-uniform vec3 top = vec3(0.05, 0.07, 0.18);
-uniform vec3 mid = vec3(0.24, 0.22, 0.44);
-uniform vec3 low = vec3(0.92, 0.52, 0.42);
+uniform vec3 top = vec3(0.42, 0.6, 0.84);
+uniform vec3 mid = vec3(0.74, 0.8, 0.88);
+uniform vec3 low = vec3(1.0, 0.86, 0.66);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void fragment() {
 	float v = 1.0 - UV.y;      // 0 at the bottom of the quad, 1 at the top
@@ -21,7 +21,7 @@ void fragment() {
 	vec2 cell = floor(UV * vec2(220.0, 130.0));
 	float s = step(0.9965, hash(cell)) * smoothstep(0.45, 0.85, v);
 	float tw = 0.6 + 0.4 * sin(TIME * (1.0 + hash(cell + 3.1) * 3.0) + hash(cell) * 40.0);
-	c += vec3(0.9, 0.92, 1.0) * s * tw * 0.8;
+	c += vec3(0.9, 0.92, 1.0) * s * tw * 0.0;      // (stars off: it is a May morning, 6:47 - like the window view and the street)
 	ALBEDO = c;
 }
 """
@@ -96,19 +96,19 @@ func _ready() -> void:
 	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sky)
 	# the lawn and the field behind, the garden fence in front
-	_box(Vector3(HOUSE_X, -0.3, -27.0), Vector3(200.0, 0.5, 60.0), Color(0.07, 0.11, 0.1))
-	_box(Vector3(HOUSE_X, -0.3, 4.5), Vector3(160.0, 0.5, 9.0), Color(0.09, 0.13, 0.11))
+	_box(Vector3(HOUSE_X, -0.3, -27.0), Vector3(200.0, 0.5, 60.0), Color(0.42, 0.55, 0.34))
+	_box(Vector3(HOUSE_X, -0.3, 4.5), Vector3(160.0, 0.5, 9.0), Color(0.34, 0.47, 0.28))
 	for i in 34:
 		var fx := HOUSE_X - 34.0 + i * 2.0
 		if fx > -18.0 and fx < 1.0:
 			continue      # no fence across the cutaway
-		_box(Vector3(fx, 0.5, 1.6), Vector3(0.08, 1.0, 0.08), Color(0.13, 0.12, 0.16))
+		_box(Vector3(fx, 0.5, 1.6), Vector3(0.08, 1.0, 0.08), Color(0.55, 0.5, 0.46))
 	for y in [0.35, 0.8]:
-		_box(Vector3(HOUSE_X - 26.0, y, 1.6), Vector3(16.0, 0.06, 0.05), Color(0.13, 0.12, 0.16))
-		_box(Vector3(HOUSE_X + 23.0, y, 1.6), Vector3(26.0, 0.06, 0.05), Color(0.13, 0.12, 0.16))
+		_box(Vector3(HOUSE_X - 26.0, y, 1.6), Vector3(16.0, 0.06, 0.05), Color(0.55, 0.5, 0.46))
+		_box(Vector3(HOUSE_X + 23.0, y, 1.6), Vector3(26.0, 0.06, 0.05), Color(0.55, 0.5, 0.46))
 	# the neighbours' houses: dark outlines with a pitched roof, a lit window here and there
-	var house_col := Color(0.1, 0.1, 0.17)
-	var roof_col := Color(0.13, 0.09, 0.13)
+	var house_col := Color(0.86, 0.8, 0.68)      # the neighbours' cream render and terracotta roofs, a little hazed by distance
+	var roof_col := Color(0.66, 0.38, 0.3)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 711
 	for spec in [[-40.0, -22.0, 8.0], [-58.0, -30.0, 9.0], [16.0, -22.0, 8.5], [34.0, -28.0, 9.0], [-26.0, -36.0, 7.5], [4.0, -38.0, 8.0], [48.0, -36.0, 8.0], [-14.0, -46.0, 7.0]]:
@@ -116,26 +116,31 @@ func _ready() -> void:
 		var hz: float = spec[1]
 		var w: float = spec[2]
 		var h := rng.randf_range(4.5, 6.0)
-		_box(Vector3(hx, h / 2.0, hz), Vector3(w, h, 7.0), house_col)
+		var haze := clampf((-hz - 20.0) / 30.0, 0.0, 1.0) * 0.45      # farther = paler and bluer
+		var wall := house_col.lerp(Color(0.74, 0.8, 0.88), haze)
+		var roof := roof_col.lerp(Color(0.74, 0.8, 0.88), haze)
+		_box(Vector3(hx, h / 2.0, hz), Vector3(w, h, 7.0), wall)
 		for s in [-1.0, 1.0]:
-			_box(Vector3(hx + s * w * 0.26, h + 1.25, hz), Vector3(w * 0.62, 0.3, 7.4), roof_col, s * -0.55)
-		_box(Vector3(hx + w * 0.25, h + 2.2, hz), Vector3(0.6, 1.4, 0.6), house_col)      # chimney
+			_box(Vector3(hx + s * w * 0.26, h + 1.25, hz), Vector3(w * 0.62, 0.3, 7.4), roof, s * -0.55)
+		_box(Vector3(hx + w * 0.25, h + 2.2, hz), Vector3(0.6, 1.4, 0.6), roof.darkened(0.2))      # chimney
 		for k in 3:
-			if rng.randf() < 0.45:
+			for row in 2:      # windows, one lit here and there (people up early: the loudspeaker woke them)
 				var wx := hx + (k - 1) * w * 0.3
-				var wy := rng.randf_range(1.6, h - 1.5)
-				var lit := Color(1.0, 0.78, 0.45) if rng.randf() < 0.7 else Color(0.55, 0.75, 1.0)      # a kitchen lamp or a television
-				_box(Vector3(wx, wy, hz + 3.55), Vector3(0.9, 1.0, 0.05), lit)
+				var wy := 1.6 + row * 2.2
+				if wy > h - 1.0:
+					continue
+				var glass := Color(1.0, 0.85, 0.55) if rng.randf() < 0.2 else Color(0.36, 0.42, 0.52).lerp(Color(0.74, 0.8, 0.88), haze)
+				_box(Vector3(wx, wy, hz + 3.55), Vector3(0.9, 1.0, 0.05), glass)
 	# trees: dark round crowns on trunks
 	for tx in [-28.0, -42.0, -60.0, 6.0, 20.0, 36.0, 52.0, -14.0, -2.0]:
 		var tz := rng.randf_range(-20.0, -14.0) if absf(tx - HOUSE_X) < 14.0 else rng.randf_range(-12.0, -6.0)
 		var th := rng.randf_range(3.0, 4.5)
-		_box(Vector3(tx, th / 2.0, tz), Vector3(0.35, th, 0.35), Color(0.08, 0.07, 0.1))
-		_blob(Vector3(tx, th + 1.6, tz), Vector3(2.4, 2.2, 2.2) * rng.randf_range(0.9, 1.3), Color(0.06, 0.1, 0.11))
+		_box(Vector3(tx, th / 2.0, tz), Vector3(0.35, th, 0.35), Color(0.4, 0.3, 0.22))
+		_blob(Vector3(tx, th + 1.6, tz), Vector3(2.4, 2.2, 2.2) * rng.randf_range(0.9, 1.3), Color(0.3, 0.46, 0.27).lerp(Color(0.6, 0.7, 0.7), clampf(-tz / 40.0, 0.0, 0.5)))
 	# the prefab blocks and the cooling tower on the horizon
 	for i in 6:
 		var bx := -70.0 + i * 24.0
-		_box(Vector3(bx, 7.0, -54.0), Vector3(14.0, 14.0 + (i % 3) * 3.0, 3.0), Color(0.17, 0.15, 0.28))
+		_box(Vector3(bx, 7.0, -54.0), Vector3(14.0, 14.0 + (i % 3) * 3.0, 3.0), Color(0.72, 0.76, 0.84))      # the prefab estate, pale in the morning haze
 	_saucer = _make_saucer()
 	_saucer.position = Vector3(HOUSE_X - 60.0, 30.0, -40.0)
 	add_child(_saucer)
@@ -149,7 +154,7 @@ func _make_saucer() -> Node3D:
 	sm.radial_segments = 20
 	sm.rings = 8
 	body.mesh = sm
-	body.material_override = _flat(Color(0.16, 0.16, 0.22))
+	body.material_override = _flat(Color(0.5, 0.52, 0.58))
 	s.add_child(body)
 	var dome := MeshInstance3D.new()
 	var dm := SphereMesh.new()

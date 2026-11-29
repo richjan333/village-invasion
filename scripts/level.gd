@@ -2373,7 +2373,7 @@ func set_void(on: bool) -> void:
 		if env:
 			_void_env = {"bg": env.background_mode, "amb": env.ambient_light_energy, "fog": env.fog_enabled}
 			env.background_mode = Environment.BG_COLOR
-			env.background_color = Color(0.05, 0.07, 0.16)      # the night sky's top colour, past the edge of the backdrop
+			env.background_color = Color(0.42, 0.6, 0.84)      # the morning sky's top colour, past the edge of the backdrop
 			env.ambient_light_energy = 0.12
 			env.fog_enabled = false
 		if not "--no-house-backdrop" in OS.get_cmdline_user_args():

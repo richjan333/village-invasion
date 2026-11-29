@@ -1007,7 +1007,7 @@ func _shot() -> void:
 			player.facing = 1
 			player.locked = true
 			player.set_gun(false)
-			player.cutscene_arms = Vector2(2.9, 0.0)
+			player.cutscene_ear = 1.0
 			story._make_handset()
 			cam.focus_active = true
 			cam.focus_pos = Vector2(-4.0, 1.2)
