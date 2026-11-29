@@ -50,6 +50,10 @@ static func lamps(k: Part2Kit) -> void:
 		preload("res://scripts/part2/zones/street_lamp.gd").build(d, Vector3(x, 0, -4.1))
 		Art.merge_static(root, [])
 		d.down_lamp(Vector3(x, 5.5, -2.8), WARM, 2.2, 3.3)
+		var moths := Node3D.new()      # moths round the lamp head (lamp_moths.gd)
+		moths.set_script(preload("res://scripts/part2/zones/lamp_moths.gd"))
+		moths.position = Vector3(x, 5.3, -2.8)      # just under the lamp head (street_lamp.gd: head at y 5.62, 1.3 m out)
+		root.add_child(moths)
 
 # Overgrown verges: tall weeds and grass along the road and beyond the apron, low earthy
 # mounds with gravel/grass patches in front, and a few poplars and oaks behind the yard.
