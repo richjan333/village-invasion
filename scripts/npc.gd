@@ -676,7 +676,7 @@ func _pose_angle() -> float:
 
 func _find_target() -> Enemy:
 	# Finish aiming at a valid target rather than swapping sides every scan.
-	if mode == "window" and is_instance_valid(_target) and not _target.dead:
+	if mode == "window" and is_instance_valid(_target) and not _target.dead and absf(_target.global_position.z - global_position.z) <= 30.0:
 		var delta_ := _target.global_position - global_position
 		if Vector2(delta_.x, delta_.y).length() < RANGE and absf(delta_.y) < 7 and _ray_clear(_target):
 			return _target
@@ -684,7 +684,7 @@ func _find_target() -> Enemy:
 	var best_d := RANGE
 	for n in get_tree().get_nodes_in_group("enemy"):
 		var e := n as Enemy
-		if e == null or e.dead:
+		if e == null or e.dead or absf(e.global_position.z - global_position.z) > 30.0:      # C1: the mall interior stands at the same x, 400 m off in z: the street's neighbours shot into it from off screen
 			continue
 		var dx := e.global_position.x - global_position.x
 		var dy := e.global_position.y - global_position.y

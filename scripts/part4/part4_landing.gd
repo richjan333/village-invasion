@@ -609,7 +609,7 @@ func _end_card() -> void:
 	tw2.tween_interval(4.5)
 	tw2.tween_property(_card_label, "modulate:a", 0.0, 0.8)
 	await tw2.finished
-	_card_label.text = "KONEC\n\nEnter – zpět do hlavního menu"
+	_card_label.text = "KONEC\n\nEnter / A – zpět do hlavního menu"
 	var tw3 := create_tween()
 	tw3.tween_property(_card_label, "modulate:a", 1.0, 1.0)
 	await tw3.finished
@@ -629,7 +629,7 @@ func _flash_over_forest() -> void:
 	tw.tween_callback(flash.queue_free)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if has_meta("ended") and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
+	if has_meta("ended") and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
 		Save.to_menu()
 
 # ------------------------------------------------------------------------------------------------ dev

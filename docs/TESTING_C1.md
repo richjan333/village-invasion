@@ -27,6 +27,12 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - **Obtížnost** (Nastavení → Hra): Snadná / Normální / Těžká – zásahy ubírají 55 % / 100 % / 140 %, léčení v klidu do 60 / 35 / 25 HP. Platí hned.
 - Režim scénky v HUD: při scéně na ÚV, v závěru JZD a v úvodu 3. části zmizí panely, úkol i zaměřovač, zůstanou titulky.
 
+- **Žádná střelba z neviditelna** (Rich 2026-11-29: střelec mimo záběr v obchoďáku): vetřelci střílejí, jen když jsou na obrazovce;
+  sousedé z ulice už nestřílejí do interiéru obchoďáku (stojí na stejném x, jen 400 m v hloubce, a cíl vybírali jen podle x/y);
+  vetřelci v obchoďáku se rodí těsně za okrajem záběru, ne 30 m daleko na konci místnosti.
+- Gamepad: tlačítko A přeskočí scénky, potvrdí restart po smrti, pokračování po konci části i konec hry (dřív jen Enter / mezerník).
+- Svítilna: když se setmí, hra řekne klávesy (L svítilna / zapalovač, H zhasnout); silnější odlesk na Káju.
+
 ## Návaznost příběhu a rozhovorů (podle kontroly Codexu, `work/codex_dialogy_c1_report.md`)
 - Krávy: Boženka „ráno jich bylo třiaosmdesát“ (3 zachráněné + 80 chybějících), na lodi „Osmdesát krav“ (bylo „Třista“).
 - „Zahraniční stáž“ teď nejdřív zazní na ÚV (tajemník), až pak ji Kája cituje Boženě.

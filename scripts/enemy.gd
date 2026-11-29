@@ -436,8 +436,23 @@ func _clear_shot(tpos: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, tpos + Vector3(0, 0.8, 0), 1)
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
+# On screen (with a small margin): only then may the alien shoot. True when there is no camera (tests without one).
+func _in_view() -> bool:
+	var vp := get_viewport()
+	var cam3 := vp.get_camera_3d() if vp else null
+	if cam3 == null:
+		return true
+	var p := global_position + Vector3(0, 1.0, 0)
+	if cam3.is_position_behind(p):
+		return false
+	var sp := cam3.unproject_position(p)
+	var size := vp.get_visible_rect().size
+	return sp.x > -size.x * 0.03 and sp.x < size.x * 1.03 and sp.y > -size.y * 0.1 and sp.y < size.y * 1.05
+
 func _fire_projectile() -> void:
 	if target == null or not is_instance_valid(target):
+		return
+	if not _in_view():      # C1 (Rich: a shooter outside the frame in the mall): no shots from where the player cannot see
 		return
 	var from := global_position + Vector3(0, cfg.height * 0.7 if not cfg.flying else 0.0, 0)
 	if kind == "heavy" and _cannon:

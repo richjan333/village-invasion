@@ -93,6 +93,6 @@ func _on_landed() -> void:
 	Loading.go_to_scene("res://scenes/main.tscn", "talir")
 
 func _unhandled_input(e: InputEvent) -> void:
-	if _done and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
+	if _done and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
 		Game.reset()
 		Loading.go_to_scene("res://scenes/main.tscn")

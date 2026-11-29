@@ -442,7 +442,7 @@ var _skip := false
 var _epilogue_running := false
 
 func _input(event: InputEvent) -> void:
-	if _epilogue_running and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+	if _epilogue_running and ((event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event)):
 		_skip = true
 
 # Real-time wait that Enter / Space cuts short (the epilogue is a cutscene).
@@ -520,7 +520,7 @@ func rescue() -> void:
 # The answer from above, the verdict of the Committee: Radio, milkmaid, Kája's conclusion built from the clues, the question that remains.
 func _epilogue() -> void:
 	_epilogue_running = true
-	hud.show_hint("Enter / mezerník – přeskočit závěrečný rozhovor", 35.0)
+	hud.show_hint("Enter / mezerník / A – přeskočit závěrečný rozhovor", 35.0)
 	_signal_pulse(Vector3(1866, 24, -43))
 	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
 	await _pause(1.6)

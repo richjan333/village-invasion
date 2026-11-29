@@ -790,7 +790,7 @@ func _on_state(s: int) -> void:
 		_dim.color.a = 0.0
 	if s == Game.State.WIN and Game.part2:
 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
-		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter – pokračovat 3. částí"      # under the ending card; Main starts part 3 on Enter
+		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter / A – pokračovat 3. částí"      # under the ending card; Main starts part 3 on Enter
 		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
@@ -800,13 +800,13 @@ func _on_state(s: int) -> void:
 		# the radio always rounds up to 110 %; the real figure counts citizens saved, aliens shot and (a little) the time
 		var saved := float(Game.npcs_alive) / maxf(float(Game.npcs_total), 1.0)
 		var real := int(round(clampf(20.0 + 50.0 * saved + 25.0 * minf(Game.kills / 60.0, 1.0) + 15.0 * clampf(1.0 - (Game.time - 300.0) / 900.0, 0.0, 1.0), 0.0, 99.0)))
-		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
+		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter / A – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
 		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
 	elif s == Game.State.LOSE:
 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
-		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
+		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter / A – zkusit znovu"
 		_center.add_theme_font_size_override("font_size", int(44 * K_FULL))
 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)

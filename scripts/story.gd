@@ -482,7 +482,7 @@ func _process(_delta: float) -> void:
 			at = pose.arms[0].target + Vector3(0.03, -0.08, 0.04)      # the near hand, which the pose driver puts at the ear; the cup on top sits at the ear
 		_handset_t += _delta
 		_handset.position = _handset_from.lerp(at, smoothstep(0.0, 0.4, _handset_t))
-	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
+	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE) or GameInput.joy_confirm()):
 		_skip_cine = true
 	if _follow:
 		cam.focus_pos = Vector2(minf(player.global_position.x, -1.5), player.global_position.y + 1.0)      # at the phone the frame stops short of the house's end wall

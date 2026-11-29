@@ -43,3 +43,13 @@ func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	e.axis = axis
 	e.axis_value = value
 	return e
+
+# C1: the "go on" button of cutscenes and end screens on a gamepad (A); the keyboard keeps Enter / Space.
+static func joy_confirm() -> bool:
+	for id in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(id, JOY_BUTTON_A):
+			return true
+	return false
+
+static func is_joy_confirm(e: InputEvent) -> bool:
+	return e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_A

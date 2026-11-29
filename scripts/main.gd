@@ -697,7 +697,7 @@ func _process(delta: float) -> void:
 		return
 	_save_tick(delta)
 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
-		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
+		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or GameInput.joy_confirm()
 		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
 			return
 		var p2_done: bool = Game.state == Game.State.WIN and Game.part2 and not Game.part3 and has_node("Part2Setpieces") and $Part2Setpieces.finale.state == JzdFinale.State.DONE

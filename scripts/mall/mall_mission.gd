@@ -333,7 +333,7 @@ func _spawn_one(kind: String, x1: float) -> void:
 	e.arena = true
 	e.setup(kind)
 	var z := MallInterior.CZ + (-1.0 if wave % 2 == 0 else 1.0) * 1.8
-	e.position = Vector3(x1 - 1.8, 0.1 if kind != "drone" else 1.6, z)
+	e.position = Vector3(minf(x1 - 1.8, player.global_position.x + 13.0), 0.1 if kind != "drone" else 1.6, z)      # C1: just past the frame's edge, not 30 m off at the room's far end
 	level.add_child(e)
 	_pack.append(e)
 	wave += 1
