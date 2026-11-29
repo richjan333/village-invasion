@@ -698,11 +698,11 @@ func _vary_parked_cars() -> void:
 			continue
 		var h := absi(int(p.x * 7.3) * 31 + int(p.z * 3.7) * 17)
 		var r := float(h % 100) / 100.0
-		var want := "car_teal" if r < 0.42 else ("car_wartburg" if r < 0.8 else "car_pink")
+		var want := "car_teal" if r < 0.4 else ("car_wartburg" if r < 0.74 else ("van_1203" if r < 0.84 else "car_pink"))      # C1: now and then a 1203 van (tools/make_van.py)
 		if pr.model != want:
 			pr.model = want
 		var inst: Node3D = pr.get_child(pr.get_child_count() - 1) as Node3D
-		if inst:
+		if inst and want != "van_1203":
 			_tint_car(inst, CAR_TINTS[(h / 7) % CAR_TINTS.size()])
 
 # Parked cars of one model get a different paint: the skin's base colour multiplies the texture (white, sky blue, beige, sage, ivory, grey).
