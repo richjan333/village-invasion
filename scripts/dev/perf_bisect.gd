@@ -26,9 +26,12 @@ func _process(_d: float) -> void:
 	if _i < 0:
 		_base = avg
 	else:
-		_res.append([_base - avg, _list[_i].get_path()])
-		_toggle(_list[_i], true)
+		if is_instance_valid(_list[_i]):
+			_res.append([_base - avg, _list[_i].get_path()])
+			_toggle(_list[_i], true)
 	_i += 1
+	while _i < _list.size() and not is_instance_valid(_list[_i]):      # freed meanwhile (enemies, effects)
+		_i += 1
 	_f = 0
 	_sum = 0.0
 	if _i >= _list.size():
@@ -40,7 +43,7 @@ func _process(_d: float) -> void:
 		return
 	_toggle(_list[_i], false)
 
-func _toggle(n: Node, on: bool) -> void:
+func _toggle(n: Variant, on: bool) -> void:
 	if not is_instance_valid(n):
 		return
 	n.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED

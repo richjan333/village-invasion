@@ -18,6 +18,8 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 | Verze v rohu menu (větev, commit, datum – zapisuje export) | `version.txt` při exportu |
 | Cheaty F1–F10 jen ve vývojové verzi (v exportu `-- --cheats`) | `scripts/cheats.gd` |
 | Export při prvním spuštění na celou obrazovku (okno 1920×1080 se nevejde na notebook) | `scripts/settings.gd` |
+| Pauza → „Nahlásit chybu (F12)“ (i pro gamepad; snímek je ze hry, ne z menu) | `scripts/ui/pause_menu.gd` |
+| Záložní vykreslování `--rendering-method gl_compatibility` ověřeno (JZD se vykreslí bez chyb) | návod |
 
 ## Mechaniky
 - **Zásahový kříž** u zaměřovače: bílý = zásah, červený a větší = zabití.
@@ -44,10 +46,20 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - Lampy na Sídlišti II stály uprostřed plošin lešení → posunuty do mezer.
 - Cedule: sloupky za deskou (prořezávaly nápis), cedule u zadní brány JZD už nestojí za Zetorem, „VĚŽ – VSTUP“ nezakrývá rozpis směn.
 - Závora u brány letiště kratší a níž (prořezávala nápis brány).
-- Keříky na Sídlišti za ÚV v obrubníku (stály na asfaltu).
+- Keříky na Sídlišti za ÚV v obrubníku (stály na asfaltu); stejné sestavy v popředí (kolo s kýblem, lavička, keře) mají rozestup.
+- Les za družstvem (ráno): křížek u cesty byl každých ~35 m (jako hřbitov) → nejvýš jeden na 150 m. Noční les: velký kmen v popředí už ne v každém 30m úseku.
+- Lampy lešení „Akce Z“ (Sídliště II) přesunuty do mezer mezi plošinami (stojí je kód `Level._street_lamps`).
+- Šev mezi lesem a polem na začátku pole3 zakrývá pás keřů za cestou.
+- Chodby lodi: žádný pevný rytmus 7/28 m (pořád stejná hromada beden na stejném místě) – náhodné rozestupy a nápisy.
+- Načtená hra / start v kopcovitém lese za družstvem: hrdina stál uvnitř kopce a propadl se → postaví se na zem.
+- Obchoďák: když Kája vedlejší úkol nechá být a jde dál, vrátí se hlavní úkol „Dojdi na konec obce“.
 
 ## Testy
 Headless: selftest, phasetest, introtest, uvtest, part2test, finaletest (opraven – stavěl Káju 1200 m mimo farmu a čekal WIN, který po přidání 3. části nenastane) … (výsledky celé sady níže).
+
+## Výkon (RX 7700 XT, Ryzen 5 7600X, 2560×1362)
+`--perfprobe`: finále JZD ~80 FPS, sídliště ~70 FPS, letiště ~84 FPS. GPU má rezervu (9–10 ms), limituje CPU: skripty 13–15 ms na snímek,
+rozprostřené po mnoha uzlech (`--perf-bisect` nenašel jeden velký zdroj). Na slabším notebooku čekám 30–40 FPS; FPS je v každém hlášení F12.
 
 ## Co nechávám na Richovi
 - Imatrikulace obou Čmeláků je v textuře stejná (OK-AIX).

@@ -90,7 +90,9 @@ func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, emission :=
 	return mi
 
 func _build_world() -> void:
-	var preset := Part2EnvController.preset("jzd")
+	# C1: the evening light of the estate preset (warm low sun, long shadows) instead of the farm's night blue: the flight ends at sunset,
+	# the triumphant landing was murky and hard to read; the fog no longer greys out the sunset sky.
+	var preset := Part2EnvController.preset("estate")
 	var env := Environment.new()
 	var sky_material := ShaderMaterial.new()
 	sky_material.shader = Part2EnvController.SKY_SHADER
@@ -106,6 +108,7 @@ func _build_world() -> void:
 	env.glow_enabled = true
 	for key in Part2EnvController.ENV_KEYS:
 		env.set(key, preset[key])
+	env.fog_sky_affect = 0.25
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -344,14 +347,7 @@ func _build_saucer() -> void:
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.visible = false
 	add_child(beam)
-	var tag := Label3D.new()
-	tag.text = "ZEMĚDĚLSKÝ STROJ, 1 KS"
-	tag.font_size = 44
-	tag.pixel_size = 0.0078
-	tag.modulate = Color("f4efe0")
-	tag.position = Vector3(0, 0.3, 5.8)
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	saucer.add_child(tag)
+	# (C1: no "ZEMĚDĚLSKÝ STROJ, 1 KS" tag over the saucer any more: it gave away the punch line of the first end page, where the chairman writes it down)
 
 # ------------------------------------------------------------------------------------------------ HUD
 
