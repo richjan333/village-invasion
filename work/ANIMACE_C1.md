@@ -20,6 +20,6 @@ Postup: nahrávka → snímky zblízka → oprava → nová nahrávka. Stav: [ ]
 - [x] JZD: epilog a Boženka ověřeny (stmívačka místo dlouhé chůze)
 
 ## Zbývá (další kolo)
-- [ ] Zásah a smrt Káji zblízka
+- [x] Smrt Káji: kolena se podlomí, pád na záda, zbraň klesne
 - [ ] Útěk souseda do domu po rozbití barikády
 - [ ] Přistání talíře v posledním vstupu (konec hry) – animace krav
