@@ -858,8 +858,15 @@ func _die() -> void:
 	Game.set_state(Game.State.LOSE)
 	Sfx.play("lose", -2.0)
 	Fx.burst(global_position + Vector3(0, 1, 0), Color(1, 0.8, 0.4), 14, 4.0, 0.08, 0.6)
+	# C1 (Rich: animations want detail): the knees give first and the head drops, then he goes over backwards with a bounce (was a stiff plank)
+	_death_k = 0.0
 	var tw := create_tween()
-	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "_death_k", 1.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "_death_k", 0.35, 0.45)
+	if has_gun and _gun_pivot:      # the gun sags out of his hands as he goes down
+		var gt := create_tween()
+		gt.tween_property(_gun_pivot, "rotation:z", -1.2, 0.5).set_trans(Tween.TRANS_SINE)
 
 # Pyjamas for the opening: the jacket becomes a striped top, the jeans and belt plain bottoms, the sneakers bare feet, the backpack stays off.
 # The original materials are kept per surface, so set_pajamas(false) puts the day clothes back exactly.
@@ -1223,8 +1230,18 @@ func _civilian_pose() -> void:
 	_civil_arm.rotation.z = swing + cutscene_arms.x
 	_arm_b.rotation.z = -swing + cutscene_arms.y
 
+var _death_k := 0.0      # 0..1 the knees buckle as he dies (_die)
+
 func _animate(delta: float) -> void:
 	if dead:
+		if _death_k > 0.001 and not _lying:
+			var a := 0.8 * _death_k
+			for leg in [_leg_l, _leg_r]:
+				if leg != null:
+					(leg as Node3D).rotation.z = a
+					Rig.set_knee(leg, 1.8 * a)
+			_upper.head_pitch = -0.5 * _death_k
+			_upper.spine_pitch = -0.25 * _death_k
 		return
 	if _loco == null:
 		_loco = Locomotion.new(_model, "hero")
@@ -1289,6 +1306,7 @@ func _animate(delta: float) -> void:
 # Checkpoint recovery after the death animation has finished.
 func respawn(at: Vector3) -> void:
 	dead = false
+	_death_k = 0.0
 	locked = false
 	set_inside(false)
 	set_lying(false)

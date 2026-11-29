@@ -1037,6 +1037,10 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--shot-die"):      # dev: Kája is killed 2 s in (the death animation, use with --write-movie / tools/record.sh)
+		get_tree().create_timer(2.0).timeout.connect(func():
+			player.god = false
+			player.take_damage(9999))
 	if _flag("--shot-close"):      # dev: a close-up that follows Kája (the house camera otherwise shows all floors)
 		var follow := func():
 			while is_instance_valid(player):
