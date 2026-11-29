@@ -25,6 +25,7 @@ static func stage_y(name: String) -> float:
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	preload("res://scripts/part2/zones/route_details.gd").jzd(k)
+	k.prop("moped", Vector3(1758.0, 0.0, -4.6), 1.0, 20.0, true, false)      # somebody from the shift came on the Pionýr (tools/make_moped.py)
 	var floor_block := k.ground(x0, x1, Color("414a4c"), -42, 12)
 	var floor_mat := ShaderMaterial.new()
 	floor_mat.shader = load("res://shaders/farm_ground.gdshader")

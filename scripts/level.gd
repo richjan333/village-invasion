@@ -105,6 +105,7 @@ func build() -> void:
 	_rubble()
 	_roof_guards()
 	_street_lamps()
+	_mopeds()
 	_dress_windows()
 	_depth_rows()
 	_west_backyards()
@@ -1165,6 +1166,18 @@ func _free_near(x: float, half := 0.6, reach := 7.0) -> float:
 				return x + sgn * d
 		d += 0.5
 	return NAN
+
+# A few red mopeds (tools/make_moped.py) on their stands by the garden fences: the street where the neighbours live.
+func _mopeds() -> void:
+	for want in [36.0, 148.0, 262.0, 470.0]:
+		var mx := _free_near(want, 1.1, 8.0)
+		if is_nan(mx):
+			continue
+		var m := _bg_prop("moped", Vector3(mx, 0.0, -0.45), 1.0, true, false)
+		if m:
+			m.rotation_degrees.y = 180.0 if int(want) % 2 == 0 else 0.0
+			m.rotation_degrees.x = -4.0      # leaning a little on its stand
+		furniture.append(["moped", mx])
 
 func _street_lamps() -> void:
 	var x := 12.0
