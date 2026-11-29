@@ -3,9 +3,9 @@
 Postup: nahrávka → snímky zblízka → oprava → nová nahrávka. Stav: [ ] čeká, [~] rozpracováno, [x] hotovo.
 
 ## Úvod v domě
-- [~] Telefon: ruka u ucha (`cutscene_ear`, KajaTripo cílí ruku vedle hlavy), sluchátko v ruce, šňůra
-- [ ] Vstávání z postele: Kája visí nad matrací (posazení nad Tripo postelí)
-- [ ] Flinta v domě: jak ji nese po nálezu (Rich: „drží divně“)
+- [x] Telefon: ruka u ucha (`cutscene_ear`, KajaTripo cílí ruku vedle hlavy), sluchátko v ruce, šňůra
+- [x] Vstávání z postele: leží v posteli (BED_HIP_TRIPO), skutečné pyžamo
+- [x] Flinta v domě: přes rameno, ruce ji nesvírají nad hlavou, blízká drží řemen
 - [ ] Hledání v nábytku: předklon / dřep / sahání nahoru, ruce v šuplíku
 - [ ] Schody a půda: chůze po schodech, výstup poklopem
 - [ ] Rozbalení svazku s flintou
