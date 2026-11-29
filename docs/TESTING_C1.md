@@ -86,3 +86,9 @@ rozprostřené po mnoha uzlech (`--perf-bisect` nenašel jeden velký zdroj). Na
 - Noční les (2. část) je hodně tmavý; zvýšení ambientu v `part2_env.gd` nemělo viditelný účinek (světlo lesa zřejmě řídí ještě něco dalšího) – vráceno.
 - V popředí na začátku JZD (route x ≈ 1724) leží tmavý hranatý kus (nejspíš kámen z `forest_foreground.gd`), čte se jako krabice.
 - Na Windows jsem .exe spustit nemohl; ověřený je Linux export ze stejného .pck z čistého klonu (menu, Kapitoly vč. letu, talíře a přistání, F12).
+
+## Jak se pracovalo (analýza session)
+- **Smyčka:** snímky všech 30 kapitol + snímky ze středu zón + nahrávky scének (`tools/record.sh`, kontaktní archy přes ffmpeg) → nález → oprava → headless test → nový snímek. Nejvíc nálezů daly snímky ze středu zón a kontaktní archy videí (opakování hlášek, prázdný epilog, uvízlý autopilot).
+- **Codex:** kontrola textů (25 nálezů, většina převzata) a dvakrát review větve (5 nálezů, všechny opraveny). Review po menších commitech (`--commit <sha>`) doběhne za pár minut.
+- **Co zdržovalo:** visící procesy Godotu po `timeout` (flatpak/bwrap je nezabije) – dva běžely hodiny a zpomalily vše tak, že to vypadalo na zaseknutí hry; `savetest` bez `--save-dir` zapsal do skutečných uložení (vráceno). Kontrolovat `ps -C godot-bin` po každém timeoutu.
+- **Na co si dát pozor příště:** balíček pro testery vyrábět z čistého klonu (pracovní kopie má jiné `.import`), ověřit exportované spuštění, ne jen editor.
