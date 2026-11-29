@@ -684,7 +684,7 @@ func _update_objective() -> void:
 # + toward the camera), body: "low" (down on his haunches: under a bed, a bottom drawer), "bend" (bent over a sofa / a worktop), "mid" (hands in a drawer
 # or a cupboard at chest height), "high" (reaching up to a shelf / a coat hook)].
 const SEARCH_POSE := {
-	"bed": [-12.2, 0.95, "low", 0.8, -1], "wardrobe": [-16.3, -0.4, "mid"], "amp": [-15.3, -0.5, "low"], "desk": [-10.45, -0.25, "mid"],
+	"bed": [-12.2, 1.75, "low", 0.8, -1], "wardrobe": [-16.3, -0.4, "mid"], "amp": [-15.3, -0.5, "low"], "desk": [-10.45, -0.25, "mid"],
 	"fridge": [-9.3, -0.4, "mid"], "kitchen": [-6.9, -0.4, "bend"], "sofa": [-2.8, 1.45, "bend"], "phone": [-3.95, -0.5, "mid"],
 	"wallunit": [-15.1, -0.5, "high"], "sofa_cs": [-11.72, -0.2, "bend"], "bunkbed": [-9.7, -0.3, "low"], "kidsdesk": [-7.95, -0.2, "mid"],
 	"coatrack": [-2.2, -0.3, "high"], "skis": [-16.3, -0.45, "mid"], "mannequin": [-10.3, -0.05, "mid"], "bike": [-8.55, -0.15, "low"],

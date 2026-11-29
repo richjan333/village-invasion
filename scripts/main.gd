@@ -1037,6 +1037,14 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--shot-close"):      # dev: a close-up that follows Kája (the house camera otherwise shows all floors)
+		var follow := func():
+			while is_instance_valid(player):
+				cam.focus_active = true
+				cam.focus_pos = Vector2(player.global_position.x, player.global_position.y + 1.0)
+				cam.focus_dist = 4.2
+				await get_tree().process_frame
+		follow.call()
 	if _opt("--shot-search=") != "":      # dev: with --shot-house, Kája searches a spot (bed, wardrobe, bundle, window ...) and the shot catches him at it (--shot-delay)
 		story.thought = true
 		cam.snap()
