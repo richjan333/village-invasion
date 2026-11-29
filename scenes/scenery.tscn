@@ -21241,7 +21241,7 @@ script = ExtResource("1_yph88")
 model = "lamp2"
 
 [node name="lamp_1066" type="Node3D" parent="06 TUZEX A HASIČI (765–813 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=853948348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 814, 0, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 811, 0, 1.8)
 script = ExtResource("1_yph88")
 model = "lamp"
 
@@ -21818,7 +21818,7 @@ color = Color(0.7, 0.55, 0.45, 1)
 [node name="Mobiliář (lampy, lavičky, koše…)" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)" unique_id=88268977]
 
 [node name="lamp2_1067" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=1132980852]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 830, 0, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 828, 0, 1.8)
 script = ExtResource("1_yph88")
 model = "lamp2"
 

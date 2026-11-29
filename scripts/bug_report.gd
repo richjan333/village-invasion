@@ -13,9 +13,32 @@ var _info := ""
 var _was_paused := false
 var _time_scale := 1.0
 
+var last_dir := ""      # the folder of the last report (tests)
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 120
+	if "--bugreporttest" in OS.get_cmdline_user_args():
+		_self_test.call_deferred()
+
+# Dev: `-- --start=jzd --bugreporttest` opens a report, types a note, saves it and checks the folder.
+func _self_test() -> void:
+	await get_tree().create_timer(6.0).timeout
+	_open()
+	_edit.text = "testovací hlášení"
+	_finish()
+	var fails: Array[String] = []
+	var txt := FileAccess.get_file_as_string(last_dir + "/hlaseni.txt")
+	if not txt.contains("testovací hlášení"):
+		fails.append("note missing")
+	if not txt.contains("Místo: jzd"):
+		fails.append("stage missing: " + txt.replace("\n", " | "))
+	if not txt.contains("Kája: x="):
+		fails.append("hero position missing")
+	if get_tree().paused or Engine.time_scale != 1.0:
+		fails.append("game left paused")
+	print("BUGREPORTTEST " + ("OK " + last_dir if fails.is_empty() else "FAIL: " + "; ".join(fails)))
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 static func build() -> String:
 	if FileAccess.file_exists("res://version.txt"):
@@ -29,8 +52,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_open()
 
-func _open() -> void:
-	_shot = get_viewport().get_texture().get_image() if get_viewport().get_texture() != null else null
+# From the pause menu: `shot` is the game picture taken when the pause opened (else the screen now).
+func open_report(shot: Image = null) -> void:
+	if _box != null:
+		return
+	_open(shot)
+
+func _open(shot: Image = null) -> void:
+	_shot = shot if shot != null else (get_viewport().get_texture().get_image() if get_viewport().get_texture() != null else null)
 	_info = _describe()
 	_was_paused = get_tree().paused
 	_time_scale = Engine.time_scale
@@ -73,6 +102,7 @@ func _finish() -> void:
 	Engine.time_scale = _time_scale
 	var t := Time.get_datetime_dict_from_system()
 	var dir := "%s/%04d-%02d-%02d_%02d%02d%02d" % [DIR, t.year, t.month, t.day, t.hour, t.minute, t.second]
+	last_dir = dir
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	if _shot != null and not _shot.is_empty():
 		_shot.save_jpg(dir + "/snimek.jpg", 0.9)

@@ -55,6 +55,10 @@ func open() -> void:
 		_menu.add_note("Ukládat jde od ulice, v domě se zatím nic neukládá.")
 	_menu.add_button("Načíst hru", _open_load).disabled = not Save.has_any()
 	_menu.add_button("Nastavení", func(): _menu.push(SettingsPanel.new(), "Nastavení", 640.0))
+	_menu.add_button("Nahlásit chybu (F12)", func():      # also for a gamepad; the picture is the game as it was when the pause opened
+		var shot := Save.snapshot
+		close()
+		BugReport.open_report(shot))
 	_menu.add_button("Hlavní menu", func(): _menu.confirm("Zpět do hlavního menu? Postup od posledního uložení se ztratí.", "Do hlavního menu", _to_menu))
 	_menu.add_button("Ukončit hru", func(): _menu.confirm("Ukončit hru? Postup od posledního uložení se ztratí.", "Ukončit", func(): get_tree().quit()))
 	_menu.back_pressed.connect(close)

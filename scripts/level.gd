@@ -1173,6 +1173,12 @@ func _street_lamps() -> void:
 	var chunk_index := -1
 	while x < END_X + 6.0:
 		var lx := _free_near(x, 1.0, 5.0)
+		if not is_nan(lx) and lx > SCAFFOLD_X + 0.5 and lx < SCAFFOLD_X + 38.5:      # C1: lamps stood in the middle of the Akce Z scaffold's decks: into the nearest gap
+			var best := lx
+			for gx in [5.0, 11.0, 27.0, 33.0]:
+				if absf(SCAFFOLD_X + gx - lx) < absf(best - lx) or best == lx:
+					best = SCAFFOLD_X + gx
+			lx = best
 		# Keep the original lights even where a densely spaced model is removed.
 		if not is_nan(lx) and absf(lx - bus_stop_x) > 2.4 and not (lx > 40.0 and lx < 51.0 and absf(lx - 45.5) < 5.0) and not (lx > 294.0 + EX + ES and lx < 308.0 + EX + ES):
 			_lamp(lx, lx >= 210.0 + EX and k % 2 == 1)
@@ -2571,7 +2577,7 @@ func _layout() -> void:
 	_building_row([["shop_a", 779, "TUZEX"], ["hasicarna", 795, ""], ["trafo", 807, ""]], rng)
 	# 5) second prefab estate with scaffolding ("akce Z")
 	_building_row([["panelak_t5", 821, ""], ["panelak_t6", 835, ""]], rng)
-	_scaffolds(803)
+	_scaffolds(SCAFFOLD_X)
 	_prop("hriste", Vector3(851, 0, -1.0))
 	# 6) family houses again, then the gate
 	_row_family(863, 4, rng)
@@ -2743,6 +2749,8 @@ func _gap_decor(gx: float, rng: RandomNumberGenerator, barricade_x := NAN) -> vo
 			_crate(gx)
 
 # Scaffolding walkway beside the second estate.
+const SCAFFOLD_X := 803.0      # the Akce Z scaffold on the second estate: decks o..o+4, o+6..o+10, o+12..o+26, o+28..o+32, o+34..o+38
+
 func _scaffolds(o: float) -> void:
 	_platform(o, o + 4, 1.1)
 	_platform(o + 6, o + 10, 2.2)
