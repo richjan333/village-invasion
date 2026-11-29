@@ -57,7 +57,7 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	_pieces.resize(SLOTS.size())
 	start_t = _rng.randf_range(1.0, 4.0)
 	# C1: each pile has its own few kinds of junk (every pile used to hold all six bottom kinds and looked like the last one)
-	var b := _pick(BOTTOM + ["beam", "planks", "ladder"], 3 + _rng.randi() % 2)
+	var b := _pick(BOTTOM, 4)      # bulky things below (beams and ladders lying flat made a low pile of sticks that did not read as cover)
 	var t := _pick(TOP + ["gnome"], 3)
 	var top_index := 0
 	for i in SLOTS.size():
