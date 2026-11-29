@@ -10,9 +10,9 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - Návod pro testery: [PRO_TESTERY.txt](PRO_TESTERY.txt) (spuštění, ovládání, F12, Kapitoly, co testovat, problémy).
 - Ověřeno: Linux export ze stejného .pck naběhne, menu → Kapitoly → JZD hraje. Samotné .exe na Windows jsem spustit nemohl.
 
-### Hotový balíček (2026-11-29 16:00)
-`build/Invaze_testing-C1_2026-11-29.zip` (1,01 GB; sha256 začíná `4bc7cf4d…`), vyrobený z čistého klonu commitu `9a4db56`
-(tedy přesně z gitu; v menu vpravo dole je verze „testing-C1 9a4db56“). Obsah: `Invaze.exe`, `Invaze.pck`, `PRO_TESTERY.txt`.
+### Hotový balíček (2026-11-29 16:05)
+`build/Invaze_testing-C1_2026-11-29.zip` (1,01 GB; sha256 začíná `d0986b2e…`), vyrobený z čistého klonu commitu `b4e0f7c`
+(tedy přesně z gitu; v menu vpravo dole je verze „testing-C1 b4e0f7c“). Obsah: `Invaze.exe`, `Invaze.pck`, `PRO_TESTERY.txt`.
 Ověřeno Linux exportem ze stejného klonu: menu, Kapitoly (JZD, Tuzex, Let, Paluba talíře, Přistání), F12 hlášení.
 Nový balíček: `tools/export_windows.sh` (nejlépe v čistém klonu větve – `.import` soubory nejsou v gitu a pracovní kopie může mít jiné nastavení importu).
 
