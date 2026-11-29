@@ -12,6 +12,7 @@ const FLAME_COLOR := Color(1.0, 0.62, 0.26)
 const FADE := 2.5
 
 static var mode := Mode.TORCH          # kept across respawns and zones
+static var hinted := false            # the keys were told once this run
 static var dark_override := -1.0       # dev: --hero-light=<0..1> forces the darkness (screenshots in any zone)
 
 var _player: Player
@@ -41,7 +42,7 @@ func _ready() -> void:
 	add_child(_torch)
 	_glow = OmniLight3D.new()      # a faint spill so Kája himself is not a silhouette
 	_glow.light_color = TORCH_COLOR
-	_glow.omni_range = 3.4
+	_glow.omni_range = 4.0
 	_glow.light_energy = 0.0
 	add_child(_glow)
 	_flame = OmniLight3D.new()
@@ -93,6 +94,11 @@ func _process(delta: float) -> void:
 	if mode != Mode.OFF and not _player.dead:
 		want = darkness_at(_player.global_position.x)
 	_level = move_toward(_level, want, delta / FADE)
+	if not hinted and _level > 0.5 and Game.state == Game.State.PLAY and not _player.locked:      # C1: the keys were never told to the player
+		hinted = true
+		var hud := get_tree().get_first_node_in_group("hud")
+		if hud and hud.has_method("show_hint"):
+			hud.show_hint("Setmělo se: Kája si rozsvítil svítilnu pod hlavní.   L – svítilna / zapalovač   H – zhasnout", 7.0)
 	_apply(delta)
 
 func _apply(delta: float) -> void:
@@ -125,7 +131,7 @@ func _apply(delta: float) -> void:
 		_torch.look_at(_torch.global_position + _dir, Vector3.UP)
 		_torch.light_energy = 12.0 * _level
 		_glow.global_position = base + Vector3(0, 1.2, 0.8)
-		_glow.light_energy = 0.45 * _level
+		_glow.light_energy = 0.9 * _level      # C1: 0.45 left Kája a silhouette in the night forest
 		_torch_body.global_position = muzzle + gun_dir * 0.05
 		_torch_body.look_at(muzzle + gun_dir, Vector3.UP)
 	else:

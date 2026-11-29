@@ -55,6 +55,7 @@ static var _speaker_re := RegEx.create_from_string("^\\p{Lu}[^\\d.!?%,\\n]{1,39}
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("hud")
 	_build()
 	_reticle = Control.new()
 	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE

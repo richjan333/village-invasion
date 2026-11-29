@@ -23,6 +23,7 @@ OVLÁDÁNÍ                    klávesnice + myš          gamepad
   střelba                   levé tlačítko             RT / RB
   přebití                   R                         X
   změna zbraně              Q / kolečko myši          šipka nahoru
+  svítilna / zapalovač      L  (H = zhasnout)
   pauza a menu              Esc                       Start
   HLÁŠENÍ CHYBY             F12                       pauza → Nahlásit chybu
 
