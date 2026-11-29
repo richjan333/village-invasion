@@ -553,6 +553,8 @@ func shoot() -> Dictionary:
 				hits[target] = int(hits.get(target, 0)) + 1
 			elif i < 3:
 				Fx.burst(end, Color(1.0, 0.85, 0.5), 5, 2.5, 0.04, 0.25)
+				if i == 0 and absf(r.normal.y) < 0.6:      # C1: the side view's shots leave a chip in a wall / a car / cover too (the square's arena had them already)
+					HitMarks.add(end, r.normal, false, Color(0, 0, 0, 0), 0.8)
 		if i < 4:
 			var tr_end := end
 			tr_end.z = muzzle.z + minf(absf(end.x - muzzle.x), 14.0) * TRACER_SLOPE      # everyone fires slightly toward the road
