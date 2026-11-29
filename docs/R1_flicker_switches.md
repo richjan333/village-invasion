@@ -1,5 +1,19 @@
 # R1: diagnostika blikajících bodů
 
+## Nález 2026-11-29 (Claude): zdroj je bloom
+Měření: `--write-movie` 300 snímků (30 fps), chůze po poli (`--start=fields --nospawn --god --perfprobe=walk --perf-walk=1`),
+detektor „tyrkysová/černá tečka v bílé záři“ na snímcích 140–300 (`cyan.py` ve scratchpadu, popsán níže).
+- Výchozí stav: **23 ze 160 snímků** má záblesk (na náhodném místě, jen 1 snímek).
+- Beze změny (23): `--no-fx-beams`, `--no-fx-plasma-impact`, `--no-fx-bolts` (22), `--noambient`, `--nobirds`, `--noanimals`,
+  `--hero-light=0`, `--nodust`, `--no-fx-ground-eye`, `--no-fx-ssr`.
+- **`--no-fx-bloom`: 0 ze 160.** Záblesky vyrábí glow prostředí: jednotlivé pixely s extrémní nebo neplatnou (NaN/Inf) hodnotou v HDR,
+  které glow rozmaže do bílého kruhu s ostře ohraničeným tyrkysovým/černým oválkem uprostřed (typický projev NaN).
+- Další krok: najít materiál, který dává NaN/Inf (kandidáti: shader trávy/terénu polí – normalizace nulového vektoru, dělení nulou,
+  `pow` záporného čísla; aditivní motes). Rychlá záplata: v `part2_env.gd` nastavit `glow_hdr_luminance_cap` / `glow_hdr_threshold`
+  (NaN tím ale nezmizí) nebo glow pro pole vypnout – změní vzhled, chce kontrolní snímky.
+- Sonda: `--blink-probe=<snímek>:<x>:<y>` (s `--write-movie`, obraz 1920×1080) vypíše objekty promítnuté do místa záblesku
+  (`scripts/dev/blink_probe.gd`); v místech záblesků byla tráva polí a chmýří, ale vypnutí chmýří nepomohlo → jde o pixelový artefakt, ne objekt.
+
 Příčina není prokázaná. Při porovnávání držet stejné místo, kameru a nastavení a měnit vždy jeden přepínač. Přidává se za `--`, například `godot --path . -- --skipintro --part2=forest --no-fx-static-fireflies`. Vypínače jsou diagnostické a neovlivňují zásahy ani chování střel; mohou dočasně skrýt jejich vizuální upozornění.
 
 | Flag | Vypíná | Kde a omezení |

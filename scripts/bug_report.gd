@@ -18,6 +18,9 @@ var last_dir := ""      # the folder of the last report (tests)
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 120
+	for a in OS.get_cmdline_user_args():      # dev: the R1 blink hunt (scripts/dev/blink_probe.gd)
+		if a.begins_with("--blink-probe="):
+			add_child(load("res://scripts/dev/blink_probe.gd").new())
 	if "--bugreporttest" in OS.get_cmdline_user_args():
 		_self_test.call_deferred()
 

@@ -87,6 +87,11 @@ rozprostřené po mnoha uzlech (`--perf-bisect` nenašel jeden velký zdroj). Na
 - V popředí na začátku JZD (route x ≈ 1724) leží tmavý hranatý kus (nejspíš kámen z `forest_foreground.gd`), čte se jako krabice.
 - Na Windows jsem .exe spustit nemohl; ověřený je Linux export ze stejného .pck z čistého klonu (menu, Kapitoly vč. letu, talíře a přistání, F12).
 
+## Blikající kosočtverce na polích (Rich 2026-11-29 odpoledne)
+Zdroj nalezen, oprava nestihnuta: dělá je **bloom** (glow prostředí). Se zapnutým bloomem 23 záblesků ze 160 snímků, s `--no-fx-bloom` nula;
+deset jiných vypínačů (talíře, střely, ambient, ptáci, zvířata, svítilna, chmýří, oko podzemního vetřelce, SSR) beze změny.
+Podrobnosti a další krok: [R1_flicker_switches.md](R1_flicker_switches.md). Balíček pro testery tuto opravu nemá.
+
 ## Jak se pracovalo (analýza session)
 - **Smyčka:** snímky všech 30 kapitol + snímky ze středu zón + nahrávky scének (`tools/record.sh`, kontaktní archy přes ffmpeg) → nález → oprava → headless test → nový snímek. Nejvíc nálezů daly snímky ze středu zón a kontaktní archy videí (opakování hlášek, prázdný epilog, uvízlý autopilot).
 - **Codex:** kontrola textů (25 nálezů, většina převzata) a dvakrát review větve (5 nálezů, všechny opraveny). Review po menších commitech (`--commit <sha>`) doběhne za pár minut.
