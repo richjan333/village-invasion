@@ -99,6 +99,19 @@ Postup: detektor záblesků na videu (`tools/blink_ab.sh`, `tools/blink_detect.p
 - Model **mopedu Pionýr** (`tools/make_moped.py`) u plotů v 1. části a na dvoře JZD.
 - **Nábojnice**: karabina a pistole vyhazují mosaznou nábojnici, brokovnice při přebíjení dvě červené patrony (`scripts/casings.gd`).
 
+## Druhý večer (Rich: „celý začátek v domě si vem na paškál“, „animace chtějí detaily“)
+- **Úvod v domě:** dům už nevisí v černé prázdnotě – stojí ve vesnici (skutečné domy a stromy ze hry, ranní nebe, plot, paneláky na obzoru), nad vesnicí krouží talíř.
+  Během hledání přeletí talíř nízko nad střechou: měkký kužel světla projede pokoji, dům se otřese, lampy zablikají, rozhlas zapraská, Kája reaguje.
+- Prohledatelná místa mají poskakující „?“; stačí 3 místa (bylo 4), pak Kája vzpomene na půdu. Telefonát jde odklikávat (Enter / mezerník / A).
+- V domě se neukazuje panel „sestřeleno / občané / -4 m“.
+- **Telefon:** ruka se sluchátkem u ucha, loket dopředu a dolů (dřív paže nad hlavou a sluchátko u krku). Šňůra vede k ruce.
+- **Postel:** Kája leží v posteli (vznášel se nad matrací); skutečné modrobílé proužkované pyžamo (`tools/make_pajama_tex.py`), dřív byla „pyžamem“ jen přebarvená bunda.
+- **Flinta přes rameno:** ruce ji už nesvírají nad hlavou, blízká ruka drží řemen. Hledání u postele: dřep před postelí (stál na matraci).
+- **Přebíjení:** brokovnice dolů k pasu s hlavní dolů, karabina a pistole k hrudi, Kája se dívá na zbraň (dřív se přebíjelo v míření u oka).
+- Nové modely: dodávka **Škoda 1203** (`tools/make_van.py`) na JZD a občas na parkovištích. Stopy po kulkách na zdech a autech i v boční ulici.
+- Barikády mají zase objemné krámy vespod (trámy a žebříky naležato dělaly nízké hromady, které nevypadaly jako kryt).
+- Seznam animací a stav: `work/ANIMACE_C1.md`. Headless testy: `tools/run_tests.sh <jména>`.
+
 ## Jak se pracovalo (analýza session)
 - **Smyčka:** snímky všech 30 kapitol + snímky ze středu zón + nahrávky scének (`tools/record.sh`, kontaktní archy přes ffmpeg) → nález → oprava → headless test → nový snímek. Nejvíc nálezů daly snímky ze středu zón a kontaktní archy videí (opakování hlášek, prázdný epilog, uvízlý autopilot).
 - **Codex:** kontrola textů (25 nálezů, většina převzata) a dvakrát review větve (5 nálezů, všechny opraveny). Review po menších commitech (`--commit <sha>`) doběhne za pár minut.
