@@ -67,7 +67,8 @@ func _process(delta: float) -> void:
 			and player.global_position.x > 600.0 and player.global_position.z > -3.0:
 		state = S.CALLED
 		# C4 (playtest): a person to save, not just a noise - the manager is shut in the back room and the howl draws the aliens to him
-		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: ...krrr... tady Pospíšil, vedoucí... zavřel jsem se v zázemí u ústředny... [pískot] ...ten pískot je k nám táhne!!!", 5.0)
+		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: …krrr… tady Pospíšil, vedoucí. Jsem zavřený v zázemí u ústředny…", 4.0)
+		get_tree().create_timer(4.2).timeout.connect(func(): Game.say("REPRODUKTORY OBCHODNÍHO DOMU: …[pískot]… ten pískot je táhne k nám!!!", 3.4))
 		_objective("Vedlejší: vedoucí Pospíšil je zavřený v obchoďáku (volitelné)")
 	if state == S.CALLED and not _busy:
 		if not _entrance_explained and absf(dx) < 6.0 and Game.state == Game.State.PLAY and not player.dead and player.global_position.y < 3.0 and player.global_position.z > -3.0:
@@ -170,7 +171,7 @@ func _enter() -> void:
 	await _fade(1.0, 0.0, 0.5)
 	player.locked = false
 	_prompt(ID_EXIT, MallInterior.room_x0(0) + 0.9, MallInterior.CZ, "odejít z obchoďáku", 1.6)
-	Game.say("KÁJA: Dovnitř. WASD – pohyb, myš – míření. Pískot jde odněkud z zázemí.", 3.8)
+	Game.say("KÁJA: Dovnitř. WASD – pohyb, myš – míření. Pískot jde odněkud ze zázemí.", 3.8)
 	_busy = false
 
 func _exit(done: bool) -> void:
@@ -217,8 +218,10 @@ func _finish() -> void:
 	player.locked = true
 	player.velocity = Vector3.ZERO
 	Sfx.play("pickup", -4.0)
-	Game.say("Kája vytáhl zástrčku z ústředny. Pískot utichl a z reproduktoru ještě zachrčelo: „...Pospíšil, vedoucí. Chlapče, ty jsi mě zachránil! Vem si aspoň tu rohlíkovou přepážku.“", 5.6)
-	await get_tree().create_timer(3.2).timeout
+	Game.say("Kája vytáhl zástrčku z ústředny. Pískot utichl.", 2.6)
+	await get_tree().create_timer(2.8).timeout
+	Game.say("Pospíšil: Chlapče, ty jsi mě zachránil! Vem si aspoň tu rohlíkovou přepážku.", 4.0)
+	await get_tree().create_timer(4.2).timeout
 	player.heal(Player.MAX_HEALTH)
 	Game.say("Zdraví doplněno. Obchoďák je tichý. Jdi dál k ÚV.", 3.0)
 	await get_tree().create_timer(1.4).timeout

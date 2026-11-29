@@ -403,7 +403,7 @@ func _process(delta: float) -> void:
 	if not _jzd_entered and px >= 1736.0:
 		_jzd_entered = true
 		if px < 1800.0:      # only at the farm gate: parts 3-4 (a new Main after the flight, a loaded save) start past it
-			Game.say("Kája: JZD Rudý Říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 3.8)
+			Game.say("Kája: JZD Rudý říjen. Tady dojí teta Boženka… Teto?! Jsi tu?", 3.8)
 	if b and not _bozenka_greeted and absf(px - 1814.6) < 22.0 and not (director and director.is_fighting()):
 		_bozenka_greeted = true
 		_aunt_meets_kaja(b)
@@ -419,7 +419,7 @@ func _aunt_meets_kaja(b: StageActor) -> void:
 	_aunt_t = 18.0      # no small talk over the greeting
 	b.wave(1.6)
 	b.glance_at_hero(4.0)
-	Game.say("Teta Boženka: Kájo! Chlapče zlatá, ty jsi tu! Teta tu drží frontu sama.", 3.6)
+	Game.say("Teta Boženka: Kájo! Chlapče zlatý, ty jsi tu! Teta tu drží frontu sama.", 3.6)
 	await get_tree().create_timer(3.8).timeout
 	Game.say("Kája: Teto! Kde jsou krávy? Na ÚV říkali zahraniční stáž.", 3.4)
 	await get_tree().create_timer(3.6).timeout

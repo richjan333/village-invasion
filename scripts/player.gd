@@ -561,10 +561,14 @@ func shoot() -> Dictionary:
 				Fx.tracer(muzzle, tr_end)
 	for t in hits:
 		if is_instance_valid(t):
+			var foe := t as Enemy
+			var hp0 := foe.hp if foe else 0
 			if bool(_w.get("beam", false)) and (t as Object).has_method("beam_hit"):
 				(t as Object).beam_hit(int(hits[t]) * int(_w.damage))
 			else:
 				(t as Object).take_damage(int(hits[t]) * int(_w.damage))
+			if foe and is_instance_valid(foe) and foe.hp < hp0:
+				Game.hit_confirmed.emit(foe.dead)
 	var beam_shot := bool(_w.get("beam", false))
 	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
@@ -690,7 +694,11 @@ func _arena_shoot() -> Dictionary:
 			Fx.tracer(muzzle, end)
 	for t in hits:
 		if is_instance_valid(t):
+			var foe := t as Enemy
+			var hp0 := foe.hp if foe else 0
 			(t as Object).take_damage(int(hits[t]) * int(_w.damage))
+			if foe and is_instance_valid(foe) and foe.hp < hp0:
+				Game.hit_confirmed.emit(foe.dead)
 	var beam_shot := bool(_w.get("beam", false))
 	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
@@ -734,6 +742,7 @@ func take_damage(amount: int, kind := "") -> void:
 		return
 	if _loco:
 		_loco.flinch(1.0)
+	amount = maxi(1, roundi(amount * Settings.damage_taken()))      # Nastavení → Hra → Obtížnost
 	health = maxi(health - amount, 0)
 	_hurt_cd = 0.4
 	_regen_wait = 2.5
@@ -821,7 +830,7 @@ func _cover(delta: float) -> void:
 		health = mini(health + 1, MAX_HEALTH)
 		_regen_wait = 0.18
 		health_changed.emit(health, MAX_HEALTH)
-	elif not covered and not dead and _since_hurt > CALM_AFTER and health < CALM_REGEN_CAP and Game.state == Game.State.PLAY:
+	elif not covered and not dead and _since_hurt > CALM_AFTER and health < Settings.regen_cap(CALM_REGEN_CAP) and Game.state == Game.State.PLAY:
 		# playtest balance: a few quiet seconds in the open bring back a little health (up to a third), so one bad fight does not end the run; full health still needs cover or a rest
 		_calm_t -= delta
 		if _calm_t <= 0.0:

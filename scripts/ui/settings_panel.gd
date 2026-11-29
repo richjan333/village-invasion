@@ -2,7 +2,7 @@ class_name SettingsPanel
 extends VBoxContainer
 # Sound, graphics and controls (Settings autoload). Changes apply at once and are saved by Settings.
 
-const TABS := ["Zvuk", "Obraz", "Ovládání"]
+const TABS := ["Zvuk", "Obraz", "Ovládání", "Hra"]
 const LABEL_W := 430.0
 
 var _tab := 0
@@ -44,6 +44,7 @@ func _show_tab(i: int) -> void:
 		0: _build_sound()
 		1: _build_video()
 		2: _build_controls()
+		3: _build_game()
 
 # ------------------------------------------------------------------ rows
 
@@ -130,6 +131,15 @@ func _build_video() -> void:
 	_slider("render_scale", "Kvalita vykreslení", 0.5, 1.0, 0.05)
 	_check("shake", "Třesení obrazovky")
 	_reset_button(["window_mode", "resolution", "vsync", "max_fps", "msaa", "render_scale", "shake"])
+
+func _build_game() -> void:
+	_option("difficulty", "Obtížnost", Settings.DIFFICULTIES, [0, 1, 2])
+	var hint := UiKit.label("Snadná: vetřelci ubírají asi polovinu zdraví a v klidu se Kája vyléčí víc. Těžká: zásahy bolí víc. Platí hned, i rozehraná hra.", 22, UiKit.INK_DIM)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(1060, 0)
+	_body.add_child(hint)
+	_check("hit_marker", "Značka zásahu u zaměřovače")
+	_reset_button(["difficulty", "hit_marker"])
 
 func _build_controls() -> void:
 	var hint := UiKit.label("Klikni na pole a stiskni klávesu nebo tlačítko myši. Esc zruší, Delete pole vymaže. Gamepad má pevné rozložení.", 22, UiKit.INK_DIM)

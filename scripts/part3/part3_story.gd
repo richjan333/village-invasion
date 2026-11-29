@@ -87,7 +87,7 @@ func begin(spot := "bozenka") -> void:
 		"les3", "pole3", "letiste":
 			hud.set_objective("Pěšky přes les a pole k letišti JZD.")
 		"vez":
-			hud.set_objective("Vylez na řídící věž. Operátor ví, kde jsou klíče od hangáru.")
+			hud.set_objective("Vylez na řídicí věž. Operátor ví, kde jsou klíče od hangáru.")
 		"hangar":
 			_give_key(false)
 			hud.set_objective("Odemkni hangár (E) a nasedni do Čmeláka.")

@@ -1,7 +1,7 @@
 class_name Part2
 extends RefCounted
 # Part 2 "Tajemství zmizelých krav": after the Committee the hero leaves the square eastwards and walks the estate, the industrial zone, the fields,
-# the forest and ends at the JZD Rudý Říjen. Side view like the street (not the square's top-down arena). Built lazily, under one node.
+# the forest and ends at the JZD Rudý říjen. Side view like the street (not the square's top-down arena). Built lazily, under one node.
 # Design: docs/DESIGN_part2_dukazy_pribeh.md (story), docs/DESIGN_part2_codex.md (technique), docs/PART2_BUILD_GUIDE.md (how to add a zone).
 
 const START := Vector3(1010.0, 0.05, 0.0)
@@ -289,7 +289,7 @@ static func _build_junction(k: Part2Kit, _second := false) -> void:
 	var sk := Part2Kit.new(sign)
 	sk.cyl(Vector3(0, 1.5, 0), 0.12, 3, Color("65563f"), false)
 	sk.box(Vector3(0, 2.6, 0), Vector3(5.4, 0.75, 0.14), Color("e2d3a2"), Color("e2d3a2"), 0.15)      # a faint glow: readable against the low sun
-	sk.label("JZD Rudý Říjen →", Vector3(0, 2.6, 0.08), 64, 0.004, Color("2e3328"), Color("e2d3a2"))
+	sk.label("JZD Rudý říjen →", Vector3(0, 2.6, 0.08), 64, 0.004, Color("2e3328"), Color("e2d3a2"))
 	preload("res://scripts/part2/zones/fields_crossroads.gd").build(k, 0.0, JUNCTION_X)      # shrine and limes, signpost, churn stand, puddles, the dropped bicycle
 	# Batch this shared static patch just like the zone author's scenery chunks.
 	ZoneFields.Scenery._merge(k)

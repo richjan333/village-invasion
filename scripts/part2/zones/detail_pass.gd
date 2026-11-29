@@ -21,6 +21,17 @@ static var _amp := 0.0      # terrain amplitude of the zone being dressed (0 = f
 static var dawn := false    # part 3 (morning): mushroom caps do not glow
 static var _feeders := 0    # part 2 forest (playtest 2026-11-09): at most three deer feeding racks, each in its own depth lane, and one wayside cross
 static var _crosses := 0
+# Landmarks behind the field lane (playtest C1: two shrines a few metres apart beside the signpost read as copy-paste):
+# the last x each was put at; a closer roll becomes plain field markers instead.
+static var _landmark_x := {}
+const LANDMARK_GAP := {"shrine": 120.0, "scarecrow": 45.0, "beehives": 70.0}
+
+static func _landmark_ok(kind: String, x: float) -> bool:
+	# the fills run forward in x; an x behind the last one is a new build of the world (a reload), not a neighbour
+	if _landmark_x.has(kind) and x > float(_landmark_x[kind]) and x - float(_landmark_x[kind]) < float(LANDMARK_GAP[kind]):
+		return false
+	_landmark_x[kind] = x
+	return true
 const FEEDER_Z := [-3.9, -5.4, -6.9]
 
 static func set_amp(amp: float) -> void:      # part 3 (P3Details) reuses the fills over its own stretches
@@ -413,7 +424,10 @@ static func fields_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 	while x < xb:
 		var bz := -3.6 - _rx(rng, 0.0, 2.8)
 		var by := _y(x, bz)
-		match rng.randi() % 7:
+		var roll := rng.randi() % 7
+		if (roll == 1 and not _landmark_ok("scarecrow", x)) or (roll == 2 and not _landmark_ok("shrine", x)) or (roll == 3 and not _landmark_ok("beehives", x)):
+			roll = 0
+		match roll:
 			0:
 				d.cyl(Vector3(x, by + 0.5, bz), 0.06, 1.0, Color("e4e0d0"), false)
 				d.cyl(Vector3(x, by + 0.85, bz), 0.065, 0.2, RED, false)

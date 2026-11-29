@@ -92,5 +92,5 @@ static func _sign(k: Part2Kit, junction: float) -> void:
 	sk.box(Vector3(junction + 4.6, 2.7, -3.55), Vector3(5.4, 0.75, 0.14), Color("d1bd82"))
 	sk.box(Vector3(junction + 4.6, 1.8, -3.55), Vector3(3.5, 0.52, 0.14), Color("b5aa7c"))
 	Scenery._merge(sk)
-	k.label("JZD Rudý Říjen →", Vector3(junction + 4.6, 2.7, -3.43), 64, 0.004, Color("343e32"), Color("dbc999"))
+	k.label("JZD Rudý říjen →", Vector3(junction + 4.6, 2.7, -3.43), 64, 0.004, Color("343e32"), Color("dbc999"))
 	k.label("LES  •  1 km", Vector3(junction + 4.6, 1.8, -3.43), 48, 0.004, Color("343e32"), Color("c9bd91"))

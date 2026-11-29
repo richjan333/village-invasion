@@ -215,7 +215,7 @@ func _arrival() -> void:
 	await hud.card_in("4. část – Talíř", "Hřbet mateřské lodi", "Čmelák stojí na přistávací ploše. Někde pod podlahou je osmdesát krav.", 0.6, 3.4)
 	await hud.card_out(0.9)
 	var lines := [
-		["Kája: Tak. Dole samé mraky, nahoře večerní obloha a přede mnou vchod. Normální úterý.", 3.6],
+		["Kája: Tak. Dole samé mraky, nahoře večerní obloha a přede mnou vchod. Normální sobota.", 3.6],
 		["Kája: Čmeláku, nikam nelétej. Vrátím se i s kravama.", 3.0],
 	]
 	for l in lines:
@@ -308,7 +308,7 @@ func _cow_panel() -> void:
 	cam.focus_pos = Vector2(Part2.world_x(Part4Build.COW_PANEL_X + 6.0), 3.0)
 	cam.focus_dist = 14.0
 	var lines := [
-		["Kája: Třista krav ve skleněných koulích. Tamta vedle žvýká.", 3.2],
+		["Kája: Osmdesát krav ve skleněných koulích. Tamta vedle žvýká.", 3.2],
 		["Kája: Zkusím to paprskometem. Když ji zvednu, možná se ta bublina otevře…", 3.6],
 	]
 	for l in lines:
@@ -469,7 +469,8 @@ func _boss_defeated() -> void:
 	var lines := [
 		["Velitel: Vyřízeno… Jak nepříjemné.", 2.4],
 		["Kája: Teď mi vysvětli, proč zrovna krávy.", 2.6],
-		["Velitel: Vaše hlášení. Podle statistik jsou nejvýkonnější obyvatelé planety krávy. Dojnice Jarmila, plán splněn na stočtyřicet procent.", 5.4],
+		["Velitel: Vaše hlášení. Podle statistik jsou nejvýkonnější obyvatelé planety krávy.", 3.8],
+		["Velitel: Dojnice Jarmila, plán splněn na sto čtyřicet procent.", 3.2],
 		["Kája: …To jsou čísla z JZD. Těm nikdo nevěřil ani v JZD.", 3.4],
 		["Velitel: My jsme je ověřit nemohli. Tak jsme unášeli elitu.", 3.2],
 		["Kája: Dej mi ovládání lodi. Vracíme je domů.", 2.8],

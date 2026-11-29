@@ -80,7 +80,7 @@ func _beam(main: Node, pieces: Part2Setpieces) -> void:
 
 func _finale(main: Node, f: JzdFinale) -> void:
 	var p: Player = main.player
-	p.global_position = Vector3(1835, 0.05, 0)
+	p.global_position = Vector3(Part2.world_x(1835), 0.05, 0)      # the farm is in frame B: world x, not route x
 	main.cam.snap()
 	await get_tree().physics_frame
 	f.advance(0.02)
@@ -96,7 +96,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	check(p.global_position.x == Part2.world_x(1744.0) and Game.kills == saved_kills, "checkpoint returns to gate without duplicate kills")
 	f = pieces.finale
 	f.set_physics_process(false)
-	p.global_position.x = 1835
+	p.global_position.x = Part2.world_x(1835)
 	main.cam.snap()
 	f.advance(0.02)
 	f.advance(7.9)
@@ -118,7 +118,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 	await get_tree().create_timer(4.5).timeout      # the saucer swoops in on the real clock
 	for stage in 3:
 		check(f.stage == stage and f.shield_up and not f.lifting(), "stage starts behind the shield")
-		p.global_position.x = 1850 + stage * 30
+		p.global_position.x = Part2.world_x(1850 + stage * 30)
 		main.cam.snap()
 		await get_tree().physics_frame
 		await get_tree().physics_frame
@@ -163,7 +163,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 		await get_tree().create_timer(0.5).timeout
 		waited += 0.5
 	Game.caption.disconnect(on_caption)
-	print("FINALETEST epilogue took %.1fs, %d captions" % [waited, said.size()])
+	print("FINALETEST epilogue took %.1fs, %d captions: %s" % [waited, said.size(), " | ".join(said)])
 	check(f.rescued == 3, "three cows rescued")
 	check(f.gate.position.y > 4, "cage opens")
 	check(f.saucer.position.y > 20 and f.saucer.scale.x < 0.5, "saucer departs toward the mothership")
@@ -176,6 +176,7 @@ func _finale(main: Node, f: JzdFinale) -> void:
 		if String(c.name).begins_with("EpilogueShip"):
 			ships += 1
 	check(ships >= 2, "nothing answers from the clouds (%d silhouettes)" % ships)
-	check(f.state == JzdFinale.State.DONE and Game.state == Game.State.WIN, "part ends in WIN")
+	await get_tree().process_frame      # the finale hands over to part 3 (begin_part3, deferred): no WIN screen since part 3 exists
+	check(f.state == JzdFinale.State.DONE and Game.part3, "part 2 ends by going on into part 3")
 	check(main.evidence.found.size() <= 3, "unexpected notebook entry at rescue")
 	check(main.hud._card != null, "chapter ending card")

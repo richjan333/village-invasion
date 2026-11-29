@@ -48,7 +48,7 @@ static func _signpost(k: Part2Kit, j: float) -> void:
 	var ck := Scenery._chunk(k, "KrizovatkaRozcestnik")
 	ck.cyl(Vector3(px, py + 1.4, pz), 0.07, 2.8, Color("5c4630"), false)
 	ck.box(Vector3(px, py + 2.84, pz), Vector3(0.22, 0.08, 0.22), Color("3e2f20"))      # the little cap
-	var boards := [["↑  JZD Rudý Říjen  3 km", 2.45, 0.35, 1], ["↑  Les  1 km", 2.0, 0.0, 1], ["←  Obec  2 km", 1.55, -0.35, -1]]
+	var boards := [["↑  JZD Rudý říjen  3 km", 2.45, 0.35, 1], ["↑  Les  1 km", 2.0, 0.0, 1], ["←  Obec  2 km", 1.55, -0.35, -1]]
 	for b in boards:
 		var y: float = py + float(b[1])
 		var off: float = float(b[2])

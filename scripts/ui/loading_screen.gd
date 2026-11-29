@@ -38,7 +38,7 @@ const TIPS_PART := {
 	1: ["Barikády chrání ulici. Bez sousedů by to nešlo.", "Střechy a okna jsou tvoje výhoda. Vetřelci se šplhat neučili."],
 	2: ["Odpočívadla ukládají hru. Neboj se k nim vrátit.", "Krávy nezmizely samy. Hledej stopy."],
 	3: ["Tetička Boženka ví víc, než říká.", "Zetor je pomalý, ale vydrží všechno."],
-	4: ["Na lodi je tma, hučení a hlavně krávy. Hodně krav.", "Reaktor se nedá střílet donekonečna. Hledej jiný způsob."],
+	4: ["Na lodi je tma, hučení a hlavně krávy. Hodně krav.", "Cestu dole v reaktoru hlídá paprsek. Přejdi věž přes patra."],
 }
 
 var _root: Control

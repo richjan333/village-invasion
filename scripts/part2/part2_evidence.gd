@@ -169,7 +169,7 @@ func _journal_text() -> String:
 	return "\n".join(lines)
 
 func _zone_name(id: String) -> String:
-	return String({"estate": "sídliště", "industry": "průmyslová zóna", "fields": "pole", "forest": "les", "jzd": "JZD Rudý Říjen"}.get(id, "dál na trase"))
+	return String({"estate": "sídliště", "industry": "průmyslová zóna", "fields": "pole", "forest": "les", "jzd": "JZD Rudý říjen"}.get(id, "dál na trase"))
 
 # Called by Main when E is pressed next to an interactable "clue_*".
 func interact(it: Dictionary) -> bool:

@@ -469,6 +469,17 @@ func recap_text() -> String:
 		return "Kája: Důkazy jsem minul, ale tohle mi stačí. Vidím to na vlastní oči."
 	return "Kája: %s – a teď to vidím na vlastní oči. Všechno do sebe zapadá." % "; ".join(parts)
 
+# recap_text() said as bubbles of a readable length: the clues found, then the conclusion.
+func recap_lines() -> Array[String]:
+	var parts: Array[String] = []
+	for id in ["d1", "d2", "d3"]:
+		if id in evidence.found:
+			parts.append(String(RECAP[id]))
+	if parts.is_empty():
+		return [recap_text()]
+	var clues := "; ".join(parts)
+	return ["Kája: " + clues.substr(0, 1).to_upper() + clues.substr(1) + "…", "Kája: A teď to vidím na vlastní oči. Všechno do sebe zapadá."]
+
 # The report depends on the three notebook entries.
 func report_edit(count: int) -> String:
 	if count >= 3:
@@ -515,12 +526,12 @@ func _epilogue() -> void:
 	_answer_from_the_clouds()
 	await _frame_dialogue()
 	await _pause(3.0)
-	Game.say("Teta Boženka: Tři? Kájo, ráno jich bylo osmdesát!", 3.4)
+	Game.say("Teta Boženka: Tři? Kájo, ráno jich bylo třiaosmdesát!", 3.4)
 	await _pause(3.8)
-	var recap := recap_text()
-	var reading_time := clampf(recap.length() / 22.0, 4.0, 14.0)
-	Game.say(recap, reading_time)
-	await _pause(reading_time + 0.4)
+	for recap in recap_lines():      # the clues first, then what they add up to: one bubble each stays readable
+		var reading_time := clampf(recap.length() / 22.0, 3.0, 8.0)
+		Game.say(recap, reading_time)
+		await _pause(reading_time + 0.3)
 	Game.say("Kája: Krávy unášejí mimozemšťané.", 3.0)
 	await _pause(3.3)
 	Game.say("Teta Boženka: No jo, ale proč zrovna krávy?", 3.2)
@@ -535,6 +546,13 @@ func _epilogue() -> void:
 func _frame_dialogue() -> void:
 	var bx := Part2Cast.BOZENKA_AT.x
 	var target := Part2.world_x(bx + 5.5)
+	var far := absf(target - player.global_position.x)
+	if far > 12.0:      # a long walk back to the window is dead air after the radio line: a short dip to black, and he is near her
+		await hud.fade_black(1.0, 0.35)
+		player.global_position.x = target + signf(player.global_position.x - target) * 7.0
+		if camera.has_method("snap"):
+			camera.snap()
+		hud.fade_black(0.0, 0.45)
 	var duration := absf(target - player.global_position.x) / 3.0
 	player.turn_to(-1 if target < player.global_position.x else 1, 0.2)
 	player.script_speed = 3.0

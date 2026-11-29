@@ -11,6 +11,7 @@ const LINES := [
 	["TAJEMNÍK", "Vetřelci jsou vedeni jako zvýšená návštěvnost."],
 	["ZAPISOVATELKA", "Do zápisu: kulturní výměna se zahraničím probíhá plánovaně."],
 	["PŘEDSEDA", "Soudruhu, krávy zmizely. Všechny. A my nevíme kam."],
+	["TAJEMNÍK", "Oficiálně jsou na zahraniční stáži."],
 	["TAJEMNÍK", "Podle pětiletého plánu jsou krávy strategická surovina."],
 	["ZAPISOVATELKA", "A bez nich nesplníme plán na sto deset procent."],
 	["KÁJA", "A to mám jako… já?"],
@@ -198,7 +199,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 		_walk(OUTSIDE, 2.8)
 		await _pause(2.3)
 	if is_instance_valid(hud):
-		await hud.card_in("1. část – KONEC", "2. část: Tajemství zmizelých krav", "", 0.5, 1.6)
+		await hud.card_in("1. část – KONEC", "2. část: Kam zmizely krávy?", "", 0.5, 1.6)
 	_release_hero()
 	_cam.current = false
 	_old_cam.current = true

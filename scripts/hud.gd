@@ -62,6 +62,7 @@ func _ready() -> void:
 	_reticle.draw.connect(_draw_reticle)
 	add_child(_reticle)
 	Game.caption.connect(show_caption)
+	Game.hit_confirmed.connect(_on_hit)
 	Game.zone_changed.connect(_on_zone)
 	Game.state_changed.connect(_on_state)
 
@@ -74,9 +75,27 @@ func _ready() -> void:
 # Light reticle that replaces the OS cursor while playing: a thin ring with four ticks and a dot, drawn on the mouse position.
 var _reticle: Control
 
+var _hit_t := 0.0          # the hit marker is showing (seconds left)
+var _hit_kill := false
+
+func _on_hit(kill: bool) -> void:
+	if not Settings.get_value("hit_marker"):
+		return
+	_hit_kill = kill or (_hit_kill and _hit_t > 0.0)
+	_hit_t = 0.32 if _hit_kill else 0.16
+	_reticle.queue_redraw()
+
 func _draw_reticle() -> void:
 	var c := Color(1.0, 0.9, 0.15, 1.0)      # bright yellow with a thick dark outline: reads on the sky, the facades and the road alike
 	var d := Color(0.0, 0.0, 0.0, 0.9)
+	if _hit_t > 0.0:      # hit marker: four short diagonal strokes outside the ring, white for a hit, red and wider for a kill
+		var hc := Color(1.0, 0.25, 0.2) if _hit_kill else Color(1.0, 1.0, 1.0)
+		var r0 := 30.0 if _hit_kill else 27.0
+		var r1 := r0 + (16.0 if _hit_kill else 11.0)
+		for pass_i in 2:
+			for a in 4:
+				var v := Vector2.RIGHT.rotated(PI * 0.25 + a * PI * 0.5)
+				_reticle.draw_line(v * r0, v * r1, d if pass_i == 0 else hc, (7.5 if pass_i == 0 else 4.0), true)
 	for pass_i in 2:
 		var col := d if pass_i == 0 else c
 		var w := 7.0 if pass_i == 0 else 3.5
@@ -360,7 +379,13 @@ func _process(delta: float) -> void:
 		route_position = float(player.get_meta("hud_x"))
 	var metres := roundi(route_position)
 	# Format stats: label name + value, right-aligned
-	_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
+	if Game.part2:      # the villagers to protect are part 1's; behind the Committee the counter only stood still
+		_stats_label.text = "SESTŘELENO %d\nVZDÁLENOST %d m" % [Game.kills, metres]
+	else:
+		_stats_label.text = "SESTŘELENO %d\nOBČANÉ %d/%d\nVZDÁLENOST %d m" % [Game.kills, Game.npcs_alive, Game.npcs_total, metres]
+	if _hit_t > 0.0:
+		_hit_t = maxf(_hit_t - delta, 0.0)
+		_reticle.queue_redraw()
 
 	# Update reload progress
 	if _ammo_reload:

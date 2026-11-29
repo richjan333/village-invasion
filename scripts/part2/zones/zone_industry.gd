@@ -31,7 +31,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		{"x": 1214.0, "text": "Elektrikář Kuba: Hej, Kájo! Jestli ti nahoře zhasne, nevolej mě. Já tu nejsem."},
 		{"x": 1232.0, "text": "Elektrikář Kuba: Tady! Pod lávkou! Pojistky mi hoří od čtvrtka a oni to zvou výroba."},
 		{"x": 1242.0, "text": "Elektrikář Kuba: Za jízdy ho přeskoč! Až zabrzdí, ber ho z boku."},
-		{"x": 1272.0, "text": "Vrátný Novotný: Kdo je? Aha, Kája. Tak to je jiné, vás znám, tak projděte. Jenom to nikomu neříkejte."},
+		{"x": 1272.0, "text": "Vrátný Novotný: Kdo je? Aha, Kája. Tak to je jiné, tebe znám, tak projdi. Jenom to nikomu neříkej."},
 		{"x": 1282.0, "text": "Novotný: Všimli jsme si světla. Ale nikdo neměl propustku, tak jsme neřešili."},
 		{"x": 1285.0, "text": "Kája: Světlo mělo mít propustku?"},
 		{"x": 1289.0, "text": "Novotný: Já je nepustil. Já jen nechal."},
@@ -39,7 +39,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		{"x": 1283.0, "range": 10.0, "text": "Novotný: Propustku ukaž, pak můžeš utíkat."},
 		{"x": 1288.0, "range": 10.0, "text": "Novotný: Kuba říká, že proud mizí. Socialistický proud přece nemizí!"},
 		{"x": 1292.0, "range": 10.0, "text": "Novotný: Střelba u haly? Dobře, aspoň se pracuje."},
-		{"x": 1293.0, "text": "Elektrikář Kuba: V listopadu po půlnoci dvacetkrát větší odběr. Vedení přes pole k JZD drží dvě stě kilowatt ve tmě."},
+		{"x": 1293.0, "text": "Elektrikář Kuba: Každou noc po půlnoci dvacetkrát větší odběr. Vedení přes pole k JZD táhne dvě stě kilowatt."},
 		{"x": 1298.0, "text": "Elektrikář Kuba: Ty odběry sedí přesně na časy, kdy zmizely krávy."},
 	]
 	k.root.add_child(life)
@@ -371,7 +371,7 @@ static func evidence() -> Dictionary:
 	return {"id": "d2", "x": 1284.0, "y": 0.0,
 		"text": "Kubův list odběru: po půlnoci čerpá vedení k JZD dvacetkrát víc proudu než přes den.",
 		"line": "Kája: Po půlnoci vede k JZD dvacetkrát víc proudu než přes den.",
-		"next": "Sleduj vedení přes pole k JZD Rudý Říjen. 4 km →"}
+		"next": "Sleduj vedení přes pole k JZD Rudý říjen. 4 km →"}
 
 # Transition from the estate: a last tape-marked barricade held by neighbours with armbands, and a distant fight in the factory backdrop
 # (flashes, tracers, smoke at z <= -24, well behind the halls) that has nothing to do with the hero.

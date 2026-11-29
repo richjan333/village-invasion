@@ -9,11 +9,22 @@ const BUS_SFX := "Efekty"
 const DEFAULTS := {
 	"master": 1.0, "music": 1.0, "sfx": 1.0,
 	"window_mode": 0, "resolution": 2, "vsync": true, "max_fps": 0, "msaa": 2, "render_scale": 1.0, "shake": true,
+	"difficulty": 1, "hit_marker": true,
 }
 const RESOLUTIONS := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const WINDOW_MODES := ["Okno", "Celá obrazovka"]
 const FPS_CAPS := [0, 60, 120, 144]
 const MSAA_LEVELS := [0, 2, 4, 8]
+const DIFFICULTIES := ["Snadná", "Normální", "Těžká"]
+const DAMAGE_TAKEN := [0.55, 1.0, 1.4]      # what an alien's hit takes off Kája, per difficulty
+const REGEN_CAP := [60, 35, 25]             # open-air regeneration stops at this health (Player.CALM_REGEN_CAP is the normal one)
+
+func damage_taken() -> float:
+	return float(DAMAGE_TAKEN[clampi(int(values.get("difficulty", 1)), 0, 2)])
+
+func regen_cap(normal: int) -> int:
+	var d := clampi(int(values.get("difficulty", 1)), 0, 2)
+	return normal if d == 1 else int(REGEN_CAP[d])
 
 # Actions the player may rebind (keyboard and mouse; the gamepad layout stays as GameInput made it). Up to SLOTS bindings each.
 const SLOTS := 3

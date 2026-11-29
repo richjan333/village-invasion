@@ -122,7 +122,7 @@ const Life = preload("res://scripts/part2/zones/estate_life.gd")
 
 # A sign on two legs facing the camera.
 static func signpost(k: Part2Kit, x: float, z: float, text: String, board := Color("d1bd82"), ink := Color("343e32")) -> void:
-	k.cyl(Vector3(x - 1.2, 1.2, z), 0.08, 2.4, WOOD, false)
-	k.cyl(Vector3(x + 1.2, 1.2, z), 0.08, 2.4, WOOD, false)
+	k.cyl(Vector3(x - 1.2, 1.2, z - 0.13), 0.08, 2.4, WOOD, false)      # behind the board: in front they cut through the text
+	k.cyl(Vector3(x + 1.2, 1.2, z - 0.13), 0.08, 2.4, WOOD, false)
 	k.box(Vector3(x, 2.1, z), Vector3(3.2, 0.9, 0.1), board)
 	k.label(text, Vector3(x, 2.1, z + 0.07), 52, 0.0038, ink, board.lightened(0.15))

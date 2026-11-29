@@ -125,7 +125,7 @@ func begin() -> void:
 	_make_duvet()
 	_make_zzz()
 	if not "--skipcard" in OS.get_cmdline_user_args():
-		await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Z rádia hlásí cvičný poplach. Nad vesnicí se ale snáší stříbrné talíře a strejda Milan to pochopil jako první.", 0.8, 3.6)
+		await hud.card_in("Lhota", "11. května 1984, 6:47", "Kája ještě spí. Rádio hlásí cvičný poplach. Nad vesnicí se snášejí stříbrné talíře a strejda Milan už ví, že to cvičení není.", 0.8, 4.6)
 	if _aborted:
 		return
 	Sfx.start_loop("phone", -3.0)
@@ -456,7 +456,7 @@ func _answer_phone() -> void:
 	await _wait(3.2)
 	Game.say("STRÝC MILAN (telefon): Kájo! Konečně! Už deset minut ti to zvoním! Vstávej a podívej se z okna!", 4.2)
 	await _wait(4.4)
-	Game.say("KÁJA: Z okna? Strejdo, vždyť je teprve čtvrt na sedm…", 3.0)
+	Game.say("KÁJA: Z okna? Strejdo, vždyť ještě není ani sedm…", 3.0)
 	await _wait(3.2)
 	Game.say("PANÍ NOVÁKOVÁ (na lince): Pane Milane, neblázněte, v rádiu říkali cvičný poplach.", 3.6)
 	await _wait(3.8)

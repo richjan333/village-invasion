@@ -1,6 +1,16 @@
-# Průběh práce – přehled úloh (Claude, lokálně na Decku, větev `odbocky`)
+# Průběh práce – přehled úloh (Claude, lokálně na Decku; aktuálně větev `testing-C1`)
 
 Aktualizuji průběžně. „Běží“ = proces na pozadí, „Čeká“ = fronta, „Hotovo“ = commitnuto.
+
+## testing-C1 (2026-11-29, Claude samostatně do 17:00, z testing-v4)
+Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovorů, Blender kde třeba, mechaniky, Windows build pro testery; push na Giteu i GitHub povolen.
+- [x] 440106d Kapitoly v menu, F12 hlášení chyby, cheaty jen v debug buildu, export Windows (šablony 4.7.1 staženy), PRO_TESTERY.txt
+- [x] Export ověřen: zip 989 MB, Linux build ze stejného .pck naběhne z menu → Kapitoly → JZD
+- [x] Úkol HUD „Sousedé staví barikády“ se po startu dál v příběhu už neukazuje; OBČANÉ jen v 1. části
+- [x] Zásahový kříž (bílý zásah, červený zabití), Nastavení → Hra: obtížnost Snadná/Normální/Těžká
+- [x] Codex: kontrola dialogů (work/codex_dialogy_c1_report.md) → opraveno: krávy 83/80, „zahraniční stáž“ zazní na ÚV, čas 6:47, sobota, tykání Novotného, dlouhé repliky rozděleny, překlepy
+- [x] finaletest: test stavěl Káju mimo farmu (route místo world x); epilog: dlouhá chůze k oknu → stmívačka; shrnutí stop ve dvou bublinách
+- Běží: snímková prohlídka 30 kapitol (scratchpad tour1)
 
 ## Běží (pozadí)
 - Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.

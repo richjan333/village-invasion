@@ -580,7 +580,7 @@ func _finale() -> void:
 	await get_tree().create_timer(1.6).timeout
 	beam.visible = false
 	_say("Boženka: Osmdesát jedna, osmdesát dvě… Jedna ve skafandru! Ta si rozmyslí, co po nás chce.", 5.0)
-	await get_tree().create_timer(3.4).timeout
+	await get_tree().create_timer(5.0).timeout
 	_say("Kája: Teď už stačí všechno vysvětlit předsedovi. Hodně štěstí nám.", 4.0)
 	await get_tree().create_timer(4.0).timeout
 	_end_card()
@@ -588,9 +588,9 @@ func _finale() -> void:
 # The ending (Rich picked variant 1 of docs/DESIGN_part3_talir.md §6): the chairman writes the saucer into the records, the sign by the pen finally
 # tells the truth, the newspapers report a good harvest, and something big flashes over the forest. Pages fade one after another, then KONEC.
 const END_PAGES := [
-	"ZÁPIS DO EVIDENCE\n\nRáno přijel předseda z ÚV. Dvakrát obešel talíř, poklepal na něj a otevřel knihu.\n\n„Zemědělský stroj, jeden kus. Pořízeno z vlastních zdrojů. Zásluhy si zapíšu osobně.“",
-	"Cedule u ohrady konečně platí:\n\nSTAV DOBYTKA ODPOVÍDÁ EVIDENCI.\n\nBoženka doí. Jarmila ve skafandru žvýká.",
-	"ZEMĚDĚLSKÉ NOVINY\n\nÚSPĚŠNÁ SKLIZEŇ V JZD RUDÝ ŘÍJEN\nPlán splněn na 140 %, dojnice Jarmila vzorným pracovníkem.\n\nO vetřelcích ani slovo.\n\nKája noviny složil a strčil do kapsy.",
+	"ZÁPIS DO EVIDENCE\n\nRáno přijel předseda z ÚV, obešel talíř a zapsal:\n\n„Zemědělský stroj, 1 ks. Pořízen z vlastních zdrojů. Zásluhy si zapíšu osobně.“",
+	"Cedule u ohrady konečně platí:\n\nSTAV DOBYTKA ODPOVÍDÁ EVIDENCI.\n\nBoženka dojí. Jarmila ve skafandru žvýká.",
+	"ZEMĚDĚLSKÉ NOVINY\n\nÚSPĚŠNÁ SKLIZEŇ V JZD RUDÝ ŘÍJEN\nPlán splněn na 140 %. Dojnice Jarmila vzornou pracovnicí.\n\nO vetřelcích ani slovo.",
 ]
 
 func _end_card() -> void:
@@ -603,7 +603,7 @@ func _end_card() -> void:
 		_card_label.text = page
 		var tw := create_tween()
 		tw.tween_property(_card_label, "modulate:a", 1.0, 0.8)
-		tw.tween_interval(4.8)
+		tw.tween_interval(clampf(page.length() / 26.0, 4.8, 7.0))      # long pages stay up long enough to read
 		tw.tween_property(_card_label, "modulate:a", 0.0, 0.8)
 		await tw.finished
 	_flash_over_forest()
