@@ -81,6 +81,12 @@ func _blob(pos: Vector3, r: Vector3, c: Color) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
+func _layer2(n: Node) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = 2
+	for c in n.get_children():
+		_layer2(c)
+
 func _ready() -> void:
 	# the sky: one big quad far behind
 	var sky := MeshInstance3D.new()
@@ -106,37 +112,44 @@ func _ready() -> void:
 	for y in [0.35, 0.8]:
 		_box(Vector3(HOUSE_X - 26.0, y, 1.6), Vector3(16.0, 0.06, 0.05), Color(0.55, 0.5, 0.46))
 		_box(Vector3(HOUSE_X + 23.0, y, 1.6), Vector3(26.0, 0.06, 0.05), Color(0.55, 0.5, 0.46))
-	# the neighbours' houses: dark outlines with a pitched roof, a lit window here and there
-	var house_col := Color(0.86, 0.8, 0.68)      # the neighbours' cream render and terracotta roofs, a little hazed by distance
-	var roof_col := Color(0.66, 0.38, 0.3)
+	# the neighbours' houses and gardens: the game's own models, lit by a morning sun of their own (layer 2: the cutaway's
+	# interior keeps its lamp light), the farther ones paler in the haze
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35.0, -40.0, 0.0)
+	sun.light_color = Color(1.0, 0.92, 0.8)
+	sun.light_energy = 1.1
+	sun.light_cull_mask = 2
+	sun.shadow_enabled = false
+	add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-20.0, 140.0, 0.0)
+	fill.light_color = Color(0.7, 0.8, 1.0)
+	fill.light_energy = 0.45
+	fill.light_cull_mask = 2
+	add_child(fill)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 711
-	for spec in [[-40.0, -22.0, 8.0], [-58.0, -30.0, 9.0], [16.0, -22.0, 8.5], [34.0, -28.0, 9.0], [-26.0, -36.0, 7.5], [4.0, -38.0, 8.0], [48.0, -36.0, 8.0], [-14.0, -46.0, 7.0]]:
-		var hx: float = spec[0]
-		var hz: float = spec[1]
-		var w: float = spec[2]
-		var h := rng.randf_range(4.5, 6.0)
-		var haze := clampf((-hz - 20.0) / 30.0, 0.0, 1.0) * 0.45      # farther = paler and bluer
-		var wall := house_col.lerp(Color(0.74, 0.8, 0.88), haze)
-		var roof := roof_col.lerp(Color(0.74, 0.8, 0.88), haze)
-		_box(Vector3(hx, h / 2.0, hz), Vector3(w, h, 7.0), wall)
-		for s in [-1.0, 1.0]:
-			_box(Vector3(hx + s * w * 0.26, h + 1.25, hz), Vector3(w * 0.62, 0.3, 7.4), roof, s * -0.55)
-		_box(Vector3(hx + w * 0.25, h + 2.2, hz), Vector3(0.6, 1.4, 0.6), roof.darkened(0.2))      # chimney
-		for k in 3:
-			for row in 2:      # windows, one lit here and there (people up early: the loudspeaker woke them)
-				var wx := hx + (k - 1) * w * 0.3
-				var wy := 1.6 + row * 2.2
-				if wy > h - 1.0:
-					continue
-				var glass := Color(1.0, 0.85, 0.55) if rng.randf() < 0.2 else Color(0.36, 0.42, 0.52).lerp(Color(0.74, 0.8, 0.88), haze)
-				_box(Vector3(wx, wy, hz + 3.55), Vector3(0.9, 1.0, 0.05), glass)
-	# trees: dark round crowns on trunks
-	for tx in [-28.0, -42.0, -60.0, 6.0, 20.0, 36.0, 52.0, -14.0, -2.0]:
-		var tz := rng.randf_range(-20.0, -14.0) if absf(tx - HOUSE_X) < 14.0 else rng.randf_range(-12.0, -6.0)
-		var th := rng.randf_range(3.0, 4.5)
-		_box(Vector3(tx, th / 2.0, tz), Vector3(0.35, th, 0.35), Color(0.4, 0.3, 0.22))
-		_blob(Vector3(tx, th + 1.6, tz), Vector3(2.4, 2.2, 2.2) * rng.randf_range(0.9, 1.3), Color(0.3, 0.46, 0.27).lerp(Color(0.6, 0.7, 0.7), clampf(-tz / 40.0, 0.0, 0.5)))
+	var family := ["house_a", "house_b", "house_c", "house_d", "house_e", "house_f", "house_g", "house_h"]
+	var spots := [[-34.0, -14.0], [-50.0, -20.0], [-66.0, -16.0], [16.0, -14.0], [31.0, -20.0], [47.0, -16.0], [-22.0, -30.0], [2.0, -32.0], [-40.0, -38.0], [24.0, -40.0]]
+	for i in spots.size():
+		var m := Art.model(family[(i * 3 + 1) % family.size()], true)
+		if m == null:
+			continue
+		m.position = Vector3(spots[i][0], 0.0, spots[i][1])
+		m.rotation_degrees.y = rng.randf_range(-8.0, 8.0)
+		add_child(m)
+		_layer2(m)
+	var tree_spots := [[-23.0, -8.0], [-27.0, -18.0], [4.0, -8.0], [8.0, -18.0], [-41.0, -9.0], [23.0, -9.0], [-14.0, -22.0], [-3.0, -24.0], [38.0, -26.0], [-57.0, -26.0], [-31.0, -26.0], [14.0, -27.0]]
+	for i in tree_spots.size():
+		var tx: float = tree_spots[i][0] + rng.randf_range(-1.5, 1.5)
+		var tz: float = tree_spots[i][1]
+		var t := Art.model(["oak", "oak2", "fruit_tree", "pine", "oak3"][i % 5], false)
+		if t == null:
+			continue
+		t.position = Vector3(tx, 0.0, tz)
+		t.scale = Vector3.ONE * rng.randf_range(0.9, 1.4)
+		add_child(t)
+		_layer2(t)
 	# the prefab blocks and the cooling tower on the horizon
 	for i in 6:
 		var bx := -70.0 + i * 24.0

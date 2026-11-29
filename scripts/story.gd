@@ -174,7 +174,7 @@ func begin() -> void:
 # ------------------------------------------------------------------ the wake-up film: close on the bed, phone rings, Kája throws the duvet off and walks to it
 # Kája's hip joint rests at BED_HIP on the mattress; the body is turned about it from lying on his back to sitting up (the legs keep pointing along the bed).
 const BED_HIP := Vector2(-12.25, 0.93)
-const BED_HIP_TRIPO := Vector2(-12.25, 0.74)      # the Tripo bed (assets/tripo/story/bed.glb) has its own duvet and a lower mattress: Kája lies in it, the film's duvet is not built
+const BED_HIP_TRIPO := Vector2(-12.25, 0.52)      # the Tripo bed (assets/tripo/story/bed.glb) has its own duvet and a lower mattress: Kája lies in it, the film's duvet is not built
 const HIP_LOCAL := Vector2(-0.04, 0.653)      # LegL / LegR pivot in the hero's model space
 const PHONE_STAND := Vector3(-4.35, 0.05, -0.55)      # beside the phone table (at x -3.7, z -1.2), a step off the lane
 var _cine := false

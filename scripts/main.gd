@@ -1002,6 +1002,16 @@ func _shot() -> void:
 		level.bed_solid.collision_layer = 1
 		player.set_pajamas(false)
 		player.locked = false
+		if _flag("--shot-slung"):      # dev: Kája with grandad's gun over the shoulder in the kitchen, walking (close-up)
+			player.has_gun = true
+			player.set_gun(true)
+			player.slung = true
+			player.global_position = Vector3(-6.5, 0.05, 0.0)
+			cam.focus_active = true
+			cam.focus_pos = Vector2(-5.6, 1.1)
+			cam.focus_dist = 3.4
+			if _flag("--shot-walk"):
+				Input.action_press("move_right")
 		if _flag("--shot-phone"):      # dev: Kája on the phone, the handset at his ear and the cord to the base (close-up)
 			player.global_position = Story.PHONE_STAND
 			player.facing = 1
@@ -1204,6 +1214,7 @@ func _shot() -> void:
 		# Dev: skip to the moment Kája has the gun and reaches the door; --shot-delay is counted from there
 		await get_tree().create_timer(5.5).timeout
 		story.stage = "gun"
+		player.slung = true
 		player.locked = false
 		player.global_position = Vector3(-1.5, 0.05, 0)
 	if _flag("--shot-kill") or _flag("--shot-killair"):

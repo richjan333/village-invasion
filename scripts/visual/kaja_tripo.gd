@@ -172,7 +172,9 @@ func pose() -> void:
 		var arm: Dictionary = arms[i]
 		var shoulder := to_model * skeleton.get_bone_global_rest(arm.upper).origin
 		var target: Vector3
-		if gun.visible:
+		var pl_s := Game.player as Player
+		var slung_now := pl_s != null and pl_s._model == model and pl_s.slung      # C1 (Rich: "drží v domě flintu divně"): over the shoulder the hands let go of it
+		if gun.visible and not slung_now:
 			var e58 := gun.get_node_or_null("WeaponSocket/Carbine") as Node3D
 			var carbine := e58 != null and e58.visible
 			var pistol := gun.get_node_or_null("WeaponSocket/Pistol") as Node3D
@@ -198,7 +200,10 @@ func pose() -> void:
 				var ear := head + Vector3(0.0, 0.07, 0.13)      # beside the ear (the head bone sits at the base of the skull, the face is +x)
 				target = target.lerp(ear, pl_ear.cutscene_ear)
 		arm["target"] = target
-		_solve_arm(arm, to_model.affine_inverse() * target, i == 0, not gun.visible)
+		if slung_now and i == 0:      # the near hand holds the strap at the chest
+			var strap := to_model * skeleton.get_bone_global_pose(arms[0].upper).origin + Vector3(0.1, -0.2, 0.06)
+			target = target.lerp(strap, 0.8)
+		_solve_arm(arm, to_model.affine_inverse() * target, i == 0, not gun.visible or slung_now)
 		if reload_prop and i == 1:      # the fresh magazine rides in the hand that was actually reached, not at the (maybe too far) goal
 			reload_prop = false
 			var pl := Game.player
