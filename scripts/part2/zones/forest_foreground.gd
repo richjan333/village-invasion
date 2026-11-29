@@ -35,8 +35,10 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		for i in 5:
 			var sp := Vector3(d.rng.randf_range(a, b), 0, d.rng.randf_range(3, 8.5))
 			var sr := d.rng.randf_range(0.25, 0.5)
+			if i % 2 == 1:      # C1: still read as dark boxes with a green lid by the start of the JZD: fewer and smaller
+				sr *= 0.5
 			# 2026-11-15: the Tripo rocks read as big dark boxes up close (rated 6-7/10): smaller, with a ring of round pebbles beside each
-			if not _prop(k, root, ["rock_a", "rock_b", "rock_moss"][i % 3], sp, sr * (1.6 if i % 3 < 2 else 0.8) * 0.6, d.rng.randf_range(0, 360)):
+			if not _prop(k, root, ["rock_a", "rock_b", "rock_moss"][i % 3], sp, sr * (1.6 if i % 3 < 2 else 0.8) * 0.42, d.rng.randf_range(0, 360)):
 				Depth.stone(d, sp, sr)
 			for j in 3:
 				Depth.stone(d, sp + Vector3(d.rng.randf_range(-1.1, 1.1), 0, d.rng.randf_range(-0.4, 0.7)), sr * d.rng.randf_range(0.2, 0.4))

@@ -51,7 +51,14 @@ func _probe(frame: int, at: Vector2) -> void:
 		if cam.is_position_behind(c):
 			continue
 		var d := cam.unproject_position(c).distance_to(target)
-		if d < 60.0 * k:
+		var box := vi.global_transform * vi.get_aabb()
+		var inside := false
+		if box.size.length() < 12.0:      # small things: does the point fall inside the projected box?
+			var r := Rect2(cam.unproject_position(box.position), Vector2.ZERO)
+			for i in 8:
+				r = r.expand(cam.unproject_position(box.get_endpoint(i)))
+			inside = r.has_point(target)
+		if d < 60.0 * k or inside:
 			out.append("%s %s size=%s at %s d=%.0f" % [vi.get_class(), vi.get_path(), vi.get_aabb().size, c, d])
 	print("BLINKPROBE frame %d at %s: %d hits" % [frame, at, out.size()])
 	for l in out:

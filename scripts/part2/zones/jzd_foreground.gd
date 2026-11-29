@@ -65,7 +65,8 @@ static func verge(k: Part2Kit, x0: float, x1: float) -> void:
 		var b := minf(a + 28.0, x1)
 		var d := Batch.new(5100 + section)
 		for i in 14:
-			d.blob(Vector3(d.rng.randf_range(a - 2, b + 2), -0.04, d.rng.randf_range(9.0, 14.0)), Vector3(d.rng.randf_range(1.3, 3.0), d.rng.randf_range(0.2, 0.45), d.rng.randf_range(0.9, 1.8)), earth[i % 4], 7, 0.12)
+			# C1: flatter and rounder (7 segments and 0.45 m tall right in front of the lens read as dark boxes with a green lid)
+			d.blob(Vector3(d.rng.randf_range(a - 2, b + 2), -0.06, d.rng.randf_range(9.0, 14.0)), Vector3(d.rng.randf_range(1.3, 3.0), d.rng.randf_range(0.08, 0.18), d.rng.randf_range(0.9, 1.8)), earth[i % 4], 14, 0.12)
 		for i in 14:
 			d.patch(Vector3(d.rng.randf_range(a, b), 0.05, d.rng.randf_range(8.4, 13)), Vector2(d.rng.randf_range(0.9, 2.2), d.rng.randf_range(0.6, 1.3)), greens[i % 4].darkened(0.15), 8)
 		for side in [-1, 1]:
