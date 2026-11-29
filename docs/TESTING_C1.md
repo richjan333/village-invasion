@@ -59,7 +59,8 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - Start z Kapitol / načtení: krátce se ukáže nápověda ovládání (jinak ji tester přeskočil s úvodem); s gamepadem tlačítka gamepadu.
 
 ## Testy
-Headless: selftest, phasetest, introtest, uvtest, part2test, finaletest (opraven – stavěl Káju 1200 m mimo farmu a čekal WIN, který po přidání 3. části nenastane) … (výsledky celé sady níže).
+Headless, vše prošlo: selftest, phasetest, introtest, uvtest, part2test, finaletest (opraven – stavěl Káju 1200 m mimo farmu a čekal WIN, který po přidání 3. části nenastane), part3test, part4test, savetest (pozor: jen s `--save-on --save-dir=…`, jinak píše do skutečných uložení), covertest, arenatest, deathtest, cattest, boxtest, barricadetest, walktest (projde 2. část: 3/3 stopy, 5/5 odpočívadel), hometest, landingtest, bugreporttest.
+Codex review větve (`work/codex_review_c1.log`): 3 nálezy (ikony mimo git, hlášení bez ovládání gamepadem, zmizelý odpočet barikád) – opraveny.
 
 ## Výkon (RX 7700 XT, Ryzen 5 7600X, 2560×1362)
 `--perfprobe`: finále JZD ~80 FPS, sídliště ~70 FPS, letiště ~84 FPS. GPU má rezervu (9–10 ms), limituje CPU: skripty 13–15 ms na snímek,
@@ -70,3 +71,6 @@ rozprostřené po mnoha uzlech (`--perf-bisect` nenašel jeden velký zdroj). Na
 - Interiér lodi (4. část) má v každé místnosti podobné rekvizity na podobných místech; při hraní to tolik nevadí, ale stálo by za samostatné kolo.
 - Úvod hry „Soumrak nad vesnicí“ začíná v 6:47 ráno (Codex upozornil; nechal jsem jako metaforu).
 - ÚV vs. MNV (satira, nechávám).
+- Noční les (2. část) je hodně tmavý; zvýšení ambientu v `part2_env.gd` nemělo viditelný účinek (světlo lesa zřejmě řídí ještě něco dalšího) – vráceno.
+- V popředí na začátku JZD (route x ≈ 1724) leží tmavý hranatý kus (nejspíš kámen z `forest_foreground.gd`), čte se jako krabice.
+- Na Windows jsem .exe spustit nemohl; ověřený je Linux export ze stejného .pck z čistého klonu (menu, Kapitoly vč. letu, talíře a přistání, F12).
