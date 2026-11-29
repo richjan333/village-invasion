@@ -32,7 +32,9 @@ void fragment() {
 	float a = texture(noise_tex, v_wp.xz * scale_a).r;
 	float b = texture(noise_tex, v_wp.xz * scale_b + vec2(0.37, 0.71)).r;
 	float n = (a - 0.5) * 1.0 + (b - 0.5) * 0.7;
-	vec3 albedo = pow(COLOR.rgb, vec3(2.2)) * (1.0 + n * strength * 2.0);
+	// max(): a vertex colour a little below 0 (the terrain colourer on the wavy fields) made pow() NaN; the NaN slivers flashed for a
+	// frame as the camera moved and the glow blew them up into the blinking "diamonds" (R1, found 2026-11-29 with tools/blink_ab.sh)
+	vec3 albedo = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)) * (1.0 + n * strength * 2.0);
 	if (path_color.a > 0.0) {
 		float dz = abs(v_loc.z - path_z);
 		float edge = path_half + (a - 0.5) * 0.9;
@@ -60,6 +62,6 @@ void fragment() {
 			albedo = mix(albedo, mid_color.rgb, g * m * 0.85);
 		}
 	}
-	ALBEDO = albedo;
+	ALBEDO = clamp(albedo, vec3(0.0), vec3(1.0));
 	ROUGHNESS = 1.0;
 }

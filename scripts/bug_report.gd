@@ -19,7 +19,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 120
 	for a in OS.get_cmdline_user_args():      # dev: the R1 blink hunt (scripts/dev/blink_probe.gd)
-		if a.begins_with("--blink-probe="):
+		if a.begins_with("--blink-probe=") or a.begins_with("--hide-vis="):
 			add_child(load("res://scripts/dev/blink_probe.gd").new())
 	if "--bugreporttest" in OS.get_cmdline_user_args():
 		_self_test.call_deferred()

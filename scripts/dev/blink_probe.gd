@@ -3,10 +3,13 @@ extends Node
 # visual instance (meshes, multimesh instances, sprites, labels, particles) whose centre projects within 60 px of x,y (1920×1080 picture).
 
 var _spots: Array = []
+var _hide: PackedStringArray = []      # --hide-vis=a|b: visual instances whose path contains one of these are hidden (bisecting the blink source)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hide-vis="):
+			_hide = a.trim_prefix("--hide-vis=").split("|")
 		if a.begins_with("--blink-probe="):
 			for s in a.trim_prefix("--blink-probe=").split(","):
 				var p := s.split(":")
@@ -14,6 +17,13 @@ func _ready() -> void:
 
 func _process(_d: float) -> void:
 	var f := Engine.get_frames_drawn()
+	if not _hide.is_empty() and f % 20 == 0:
+		for n in get_tree().root.find_children("*", "VisualInstance3D", true, false):
+			var path := str(n.get_path())
+			for h in _hide:
+				if h in path:
+					(n as VisualInstance3D).visible = false
+					break
 	for s in _spots:
 		if int(s[0]) == f:
 			_probe(f, s[1])

@@ -107,6 +107,7 @@ func build() -> void:
 	_street_lamps()
 	_dress_windows()
 	_depth_rows()
+	_west_backyards()
 	Ambient.attach(self)
 	Birds.attach(self)
 	Animals.attach(self)
@@ -2591,6 +2592,60 @@ func _layout() -> void:
 	_prop("phonebooth", Vector3(80.4 if is_nan(px) else px, 0, -0.5))
 	furniture.append(["phonebooth", 80.4 if is_nan(px) else px])
 	_parked_car("car_teal", 52.0)
+
+# C1 (Rich: "na začátku je nalevo jakoby prázdno a jde vidět, že je to start mapy"): the strip behind the first gardens, between the
+# street and the prefab blocks on the horizon, was a bare grey plain. A second row of the village: cottages turned a little, a chapel
+# with lime trees, a barn with hay, a well and fruit trees, so the start looks like the middle of a village, not the edge of the map.
+# A background model that the scenery scene does not replace (_prop's are dropped when scenes/scenery.tscn loads).
+func _bg_prop(model: String, pos: Vector3, scale_f := 1.0, outline := true, shadow := true) -> Node3D:
+	var m := Art.model(_variant(model, pos), outline)
+	if m == null:
+		return null
+	if not shadow:
+		_no_shadow(m)
+	m.position = pos
+	m.scale = Vector3.ONE * scale_f
+	add_child(m)
+	return m
+
+func _west_backyards() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1984
+	var x := -78.0
+	var i := 0
+	while x < 22.0:
+		var hz := -21.0 - rng.randf_range(0.0, 4.0)
+		var h := _bg_prop(FAMILY[(i * 7 + 3) % FAMILY.size()], Vector3(x, 0, hz), rng.randf_range(0.85, 0.95), true, false)
+		if h:
+			h.rotation_degrees.y = rng.randf_range(-12.0, 12.0)
+		# a fruit tree or two and a hedge in the garden in front of it
+		_bg_prop("fruit_tree", Vector3(x + rng.randf_range(-4.0, 4.0), 0, hz + rng.randf_range(5.0, 7.0)), rng.randf_range(0.8, 1.05), false, false)
+		if i % 2 == 0:
+			_bg_prop("hedge2", Vector3(x + rng.randf_range(-2.0, 2.0), 0, hz + 7.5), 1.0, false, false)
+		_bg_prop(["oak", "pine", "oak2", "pine2"][i % 4], Vector3(x + rng.randf_range(5.0, 7.0), 0, hz - rng.randf_range(3.0, 7.0)), rng.randf_range(1.1, 1.5), false, false)
+		x += rng.randf_range(13.0, 17.0)
+		i += 1
+	# the gaps between the front cottages are what the camera looks through: a tree and a cottage right in each of them
+	var gi := 0
+	for gx in [-47.0, -33.0, -20.0, -6.5, 7.0]:
+		_bg_prop(["oak2", "fruit_tree", "pine", "oak", "fruit_tree"][gi], Vector3(gx + rng.randf_range(-1.5, 1.5), 0, -13.5 - rng.randf_range(0.0, 2.0)), rng.randf_range(1.0, 1.3), false, false)
+		var gh := _bg_prop(FAMILY[(gi * 3 + 5) % FAMILY.size()], Vector3(gx + rng.randf_range(-2.0, 2.0), 0, -28.0), 0.85, true, false)
+		if gh:
+			gh.rotation_degrees.y = rng.randf_range(-10.0, 10.0)
+		_bg_prop("hedge2", Vector3(gx - 3.0, 0, -18.5), 1.0, false, false)
+		_bg_prop("hedge2", Vector3(gx + 3.0, 0, -18.5), 1.0, false, false)
+		gi += 1
+	# the chapel among lime trees, a little apart, and a barn with hay behind the last cottages
+	var kap := _bg_prop("kaple", Vector3(-46.0, 0, -31.0), 1.0, true, false)
+	if kap:
+		kap.rotation_degrees.y = 8.0
+	for lx in [-50.5, -41.5]:
+		_bg_prop("oak3", Vector3(lx, 0, -32.5), 1.3, false, false)
+	_bg_prop("kravin", Vector3(-12.0, 0, -38.0), 0.8, true, false)
+	for hx in [-18.0, -15.5, -6.0]:
+		_bg_prop("hay", Vector3(hx, 0, -31.0 + rng.randf_range(-1.0, 1.0)), 1.0, false, false)
+	_bg_prop("well", Vector3(-30.0, 0, -15.5), 1.0, false, false)
+	_bg_prop("tractor", Vector3(4.0, 0, -32.0), 0.9, false, false)
 
 # Beyond the west wall of the level (the hero never gets there) the street goes on with a few houses, fences and trees, so the first screen is not an empty plain.
 func _west_edge(rng: RandomNumberGenerator) -> void:
