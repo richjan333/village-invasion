@@ -10,9 +10,9 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - Návod pro testery: [PRO_TESTERY.txt](PRO_TESTERY.txt) (spuštění, ovládání, F12, Kapitoly, co testovat, problémy).
 - Ověřeno: Linux export ze stejného .pck naběhne, menu → Kapitoly → JZD hraje. Samotné .exe na Windows jsem spustit nemohl.
 
-### Hotový balíček (2026-11-29 16:05)
-`build/Invaze_testing-C1_2026-11-29.zip` (1,01 GB; sha256 začíná `d0986b2e…`), vyrobený z čistého klonu commitu `b4e0f7c`
-(tedy přesně z gitu; v menu vpravo dole je verze „testing-C1 b4e0f7c“). Obsah: `Invaze.exe`, `Invaze.pck`, `PRO_TESTERY.txt`.
+### Hotový balíček (2026-11-29 18:20)
+`build/Invaze_testing-C1_2026-11-29.zip` (1,01 GB; sha256 začíná `64b3d3dc…`), vyrobený z čistého klonu commitu `bbedb25`
+(tedy přesně z gitu; v menu vpravo dole je verze „testing-C1 bbedb25“). Obsah: `Invaze.exe`, `Invaze.pck`, `PRO_TESTERY.txt`.
 Ověřeno Linux exportem ze stejného klonu: menu, Kapitoly (JZD, Tuzex, Let, Paluba talíře, Přistání), F12 hlášení.
 Nový balíček: `tools/export_windows.sh` (nejlépe v čistém klonu větve – `.import` soubory nejsou v gitu a pracovní kopie může mít jiné nastavení importu).
 
@@ -87,10 +87,17 @@ rozprostřené po mnoha uzlech (`--perf-bisect` nenašel jeden velký zdroj). Na
 - V popředí na začátku JZD (route x ≈ 1724) leží tmavý hranatý kus (nejspíš kámen z `forest_foreground.gd`), čte se jako krabice.
 - Na Windows jsem .exe spustit nemohl; ověřený je Linux export ze stejného .pck z čistého klonu (menu, Kapitoly vč. letu, talíře a přistání, F12).
 
-## Blikající kosočtverce na polích (Rich 2026-11-29 odpoledne)
-Zdroj nalezen, oprava nestihnuta: dělá je **bloom** (glow prostředí). Se zapnutým bloomem 23 záblesků ze 160 snímků, s `--no-fx-bloom` nula;
-deset jiných vypínačů (talíře, střely, ambient, ptáci, zvířata, svítilna, chmýří, oko podzemního vetřelce, SSR) beze změny.
-Podrobnosti a další krok: [R1_flicker_switches.md](R1_flicker_switches.md). Balíček pro testery tuto opravu nemá.
+## Blikající kosočtverce na polích (Rich 2026-11-29) – OPRAVENO
+Byly to NaN pixely: `ground_organic.gdshader` počítal `pow(COLOR.rgb, 2.2)` a barva vrcholu terénu byla na vlnitých polích místy lehce pod nulou.
+Tenké proužky NaN se při pohybu kamery mihly na jeden snímek a bloom z nich udělal zářící kosočtverec (tyrkysový/černý střed = NaN v kanálech).
+Postup: detektor záblesků na videu (`tools/blink_ab.sh`, `tools/blink_detect.py`) → s vypnutým bloomem 0 → bisekce skrýváním skupin (`--hide-vis=`)
+→ terén polí → shader. Po opravě 23 → 0 ze 160 snímků (pole, les, pole3). Balíček 18:20 opravu obsahuje.
+
+## Večerní přídavky (Rich: „přidej hezké efekty, modely i objekty“, „na začátku je nalevo prázdno“)
+- Začátek mapy: za prvními zahradami druhá řada domků, stromy a ploty v mezerách, kaple s lipami, kravín se senem, studna, traktor.
+- Model **čapího hnízda** na betonovém sloupu s čápem (`tools/make_stork.py`): nad střechami na začátku, na poli 2. části, u polní cesty 3. části.
+- Model **mopedu Pionýr** (`tools/make_moped.py`) u plotů v 1. části a na dvoře JZD.
+- **Nábojnice**: karabina a pistole vyhazují mosaznou nábojnici, brokovnice při přebíjení dvě červené patrony (`scripts/casings.gd`).
 
 ## Jak se pracovalo (analýza session)
 - **Smyčka:** snímky všech 30 kapitol + snímky ze středu zón + nahrávky scének (`tools/record.sh`, kontaktní archy přes ffmpeg) → nález → oprava → headless test → nový snímek. Nejvíc nálezů daly snímky ze středu zón a kontaktní archy videí (opakování hlášek, prázdný epilog, uvízlý autopilot).
