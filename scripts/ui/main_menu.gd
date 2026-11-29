@@ -22,21 +22,32 @@ func _ready() -> void:
 	add_button("Nová hra", _new_game).name = "NewGame"
 	var load_btn := add_button("Načíst hru", _open_load)
 	load_btn.disabled = latest < 0
+	add_button("Kapitoly", func(): push(ChaptersPanel.new(self), "Kapitoly", 660.0)).name = "Chapters"
 	add_button("Nastavení", func(): push(SettingsPanel.new(), "Nastavení", 640.0))
 	add_button("Konec", func(): get_tree().quit())
 	focus_column()
+	var ver := UiKit.label("%s   ·   F12 = hlášení chyby" % BugReport.build(), 20, UiKit.INK_DIM)
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ver.offset_right = -30.0
+	ver.offset_bottom = -20.0
+	add_child(ver)
 	if FileAccess.file_exists("res://assets/audio/music.wav"):
 		Sfx.start_loop("music", -16.0)
 	match _arg(args, "--menu-view="):
 		"load": _open_load()
+		"chapters": push(ChaptersPanel.new(self), "Kapitoly", 660.0)
 		"settings": push(SettingsPanel.new(), "Nastavení", 640.0)
 		"controls":
 			var sp := SettingsPanel.new()
 			sp._show_tab(2)
 			push(sp, "Nastavení", 640.0)
-	if _arg(args, "--menu-press=") != "":      # dev / tests: press a button by node name (Continue, NewGame)
+	if _arg(args, "--menu-press=") != "":      # dev / tests: press a button by node name (Continue, NewGame, Ch_<stage>)
+		if _arg(args, "--menu-press=").begins_with("Ch_"):
+			push(ChaptersPanel.new(self), "Kapitoly", 660.0)
 		await get_tree().create_timer(0.8).timeout
-		column.get_node(_arg(args, "--menu-press=")).pressed.emit()
+		(find_child(_arg(args, "--menu-press="), true, false) as Button).pressed.emit()
 		return
 	if _arg(args, "--menu-shot=") != "":
 		await get_tree().create_timer(1.2).timeout

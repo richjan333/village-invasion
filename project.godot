@@ -15,6 +15,7 @@ Sfx="*res://scripts/sfx.gd"
 Save="*res://scripts/save_game.gd"
 Pause="*res://scripts/ui/pause_menu.gd"
 Loading="*res://scripts/ui/loading_screen.gd"
+BugReport="*res://scripts/bug_report.gd"
 
 [display]
 

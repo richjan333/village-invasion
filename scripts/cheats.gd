@@ -10,9 +10,11 @@ var level: Level
 var spawner: Spawner
 var arena: Arena
 var cam: Camera3D
+# The keys work in the editor / debug builds; the exported tester build (release) has them off unless started with `-- --cheats`.
+var keys_on := OS.is_debug_build() or "--cheats" in OS.get_cmdline_user_args()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo) or player == null:
+	if not keys_on or not (event is InputEventKey and event.pressed and not event.echo) or player == null:
 		return
 	match (event as InputEventKey).keycode:
 		KEY_F1:

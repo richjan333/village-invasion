@@ -258,6 +258,14 @@ func new_game() -> void:
 	start_run(true)
 	_enter_game()
 
+# Main menu → Kapitoly: a new run from the start of a stage (the hero armed, as with `--start=<stage>`).
+func start_chapter(stage: String) -> void:
+	pending = {"stage": stage}
+	_args_given = false
+	start_run(true)
+	progress = {"stage": stage, "place": ""}
+	_enter_game()
+
 func load_slot(slot: int) -> bool:
 	if not _prepare_load(slot):
 		return false

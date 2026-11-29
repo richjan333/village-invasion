@@ -1,0 +1,65 @@
+INVAZE NAD LHOTOU (ČSSR 1984) – testovací verze
+================================================
+
+Díky, že hru zkoušíš! Je to rozpracovaná verze: chyby jsou čekané a právě o ně jde.
+
+SPUŠTĚNÍ
+--------
+1. Rozbal celý ZIP do nějaké složky (např. Plocha\Invaze). Nespouštěj hru přímo ze ZIPu.
+2. Spusť Invaze.exe.
+   - Windows může ukázat „Systém Windows ochránil váš počítač“ (hra není podepsaná):
+     klikni „Další informace“ → „Přesto spustit“.
+   - Invaze.console.exe spustí totéž s černým oknem výpisů – použij ho, když hra hned spadne,
+     a pošli nám, co v okně je.
+3. Potřebuješ Windows 10/11 64bit a grafiku s Vulkanem nebo DirectX 12
+   (zhruba GeForce GTX 900 / Radeon RX 400 / Intel UHD 600 a novější).
+
+OVLÁDÁNÍ                    klávesnice + myš          gamepad
+  pohyb                     A / D, šipky              levá páka
+  skok                      mezerník / W              A
+  krčení                    S                         B
+  použít, prohledat         E                         Y
+  krýt se za barikádou      C (nebo E u barikády)     Y / LB
+  míření                    myš                       pravá páka
+  střelba                   levé tlačítko             RT / RB
+  přebití                   R                         X
+  změna zbraně              Q / kolečko myši          šipka nahoru
+  pauza a menu              Esc                       Start
+  HLÁŠENÍ CHYBY             F12
+
+Klávesy se dají přenastavit v Nastavení → Ovládání.
+
+JAK NAHLÁSIT CHYBU
+------------------
+Kdykoli ve hře (i v menu) stiskni F12. Hra uloží snímek obrazovky, místo, kde Kája stojí,
+a záznam hry. Do okénka napiš jednou větou, co se stalo, a dej Enter.
+Otevře se složka s hlášením – celou ji pošli (nebo zazipuj a pošli).
+Hlášení jsou v:  %APPDATA%\Godot\app_userdata\Invaze nad Lhotou (ČSSR 1984)\hlaseni\
+
+Hodí se nám i obyčejné poznámky: co bylo nudné, co moc těžké, kde jsi nevěděl/a kam dál,
+co vypadalo divně (prolínání předmětů, postava ve zdi, poletující věci), co tě pobavilo.
+
+ZASEKL/A JSI SE?
+----------------
+Hlavní menu → „Kapitoly“: hra začne od vybrané části (Kája už má zbraň).
+Nahlas nám prosím místo, kde ses zasekl/a (F12), ať to můžeme opravit.
+
+CO NÁS ZAJÍMÁ NEJVÍC
+--------------------
+- Dá se hra dohrát od začátku do konce? Kde ses zasekl/a nebo nevěděl/a, co dělat?
+- Obtížnost: kde jsi umíral/a moc často, a kde to naopak byla nuda?
+- Rozhovory a scénky: navazují? Neusekne se něco? Rozumíš, proč postavy dělají, co dělají?
+- Výkon: kde se hra trhá? (FPS je v hlášení F12)
+- Zvuk a hudba: něco chybí, něco je moc hlasité?
+
+UKLÁDÁNÍ
+--------
+Hra se ukládá sama na začátku každé části a u odpočívadel; v pauze (Esc) se dá uložit ručně.
+Uložené hry a nastavení jsou ve stejné složce jako hlášení (viz výše).
+
+PROBLÉMY
+--------
+- Hra se hned zavře / chyba Vulkanu: aktualizuj ovladače grafiky. Pak zkus spustit z příkazové řádky:
+      Invaze.exe --rendering-method gl_compatibility
+  (jednodušší vykreslování, horší vzhled, ale jede i na starší grafice).
+- Hra je pomalá: v Nastavení sniž kvalitu grafiky.
