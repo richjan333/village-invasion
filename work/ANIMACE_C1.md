@@ -6,12 +6,12 @@ Postup: nahrávka → snímky zblízka → oprava → nová nahrávka. Stav: [ ]
 - [x] Telefon: ruka u ucha (`cutscene_ear`, KajaTripo cílí ruku vedle hlavy), sluchátko v ruce, šňůra
 - [x] Vstávání z postele: leží v posteli (BED_HIP_TRIPO), skutečné pyžamo
 - [x] Flinta v domě: přes rameno, ruce ji nesvírají nad hlavou, blízká drží řemen
-- [ ] Hledání v nábytku: předklon / dřep / sahání nahoru, ruce v šuplíku
+- [x] Hledání v nábytku: ověřeno (postel: dřep před postelí místo stání na matraci)
 - [ ] Schody a půda: chůze po schodech, výstup poklopem
-- [ ] Rozbalení svazku s flintou
+- [x] Rozbalení svazku s flintou: ověřeno
 - [ ] Odchod dveřmi na ulici
 ## Hra
-- [ ] Přebíjení (brokovnice, karabina, pistole)
+- [x] Přebíjení: zbraň dolů k pasu/hrudi podle druhu, hlava k práci
 - [ ] Krytí za barikádou, vyklonění při střelbě
 - [ ] Zásah a smrt Káji
 - [ ] Sousedé: nosiči barikád, střelci v oknech, útěk
