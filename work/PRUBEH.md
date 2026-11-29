@@ -10,7 +10,9 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - [x] Zásahový kříž (bílý zásah, červený zabití), Nastavení → Hra: obtížnost Snadná/Normální/Těžká
 - [x] Codex: kontrola dialogů (work/codex_dialogy_c1_report.md) → opraveno: krávy 83/80, „zahraniční stáž“ zazní na ÚV, čas 6:47, sobota, tykání Novotného, dlouhé repliky rozděleny, překlepy
 - [x] finaletest: test stavěl Káju mimo farmu (route místo world x); epilog: dlouhá chůze k oknu → stmívačka; shrnutí stop ve dvou bublinách
-- Běží: snímková prohlídka 30 kapitol (scratchpad tour1)
+- [x] f3957f6 … 2db642b: HUD scénky, šipky k vetřelcům, vrána z Blenderu, četnost (muka, kříže, kameny, kmeny, sestavy, barikády), lampy v lešení, závora, cedule, karta úvodu, les za družstvem (hrdina v kopci), obchoďák, přistání ve večerním světle, hlášky z balíčku, nápověda ovládání u Kapitol, ikona exe, Codex review (3 nálezy opraveny)
+- [x] Testy: self, phase, intro, uv, part2, finale, part3, part4, save (s --save-dir!), cover, arena, death, cat, box, barricade, walk, home, landing, bugreport – vše OK
+- Souhrn pro Riche: docs/TESTING_C1.md
 
 ## Běží (pozadí)
 - Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.
