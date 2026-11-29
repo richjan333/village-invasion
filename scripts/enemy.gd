@@ -442,12 +442,12 @@ func _in_view() -> bool:
 	var cam3 := vp.get_camera_3d() if vp else null
 	if cam3 == null:
 		return true
-	var p := global_position + Vector3(0, 1.0, 0)
+	var p := visual_point()      # the model, not the root (outside the arena the model stands at its own depth lane)
 	if cam3.is_position_behind(p):
 		return false
 	var sp := cam3.unproject_position(p)
 	var size := vp.get_visible_rect().size
-	return sp.x > -size.x * 0.03 and sp.x < size.x * 1.03 and sp.y > -size.y * 0.1 and sp.y < size.y * 1.05
+	return sp.x >= 0.0 and sp.x <= size.x and sp.y >= 0.0 and sp.y <= size.y
 
 func _fire_projectile() -> void:
 	if target == null or not is_instance_valid(target):

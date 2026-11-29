@@ -1,0 +1,2817 @@
+OpenAI Codex v0.162.1
+--------
+workdir: /home/deck/projekty/village-invasion
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 01a227cb-e7c2-7770-828c-7f5266d17507
+--------
+user
+commit e3b532f
+2026-11-29T14:53:28.741198Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+2026-11-29T14:53:28.741196Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+2026-11-29T14:53:31.940202Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+2026-11-29T14:53:31.940326Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+2026-11-29T14:53:36.036335Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+2026-11-29T14:53:36.036335Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (http://192.168.1.46:8888/mcp/rich-global/)")))
+exec
+/bin/bash -lc 'git status --short; git show --stat --oneline --decorate --no-renames e3b532f; git diff e3b532f''^ e3b532f --name-only; find .. -name AGENTS.md -o -name AGENTS.override.md' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+?? addons/godot_ai/
+?? addons/prop_pick/
+?? tools/tiles_raw/
+?? work/codex_dialogy_c1.log
+?? work/codex_jzd_textury.log
+?? work/codex_letiste_textury.log
+?? work/codex_prumysl_textury.log
+?? work/codex_review_c1b.log
+?? work/codex_review_flight.log
+?? work/probe/
+?? work/rig-heavy/REPORT.md
+?? work/rig-heavy/blender.log
+?? work/rig-heavy/preview_pose.png
+?? work/rig-heavy/preview_weights.png
+?? work/rig-runner/blender.log
+?? work/rig-runner/codex.log
+?? work/rig-runner/preview_pose.png
+?? work/rig-runner/preview_weights.png
+?? work/rig-runner/ref_front.png
+?? work/rig-runner/ref_q.png
+?? work/rig-runner/ref_side.png
+?? work/rig-runner/reserse.log
+?? work/rig-villager/REPORT.md
+?? work/rig-villager/blender.log
+?? work/rig-villager/milan.log
+?? work/rig-villager/milan/
+?? work/rig-villager/preview_pose.png
+?? work/rig-villager/preview_weights.png
+?? work/rig-villager/villager_cap.log
+?? work/rig-villager/villager_cap/
+?? work/rig-villager/villager_f2.log
+?? work/rig-villager/villager_f2/
+?? work/rig-villager/villager_f3.log
+?? work/rig-villager/villager_f3/
+?? work/rig-villager/villager_m3.log
+?? work/rig-villager/villager_m3/
+?? work/rig-villager/villager_old.log
+?? work/rig-villager/villager_old/
+?? work/rig-villager/villager_scarf.log
+?? work/rig-villager/villager_scarf/
+?? work/vyber.json
+e3b532f C1: no shots from outside the frame (Rich: a shooter off screen in the mall) - aliens fire only while on screen; the street's neighbours no longer shoot into the mall interior (same x, 400 m off in z: they picked targets by x/y only); the mall's aliens appear just past the frame's edge; gamepad A skips cutscenes and confirms the end / retry screens; the torch keys are told when it gets dark
+ docs/TESTING_C1.md             |  6 ++++++
+ scripts/enemy.gd               | 15 +++++++++++++++
+ scripts/game_input.gd          | 10 ++++++++++
+ scripts/hud.gd                 |  6 +++---
+ scripts/main.gd                |  2 +-
+ scripts/mall/mall_mission.gd   |  2 +-
+ scripts/milan_scene.gd         |  2 +-
+ scripts/npc.gd                 |  4 ++--
+ scripts/part2/jzd_finale.gd    |  4 ++--
+ scripts/part3/part3_flight.gd  |  2 +-
+ scripts/part4/part4_landing.gd |  4 ++--
+ scripts/story.gd               |  2 +-
+ scripts/uv_scene.gd            |  2 +-
+ 13 files changed, 46 insertions(+), 15 deletions(-)
+docs/TESTING_C1.md
+scripts/enemy.gd
+scripts/game_input.gd
+scripts/hud.gd
+scripts/main.gd
+scripts/mall/mall_mission.gd
+scripts/milan_scene.gd
+scripts/npc.gd
+scripts/part2/jzd_finale.gd
+scripts/part3/part3_flight.gd
+scripts/part4/part4_landing.gd
+scripts/story.gd
+scripts/uv_scene.gd
+../vi-agent/AGENTS.md
+../fusion-lite/AGENTS.md
+../village-invasion/AGENTS.md
+
+exec
+/bin/bash -lc 'cat AGENTS.md; git show --format=fuller --no-ext-diff --unified=60 e3b532f -- scripts/enemy.gd scripts/game_input.gd scripts/npc.gd scripts/mall/mall_mission.gd' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+# Vinyl characters – Codex branch (chars-codex)
+
+Kája milestone1/r12 (`assets/models_codex/hero_codex.glb`, builder `tools/codex/make_kaja.py`) is geometrically frozen. Current pilot: Uncle Milan using the shared toylib.
+The user picked `docs/codex_kaja/user_pick_target_render.jpg` as the closest render so far; keep its strengths, fix remaining differences from the reference.
+
+Skills for Blender modeling live in `.agents/skills/` (character artist, stylized style, modeler, rigging, materials, hair, QA, Godot export...).
+They are written for a Blender MCP server; here there is no MCP – run Blender headless instead (`blender -b --python script.py`) and render previews with it.
+
+Game contract (must keep): empties `LegL`, `LegR`, `ArmB`, `GunPivot` directly under the root; gun points along +X, muzzle 1.05 m from `GunPivot`; Y-up GLB, feet on Z=0, ~1.7 m tall; opaque Principled materials, no external textures.
+Keep `tools/codex/verify_kaja.py` passing. Do not touch the main worktree (`/mnt/disk3/ai/projekty/richard`).
+
+## Reusable vinyl characters and Milan
+
+`tools/codex/toylib.py` owns matte Principled materials, analytic sweeps,
+continuous sleeves, capsule fingers / vinyl hands, head / eyes / hair / glasses,
+trouser legs / work boots, rigid-pivot joining, exact reflection, and standard-library
+GLB reading / surface collision helpers. Pass materials and parents explicitly.
+Blender coordinates: forward +X, vertical Z, lateral Y. Export: Y-up, lateral -Z.
+Milan's requested convention: ArmL at negative Blender Y, ArmR at positive Y.
+
+Kaja r12 geometry is frozen. `verify_kaja_regression.py` compares every triangle,
+node/pivot, material and bound with `round12/hero_codex_r12.glb`. Important:
+archived r12 already FAILS `verify_kaja.py` on rest arm/body collision (3448 samples);
+do not hide that failure or change geometry to make the extraction pass.
+
+Milan: builder `tools/codex/make_milan.py`, model `assets/models_codex/milan_codex.glb`,
+reference `docs/reference/milan_target.png`. Empty pivots LegL, LegR, ArmL, ArmR
+are direct children of MilanCodex; no GunPivot. Both arms hang on their own sides;
+legs/arms are reflected after triangulation. Walk rotation is Blender Y / GLB Z.
+Height ~1.7 m; ground Z=0; <=40000 triangles; opaque, texture-free materials.
+`verify_milan.py` checks the actual GLB, mirrored surfaces and rest collision samples.
+`render_milan.py` renders six views of archived exports; `compare_milan.py NN`
+creates comparison sheets. Rounds, snapshots and bundles live in docs/codex_milan.
+
+Git metadata are read-only outside this workspace: create commits/tags in a
+separate bare repository in /tmp and write round bundles to docs/codex_milan.
+Never modify /mnt/disk3/ai/projekty/richard or its Git metadata.
+
+Render long batches in separate `--views=three_quarter,left_side,front` and
+`--views=back,face_detail,hands_detail` invocations. Review the comparison sheet
+before archiving. `archive_milan.py NN 'Milan round NN: ...'` uses an isolated
+bare repository and initializes its index from HEAD, preserving all other files.
+The crotch bridge must fit between both mirrored leg solids; do not restore a
+wide spherical pelvis that intersects the legs. Keep main game integration
+separate from asset authoring.
+
+## Village batch (Codex assets only)
+
+Six models are authored sequentially: villager_cap (blue shellsuit/cap),
+villager_m3 (denim-vest rocker), villager_old (unarmed cardigan grandpa),
+villager_scarf (headscarf/apron grandma), villager_f2 (pink housecoat/curlers),
+villager_f3 (striped top/pink legwarmers/side ponytail).
+The old shellsuit builder is armed too: retain its shotgun.
+Wrappers `tools/codex/make_<model>.py` use shared `villagers.py` and additive
+toylib helpers. `--round=01` and `--round=02` reproduce both authoring passes.
+Targets are `docs/reference/<model>_target.png`; exports live under
+`assets/models_codex/<model>_codex.glb`. No main-game integration is authorized.
+
+All roots have direct empty LegL/LegR. Armed characters have GunPivot on
+negative Blender Y (positive GLB Z), ArmB on the other shoulder, matching
+shoulder X/Z. ArmB geometry is rest-encoded with Blender +pi/2 around Y;
+aim it with Blender -(gun_angle+pi/2), equivalent to GLB Z +(gun_angle+pi/2).
+GunPivot has independent `stock` and `barrel` meshes. Stock local X=.45;
+barrel local X=.95, matching NPC hinge .62 plus .33 after reparenting.
+Shotgun muzzle is +X, 1.30 m from shoulder, as in the old NPC gun.
+Grandpa uses ArmL/ArmR; cane is separate under ArmL. Heights 1.55–1.75 m,
+feet Z=0, <=40000 triangles, opaque Principled, no textures.
+All lower garments, including split skirt/apron halves, belong to LegL/LegR
+so window visibility works. Keep no static trouser pelvis under the torso.
+
+`verify_chars.py` reads real exported GLBs: hierarchy, origins, Y-up bounds,
+leg reflection including triangle topology, lower-garment window ownership,
+head/face presence, material contract, and posed skin-to-gun surface distances
+at five aim angles. Rest arm/body overlap is explicitly accepted by the user.
+Important integration limitation: the read-only main `npc.gd` does NOT animate
+ArmB, unlike `player.gd`. The NPC must synchronize it for the authored pose.
+Do not claim this is already fixed in the game. Reload hands do not track the
+opening foreend; independently hinged barrel permits the existing animation.
+
+Render `render_chars.py --model=<model> --round=NN` in two short batches:
+`--views=three_quarter,left_side,front`, then `--views=back,face_detail,hands_detail`.
+`compare_chars.py <model> NN` makes the reference comparison. Review it before
+writing review.json and archiving. `archive_chars.py <model> NN
+'<model> round NN: ...'` commits in /tmp/codex-villager-history/repo.git and
+writes docs/codex_chars/<model>-codex-rNN.bundle. Snapshot sources, renders,
+contracts and reviews live in docs/codex_chars/<model>/roundNN/.
+`verify_chars_regression.py --rebuild` uses isolated outputs to prove both
+frozen builders stay binary-identical to Kaja r12 and Milan r03. Never edit
+old toylib functions or change the frozen GLBs to conceal legacy QA failures.
+Milan's original constructive export has unstable triangle order / unused UVs.
+`preserve_frozen_vinyl_export` guards nodes/materials/oriented triangle positions
+(<=1 nm cancellation noise) and normals (<=1e-6), then restores r03 serialization.
+The returned GLB is byte-identical; a changed surface fails the guard. Kaja's
+rebuild is already byte-stable without this step. See regression logs and hashes.
+On this host Blender background shutdown hangs in PulseAudio. New village
+wrappers exit with os._exit only after export/snapshots/log flushing are complete;
+the isolated regression runner uses the same shutdown workaround.
+
+Village lower footwear: scarf r03 and f2 r02 use a calf sweep down into low
+clogs/slippers, not the trouser helper's high cuff. F2 heels remain exposed.
+The verifier checks ankle vertical continuity; scarf r01/r02 and f2 r01
+predate this added check and have a documented ankle gap. Scarf defaults to
+round03, other village wrappers round02. Never overwrite existing round tags.
+F3 r02 uses additive `striped_sweep` for smooth material boundaries on sleeves;
+its torso and separate striped sleeves are excluded from the final collapse reduction.
+Protect circumferential color boundaries instead of allowing random material
+patches. Original toylib definitions remain AST-identical to Milan r03;
+verify_chars_regression.py checks them as well as frozen output bytes.
+commit e3b532f45f9906e4f857c530c1f3b41306a4e9dc
+Author:     Kovar <richjan333@protonmail.com>
+AuthorDate: Sun Nov 29 15:50:42 2026 +0100
+Commit:     Kovar <richjan333@protonmail.com>
+CommitDate: Sun Nov 29 15:50:42 2026 +0100
+
+    C1: no shots from outside the frame (Rich: a shooter off screen in the mall) - aliens fire only while on screen; the street's neighbours no longer shoot into the mall interior (same x, 400 m off in z: they picked targets by x/y only); the mall's aliens appear just past the frame's edge; gamepad A skips cutscenes and confirms the end / retry screens; the torch keys are told when it gets dark
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/scripts/enemy.gd b/scripts/enemy.gd
+index 2ea76a2..e0fbf0d 100644
+--- a/scripts/enemy.gd
++++ b/scripts/enemy.gd
+@@ -379,123 +379,138 @@ func _walk(delta: float, tpos: Vector3, dx: float) -> void:
+ 				_loco.lunge(1.0)
+ 			if _rig:
+ 				_rig.strike(randf() < 0.6)
+ 	elif target and cfg.get("ranged", false):
+ 		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _clear_shot(tpos):
+ 			_heavy_telegraph = 0.4      # 0.4 s of charging before the burst, so the player can react
+ 			_charging = true
+ 			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
+ 	_animate_walk(delta)
+ 
+ # The hit of a runner's lunge: it only lands if the target is still within reach after the wind-up.
+ func _lunge_strike() -> void:
+ 	if dead or _lunge_target == null or not is_instance_valid(_lunge_target) or not _lunge_target.has_method("take_damage"):
+ 		return
+ 	var gap := _lunge_target.global_position - global_position
+ 	if not arena:
+ 		gap.z = 0.0
+ 	if absf(gap.y) >= 1.8:      # the hero jumped out of reach during the wind-up
+ 		return
+ 	gap.y = 0.0
+ 	if gap.length() >= 1.3:
+ 		return
+ 	_lunge_target.take_damage(cfg.melee, "melee")
+ 	Fx.burst(_lunge_target.global_position + Vector3(0, 0.8, 0), Color(1, 0.4, 0.3), 6, 3.0, 0.06, 0.25)
+ 	Sfx.play_at("hit", global_position.x, -4.0, 0.8)
+ 
+ func _fly(delta: float, tpos: Vector3, dx: float) -> void:
+ 	var want := Vector3.ZERO
+ 	var hover_y := tpos.y + 3.4 + sin(_t * 2.0) * 0.4 - 0.5 * _drone_sag()      # a shot-up drone sinks lower
+ 	if target:
+ 		var ax := absf(dx)
+ 		if ax > 7.0:
+ 			want.x = signf(dx)
+ 		elif ax < 4.0:
+ 			want.x = -signf(dx) * 0.6
+ 		want.y = clampf((hover_y - global_position.y) * 1.5, -2.5, 2.5)
+ 	var smul := _speed_mul_damage()
+ 	velocity = velocity.lerp(Vector3(want.x * cfg.speed * _speed_mul * smul, want.y * cfg.speed * 0.5 * smul, 0), 4.0 * delta)
+ 	move_and_slide()
+ 	if _spin:
+ 		_spin.rotation.y += delta * 25.0
+ 	_model.rotation.z = clampf(velocity.x * 0.04, -0.3, 0.3) * _model.scale.x + sin(_t * 9.0) * 0.12 * _drone_sag()
+ 	if target and _attack_cd <= 0.0 and absf(dx) < cfg.range and _burst_left == 0:
+ 		if _telegraph <= 0.0:
+ 			_telegraph = 0.45
+ 			Sfx.play_at("zap", global_position.x, -12.0, 1.6)
+ 	if _telegraph > 0.0:
+ 		_telegraph -= delta
+ 		_model.scale.y = 1.0 + 0.15 * sin(_t * 60.0)
+ 		if _telegraph <= 0.0:
+ 			_model.scale.y = 1.0
+ 			_attack_cd = cfg.cd
+ 			_burst_left = 1
+ 			_burst_cd = 0.0
+ 
+ func _clear_shot(tpos: Vector3) -> bool:
+ 	var from := global_position + Vector3(0, cfg.height * 0.7, 0)
+ 	var q := PhysicsRayQueryParameters3D.create(from, tpos + Vector3(0, 0.8, 0), 1)
+ 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+ 
++# On screen (with a small margin): only then may the alien shoot. True when there is no camera (tests without one).
++func _in_view() -> bool:
++	var vp := get_viewport()
++	var cam3 := vp.get_camera_3d() if vp else null
++	if cam3 == null:
++		return true
++	var p := global_position + Vector3(0, 1.0, 0)
++	if cam3.is_position_behind(p):
++		return false
++	var sp := cam3.unproject_position(p)
++	var size := vp.get_visible_rect().size
++	return sp.x > -size.x * 0.03 and sp.x < size.x * 1.03 and sp.y > -size.y * 0.1 and sp.y < size.y * 1.05
++
+ func _fire_projectile() -> void:
+ 	if target == null or not is_instance_valid(target):
+ 		return
++	if not _in_view():      # C1 (Rich: a shooter outside the frame in the mall): no shots from where the player cannot see
++		return
+ 	var from := global_position + Vector3(0, cfg.height * 0.7 if not cfg.flying else 0.0, 0)
+ 	if kind == "heavy" and _cannon:
+ 		from = _cannon.global_position + Vector3(signf(_model.scale.x) * 1.0, 0, 0)
+ 	var to := target.global_position + Vector3(0, 0.8, 0)
+ 	if arena:
+ 		to = target.global_position + Vector3(0, 0.9, 0)
+ 	else:
+ 		from.z = _vz
+ 		to.z = 0.0
+ 	var dir := (to - from).normalized()
+ 	if kind == "heavy" and _cannon:
+ 		if _cannon_x == INF:
+ 			_cannon_x = _cannon.position.x
+ 		var ctw := create_tween()
+ 		ctw.tween_property(_cannon, "position:x", _cannon_x - 0.3, 0.05)
+ 		ctw.tween_property(_cannon, "position:x", _cannon_x, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+ 		if _loco:
+ 			_loco.recoil(0.7)
+ 	if _rig and kind == "heavy":      # the skinned heavy has no Cannon node: the shot kicks the body back
+ 		_rig.flinch(0.35)
+ 		if _loco:
+ 			_loco.recoil(0.7)
+ 	var p := Projectile.make()
+ 	p.damage = cfg.dmg
+ 	p.arena = arena
+ 	p.velocity = dir * (9.0 if kind == "heavy" else 8.0)
+ 	p.color = Color(0.3, 0.95, 1.0) if kind == "heavy" else Color(1.0, 0.3, 0.8)
+ 	get_tree().current_scene.add_child(p)
+ 	p.global_position = from
+ 	LightFx.muzzle(from, p.color)
+ 	Sfx.play_at("zap", from.x, -6.0, 0.8 if kind == "heavy" else 1.0)
+ 
+ # ------------------------------------------------------------------ the square: free movement toward the hero
+ 
+ func _arena_think(delta: float) -> void:
+ 	var pl := Game.player as Player
+ 	target = pl if (pl and pl.is_alive()) else null
+ 	var to := Vector3.ZERO
+ 	if target:
+ 		to = target.global_position - global_position
+ 		to.y = 0.0
+ 	var dist := to.length()
+ 	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
+ 	var speed: float = cfg.speed * _speed_mul * _speed_mul_damage()
+ 	var hover := _scan_ahead(dirv) if cfg.flying else 0.0
+ 	if cfg.flying:      # once a drone sees cover too tall to fly over it keeps routing a while: turning along the path its scan saw open ground,
+ 		_tall_hold = 1.2 if hover > DRONE_CEIL else _tall_hold - delta      # it dropped the route, turned back into the wall and stuck there (navtest)
+ 	if target and (not cfg.flying or _tall_hold > 0.0):
+ 		dirv = _steer(dirv, delta)      # walkers always route around cover; a drone only when the obstacle is too tall to fly over
+ 	var side := Vector3(-dirv.z, 0.0, dirv.x)
+ 	var want := Vector3.ZERO
+ 	if target:
+ 		match kind:
+ 			"runner":
+ 				if dist > 1.0:
+ 					want = dirv + side * sin(_t * 2.3 + _lane * 4.0) * (0.45 if dist > 3.0 and not _routed else 0.0)      # weaves while closing in
+ 			"heavy":
+ 				if dist > cfg.range * 0.6:
+ 					want = dirv
+ 			"drone":
+diff --git a/scripts/game_input.gd b/scripts/game_input.gd
+index 86c5c7e..6628fd6 100644
+--- a/scripts/game_input.gd
++++ b/scripts/game_input.gd
+@@ -1,45 +1,55 @@
+ extends Node
+ # Registers all input actions in code (keyboard+mouse and gamepad), so the
+ # project file stays free of serialized input events.
+ 
+ func _ready() -> void:
+ 	_add("move_left", [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
+ 	_add("move_right", [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
+ 	_add("jump", [_key(KEY_SPACE), _key(KEY_W), _key(KEY_UP), _btn(JOY_BUTTON_A)])
+ 	_add("crouch", [_key(KEY_S), _key(KEY_DOWN), _btn(JOY_BUTTON_B)])
+ 	_add("shoot", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _btn(JOY_BUTTON_RIGHT_SHOULDER)])
+ 	_add("cover", [_key(KEY_C), _key(KEY_E), _btn(JOY_BUTTON_Y), _btn(JOY_BUTTON_LEFT_SHOULDER)])
+ 	_add("interact", [_key(KEY_E), _btn(JOY_BUTTON_Y)])
+ 	_add("reload", [_key(KEY_R), _btn(JOY_BUTTON_X)])
+ 	_add("switch_weapon", [_key(KEY_Q), _mouse(MOUSE_BUTTON_WHEEL_UP), _mouse(MOUSE_BUTTON_WHEEL_DOWN), _btn(JOY_BUTTON_DPAD_UP)])
+ 	_add("aim_left", [_axis(JOY_AXIS_RIGHT_X, -1.0)])
+ 	_add("aim_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])
+ 	_add("aim_up", [_axis(JOY_AXIS_RIGHT_Y, -1.0)])
+ 	_add("aim_down", [_axis(JOY_AXIS_RIGHT_Y, 1.0)])
+ 
+ func _add(action: String, events: Array) -> void:
+ 	if not InputMap.has_action(action):
+ 		InputMap.add_action(action, 0.25)
+ 	for e in events:
+ 		InputMap.action_add_event(action, e)
+ 
+ func _key(code: Key) -> InputEventKey:
+ 	var e := InputEventKey.new()
+ 	e.physical_keycode = code
+ 	return e
+ 
+ func _mouse(button: MouseButton) -> InputEventMouseButton:
+ 	var e := InputEventMouseButton.new()
+ 	e.button_index = button
+ 	return e
+ 
+ func _btn(button: JoyButton) -> InputEventJoypadButton:
+ 	var e := InputEventJoypadButton.new()
+ 	e.button_index = button
+ 	return e
+ 
+ func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+ 	var e := InputEventJoypadMotion.new()
+ 	e.axis = axis
+ 	e.axis_value = value
+ 	return e
++
++# C1: the "go on" button of cutscenes and end screens on a gamepad (A); the keyboard keeps Enter / Space.
++static func joy_confirm() -> bool:
++	for id in Input.get_connected_joypads():
++		if Input.is_joy_button_pressed(id, JOY_BUTTON_A):
++			return true
++	return false
++
++static func is_joy_confirm(e: InputEvent) -> bool:
++	return e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_A
+diff --git a/scripts/mall/mall_mission.gd b/scripts/mall/mall_mission.gd
+index 6a81b34..6831c2a 100644
+--- a/scripts/mall/mall_mission.gd
++++ b/scripts/mall/mall_mission.gd
+@@ -276,121 +276,121 @@ func _alive_count() -> int:
+ func _clear_enemies() -> void:
+ 	_pack.clear()
+ 	for n in get_tree().get_nodes_in_group("enemy"):
+ 		(n as Node).queue_free()
+ 
+ func _inside_step(delta: float) -> void:
+ 	if _busy:
+ 		return
+ 	var px := player.global_position.x
+ 	var x0 := MallInterior.room_x0(room)
+ 	var x1 := MallInterior.room_x1(room)
+ 	var queue: Array = _room_data().queue
+ 	match rstate:
+ 		R.ENTER:
+ 			# the hero walks in; the fight starts when he is a few metres into the room (the first one after he has seen the shop)
+ 			if not no_fight and px > x0 + (9.0 if room == 0 else 4.0):
+ 				rstate = R.FIGHT
+ 				wave = 0
+ 				_spawn_cd = 1.2
+ 				if room > 0:
+ 					interior.set_shutter(room - 1, false)
+ 				if room < interior.shutters.size():
+ 					interior.set_shutter(room, false)
+ 				Sfx.play("siren", -18.0, 1.5)
+ 				_say_room_intro()
+ 			elif no_fight and px > x1 + 2.0 and room < MallInterior.ROOMS.size() - 1:
+ 				_next_room()
+ 		R.FIGHT:
+ 			_spawn_cd -= delta
+ 			if wave < queue.size() and _spawn_cd <= 0.0:
+ 				var heavy: bool = queue[wave] == "heavy"
+ 				if _alive_count() < (1 if heavy else MAX_ALIVE):
+ 					_spawn_one(String(queue[wave]), x1)
+ 					_spawn_cd = SPAWN_GAP
+ 			elif wave >= queue.size() and _alive_count() == 0:
+ 				_room_clear()
+ 		R.CLEAR:
+ 			if room < MallInterior.ROOMS.size() - 1 and px > x1 + MallInterior.GAP + 2.0:
+ 				_next_room()
+ 
+ func _say_room_intro() -> void:
+ 	match String(_room_data().id):
+ 		"hall":
+ 			Game.say("Rolety sjely dolů! Z uliček mezi regály se ozývá cupitání.", 3.2)
+ 		"textil":
+ 			Game.say("Mezi věšáky se něco pohnulo. Figuríny se dívají na Káju.", 3.2)
+ 		"elektro":
+ 			Game.say("Televize se samy zapnuly. Mezi regály se pohybuje něco velkého.", 3.2)
+ 		"sport":
+ 			Game.say("Míče se kutálejí samy. Ze stropu ťukají drony.", 3.2)
+ 		"sklad":
+ 			Game.say("Nákladní výtah zaskřípal a z šachty se hrnou vetřelci!", 3.2)
+ 		"machine":
+ 			Game.say("Strojovna hučí a syčí. A něco tu na tebe čeká.", 3.2)
+ 
+ func _spawn_one(kind: String, x1: float) -> void:
+ 	var e := Enemy.new()
+ 	e.arena = true
+ 	e.setup(kind)
+ 	var z := MallInterior.CZ + (-1.0 if wave % 2 == 0 else 1.0) * 1.8
+-	e.position = Vector3(x1 - 1.8, 0.1 if kind != "drone" else 1.6, z)
++	e.position = Vector3(minf(x1 - 1.8, player.global_position.x + 13.0), 0.1 if kind != "drone" else 1.6, z)      # C1: just past the frame's edge, not 30 m off at the room's far end
+ 	level.add_child(e)
+ 	_pack.append(e)
+ 	wave += 1
+ 
+ func _room_clear() -> void:
+ 	rstate = R.CLEAR
+ 	_pack.clear()
+ 	if room > 0:
+ 		interior.set_shutter(room - 1, true)
+ 	var last := room == MallInterior.ROOMS.size() - 1
+ 	if not last:
+ 		interior.set_shutter(room, true)
+ 		Game.say("Je klid. Roleta se zvedá, jdi dál.", 2.4)
+ 		if room == HEAL_AFTER and not _heal_used:
+ 			var cx := MallInterior.room_x1(room) + MallInterior.GAP * 0.5
+ 			_prompt(ID_HEAL, cx, MallInterior.CZ - 2.0, "obvázat se (první pomoc)", 2.4)
+ 	else:
+ 		Game.say("Strojovna je čistá. Ústředna je v tom skleněném boxu vpravo.", 3.4)
+ 		_objective("Vypni sirénu na rozhlasové ústředně")
+ 		var px := MallInterior.room_x1(room) - 3.0
+ 		_prompt(ID_SIREN, px, MallInterior.CZ - 3.4, "vypnout sirénu", 3.0)
+ 
+ func _next_room() -> void:
+ 	room += 1
+ 	_begin_room(false)
+ 	if room == HEAL_AFTER + 1:
+ 		level.remove_interactable(ID_HEAL)
+ 
+ # ------------------------------------------------------------------ death
+ 
+ func _on_player_death() -> bool:
+ 	if not interior_active() or _busy:
+ 		return false
+ 	_revive.call_deferred()
+ 	return true
+ 
+ func _revive() -> void:
+ 	_busy = true
+ 	player.locked = true
+ 	Sfx.play("lose", -6.0)
+ 	Game.say("Kája se probral na zemi v obchoďáku. Zkus to znovu.", 2.6)
+ 	await _fade(0.0, 1.0, 0.6)
+ 	_clear_enemies()
+ 	level.remove_interactable(ID_SIREN)
+ 	level.remove_interactable(ID_HEAL)
+ 	player.heal(Player.MAX_HEALTH)
+ 	# the checkpoint is the room the hero is in; a room he had already cleared counts as passed (he starts the next one, or stays in the cleared plant room)
+ 	var last := MallInterior.ROOMS.size() - 1
+ 	var was_clear := rstate == R.CLEAR
+ 	if was_clear and room < last:
+ 		room += 1
+ 	var x0 := MallInterior.room_x0(room)
+ 	player.respawn(Vector3(x0 + (3.0 if room == 0 else 2.5), 0.05, MallInterior.CZ))
+ 	player.set_arena(true)
+ 	player.street_mode = true
+ 	player.locked = true
+ 	_begin_room(false)
+ 	if was_clear and room == last:
+ 		rstate = R.CLEAR
+ 		_prompt(ID_SIREN, MallInterior.room_x1(room) - 3.0, MallInterior.CZ - 3.4, "vypnout sirénu", 3.0)
+diff --git a/scripts/npc.gd b/scripts/npc.gd
+index 5a38de0..35c9c62 100644
+--- a/scripts/npc.gd
++++ b/scripts/npc.gd
+@@ -619,129 +619,129 @@ func say(text: String, seconds := 3.6) -> void:
+ 	qm.size = Vector2(sz.x + 0.3, sz.y + 0.2)
+ 	tail.position = Vector3(0, -(sz.y + 0.2) / 2.0 - 0.02, 0)
+ 	tail.rotation_degrees.z = 45.0
+ 	root.scale = Vector3.ONE * 0.2
+ 	var tw := create_tween()
+ 	_bubble_tw = tw
+ 	tw.tween_property(root, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+ 	tw.tween_interval(seconds)
+ 	tw.tween_property(root, "scale", Vector3.ONE * 0.01, 0.2)
+ 	tw.tween_callback(func():
+ 		bubbles_open = maxi(bubbles_open - 1, 0)
+ 		_bubble_node = null
+ 		root.queue_free())
+ 
+ func _exit_tree() -> void:
+ 	if is_instance_valid(_bubble_node):
+ 		bubbles_open = maxi(bubbles_open - 1, 0)
+ 
+ # --- break-action reload: tilt the gun down, snap the barrel open, eject the shells, load, snap shut
+ func _animate_reload() -> void:
+ 	var t := _reload_t
+ 	var down := -.4 if mode == "window" else (-1.15 if weapon != "pistol" else -0.45)
+ 	var open := -0.6 if weapon != "pistol" else 0.0
+ 	if t < 0.3:
+ 		var k := t / 0.3
+ 		_gun_pivot.rotation.z = lerpf(_gun_pivot.rotation.z, down, 0.3)
+ 		if _hinge:
+ 			_hinge.rotation.z = lerpf(0.0, open, k)
+ 	elif t < _reload_time - 0.25:
+ 		_gun_pivot.rotation.z = down + sin(t * 14.0) * 0.04
+ 		if _hinge:
+ 			_hinge.rotation.z = open
+ 		if not _ejected and t > 0.4:
+ 			_ejected = true
+ 			var at := _gun_pivot.global_position + Vector3(0.4 * facing, -0.2, 0)
+ 			Fx.burst(at, Color(0.85, 0.2, 0.15), 4, 1.6, 0.045, 0.5)
+ 			Fx.burst(at, Color(0.9, 0.75, 0.3), 3, 1.2, 0.035, 0.5)
+ 			Sfx.play_at("rummage", global_position.x, -8.0, 1.6)
+ 	else:
+ 		var k := (t - (_reload_time - 0.25)) / 0.25
+ 		_gun_pivot.rotation.z = lerpf(down, 0.0, clampf(k, 0.0, 1.0))
+ 		if _hinge:
+ 			_hinge.rotation.z = lerpf(open, 0.0, minf(k * 2.0, 1.0))
+ 
+ # Where the gun points: the style decides between always up, always level and "raise it when robots come".
+ func _pose_angle() -> float:
+ 	if mode == "window" and (_state != "peek" or _window_turning):
+ 		return .05
+ 	var aimed := atan2(_aim_dir.y, absf(_aim_dir.x))
+ 	match style:
+ 		"up":
+ 			return aimed if (_state == "peek" and _target and is_instance_valid(_target) and _target.kind == "drone") else 0.95
+ 		"straight":
+ 			return 0.0
+ 	if _state == "peek":
+ 		return aimed
+ 	return 0.12 if _threat else -0.6
+ 
+ func _find_target() -> Enemy:
+ 	# Finish aiming at a valid target rather than swapping sides every scan.
+-	if mode == "window" and is_instance_valid(_target) and not _target.dead:
++	if mode == "window" and is_instance_valid(_target) and not _target.dead and absf(_target.global_position.z - global_position.z) <= 30.0:
+ 		var delta_ := _target.global_position - global_position
+ 		if Vector2(delta_.x, delta_.y).length() < RANGE and absf(delta_.y) < 7 and _ray_clear(_target):
+ 			return _target
+ 	var best: Enemy = null
+ 	var best_d := RANGE
+ 	for n in get_tree().get_nodes_in_group("enemy"):
+ 		var e := n as Enemy
+-		if e == null or e.dead:
++		if e == null or e.dead or absf(e.global_position.z - global_position.z) > 30.0:      # C1: the mall interior stands at the same x, 400 m off in z: the street's neighbours shot into it from off screen
+ 			continue
+ 		var dx := e.global_position.x - global_position.x
+ 		var dy := e.global_position.y - global_position.y
+ 		var d := Vector2(dx, dy).length()
+ 		if d < best_d and absf(dy) < 7.0:
+ 			if absf(dx) > 0.4 and not _ray_clear(e):
+ 				continue
+ 			best_d = d
+ 			best = e
+ 	return best
+ 
+ func _ray_clear(e: Enemy) -> bool:
+ 	var from := global_position + Vector3(0, 1.1, 0)
+ 	var to := Vector3(e.global_position.x, e.aim_point().y, global_position.z)
+ 	if mode == "window":
+ 		from = _window_muzzle() if _window_exposure > .8 else global_position + Vector3(0,.6,.8)
+ 		to = e.aim_point() # sight leaves the opening towards the street, not along the wall
+ 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+ 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+ 
+ func _armed_logic(delta: float, threatened: bool) -> void:
+ 	match _state:
+ 		"idle":
+ 			_set_duck(lerpf(_duck, IDLE_DUCK, delta * 6.0))
+ 			if _ammo <= 0:
+ 				_start_reload()
+ 			elif threatened and _timer <= 0.0:
+ 				_state = "peek"
+ 				_timer = 0.35
+ 				_shots_left = mini(_ammo, 3 if weapon == "pistol" else 2)
+ 		"peek":
+ 			_set_duck(lerpf(_duck, 0.0, delta * 14.0))
+ 			if _target and is_instance_valid(_target) and not _target.dead:
+ 				var d := _target.aim_point() - (global_position + Vector3(0, 1.1, 0))
+ 				_aim_dir = Vector2(d.x, d.y).normalized()
+ 				if absf(d.x) > 0.1:
+ 					facing = 1 if d.x > 0.0 else -1
+ 			if _timer <= 0.0:
+ 				if _target and is_instance_valid(_target) and not _target.dead and _ammo > 0:
+ 					if mode == "window" and not _window_ready():
+ 						return
+ 					if mode == "window" and not _ray_clear(_target):
+ 						_target = null
+ 						return
+ 					_fire()
+ 					_ammo -= 1
+ 					_shots_left -= 1
+ 					_timer = _interval
+ 				else:
+ 					_shots_left = 0
+ 				if _shots_left <= 0 or _target == null or _ammo <= 0:
+ 					_state = "duck"
+ 					_timer = randf_range(0.7, 1.3)
+ 		"duck":
+ 			_set_duck(lerpf(_duck, MAX_DUCK, delta * 16.0))
+ 			if _timer <= 0.0:
+ 				_state = "idle"
+ 				_timer = randf_range(0.1, 0.5)
+ 		"reload":
+ 			_set_duck(lerpf(_duck, 0.45, delta * 10.0))
+
+exec
+/bin/bash -lc "git show --format= --unified=15 e3b532f -- scripts/main.gd scripts/hud.gd scripts/milan_scene.gd scripts/part2/jzd_finale.gd scripts/part3/part3_flight.gd scripts/part4/part4_landing.gd scripts/story.gd scripts/uv_scene.gd docs/TESTING_C1.md; rg -n 'GameInput|game_input|joy_confirm|_in_view|_fire_projectile|_burst_left|_find_target\\(' scripts project.godot" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+diff --git a/docs/TESTING_C1.md b/docs/TESTING_C1.md
+index b8403d3..cbf92d0 100644
+--- a/docs/TESTING_C1.md
++++ b/docs/TESTING_C1.md
+@@ -15,30 +15,36 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
+ |---|---|
+ | **Kapitoly** v hlavním menu – nová hra od kteréhokoli místa (30 míst, Kája se zbraní) | `scripts/ui/chapters_panel.gd`, `Save.start_chapter` |
+ | **F12 = hlášení chyby** – snímek, místo, pozice, verze, PC, GPU, FPS, konec logu, vlastní poznámka; složka se otevře | `scripts/bug_report.gd` (autoload `BugReport`) |
+ | Verze v rohu menu (větev, commit, datum – zapisuje export) | `version.txt` při exportu |
+ | Cheaty F1–F10 jen ve vývojové verzi (v exportu `-- --cheats`) | `scripts/cheats.gd` |
+ | Export při prvním spuštění na celou obrazovku (okno 1920×1080 se nevejde na notebook) | `scripts/settings.gd` |
+ | Pauza → „Nahlásit chybu (F12)“ (i pro gamepad; snímek je ze hry, ne z menu) | `scripts/ui/pause_menu.gd` |
+ | Záložní vykreslování `--rendering-method gl_compatibility` ověřeno (JZD se vykreslí bez chyb) | návod |
+ 
+ ## Mechaniky
+ - **Zásahový kříž** u zaměřovače: bílý = zásah, červený a větší = zabití.
+ - **Šipky na okraji obrazovky** k vetřelcům těsně mimo záběr (rodí se mimo obraz, často za zády).
+ - **Obtížnost** (Nastavení → Hra): Snadná / Normální / Těžká – zásahy ubírají 55 % / 100 % / 140 %, léčení v klidu do 60 / 35 / 25 HP. Platí hned.
+ - Režim scénky v HUD: při scéně na ÚV, v závěru JZD a v úvodu 3. části zmizí panely, úkol i zaměřovač, zůstanou titulky.
+ 
++- **Žádná střelba z neviditelna** (Rich 2026-11-29: střelec mimo záběr v obchoďáku): vetřelci střílejí, jen když jsou na obrazovce;
++  sousedé z ulice už nestřílejí do interiéru obchoďáku (stojí na stejném x, jen 400 m v hloubce, a cíl vybírali jen podle x/y);
++  vetřelci v obchoďáku se rodí těsně za okrajem záběru, ne 30 m daleko na konci místnosti.
++- Gamepad: tlačítko A přeskočí scénky, potvrdí restart po smrti, pokračování po konci části i konec hry (dřív jen Enter / mezerník).
++- Svítilna: když se setmí, hra řekne klávesy (L svítilna / zapalovač, H zhasnout); silnější odlesk na Káju.
++
+ ## Návaznost příběhu a rozhovorů (podle kontroly Codexu, `work/codex_dialogy_c1_report.md`)
+ - Krávy: Boženka „ráno jich bylo třiaosmdesát“ (3 zachráněné + 80 chybějících), na lodi „Osmdesát krav“ (bylo „Třista“).
+ - „Zahraniční stáž“ teď nejdřív zazní na ÚV (tajemník), až pak ji Kája cituje Boženě.
+ - 6:47 vs. „čtvrt na sedm“ → „ještě není ani sedm“; „normální úterý“ → „sobota“ (11. 5. 1984 byl pátek).
+ - Vrátný Novotný Kájovi tyká; „řídicí věž“, „JZD Rudý říjen“, překlepy (dojí, zlatý, ze zázemí).
+ - Dlouhé repliky rozděleny (Pospíšil v obchoďáku, velitel lodi, shrnutí stop v JZD), Boženčino počítání krav už nepřepíše další replika, závěrečné stránky drží podle délky.
+ - Tip při načítání o reaktoru odpovídá skutečné cestě (přes patra).
+ - Závěr JZD: dlouhá cesta Káji k oknu (až 30 s ticha) → krátké stmívání; nápověda „přeskočit“ nepřetéká do 3. části.
+ - 3. část: pozdravy z 2. části (Boženka „Stáž, prd!“, Pepa, hajný) se ráno neopakují a nemluví do scének.
+ - HUD: odpočet „Sousedé staví barikády“ se po startu dál v příběhu neukazuje; „OBČANÉ“ jen v 1. části; „ZÁPISNÍK“ jen ve 2. části.
+ 
+ ## Svět – rozmístění a četnost
+ - Boží muka, strašáci a úly na polích mají minimální rozestupy (120 / 45 / 70 m) – dřív dvoje muka vedle sebe u cedule.
+ - Kamení v popředí polí 1,38 → 0,6 na metr; bílé trsy na pole3 pryč (četly jako střepy).
+ - Vrány: nový model z Blenderu (`tools/make_crow.py` → `assets/models/crow.glb`) místo tří černých kvádrů (na polích, na sloupcích, na plotu letiště).
+diff --git a/scripts/hud.gd b/scripts/hud.gd
+index 230257c..9380e17 100644
+--- a/scripts/hud.gd
++++ b/scripts/hud.gd
+@@ -778,35 +778,35 @@ func card_out(fade := 1.0) -> void:
+ 		_card = null
+ 
+ func show_hint(text: String, seconds := 8.0) -> void:
+ 	_hint.text = text
+ 	_fit(_hint, STACK_W)
+ 	_hint.modulate.a = 1.0
+ 	_hint_tw = _restart_fade(_hint_tw, _hint, seconds, 1.0)
+ 
+ func _on_state(s: int) -> void:
+ 	if s == Game.State.PLAY and Game.part2:
+ 		_center.text = ""
+ 		_center.modulate.a = 0.0
+ 		_dim.color.a = 0.0
+ 	if s == Game.State.WIN and Game.part2:
+ 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
+-		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter – pokračovat 3. částí"      # under the ending card; Main starts part 3 on Enter
++		_center.text = "KONEC DRUHÉ ČÁSTI\n\nEnter / A – pokračovat 3. částí"      # under the ending card; Main starts part 3 on Enter
+ 		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
+ 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+ 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
+ 	elif s == Game.State.WIN:
+ 		var secs := int(Game.time)
+ 		_center.add_theme_color_override("font_color", Color(0.5, 1.0, 0.8))
+ 		# the radio always rounds up to 110 %; the real figure counts citizens saved, aliens shot and (a little) the time
+ 		var saved := float(Game.npcs_alive) / maxf(float(Game.npcs_total), 1.0)
+ 		var real := int(round(clampf(20.0 + 50.0 * saved + 25.0 * minf(Game.kills / 60.0, 1.0) + 15.0 * clampf(1.0 - (Game.time - 300.0) / 900.0, 0.0, 1.0), 0.0, 99.0)))
+-		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
++		_center.text = "KONEC PRVNÍ ČÁSTI – ÚV TĚ PŘIJAL\n\nPLÁN SPLNĚN NA 110 %%\n(Rozhlas zaokrouhlil, skutečně %d %%)\n\nčas %d:%02d   sestřeleno %d   občané %d/%d\n\nEnter / A – hrát znovu" % [real, secs / 60, secs % 60, Game.kills, Game.npcs_alive, Game.npcs_total]
+ 		_center.add_theme_font_size_override("font_size", int(34 * K_FULL))
+ 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+ 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
+ 	elif s == Game.State.LOSE:
+ 		_center.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+-		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter – zkusit znovu"
++		_center.text = "Zpátky na poslední odpočívadlo" if Game.part2 else "VETŘELCI ZVÍTĚZILI\n\nEnter / A – zkusit znovu"
+ 		_center.add_theme_font_size_override("font_size", int(44 * K_FULL))
+ 		create_tween().tween_property(_center, "modulate:a", 1.0, 0.8)
+ 		create_tween().tween_property(_dim, "color:a", 0.6, 0.8)
+diff --git a/scripts/main.gd b/scripts/main.gd
+index 454473d..5b943db 100644
+--- a/scripts/main.gd
++++ b/scripts/main.gd
+@@ -685,31 +685,31 @@ func _pickup_gun(silent := false) -> void:
+ var _calm_windows := false
+ func _unhandled_input(event: InputEvent) -> void:
+ 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+ 		_calm_windows = not _calm_windows
+ 		Art.set_window_calm(_calm_windows)
+ 		Game.say("Blikání oken: %s" % ("vypnuto" if _calm_windows else "zapnuto"), 1.6)
+ 
+ const P2_END_WAIT := 9.0      # seconds the end-of-part-2 card stays before part 3 starts on its own
+ var _p2_end_t := 0.0
+ 
+ func _process(delta: float) -> void:
+ 	if player == null:      # --bake / --viewbaked have no hero
+ 		return
+ 	_save_tick(delta)
+ 	if Game.state == Game.State.WIN or Game.state == Game.State.LOSE:
+-		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
++		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or GameInput.joy_confirm()
+ 		if enter and has_node("Part2Setpieces") and $Part2Setpieces.retry_finale():      # a death in the JZD finale restarts the finale
+ 			return
+ 		var p2_done: bool = Game.state == Game.State.WIN and Game.part2 and not Game.part3 and has_node("Part2Setpieces") and $Part2Setpieces.finale.state == JzdFinale.State.DONE
+ 		_p2_end_t = _p2_end_t + delta if p2_done else 0.0
+ 		if p2_done and (enter or Input.is_key_pressed(KEY_SPACE) or _p2_end_t > P2_END_WAIT):
+ 			_p2_end_t = 0.0
+ 			begin_part3("bozenka")      # the end of part 2 goes on into part 3 (Enter / Space, or by itself after the ending card)
+ 			return
+ 		if not (Game.part2 and Game.state == Game.State.LOSE) and enter:      # part 2: the checkpoint system revives the hero
+ 			if not Save.retry_from_autosave():      # a run from the menu goes on from its autosave, anything else starts the scene again
+ 				Loading.reload_scene(current_stage())      # under the loading screen (or plain when it is off)
+ 		return
+ 	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
+ 		var near := level.nearest_interactable()
+ 		if near.get("id", "") == VbCar.ID:
+diff --git a/scripts/milan_scene.gd b/scripts/milan_scene.gd
+index 56c06e6..3898a9d 100644
+--- a/scripts/milan_scene.gd
++++ b/scripts/milan_scene.gd
+@@ -55,31 +55,31 @@ func play(player: Player, cam: Camera3D, level: Level) -> void:
+ 	_tween(milan, "position:x", MEET_X - 10.0, 2.6, Tween.TRANS_QUAD, Tween.EASE_IN)
+ 	await _pause(march)
+ 	_stop(player)
+ 	if _skip:
+ 		player.global_position.x = march_to
+ 	for t in _tweens:
+ 		if t.is_valid():
+ 			t.kill()
+ 	cam.focus_active = false      # hand back to the follow cam, which eases the focus out by itself
+ 	milan.visible = false
+ 	if player.has_gun:
+ 		player._gun_pivot.rotation.z = 0.0
+ 	queue_free()
+ 
+ func _input(event: InputEvent) -> void:
+-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
++	if (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event):
+ 		_skip = true
+ 
+ func _pause(seconds: float) -> void:
+ 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+ 	while Time.get_ticks_msec() < until and not _skip:
+ 		await get_tree().process_frame
+ 
+ func _tween(obj: Object, prop: String, to: Variant, secs: float, trans := Tween.TRANS_LINEAR, ease_ := Tween.EASE_IN_OUT) -> void:
+ 	var tw := create_tween()
+ 	tw.tween_property(obj, prop, to, secs).set_trans(trans).set_ease(ease_)
+ 	_tweens.append(tw)
+ 
+ # Kája walks to x at the common pace; the walk cycle runs for exactly as long as he moves
+ func _walk(p: Player, x: float, secs: float) -> void:
+ 	p.script_speed = WALK
+diff --git a/scripts/part2/jzd_finale.gd b/scripts/part2/jzd_finale.gd
+index 3b09542..1f290a3 100644
+--- a/scripts/part2/jzd_finale.gd
++++ b/scripts/part2/jzd_finale.gd
+@@ -430,31 +430,31 @@ const RECOGNITION := {
+ const RECAP := {
+ 	"d1": "konev dopadla na střechu shora",
+ 	"d2": "Kubův list o vysokém nočním odběru k JZD",
+ 	"d3": "spálený kruh se stopami jen dovnitř",
+ }
+ # What the Committee makes of the report, by the number of clues in the folder (design doc § 4); three clues complete the notebook.
+ const REPORT_EDIT := {
+ 	"low": "Dobytek vyslán na zahraniční stáž. Plán splněn.",
+ 	"mid": "Zaznamenán mimořádný pohyb dobytka směrem vzhůru. Příčina vyšetřována.",
+ 	"full": "Dobytek odvezen mimozemskou technikou.",
+ }
+ var _skip := false
+ var _epilogue_running := false
+ 
+ func _input(event: InputEvent) -> void:
+-	if _epilogue_running and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
++	if _epilogue_running and ((event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event)):
+ 		_skip = true
+ 
+ # Real-time wait that Enter / Space cuts short (the epilogue is a cutscene).
+ func _pause(seconds: float) -> void:
+ 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+ 	while Time.get_ticks_msec() < until and not _skip:
+ 		await get_tree().process_frame
+ 
+ func _recognition_line() -> void:
+ 	if state != State.REVEAL and state != State.FIGHT:
+ 		return
+ 	for id in ["d3", "d2", "d1"]:
+ 		if id in evidence.found:
+ 			Game.say(String(RECOGNITION[id]), 4.5)
+ 			return
+@@ -508,31 +508,31 @@ func rescue() -> void:
+ 	for cow in cows:
+ 		tw.parallel().tween_property(cow, "position:y", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
+ 	tw.tween_callback(func():
+ 		rescued = cows.size()
+ 		fx.on_cow_landed(cows[2])
+ 		fx.on_depart()
+ 		Game.say("Kája: Oni je… odvážejí.", 3.4))
+ 	# the damaged saucer climbs toward the silhouette that hangs over the farm: it reports in
+ 	tw.parallel().tween_property(saucer, "position", Vector3(1866, 24, -43), 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+ 	tw.parallel().tween_property(saucer, "scale", Vector3.ONE * 0.25, 6.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+ 	tw.tween_callback(_epilogue)
+ 
+ # The answer from above, the verdict of the Committee: Radio, milkmaid, Kája's conclusion built from the clues, the question that remains.
+ func _epilogue() -> void:
+ 	_epilogue_running = true
+-	hud.show_hint("Enter / mezerník – přeskočit závěrečný rozhovor", 35.0)
++	hud.show_hint("Enter / mezerník / A – přeskočit závěrečný rozhovor", 35.0)
+ 	_signal_pulse(Vector3(1866, 24, -43))
+ 	Game.say("Rozhlas: Díky rozhodnému zásahu se stav dobytka zvýšil z nuly na tři sta procent.", 4.2)
+ 	await _pause(1.6)
+ 	_answer_from_the_clouds()
+ 	await _frame_dialogue()
+ 	await _pause(3.0)
+ 	Game.say("Teta Boženka: Tři? Kájo, ráno jich bylo třiaosmdesát!", 3.4)
+ 	await _pause(3.8)
+ 	for recap in recap_lines():      # the clues first, then what they add up to: one bubble each stays readable
+ 		var reading_time := clampf(recap.length() / 22.0, 3.0, 8.0)
+ 		Game.say(recap, reading_time)
+ 		await _pause(reading_time + 0.3)
+ 	Game.say("Kája: Krávy unášejí mimozemšťané.", 3.0)
+ 	await _pause(3.3)
+ 	Game.say("Teta Boženka: No jo, ale proč zrovna krávy?", 3.2)
+diff --git a/scripts/part3/part3_flight.gd b/scripts/part3/part3_flight.gd
+index 46c5745..669e724 100644
+--- a/scripts/part3/part3_flight.gd
++++ b/scripts/part3/part3_flight.gd
+@@ -81,18 +81,18 @@ func _on_landed() -> void:
+ 				get_viewport().get_texture().get_image().save_png(a.trim_prefix("--finale-shots=").replace("%t", "%.1f" % st))
+ 			get_tree().quit()
+ 			return
+ 	await get_tree().create_timer(FlightLevel.FINALE_LEN - 1.0).timeout      # the closing shot (FlightLevel._finale_tick) plays out first
+ 	_over.text = "KONEC 3. ČÁSTI\n\nČmelák dosedl na hřbet talíře.\nKrávy jsou někde uvnitř."
+ 	var tw := create_tween()
+ 	tw.tween_property(_dim, "color:a", 1.0, 1.0)
+ 	tw.parallel().tween_property(_over, "modulate:a", 1.0, 1.0)
+ 	await tw.finished
+ 	await get_tree().create_timer(2.6).timeout
+ 	_done = true
+ 	Part4Story.pending = "talir"      # Main starts part 4 (the ship) on the landing deck
+ 	Loading.go_to_scene("res://scenes/main.tscn", "talir")
+ 
+ func _unhandled_input(e: InputEvent) -> void:
+-	if _done and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
++	if _done and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
+ 		Game.reset()
+ 		Loading.go_to_scene("res://scenes/main.tscn")
+diff --git a/scripts/part4/part4_landing.gd b/scripts/part4/part4_landing.gd
+index b253026..8f40748 100644
+--- a/scripts/part4/part4_landing.gd
++++ b/scripts/part4/part4_landing.gd
+@@ -597,51 +597,51 @@ func _end_card() -> void:
+ 	await fade_in.finished
+ 	for page in END_PAGES:
+ 		_card_label.text = page
+ 		var tw := create_tween()
+ 		tw.tween_property(_card_label, "modulate:a", 1.0, 0.8)
+ 		tw.tween_interval(clampf(page.length() / 26.0, 4.8, 7.0))      # long pages stay up long enough to read
+ 		tw.tween_property(_card_label, "modulate:a", 0.0, 0.8)
+ 		await tw.finished
+ 	_flash_over_forest()
+ 	_card_label.text = "Nad lesem na okamžik zazářilo cosi velkého.\n\nKája se nedíval. Zatím."
+ 	var tw2 := create_tween()
+ 	tw2.tween_property(_card_label, "modulate:a", 1.0, 1.0)
+ 	tw2.tween_interval(4.5)
+ 	tw2.tween_property(_card_label, "modulate:a", 0.0, 0.8)
+ 	await tw2.finished
+-	_card_label.text = "KONEC\n\nEnter – zpět do hlavního menu"
++	_card_label.text = "KONEC\n\nEnter / A – zpět do hlavního menu"
+ 	var tw3 := create_tween()
+ 	tw3.tween_property(_card_label, "modulate:a", 1.0, 1.0)
+ 	await tw3.finished
+ 	set_meta("ended", true)
+ 
+ # A white flash that fades, like the mother ship passing the sky behind the card.
+ func _flash_over_forest() -> void:
+ 	var flash := ColorRect.new()
+ 	flash.color = Color(0.85, 0.95, 1.0, 0.0)
+ 	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+ 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	_card.add_child(flash)
+ 	_card.move_child(flash, 0)
+ 	var tw := create_tween()
+ 	tw.tween_property(flash, "color:a", 0.9, 0.12)
+ 	tw.tween_property(flash, "color:a", 0.0, 1.6)
+ 	tw.tween_callback(flash.queue_free)
+ 
+ func _unhandled_input(e: InputEvent) -> void:
+-	if has_meta("ended") and e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER):
++	if has_meta("ended") and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
+ 		Save.to_menu()
+ 
+ # ------------------------------------------------------------------------------------------------ dev
+ 
+ func _shot(path: String) -> void:
+ 	await get_tree().create_timer(3.8).timeout
+ 	saucer.position.x = 6.0
+ 	cow_y = SAUCER_Y - 4.0
+ 	bot_hold = true
+ 	bot = true
+ 	await get_tree().create_timer(1.5).timeout
+ 	get_viewport().get_texture().get_image().save_png(path)
+ 	get_tree().quit()
+ 
+ # Autopilot for `--landingtest`: parks over the pen with the same lag the player has, lowers and releases the cow low, five times; checks the ending.
+diff --git a/scripts/story.gd b/scripts/story.gd
+index effbfd2..8cb83bc 100644
+--- a/scripts/story.gd
++++ b/scripts/story.gd
+@@ -470,31 +470,31 @@ func _answer_phone() -> void:
+ 	_set_phone_prompt(PROMPTS["phone"])
+ 	player.locked = false
+ 	hud.show_hint("Najdi flintu – prohledej dům (E). Z okna v kuchyni se můžeš podívat, ale nemusíš.", 8.0)
+ 	_update_objective()
+ 
+ # ------------------------------------------------------------------ [E]
+ 
+ func _process(_delta: float) -> void:
+ 	if _handset != null and is_instance_valid(_handset):
+ 		var pose := player._model.get_node_or_null("TripoPose")
+ 		var at := Vector3(0.1, 1.25, 0.12)      # without the Tripo rig: beside the head
+ 		if pose and pose.arms[0].has("target"):
+ 			at = pose.arms[0].target + Vector3(0.03, -0.08, 0.04)      # the near hand, which the pose driver puts at the ear; the cup on top sits at the ear
+ 		_handset_t += _delta
+ 		_handset.position = _handset_from.lerp(at, smoothstep(0.0, 0.4, _handset_t))
+-	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE)):
++	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE) or GameInput.joy_confirm()):
+ 		_skip_cine = true
+ 	if _follow:
+ 		cam.focus_pos = Vector2(minf(player.global_position.x, -1.5), player.global_position.y + 1.0)      # at the phone the frame stops short of the house's end wall
+ 	if stage == "gun" and not player.locked and not player.dead and player.global_position.y < 1.0 and player.global_position.x > -1.9:
+ 		_exit_house()
+ 
+ func interact(it: Dictionary) -> void:
+ 	if it.is_empty() or _busy or player.locked:
+ 		return
+ 	if stage == "ring" and not (it.id in ["phone", "stairs_up", "stairs_down"]):
+ 		Game.say("KÁJA: Nejdřív zvednu ten telefon, jinak nepřestane…", 2.6)
+ 		return
+ 	_busy = true
+ 	match it.id:
+ 		"radio": await _home_detail("KÁJA: Hlášení skončilo. Aspoň na chvíli je klid.", true, "radio")
+diff --git a/scripts/uv_scene.gd b/scripts/uv_scene.gd
+index 710969d..cf8c8e1 100644
+--- a/scripts/uv_scene.gd
++++ b/scripts/uv_scene.gd
+@@ -260,31 +260,31 @@ func _cue(i: int, who: String) -> void:
+ 	elif i == 9:
+ 		_committee.slam("chair")      # "razítka"
+ 	elif i == 11:
+ 		_committee.stand_up("chair")      # "Jděte. Za mléko!": the chairman rises and points to the door
+ 		_committee.raise("chair", 2.2, true, -0.9, -0.9)
+ 
+ func _kind_of(who: String) -> String:
+ 	match who:
+ 		"PŘEDSEDA": return "chair"
+ 		"TAJEMNÍK": return "secretary"
+ 		"ZAPISOVATELKA": return "writer"
+ 		"ROZHLAS": return "radio"
+ 	return "kaja"
+ 
+ func _input(event: InputEvent) -> void:
+-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
++	if (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event):
+ 		_skip = true
+ 
+ func _pause(seconds: float) -> void:
+ 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+ 	while Time.get_ticks_msec() < until and not _skip:
+ 		await get_tree().process_frame
+ 
+ # a slide change: the projector clacks, the picture blinks out and comes back
+ func _set_slide(index: int) -> void:
+ 	var data: Array = SLIDES[index]
+ 	_screen.text = "%s\n\n%s" % [data[0], data[1]]
+ 	_screen.modulate = Color(0.83, 0.94, 0.72) if index < 3 else Color(1.0, 0.86, 0.48)
+ 	if _projecting > 0.05:
+ 		_slide_flash = 1.0
+ 		Sfx.play("reload", -16.0, 1.6)
+project.godot:12:GameInput="*res://scripts/game_input.gd"
+scripts/story.gd:485:	if _cine and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or Input.is_key_pressed(KEY_SPACE) or GameInput.joy_confirm()):
+scripts/game_input.gd:48:static func joy_confirm() -> bool:
+scripts/game_input.gd:54:static func is_joy_confirm(e: InputEvent) -> bool:
+scripts/enemy.gd:43:var _burst_left := 0
+scripts/enemy.gd:255:		if target and _burst_left == 0:
+scripts/enemy.gd:257:			_burst_left = cfg.burst
+scripts/enemy.gd:297:	if _burst_left > 0 and _burst_cd <= 0.0:
+scripts/enemy.gd:298:		_fire_projectile()
+scripts/enemy.gd:299:		_burst_left -= 1
+scripts/enemy.gd:383:		if absf(dx) < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _clear_shot(tpos):
+scripts/enemy.gd:421:	if target and _attack_cd <= 0.0 and absf(dx) < cfg.range and _burst_left == 0:
+scripts/enemy.gd:431:			_burst_left = 1
+scripts/enemy.gd:440:func _in_view() -> bool:
+scripts/enemy.gd:452:func _fire_projectile() -> void:
+scripts/enemy.gd:455:	if not _in_view():      # C1 (Rich: a shooter outside the frame in the mall): no shots from where the player cannot see
+scripts/enemy.gd:550:			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
+scripts/enemy.gd:557:					_burst_left = 1
+scripts/enemy.gd:559:		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _arena_clear_shot():
+scripts/enemy.gd:563:	if _burst_left > 0 and _burst_cd <= 0.0:
+scripts/enemy.gd:564:		_fire_projectile()
+scripts/enemy.gd:565:		_burst_left -= 1
+scripts/milan_scene.gd:70:	if (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event):
+scripts/settings.gd:29:# Actions the player may rebind (keyboard and mouse; the gamepad layout stays as GameInput made it). Up to SLOTS bindings each.
+scripts/settings.gd:41:var _defaults := {}           # the bindings GameInput made, to reset to
+scripts/part3/flight/flight_level.gd:636:# Flight controls next to the game's own (GameInput keeps move/shoot/reload): W/S or the stick for height, Shift / right mouse / LB to spray.
+scripts/crowd_person.gd:190:		if not _leaving and bubbles < MAX_BUBBLES and _bubble_in_view():
+scripts/crowd_person.gd:250:func _bubble_in_view() -> bool:
+scripts/part2/jzd_finale.gd:445:	if _epilogue_running and ((event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event)):
+scripts/npc.gd:385:		_target = _find_target()
+scripts/npc.gd:677:func _find_target() -> Enemy:
+scripts/part3/part3_flight.gd:96:	if _done and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
+scripts/main.gd:700:		var enter := Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER) or GameInput.joy_confirm()
+scripts/uv_scene.gd:275:	if (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(event):
+scripts/part4/part4_landing.gd:632:	if has_meta("ended") and ((e is InputEventKey and e.pressed and (e.physical_keycode == KEY_ENTER or e.physical_keycode == KEY_KP_ENTER)) or GameInput.is_joy_confirm(e)):
+scripts/part3/zones/water_reflect.gd:70:		if _in_view(main, _sheets[i], _extent[i]):
+scripts/part3/zones/water_reflect.gd:117:func _in_view(cam: Camera3D, sheet: MeshInstance3D, half: Vector2) -> bool:
+
+exec
+/bin/bash -lc "sed -n '1,240p' scripts/mall/mall_mission.gd; rg -n 'ROOMS|CZ|room_x|set_arena|camera|Camera|projection|size =' scripts/mall scripts/camera.gd scripts/main.gd; sed -n '215,315p' scripts/enemy.gd; sed -n '520,580p' scripts/enemy.gd; rg -n 'torch|svítiln|zapalovač' scripts" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+class_name MallMission
+extends Node
+# Optional side mission of part 1 (docs/PLAN_obchodak_interier.md): Obchodní dům Lhota (x ~ 737) is closed "for stocktaking", but its loudspeakers on the street
+# howl. At the front door [E] "vstoupit do obchoďáku" fades Kája into MallInterior (a stage off the map, z -400), the cutaway side view of the street camera
+# follows him through the rooms (hall + self-service, electronics + toys, the plant room), in each one the shutters come down and the aliens come one after
+# another from the far end (like MilanRescue: never more than MAX_ALIVE at once, a heavy only on a clear field). In the plant room [E] at the radio exchange
+# switches the howling siren off: full health, the way out, the quest ends. Dying inside does not end the game: the death hook of Player fades out and
+# puts Kája back at the start of the room (checkpoint = the room he is in), its waves begin again.
+# Nothing counts as a neighbour (Game.npcs_*). Skipped for free when the hero walks on (the prompt disappears with distance).
+
+const ID_ENTER := "mall_enter"
+const ID_EXIT := "mall_exit"
+const ID_HEAL := "mall_heal"
+const ID_SIREN := "mall_siren"
+const DOOR_X := 737.0          # the middle of the shop front (DepartmentStore: x 722..752)
+const PROMPT_M := 30.0         # the prompt is there when the hero is this close to the door
+const CALL_M := 34.0           # the loudspeaker calls once when the hero comes this close
+const GIVE_UP_X := 790.0       # the hero walked past without going in: the prompt stays only while he is near, the quest stays open
+const MAX_ALIVE := 3
+const SPAWN_GAP := 2.4
+const HEAL_AMOUNT := 40
+const HEAL_AFTER := 3          # the first-aid station stands in the corridor after this room
+
+enum S { WAIT, CALLED, INSIDE, DONE }
+enum R { ENTER, FIGHT, CLEAR }
+
+var level: Level
+var player: Player
+var cam: Camera3D
+var spawner: Spawner
+var hud: Hud
+var state := S.WAIT
+var rstate := R.ENTER
+var room := 0
+var wave := 0
+var interior: MallInterior
+var entry_pos := Vector3.ZERO
+var no_fight := false          # dev: --mall-view walks the rooms without fights
+
+var _busy := false
+var _spawn_cd := 0.0
+var _pack: Array = []
+var _spawner_was := false
+var _heal_used := false
+var _entrance_explained := false
+var _clock := 0.0
+var _saved_yaw := 1.4
+var _suns: Array = []         # the directional lights switched off while the hero is inside (the stage has no roof of its own in the camera's view)
+
+func setup(level_: Level, player_: Player, cam_: Camera3D, spawner_: Spawner, hud_: Hud) -> void:
+	level = level_
+	player = player_
+	cam = cam_
+	spawner = spawner_
+	hud = hud_
+	player.death_hook = _on_player_death
+
+func _process(delta: float) -> void:
+	if player == null or (state == S.DONE and not interior_active()):
+		return
+	_clock += delta
+	if interior_active():
+		_inside_step(delta)
+		return
+	var dx := player.global_position.x - DOOR_X
+	if state == S.WAIT and Game.state == Game.State.PLAY and absf(dx) < CALL_M and not player.dead and player.global_position.y < 3.0 \
+			and player.global_position.x > 600.0 and player.global_position.z > -3.0:
+		state = S.CALLED
+		# C4 (playtest): a person to save, not just a noise - the manager is shut in the back room and the howl draws the aliens to him
+		Game.say("REPRODUKTORY OBCHODNÍHO DOMU: …krrr… tady Pospíšil, vedoucí. Jsem zavřený v zázemí u ústředny…", 4.0)
+		get_tree().create_timer(4.2).timeout.connect(func(): Game.say("REPRODUKTORY OBCHODNÍHO DOMU: …[pískot]… ten pískot je táhne k nám!!!", 3.4))
+		_objective("Vedlejší: vedoucí Pospíšil je zavřený v obchoďáku (volitelné)")
+	if state == S.CALLED and not _busy:
+		if not _entrance_explained and absf(dx) < 6.0 and Game.state == Game.State.PLAY and not player.dead and player.global_position.y < 3.0 and player.global_position.z > -3.0:
+			_entrance_explained = true
+			Game.say("Kája: Ten pískot svolává vetřelce k panu Pospíšilovi. Musím se k ústředně dostat dřív než oni.", 4.5)
+			_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot")
+		# C1: walking on past the shop (the side job is optional) gives back the main objective; coming back offers the side job again
+		if absf(dx) > 55.0 and _side_shown:
+			_side_shown = false
+			_objective("Dojdi na konec obce – na ÚV")
+		elif absf(dx) < PROMPT_M and not _side_shown:
+			_side_shown = true
+			_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot" if _entrance_explained else "Vedlejší: vedoucí Pospíšil je zavřený v obchoďáku (volitelné)")
+		var want := absf(dx) < PROMPT_M and Game.state == Game.State.PLAY
+		var has := _has_prompt(ID_ENTER)
+		if want and not has:
+			level.add_interactable(ID_ENTER, DOOR_X, 0.0, 2.6, "vstoupit do obchoďáku")
+		elif not want and has:
+			level.remove_interactable(ID_ENTER)
+
+var _side_shown := true      # the side job's objective is on the HUD (set by the call)
+
+func interior_active() -> bool:
+	return interior != null and state == S.INSIDE
+
+func _has_prompt(id: String) -> bool:
+	for it in level.interactables:
+		if it.id == id:
+			return true
+	return false
+
+func _objective(text: String) -> void:
+	if hud:
+		hud.set_objective(text)
+
+func _prompt(id: String, x: float, z: float, text: String, half := 2.2) -> void:
+	level.add_interactable(id, x, 0.0, half, text)
+	var it: Dictionary = level.interactables.back()
+	it["z"] = z
+	(it.label as Label3D).position.z = z + 0.9
+	(it.label as Label3D).position.y = 2.6
+
+func interact(it: Dictionary) -> bool:
+	match it.get("id", ""):
+		ID_ENTER:
+			if state == S.CALLED and not _busy:
+				_enter()
+			return true
+		ID_EXIT:
+			if interior_active() and not _busy and rstate != R.FIGHT:
+				_exit(false)
+			return true
+		ID_HEAL:
+			if interior_active() and not _busy and not _heal_used:
+				_heal_used = true
+				player.heal(HEAL_AMOUNT)
+				Sfx.play("pickup", -4.0)
+				Game.say("První pomoc: obvaz a čaj s rumem. (+%d zdraví)" % HEAL_AMOUNT, 2.8)
+				level.remove_interactable(ID_HEAL)
+			return true
+		ID_SIREN:
+			if interior_active() and not _busy and room == MallInterior.ROOMS.size() - 1 and rstate == R.CLEAR:
+				_finish()
+			return true
+	return false
+
+# ------------------------------------------------------------------ in and out
+
+func _fade(from: float, to: float, secs: float) -> void:
+	var tw := create_tween()
+	tw.tween_method(func(a: float): cam.call("_set_fade", a), from, to, secs)
+	await tw.finished
+
+func _enter() -> void:
+	_busy = true
+	level.remove_interactable(ID_ENTER)
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	await _fade(0.0, 1.0, 0.45)
+	entry_pos = player.global_position
+	entry_pos.x = DOOR_X
+	_spawner_was = spawner.active
+	spawner.active = false
+	for n in get_tree().get_nodes_in_group("enemy"):
+		(n as Node).queue_free()
+	if interior == null:
+		interior = MallInterior.build(level)
+	interior.visible = true
+	_suns_off(true)
+	state = S.INSIDE
+	room = 0
+	_heal_used = false
+	_begin_room(true)
+	_saved_yaw = float(cam.get("street_yaw"))
+	player.set_meta("hud_x", DOOR_X)
+	Game.zone_changed.emit("OBCHODNÍ DŮM LHOTA")
+	player.street_mode = true
+	player.set_arena(true)
+	player.arena_aim = Vector3(1, 0, 0)
+	player.arena_min = Vector2(MallInterior.OX - 3.0, MallInterior.CZ - MallInterior.HALF_D - 1.0)
+	player.arena_max = Vector2(MallInterior.stage_x1() + 3.0, MallInterior.CZ + MallInterior.HALF_D + 1.0)
+	player.global_position = Vector3(MallInterior.room_x0(0) + 3.0, 0.05, MallInterior.CZ)
+	player.velocity = Vector3.ZERO
+	cam.set("street_yaw", 0.0)
+	cam.set("street_t", 1.0)
+	cam.call("snap")
+	_objective("Vedlejší: probij se k ústředně v zázemí obchoďáku a vypni pískot")
+	Sfx.play("siren", -16.0, 1.4)
+	await _fade(1.0, 0.0, 0.5)
+	player.locked = false
+	_prompt(ID_EXIT, MallInterior.room_x0(0) + 0.9, MallInterior.CZ, "odejít z obchoďáku", 1.6)
+	Game.say("KÁJA: Dovnitř. WASD – pohyb, myš – míření. Pískot jde odněkud ze zázemí.", 3.8)
+	_busy = false
+
+func _exit(done: bool) -> void:
+	_busy = true
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	await _fade(0.0, 1.0, 0.45)
+	_clear_enemies()
+	level.remove_interactable(ID_EXIT)
+	level.remove_interactable(ID_HEAL)
+	level.remove_interactable(ID_SIREN)
+	state = S.DONE if done else S.CALLED
+	player.remove_meta("hud_x")
+	Game.zone_changed.emit(Level.ZONES[level.zone_at(DOOR_X)].name)
+	cam.set("street_t", 0.0)
+	cam.set("street_yaw", _saved_yaw)
+	cam.set("view_yaw", 0.0)
+	player.street_mode = false
+	player.set_arena(false)
+	player.arena_min = Vector2(-1e9, -1e9)
+	player.arena_max = Vector2(1e9, 1e9)
+	player.global_position = entry_pos
+	player.global_position.z = 0.0
+	player.global_position.y = 0.05
+	player.velocity = Vector3.ZERO
+	_suns_off(false)
+	if interior:
+		interior.visible = false
+		for i in interior.shutters.size():
+			interior.set_shutter(i, true, false)
+	spawner.active = _spawner_was
+	cam.call("snap")
+	if done:
+		_objective("Dojdi na konec obce – na ÚV")
+	else:
+		_objective("Vedlejší: zjisti, co řve v obchodním domě (volitelné)")
+	await _fade(1.0, 0.0, 0.5)
+	player.locked = false
+	_busy = false
+
+func _finish() -> void:
+	_busy = true
+	level.remove_interactable(ID_SIREN)
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	Sfx.play("pickup", -4.0)
+	Game.say("Kája vytáhl zástrčku z ústředny. Pískot utichl.", 2.6)
+	await get_tree().create_timer(2.8).timeout
+	Game.say("Pospíšil: Chlapče, ty jsi mě zachránil! Vem si aspoň tu rohlíkovou přepážku.", 4.0)
+	await get_tree().create_timer(4.2).timeout
+	player.heal(Player.MAX_HEALTH)
+	Game.say("Zdraví doplněno. Obchoďák je tichý. Jdi dál k ÚV.", 3.0)
+	await get_tree().create_timer(1.4).timeout
+	_busy = false
+	_exit(true)
+
+# The sun (and the sky flash) would shine into the roofless stage and cast hard shadows of the lamps: while the hero is inside they are off, the rooms are lit by
+rg: scripts/camera.gd: No such file or directory (os error 2)
+scripts/main.gd:2:# Level 1 "Soumrak nad vesnicí": wires up level, hero, camera, horde, HUD and the intro.
+scripts/main.gd:7:var cam: Camera3D
+scripts/main.gd:113:		player.set_arena(true)
+scripts/main.gd:348:	cam = Camera3D.new()
+scripts/main.gd:349:	cam.set_script(load("res://scripts/camera_rig.gd"))
+scripts/main.gd:356:	spawner.camera = cam
+scripts/main.gd:574:# Dev: `-- --viewbaked=out.png` loads scenes/world_baked.scn, looks through its PreviewCamera and saves a screenshot (checks the baked scene).
+scripts/main.gd:578:	var pc := inst.get_node_or_null("PreviewCamera") as Camera3D
+scripts/main.gd:593:	var cam_node := Camera3D.new()
+scripts/main.gd:594:	cam_node.name = "PreviewCamera"
+scripts/main.gd:633:	b.size = Vector3(0.4, 4, 3)
+scripts/main.gd:798:	player.set_arena(false)
+scripts/main.gd:970:		if _opt("--pondshot=") == "hero":      # dev: the hero stands on the third stone, the game camera stays as it is (the reflection as the player sees it)
+scripts/main.gd:1120:		player.set_arena(true)
+scripts/main.gd:1124:		player.set_arena(true)
+scripts/main.gd:1156:		# dev: the background figures (people, dog, hen, crow) in a row in front of the camera, to judge their modelling
+scripts/main.gd:1406:# Dev: a contact sheet of the walk cycle: the hero (and one runner, one heavy, one neighbour model) walks in place in front of a close camera and 8 frames
+scripts/main.gd:1434:# within 0.3-1.0 m, turning back 0.2-0.75 s, the braking pose shows). Exit code 1 when one is off. The camera sits close and holds the hero in the middle,
+scripts/main.gd:1551:			player.set_arena(false)
+scripts/main.gd:1580:	player.set_arena(true)
+scripts/main.gd:1586:	var dc := Camera3D.new()
+scripts/main.gd:1628:	player.set_arena(true)
+scripts/main.gd:1633:	var dc := Camera3D.new()
+scripts/main.gd:1671:	var dc := Camera3D.new()
+scripts/main.gd:1707:	player.set_arena(true)
+scripts/main.gd:1710:	await get_tree().create_timer(8.0).timeout     # the camera climbs to the arena view
+scripts/main.gd:1885:	player.set_arena(true)
+scripts/main.gd:2111:	player.set_arena(true)
+scripts/main.gd:2219:# Dev: a close camera on the neighbour with the cap from the side missions (x 110, stand mode): he looks round, waves, walks a few
+scripts/main.gd:2245:		var cam_w := Camera3D.new()
+scripts/main.gd:2262:	var dc := Camera3D.new()
+scripts/main.gd:2287:# Dev: a close camera on one runner (the skinned AlienRig model): it runs in to the hero, swipes, is hit twice and dies (needs a window, use with --god).
+scripts/main.gd:2299:	var dc := Camera3D.new()
+scripts/main.gd:2534:	# The scripted exit now includes the camera move, door, walk, fade to the street and conversation.
+scripts/main.gd:2570:# Dev, for tools/record.sh (video clips): --start-x=<m> puts the hero (and the camera) there; --clip-exit plays the leave-the-house scene from the moment Kája
+scripts/main.gd:2593:		player.set_arena(true)
+scripts/main.gd:2629:		fails.append("swap position/camera/unlock incorrect")
+scripts/mall/mall_interior.gd:4:# The rooms stand in a row along +x, joined by short corridors, seen in the cutaway side view of the street camera (street_t, yaw 0): the front (+z)
+scripts/mall/mall_interior.gd:5:# is open, there is no ceiling in the camera's field, the back wall is 8 m tall so the world never shows. MallMission switches the sun off while the hero is inside, so
+scripts/mall/mall_interior.gd:10:const CZ := -400.0          # z of the hero lane
+scripts/mall/mall_interior.gd:11:const HALF_D := 7.0         # half the depth of a room (the back wall is at CZ - HALF_D, the invisible front barrier at CZ + HALF_D)
+scripts/mall/mall_interior.gd:14:const BACK_Z := CZ - HALF_D
+scripts/mall/mall_interior.gd:15:const LANE_BACK := CZ - 3.0       # the hero lane runs from here ...
+scripts/mall/mall_interior.gd:16:const LANE_FRONT := CZ + 4.9      # ... to here
+scripts/mall/mall_interior.gd:21:const ROOMS := [
+scripts/mall/mall_interior.gd:53:static func room_x0(i: int) -> float:
+scripts/mall/mall_interior.gd:56:		x += float(ROOMS[k].len) + GAP
+scripts/mall/mall_interior.gd:59:static func room_x1(i: int) -> float:
+scripts/mall/mall_interior.gd:60:	return room_x0(i) + float(ROOMS[i].len)
+scripts/mall/mall_interior.gd:63:	return room_x1(ROOMS.size() - 1) + 1.0
+scripts/mall/mall_interior.gd:66:	for i in ROOMS.size():
+scripts/mall/mall_interior.gd:67:		if x < room_x1(i) + GAP * 0.5:
+scripts/mall/mall_interior.gd:69:	return ROOMS.size() - 1
+scripts/mall/mall_interior.gd:82:	for i in ROOMS.size():
+scripts/mall/mall_interior.gd:84:		root.name = "Room_%s" % ROOMS[i].id
+scripts/mall/mall_interior.gd:88:		anim.name = "Anim_%s" % ROOMS[i].id
+scripts/mall/mall_interior.gd:95:		MallDress.dress(ROOMS[i].id, i, k, ak, self, ls)
+scripts/mall/mall_interior.gd:102:# A dark ground and far walls around the whole stage, so that the camera never sees the empty world beyond the end walls and the front edge.
+scripts/mall/mall_interior.gd:108:	k.box(Vector3(cx, -0.4, CZ), Vector3(w, 0.2, 140.0), dk)
+scripts/mall/mall_interior.gd:109:	k.box(Vector3(OX - 30.0, 15.0, CZ), Vector3(2.0, 30.0, 140.0), dk)
+scripts/mall/mall_interior.gd:110:	k.box(Vector3(stage_x1() + 30.0, 15.0, CZ), Vector3(2.0, 30.0, 140.0), dk)
+scripts/mall/mall_interior.gd:111:	k.box(Vector3(cx, 15.0, CZ - 40.0), Vector3(w, 30.0, 2.0), dk)
+scripts/mall/mall_interior.gd:115:	var x0 := room_x0(i)
+scripts/mall/mall_interior.gd:116:	var x1 := room_x1(i)
+scripts/mall/mall_interior.gd:119:	var last := i == ROOMS.size() - 1
+scripts/mall/mall_interior.gd:122:	var rid: String = ROOMS[i].id
+scripts/mall/mall_interior.gd:123:	k.box(Vector3(cx, -0.04, CZ + 0.5), Vector3(w, 0.1, HALF_D * 2.0 + 1.0), MallDress.floor_base(rid))
+scripts/mall/mall_interior.gd:125:	k.solid(Vector3(cx, -0.5, CZ), Vector3(w + 2.0, 1.0, HALF_D * 2.0 + 3.0))
+scripts/mall/mall_interior.gd:127:	k.box(Vector3(cx, WALL_H * 0.5, CZ - HALF_D - 0.3), Vector3(w + 0.8, WALL_H, 0.6), WALL)
+scripts/mall/mall_interior.gd:128:	k.box(Vector3(cx, 0.55, CZ - HALF_D + 0.02), Vector3(w, 1.1, 0.06), WALL_LOW if rid != "machine" else Color("4a5a66"))
+scripts/mall/mall_interior.gd:129:	k.box(Vector3(cx, 1.12, CZ - HALF_D + 0.04), Vector3(w, 0.06, 0.1), Color("e8e0c6"))
+scripts/mall/mall_interior.gd:130:	k.box(Vector3(cx, 6.6, CZ - HALF_D + 0.1), Vector3(w, 0.16, 0.2), CONCRETE)
+scripts/mall/mall_interior.gd:132:	k.box(Vector3(cx, 0.09, CZ - HALF_D + 0.06), Vector3(w, 0.18, 0.1), DARK)
+scripts/mall/mall_interior.gd:135:	k.solid(Vector3(cx, 3.0, (LANE_FRONT + CZ + HALF_D + 1.5) * 0.5), Vector3(w + 2.0, 6.0, CZ + HALF_D + 1.5 - LANE_FRONT))
+scripts/mall/mall_interior.gd:136:	k.box(Vector3(cx, 0.08, CZ + HALF_D + 0.55), Vector3(w + 0.4, 0.2, 0.3), DARK)
+scripts/mall/mall_interior.gd:144:	var tube := Color("fff3d0") if ROOMS[i].id != "machine" else Color("d6f3ff")
+scripts/mall/mall_interior.gd:149:			k.box(Vector3(tx, 6.6, CZ + tz), Vector3(2.4, 0.08, 0.3), tube, tube, 1.8)
+scripts/mall/mall_interior.gd:150:			k.box(Vector3(tx, 6.75, CZ + tz), Vector3(2.5, 0.05, 0.4), DARK)
+scripts/mall/mall_interior.gd:152:				k.box(Vector3(tx + rod * 1.0, 6.7, CZ + tz), Vector3(0.04, 1.6, 0.04), DARK)
+scripts/mall/mall_interior.gd:160:			var zc: float = CZ + sgn * (DOOR_HALF + seg * 0.5)
+scripts/mall/mall_interior.gd:161:			var hh := WALL_H if sgn < 0.0 else 1.2      # the front half of a wall is a low partition: the camera looks in over it
+scripts/mall/mall_interior.gd:166:		k.box(Vector3(x, 5.9 + (WALL_H - 5.9) * 0.5, CZ - DOOR_HALF * 0.5), Vector3(th, WALL_H - 5.9, DOOR_HALF), WALL)      # the lintel above the back half of the doorway
+scripts/mall/mall_interior.gd:168:		k.box(Vector3(x, WALL_H * 0.5, CZ - HALF_D * 0.5), Vector3(th, WALL_H, HALF_D + 0.6), WALL)      # (the front half is a low partition, see above)
+scripts/mall/mall_interior.gd:169:		k.box(Vector3(x, 0.6, CZ + HALF_D * 0.5), Vector3(th, 1.2, HALF_D + 0.6), WALL)
+scripts/mall/mall_interior.gd:170:		k.solid(Vector3(x, 3.0, CZ), Vector3(th + 0.3, 6.0, HALF_D * 2.0 + 1.0))
+scripts/mall/mall_interior.gd:176:		var zc: float = CZ + sgn * (DOOR_HALF + 0.3)
+scripts/mall/mall_interior.gd:177:		var hh := WALL_H if sgn < 0.0 else 1.1      # the front wall of a corridor is a low partition (the camera looks in over it)
+scripts/mall/mall_interior.gd:183:	k.box(Vector3(cx, -0.04, CZ + 0.5), Vector3(GAP, 0.1, HALF_D * 2.0 + 1.0), Color("7d7766"))      # (as deep as the rooms: the camera sees the floor over the low front wall)
+scripts/mall/mall_interior.gd:184:	k.box(Vector3(cx, 0.02, CZ), Vector3(GAP, 0.03, DOOR_HALF * 2.0), Color("8a8372"))
+scripts/mall/mall_interior.gd:185:	k.solid(Vector3(cx, -0.5, CZ), Vector3(GAP + 1.0, 1.0, HALF_D * 2.0 + 3.0))      # the corridor floor (the rooms' own floors stop at their end walls)
+scripts/mall/mall_interior.gd:189:	node.position = Vector3(x, 0.0, CZ)
+scripts/mall/mall_interior.gd:196:	var solid := Solid.make(Vector3(x, 2.0, CZ), Vector3(0.6, 4.0, DOOR_HALF * 2.0))
+scripts/mall/mall_mission.gd:4:# howl. At the front door [E] "vstoupit do obchoďáku" fades Kája into MallInterior (a stage off the map, z -400), the cutaway side view of the street camera
+scripts/mall/mall_mission.gd:29:var cam: Camera3D
+scripts/mall/mall_mission.gd:48:var _suns: Array = []         # the directional lights switched off while the hero is inside (the stage has no roof of its own in the camera's view)
+scripts/mall/mall_mission.gd:50:func setup(level_: Level, player_: Player, cam_: Camera3D, spawner_: Spawner, hud_: Hud) -> void:
+scripts/mall/mall_mission.gd:133:			if interior_active() and not _busy and room == MallInterior.ROOMS.size() - 1 and rstate == R.CLEAR:
+scripts/mall/mall_mission.gd:169:	player.set_arena(true)
+scripts/mall/mall_mission.gd:171:	player.arena_min = Vector2(MallInterior.OX - 3.0, MallInterior.CZ - MallInterior.HALF_D - 1.0)
+scripts/mall/mall_mission.gd:172:	player.arena_max = Vector2(MallInterior.stage_x1() + 3.0, MallInterior.CZ + MallInterior.HALF_D + 1.0)
+scripts/mall/mall_mission.gd:173:	player.global_position = Vector3(MallInterior.room_x0(0) + 3.0, 0.05, MallInterior.CZ)
+scripts/mall/mall_mission.gd:182:	_prompt(ID_EXIT, MallInterior.room_x0(0) + 0.9, MallInterior.CZ, "odejít z obchoďáku", 1.6)
+scripts/mall/mall_mission.gd:202:	player.set_arena(false)
+scripts/mall/mall_mission.gd:258:	return MallInterior.ROOMS[room]
+scripts/mall/mall_mission.gd:285:	var x0 := MallInterior.room_x0(room)
+scripts/mall/mall_mission.gd:286:	var x1 := MallInterior.room_x1(room)
+scripts/mall/mall_mission.gd:301:			elif no_fight and px > x1 + 2.0 and room < MallInterior.ROOMS.size() - 1:
+scripts/mall/mall_mission.gd:313:			if room < MallInterior.ROOMS.size() - 1 and px > x1 + MallInterior.GAP + 2.0:
+scripts/mall/mall_mission.gd:335:	var z := MallInterior.CZ + (-1.0 if wave % 2 == 0 else 1.0) * 1.8
+scripts/mall/mall_mission.gd:346:	var last := room == MallInterior.ROOMS.size() - 1
+scripts/mall/mall_mission.gd:351:			var cx := MallInterior.room_x1(room) + MallInterior.GAP * 0.5
+scripts/mall/mall_mission.gd:352:			_prompt(ID_HEAL, cx, MallInterior.CZ - 2.0, "obvázat se (první pomoc)", 2.4)
+scripts/mall/mall_mission.gd:356:		var px := MallInterior.room_x1(room) - 3.0
+scripts/mall/mall_mission.gd:357:		_prompt(ID_SIREN, px, MallInterior.CZ - 3.4, "vypnout sirénu", 3.0)
+scripts/mall/mall_mission.gd:384:	var last := MallInterior.ROOMS.size() - 1
+scripts/mall/mall_mission.gd:388:	var x0 := MallInterior.room_x0(room)
+scripts/mall/mall_mission.gd:389:	player.respawn(Vector3(x0 + (3.0 if room == 0 else 2.5), 0.05, MallInterior.CZ))
+scripts/mall/mall_mission.gd:390:	player.set_arena(true)
+scripts/mall/mall_mission.gd:396:		_prompt(ID_SIREN, MallInterior.room_x1(room) - 3.0, MallInterior.CZ - 3.4, "vypnout sirénu", 3.0)
+scripts/mall/mall_mission.gd:451:	for i in MallInterior.ROOMS.size():
+scripts/mall/mall_mission.gd:452:		var x0 := MallInterior.room_x0(i)
+scripts/mall/mall_mission.gd:453:		var x1 := MallInterior.room_x1(i)
+scripts/mall/mall_mission.gd:456:			player.global_position = Vector3(x, 0.05, MallInterior.CZ)
+scripts/mall/mall_mission.gd:464:			shot.call("room%d_%s_%d" % [i + 1, MallInterior.ROOMS[i].id, k + 1])
+scripts/mall/mall_mission.gd:466:				var pr := _probe(x0, x1, MallInterior.CZ - 8.0, MallInterior.CZ + 8.0)
+scripts/mall/mall_mission.gd:468:				dens.append("ROOM %s len=%d items=%d (per 100 m: %d) objs=%d tris=%d per100m: objs=%d tris=%d draws=%d fps=%d" % [MallInterior.ROOMS[i].id, ln, interior.item_counts[i], interior.item_counts[i] * 100 / ln, pr.objs, pr.tris, pr.objs * 100 / ln, pr.tris * 100 / ln, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), rfps])
+scripts/mall/mall_mission.gd:469:		if i < MallInterior.ROOMS.size() - 1:      # the corridor to the next room
+scripts/mall/mall_mission.gd:470:			player.global_position = Vector3(x1 + MallInterior.GAP * 0.5, 0.05, MallInterior.CZ)
+scripts/mall/mall_mission.gd:504:	for i in MallInterior.ROOMS.size():
+scripts/mall/mall_mission.gd:505:		player.global_position = Vector3(MallInterior.room_x0(i) + 11.0, 0.05, MallInterior.CZ)
+scripts/mall/mall_mission.gd:517:			if absf(player.global_position.x - (MallInterior.room_x0(1) + 2.5)) > 3.0:
+scripts/mall/mall_mission.gd:521:			player.global_position = Vector3(MallInterior.room_x0(i) + 11.0, 0.05, MallInterior.CZ)
+scripts/mall/mall_mission.gd:532:		x1_last = MallInterior.room_x1(i)
+scripts/mall/mall_mission.gd:534:	player.global_position = Vector3(MallInterior.room_x1(MallInterior.ROOMS.size() - 1) - 3.0, 0.05, MallInterior.CZ - 2.5)
+scripts/mall/mall_mission.gd:548:		fails.append("camera/arena not restored")
+scripts/mall/mall_dress.gd:4:# lane (|z - CZ| < 2.4) stays free so the hero and the aliens can move, everything stands behind it (z < CZ - 2.4) or at the very front edge (z > CZ + 4).
+scripts/mall/mall_dress.gd:7:const CZ := MallInterior.CZ
+scripts/mall/mall_dress.gd:8:const BACK := MallInterior.CZ - MallInterior.HALF_D      # z of the back wall's face
+scripts/mall/mall_dress.gd:16:	var x0 := MallInterior.room_x0(idx)
+scripts/mall/mall_dress.gd:17:	var x1 := MallInterior.room_x1(idx)
+scripts/mall/mall_dress.gd:33:	lights.append(k.light(Vector3((x0 + x1) * 0.5, 4.2, CZ + 1.0), warm, 1.6, 20.0))
+scripts/mall/mall_dress.gd:45:		k.box(Vector3(cx, 0.012, CZ + 0.4), Vector3(x1 - x0 - 5.0, 0.02, 2.6), Color("7a3a2e"))
+scripts/mall/mall_dress.gd:46:		k.box(Vector3(cx, 0.014, CZ + 0.4), Vector3(x1 - x0 - 5.6, 0.02, 2.0), Color("94483a"))
+scripts/mall/mall_dress.gd:62:						k.box(Vector3(x + c * 0.62 + r * 0.31, 0.28 + r * 0.52, CZ + 4.3), Vector3(0.58, 0.5, 0.5), Color("b8955a") if (r + c) % 2 == 0 else Color("a8854c"))
+scripts/mall/mall_dress.gd:64:					k.box(Vector3(x + 0.6, 1.9, CZ + 4.05), Vector3(1.1, 0.4, 0.04), Color("f0ead8"))
+scripts/mall/mall_dress.gd:65:					_lbl(k, ["4,50 Kčs", "12,- Kčs", "2,80 Kčs"][["hall", "elektro", "textil"].find(id)], Vector3(x + 0.6, 1.9, CZ + 4.09), 64, 0.0055, Color("1e3a8a"), Color("f0ead8"))
+scripts/mall/mall_dress.gd:67:				k.box(Vector3(x, 0.28, CZ + 4.4), Vector3(1.1, 0.56, 0.6), CONCRETE_PLANTER)
+scripts/mall/mall_dress.gd:68:				k.prop("plant", Vector3(x, 0.5, CZ + 4.4), 1.2, rng.randf_range(0, 360.0))
+scripts/mall/mall_dress.gd:71:					k.cyl(Vector3(x + p * 1.6, 0.45, CZ + 4.3), 0.05, 0.9, DARK_STEEL, false)
+scripts/mall/mall_dress.gd:72:					k.cyl(Vector3(x + p * 1.6, 0.04, CZ + 4.3), 0.2, 0.06, DARK_STEEL, false)
+scripts/mall/mall_dress.gd:73:				k.box(Vector3(x + 0.8, 0.8, CZ + 4.3), Vector3(1.6, 0.06, 0.03), Color("c8402f"))
+scripts/mall/mall_dress.gd:75:				k.prop("crate_small", Vector3(x, 0.0, CZ + 4.4), 0.9, rng.randf_range(-20.0, 20.0))
+scripts/mall/mall_dress.gd:76:				k.prop("trash_bin", Vector3(x + 1.0, 0.0, CZ + 4.5), 0.9, 0.0)
+scripts/mall/mall_dress.gd:95:	_lbl(k, "OBCHODNÍ DŮM LHOTA", Vector3(x0 + 0.4, 5.3, CZ - 0.0), 120, 0.006, Color("f0e4c0"), Color("402010"), Vector2(0, 0)).rotation_degrees.y = 90.0
+scripts/mall/mall_dress.gd:96:	k.box(Vector3(x0 + 0.35, 2.0, CZ), Vector3(0.12, 4.0, 5.2), Color("5b7f86"), Color("8fb7be"), 0.35)      # the street door glass
+scripts/mall/mall_dress.gd:98:		k.box(Vector3(x0 + 0.38, 2.0, CZ + z), Vector3(0.18, 4.1, 0.14), DARK_STEEL)
+scripts/mall/mall_dress.gd:99:	k.box(Vector3(x0 + 0.38, 4.05, CZ), Vector3(0.18, 0.14, 5.4), DARK_STEEL)
+scripts/mall/mall_dress.gd:100:	k.box(Vector3(x0 + 2.2, 0.03, CZ), Vector3(2.4, 0.05, 3.6), Color("4a3f36"))      # rubber mat
+scripts/mall/mall_dress.gd:101:	_lbl(k, "VSTUP / VÝSTUP", Vector3(x0 + 0.45, 4.5, CZ), 64, 0.0055, Color("ffffff"), Color("202020")).rotation_degrees.y = 90.0
+scripts/mall/mall_dress.gd:104:		_basket_stack(k, x0 + 4.0 + i * 0.9, CZ + 5.4, 3 + i % 3)
+scripts/mall/mall_dress.gd:105:	_cart(k, x0 + 7.5, CZ + 5.2)
+scripts/mall/mall_dress.gd:106:	_cart(k, x0 + 9.0, CZ + 5.6)
+scripts/mall/mall_dress.gd:122:		_gondola(k, rng, gx + i * 6.0, CZ - 4.4, 4.6, names[i])
+scripts/mall/mall_dress.gd:125:		_checkout(k, ak, x1 - 8.0 + i * 2.6, CZ + 3.4, i + 1)
+scripts/mall/mall_dress.gd:127:		k.prop("crate_small", Vector3(x0 + 11.0 + i * 1.5, 0.0, CZ + 5.6 + (i % 2) * 0.2), 0.9, rng.randf_range(-12.0, 12.0))
+scripts/mall/mall_dress.gd:128:	_produce_stall(k, rng, x0 + 20.0, CZ + 4.6)
+scripts/mall/mall_dress.gd:130:	_spilled_shelf(k, rng, x0 + 16.0, CZ - 1.6)
+scripts/mall/mall_dress.gd:133:	k.prop("trash_bin", Vector3(x0 + 3.0, 0.0, CZ + 4.8), 1.0, 0.0)
+scripts/mall/mall_dress.gd:145:	l.font_size = font_px
+scripts/mall/mall_dress.gd:146:	l.pixel_size = px_size
+scripts/mall/mall_dress.gd:149:	l.outline_size = 10
+scripts/mall/mall_dress.gd:155:# The department name on a plate high on the back wall (it used to hang over the lane, where the lamps and the camera crossed it).
+scripts/mall/mall_dress.gd:265:		var z := CZ + rng.randf_range(-5.2, 5.6)
+scripts/mall/mall_dress.gd:315:	_gondola_toys(k, rng, x0 + 8.0, CZ - 4.3, 4.4, "AUTA · VLAČKY")
+scripts/mall/mall_dress.gd:316:	_gondola_toys(k, rng, x0 + 14.0, CZ - 4.3, 4.4, "PLYŠOVÍ MEDVÍDCI")
+scripts/mall/mall_dress.gd:317:	_gondola_toys(k, rng, x0 + 28.0, CZ - 4.3, 4.4, "STAVEBNICE")
+scripts/mall/mall_dress.gd:320:		k.prop("crt", Vector3(x0 + 4.0 + i * 1.5, 0.0, CZ + 5.4), 1.0, rng.randf_range(-10.0, 10.0))
+scripts/mall/mall_dress.gd:321:	k.box(Vector3(x0 + 20.0, 0.5, CZ + 5.0), Vector3(3.2, 1.0, 0.9), Color("8a6a44"))
+scripts/mall/mall_dress.gd:322:	k.box(Vector3(x0 + 20.0, 1.03, CZ + 5.0), Vector3(3.3, 0.06, 0.95), Color("d8d2c0"))
+scripts/mall/mall_dress.gd:323:	k.prop("radio", Vector3(x0 + 19.4, 1.06, CZ + 5.0), 0.8, 0.0, false)
+scripts/mall/mall_dress.gd:324:	k.prop("boombox", Vector3(x0 + 20.8, 1.06, CZ + 5.0), 0.7, 15.0, false)
+scripts/mall/mall_dress.gd:326:		k.prop("crate_small", Vector3(x1 - 5.0 + i * 1.2, 0.0, CZ + 5.5), 0.9, rng.randf_range(-15.0, 15.0))
+scripts/mall/mall_dress.gd:422:	# low clutter at the front edge (nothing tall there: the camera looks in over it): pallets with sacks, cable reels, a hose coil, toolboxes
+scripts/mall/mall_dress.gd:425:		k.box(Vector3(px0, 0.08, CZ + 5.4), Vector3(1.2, 0.12, 0.9), Color("a47c4a"))
+scripts/mall/mall_dress.gd:427:			k.box(Vector3(px0, 0.3 + lyr * 0.3, CZ + 5.4), Vector3(1.0, 0.28, 0.7), Color("c9c0a8") if lyr == 0 else Color("b8b098"))
+scripts/mall/mall_dress.gd:429:		k.cyl(Vector3(x0 + 7.6 + i * 1.4, 0.55, CZ + 5.4), 0.55, 0.18, Color("c08a3a"), true)
+scripts/mall/mall_dress.gd:430:		k.cyl(Vector3(x0 + 7.6 + i * 1.4, 0.55, CZ + 5.4), 0.2, 0.3, Color("5d4a3a"), true)
+scripts/mall/mall_dress.gd:432:		k.box(Vector3(x0 + 30.0 + i * 1.0, 0.3, CZ + 5.6), Vector3(0.8, 0.6, 0.5), Color("c8402f") if i % 2 == 0 else Color("3f6fa6"))
+scripts/mall/mall_dress.gd:433:		k.box(Vector3(x0 + 30.0 + i * 1.0, 0.64, CZ + 5.6), Vector3(0.84, 0.06, 0.54), DARK_STEEL)
+scripts/mall/mall_dress.gd:434:	k.prop("workbench", Vector3(x0 + 13.0, 0.0, CZ + 5.3), 1.0, 0.0)
+scripts/mall/mall_dress.gd:435:	k.prop("waste_container", Vector3(x0 + 18.0, 0.0, CZ + 5.5), 1.0, 0.0)
+scripts/mall/mall_dress.gd:436:	k.prop("forklift", Vector3(x0 + 25.0, 0.0, CZ + 4.8), 1.0, 180.0)
+scripts/mall/mall_dress.gd:438:		k.prop("barrel", Vector3(x0 + 36.0 + (i % 2) * 0.9, 0.0, CZ + 4.8 - (i / 2) * 0.9), 1.0, rng.randf_range(0, 90.0))
+scripts/mall/mall_dress.gd:440:		k.prop("crate", Vector3(x0 + 8.0 + i * 1.3, 0.0, CZ + 5.5), 0.9, rng.randf_range(-12.0, 12.0))
+scripts/mall/mall_dress.gd:458:	k.prop("trash_bin", Vector3(x1 - 1.6, 0.0, CZ + 5.4), 1.0, 0.0)
+scripts/mall/mall_dress.gd:462:		k.box(Vector3(sx, 0.01, CZ + 3.9), Vector3(0.8, 0.012, 0.18), Color("e8c020") if s % 2 == 0 else Color("202020"))
+scripts/mall/mall_dress.gd:467:# other faces the camera sees (the right wall of a room, both corridor walls and the lintels).
+scripts/mall/mall_dress.gd:469:	var id: String = MallInterior.ROOMS[i].id
+scripts/mall/mall_dress.gd:473:			k.box(Vector3(wx, 3.6 + r * 0.5, CZ), Vector3(0.12, 0.2, 10.0), [Color("c0392b"), Color("2f7fc0"), Color("d0a020")][r])
+scripts/mall/mall_dress.gd:474:		k.box(Vector3(wx, 1.5, CZ + 3.8), Vector3(0.2, 1.4, 1.0), Color("c8402f"))      # fire hose cabinet
+scripts/mall/mall_dress.gd:475:		_lbl(k, "HASICÍ PŘÍSTROJ", Vector3(wx - 0.12, 2.5, CZ + 3.8), 36, 0.005, Color("ffffff"), Color("401010")).rotation_degrees.y = -90.0
+scripts/mall/mall_dress.gd:477:			k.box(Vector3(wx, 1.4, CZ - 3.2 + b * 1.4), Vector3(0.2, 2.2, 1.1), Color("9aa3a9"))
+scripts/mall/mall_dress.gd:478:			k.box(Vector3(wx - 0.12, 1.9, CZ - 3.2 + b * 1.4), Vector3(0.02, 0.4, 0.7), Color("201a14"))
+scripts/mall/mall_dress.gd:482:	var wz := CZ - MallInterior.DOOR_HALF + 0.03      # (the face of the corridor's back wall)
+scripts/mall/mall_dress.gd:493:		k.box(Vector3(cx - 2.0 + lamp * 4.0, 5.7, CZ), Vector3(1.8, 0.08, 0.3), Color("fff3d0"), Color("fff3d0"), 1.8)
+scripts/mall/mall_dress.gd:494:		k.box(Vector3(cx - 2.0 + lamp * 4.0, 5.85, CZ), Vector3(1.9, 0.05, 0.4), DARK_STEEL)
+scripts/mall/mall_dress.gd:507:	k.box(Vector3(cx, 0.015, CZ), Vector3(GAP_LEN, 0.012, 2.4), Color("5a3a30"))
+scripts/mall/mall_dress.gd:509:		k.box(Vector3(cx, 0.014, CZ + sg * 2.4), Vector3(GAP_LEN, 0.01, 0.08), Color("e8c020"))
+scripts/mall/mall_dress.gd:511:		k.box(Vector3(cx - 2.4 + a * 2.4, 0.016, CZ + 0.6), Vector3(0.9, 0.01, 0.12), Color("f0e8c0"))
+scripts/mall/mall_dress.gd:512:		var ar := k.box(Vector3(cx - 2.0 + a * 2.4, 0.016, CZ + 0.6), Vector3(0.3, 0.01, 0.12), Color("f0e8c0"))
+scripts/mall/mall_dress.gd:521:	# the strip of corridor floor in front of the low wall (the camera sees it over the wall): planters, benches, a wet-floor sign, a floor lamp
+scripts/mall/mall_dress.gd:523:		k.box(Vector3(cx - 2.6 + n * 2.6, 0.28, CZ + 5.2), Vector3(1.0, 0.56, 0.6), CONCRETE_PLANTER)
+scripts/mall/mall_dress.gd:524:		k.prop("plant", Vector3(cx - 2.6 + n * 2.6, 0.5, CZ + 5.2), 1.2, rng_yaw(n + i))
+scripts/mall/mall_dress.gd:525:	k.box(Vector3(cx + 0.0, 0.38, CZ + 6.1), Vector3(2.4, 0.08, 0.5), Color("5d4a3a"))
+scripts/mall/mall_dress.gd:527:		k.box(Vector3(cx + lg, 0.19, CZ + 6.1), Vector3(0.08, 0.38, 0.4), DARK_STEEL)
+scripts/mall/mall_dress.gd:528:	var wet := k.box(Vector3(cx + 2.9, 0.35, CZ + 4.6), Vector3(0.5, 0.7, 0.04), Color("e8c020"))
+scripts/mall/mall_dress.gd:530:	_lbl(k, "POZOR", Vector3(cx + 2.9, 0.4, CZ + 4.64), 40, 0.005, Color("202020"), Color("e8c020"))
+scripts/mall/mall_dress.gd:531:	k.prop("floorlamp", Vector3(cx - 3.4, 0.0, CZ + 6.0), 1.0, 0.0)
+scripts/mall/mall_dress.gd:532:	_ao(k, cx, CZ + 5.4, 8.0, 2.4)
+scripts/mall/mall_dress.gd:534:		k.prop("heal_station", Vector3(cx - 0.6, 0.0, CZ - 2.0), 1.0, 0.0)
+scripts/mall/mall_dress.gd:546:		_rack(k, rng, x0 + 3.0 + i * 5.0, CZ - 4.2, 4.2, ["PÁNSKÉ", "DÁMSKÉ", "DĚTSKÉ", "KABÁTY"][i])
+scripts/mall/mall_dress.gd:569:		_mannequin(k, rng, x0 + 4.5 + i * 6.2, CZ + 3.6 + (i % 2) * 0.5, i == 2 or i == 4)
+scripts/mall/mall_dress.gd:572:		k.box(Vector3(bx, 1.1, CZ + 5.0), Vector3(2.4, 0.06, 1.2), Color("8a6a44"))
+scripts/mall/mall_dress.gd:573:		k.box(Vector3(bx, 1.0, CZ + 4.4), Vector3(2.3, 2.0, 0.08), [Color("8a3a5a"), Color("3f6f8a")][i])      # the curtain
+scripts/mall/mall_dress.gd:577:	k.box(Vector3(x0 + 30.0, 0.3, CZ + 5.3), Vector3(2.4, 0.5, 0.6), Color("5d4a3a"))      # a bench
+scripts/mall/mall_dress.gd:647:	k.box(Vector3(bx0 + 3.0, 0.45, CZ - 4.2), Vector3(3.2, 0.9, 1.4), Color("8a6a44"))
+scripts/mall/mall_dress.gd:649:		k.box(Vector3(bx0 + 1.9 + j * 0.3, 1.0 + (j % 2) * 0.12, CZ - 4.2), Vector3(0.26, 0.12, 0.34), PALETTE[j % PALETTE.size()])
+scripts/mall/mall_dress.gd:650:	k.box(Vector3(x1 - 2.2, 0.5, CZ - 3.8), Vector3(1.0, 1.0, 1.0), Color("a8c8d0"))      # the case with the cup
+scripts/mall/mall_dress.gd:651:	k.cyl(Vector3(x1 - 2.2, 1.2, CZ - 3.8), 0.18, 0.5, Color("e0b23a"), false)
+scripts/mall/mall_dress.gd:653:	k.box(Vector3(x0 + 27.0, 0.78, CZ + 4.4), Vector3(2.6, 0.06, 1.4), Color("2f6f4b"))
+scripts/mall/mall_dress.gd:654:	k.box(Vector3(x0 + 27.0, 0.9, CZ + 4.4), Vector3(0.03, 0.2, 1.5), Color("e8e8e8"))
+scripts/mall/mall_dress.gd:657:			k.box(Vector3(x0 + 27.0 + sx, 0.38, CZ + 4.4 + sz), Vector3(0.06, 0.76, 0.06), DARK_STEEL)
+scripts/mall/mall_dress.gd:659:		k.box(Vector3(x0 + 11.0 + i * 1.3, 0.06, CZ + 5.2), Vector3(1.2, 0.1, 0.6), [Color("3f6fa6"), Color("c8402f"), Color("3f8a4b")][i])
+scripts/mall/mall_dress.gd:661:		_ball(k, Vector3(rng.randf_range(x0 + 3.0, x1 - 3.0), 0.16, CZ + rng.randf_range(-3.0, 4.5)), 0.16, [Color("e0e0e0"), Color("c8402f"), Color("e0b23a")][i % 3])
+scripts/mall/mall_dress.gd:718:	k.prop("forklift", Vector3(x0 + 19.0, 0.0, CZ + 4.6), 1.0, 160.0)
+scripts/mall/mall_dress.gd:719:	k.box(Vector3(x0 + 12.0, 0.1, CZ + 5.0), Vector3(1.1, 0.12, 0.7), Color("2f6fb0"))
+scripts/mall/mall_dress.gd:720:	k.box(Vector3(x0 + 11.0, 0.7, CZ + 5.0), Vector3(0.05, 1.3, 0.05), Color("2f6fb0"))
+scripts/mall/mall_dress.gd:723:			k.box(Vector3(x0 + 3.0 + i * 1.3, 0.3 + lyr * 0.55, CZ + 5.2), Vector3(1.1, 0.5, 0.8), Color("b8955a") if (i + lyr) % 2 == 0 else Color("a8854c"))
+scripts/mall/mall_dress.gd:724:	k.prop("crate", Vector3(x0 + 7.0, 0.0, CZ + 5.4), 0.9, rng.randf_range(-12.0, 12.0))
+scripts/mall/mall_dress.gd:725:	k.prop("crate", Vector3(x0 + 8.4, 0.0, CZ + 5.4), 0.9, rng.randf_range(-12.0, 12.0))
+scripts/mall/mall_dress.gd:727:		k.prop("barrel", Vector3(x0 + 22.5 + i * 0.9, 0.0, CZ + 5.4), 1.0, rng.randf_range(0.0, 90.0))
+scripts/mall/mall_dress.gd:728:	k.prop("workbench", Vector3(x0 + 14.5, 0.0, CZ + 5.2), 1.0, 0.0)
+scripts/mall/mall_dress.gd:732:		k.box(Vector3(sx, 0.01, CZ + 3.9), Vector3(0.8, 0.012, 0.18), Color("e8c020") if s % 2 == 0 else Color("202020"))
+scripts/mall/mall_dress.gd:734:		k.box(Vector3(rng.randf_range(x0 + 2.0, x1 - 2.0), 0.22, CZ + rng.randf_range(-2.4, 3.2)), Vector3(rng.randf_range(0.4, 0.7), 0.42, rng.randf_range(0.4, 0.6)), Color("b8955a"))
+scripts/mall/mall_dress.gd:735:	k.prop("trash_bin", Vector3(x0 + 1.6, 0.0, CZ + 5.2), 1.0, 0.0)
+scripts/mall/mall_dress.gd:751:	var z0 := CZ - MallInterior.HALF_D
+scripts/mall/mall_dress.gd:775:			k.box(Vector3((x0 + x1) * 0.5, 0.02, CZ + 3.2), Vector3(x1 - x0 - 2.0, 0.012, 0.1), Color("f0f0e8"))
+scripts/mall/mall_dress.gd:776:			k.box(Vector3((x0 + x1) * 0.5, 0.02, CZ - 2.4), Vector3(x1 - x0 - 2.0, 0.012, 0.1), Color("f0f0e8"))
+scripts/mall/mall_dress.gd:777:			k.cyl(Vector3(x0 + 18.0, 0.02, CZ + 0.4), 2.6, 0.012, Color("f0f0e8"), false)
+scripts/mall/mall_dress.gd:778:			k.cyl(Vector3(x0 + 18.0, 0.025, CZ + 0.4), 2.5, 0.012, Color("b0804e"), false)
+scripts/mall/mall_dress.gd:781:				k.box(Vector3(x0 + j * 4.0, 0.012, CZ + 0.5), Vector3(0.06, 0.012, zd), Color("5f5d56"))
+scripts/mall/mall_dress.gd:787:				k.box(Vector3(x0 + ix * 2.0 + 1.0, 0.012, CZ + 0.5), Vector3(1.94, 0.012, zd - 0.1), Color("6a6e75") if ix % 2 == 0 else Color("585c63"))
+scripts/mall/mall_dress.gd:817:				k.box(Vector3(bx, 0.35, CZ - 3.4), Vector3(1.6, 0.7, 0.8), Color("c8402f") if i % 2 == 0 else Color("3f6fa6"))
+scripts/mall/mall_dress.gd:819:					k.cyl(Vector3(bx - 0.65 + (j % 7) * 0.22, 0.8, CZ - 3.6 + (j / 7) * 0.3), 0.09, 0.18, PALETTE[(i + j) % PALETTE.size()], false)
+scripts/mall/mall_dress.gd:823:				k.box(Vector3(x0 + 4.0 + i * 0.9, 3.6, CZ - 4.6), Vector3(0.5, 0.25, 0.02), Color("f0e8b0"))      # price flags
+scripts/mall/mall_dress.gd:827:				k.cyl(Vector3(rx, 0.9, CZ - 3.5), 0.03, 1.8, SHELF_METAL, false)
+scripts/mall/mall_dress.gd:828:				k.cyl(Vector3(rx, 1.75, CZ - 3.5), 0.55, 0.04, SHELF_METAL, false)
+scripts/mall/mall_dress.gd:829:				k.cyl(Vector3(rx, 0.05, CZ - 3.5), 0.4, 0.06, DARK_STEEL, false)
+scripts/mall/mall_dress.gd:832:					k.box(Vector3(rx + cos(ga) * 0.5, 1.15, CZ - 3.5 + sin(ga) * 0.5), Vector3(0.2, 1.1, 0.2), PALETTE[(i + g) % PALETTE.size()])
+scripts/mall/mall_dress.gd:833:				_ao(k, rx, CZ - 3.5, 1.5, 1.5)
+scripts/mall/mall_dress.gd:835:				k.box(Vector3(x0 + 6.0 + i * 7.5, 0.4, CZ + 4.6), Vector3(1.4, 0.8, 0.6), Color("d8c9a0"))
+scripts/mall/mall_dress.gd:837:					k.box(Vector3(x0 + 5.5 + i * 7.5 + (j % 3) * 0.45, 0.85, CZ + 4.6 + (j / 3) * 0.2 - 0.1), Vector3(0.3, 0.14, 0.14), Color("3b2a22") if j % 2 == 0 else Color("8a2a2a"))
+scripts/mall/mall_dress.gd:839:				k.box(Vector3(x0 + 7.0 + i * 8.5, 0.02, CZ - 3.7), Vector3(3.4, 0.01, 1.4), Color("7a3a4a") if i % 2 == 0 else Color("3a5a7a"))
+scripts/mall/mall_dress.gd:840:				k.box(Vector3(x0 + 7.0 + i * 8.5, 0.025, CZ - 3.7), Vector3(3.0, 0.01, 1.0), Color("e0d0b0"))
+scripts/mall/mall_dress.gd:843:				k.box(Vector3(tx, 0.45, CZ - 3.45), Vector3(2.4, 0.9, 0.9), Color("8a6a44"))
+scripts/mall/mall_dress.gd:845:					k.box(Vector3(tx - 0.95 + (j % 4) * 0.62, 0.95 + (j / 4) * 0.12, CZ - 3.45), Vector3(0.52, 0.12, 0.6), PALETTE[(i + j) % PALETTE.size()].lightened(0.15))
+scripts/mall/mall_dress.gd:847:				k.cyl(Vector3(x0 + 4.0 + i * 3.8, 0.7, CZ - 3.2), 0.04, 1.4, DARK_STEEL, false)
+scripts/mall/mall_dress.gd:848:				k.cyl(Vector3(x0 + 4.0 + i * 3.8, 1.45, CZ - 3.2), 0.22, 0.12, PALETTE[i % PALETTE.size()], false)
+scripts/mall/mall_dress.gd:854:				k.box(Vector3(x0 + 8.0 + i * 5.2, 0.35, CZ - 3.4), Vector3(1.2, 0.7, 0.8), Color("3b3f45"))
+scripts/mall/mall_dress.gd:856:					k.box(Vector3(x0 + 7.5 + i * 5.2 + (j % 5) * 0.22, 0.75 + (j / 5) * 0.2, CZ - 3.4), Vector3(0.18, 0.28, 0.5), PALETTE[(i + j) % PALETTE.size()])
+scripts/mall/mall_dress.gd:858:				k.box(Vector3(x0 + 3.0 + i * 6.0, 0.55, CZ - 3.1), Vector3(0.04, 1.1, 0.04), DARK_STEEL)
+scripts/mall/mall_dress.gd:859:				k.box(Vector3(x0 + 3.0 + i * 6.0, 1.15, CZ - 3.1), Vector3(0.5, 0.3, 0.04), Color("f0e8b0"))
+scripts/mall/mall_dress.gd:865:			k.box(Vector3(x0 + 30.0, 0.4, CZ - 3.7), Vector3(1.4, 0.8, 0.9), Color("8a3a2a"))
+scripts/mall/mall_dress.gd:866:			k.box(Vector3(x0 + 30.0, 0.85, CZ - 3.7), Vector3(1.5, 0.12, 1.0), Color("2a2a2a"))
+scripts/mall/mall_dress.gd:867:			k.box(Vector3(x0 + 32.5, 0.4, CZ - 3.7), Vector3(1.6, 0.16, 0.5), Color("3f6fa6"))
+scripts/mall/mall_dress.gd:868:			k.cyl(Vector3(x0 + 7.5, 1.6, CZ - 3.8), 0.3, 1.2, Color("c8402f"), false)
+scripts/mall/mall_dress.gd:869:			k.box(Vector3(x0 + 7.5, 2.4, CZ - 3.8), Vector3(0.04, 0.8, 0.04), DARK_STEEL)
+scripts/mall/mall_dress.gd:871:				k.cyl(Vector3(x0 + 16.0 + i * 0.5, 0.3, CZ - 3.7), 0.3, 0.1, DARK_STEEL, true)
+scripts/mall/mall_dress.gd:872:			_ao(k, x0 + 31.0, CZ - 3.7, 4.0, 1.6)
+scripts/mall/mall_dress.gd:874:				k.box(Vector3(x0 + 4.0 + i * 8.0, 0.8, CZ - 3.9), Vector3(1.8, 1.6, 1.4), PALETTE[(i + 2) % PALETTE.size()])
+scripts/mall/mall_dress.gd:875:				var roof := k.box(Vector3(x0 + 4.0 + i * 8.0, 1.65, CZ - 3.9), Vector3(1.9, 0.12, 1.5), PALETTE[(i + 4) % PALETTE.size()].darkened(0.2))
+scripts/mall/mall_dress.gd:878:				k.box(Vector3(x0 + 24.0 + i * 0.6, 0.3, CZ - 3.6), Vector3(0.45, 0.6, 0.3), PALETTE[i % PALETTE.size()])
+scripts/mall/mall_dress.gd:880:				k.cyl(Vector3(x0 + 20.0 + i * 0.5, 0.1, CZ - 3.5), 0.1, 0.4, DARK_STEEL, true)
+scripts/mall/mall_dress.gd:884:				k.box(Vector3(px0, 0.08, CZ - 3.5), Vector3(1.3, 0.12, 1.1), Color("a47c4a"))
+scripts/mall/mall_dress.gd:885:				k.box(Vector3(px0, 0.8, CZ - 3.5), Vector3(1.2, 1.3, 1.0), Color("b8955a"))
+scripts/mall/mall_dress.gd:886:				k.box(Vector3(px0, 0.8, CZ - 3.0), Vector3(1.24, 1.34, 0.02), Color("c8dce0"))
+scripts/mall/mall_dress.gd:888:				k.box(Vector3(x0 + 6.0 + i * 2.4, 0.2, CZ + 4.5), Vector3(0.7, 0.3, 0.5), Color("b8955a"))
+scripts/mall/mall_dress.gd:891:					k.box(Vector3(x0 + 2.0 + i * 2.1, 0.18 + j * 0.34, CZ + 5.9), Vector3(0.7, 0.3, 0.5), Color("c8402f") if i % 2 == 0 else Color("3f6fa6"))
+scripts/mall/mall_dress.gd:897:				k.cyl(Vector3(x1 - 10.0 + i * 0.9, 0.5, CZ - 3.7), 0.4, 0.8, Color("e8e0c6"), false)
+scripts/mall/mall_dress.gd:898:			k.box(Vector3(x0 + 20.5, 0.4, CZ - 3.6), Vector3(1.4, 0.8, 0.8), Color("7d8791"))      # a platform scale
+scripts/mall/mall_dress.gd:899:			k.box(Vector3(x0 + 20.5, 1.2, CZ - 3.9), Vector3(0.1, 0.8, 0.1), DARK_STEEL)
+scripts/mall/mall_dress.gd:900:			k.box(Vector3(x0 + 20.5, 1.7, CZ - 3.9), Vector3(0.5, 0.3, 0.12), Color("202428"), Color("40ff60"), 0.8)
+func _physics_process(delta: float) -> void:
+	if dead:
+		if _ragdoll_root or _bone_sim:
+			_update_ragdoll(delta)
+			return
+		if not _death_landed and _death_elapsed >= 0.0:
+			_death_elapsed += delta
+			_death_vertical_speed -= GRAVITY * delta
+			position.y += _death_vertical_speed * delta
+			position.x += _death_horizontal_speed * delta
+			if kind == "drone":
+				_model.rotation.z += _death_roll_speed * delta
+			if position.y <= _floor_y + 0.05:
+				position.y = _floor_y
+				_death_landed = true
+				_death_elapsed = -1.0
+				_death_impact()
+		return
+	if _lift_t > 0.0:      # held in the saucer's lifting beam (beam_hit): frozen, then dropped
+		_lift_step(delta)
+		return
+	if _part2_ai:
+		_part2_ai.tick(delta)
+		return
+	if _emerging:
+		_emerge_step(delta)
+		return
+	_damage_fx(delta)
+	_t += delta
+	_attack_cd -= delta
+	_burst_cd -= delta
+	_retarget_in -= delta
+	_heavy_telegraph -= delta
+	_lunge_wind_up -= delta
+	_stagger_in -= delta
+	if _lunge_pending and _lunge_wind_up <= 0.0:
+		_lunge_pending = false
+		_lunge_strike()
+	if _charging and _heavy_telegraph <= 0.0:
+		_charging = false
+		if target and _burst_left == 0:
+			_attack_cd = cfg.cd
+			_burst_left = cfg.burst
+			_burst_cd = 0.0
+	if _retarget_in <= 0.0:
+		_pick_target()
+		_retarget_in = 0.5
+	if _flash > 0.0:
+		_flash -= delta
+		if _flash <= 0.0:
+			Art.set_flash(_model, 0.0)
+	if arena:
+		_arena_think(delta)
+		return
+	var dx := 0.0
+	var tpos := global_position
+	if target and is_instance_valid(target):
+		tpos = target.global_position + Vector3(_lane, 0, 0)
+		if absf(tpos.x - global_position.x) < 2.5 and not cfg.get("ranged", false):
+			tpos.x = target.global_position.x      # the final approach goes straight at the target, the lane offset only spreads a pack out
+		dx = tpos.x - global_position.x
+	if cfg.flying:
+		_fly(delta, tpos, dx)
+	else:
+		_walk(delta, tpos, dx)
+	if absf(dx) > 0.25:
+		_face = 1.0 if dx > 0.0 else -1.0
+		if cfg.flying:
+			_model.scale.x = _face
+	global_position.z = 0.0
+	var want_z := LANE_Z
+	if target and is_instance_valid(target):
+		want_z = LANE_Z * smoothstep(LANE_NEAR, LANE_FAR, absf(dx))
+	for span in flat_ranges:
+		if global_position.x > span.x and global_position.x < span.y:
+			want_z = 0.0
+	_vz = lerpf(_vz, want_z, minf(delta * 3.0, 1.0))
+	_model.position.z = _vz
+	if cfg.get("ranged", false):
+		# ranged ones turn their gun toward the target's depth
+		var yaw := (-signf(_model.scale.x) * atan2(_vz, maxf(absf(dx), 2.0)) if target else 0.0) + _turn_yaw
+		_model.rotation.y = lerp_angle(_model.rotation.y, yaw, minf(delta * 8.0, 1.0))
+	if _burst_left > 0 and _burst_cd <= 0.0:
+		_fire_projectile()
+		_burst_left -= 1
+		_burst_cd = 0.28
+
+# Part 4: the beam gun (Player weapon "beam") lifts an alien off the floor, holds it, drops it and hurts it (1.5 x the shot). Drones just take the hit.
+const LIFT_TIME := 1.1
+const LIFT_HEIGHT := 2.6
+var _lift_t := 0.0
+var _lift_y0 := 0.0
+var _lift_dmg := 0
+
+func beam_hit(amount: int) -> void:
+	if dead:
+		return
+	if cfg.flying:
+		take_damage(int(amount * 1.5))
+		return
+	if _lift_t > 0.0:
+		want = want.normalized()
+	# stagger: reduced acceleration during knockback recovery
+	var accel := 30.0 if _stagger_in <= 0.0 else 6.0
+	velocity.x = move_toward(velocity.x, want.x * speed, accel * delta)
+	velocity.z = move_toward(velocity.z, want.z * speed, accel * delta)
+	if cfg.flying:
+		_fly_y = lerpf(_fly_y, (minf(hover + DRONE_CLEAR, DRONE_CEIL + DRONE_CLEAR) if hover > 0.0 and hover <= DRONE_CEIL else 1.35) - 0.5 * _drone_sag(), minf(delta * 2.5, 1.0))
+		velocity.y = (_fly_y + sin(_t * 2.0) * 0.15 - global_position.y) * 4.0
+		_model.rotation.z = lerpf(_model.rotation.z, clampf(velocity.y * 0.08, -0.35, 0.35) + sin(_t * 9.0) * 0.12 * _drone_sag(), minf(delta * 5.0, 1.0))
+		if _spin:
+			_spin.rotation.y += delta * 25.0
+	elif not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	if dist > 0.4:
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dirv.z, dirv.x), minf(delta * 10.0, 1.0))
+	if target and cfg.get("melee", 0) > 0:
+		if dist < 1.2 and _attack_cd <= 0.0:
+			_attack_cd = cfg.melee_cd      # the claws land 0.2 s after the lunge starts (see _lunge_strike)
+			_lunge_wind_up = 0.2
+			_lunge_pending = true
+			_lunge_target = target
+			if _loco:
+				_loco.lunge(1.0)
+			if _rig:
+				_rig.strike(randf() < 0.6)
+	elif target and cfg.get("ranged", false):
+		if cfg.flying:
+			if dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _telegraph <= 0.0:
+				_telegraph = 0.45
+				Sfx.play_at("zap", global_position.x, -12.0, 1.6)
+			if _telegraph > 0.0:
+				_telegraph -= delta
+				if _telegraph <= 0.0:
+					_attack_cd = cfg.cd
+					_burst_left = 1
+					_burst_cd = 0.0
+		elif dist < cfg.range and _attack_cd <= 0.0 and _burst_left == 0 and _heavy_telegraph <= 0.0 and _arena_clear_shot():
+			_heavy_telegraph = 0.4
+			_charging = true
+			Sfx.play_at("zap", global_position.x, -14.0, 0.5)
+	if _burst_left > 0 and _burst_cd <= 0.0:
+		_fire_projectile()
+		_burst_left -= 1
+		_burst_cd = 0.28
+	_animate_walk(delta)
+
+const DRONE_CEIL := 3.2        # cover up to this height is flown over, anything taller is routed around
+const DRONE_CLEAR := 1.1       # how far above the top of the cover the drone hovers
+var _fly_y := 1.35
+var _tall_hold := 0.0      # seconds a drone keeps routing around tall cover after it last saw it
+var _path := PackedVector3Array()
+var _path_in := 0.0
+var _path_i := 0
+var _routed := false      # this frame the direction comes from the navigation path, not from the straight line
+var _steer_shape: SphereShape3D      # E2: cached shape for _steer path queries
+var _steer_query: PhysicsShapeQueryParameters3D      # E2: cached query params
+
+# Height of the tallest cover under the drone and 1.5 / 3.5 m ahead along its heading (0 = open ground).
+scripts/player.gd:509:# The pivot of the carbine as drawn: its +X runs along the barrel, its +Y is up (the torch is strapped to it).
+scripts/hero_light.gd:3:# Kája's own light for the dark stretches of part 2 (fields at dusk, the night forest, the farm yard): by default a torch strapped under
+scripts/hero_light.gd:19:var _torch: SpotLight3D
+scripts/hero_light.gd:20:var _torch_body: Node3D
+scripts/hero_light.gd:31:	_torch = SpotLight3D.new()
+scripts/hero_light.gd:32:	_torch.light_color = TORCH_COLOR
+scripts/hero_light.gd:33:	_torch.spot_range = 22.0
+scripts/hero_light.gd:34:	_torch.spot_angle = 34.0
+scripts/hero_light.gd:35:	_torch.spot_angle_attenuation = 0.8
+scripts/hero_light.gd:36:	_torch.spot_attenuation = 0.9
+scripts/hero_light.gd:37:	_torch.shadow_enabled = true
+scripts/hero_light.gd:38:	_torch.shadow_bias = 0.08      # the beam starts a hand from the gun and the body: no self-shadow acne that flickers while running
+scripts/hero_light.gd:39:	_torch.shadow_normal_bias = 1.5
+scripts/hero_light.gd:40:	_torch.shadow_blur = 2.5
+scripts/hero_light.gd:41:	_torch.light_volumetric_fog_energy = 1.4      # the beam shows in the night mist
+scripts/hero_light.gd:42:	add_child(_torch)
+scripts/hero_light.gd:54:	_torch_body = _build_torch()
+scripts/hero_light.gd:55:	add_child(_torch_body)
+scripts/hero_light.gd:101:			hud.show_hint("Setmělo se: Kája si rozsvítil svítilnu pod hlavní.   L – svítilna / zapalovač   H – zhasnout", 7.0)
+scripts/hero_light.gd:120:		muzzle = gt.origin + gun_dir * 0.72 + gt.basis.y.normalized() * 0.15      # the carbine's barrel runs ~0.24 above the socket, the torch hangs just under it
+scripts/hero_light.gd:123:	var torch_on := mode == Mode.TORCH
+scripts/hero_light.gd:124:	_torch.visible = torch_on
+scripts/hero_light.gd:125:	_glow.visible = torch_on
+scripts/hero_light.gd:126:	_torch_body.visible = torch_on
+scripts/hero_light.gd:127:	_flame.visible = not torch_on
+scripts/hero_light.gd:128:	_flame_mesh.visible = not torch_on
+scripts/hero_light.gd:129:	if torch_on:
+scripts/hero_light.gd:130:		_torch.global_position = muzzle + gun_dir * 0.12      # the lens sits just ahead of the body, so the barrel does not shade it
+scripts/hero_light.gd:131:		_torch.look_at(_torch.global_position + _dir, Vector3.UP)
+scripts/hero_light.gd:132:		_torch.light_energy = 12.0 * _level
+scripts/hero_light.gd:135:		_torch_body.global_position = muzzle + gun_dir * 0.05
+scripts/hero_light.gd:136:		_torch_body.look_at(muzzle + gun_dir, Vector3.UP)
+scripts/hero_light.gd:145:# A small black torch: a body with a bright lens, pointing along -Z in its own space (look_at aims it).
+scripts/hero_light.gd:146:func _build_torch() -> Node3D:
+
+exec
+/bin/bash -lc "rg -n 'Projectile.make|_fire_projectile|fire\\(' scripts/part2/*ai* scripts/part2 -g '*alien*' -g '*enemy*'; rg -n '_part2_ai|Part2Enemy' scripts/enemy.gd scripts/part2; cat scripts/camera_rig.gd | head -150; sed -n '1,85p' scripts/mall/mall_interior.gd; sed -n '1,110p' scripts/enemy.gd; git status -b --short | head" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+scripts/enemy.gd:26:var _part2_ai: RefCounted
+scripts/enemy.gd:150:		_part2_ai = load("res://scripts/part2/enemies/ground_enemy.gd").new(self)
+scripts/enemy.gd:236:	if _part2_ai:
+scripts/enemy.gd:237:		_part2_ai.tick(delta)
+scripts/enemy.gd:699:	if _part2_ai and amount < 9999 and not _part2_ai.accept_hit(_kind, attacker):
+scripts/enemy.gd:766:	if _part2_ai:
+scripts/enemy.gd:767:		_part2_ai.on_death()
+scripts/part2/actors/stage_shooter.gd:53:	if e._part2_ai and e.kind == "burrower" and String(e._part2_ai.state) != "exposed":
+scripts/part2/enemies/enemy_tests.gd:56:		enemy._part2_ai.state = "tell" if kind == "rider" else "exposed"
+scripts/part2/enemies/enemy_tests.gd:57:		enemy._part2_ai.timer = 100
+scripts/part2/enemies/enemy_tests.gd:60:			enemy._part2_ai.mound.visible = false
+scripts/part2/enemies/enemy_tests.gd:72:	while elapsed < seconds and enemy._part2_ai.state != want:
+scripts/part2/enemies/enemy_tests.gd:75:	return enemy._part2_ai.state == want
+scripts/part2/enemies/enemy_tests.gd:91:	var ai = enemy._part2_ai
+scripts/part2/enemies/enemy_tests.gd:159:	var ai = enemy._part2_ai
+extends Camera3D
+# Side-view camera: follows the hero, drifts ahead in the aim direction and shakes on impacts.
+
+# Orbit is in radians; the rest of the game retains side-view world X/Z=0.
+const TURN_SECONDS := 3.0
+const TURN_FADE := true # Conservative fallback until rendered A/B matching is reviewed.
+const TURN_FADE_SECONDS := 0.3
+var view_yaw := 0.0
+var street_t := 0.0       # 0..1: the turn into a side street (MilanRescue tweens it): the camera swings round the hero and looks down at ~27 degrees
+const STREET_YAW := 1.4      # radians (80 degrees); view_yaw goes with street_t
+var street_yaw := STREET_YAW      # (MilanRescue and the mall use it: 0 looks along -z, 1.4 along the street axis of a side street)
+const STREET_PITCH := -27.0
+const STREET_OFFSET := Vector3(0.0, 7.2, 12.5)      # from the hero, before the yaw
+var pitch_bias := 0.0      # degrees added to the camera pitch (the side-street copy of the Milan quest looks down a little)
+var turning := false
+var turn_elapsed := 0.0
+var turn_finished := false
+var _turn_from := Vector2.ZERO
+var swap_screen_error := 0.0
+var swap_scenery_error := 0.0
+var _turn_shot := false
+var _fade_rect: ColorRect
+var _fade_time := -1.0
+var target: Player
+var dev_override := false
+var distance := 15.0      # closer: the hero is ~25 % bigger, the underground strip stays ~12 % of the picture
+var height := 4.3        # lower than before so the distance ruler under the road is fully in frame
+var look_ahead := 6.0       # the view leans ~3 m toward where the hero aims
+var smooth := 5.0
+var _x := 0.0
+var _y := 0.0
+var _shake := 0.0
+var _house := 0.0      # 0 on the street .. 1 inside the hero's house (camera pulls back to show every floor)
+const HOUSE_X := -8.7
+const HOUSE_DIST := 20.5
+const HOUSE_Y := 7.2
+# cutscene close-up: set focus_active, focus_pos (x, y) and focus_dist
+var focus_active := false
+var focus_pos := Vector2.ZERO
+var focus_dist := 8.0
+var _focus := 0.0
+# the square (milestone 6): the camera climbs and tilts down; blend 0 = the side view, 1 = looking down at the arena
+const ARENA_PITCH := -54.0
+const ARENA_DIST := 24.0      # closer on the square (was 31; Rich: closer camera on the square)
+var _arena := 0.0
+var _ax := 0.0
+var _az := 0.0
+
+func _ready() -> void:
+	fov = _env_f("CAMFOV", 52.0)
+	distance = _env_f("CAMDIST", distance)
+	current = true
+	rotation_degrees.x = _env_f("CAMPITCH", -3.0)
+	if _env_f("DOF", 1.0) > 0.5:
+		var at := CameraAttributesPractical.new()
+		at.dof_blur_far_enabled = true
+		at.dof_blur_far_distance = distance + 60.0
+		at.dof_blur_far_transition = 90.0
+		at.dof_blur_near_enabled = true
+		at.dof_blur_near_distance = maxf(distance - 7.0, 1.0)
+		at.dof_blur_near_transition = 5.0
+		at.dof_blur_amount = 0.035
+		attributes = at
+	Game.shake.connect(func(a: float): _shake = minf(_shake + a, 0.6))
+
+static func _env_f(n: String, d: float) -> float:
+	var v := OS.get_environment(n)
+	return float(v) if v != "" else d
+
+func _house_blend() -> float:
+	return smoothstep(4.0, -1.0, target.global_position.x)
+
+func _arena_blend() -> float:
+	if Game.part2:
+		return 0.0
+	if street_t > 0.0:
+		return 0.0      # the street camera (MilanRescue and the mall) wins over the square's
+	if focus_active:
+		return 0.0      # a scripted close-up (the house, the Committee room) always uses the side view, even on the square
+	return smoothstep(Level.SQ_X0 - 10.0, Level.SQ_X0 + 4.0, target.global_position.x)
+
+func _arena_goal() -> Vector3:
+	var p := target.global_position
+	var pitch := deg_to_rad(ARENA_PITCH)
+	return Vector3(p.x, p.y + ARENA_DIST * sin(-pitch) + 0.8, p.z + ARENA_DIST * cos(pitch))
+
+func snap() -> void:
+	# Clear interpolation history as well as follow offsets at a frame swap.
+	_focus = 0.0
+	_shake = 0.0
+	if target:
+		_house = _house_blend()
+		_x = lerpf(target.global_position.x, HOUSE_X, _house)
+		_y = lerpf(target.global_position.y + height, HOUSE_Y, _house)
+		_arena = _arena_blend()
+		var g := _arena_goal()
+		_ax = g.x
+		_az = g.z
+		_apply()
+		reset_physics_interpolation()
+
+func _physics_process(delta: float) -> void:
+	if dev_override:
+		return
+	if target == null:
+		return
+	if Game.part2:
+		if _fade_time >= 0.0:
+			_fade_time += delta
+			_set_fade(1.0 - _fade_time / (TURN_FADE_SECONDS * 0.5))
+			if _fade_time >= TURN_FADE_SECONDS * 0.5:
+				_fade_time = -1.0
+		if not turning and not turn_finished and not Part2.frame_b and not target.locked and not target.dead and Game.state == Game.State.PLAY and target.global_position.x >= Part2.JUNCTION_X:
+			var director: Part2Director = get_parent().get("director")
+			if director != null and not director.is_fighting() and get_tree().get_nodes_in_group("enemy").is_empty():
+				start_turn()
+			else:
+				# Keep the turn quiet, while still allowing retreat to finish a fight.
+				target.global_position.x = Part2.JUNCTION_X
+				target.velocity.x = minf(target.velocity.x, 0.0)
+		if turning:
+			if not _turn_shot:
+				turn_elapsed = minf(turn_elapsed + delta, TURN_SECONDS)
+			var center_t := smoothstep(0.0, 0.35, turn_elapsed / TURN_SECONDS)
+			_x = lerpf(_turn_from.x, target.global_position.x, center_t)
+			_y = lerpf(_turn_from.y, target.global_position.y + height, center_t)
+			view_yaw = PI * 0.5 * smoothstep(0.0, 1.0, turn_elapsed / TURN_SECONDS)
+			if TURN_FADE and not _turn_shot:
+				_set_fade((turn_elapsed - TURN_SECONDS + TURN_FADE_SECONDS * 0.5) / (TURN_FADE_SECONDS * 0.5))
+			_apply()
+			if turn_elapsed >= TURN_SECONDS and not _turn_shot:
+				_finish_turn()
+			return
+	var ahead := target.aim_dir.x * look_ahead * 0.5 if not target.locked else 0.0
+	var goal_x := target.global_position.x + ahead + target.velocity.x * 0.25
+	var goal_y := target.global_position.y + height
+	var t := 1.0 - exp(-smooth * delta)
+	_house = lerpf(_house, _house_blend(), 1.0 - exp(-2.5 * delta))
+	goal_x = lerpf(goal_x, HOUSE_X, _house)
+	goal_y = lerpf(goal_y, HOUSE_Y, _house)
+	_focus = lerpf(_focus, 1.0 if focus_active else 0.0, 1.0 - exp(-3.0 * delta))
+	goal_x = lerpf(goal_x, focus_pos.x, _focus)
+	goal_y = lerpf(goal_y, focus_pos.y, _focus)
+	_x = lerpf(_x, goal_x, t)
+	_y = lerpf(_y, goal_y, t * 0.7)
+	var aspect := get_viewport().get_visible_rect().size.aspect()
+	var edge := lerpf(distance, focus_dist, _focus) * tan(deg_to_rad(fov * 0.5)) * aspect * (1.0 - _house)   # keep the view inside the level whatever the zoom
+	_x = clampf(_x, Game.level_min_x + edge, Game.level_max_x - edge)
+	_shake = maxf(_shake - delta * 1.8, 0.0)
+	_arena = lerpf(_arena, _arena_blend(), 1.0 - exp(-3.0 * delta))
+class_name MallInterior
+extends Node3D
+# The inside of Obchodní dům Lhota (2026-11-14, docs/PLAN_obchodak_interier.md): a stage OFF the map (x 640+, z -400) that MallMission fades the hero into.
+# The rooms stand in a row along +x, joined by short corridors, seen in the cutaway side view of the street camera (street_t, yaw 0): the front (+z)
+# is open, there is no ceiling in the camera's field, the back wall is 8 m tall so the world never shows. MallMission switches the sun off while the hero is inside, so
+# the rooms are lit by their own lamps. Everything is built from the plain kit (Part2Kit), merged per room (Art.merge_static), except
+# the few things that move (fans, flickering screens, the shutters). Decoration and colliders only: nothing here counts as a neighbour or a score.
+
+const OX := 640.0           # stage origin (x of the left outer wall)
+const CZ := -400.0          # z of the hero lane
+const HALF_D := 7.0         # half the depth of a room (the back wall is at CZ - HALF_D, the invisible front barrier at CZ + HALF_D)
+const DOOR_HALF := 3.0      # half the width of a doorway / corridor
+const WALL_H := 8.0
+const BACK_Z := CZ - HALF_D
+const LANE_BACK := CZ - 3.0       # the hero lane runs from here ...
+const LANE_FRONT := CZ + 4.9      # ... to here
+const GAP := 8.0            # corridor length between two rooms
+const LEAD := 5.0           # the entrance vestibule in front of the first room
+
+# kind, len = length of the room along x, queue = the aliens that come (max MallMission.MAX_ALIVE at once, a heavy only on a clear field)
+const ROOMS := [
+	{"id": "hall", "title": "Vstupní hala a samoobsluha", "len": 36.0,
+		"queue": ["runner", "runner", "runner", "runner"]},
+	{"id": "textil", "title": "Textil a obuv", "len": 34.0,
+		"queue": ["runner", "runner", "drone", "runner", "drone"]},
+	{"id": "elektro", "title": "Elektro a hračky", "len": 38.0,
+		"queue": ["runner", "runner", "heavy", "runner", "runner"]},
+	{"id": "sport", "title": "Sport a knihy", "len": 36.0,
+		"queue": ["runner", "runner", "runner", "drone", "runner", "drone"]},
+	{"id": "sklad", "title": "Sklad a nákladní výtah", "len": 28.0,
+		"queue": ["runner", "runner", "runner", "runner", "runner", "runner", "runner"]},
+	{"id": "machine", "title": "Strojovna", "len": 40.0,
+		"queue": ["runner", "drone", "heavy", "drone", "runner", "heavy"]},
+]
+
+const WALL := Color("d9cfb0")
+const WALL_LOW := Color("5f7a6b")       # the green painted dado of the shops
+const CONCRETE := Color("8c8a84")
+const DARK := Color("3b3f45")
+const STEEL := Color("7d8791")
+
+var anim_nodes: Array[Node3D] = []       # one per room: the moving parts (fans, bobbing lamps, shutters), toggled with the room
+var kit_nodes: Array[Node3D] = []        # one root per room (merged static meshes), toggled by MallMission with the player's position
+var item_counts: Array[int] = []        # kit pieces (boxes, cylinders, models, labels) per room before the merge: the number the density comparison uses
+var lights: Array = []                  # per room: Array[OmniLight3D]
+var shutters: Array = []                # per room (except the last): {"node": Node3D, "solid": Solid, "open": bool}
+var _anim: Array = []                   # {"node", "kind", "rate", "phase"}
+var _t := 0.0
+var _screen_mats: Array[StandardMaterial3D] = []
+
+# ------------------------------------------------------------------ the layout (static, shared with the mission)
+
+static func room_x0(i: int) -> float:
+	var x := OX + LEAD
+	for k in i:
+		x += float(ROOMS[k].len) + GAP
+	return x
+
+static func room_x1(i: int) -> float:
+	return room_x0(i) + float(ROOMS[i].len)
+
+static func stage_x1() -> float:
+	return room_x1(ROOMS.size() - 1) + 1.0
+
+static func room_of(x: float) -> int:
+	for i in ROOMS.size():
+		if x < room_x1(i) + GAP * 0.5:
+			return i
+	return ROOMS.size() - 1
+
+# ------------------------------------------------------------------ build
+
+static func build(parent: Node) -> MallInterior:
+	var m := MallInterior.new()
+	m.name = "MallInterior"
+	parent.add_child(m)
+	m._build()
+	return m
+
+func _build() -> void:
+	add_to_group("level_code")
+	for i in ROOMS.size():
+		var root := Node3D.new()
+		root.name = "Room_%s" % ROOMS[i].id
+		add_child(root)
+class_name Enemy
+extends CharacterBody3D
+# Alien machines: runner (melee rusher), heavy (slow, burst-firing walker) and
+# drone (flying sniper). Part 2 adds rider and burrower (ground_enemy.gd).
+# The original trio goes for the nearest of the hero and the villagers.
+
+const GRAVITY := 22.0
+static var death_style := "D"
+static var _ragdolls: Array[Enemy] = []
+const RAGDOLL_LIMIT := 8
+const LANE_Z := 3.7        # the road, in front of the cars (Level.LANE_Z): the aliens only look like they walk there, the body stays on the hero's plane
+const LANE_FAR := 6.0      # farther than this from the target they stay on the road, closer they step up onto the pavement and meet the hero in z = 0
+const LANE_NEAR := 1.6
+
+const KINDS := {
+	"runner": {"hp": 24, "speed": 4.2, "model": "runner", "radius": 0.38, "height": 1.5, "flying": false,
+		"melee": 6, "melee_cd": 1.0, "jump": 7.6},
+	"heavy": {"hp": 70, "speed": 1.5, "model": "heavy", "radius": 0.6, "height": 2.4, "flying": false,
+		"ranged": true, "cd": 3.4, "range": 15.0, "dmg": 8, "burst": 3, "jump": 0.0},
+	"drone": {"hp": 20, "speed": 3.4, "model": "drone", "radius": 0.55, "height": 0.8, "flying": true,
+		"ranged": true, "cd": 2.6, "range": 11.0, "dmg": 6, "burst": 1},
+	"rider": {"hp": 40, "speed": 7.5, "model": "rider", "radius": 0.35, "height": 0.9, "flying": false},
+	"burrower": {"hp": 36, "speed": 3.8, "model": "burrower", "radius": 0.45, "height": 1.25, "flying": false},
+}
+
+var _part2_ai: RefCounted
+
+var kind := "runner"
+var cfg: Dictionary
+var hp := 24
+var dead := false
+var target: Node3D = null
+var _model: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _cannon: Node3D
+var _spin: Node3D
+var _t := randf() * 10.0
+var _retarget_in := 0.0
+var _attack_cd := 0.8
+var _burst_left := 0
+var _burst_cd := 0.0
+var _telegraph := 0.0
+var _lane := randf_range(-0.7, 0.7)
+var _speed_mul := randf_range(0.9, 1.12)
+var _anim := 0.0
+var _flash := 0.0
+var _smoke_cd := 0.0       # countdowns for the damage smoke / sparks (no Timers)
+var _spark_cd := 0.0
+var _broke_50 := false     # the 50 % / 25 % hit effects fire once
+var _broke_25 := false
+static var flat_ranges: Array[Vector2] = []      # x spans (the narrow walkway) where aliens are drawn on the hero's plane, not in the road lane
+var _vz := LANE_Z          # drawn depth of the model (0 = the hero's plane)
+var arena := false         # on the square: free movement in X and Z toward the hero, from every side
+var _orbit := 1.0 if randf() < 0.5 else -1.0
+var _heavy_telegraph := 0.0    # heavy cannon charge wind-up
+var _lunge_wind_up := 0.0      # runner melee wind-up before damage
+var _lunge_target: Node3D = null   # target during lunge wind-up
+var _lunge_pending := false        # the lunge has started and its hit lands when _lunge_wind_up runs out
+var _charging := false             # the heavy is charging its cannon: the burst starts when _heavy_telegraph runs out
+var _stagger_in := 0.0         # time remaining in knockback stagger state
+
+# Running out of a side street: the body stands on the hero's plane at the mouth's x, only the picture runs along the depth (from -depth up to the lane),
+# facing the camera. Untouchable until it steps onto the main street, then the normal AI takes over and it goes along x.
+var _emerging := false
+const EMERGE_SPEED := 4.0
+
+func emerge_from(depth: float) -> void:
+	if kind == "drone" or arena:
+		return
+	_emerging = true
+	_vz = -depth
+
+func is_emerging() -> bool:
+	return _emerging
+
+func _emerge_step(delta: float) -> void:
+	if _loco == null:
+		_loco = Locomotion.new(_model, ("runner_rig" if _rig else "runner") if kind == "runner" else ("heavy_rig" if _rig else "heavy"))
+		_loco.squash = 0.65
+	var speed := maxf(float(cfg.speed), EMERGE_SPEED)
+	_vz = minf(_vz + speed * delta, LANE_Z)
+	_model.position.z = _vz
+	_model.rotation.y = -PI / 2.0      # facing the camera, down the side street
+	_loco.update(delta, speed, true, 0.0)
+	_loco.apply(1.0)
+	if _rig:
+		_model.scale = Vector3.ONE
+		_rig.update(delta, _loco)
+	if _vz >= LANE_Z - 0.01:
+		_emerging = false
+		collision_layer = 4
+		var tw := _model.create_tween()
+		tw.tween_property(_model, "rotation:y", 0.0, 0.3)      # turns into the street: from here on it walks along x
+
+func setup(kind_name: String) -> void:
+	kind = kind_name
+	cfg = KINDS[kind]
+	hp = cfg.hp
+
+func _ready() -> void:
+	if cfg.is_empty():
+		setup(kind)
+	add_to_group("enemy")
+	collision_layer = 0 if _emerging else 4
+	collision_mask = 1
+	axis_lock_linear_z = not arena
+	if arena:
+## testing-C1...origin/testing-C1 [ahead 10]
+?? addons/godot_ai/
+?? addons/prop_pick/
+?? tools/tiles_raw/
+?? work/codex_dialogy_c1.log
+?? work/codex_jzd_textury.log
+?? work/codex_letiste_textury.log
+?? work/codex_prumysl_textury.log
+?? work/codex_review_c1b.log
+?? work/codex_review_flight.log
+
+exec
+/bin/bash -lc "git log --oneline -5; git show e3b532f:scripts/mall/mall_mission.gd | nl -ba | sed -n '280,345p'; sed -n '150,260p' scripts/part2/enemies/ground_enemy.gd; rg -n 'set_process_unhandled_input|set_input_as_handled|ui_accept|focus_mode|_card =' scripts/part4/part4_landing.gd scripts/part3/part3_flight.gd; rg -n 'Part2.frame_b|frame_b|global_position.z|rotation' scripts/part2/enemies/ground_enemy.gd scripts/part2/part2.gd scripts/npc.gd | head -100" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+81981f0 PRUBEH: C1 final state
+813adb2 TESTING_C1: the final tester package
+e3b532f C1: no shots from outside the frame (Rich: a shooter off screen in the mall) - aliens fire only while on screen; the street's neighbours no longer shoot into the mall interior (same x, 400 m off in z: they picked targets by x/y only); the mall's aliens appear just past the frame's edge; gamepad A skips cutscenes and confirms the end / retry screens; the torch keys are told when it gets dark
+0288dfd C1: the torch keys are told once it gets dark (L torch / lighter, H off; they were never mentioned), a stronger spill light on Kaja, the tester guide lists them
+6b44a07 TESTING_C1: tests, review, open points
+   280	
+   281	func _inside_step(delta: float) -> void:
+   282		if _busy:
+   283			return
+   284		var px := player.global_position.x
+   285		var x0 := MallInterior.room_x0(room)
+   286		var x1 := MallInterior.room_x1(room)
+   287		var queue: Array = _room_data().queue
+   288		match rstate:
+   289			R.ENTER:
+   290				# the hero walks in; the fight starts when he is a few metres into the room (the first one after he has seen the shop)
+   291				if not no_fight and px > x0 + (9.0 if room == 0 else 4.0):
+   292					rstate = R.FIGHT
+   293					wave = 0
+   294					_spawn_cd = 1.2
+   295					if room > 0:
+   296						interior.set_shutter(room - 1, false)
+   297					if room < interior.shutters.size():
+   298						interior.set_shutter(room, false)
+   299					Sfx.play("siren", -18.0, 1.5)
+   300					_say_room_intro()
+   301				elif no_fight and px > x1 + 2.0 and room < MallInterior.ROOMS.size() - 1:
+   302					_next_room()
+   303			R.FIGHT:
+   304				_spawn_cd -= delta
+   305				if wave < queue.size() and _spawn_cd <= 0.0:
+   306					var heavy: bool = queue[wave] == "heavy"
+   307					if _alive_count() < (1 if heavy else MAX_ALIVE):
+   308						_spawn_one(String(queue[wave]), x1)
+   309						_spawn_cd = SPAWN_GAP
+   310				elif wave >= queue.size() and _alive_count() == 0:
+   311					_room_clear()
+   312			R.CLEAR:
+   313				if room < MallInterior.ROOMS.size() - 1 and px > x1 + MallInterior.GAP + 2.0:
+   314					_next_room()
+   315	
+   316	func _say_room_intro() -> void:
+   317		match String(_room_data().id):
+   318			"hall":
+   319				Game.say("Rolety sjely dolů! Z uliček mezi regály se ozývá cupitání.", 3.2)
+   320			"textil":
+   321				Game.say("Mezi věšáky se něco pohnulo. Figuríny se dívají na Káju.", 3.2)
+   322			"elektro":
+   323				Game.say("Televize se samy zapnuly. Mezi regály se pohybuje něco velkého.", 3.2)
+   324			"sport":
+   325				Game.say("Míče se kutálejí samy. Ze stropu ťukají drony.", 3.2)
+   326			"sklad":
+   327				Game.say("Nákladní výtah zaskřípal a z šachty se hrnou vetřelci!", 3.2)
+   328			"machine":
+   329				Game.say("Strojovna hučí a syčí. A něco tu na tebe čeká.", 3.2)
+   330	
+   331	func _spawn_one(kind: String, x1: float) -> void:
+   332		var e := Enemy.new()
+   333		e.arena = true
+   334		e.setup(kind)
+   335		var z := MallInterior.CZ + (-1.0 if wave % 2 == 0 else 1.0) * 1.8
+   336		e.position = Vector3(minf(x1 - 1.8, player.global_position.x + 13.0), 0.1 if kind != "drone" else 1.6, z)      # C1: just past the frame's edge, not 30 m off at the room's far end
+   337		level.add_child(e)
+   338		_pack.append(e)
+   339		wave += 1
+   340	
+   341	func _room_clear() -> void:
+   342		rstate = R.CLEAR
+   343		_pack.clear()
+   344		if room > 0:
+   345			interior.set_shutter(room - 1, true)
+	var travelled := _move(delta, speed)
+	if state == "charge":
+		distance += travelled
+		_contact(before, 0.9, 18)
+		var passed := e.target and (e.global_position.x - e.target.global_position.x) * heading > 1.7
+		if distance >= RIDER_REACH or (speed != 0 and e.is_on_wall()) or passed:
+			state = "turn"
+			timer = 0.6
+			turn_from = e._model.rotation.y
+			Sfx.play_at("reload", e.position.x, -12, 1.5)
+	if wheel:
+		wheel.rotation.z -= travelled * heading / 0.33
+	if glow is MeshInstance3D:
+		var mesh := glow as MeshInstance3D
+		var mat := mesh.get_surface_override_material(0) as ShaderMaterial
+		if mat:
+			if not mesh.has_meta("pulse_material"):
+				mat = mat.duplicate()
+				mesh.set_surface_override_material(0, mat)
+				mesh.set_meta("pulse_material", true)
+			mat.set_shader_parameter("emission_energy", 2.2 + sin(clock * 8.0) * 0.5 if state == "tell" else 1.5)
+	if glow:
+		glow.scale = glow_base_scale * (1.0 + 0.08 * sin(clock * 8.0) if state == "tell" else 1.0)
+	if state in ["tell", "charge"]:
+		if dust_cd <= 0:
+			dust_cd = 0.1
+			_dust(e.global_position - Vector3(heading * 0.4, 0, 0))
+		if sound_cd <= 0:
+			sound_cd = 0.28
+			Sfx.play_at("zap", e.position.x, -19, 0.5)
+
+func _contact(from: Vector3, height: float, damage: int, reach := 0.72) -> void:
+	if hit_once or not e.target:
+		return
+	var p := e.target.global_position
+	# Swept X interval: a low enemy can be jumped over, even on a slow physics frame.
+	if p.x < minf(from.x, e.global_position.x) - reach or p.x > maxf(from.x, e.global_position.x) + reach:
+		return
+	if absf(p.z - e.global_position.z) > 0.8 or p.y >= e.global_position.y + height or p.y + 1.7 <= e.global_position.y:
+		return
+	var q := PhysicsRayQueryParameters3D.create(e.aim_point(), p + Vector3(0, 0.5, 0), 1)
+	if not e.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return
+	hit_once = true
+	e.target.take_damage(damage, "melee")
+	Sfx.play_at("hit", e.position.x, -5, 0.8)
+	Fx.burst(p + Vector3(0, 0.5, 0), Models.GOLD, 6, 3, 0.06, 0.3)
+
+func _burrower(delta: float) -> void:
+	var speed := 0.0
+	match state:
+		"buried":
+			if e.target and _gap() > 1.1:
+				speed = _toward() * 3.8
+			if e.target and timer <= 0 and (_gap() < 1.35 or e.is_on_wall()):
+				state = "tell"
+				timer = BURROW_TELL
+				_face(_toward())
+				ring.visible = true
+				Sfx.play_at("rummage", e.position.x, -6, 0.7)
+		"tell":
+			# The warning is fixed in place for a full second: walk or jump clear.
+			ring.scale = Vector3.ONE * (1 + 0.12 * sin(clock * 22))
+			mound.position.x = sin(clock * 45) * 0.045
+			if timer <= 0:
+				state = "exposed"
+				timer = EXPOSED_TIME
+				hit_once = false
+				e._model.position.y = -1.25
+				e._model.visible = true
+				e.collision_layer = 4
+				mound.visible = false
+				ring.visible = false
+				_dust(e.global_position, 22)
+				Sfx.play_at("bag_break", e.position.x, -5, 0.8)
+		"exposed":
+			e._model.position.y = -1.25 * maxf((timer - 1.75) / 0.25, 0)
+			e._model.position.x = facing * 0.32 * maxf(0, 1 - absf(timer - 1.65) / 0.22)
+			if timer <= 1.7 and not hit_once:
+				_contact(e.global_position, 1.25, 12, 1.65)
+				# A single eruption, never delayed contact damage throughout the safe window.
+				hit_once = true
+			if timer <= 0:
+				state = "dive"
+				timer = 0.35
+				e.collision_layer = 0
+				Sfx.play_at("rummage", e.position.x, -10, 0.8)
+		"dive":
+			e._model.position.y = -1.25 * (1 - maxf(timer, 0) / 0.35)
+			if timer <= 0:
+				state = "buried"
+				timer = 1.6
+				e._model.visible = false
+				mound.visible = true
+	_move(delta, speed)
+	if drill:
+		drill.rotation.y += delta * 14
+	if state in ["buried", "tell", "dive"] and dust_cd <= 0:
+		dust_cd = 0.12 if state == "tell" else 0.24
+		_dust(e.global_position)
+		if state == "tell" and _gap() < 12:
+			Game.add_shake(0.025)
+	if state == "buried" and absf(speed) > 0 and sound_cd <= 0:
+		sound_cd = 0.65
+		Sfx.play_at("rummage", e.position.x, -17, 0.6)
+	if state == "exposed":
+		e._damage_fx(delta)
+
+func accept_hit(hit_kind: String, attacker: Node3D = null) -> bool:
+	if e.kind == "burrower":
+		return state == "exposed"
+scripts/part4/part4_landing.gd:379:	_card = ColorRect.new()
+scripts/npc.gd:66:var gesture_l := 0.0            # scripted arm angles (rad, ArmL / ArmR rotation.z) used while standing still, e.g. Milan waving
+scripts/npc.gd:330:	_model.rotation.z = 0.0
+scripts/npc.gd:344:		if legl: legl.rotation.z = sw
+scripts/npc.gd:345:		if legr: legr.rotation.z = -sw
+scripts/npc.gd:351:		_model.rotation.z = -0.12 * dir, 0.0, 1.0, dur)
+scripts/npc.gd:378:		_model.rotation.z = -_kick * facing + 0.02 * sin(_breath * 1.1)      # a slow sway on the spot
+scripts/npc.gd:393:		_gun_pivot.rotation.z -= _applied_jump
+scripts/npc.gd:397:			_gun_pivot.rotation.z = lerp_angle(_gun_pivot.rotation.z, _pose_angle(), clampf(delta * 12.0, 0.0, 1.0))
+scripts/npc.gd:399:				_hinge.rotation.z = lerpf(_hinge.rotation.z, 0.0, delta * 18.0)
+scripts/npc.gd:401:			_arm_b.rotation.z = lerp_angle(_arm_b.rotation.z, _gun_pivot.rotation.z + PI / 2.0, clampf(delta * 16.0, 0.0, 1.0))
+scripts/npc.gd:406:		_gun_pivot.rotation.z += _gun_jump
+scripts/npc.gd:414:		_model.rotation.z = -_kick * facing
+scripts/npc.gd:419:# The turn is a real rotation, not a one-frame mirrored silhouette.
+scripts/npc.gd:447:	if _gun_pivot: _gun_pivot.rotation.y = 0.0
+scripts/npc.gd:464:	# inner jambs. Leave room for recoil; rotation belongs to the body only.
+scripts/npc.gd:501:	return absf(_window_yaw - desired_yaw) < .025 and _window_exposure > .88 and (_gun_pivot == null or absf(_gun_pivot.rotation.y) < .05)
+scripts/npc.gd:514:		_head.rotation.y = _look
+scripts/npc.gd:515:		_head.rotation.z = sin(_breath * 0.9) * 0.03
+scripts/npc.gd:533:				_model.rotation.z += -_loco_idle.lean * float(facing) * clampf(absf(spd) / 3.0, 0.0, 1.0)
+scripts/npc.gd:538:			ll.rotation.z = _loco_idle.thigh[0]
+scripts/npc.gd:541:			lr.rotation.z = _loco_idle.thigh[1]
+scripts/npc.gd:548:			al.rotation.z = lerpf(al.rotation.z, -_loco_idle.thigh[0] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(al.rotation.z, gesture_l, minf(delta * 8.0, 1.0))
+scripts/npc.gd:550:			ar.rotation.z = lerpf(ar.rotation.z, -_loco_idle.thigh[1] * k, minf(delta * 20.0, 1.0)) if running > 0.05 else lerpf(ar.rotation.z, gesture_r, minf(delta * 8.0, 1.0))
+scripts/npc.gd:552:		_model.rotation.z += -_loco_idle.lean * float(facing) * running
+scripts/npc.gd:621:	tail.rotation_degrees.z = 45.0
+scripts/npc.gd:644:		_gun_pivot.rotation.z = lerpf(_gun_pivot.rotation.z, down, 0.3)
+scripts/npc.gd:646:			_hinge.rotation.z = lerpf(0.0, open, k)
+scripts/npc.gd:648:		_gun_pivot.rotation.z = down + sin(t * 14.0) * 0.04
+scripts/npc.gd:650:			_hinge.rotation.z = open
+scripts/npc.gd:659:		_gun_pivot.rotation.z = lerpf(down, 0.0, clampf(k, 0.0, 1.0))
+scripts/npc.gd:661:			_hinge.rotation.z = lerpf(open, 0.0, minf(k * 2.0, 1.0))
+scripts/npc.gd:679:	if mode == "window" and is_instance_valid(_target) and not _target.dead and absf(_target.global_position.z - global_position.z) <= 30.0:
+scripts/npc.gd:687:		if e == null or e.dead or absf(e.global_position.z - global_position.z) > 30.0:      # C1: the mall interior stands at the same x, 400 m off in z: the street's neighbours shot into it from off screen
+scripts/npc.gd:701:	var to := Vector3(e.global_position.x, e.aim_point().y, global_position.z)
+scripts/npc.gd:840:	tw.tween_property(_model, "rotation:z", -PI / 2.0, 0.4)
+scripts/part2/part2.gd:42:static var frame_b := false
+scripts/part2/part2.gd:121:	frame_b = false
+scripts/part2/part2.gd:124:	set_frame_b(false)
+scripts/part2/part2.gd:201:static func set_frame_b(on: bool) -> void:
+scripts/part2/part2.gd:202:	frame_b = on
+scripts/part2/part2.gd:235:	junction.rotation.y = -PI / 2.0 if second else 0.0
+scripts/part2/part2.gd:272:		road.rotation.y = axis * PI / 2
+scripts/part2/part2.gd:275:			rut.rotation.y = axis * PI / 2
+scripts/part2/part2.gd:288:	sign.rotation.y = PI / 2
+scripts/part2/enemies/ground_enemy.gd:99:	e.global_position.z = 0
+scripts/part2/enemies/ground_enemy.gd:113:	e._model.rotation.y = (0 if facing > 0 else PI) if e.kind == "rider" else 0
+scripts/part2/enemies/ground_enemy.gd:134:			e._model.rotation.z = -heading * 0.18 * (1.0 - maxf(timer, 0) / RIDER_TELL)
+scripts/part2/enemies/ground_enemy.gd:143:			e._model.rotation.z = lerpf(e._model.rotation.z, 0, minf(delta * 10, 1))
+scripts/part2/enemies/ground_enemy.gd:144:			e._model.rotation.y = turn_from + PI * (1 - clampf(timer / 0.6, 0, 1))
+scripts/part2/enemies/ground_enemy.gd:158:			turn_from = e._model.rotation.y
+scripts/part2/enemies/ground_enemy.gd:161:		wheel.rotation.z -= travelled * heading / 0.33
+scripts/part2/enemies/ground_enemy.gd:188:	if absf(p.z - e.global_position.z) > 0.8 or p.y >= e.global_position.y + height or p.y + 1.7 <= e.global_position.y:
+scripts/part2/enemies/ground_enemy.gd:246:		drill.rotation.y += delta * 14
+
+exec
+/bin/bash -lc "sed -n '150,235p' scripts/camera_rig.gd; sed -n '360,390p' scripts/part4/part4_landing.gd; rg -n 'shoot|_fire|Projectile' scripts/npc.gd | tail -20; sed -n '745,820p' scripts/npc.gd; rg -n '_in_view|in_view|spawn_one|mall' work/codex_review_c1b.log | tail -15" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+	_arena = lerpf(_arena, _arena_blend(), 1.0 - exp(-3.0 * delta))
+	var g := _arena_goal()
+	var ta := 1.0 - exp(-6.0 * delta)
+	_ax = lerpf(_ax, g.x, ta)
+	_az = lerpf(_az, g.z, ta)
+	_apply()
+
+func _apply() -> void:
+	var s := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.35
+	var side_pos := Vector3(_x, _y, lerpf(lerpf(distance, HOUSE_DIST, _house), focus_dist, _focus))
+	var arena_y := target.global_position.y + ARENA_DIST * sin(deg_to_rad(-ARENA_PITCH)) + 0.8 if target else 20.0
+	global_position = side_pos.lerp(Vector3(_ax, arena_y, _az), _arena) + s
+	rotation_degrees = Vector3(lerpf(_env_f("CAMPITCH", -3.0) + pitch_bias, ARENA_PITCH, _arena), 0, 0)
+	if street_t > 0.0 and target:
+		global_position = global_position.lerp(target.global_position + STREET_OFFSET + s, street_t)
+		rotation_degrees.x = lerpf(rotation_degrees.x, STREET_PITCH, street_t)
+		view_yaw = street_yaw * street_t
+	if view_yaw != 0.0 and target:
+		var pivot := target.global_position
+		global_position = pivot + (global_position - pivot).rotated(Vector3.UP, view_yaw)
+		quaternion = Quaternion(Vector3.UP, view_yaw) * quaternion
+
+func start_turn() -> void:
+	turning = true
+	turn_elapsed = 0.0
+	target.locked = true
+	target.velocity = Vector3.ZERO
+	target.global_position = Vector3(Part2.JUNCTION_X, target.global_position.y, 0)
+	focus_active = false
+	_focus = 0.0
+	_shake = 0.0
+	_turn_from = Vector2(_x, _y)
+
+func preview_turn(fraction: float) -> void:
+	start_turn()
+	_turn_shot = true
+	_turn_from = Vector2(target.global_position.x, target.global_position.y + height)
+	_x = _turn_from.x
+	_y = _turn_from.y
+	turn_elapsed = clampf(fraction, 0.0, 1.0) * TURN_SECONDS
+	view_yaw = PI * 0.5 * smoothstep(0.0, 1.0, fraction)
+	_apply()
+
+func _finish_turn() -> void:
+	var before := unproject_position(target.global_position + Vector3.UP)
+	var junction_a := Part2.root.find_child("JunctionA", true, false) as Node3D
+	var junction_b := Part2.root.find_child("JunctionB", true, false) as Node3D
+	var samples := [Vector3(-20, 0, -20), Vector3(20, 0, -20), Vector3(0, 3, -5), Vector3(10, 0, 10)]
+	var projected: Array[Vector2] = []
+	for sample in samples:
+		projected.append(unproject_position(junction_a.to_global(sample)))
+	# All mutations are synchronous: no frame can see a B player with an A camera.
+	target.global_position.x += Part2.FRAME_B_X
+	target.global_position.z = 0.0
+	target.velocity = Vector3.ZERO
+	Part2.set_frame_b(true)
+	view_yaw = 0.0
+	turning = false
+	turn_finished = true
+	snap()
+	swap_screen_error = before.distance_to(unproject_position(target.global_position + Vector3.UP))
+	for i in samples.size():
+		swap_scenery_error = maxf(swap_scenery_error, projected[i].distance_to(unproject_position(junction_b.to_global(samples[i]))))
+	target.reset_physics_interpolation()
+	target.locked = false
+	if TURN_FADE:
+		_fade_time = 0.0
+
+func _set_fade(amount: float) -> void:
+	if not TURN_FADE:
+		return
+	if _fade_rect == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 100
+		add_child(layer)
+		_fade_rect = ColorRect.new()
+		_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_fade_rect)
+	_fade_rect.color = Color(0, 0, 0, clampf(amount, 0.0, 1.0))
+	l.visible = false
+	return l
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	add_child(layer)
+	_hud_count = _label(34, true)
+	_hud_count.offset_top = 22.0
+	_hud_count.offset_bottom = 22.0
+	layer.add_child(_hud_count)
+	_hud_hint = _label(24, true)
+	_hud_hint.offset_top = 84.0
+	_hud_hint.offset_bottom = 84.0
+	layer.add_child(_hud_hint)
+	_hud_line = _label(30, false)
+	_hud_line.offset_top = -60.0
+	_hud_line.offset_bottom = -60.0
+	layer.add_child(_hud_line)
+	_card = ColorRect.new()
+	_card.color = Color(0, 0, 0, 1)
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_card)
+	_card_label = Label.new()
+	_card_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_label.add_theme_font_size_override("font_size", 38)
+	_card_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
+732:					_fire()
+784:func _fire() -> void:
+				_timer = randf_range(0.1, 0.5)
+		"reload":
+			_set_duck(lerpf(_duck, 0.45, delta * 10.0))
+			_reload_t += delta
+			if _reload_t >= _reload_time:
+				_ammo = _max_ammo
+				_state = "idle"
+				_timer = randf_range(0.1, 0.4)
+				Sfx.play_at("reload", global_position.x, -9.0, 1.2)
+
+func _start_reload() -> void:
+	_state = "reload"
+	_reload_t = 0.0
+	_ejected = false
+
+func _civilian_logic(delta: float, threatened: bool) -> void:
+	if threatened:
+		_set_duck(lerpf(_duck, MAX_DUCK, delta * 8.0))
+		if _timer <= 0.0:
+			_timer = randf_range(3.0, 5.0)
+			_state = "peek"
+	else:
+		_set_duck(lerpf(_duck, 0.15, delta * 4.0))
+		_timer = 1.0
+	if _state == "peek":
+		_set_duck(lerpf(_duck, 0.1, delta * 10.0))
+		if _timer < 2.6:
+			_state = "idle"
+
+func _window_muzzle() -> Vector3:
+	if _model.has_meta("muzzle"):
+		return _model.global_transform * _model.get_meta("muzzle")
+	if _hinge:
+		var barrel := _hinge.find_child("barrel", true, false) as MeshInstance3D
+		if barrel:
+			var bounds := barrel.get_aabb()
+			return barrel.global_transform * Vector3(bounds.end.x, bounds.get_center().y, bounds.get_center().z)
+	return _gun_pivot.global_position if _gun_pivot else global_position + Vector3(0,.6,.6)
+
+func _fire() -> void:
+	var from := global_position + Vector3(0, 1.1, 0)
+	if _gun_pivot:
+		from = _gun_pivot.global_position
+	if mode == "window": from = _window_muzzle()
+	var aim := _target.aim_point()
+	aim.z = from.z
+	var dir: Vector3
+	var end: Vector3
+	var muzzle: Vector3
+	if style == "up" and _target.kind != "drone":
+		# panicked shot into the sky: pretty, harmless
+		dir = Vector3(facing * 0.45, 1.0, 0.0).normalized()
+		end = from + dir * 7.0
+	else:
+		if style == "straight":
+			aim.y = from.y
+		var err := Vector3(randf_range(-0.55, 0.55), randf_range(-0.45, 0.45), 0.0)
+		dir = ((aim + err) - from).normalized()
+		end = from + dir * (RANGE + 3.0)
+		# hit test against the target's circle
+		var to_t := aim - from
+		var along := to_t.dot(dir)
+		var perp := (to_t - dir * along).length()
+		if along > 0.0 and perp < 0.65 and is_instance_valid(_target):
+			end = from + dir * along
+			_target.take_damage(_dmg, "npc", self)
+	muzzle = from if mode == "window" else from + dir * (0.7 if weapon == "pistol" else 1.0) * (_gun_pivot.scale.x if _gun_pivot else 1.0)
+	# the aliens are drawn on the road: tracers lean toward it, and reach the target's drawn depth
+	var zt: float = _target.visual_point().z if (_target and is_instance_valid(_target)) else from.z + 1.0
+	end.z = from.z + (zt - from.z) * minf(1.0, (end - from).length() / maxf((aim - from).length(), 0.1))
+	_kick_v -= 5.0
+	_gun_jump = 0.4
+	Fx.tracer(muzzle, end, Color(1.0, 0.9, 0.6), 0.035, 0.12)
+	Fx.burst(muzzle, Color(0.9, 0.9, 0.95), 4, 1.2, 0.08, 0.5, -0.5)
+	Sfx.play_at("npc_shot", global_position.x, -4.0, 1.25 if weapon == "pistol" else (0.85 if weapon == "rifle" else 1.0))
+
+1639:scripts/mall/mall_dress.gd:888:				k.box(Vector3(x0 + 6.0 + i * 2.4, 0.2, CZ + 4.5), Vector3(0.7, 0.3, 0.5), Color("b8955a"))
+1640:scripts/mall/mall_dress.gd:891:					k.box(Vector3(x0 + 2.0 + i * 2.1, 0.18 + j * 0.34, CZ + 5.9), Vector3(0.7, 0.3, 0.5), Color("c8402f") if i % 2 == 0 else Color("3f6fa6"))
+1641:scripts/mall/mall_dress.gd:897:				k.cyl(Vector3(x1 - 10.0 + i * 0.9, 0.5, CZ - 3.7), 0.4, 0.8, Color("e8e0c6"), false)
+1642:scripts/mall/mall_dress.gd:898:			k.box(Vector3(x0 + 20.5, 0.4, CZ - 3.6), Vector3(1.4, 0.8, 0.8), Color("7d8791"))      # a platform scale
+1643:scripts/mall/mall_dress.gd:899:			k.box(Vector3(x0 + 20.5, 1.2, CZ - 3.9), Vector3(0.1, 0.8, 0.1), DARK_STEEL)
+1644:scripts/mall/mall_dress.gd:900:			k.box(Vector3(x0 + 20.5, 1.7, CZ - 3.9), Vector3(0.5, 0.3, 0.12), Color("202428"), Color("40ff60"), 0.8)
+1839:scripts/hero_light.gd:145:# A small black torch: a body with a bright lens, pointing along -Z in its own space (look_at aims it).
+1843:/bin/bash -lc "rg -n 'Projectile.make|_fire_projectile|fire\\(' scripts/part2/*ai* scripts/part2 -g '*alien*' -g '*enemy*'; rg -n '_part2_ai|Part2Enemy' scripts/enemy.gd scripts/part2; cat scripts/camera_rig.gd | head -150; sed -n '1,85p' scripts/mall/mall_interior.gd; sed -n '1,110p' scripts/enemy.gd; git status -b --short | head" in /home/deck/projekty/village-invasion
+1870:var street_yaw := STREET_YAW      # (MilanRescue and the mall use it: 0 looks along -z, 1.4 along the street axis of a side street)
+1936:		return 0.0      # the street camera (MilanRescue and the mall) wins over the square's
+2217:/bin/bash -lc "git log --oneline -5; git show e3b532f:scripts/mall/mall_mission.gd | nl -ba | sed -n '280,345p'; sed -n '150,260p' scripts/part2/enemies/ground_enemy.gd; rg -n 'set_process_unhandled_input|set_input_as_handled|ui_accept|focus_mode|_card =' scripts/part4/part4_landing.gd scripts/part3/part3_flight.gd; rg -n 'Part2.frame_b|frame_b|global_position.z|rotation' scripts/part2/enemies/ground_enemy.gd scripts/part2/part2.gd scripts/npc.gd | head -100" in /home/deck/projekty/village-invasion
+2221:e3b532f C1: no shots from outside the frame (Rich: a shooter off screen in the mall) - aliens fire only while on screen; the street's neighbours no longer shoot into the mall interior (same x, 400 m off in z: they picked targets by x/y only); the mall's aliens appear just past the frame's edge; gamepad A skips cutscenes and confirms the end / retry screens; the torch keys are told when it gets dark
+2252:   308						_spawn_one(String(queue[wave]), x1)
+2275:   331	func _spawn_one(kind: String, x1: float) -> void:
+2434:scripts/npc.gd:687:		if e == null or e.dead or absf(e.global_position.z - global_position.z) > 30.0:      # C1: the mall interior stands at the same x, 400 m off in z: the street's neighbours shot into it from off screen
+
+exec
+/bin/bash -lc "sed -n '185,230p' scripts/mall/mall_interior.gd; sed -n '240,280p' scripts/mall/mall_mission.gd; rg -n 'camera.*size|aspect|stretch|viewport' project.godot scripts/settings.gd; git show e3b532f:scripts/enemy.gd | nl -ba | sed -n '435,462p'; rg -n 'ui_accept|JOY_BUTTON_A|_input\\(' scripts/ui/pause_menu.gd scripts/part4/part4_landing.gd scripts/part3/part3_flight.gd scripts/player.gd" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+	k.solid(Vector3(cx, -0.5, CZ), Vector3(GAP + 1.0, 1.0, HALF_D * 2.0 + 3.0))      # the corridor floor (the rooms' own floors stop at their end walls)
+	# the shutter: a slatted roller door in the doorway at x (down while the room is being fought, rolls up when it is clear)
+	var node := Node3D.new()
+	node.name = "Shutter_%d" % i
+	node.position = Vector3(x, 0.0, CZ)
+	ak.root.add_child(node)
+	var sk := Part2Kit.new(node)
+	for s in 14:
+		var y := 0.25 + s * 0.23
+		sk.box(Vector3(0.0, y, 0.0), Vector3(0.12, 0.2, DOOR_HALF * 2.0 - 0.1), Color("8d949b") if s % 2 == 0 else Color("7b838b"))
+	sk.box(Vector3(0.0, 3.45, 0.0), Vector3(0.3, 0.3, DOOR_HALF * 2.0), DARK)
+	var solid := Solid.make(Vector3(x, 2.0, CZ), Vector3(0.6, 4.0, DOOR_HALF * 2.0))
+	add_child(solid)
+	shutters.append({"node": node, "solid": solid, "open": false})
+	set_shutter(i, true, false)
+
+# ------------------------------------------------------------------ run time
+
+func set_shutter(i: int, open: bool, animate := true) -> void:
+	if i < 0 or i >= shutters.size():
+		return
+	var s: Dictionary = shutters[i]
+	s.open = open
+	(s.solid as Solid).collision_layer = 0 if open else 1
+	var node: Node3D = s.node
+	var y := 3.4 if open else 0.0
+	if animate and is_inside_tree():
+		var tw := create_tween()
+		tw.tween_property(node, "position:y", y, 0.9).set_trans(Tween.TRANS_SINE)
+	else:
+		node.position.y = y
+
+# Only the active room and its neighbours are drawn / lit.
+func set_active_room(i: int) -> void:
+	for r in kit_nodes.size():
+		var near := absi(r - i) <= 1
+		kit_nodes[r].visible = near
+		anim_nodes[r].visible = near
+		for l in lights[r]:
+			(l as Light3D).visible = r == i or absi(r - i) == 1
+
+func _process(delta: float) -> void:
+	_t += delta
+	for a in _anim:
+		var n: Node3D = a.node
+		match a.kind:
+# The sun (and the sky flash) would shine into the roofless stage and cast hard shadows of the lamps: while the hero is inside they are off, the rooms are lit by
+# their own lamps and the ambient light.
+func _suns_off(on: bool) -> void:
+	if on:
+		_suns.clear()
+		for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+			if (l as DirectionalLight3D).visible:
+				_suns.append(l)
+				(l as DirectionalLight3D).visible = false
+	else:
+		for l in _suns:
+			if is_instance_valid(l):
+				(l as DirectionalLight3D).visible = true
+		_suns.clear()
+
+# ------------------------------------------------------------------ rooms and fights
+
+func _room_data() -> Dictionary:
+	return MallInterior.ROOMS[room]
+
+func _begin_room(first: bool) -> void:
+	rstate = R.ENTER
+	wave = 0
+	_pack.clear()
+	if interior:
+		interior.set_active_room(room)
+		for i in interior.shutters.size():
+			interior.set_shutter(i, true, false)
+
+func _alive_count() -> int:
+	var n := 0
+	for e in _pack:
+		if is_instance_valid(e) and not e.dead:
+			n += 1
+	return n
+
+func _clear_enemies() -> void:
+	_pack.clear()
+	for n in get_tree().get_nodes_in_group("enemy"):
+		(n as Node).queue_free()
+
+scripts/settings.gd:102:				get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X][clampi(MSAA_LEVELS.find(int(values[key])), 0, 3)]
+scripts/settings.gd:106:				get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if s >= 0.999 else Viewport.SCALING_3D_MODE_FSR
+scripts/settings.gd:107:				get_viewport().scaling_3d_scale = s
+project.godot:23:window/size/viewport_width=1920
+project.godot:24:window/size/viewport_height=1080
+project.godot:25:window/stretch/mode="canvas_items"
+project.godot:26:window/stretch/aspect="expand"
+   435		var from := global_position + Vector3(0, cfg.height * 0.7, 0)
+   436		var q := PhysicsRayQueryParameters3D.create(from, tpos + Vector3(0, 0.8, 0), 1)
+   437		return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+   438	
+   439	# On screen (with a small margin): only then may the alien shoot. True when there is no camera (tests without one).
+   440	func _in_view() -> bool:
+   441		var vp := get_viewport()
+   442		var cam3 := vp.get_camera_3d() if vp else null
+   443		if cam3 == null:
+   444			return true
+   445		var p := global_position + Vector3(0, 1.0, 0)
+   446		if cam3.is_position_behind(p):
+   447			return false
+   448		var sp := cam3.unproject_position(p)
+   449		var size := vp.get_visible_rect().size
+   450		return sp.x > -size.x * 0.03 and sp.x < size.x * 1.03 and sp.y > -size.y * 0.1 and sp.y < size.y * 1.05
+   451	
+   452	func _fire_projectile() -> void:
+   453		if target == null or not is_instance_valid(target):
+   454			return
+   455		if not _in_view():      # C1 (Rich: a shooter outside the frame in the mall): no shots from where the player cannot see
+   456			return
+   457		var from := global_position + Vector3(0, cfg.height * 0.7 if not cfg.flying else 0.0, 0)
+   458		if kind == "heavy" and _cannon:
+   459			from = _cannon.global_position + Vector3(signf(_model.scale.x) * 1.0, 0, 0)
+   460		var to := target.global_position + Vector3(0, 0.8, 0)
+   461		if arena:
+   462			to = target.global_position + Vector3(0, 0.9, 0)
+scripts/player.gd:184:func _read_input() -> void:
+scripts/player.gd:201:		_read_input()
+scripts/player.gd:212:	_read_input()
+scripts/player.gd:220:	_cover_input(delta)
+scripts/player.gd:758:func _cover_input(delta: float) -> void:
+scripts/ui/pause_menu.gd:23:func _unhandled_input(e: InputEvent) -> void:
+scripts/part3/part3_flight.gd:95:func _unhandled_input(e: InputEvent) -> void:
+scripts/part4/part4_landing.gd:631:func _unhandled_input(e: InputEvent) -> void:
+
+codex
+Mall enemies can spawn visibly inside the frame, and the new firing check still allows some fully off-screen enemies to shoot. Both undermine the gameplay behavior the patch intends to provide.
+
+Full review comments:
+
+- [P2] Choose mall spawn positions outside the actual camera frame — /home/deck/projekty/village-invasion/scripts/mall/mall_mission.gd:336-336
+  On ultrawide displays, the fixed 13 m offset can fall inside the mall camera’s frame, so enemies visibly pop into existence. The `x1 - 1.8` cap can also place them on screen when the player advances toward the shutter during a wave. Choose a spawn point using the current camera bounds and a valid location within the room.
+
+- [P2] Test the visible model against the actual viewport — /home/deck/projekty/village-invasion/scripts/enemy.gd:445-450
+  A drone just above the frame can still fire while entirely invisible because this check accepts positions up to 10% of the viewport height outside it. It also projects the enemy root rather than the model, which is depth-offset by `_vz` in non-arena combat. Test the visible model’s bounds against the actual viewport before allowing a shot.
+Mall enemies can spawn visibly inside the frame, and the new firing check still allows some fully off-screen enemies to shoot. Both undermine the gameplay behavior the patch intends to provide.
+
+Full review comments:
+
+- [P2] Choose mall spawn positions outside the actual camera frame — /home/deck/projekty/village-invasion/scripts/mall/mall_mission.gd:336-336
+  On ultrawide displays, the fixed 13 m offset can fall inside the mall camera’s frame, so enemies visibly pop into existence. The `x1 - 1.8` cap can also place them on screen when the player advances toward the shutter during a wave. Choose a spawn point using the current camera bounds and a valid location within the room.
+
+- [P2] Test the visible model against the actual viewport — /home/deck/projekty/village-invasion/scripts/enemy.gd:445-450
+  A drone just above the frame can still fire while entirely invisible because this check accepts positions up to 10% of the viewport height outside it. It also projects the enemy root rather than the model, which is depth-offset by `_vz` in non-arena combat. Test the visible model’s bounds against the actual viewport before allowing a shot.
+[exit 0]

@@ -333,10 +333,22 @@ func _spawn_one(kind: String, x1: float) -> void:
 	e.arena = true
 	e.setup(kind)
 	var z := MallInterior.CZ + (-1.0 if wave % 2 == 0 else 1.0) * 1.8
-	e.position = Vector3(minf(x1 - 1.8, player.global_position.x + 13.0), 0.1 if kind != "drone" else 1.6, z)      # C1: just past the frame's edge, not 30 m off at the room's far end
+	e.position = Vector3(_spawn_x(x1, z), 0.1 if kind != "drone" else 1.6, z)      # C1: just past the frame's edge, not 30 m off at the room's far end
 	level.add_child(e)
 	_pack.append(e)
 	wave += 1
+
+# The first x right of the hero that the camera does not see (+1.5 m), never past the room's end.
+func _spawn_x(x1: float, z: float) -> float:
+	var cam3 := get_viewport().get_camera_3d()
+	var w := get_viewport().get_visible_rect().size.x
+	var x := player.global_position.x + 6.0
+	while cam3 != null and x < x1 - 1.8:
+		var p := Vector3(x, 1.0, z)
+		if not cam3.is_position_behind(p) and cam3.unproject_position(p).x > w:
+			return minf(x + 1.5, x1 - 1.8)
+		x += 1.0
+	return x1 - 1.8
 
 func _room_clear() -> void:
 	rstate = R.CLEAR
