@@ -49,10 +49,9 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 	_rng.seed = seed_v
 	_pieces.resize(SLOTS.size())
 	start_t = _rng.randf_range(1.0, 4.0)
-	var b := BOTTOM.duplicate()
-	b.shuffle()
-	var t := TOP.duplicate()
-	t.shuffle()
+	# C1: each pile has its own few kinds of junk (every pile used to hold all six bottom kinds and looked like the last one)
+	var b := _pick(BOTTOM + ["beam", "planks", "ladder"], 3 + _rng.randi() % 2)
+	var t := _pick(TOP + ["gnome"], 3)
 	var top_index := 0
 	for i in SLOTS.size():
 		if SLOTS[i].y < 0.3:
@@ -62,6 +61,16 @@ func setup(l: Level, x: float, seed_v: int) -> void:
 		else:
 			_kinds.append(t[top_index % t.size()])
 			top_index += 1
+
+# n different items of `from` in a seeded random order.
+func _pick(from: Array, n: int) -> Array:
+	var pool := from.duplicate()
+	for i in range(pool.size() - 1, 0, -1):
+		var j := _rng.randi() % (i + 1)
+		var tmp = pool[i]
+		pool[i] = pool[j]
+		pool[j] = tmp
+	return pool.slice(0, n)
 
 func _process(delta: float) -> void:
 	_defender_chatter()

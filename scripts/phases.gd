@@ -67,7 +67,9 @@ func _process(_delta: float) -> void:
 		Game.say(BROADCASTS[_next][1], 4.5)
 		Sfx.play("siren", -16.0, 1.4)
 		_next += 1
-	hud.set_objective("Sousedé staví barikády – hotovo za %d s" % ceili(PHASE2_AT - t))
+	var shown := hud._objective.text
+	if shown == "" or shown.contains("Sousedé staví"):      # C1: a side job's objective (Milan, the pantry …) is not overwritten every frame
+		hud.set_objective("Sousedé staví barikády – hotovo za %d s" % ceili(PHASE2_AT - t))
 	if t >= PHASE2_AT:
 		start_phase2()
 
