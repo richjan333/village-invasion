@@ -404,6 +404,9 @@ func _reload_beat(e: String) -> void:
 	match e:
 		"out":
 			Sfx.play("reload_out", -3.0, 1.15 if kind == "pistol" else (0.9 if kind == "shells" else 1.0))
+			if kind == "shells":      # the opened shotgun drops its two spent shells
+				for i in 2:
+					Casings.eject(gun_pivot_position() + Vector3(0, 0.05, 0.08 * i), -float(facing) * 0.5, true)
 			if kind == "mag" and _carbine_mag:
 				_drop_magazine(_carbine_mag)
 				_carbine_mag.visible = false
@@ -570,6 +573,8 @@ func shoot() -> Dictionary:
 			if foe and is_instance_valid(foe) and foe.hp < hp0:
 				Game.hit_confirmed.emit(foe.dead)
 	var beam_shot := bool(_w.get("beam", false))
+	if not beam_shot and weapon_id != "flintlock":      # the carbine and the pistol throw a spent case out (scripts/casings.gd)
+		Casings.eject(gun_pivot_position() + Vector3(0, 0.12, 0.1), -float(facing))
 	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Fx.burst(muzzle + Vector3(aim_dir.x, aim_dir.y, 0) * 0.3, Color(0.75, 0.75, 0.78), 5, 0.7, 0.14, 1.2, -0.9)      # a wisp of powder smoke
@@ -700,6 +705,8 @@ func _arena_shoot() -> Dictionary:
 			if foe and is_instance_valid(foe) and foe.hp < hp0:
 				Game.hit_confirmed.emit(foe.dead)
 	var beam_shot := bool(_w.get("beam", false))
+	if not beam_shot and weapon_id != "flintlock":      # the carbine and the pistol throw a spent case out (scripts/casings.gd)
+		Casings.eject(gun_pivot_position() + Vector3(0, 0.12, 0.1), -float(facing))
 	Fx.flash(muzzle, Color(0.35, 1.0, 0.95) if beam_shot else Color(1.0, 0.7, 0.35), 4.0, 0.07)
 	Fx.burst(muzzle, Color(0.5, 1.0, 0.95) if beam_shot else Color(0.9, 0.9, 0.95), 6, 1.6, 0.1, 0.6, -0.5)
 	Sfx.play("shot", float(_w.db), float(_w.pitch))
