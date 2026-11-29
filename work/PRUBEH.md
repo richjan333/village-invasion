@@ -12,6 +12,9 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - [x] finaletest: test stavěl Káju mimo farmu (route místo world x); epilog: dlouhá chůze k oknu → stmívačka; shrnutí stop ve dvou bublinách
 - [x] f3957f6 … 2db642b: HUD scénky, šipky k vetřelcům, vrána z Blenderu, četnost (muka, kříže, kameny, kmeny, sestavy, barikády), lampy v lešení, závora, cedule, karta úvodu, les za družstvem (hrdina v kopci), obchoďák, přistání ve večerním světle, hlášky z balíčku, nápověda ovládání u Kapitol, ikona exe, Codex review (3 nálezy opraveny)
 - [x] Testy: self, phase, intro, uv, part2, finale, part3, part4, save (s --save-dir!), cover, arena, death, cat, box, barricade, walk, home, landing, bugreport – vše OK
+- [x] e3b532f: střelba jen na obrazovce + sousedé nestřílejí do obchoďáku (Rich během dne), gamepad A ve scénkách, svítilna – nápověda
+- [x] Finální balíček z čistého klonu: build/Invaze_testing-C1_2026-11-29.zip (e3b532f), ověřen Linux exportem
+- Gitea (192.168.1.46:3000) od ~15:50 nedostupná → pushnuto jen na GitHub; Giteu pushnout, až poběží
 - Souhrn pro Riche: docs/TESTING_C1.md
 
 ## Běží (pozadí)
