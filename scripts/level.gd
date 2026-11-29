@@ -2350,6 +2350,8 @@ var void_on := false
 var _void_hidden: Array = []      # level children that were visible before the void
 var _void_env := {}
 
+var house_backdrop: HouseBackdrop
+
 func set_void(on: bool) -> void:
 	if on == void_on:
 		return
@@ -2371,10 +2373,15 @@ func set_void(on: bool) -> void:
 		if env:
 			_void_env = {"bg": env.background_mode, "amb": env.ambient_light_energy, "fog": env.fog_enabled}
 			env.background_mode = Environment.BG_COLOR
-			env.background_color = Color.BLACK
+			env.background_color = Color(0.05, 0.07, 0.16)      # the night sky's top colour, past the edge of the backdrop
 			env.ambient_light_energy = 0.12
 			env.fog_enabled = false
+		if not "--no-house-backdrop" in OS.get_cmdline_user_args():
+			house_backdrop = HouseBackdrop.build(self)      # C1: the house stands in its garden at dawn, not in a black void
 	else:
+		if house_backdrop and is_instance_valid(house_backdrop):
+			house_backdrop.queue_free()
+		house_backdrop = null
 		for c in _void_hidden:
 			if is_instance_valid(c):
 				(c as Node3D).visible = true

@@ -8,7 +8,7 @@ signal door_opened
 signal finished
 
 const YAW_TO_CAMERA := -90.0     # model yaw (degrees) that makes the hero face the camera (+X maps to +Z; +90 = back to the camera, walking into the scene)
-const NEED := 4        # searched spots before the loft stairs unfold
+const NEED := 3        # searched spots before the loft stairs unfold (C1: 4 made the search drag)
 const LOFT := ["skis", "mannequin", "bike", "carpet", "bundle"]
 
 const PROMPTS := {
@@ -77,10 +77,30 @@ func skip() -> void:
 	level.milan.visible = false
 	_forget_milan()
 	level.swap_to_exterior(false)
+	_clear_marks()
+	hud._stats_panel.visible = true
 	finished.emit()
 
 func _wait(sec: float) -> void:
 	await get_tree().create_timer(sec).timeout
+
+# A line of the phone call: Enter / Space / A cut it short (C1: ~25 s of talk could not be hurried).
+var _talk := false
+var _next_line := false
+
+func _line(sec: float) -> void:
+	_next_line = false
+	var until := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < until and not _next_line and not _aborted:
+		await get_tree().process_frame
+	_next_line = false
+
+func _input(e: InputEvent) -> void:
+	if not _talk:
+		return
+	if (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]) or GameInput.is_joy_confirm(e):
+		_next_line = true
+		get_viewport().set_input_as_handled()
 
 # A dev skip (--skipintro, F5, tests) while the wake-up film runs: stop its tweens, otherwise they keep dragging Kája back to the bed / the phone.
 func _abort_film() -> void:
@@ -190,7 +210,7 @@ func _ctween(tw: Tween) -> void:
 
 func _cine_camera(on: bool) -> void:
 	hud._panel.visible = not on
-	hud._stats_panel.visible = not on
+	hud._stats_panel.visible = false      # C1: kills / neighbours / "-4 m" mean nothing inside the house; back on the street (_exit_house)
 	var at := cam.attributes as CameraAttributesPractical
 	if at:
 		at.dof_blur_near_enabled = not on      # the close-up is nearer than the usual near-blur limit
@@ -452,23 +472,28 @@ func _answer_phone() -> void:
 	Sfx.play("pickup", -6.0, 1.5)
 	hud.set_objective("")
 	stage = "search"      # the window is only an option now: the story goes on with the search for the flintlock
+	_talk = true
+	hud.show_hint("Enter / mezerník / A – další replika", 6.0)
 	Game.say("KÁJA: Haló…? Kdo se opovažuje budit pracujícího člověka?", 3.0)
-	await _wait(3.2)
+	await _line(3.2)
 	Game.say("STRÝC MILAN (telefon): Kájo! Konečně! Už deset minut ti to zvoním! Vstávej a podívej se z okna!", 4.2)
-	await _wait(4.4)
+	await _line(4.4)
 	Game.say("KÁJA: Z okna? Strejdo, vždyť ještě není ani sedm…", 3.0)
-	await _wait(3.2)
+	await _line(3.2)
 	Game.say("PANÍ NOVÁKOVÁ (na lince): Pane Milane, neblázněte, v rádiu říkali cvičný poplach.", 3.6)
-	await _wait(3.8)
+	await _line(3.8)
 	Game.say("STRÝC MILAN (telefon): Paní Nováková, odložte to! Kájo, běž do kuchyně a koukni z okna! Něco je nad vesnicí! Honem!", 4.6)
-	await _wait(4.8)
+	await _line(4.8)
 	Sfx.play("pickup", -6.0, 0.8)
 	create_tween().tween_property(level.siren_light, "light_energy", 1.1, 2.0)
 	Game.say("Rozhlas: Občané, zachovejte klid! Toto není cvičení.", 3.4)
-	await _wait(3.4)
+	await _line(3.4)
 	Game.say("KÁJA: Tak to cvičení není… Potřebuju dědovu flintu. A z okna v kuchyni se můžu taky podívat.", 4.0)
+	_talk = false
 	_set_phone_prompt(PROMPTS["phone"])
 	player.locked = false
+	_show_search_marks()
+	_flyover_later()
 	hud.show_hint("Najdi flintu – prohledej dům (E). Z okna v kuchyni se můžeš podívat, ale nemusíš.", 8.0)
 	_update_objective()
 
@@ -747,9 +772,53 @@ func _search(id: String) -> void:
 	player.locked = false
 	if stage == "search" and not (id in LOFT) and not searched.has(id):
 		searched[id] = true
+		_clear_marks(id)
 		_update_objective()
 		if searched.size() >= NEED and not thought:
 			_think_of_loft()
+
+# ------------------------------------------------------------------ C1: where to search, and the saucer over the roof
+var _marks := {}      # id -> Label3D "?" over a spot that can still be searched
+
+func _show_search_marks() -> void:
+	for it in level.interactables:
+		var id := String(it.id)
+		if not JOKES.has(id) or id in LOFT or searched.has(id) or _marks.has(id):
+			continue
+		var l := Label3D.new()
+		l.text = "?"
+		l.font_size = 96
+		l.pixel_size = 0.008
+		l.outline_size = 14
+		l.modulate = Color(1.0, 0.85, 0.35)
+		l.outline_modulate = Color(0.25, 0.12, 0.0)
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.position = Vector3(float(it.x), float(it.y) + 1.9, 0.4)
+		add_child(l)
+		_marks[id] = l
+		var bob := l.create_tween().set_loops()
+		bob.tween_property(l, "position:y", l.position.y + 0.12, 0.7).set_trans(Tween.TRANS_SINE)
+		bob.tween_property(l, "position:y", l.position.y, 0.7).set_trans(Tween.TRANS_SINE)
+
+func _clear_marks(only := "") -> void:
+	for id in _marks.keys():
+		if only == "" or id == only:
+			if is_instance_valid(_marks[id]):
+				(_marks[id] as Node).queue_free()
+			_marks.erase(id)
+
+# A while into the search the saucer comes down low over the roof (HouseBackdrop.flyover): the searchlight sweeps the rooms, the house shakes.
+func _flyover_later() -> void:
+	await _wait(9.0)
+	if stage != "search" or _aborted or level.house_backdrop == null or not is_instance_valid(level.house_backdrop):
+		return
+	Game.say("Rozhlas: …vzdušný prostor nad Lhotou… opakuji, nevycházejte…", 3.0)
+	await _wait(1.5)
+	level.house_backdrop.flyover()
+	await _wait(2.0)
+	if stage == "search":
+		Game.say("KÁJA: Letí to přímo nad střechou! Rychle, flintu!", 3.2)
 
 # Only after NEED searched spots does Kája remember that the old things live in the loft (the stairs to it have been there all along).
 func _think_of_loft() -> void:
@@ -757,6 +826,7 @@ func _think_of_loft() -> void:
 	if thought or stage != "search":
 		return
 	thought = true
+	_clear_marks()      # the rest of the house is beside the point now: the loft
 	Game.say("KÁJA: Zbývá už jen půda. Děda tam vždycky něco schovával!", 3.6)
 	_update_objective()
 
@@ -820,6 +890,7 @@ func _open_bundle() -> void:
 
 func _exit_house() -> void:
 	stage = "exit"
+	_clear_marks()
 	player.locked = true
 	player.velocity = Vector3.ZERO
 	player.facing = 1
@@ -853,6 +924,7 @@ func _exit_house() -> void:
 	# The street scene with uncle Milan is skipped (MilanScene stays in the code, switched off): Kája walks straight on.
 	_forget_milan()
 	cam.focus_active = false
+	hud._stats_panel.visible = true
 	await _wait(0.4)
 	player.slung = false
 	player.locked = false
