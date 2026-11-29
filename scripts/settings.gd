@@ -53,6 +53,8 @@ func _ready() -> void:
 	for a in ACTIONS:
 		_defaults[a[0]] = _codes_of(a[0])
 		bindings[a[0]] = _defaults[a[0]].duplicate()
+	if OS.has_feature("template") and not FileAccess.file_exists(PATH):
+		values["window_mode"] = 1      # the exported game's first start (testers): full screen; a 1920×1080 window does not fit a laptop screen with its taskbar
 	_load()
 	apply_all()
 

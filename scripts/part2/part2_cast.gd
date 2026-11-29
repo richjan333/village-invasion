@@ -377,6 +377,13 @@ func _process(delta: float) -> void:
 	if not _mysterious_seen and is_instance_valid(_mysterious) and player.global_position.distance_to(_mysterious.global_position) < 9.0:
 		_meet_mysterious()
 	var px := Part2.route_x(player.global_position.x)
+	if player.locked:      # a cutscene (the farm's epilogue, a rest): no greeting talks over it
+		return
+	if Game.part3:      # the morning after (also Kapitoly → U tety Boženky): the part-2 greetings were said the night before
+		_pepa_greeted = true
+		_hunter_greeted = true
+		_jzd_entered = true
+		_bozenka_greeted = true
 	var hub := actors.get("hubacek") as StageActor
 	if hub and is_instance_valid(hub):
 		_hubacek_wave_cd = maxf(0.0, _hubacek_wave_cd - delta)

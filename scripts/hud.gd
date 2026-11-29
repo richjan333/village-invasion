@@ -63,6 +63,11 @@ func _ready() -> void:
 	add_child(_reticle)
 	Game.caption.connect(show_caption)
 	Game.hit_confirmed.connect(_on_hit)
+	_edges = Control.new()      # arrows on the screen edge for aliens just out of view (they spawn off screen, often behind the hero)
+	_edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edges.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_edges.draw.connect(_draw_edges)
+	add_child(_edges)
 	Game.zone_changed.connect(_on_zone)
 	Game.state_changed.connect(_on_state)
 
@@ -106,8 +111,59 @@ func _draw_reticle() -> void:
 	_reticle.draw_circle(Vector2.ZERO, 6.0, d)
 	_reticle.draw_circle(Vector2.ZERO, 3.8, c)
 
+var _edges: Control
+var _edge_marks: Array = []      # [screen pos on the edge, side (-1 left / 1 right), closeness 0..1]
+const EDGE_RANGE := 22.0         # metres beyond the screen edge an alien is still marked
+
+func _update_edges() -> void:
+	_edge_marks.clear()
+	var cam3 := get_viewport().get_camera_3d()
+	if cam3 == null or player == null or cinema or Game.state != Game.State.PLAY or player.locked:
+		_edges.queue_redraw()
+		return
+	var vs := get_viewport().get_visible_rect().size
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var foe := e as Enemy
+		if foe == null or foe.dead or not foe.visible:
+			continue
+		var p := foe.visual_point()
+		if cam3.is_position_behind(p):
+			continue
+		var sp := cam3.unproject_position(p)
+		if sp.x >= 0.0 and sp.x <= vs.x:
+			continue
+		var dist := absf(p.x - player.global_position.x)
+		if dist > 40.0:
+			continue
+		var side := -1 if sp.x < 0.0 else 1
+		var close := clampf(1.0 - (dist - 8.0) / EDGE_RANGE, 0.25, 1.0)
+		_edge_marks.append([Vector2(18.0 if side < 0 else vs.x - 18.0, clampf(sp.y, 140.0, vs.y - 160.0)), side, close])
+	_edges.queue_redraw()
+
+func _draw_edges() -> void:
+	if not Settings.get_value("hit_marker"):
+		return
+	for m in _edge_marks:
+		var at: Vector2 = m[0]
+		var side: int = m[1]
+		var s := 14.0 + 10.0 * float(m[2])
+		var pts := PackedVector2Array([at + Vector2(side * s, 0), at + Vector2(-side * s * 0.4, -s * 0.8), at + Vector2(-side * s * 0.4, s * 0.8)])
+		_edges.draw_colored_polygon(pts, Color(0.0, 0.0, 0.0, 0.55 * float(m[2]) + 0.2))
+		var inner := PackedVector2Array([at + Vector2(side * (s - 4.0), 0), at + Vector2(-side * (s * 0.4 - 2.5), -(s * 0.8 - 4.5)), at + Vector2(-side * (s * 0.4 - 2.5), s * 0.8 - 4.5)])
+		_edges.draw_colored_polygon(inner, Color(1.0, 0.32, 0.25, 0.45 + 0.5 * float(m[2])))
+
+# Cutscenes (the Committee, the farm's epilogue) hide the panels, the objective and the reticle; the dialogue stays.
+var cinema := false
+
+func set_cinema(on: bool) -> void:
+	if cinema == on:
+		return
+	cinema = on
+	for c: Control in [_panel, _stats_panel, _top_stack, _cover_label]:
+		c.create_tween().tween_property(c, "modulate:a", 0.0 if on else 1.0, 0.4)
+
 func _update_reticle() -> void:
-	var playing := Game.state == Game.State.PLAY and DisplayServer.get_name() != "headless"
+	var playing := Game.state == Game.State.PLAY and DisplayServer.get_name() != "headless" and not cinema and not (player != null and player.locked)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if playing else Input.MOUSE_MODE_VISIBLE
 	_reticle.visible = playing
 	if playing:
@@ -369,6 +425,7 @@ func _build() -> void:
 
 func _process(delta: float) -> void:
 	_update_reticle()
+	_update_edges()
 	if _cover_label.text != Game.cover_prompt:
 		_cover_label.text = Game.cover_prompt
 		_fit(_cover_label, 520.0)
@@ -665,7 +722,9 @@ func card_in(place: String, time: String, description: String, fade := 0.9, hold
 		_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_card)
 		_card_label = Label.new()
-		_card_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_card_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_card_label.offset_left = 220.0      # C1: a long description ran off both screen edges in the intro card
+		_card_label.offset_right = -220.0
 		_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_card_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

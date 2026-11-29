@@ -204,14 +204,14 @@ static func _gate(k: Part2Kit) -> void:
 	k.box(Vector3(post_x, 1.25, -4.5), Vector3(0.62, 0.1, 0.62), STEEL)
 	var arm := Node3D.new()
 	arm.position = Vector3(post_x, 1.4, -4.5)
-	arm.rotation.z = 1.2
+	arm.rotation.z = 1.0      # C1: shorter and lower than before (4.2 m at 69°): its tip reached up across the gate's sign
 	k.root.add_child(arm)
 	var ak := Part2Kit.new(arm)
-	for i in 8:
-		ak.box(Vector3(0.45 + i * 0.5, 0.0, 0.0), Vector3(0.5, 0.16, 0.16), Color("d8463a") if i % 2 == 0 else Color("f1eee4"))
+	for i in 7:
+		ak.box(Vector3(0.45 + i * 0.48, 0.0, 0.0), Vector3(0.48, 0.16, 0.16), Color("d8463a") if i % 2 == 0 else Color("f1eee4"))
 	ak.box(Vector3(-0.35, 0.0, 0.0), Vector3(0.7, 0.28, 0.24), Color("3a3d40"))      # the counterweight
-	k.box(Vector3(post_x + 4.4, 0.45, -4.5), Vector3(0.14, 0.9, 0.14), Color("6e7470"))      # the rest on the far side
-	k.box(Vector3(post_x + 4.4, 0.95, -4.5), Vector3(0.24, 0.14, 0.24), Color("d8463a"))
+	k.box(Vector3(post_x + 3.8, 0.45, -4.5), Vector3(0.14, 0.9, 0.14), Color("6e7470"))      # the rest on the far side
+	k.box(Vector3(post_x + 3.8, 0.95, -4.5), Vector3(0.24, 0.14, 0.24), Color("d8463a"))
 	# the sliding gate leaf, standing open, and the fence it runs on
 	var leaf_x := gx + 6.4
 	for i in 6:
@@ -355,10 +355,10 @@ static func _tower(k: Part2Kit) -> void:
 		c.box(Vector3(2665.6 + i * 1.1, 13.15, -1.66), Vector3(0.5, 0.12, 0.05), Color("ffb347") if i % 2 else Color("7cf0a8"), Color("ffb347") if i % 2 else Color("7cf0a8"), 1.6)
 	c.box(Vector3(mid, 16.15, 0.9), Vector3(9.4, 1.0, 0.1), Color("2f3b34"))      # a sign board standing on the roof (the lettering used to hang in the air over its edge)
 	k.label("ŘÍZENÍ LETOVÉHO PROVOZU", Vector3(mid, 16.15, 0.97), 52, 0.0042, Color("ffe9a8"))
-	for px in [XL - 4.6, XL - 1.4]:
+	for px in [XL - 5.8, XL - 2.6]:      # C1: 1.2 m further left: from the game camera the board hid the shift board inside (SMĚNA NOVÁK / DVOŘÁK)
 		c.box(Vector3(px, 1.15, 1.2), Vector3(0.1, 2.3, 0.1), STEEL)
-	c.box(Vector3(XL - 3.0, 2.3, 1.2), Vector3(3.6, 1.0, 0.1), Color("2f4a3a"))
-	k.label("VĚŽ – VSTUP", Vector3(XL - 3.0, 2.3, 1.27), 64, 0.0052, Color("e8e4d8"))
+	c.box(Vector3(XL - 4.2, 2.3, 1.2), Vector3(3.6, 1.0, 0.1), Color("2f4a3a"))
+	k.label("VĚŽ – VSTUP", Vector3(XL - 4.2, 2.3, 1.27), 64, 0.0052, Color("e8e4d8"))
 	c.box(Vector3(mid, 16.0, -1.6), Vector3(0.4, 0.5, 0.4), Color("ff5a3a"), Color("ff3a1a"), 2.5)      # a beacon on the roof
 	Life.finish(c)
 	# The drawer desk (Part3Story makes it interactive) and the cab door on the far side (closed until the operator lets Kája go).

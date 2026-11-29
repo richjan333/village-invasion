@@ -178,8 +178,11 @@ static func estate(k: Part2Kit) -> void:
 						d.cyl(Vector3(x - 0.8 + f * 0.27, 0.58, fg), 0.025, 0.3, LEAF, false)
 						d.box(Vector3(x - 0.8 + f * 0.27, 0.76, fg), Vector3(0.14, 0.12, 0.14), [RED, PAPER, Color("d4a53c")][f % 3])
 				3:
-					prop(d, "bush_round", Vector3(x, 0, fg + 0.9), _rx(rng, 0.4, 0.55), _rx(rng, 0, 360))
-					prop(d, "bush_round", Vector3(x + 0.8, 0, fg + 1.1), _rx(rng, 0.3, 0.45), _rx(rng, 0, 360))
+					# two shrubs in a kerbed bed (C1: they stood straight on the asphalt)
+					d.box(Vector3(x + 0.4, 0.07, fg + 1.0), Vector3(2.1, 0.14, 1.2), STONE)
+					d.box(Vector3(x + 0.4, 0.1, fg + 1.0), Vector3(1.85, 0.12, 0.95), Color("4d4a37"))
+					prop(d, "bush_round", Vector3(x, 0.14, fg + 0.9), _rx(rng, 0.4, 0.55), _rx(rng, 0, 360))
+					prop(d, "bush_round", Vector3(x + 0.8, 0.14, fg + 1.1), _rx(rng, 0.3, 0.45), _rx(rng, 0, 360))
 				4:
 					# bike chained to a post, a kid's bucket and spade
 					prop(d, "junk_bike", Vector3(x, 0, fg), 0.9, _rx(rng, -25, 25))
@@ -397,12 +400,12 @@ static func fields_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: 
 				puddle(d, Vector3(x, y, fg), _rx(rng, 0.8, 1.6), Color("46483a"))
 				litter(d, rng, x, fg, 2, 1.5)
 			5:
-				# a crow on the ground and another on a stone
+				# two crows on the ground (tools/make_crow.py; the boxes read as black cubes), one pecking
 				for j in 2:
 					var cx := x + j * 0.8
-					d.box(Vector3(cx, _y(cx, fg) + 0.14, fg), Vector3(0.28, 0.16, 0.14), Color("1b1d20"))
-					d.box(Vector3(cx + 0.15, _y(cx, fg) + 0.24, fg), Vector3(0.1, 0.1, 0.09), Color("1b1d20"))
-					d.box(Vector3(cx + 0.21, _y(cx, fg) + 0.24, fg), Vector3(0.05, 0.025, 0.03), Color("b9a14a"))
+					var crow := d.prop("crow", Vector3(cx, _y(cx, fg), fg), _rx(rng, 0.95, 1.15), [20.0, 160.0, -40.0, 200.0][rng.randi() % 4], true, false)
+					if crow and j == 1:
+						crow.rotation_degrees.z = -28.0      # head down to the stubble
 			6:
 				# tall thistles and nettles along the verge
 				for j in 6:
@@ -763,8 +766,7 @@ static func fields_mid_fill(d: Part2Kit, rng: RandomNumberGenerator, xa: float, 
 					d.box(Vector3(fx + 1.1, _y(fx, bz) + 0.75, bz), Vector3(2.2, 0.08, 0.04), Color("8a7a58"))
 					d.box(Vector3(fx + 1.1, _y(fx, bz) + 0.45, bz), Vector3(2.2, 0.08, 0.04), Color("8a7a58"))
 				if rng.randf() < 0.6:
-					d.box(Vector3(fx, _y(fx, bz) + 1.18, bz), Vector3(0.28, 0.16, 0.14), Color("1b1d20"))
-					d.box(Vector3(fx + 0.15, _y(fx, bz) + 1.28, bz), Vector3(0.1, 0.1, 0.09), Color("1b1d20"))
+					d.prop("crow", Vector3(fx, _y(fx, bz) + 1.1, bz), 1.0, 160.0 if rng.randf() < 0.5 else 20.0, true, false)      # a crow on the post top
 
 static func round2_forest(k: Part2Kit) -> void:
 	_amp = 1.0

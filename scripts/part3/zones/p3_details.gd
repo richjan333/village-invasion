@@ -228,8 +228,7 @@ static func letiste(k: Part2Kit) -> void:
 	# crows on the fence
 	for i in 5:
 		var cx := 2602.0 + i * 37.0 + rng.randf_range(-3.0, 3.0)
-		d.box(Vector3(cx, 1.6, -6.6), Vector3(0.28, 0.16, 0.14), Color("1b1d20"))
-		d.box(Vector3(cx + 0.15, 1.7, -6.6), Vector3(0.1, 0.1, 0.09), Color("1b1d20"))
+		d.prop("crow", Vector3(cx, 1.52, -6.6), 1.0, 20.0 if i % 2 else 170.0, true, false)
 	# inside the hangar: a workbench with tools on the back wall, a spare propeller, drums
 	d.box(Vector3(2735.0, 0.5, -19.6), Vector3(3.0, 1.0, 0.8), WOOD)
 	d.box(Vector3(2735.0, 1.8, -20.25), Vector3(3.0, 1.4, 0.05), Color("8a8d84"))

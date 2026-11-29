@@ -138,7 +138,7 @@ func _build_game() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(1060, 0)
 	_body.add_child(hint)
-	_check("hit_marker", "Značka zásahu u zaměřovače")
+	_check("hit_marker", "Značky zásahu a šipky k vetřelcům mimo obraz")
 	_reset_button(["difficulty", "hit_marker"])
 
 func _build_controls() -> void:

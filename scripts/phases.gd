@@ -45,6 +45,11 @@ func _process(_delta: float) -> void:
 			hud.set_objective("" if Game.part3 else Part2Evidence.objective(0))
 		return
 	var t := Game.time
+	if bool(get_parent().get("_uv_scene_started")):      # Kapitoly → Před Výborem: the Committee's scene plays, the village is behind him
+		_next = BROADCASTS.size()
+		level.activate_phase2(true)
+		hud.set_objective("")
+		return
 	# a start past the first streets (Kapitoly, a load): the barricades stand already, the loudspeaker's first minute is skipped
 	if t < 1.0 and Game.player != null and (Game.player as Node3D).global_position.x > Level.ES_START - 1.0:
 		_next = BROADCASTS.size()

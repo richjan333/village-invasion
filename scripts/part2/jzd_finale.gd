@@ -499,6 +499,7 @@ func rescue() -> void:
 	fx.on_rescue()
 	player.invulnerable = true
 	player.locked = true      # the epilogue is a cutscene (Enter / Space skip it)
+	hud.set_cinema(true)
 	camera.focus_active = true
 	camera.focus_pos = Vector2(Part2.world_x(1850.0), 4.3)
 	camera.focus_dist = 22
@@ -640,6 +641,8 @@ func _shade_all(n: Node, mat: Material) -> void:
 func _finish() -> void:
 	state = State.DONE
 	_epilogue_running = false
+	hud.show_hint("", 0.1)      # the "Enter – skip" hint must not run on into part 3's conversation
+	hud.set_cinema(false)
 	player.script_speed = 0.0
 	# Continue in the same world; Part3Story shows its title over the scene.
 	get_tree().current_scene.call_deferred("begin_part3", "bozenka")

@@ -1,0 +1,56 @@
+# testing-C1 – verze pro testery na Windows (2026-11-29)
+
+Větev `testing-C1` vznikla z `testing-v4` (celá hra). Claude samostatně, zadání Riche: detaily ve světě, četnost objektů,
+návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, příprava pro testery na Windows.
+
+## Balíček pro testery
+- `tools/export_windows.sh` → `build/Invaze_testing-C1_<datum>.zip` (Invaze.exe, Invaze.console.exe, Invaze.pck, PRO_TESTERY.txt).
+  Šablony exportu Godot 4.7.1 jsou v `~/.var/app/org.godotengine.Godot/data/godot/export_templates/4.7.1.stable/` (staženy z GitHubu Godotu).
+- Vývojové složky (`work/`, `docs/`, `tools/`, `experiments/`, `addons/`) do balíčku nejdou (`export_presets.cfg`).
+- Návod pro testery: [PRO_TESTERY.txt](PRO_TESTERY.txt) (spuštění, ovládání, F12, Kapitoly, co testovat, problémy).
+- Ověřeno: Linux export ze stejného .pck naběhne, menu → Kapitoly → JZD hraje. Samotné .exe na Windows jsem spustit nemohl.
+
+## Novinky pro testery
+| Co | Kde |
+|---|---|
+| **Kapitoly** v hlavním menu – nová hra od kteréhokoli místa (30 míst, Kája se zbraní) | `scripts/ui/chapters_panel.gd`, `Save.start_chapter` |
+| **F12 = hlášení chyby** – snímek, místo, pozice, verze, PC, GPU, FPS, konec logu, vlastní poznámka; složka se otevře | `scripts/bug_report.gd` (autoload `BugReport`) |
+| Verze v rohu menu (větev, commit, datum – zapisuje export) | `version.txt` při exportu |
+| Cheaty F1–F10 jen ve vývojové verzi (v exportu `-- --cheats`) | `scripts/cheats.gd` |
+| Export při prvním spuštění na celou obrazovku (okno 1920×1080 se nevejde na notebook) | `scripts/settings.gd` |
+
+## Mechaniky
+- **Zásahový kříž** u zaměřovače: bílý = zásah, červený a větší = zabití.
+- **Šipky na okraji obrazovky** k vetřelcům těsně mimo záběr (rodí se mimo obraz, často za zády).
+- **Obtížnost** (Nastavení → Hra): Snadná / Normální / Těžká – zásahy ubírají 55 % / 100 % / 140 %, léčení v klidu do 60 / 35 / 25 HP. Platí hned.
+- Režim scénky v HUD: při scéně na ÚV, v závěru JZD a v úvodu 3. části zmizí panely, úkol i zaměřovač, zůstanou titulky.
+
+## Návaznost příběhu a rozhovorů (podle kontroly Codexu, `work/codex_dialogy_c1_report.md`)
+- Krávy: Boženka „ráno jich bylo třiaosmdesát“ (3 zachráněné + 80 chybějících), na lodi „Osmdesát krav“ (bylo „Třista“).
+- „Zahraniční stáž“ teď nejdřív zazní na ÚV (tajemník), až pak ji Kája cituje Boženě.
+- 6:47 vs. „čtvrt na sedm“ → „ještě není ani sedm“; „normální úterý“ → „sobota“ (11. 5. 1984 byl pátek).
+- Vrátný Novotný Kájovi tyká; „řídicí věž“, „JZD Rudý říjen“, překlepy (dojí, zlatý, ze zázemí).
+- Dlouhé repliky rozděleny (Pospíšil v obchoďáku, velitel lodi, shrnutí stop v JZD), Boženčino počítání krav už nepřepíše další replika, závěrečné stránky drží podle délky.
+- Tip při načítání o reaktoru odpovídá skutečné cestě (přes patra).
+- Závěr JZD: dlouhá cesta Káji k oknu (až 30 s ticha) → krátké stmívání; nápověda „přeskočit“ nepřetéká do 3. části.
+- 3. část: pozdravy z 2. části (Boženka „Stáž, prd!“, Pepa, hajný) se ráno neopakují a nemluví do scének.
+- HUD: odpočet „Sousedé staví barikády“ se po startu dál v příběhu neukazuje; „OBČANÉ“ jen v 1. části; „ZÁPISNÍK“ jen ve 2. části.
+
+## Svět – rozmístění a četnost
+- Boží muka, strašáci a úly na polích mají minimální rozestupy (120 / 45 / 70 m) – dřív dvoje muka vedle sebe u cedule.
+- Kamení v popředí polí 1,38 → 0,6 na metr; bílé trsy na pole3 pryč (četly jako střepy).
+- Vrány: nový model z Blenderu (`tools/make_crow.py` → `assets/models/crow.glb`) místo tří černých kvádrů (na polích, na sloupcích, na plotu letiště).
+- Sousedé v oknech/na střechách: sousední postavy (do 3 m) mají různé modely (dřív dvě stejné babičky vedle sebe ve Staré obci).
+- Lampy na Sídlišti II stály uprostřed plošin lešení → posunuty do mezer.
+- Cedule: sloupky za deskou (prořezávaly nápis), cedule u zadní brány JZD už nestojí za Zetorem, „VĚŽ – VSTUP“ nezakrývá rozpis směn.
+- Závora u brány letiště kratší a níž (prořezávala nápis brány).
+- Keříky na Sídlišti za ÚV v obrubníku (stály na asfaltu).
+
+## Testy
+Headless: selftest, phasetest, introtest, uvtest, part2test, finaletest (opraven – stavěl Káju 1200 m mimo farmu a čekal WIN, který po přidání 3. části nenastane) … (výsledky celé sady níže).
+
+## Co nechávám na Richovi
+- Imatrikulace obou Čmeláků je v textuře stejná (OK-AIX).
+- Interiér lodi (4. část) má v každé místnosti podobné rekvizity na podobných místech; při hraní to tolik nevadí, ale stálo by za samostatné kolo.
+- Úvod hry „Soumrak nad vesnicí“ začíná v 6:47 ráno (Codex upozornil; nechal jsem jako metaforu).
+- ÚV vs. MNV (satira, nechávám).

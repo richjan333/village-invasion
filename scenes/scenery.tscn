@@ -11167,7 +11167,7 @@ face = -1
 [node name="Neighbour_1694" type="Node3D" parent="03 RODINNÉ DOMKY (0–340 m)/Sousedé" unique_id=828327541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.7, 4.04, -5.65)
 script = ExtResource("3_ixbeh")
-model = "villager_scarf"
+model = "villager_cap"
 
 [node name="Neighbour_1696" type="Node3D" parent="03 RODINNÉ DOMKY (0–340 m)/Sousedé" unique_id=1953292710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 1.04, -5.65)
@@ -19140,6 +19140,7 @@ script = ExtResource("3_ixbeh")
 [node name="Neighbour_1747" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Sousedé" unique_id=1331312660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408, 7.04, -5.65)
 script = ExtResource("3_ixbeh")
+model = "villager_scarf"
 
 [node name="Neighbour_1746" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Sousedé" unique_id=947652698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408, 19.04, -5.65)
@@ -19374,7 +19375,7 @@ model = "villager_scarf"
 [node name="Neighbour_1792" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Sousedé" unique_id=1388736819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 668, 13.04, -5.65)
 script = ExtResource("3_ixbeh")
-model = "villager_scarf"
+model = "villager_cap"
 
 [node name="Neighbour_1793" type="Node3D" parent="04 SÍDLIŠTĚ (340–680 m)/Sousedé" unique_id=1531752205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 668, 10.04, -5.65)
@@ -20773,7 +20774,7 @@ model = "villager_m3"
 [node name="Neighbour_1823" type="Node3D" parent="05 STARÁ OBEC (680–765 m)/Sousedé" unique_id=609898147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 694, 3.75, -6.2)
 script = ExtResource("3_ixbeh")
-model = "villager_scarf"
+model = "villager_cap"
 mode = "cover"
 phase2 = true
 open_window = false
@@ -21240,7 +21241,7 @@ script = ExtResource("1_yph88")
 model = "lamp2"
 
 [node name="lamp_1066" type="Node3D" parent="06 TUZEX A HASIČI (765–813 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=853948348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 811, 0, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 814, 0, 1.8)
 script = ExtResource("1_yph88")
 model = "lamp"
 
@@ -21312,7 +21313,7 @@ open_window = false
 [node name="Neighbour_1801" type="Node3D" parent="06 TUZEX A HASIČI (765–813 m)/Sousedé" unique_id=1183549882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 780.9, 1.04, -5.65)
 script = ExtResource("3_ixbeh")
-model = "villager_scarf"
+model = "villager_cap"
 
 [node name="Stromy a zeleň" type="Node3D" parent="06 TUZEX A HASIČI (765–813 m)" unique_id=1435443019]
 
@@ -21817,7 +21818,7 @@ color = Color(0.7, 0.55, 0.45, 1)
 [node name="Mobiliář (lampy, lavičky, koše…)" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)" unique_id=88268977]
 
 [node name="lamp2_1067" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)/Mobiliář (lampy, lavičky, koše…)" unique_id=1132980852]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 828, 0, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 830, 0, 1.8)
 script = ExtResource("1_yph88")
 model = "lamp2"
 
@@ -21847,6 +21848,7 @@ face = -1
 [node name="Neighbour_1806" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)/Sousedé" unique_id=627184520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 820, 13.04, -5.65)
 script = ExtResource("3_ixbeh")
+model = "villager_scarf"
 face = -1
 
 [node name="Neighbour_1810" type="Node3D" parent="07 SÍDLIŠTĚ II (813–855 m)/Sousedé" unique_id=99123694]

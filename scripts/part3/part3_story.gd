@@ -116,6 +116,8 @@ func _close_finale(hide_it: bool) -> void:
 func _talk_bozenka() -> void:
 	_busy = true
 	player.locked = true
+	hud.set_cinema(true)      # a conversation, not play: no panels, no objective of the night before
+	hud.set_objective("")
 	player.turn_to(-1, 0.2)
 	cam.focus_active = true
 	cam.focus_pos = Vector2(Part2.world_x(Part2Cast.BOZENKA_AT.x + 2.7), 1.8)
@@ -144,6 +146,7 @@ func _talk_bozenka() -> void:
 	director.set_physics_process(true)
 	player.locked = false
 	_busy = false
+	hud.set_cinema(false)
 	hud.set_objective("Nasedni na Zetor (E) za zadní bránou dvora a jeď k letišti za lesem.")
 	if dogs:
 		dogs.start()

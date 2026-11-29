@@ -16,7 +16,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 		k.box(Vector3(1951, 1.1, z), Vector3(0.3, 2.2, 0.3), Color("6e7470"))
 	var leaf := k.box(Vector3(1951.0, 0.9, -5.3), Vector3(0.12, 1.4, 3.4), Color("8a9488"))
 	leaf.rotation.y = 0.3
-	P3Build.signpost(k, 1957, -4.2, "ZADNÍ VÝJEZD JZD\nVJEZD JEN S TRAKTOREM")
+	P3Build.signpost(k, 1946.5, -4.2, "ZADNÍ VÝJEZD JZD\nVJEZD JEN S TRAKTOREM")      # inside the gate: the waiting Zetor (x 1956) stood in front of it
 	P3Build.signpost(k, 2105, -4.4, "LETIŠTĚ JZD  2 km →")
 	P3Build.poles(k, 1960, 2210)      # ends before the forest: a pole standing among the trunks reads as a column holding a tree up
 	# hay stacks and a field shed on the side

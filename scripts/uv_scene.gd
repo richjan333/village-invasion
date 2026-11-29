@@ -82,6 +82,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	cam = camera
 	hud = overlay
 	_skip = false
+	hud.set_cinema(true)
 	_old_position = player.global_position
 	_old_arena = player.arena
 	player.locked = true
@@ -216,6 +217,7 @@ func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
 	_room.queue_free()
 	if is_instance_valid(hud):
 		await hud.card_out(0.6)
+		hud.set_cinema(false)
 		hud.set_objective(Part2Evidence.objective(0))
 		Game.say("Tajemník: Tady máš zápisník, Kájo. Co cestou uvidíš divného, zapiš. Nemusíš najít všechno, hlavně dojdi do JZD.", 5.0)
 		hud.show_hint("Jdi doprava ▶ a hledej svítící ?  ·  u něj stiskni E", 9.0)

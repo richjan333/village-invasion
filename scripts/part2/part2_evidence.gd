@@ -114,9 +114,10 @@ func _process(delta: float) -> void:
 			if it.id == "clue_" + String(cl.id):
 				(it.label as Label3D).text = "[E] " + String(PROMPTS.get(String(cl.id), "Prohlédnout")) if not _locked() else "(nejdřív boj)"
 		_tease(cl, done)
-	_folder.visible = Game.state == Game.State.PLAY
+	var in_part2 := not Game.part3      # parts 3-4 (the airfield, the ship) have no clues to find: the folder only stood at 0/3
+	_folder.visible = Game.state == Game.State.PLAY and in_part2
 	_update_guide(delta)
-	_journal.visible = Game.state == Game.State.PLAY and Input.is_key_pressed(KEY_TAB)
+	_journal.visible = Game.state == Game.State.PLAY and in_part2 and Input.is_key_pressed(KEY_TAB)
 	if _journal.visible:
 		_journal.text = _journal_text()
 		_journal.position.y = _folder.position.y + _folder.size.y + 8.0
