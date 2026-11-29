@@ -53,6 +53,10 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 - Chodby lodi: žádný pevný rytmus 7/28 m (pořád stejná hromada beden na stejném místě) – náhodné rozestupy a nápisy.
 - Načtená hra / start v kopcovitém lese za družstvem: hrdina stál uvnitř kopce a propadl se → postaví se na zem.
 - Obchoďák: když Kája vedlejší úkol nechá být a jde dál, vrátí se hlavní úkol „Dojdi na konec obce“.
+- Barikády z harampádí: každá má vlastních pár druhů krámů (trámy, žebříky, prkna, trpaslík…); dřív měla každá všech šest stejných.
+- Přistání u družstva (konec hry) v podvečerním slunci místo zamlžené noční modři; nad talířem už nevisí štítek „ZEMĚDĚLSKÝ STROJ, 1 KS“ (prozrazoval pointu závěrečné stránky).
+- Hlášky obránců za barikádami, sousedů v oknech a ošetřování v domech se berou z promíchaného balíčku (žádné opakování, dokud nezazní všechny); barikády mají jeden společný rytmus (dřív si skákaly do řeči), přibylo 8 hlášek.
+- Start z Kapitol / načtení: krátce se ukáže nápověda ovládání (jinak ji tester přeskočil s úvodem); s gamepadem tlačítka gamepadu.
 
 ## Testy
 Headless: selftest, phasetest, introtest, uvtest, part2test, finaletest (opraven – stavěl Káju 1200 m mimo farmu a čekal WIN, který po přidání 3. části nenastane) … (výsledky celé sady níže).

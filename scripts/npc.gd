@@ -32,6 +32,7 @@ const LINES := [
 	"Sbal se do bezpečí, manželka ti už chystá oběd!",
 ]
 static var bubbles_open := 0
+static var _deck: Array = []
 const BUBBLE_PX := 0.0068      # world-space shout bubbles are ambient chatter: smaller than the HUD dialogue
 
 var model_name := "villager_cap"
@@ -562,7 +563,10 @@ func _bubble_check() -> void:
 		return
 	if absf(pl.global_position.x - global_position.x) < BUBBLE_RANGE and absf(pl.global_position.y - global_position.y) < 3.5:
 		_bubbled = true
-		say(LINES[randi() % LINES.size()])
+		if _deck.is_empty():      # C1: a shuffled deck, no line twice before the others
+			_deck = LINES.duplicate()
+			_deck.shuffle()
+		say(String(_deck.pop_back()))
 
 func _close_bubble() -> void:
 	if is_instance_valid(_bubble_node):

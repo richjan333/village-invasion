@@ -39,7 +39,14 @@ var warnings_said := 0
 const STAGE_AT := [0.66, 0.38, 0.18]      # remaining hp fraction at which stages 1..3 start
 const MAX_HP := 90
 const WARN := ["Drží to naposled!", "Střílejí jako diví, schovejte se!", "Ještě jednu salvu a je po nás!", "Kdo má prkno, ať ho sem hodí!"]
-const DEFENDER_LINES := ["Na déšť by tu chtělo střechu.", "Svačinu jsem nechal na druhé frontě.", "Tchyně střílí přesněji.", "Zítra to bude lepší. Prý.", "Kdo má čaj, má velení.", "Tohle v branné výchově nebylo.", "Hlavně mi nesahejte na řízek.", "Až bude klid, opravím plot.", "Zákop dobrej, jen táhne na záda.", "Dneska máme přesčas i s invazí."]
+const DEFENDER_LINES := ["Na déšť by tu chtělo střechu.", "Svačinu jsem nechal na druhé frontě.", "Tchyně střílí přesněji.", "Zítra to bude lepší. Prý.", "Kdo má čaj, má velení.", "Tohle v branné výchově nebylo.", "Hlavně mi nesahejte na řízek.", "Až bude klid, opravím plot.", "Zákop dobrej, jen táhne na záda.", "Dneska máme přesčas i s invazí.",
+	"Mám tu ještě pytel brambor, kdyby došly náboje.", "Kdyby tohle viděl předseda, dá nám odznak.", "Ta věc mi sežrala tašku z Pramenu!",
+	"Kájo, pozdravuj mámu!", "Na rohu mají ještě dvě lahve sodovky, kdyby něco.", "Hlavně ať nejde elektrika, dneska dávají Návštěvníky.",
+	"Za barikádou je to jako na chalupě, jen víc střílí.", "Já to říkal, že ta světla nad lesem nejsou letadla."]
+# C1: one shared rhythm for every barricade (each had its own 12 s timer, so neighbouring piles talked over each other)
+# and a shuffled deck, so no line comes back before the others were said (the same two lines four times in 40 s).
+static var _deck: Array = []
+static var _last_line_ms := -100000
 static var _last_defender_line_ms := -12000
 
 func setup(l: Level, x: float, seed_v: int) -> void:
@@ -91,7 +98,7 @@ func _defender_chatter() -> void:
 	if not complete or broken or Game.state != Game.State.PLAY or Game.part2:
 		return
 	var now := Time.get_ticks_msec()
-	if now - _last_defender_line_ms < 12000:
+	if now - _last_defender_line_ms < 12000 or now - _last_line_ms < 7000:
 		return
 	var player := Game.player as Node3D
 	if not is_instance_valid(player):
@@ -100,7 +107,11 @@ func _defender_chatter() -> void:
 		var npc := node as Npc
 		if npc and npc.protected and not npc.dead and absf(npc.global_position.x - site_x) <= 2.0 and npc.global_position.distance_to(player.global_position) <= 8.0:
 			_last_defender_line_ms = now
-			Game.say("Obránce: " + DEFENDER_LINES[randi() % DEFENDER_LINES.size()], 2.8)
+			_last_line_ms = now
+			if _deck.is_empty():
+				_deck = DEFENDER_LINES.duplicate()
+				_deck.shuffle()
+			Game.say("Obránce: " + String(_deck.pop_back()), 2.8)
 			return
 
 # ------------------------------------------------------------------ pieces

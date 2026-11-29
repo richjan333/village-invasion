@@ -659,9 +659,16 @@ func _start_play() -> void:
 	if not _flag("--skipintro") and not _flag("--autoplay") and not _flag("--selftest"):
 		Game.say("Vetřelci! Musím se probít až ke konci obce!", 4.0)
 		hud.set_objective("Dojdi na konec obce – na ÚV")
-		hud.show_hint("Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)   Esc – pauza a menu", 10.0)
+		hud.show_hint(controls_hint(), 10.0)
+	elif Save.in_game:      # C1: a run from Kapitoly or a load skips the intro, and with it the only word about the controls
+		hud.show_hint.call_deferred(controls_hint(), 9.0)
 	Sfx.start_loop("music", -15.0)
 	Sfx.set_loop_volume("siren", -22.0)
+
+func controls_hint() -> String:
+	if not Input.get_connected_joypads().is_empty():
+		return "Pravá páka – mířit   RT – střílet   X – přebít   Y / LB – krýt se za barikádou   nahoru na kříži – zbraň   Start – pauza"
+	return "Myš – mířit a střílet   R – přebít   C – krýt se za barikádou (střelba tě vykloní, C + směr = přeběh ke krytu)   Esc – pauza a menu"
 
 func _pickup_gun(silent := false) -> void:
 	if _picked_up:

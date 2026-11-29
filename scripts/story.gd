@@ -866,6 +866,7 @@ func _forget_milan() -> void:
 # ------------------------------------------------------------------ family houses: rest for five seconds and heal
 
 # what the neighbour does about it: [line, treatment (see RestScene.KINDS)]
+var _heal_deck: Array = []
 const HEAL_LINES := [
 	["Tak pojď, Kájo, nalijeme na to peroxid a bude to dobrý.", "peroxid"],
 	["Sedni si, hochu, uvařím ti čaj s rumem.", "caj"],
@@ -898,7 +899,10 @@ func _enter_home(it: Dictionary) -> void:
 	Game.resting = true
 	player.set_inside(true)
 	level.remove_interactable_at(it)
-	var pick: Array = HEAL_LINES[randi() % HEAL_LINES.size()]
+	if _heal_deck.is_empty():      # C1: each house tends Kája differently until all were used
+		_heal_deck = HEAL_LINES.duplicate()
+		_heal_deck.shuffle()
+	var pick: Array = _heal_deck.pop_back()
 	var need := Player.MAX_HEALTH - player.health
 	var heal := create_tween()
 	for i in 10:
