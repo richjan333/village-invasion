@@ -2,7 +2,7 @@
 
 ## Nález 2026-11-29 (Claude): zdroj je bloom
 Měření: `--write-movie` 300 snímků (30 fps), chůze po poli (`--start=fields --nospawn --god --perfprobe=walk --perf-walk=1`),
-detektor „tyrkysová/černá tečka v bílé záři“ na snímcích 140–300 (`cyan.py` ve scratchpadu, popsán níže).
+detektor „tyrkysová/černá tečka v bílé záři“ na snímcích 140–300 (`tools/blink_detect.py`, A/B běh `tools/blink_ab.sh <přepínač>`).
 - Výchozí stav: **23 ze 160 snímků** má záblesk (na náhodném místě, jen 1 snímek).
 - Beze změny (23): `--no-fx-beams`, `--no-fx-plasma-impact`, `--no-fx-bolts` (22), `--noambient`, `--nobirds`, `--noanimals`,
   `--hero-light=0`, `--nodust`, `--no-fx-ground-eye`, `--no-fx-ssr`.
