@@ -100,7 +100,7 @@ func _start_wave() -> void:
 	var w: Array = WAVES[wave]
 	wave += 1
 	_queue.clear()
-	for k in w[0]:
+	for k in Settings.enemy_group("runner", int(w[0])):      # difficulty: one runner fewer / more
 		_queue.append("runner")
 	for k in w[1]:
 		_queue.append("heavy")

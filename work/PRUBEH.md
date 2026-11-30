@@ -29,6 +29,7 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - [~] `docs/TRIPO_KANDIDATI.md` – průběžný seznam modelů na převod do Tripo (Rich ochoten zaplatit)
 
 ## Běží (pozadí)
+- Codex paseka: Hotovo částečně: omítka 0,96/1,06, šindel 1,47/0,85, prkna 1,49/0,95, kámen 1,24/1,17; presety a klasifikace pro route x 1622–1710. Válec studny, vlastní dveře a kind 4 (zelená cedule a vodorovné latě) klasifikátor obcházejí. Godot test sandbox nespustil; Claude ověří test a noční vzhled ve hře.
 - Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.
 - [x] Letiště 6d18d64: Haiku fotil se špatným přepínačem (všech 13 snímků z 2594 m, popis z velké části vymyšlený) → Claude přefotil s `--p3x=`; uklizené popředí, kužely, hangár, cedule ZAMČENO; Codex: klasifikace barev letiště na existující textury
 - [x] 4ff4947 Milanův plácek ve 3 kolech podle snímků (keře scenérie z prolézačky pryč, Tripo lavička, míč, lampa, rozmazaný okraj, prolézačka opravena, cedulka, květiny)

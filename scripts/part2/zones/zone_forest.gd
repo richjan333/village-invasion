@@ -48,7 +48,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 static func encounters() -> Array:
 	return [
 		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
-		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+		{"x": 1610.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},      # 3 → 2 burrowers: four fights in 110 m with Vraní paseka
 		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
 		# Vraní paseka (CrowClearing): they come out of the fog and the ground by the old lodge (kept last: forest_jzd_test reads index 2 as the hunter's fight)
 		{"x": 1645.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "both"]], [["runner", 3, "both"]]], "label": "Z mlhy u hájovny něco leze."},

@@ -22,6 +22,24 @@ const REGEN_CAP := [60, 35, 25]             # open-air regeneration stops at thi
 func damage_taken() -> float:
 	return float(DAMAGE_TAKEN[clampi(int(values.get("difficulty", 1)), 0, 2)])
 
+func difficulty() -> int:
+	return clampi(int(values.get("difficulty", 1)), 0, 2)
+
+# How many aliens a group of a scripted fight (parts 2-4) brings, per difficulty (2026-11-30, Rich: the difficulty should change more than the
+# damage): easy one fewer per group (at least one), hard one more runner, drone or burrower per group (heavies and riders stay).
+func enemy_group(kind: String, n: int) -> int:
+	match difficulty():
+		0:
+			return maxi(1, n - 1) if n >= 2 else n
+		2:
+			return n + 1 if kind in ["runner", "drone", "burrower"] else n
+	return n
+
+# The street of part 1 (Spawner): the cap of live aliens, the gap between spawns and the ambushes.
+const PRESSURE_MAX := [-2, 0, 1]
+const PRESSURE_INTERVAL := [1.3, 1.0, 0.85]
+const PRESSURE_AMBUSH := [-1, 0, 1]
+
 func regen_cap(normal: int) -> int:
 	var d := clampi(int(values.get("difficulty", 1)), 0, 2)
 	return normal if d == 1 else int(REGEN_CAP[d])

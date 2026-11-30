@@ -17,7 +17,8 @@ RAW = os.environ.get("TILES_RAW", os.path.join(HERE, "tiles_raw"))
 OUT = os.path.join(HERE, "..", "assets", "textures", "world")
 SIZE = 512
 STRUCTURED = {"roof_tiles", "brick", "fence_wood", "paving_slabs", "corrugated_metal",
-              "formwork_concrete", "riveted_tank", "yard_concrete_muck", "factory_window", "sooty_brick"}
+              "formwork_concrete", "riveted_tank", "yard_concrete_muck", "factory_window", "sooty_brick",
+              "old_shingles", "weathered_planks", "field_stone_wall"}
 
 
 def seam_score(a):

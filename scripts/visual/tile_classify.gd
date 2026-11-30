@@ -8,6 +8,8 @@ const PART2_X := 1000.0      # part 1 (the village streets) is tuned by hand, on
 const SHIP_X := 4000.0
 const INDUSTRY_X0 := 1168.0
 const INDUSTRY_X1 := 1348.0
+const CLEARING_X0 := 1622.0
+const CLEARING_X1 := 1710.0
 const JZD_X0 := 1728.0
 const JZD_X1 := 1948.0
 const LETISTE_X0 := 2590.0
@@ -17,6 +19,16 @@ static var enabled := not OS.get_cmdline_user_args().has("--no-tile-blocks")
 # Exact authored farm-machine colours; saturated signs must keep their flat fill.
 const MACHINE_PAINT := [Color("b8423a"), Color("a8443a"), Color("3f6f8f"), Color("4b6b8a")]
 
+# Match the authored lightened/darkened colour ramp, without matching every
+# unrelated colour inside an RGB cube. Godot lightens towards white and darkens towards black.
+static func _ramp_distance(col: Color, base: Color, darker: float, lighter: float) -> float:
+	var a := Vector3(base.r, base.g, base.b) * (1.0 - darker)
+	var b := Vector3(base.r, base.g, base.b).lerp(Vector3.ONE, lighter)
+	var p := Vector3(col.r, col.g, col.b)
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return p.distance_to(a + t * ab)
+
 # -> {"preset": String, "scale": float}; preset "" = leave the flat colour alone.
 static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 	var none := {"preset": "", "scale": 0.0}
@@ -25,6 +37,26 @@ static func classify(col: Color, size: Vector3, world_x: float) -> Dictionary:
 	var big := maxf(size.x, maxf(size.y, size.z))
 	var small := minf(size.x, minf(size.y, size.z))
 	var scale := clampf(0.55 + 0.1 * big, 0.55, 1.0)
+	# The clearing uses route x directly. Explicit signs share the wooden grain;
+	# closest colour ramp distinguishes shingles, plaster, stone and dark timber.
+	if world_x >= CLEARING_X0 and world_x < CLEARING_X1:
+		if col == Color("3a3025") or col == Color("2f4a34"):
+			return {"preset": "weathered_planks", "scale": scale}
+		var best := 0.025
+		var chosen := ""
+		for entry: Array in [
+			[Color("a39c8a"), 0.1, 0.1, "lodge_plaster_decay"],
+			[Color("7a7466"), 0.1, 0.1, "lodge_plaster_decay"],
+			[Color("34302c"), 0.1, 0.1, "old_shingles"],
+			[Color("4a3e32"), 0.2, 0.1, "weathered_planks"],
+			[Color("5e5a52"), 0.1, 0.1, "field_stone_wall"],
+		]:
+			var distance := _ramp_distance(col, entry[0], entry[1], entry[2])
+			if distance < best:
+				best = distance
+				chosen = entry[3]
+		if chosen != "":
+			return {"preset": chosen, "scale": scale}
 	# Part2Kit.box passes coordinates local to its root, not world coordinates.
 	# Airfield chunks use route x; the movable door nodes use their own local x.
 	if world_x >= LETISTE_X0 and world_x < LETISTE_X1 and big >= MIN_EXTENT and small >= 0.019:

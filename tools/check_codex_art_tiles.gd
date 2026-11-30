@@ -12,6 +12,12 @@ func expect(col: String, size: Vector3, x: float, preset: String) -> void:
 		push_error("%s at %s: %s != %s" % [col, x, actual, preset])
 		failures += 1
 
+func expect_color(col: Color, size: Vector3, x: float, preset: String) -> void:
+	var actual: String = Classifier.classify(col, size, x).preset
+	if actual != preset:
+		push_error("%s at %s: %s != %s" % [col, x, actual, preset])
+		failures += 1
+
 func _initialize() -> void:
 	var style := Style.new()
 	for test: Array in [["eternit", "house_a", "fiber_roof"], ["wood", "barn", "barn_boards"],
@@ -28,6 +34,28 @@ func _initialize() -> void:
 	expect("ffcc00", large, 1750, "")
 	expect("ffffff", large, 1750, "")
 	if Classifier.enabled:
+		# Route-local coordinates, real thin clearing pieces, colour ramps and boundaries.
+		for item: Array in [
+			["a39c8a", "lodge_plaster_decay"], ["7a7466", "lodge_plaster_decay"],
+			["34302c", "old_shingles"], ["4a3e32", "weathered_planks"],
+			["5e5a52", "field_stone_wall"],
+		]:
+			var base := Color(item[0])
+			expect_color(base, large, 1655, item[1])
+			expect_color(base.lightened(0.1), large, 1655, item[1])
+			expect_color(base.darkened(0.1), large, 1655, item[1])
+		expect_color(Color("4a3e32").darkened(0.2), Vector3(0.14, 1.2, 0.12), 1644, "weathered_planks")
+		expect_color(Color("4a3e32").darkened(0.15), Vector3(0.12, 1.4, 0.1), 1684, "weathered_planks")
+		expect_color(Color("4a3e32").lightened(-0.05), Vector3(0.1, 1.1, 0.05), 1644, "weathered_planks")
+		expect("3a3025", Vector3(1.7, 0.42, 0.05), 1630.6, "weathered_planks")
+		expect("2f4a34", Vector3(1.6, 0.45, 0.04), 1654.5, "weathered_planks")
+		expect("a39c8a", large, 1622, "lodge_plaster_decay")
+		expect("a39c8a", large, 1621.9, "damp_plaster")
+		expect("a39c8a", large, 1710, "damp_plaster")
+		expect("34302c", large, 1621.9, "concrete")
+		expect("34302c", large, 1710, "concrete")
+		expect("a39c8a", large, 100, "")
+		expect("a39c8a", large, 4000, "")
 		for col: String in ["8f9a96", "6d7774", "5f655f", "414e51"]:
 			expect(col, large, 2750, "corrugated_metal")
 		for col: String in ["93a39d", "6a7771", "7d8b86"]:

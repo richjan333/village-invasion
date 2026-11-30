@@ -28,6 +28,10 @@ const PRESETS := {
 	"factory_window": {"file": "factory_window", "metres": 2.4, "amount": 1.0},
 	"sooty_brick": {"file": "sooty_brick", "metres": 1.2, "amount": 1.0},
 	"factory_floor": {"file": "factory_floor", "metres": 3.0, "amount": 1.2},
+	"lodge_plaster_decay": {"file": "lodge_plaster_decay", "metres": 2.4, "amount": 1.3},
+	"old_shingles": {"file": "old_shingles", "metres": 1.6, "amount": 1.0},
+	"weathered_planks": {"file": "weathered_planks", "metres": 1.2, "amount": 1.0},
+	"field_stone_wall": {"file": "field_stone_wall", "metres": 1.7, "amount": 1.0},
 }
 static var enabled := not OS.get_cmdline_user_args().has("--no-tiles")
 static var _tex := {}

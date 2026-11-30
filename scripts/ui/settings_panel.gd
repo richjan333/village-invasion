@@ -134,7 +134,7 @@ func _build_video() -> void:
 
 func _build_game() -> void:
 	_option("difficulty", "Obtížnost", Settings.DIFFICULTIES, [0, 1, 2])
-	var hint := UiKit.label("Snadná: vetřelci ubírají asi polovinu zdraví a v klidu se Kája vyléčí víc. Těžká: zásahy bolí víc. Platí hned, i rozehraná hra.", 22, UiKit.INK_DIM)
+	var hint := UiKit.label("Snadná: méně vetřelců, ubírají asi polovinu zdraví a v klidu se Kája vyléčí víc. Těžká: víc vetřelců a zásahy bolí víc. Platí hned, i rozehraná hra.", 22, UiKit.INK_DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(1060, 0)
 	_body.add_child(hint)

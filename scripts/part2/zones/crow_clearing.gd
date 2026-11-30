@@ -109,6 +109,12 @@ func _lodge(d: Part2Kit, k: Part2Kit) -> void:
 	add_child(win)
 	for i in 2:      # the window cross
 		d.box(Vector3(x + 2.55, y + 1.75, z + 2.17), Vector3(0.06 if i == 0 else 0.95, 0.95 if i == 0 else 0.06, 0.04), PLANK)
+	var moon := OmniLight3D.new()      # a cold wash of moonlight on the front, so the lodge reads through the night and the fog
+	moon.light_color = Color(0.62, 0.72, 0.95)
+	moon.light_energy = 0.9
+	moon.omni_range = 9.0
+	moon.position = Vector3(x - 1.0, y + 4.5, z + 5.5)
+	add_child(moon)
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color("ffb860")
 	_lamp.light_energy = 0.8
@@ -118,7 +124,7 @@ func _lodge(d: Part2Kit, k: Part2Kit) -> void:
 	# the roof: one slope still on, the other fallen in, a leaning chimney
 	var r1 := d.box(Vector3(x, y + 3.85, z - 1.0), Vector3(7.6, 0.18, 2.6), SHINGLE)
 	r1.rotation.x = 0.55
-	var r2 := d.box(Vector3(x + 1.6, y + 2.6, z + 1.1), Vector3(4.0, 0.18, 2.6), SHINGLE)
+	var r2 := d.box(Vector3(x + 1.6, y + 2.6, z + 0.3), Vector3(4.0, 0.18, 2.6), SHINGLE)      # kept behind the front wall (it cut the sign)
 	r2.rotation = Vector3(-0.5, 0.0, 0.35)      # the fallen half, sagging into the room
 	for i in 5:      # bare rafters where the shingles are gone
 		var raf := d.box(Vector3(x - 3.0 + i * 0.7, y + 3.75, z + 1.0), Vector3(0.1, 0.1, 2.6), PLANK)
@@ -215,9 +221,12 @@ func _dead_trees(k: Part2Kit) -> void:
 func _fog(k: Part2Kit) -> void:
 	var x := X0 - 6.0
 	while x < X1 + 4.0:
-		for z in [-3.6, -7.0, -11.0, 3.2]:
+		for z in [-3.6, -7.0, -15.0, 3.2]:      # (not over the lodge at z -9.5..-13.5: it hid the building)
+			var a := 0.22 if z != 3.2 else 0.12
+			if z == -7.0 and x > 1646.0 and x < 1664.0:
+				a = 0.1      # thinner in front of the lodge
 			D.fog_sheet(k, Vector3(x + _rng.randf_range(-3.0, 3.0), 0.55 + _rng.randf_range(0.0, 0.5), z + _rng.randf_range(-0.6, 0.6)),
-				Vector2(_rng.randf_range(10.0, 16.0), _rng.randf_range(1.6, 2.6)), Color(0.55, 0.62, 0.7, 0.22 if z != 3.2 else 0.12))
+				Vector2(_rng.randf_range(10.0, 16.0), _rng.randf_range(1.6, 2.6)), Color(0.55, 0.62, 0.7, a))
 		x += _rng.randf_range(7.0, 10.0)
 
 # ------------------------------------------------------------ the storm

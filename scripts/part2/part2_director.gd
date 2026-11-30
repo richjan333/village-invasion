@@ -88,7 +88,7 @@ func _load_wave(wave: Array) -> void:
 	# a wave is a list of [kind, count, side]
 	_queue.clear()
 	for g in wave:
-		var n: int = g[1]
+		var n: int = Settings.enemy_group(String(g[0]), int(g[1]))      # difficulty: one fewer / one more per group
 		var side: String = g[2] if g.size() > 2 else "R"
 		for i in n:
 			_queue.append([g[0], side if side != "both" else ("R" if i % 2 == 0 else "L")])
