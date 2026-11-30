@@ -179,15 +179,11 @@ static func _balcony(k: Part2Kit) -> void:
 	k.label("HUBÁČEK", Vector3(1102, 5.35, -13.7), 48, 0.004, WARM)
 
 static func _granny(k: Part2Kit, life: Node3D) -> void:
-	for dx in [-1.4, 1.4]:
-		k.cyl(Vector3(1076 + dx, 1.7, -5), 0.06, 3.4, STEEL, false)
-	Life.beam(k, Vector3(1074.6, 3.35, -5), Vector3(1077.4, 3.35, -5), 0.12, STEEL)
-	var alien := k.prop("runner", Vector3(1076, 2.7, -4.8), 0.8, 0, false, false)
-	if alien:
-		alien.rotation.z = PI
-		Art.merge_static(alien, [])
-		# Keep outside chunk bake so the one-shot can swing the whole figure.
-		alien.reparent(life)
+	for dx in [-1.4, 1.4]:      # a carpet rack of the real height (it was 3.4 m: the old man could not reach the alien with the beater)
+		k.cyl(Vector3(1076 + dx, 1.0, -5), 0.06, 2.0, STEEL, false)
+	Life.beam(k, Vector3(1074.6, 1.95, -5), Vector3(1077.4, 1.95, -5), 0.1, STEEL)
+	# the alien draped over the bar like a rug (CarpetAlien: skinned, sways; Part2Cast beats it); outside the chunk bake
+	var alien: CarpetAlien = CarpetAlien.make(life, Vector3(1075.7, 2.0, -5) - (life as Node3D).position) if life is Node3D else null
 	k.prop("villager_old", Vector3(1074, 0, -4.8), 1, 75, false, false)
 	var granny: Node3D = null      # the live StageActor replaces the old man, so the fallback below does not sway him
 	# the old man stays in the chunk: Life.finish() swaps him for a live StageActor (role "granny") that Part2Cast animates
@@ -211,17 +207,10 @@ static func _granny(k: Part2Kit, life: Node3D) -> void:
 				Sfx.play_at("hit", hit_at.x, -8, 0.7 + 0.12 * j)
 				Game.shake.emit(0.3))
 			if alien:
-				tween.parallel().tween_property(alien, "rotation:z", PI + (0.35 if j % 2 == 0 else -0.35), 0.07)
-				tween.parallel().tween_property(alien, "position:x", 1076 + (0.25 if j % 2 == 0 else -0.25), 0.07)
+				tween.tween_callback(alien.whack)
 			tween.tween_interval(0.14)
-		# the last blow sends the alien flying over the neighbouring yards, spinning; it lands far away in a puff and a spray of dust
 		if alien:
-			tween.tween_property(alien, "position", Vector3(1090, 5.2, -7.5), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tween.parallel().tween_property(alien, "rotation:z", PI + 9.0, 0.75)
-			tween.tween_property(alien, "position", Vector3(1098, 0.1, -9.5), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tween.tween_callback(func():
-				Fx.burst(Vector3(1098, 0.3, -9.5), Color(0.6, 0.56, 0.5), 18, 4.0, 0.2, 0.9, -0.5)
-				alien.hide())
+			tween.tween_callback(alien.fall)
 		if granny:
 			tween.tween_property(granny, "rotation:z", 0.0, 0.4)
 		tween.parallel().tween_property(beater, "rotation:z", 0.5, 0.4)

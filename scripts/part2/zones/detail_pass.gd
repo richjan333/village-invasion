@@ -210,7 +210,10 @@ static func estate(k: Part2Kit) -> void:
 		x = xa + 3.0
 		while x < xb:
 			var bz := -3.0 - _rx(rng, 0.0, 1.5)
-			match rng.randi() % 6:
+			var roll := rng.randi() % 6
+			if absf(x - 1076.0) < 4.5:
+				roll = 4      # the old man's carpet rack (Part2Cast._granny_gag): nothing in front of it (a washing line hid the alien)
+			match roll:
 				0:
 					prop(d, "mailbox_post", Vector3(x, 0, bz), 1.0, 0.0)
 				1:

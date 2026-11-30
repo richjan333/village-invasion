@@ -93,7 +93,9 @@ func _bind_lives() -> void:
 		_swap_gate_alien(lives["NoPassGag"])
 		(lives["NoPassGag"] as Node).set("gag", Callable(self, "_gate_gag"))
 
-# --- the granny: beats the alien hanging on the rack like a carpet (five blows), lets it drop, then drags it home and goes in after it
+# --- the granny (the old man of the estate): beats the alien draped over the rack like a carpet, lets it fall, then drags it home by the tail
+# (2026-11-30, Rich: „gag s vyklepáním vetřelce přeanimuj“): a proper wind-up with the whole body, the beater over the shoulder, whacks with a pause
+# to look at the dust, a last two-handed blow that knocks it off the bar, and the walk home pulling it along the ground (CarpetAlien does the alien).
 
 func _granny_gag() -> void:
 	if _granny_started:
@@ -103,10 +105,10 @@ func _granny_gag() -> void:
 	var life: Node = _lives().get("EstateLife")
 	if granny == null or life == null:
 		return
-	var alien: Node3D = null
+	var alien: CarpetAlien = null
 	var beater: Node3D = null
 	for c in life.get_children():
-		if String(c.name).begins_with("runner"):
+		if c is CarpetAlien:
 			alien = c
 		elif c is Block:
 			beater = c
@@ -115,57 +117,90 @@ func _granny_gag() -> void:
 	granny.rotation.y = 0.0
 	if beater:
 		beater.reparent(granny.model, false)
-		beater.position = Vector3(0.62, 1.4, 0.0)
+		beater.position = Vector3(0.55, 1.45, 0.05)
 		beater.rotation = Vector3(0.0, 0.0, 0.5)
-	granny.say("Já ti dám zvýšenou návštěvnost!", 2.6)
-	await get_tree().create_timer(1.2).timeout
-	for i in 5:
+	if _dev_gag_cam():
+		await get_tree().create_timer(0.1).timeout
+	granny.say("Já ti dám zvýšenou návštěvnost!", 2.4)
+	await _beat_pause(1.0)
+	var blows := [[1.0, 0.0], [1.0, 0.0], [1.1, 0.9], [1.0, 0.0], [1.6, 0.0]]      # [strength, pause after]
+	for i in blows.size():
 		if not is_instance_valid(granny):
 			return
-		granny.set_arms(2.6, 2.6)
+		var strength: float = blows[i][0]
+		var last := i == blows.size() - 1
+		# wind-up: both arms over the head, the beater back over the shoulder, leaning back
+		granny.set_arms(2.9 if last else 2.6, 2.9 if last else 1.6)
+		var up := create_tween().set_parallel(true)
 		if beater:
-			create_tween().tween_property(beater, "rotation:z", 1.3, 0.28)
-		await get_tree().create_timer(0.3).timeout
-		granny.set_arms(1.4, 1.4)
+			up.tween_property(beater, "rotation:z", 1.6 if last else 1.3, 0.3 if last else 0.24).set_trans(Tween.TRANS_SINE)
+		up.tween_property(granny, "rotation:z", 0.14 if last else 0.08, 0.26)
+		await get_tree().create_timer(0.42 if last else 0.28).timeout
+		# the whack: arms down hard, lean in, the beater snaps forward
+		granny.set_arms(1.2, 1.2 if last else 0.6)
+		var down := create_tween().set_parallel(true)
 		if beater:
-			create_tween().tween_property(beater, "rotation:z", -0.3, 0.1)
-		await get_tree().create_timer(0.12).timeout
+			down.tween_property(beater, "rotation:z", -0.45, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		down.tween_property(granny, "rotation:z", -0.12 if last else -0.08, 0.08)
+		await get_tree().create_timer(0.08).timeout
 		if is_instance_valid(alien):
-			Fx.burst(alien.global_position + Vector3(0, -0.8, 0.3), Color(0.75, 0.68, 0.55), 8, 2.0, 0.1, 0.7, 1.0)
-			Sfx.play_at("hit", alien.global_position.x, -7.0, 0.7)
-			var jolt := create_tween()
-			jolt.tween_property(alien, "rotation:z", PI + (0.22 if i % 2 == 0 else -0.22), 0.07)
-			jolt.tween_property(alien, "rotation:z", PI, 0.12)
-		await get_tree().create_timer(0.1).timeout
+			alien.whack(strength)
+			Sfx.play_at("hit", alien.global_position.x, -5.0 if last else -7.0, 0.6 + 0.08 * i)
+			if last:
+				Game.shake.emit(0.35)
+		# recoil: the beater bounces back a little, the body settles
+		var back := create_tween().set_parallel(true)
+		if beater:
+			back.tween_property(beater, "rotation:z", 0.1, 0.16).set_trans(Tween.TRANS_BACK)
+		back.tween_property(granny, "rotation:z", 0.0, 0.25)
+		await get_tree().create_timer(0.22).timeout
+		if float(blows[i][1]) > 0.0:      # a pause: he waves the dust away and looks at his work
+			granny.set_arms(1.0, 0.4)
+			granny.say("Pfuj. Prachu jak z kanapy po babičce.", 2.0)
+			await _beat_pause(float(blows[i][1]) + 1.1)
+		if last and is_instance_valid(alien):
+			await get_tree().create_timer(0.35).timeout
+			alien.fall()
 	granny.rest_arms()
 	if beater:
 		create_tween().tween_property(beater, "rotation:z", 0.2, 0.3)
-	if is_instance_valid(alien):
-		var drop := create_tween()
-		drop.tween_property(alien, "position:y", 0.28, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		drop.parallel().tween_property(alien, "rotation:z", PI * 1.5, 0.45)
-		Fx.burst(alien.global_position + Vector3(0, 0.1, 0.3), Color(0.75, 0.68, 0.55), 10, 2.5, 0.12, 0.8, 2.0)
-	await get_tree().create_timer(0.8).timeout
-	granny.say("Vyklepáno.", 1.6)
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(1.2).timeout
 	if not is_instance_valid(granny):
 		return
-	# she takes the carpet under her arm (the alien hangs from her hand) and carries it into the stairwell of the block behind
-	await granny.walk_to(Vector3(1075.4, 0.0, -4.8), 1.0)
+	granny.say("Vyklepáno.", 1.6)
+	await get_tree().create_timer(1.4).timeout
+	if not is_instance_valid(granny):
+		return
+	# he walks round the rack, picks the alien up by the tail and pulls it home along the ground behind him
+	await granny.walk_to(Vector3(1075.2, 0.0, -4.6), 1.0)
 	if is_instance_valid(alien) and is_instance_valid(granny):
+		granny.face(-1.0)
+		granny.set_arms(0.5, 0.0)
 		alien.reparent(granny.model, true)
-		var carry := create_tween().set_parallel(true)
-		carry.tween_property(alien, "position", Vector3(0.5, 0.35, 0.0), 0.5)
-		carry.tween_property(alien, "rotation", Vector3(0.0, 0.0, -1.3), 0.5)
+		alien.drag_pose()      # on its back behind him, the tail in his hand (CarpetAlien._step_drag follows him)
 		if beater:
 			beater.visible = false
-	granny.set_arms(0.9, 0.0)
 	await get_tree().create_timer(0.6).timeout
-	await granny.walk_to(Vector3(1070.0, 0.0, -8.5), 1.1)
-	await granny.walk_to(Vector3(1067.5, 0.0, -12.2), 1.1)
+	await granny.walk_to(Vector3(1070.0, 0.0, -8.5), 0.9)
+	await granny.walk_to(Vector3(1067.5, 0.0, -12.2), 0.9)
 	if is_instance_valid(granny):
-		granny.queue_free()      # through the door; the alien goes with her (it is her child node)
+		granny.queue_free()      # through the door; the alien goes with him (it is his child node)
 	actors.erase("granny")
+
+func _beat_pause(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+# Dev: `--gag-cam` frames the estate's carpet gag close (recordings of the animation).
+func _dev_gag_cam() -> bool:
+	if not "--gag-cam" in OS.get_cmdline_user_args():
+		return false
+	var main := get_tree().current_scene
+	var cam = main.get("cam") if main else null
+	if cam:
+		cam.focus_active = true
+		cam.focus_pos = Vector2(Part2.world_x(1075.0), 2.2)
+		cam.focus_dist = 7.5
+	return true
 
 # --- the gate: the alien without a pass walks up to the barrier, the guard stops him, he searches his pockets and backs off, again and again
 

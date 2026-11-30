@@ -172,3 +172,8 @@ mýtina, kde hajný viděl stoupat krávy do talíře.
 - Test lesa `forest_jzd_test` opraven (hlásil terén cesty jako překážku).
 - Kameny, trsy a kapradí rozhazované po zemi (`GroundScatter`) se nově vyhýbají předmětům z registru (lavičky, koše, sudy…) – kámen ležel
   mezi nohama lavičky. Lavičky a koše v popředí sídliště stojí na dlaždici, ne na holém asfaltu silnice.
+- **Gag s vyklepáváním vetřelce** (sídliště za ÚV, Rich: „přeanimuj“): sušák má skutečnou výšku (byl 3,4 m – děda na vetřelce nedosáhl),
+  vetřelec s kostrou visí přes tyč jako koberec (trup a ruce dolů, nohy za tyč, houpe se ve větru, rozhlíží se), každá rána ho rozhoupe,
+  zmáčkne, rozhodí mu ruce a vyklepe z něj prach (čím dál méně). Děda se napřahuje celým tělem, po třetí ráně si odfrkne nad prachem,
+  poslední ranou vetřelce shodí, ten se zplácne na zem a cuká nohou; pak ho děda chytí za ocas a odtáhne na zádech do vchodu.
+  Před sušákem už nestojí šňůra s prádlem ani rozvodná skříň (zakrývaly ho). Kód `scripts/part2/actors/carpet_alien.gd`, `Part2Cast._granny_gag`.

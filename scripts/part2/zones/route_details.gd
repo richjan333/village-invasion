@@ -23,8 +23,9 @@ static func estate(k: Part2Kit) -> void:
 				d.cyl(Vector3(x + dx - 1 + flower * 0.5, 0.64, -5.2), 0.035, 0.35, LEAF, false)
 				d.box(Vector3(x + dx - 1 + flower * 0.5, 0.84, -5.2), Vector3(0.18, 0.15, 0.18), PAPER if flower % 2 else RED)
 		# Skříň rozvodu, okap a zapomenutá přepravka.
-		d.box(Vector3(x + 8, 0.65, -4), Vector3(0.7, 1.3, 0.42), IRON)
-		d.box(Vector3(x + 8, 0.8, -3.77), Vector3(0.34, 0.3, 0.035), PAPER)
+		var bx := x + (12.0 if i == 1 else 8.0)      # (at 1075 the box stood right in front of the carpet rack gag)
+		d.box(Vector3(bx, 0.65, -4), Vector3(0.7, 1.3, 0.42), IRON)
+		d.box(Vector3(bx, 0.8, -3.77), Vector3(0.34, 0.3, 0.035), PAPER)
 		d.prop("crate_small", Vector3(x + 9.2, 0, -4.5), 0.55, 17, false, false)
 		Life.finish(d)
 		_verge(k, x - 17, 32, -6.8, false)
