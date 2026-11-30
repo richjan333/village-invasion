@@ -24,6 +24,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 				# Opening for Hajny and the shelter; distant treeline stays intact.
 				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
 					continue
+				if row <= 1 and x > CrowClearing.X0 + 1.0 and x < CrowClearing.X1 - 2.0:      # Vraní paseka is a clearing: dead trees instead (CrowClearing)
+					continue
 				var model: String = ["pine", "pine2"][(i + row + chunk) % 2]      # conifers only; the oaks are gone
 				var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(2.1, 3.1), rng.randf_range(0, 360), false, false)
 				if tree:
@@ -40,6 +42,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
 			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
 	Details.build(k)
 	Foreground.build(k, x0, x1)
+	CrowClearing.build(k)      # „Vraní paseka“: the haunted clearing (storm, crows, the old lodge)
 	preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
 
 static func encounters() -> Array:
@@ -47,6 +50,8 @@ static func encounters() -> Array:
 		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
 		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
 		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
+		# Vraní paseka (CrowClearing): they come out of the fog and the ground by the old lodge (kept last: forest_jzd_test reads index 2 as the hunter's fight)
+		{"x": 1645.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "both"]], [["runner", 3, "both"]]], "label": "Z mlhy u hájovny něco leze."},
 	]
 
 static func evidence() -> Dictionary:

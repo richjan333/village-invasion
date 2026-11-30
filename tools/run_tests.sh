@@ -11,6 +11,7 @@ for t in "$@"; do
 		save) rm -rf "$OUT/saves"; args="--savetest --save-on --save-dir=$OUT/saves --skipintro --start=fields --nospawn" ;;
 		flight) args="" ;;
 		landing) args="--start=pristani --landingtest" ;;
+		bugreport) args="--start=jzd --bugreporttest" ;;
 		*) args="--skipintro --${t}test" ;;
 	esac
 	if [ "$t" = flight ]; then

@@ -275,12 +275,22 @@ func _show_page(p: Dictionary, n: int) -> void:
 	box.add_child(_ui_label(foot, 18, Color("5a5040")))
 	story.hud.add_child(panel)
 	_panel = panel
+	_keep_on_screen.call_deferred(panel)
 	panel.modulate.a = 0.0
 	var tw := panel.create_tween()
 	tw.tween_property(panel, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(6.5)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(panel.queue_free)
+
+# The panel grows with its content; at 1920 wide it ran off the right edge. Once laid out, its left offset is set from its real width.
+func _keep_on_screen(panel: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(panel):
+		return
+	var w := maxf(panel.get_combined_minimum_size().x, panel.size.x)
+	panel.offset_right = -30.0      # anchored to the right edge (the HUD is scaled: pixel positions do not hold)
+	panel.offset_left = -30.0 - w
 
 func _ui_label(text: String, size: int, col: Color, wrap := true) -> Label:
 	var l := Label.new()

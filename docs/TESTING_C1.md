@@ -139,3 +139,16 @@ Postup: detektor záblesků na videu (`tools/blink_ab.sh`, `tools/blink_detect.p
   větší rozestupy a občas volné místo. Lékárniček na zdech je méně.
 - Codex review dnešních změn: 3 nálezy opraveny (poslední list slabikáře sám odemkl celé písmo; čárky `|` bez znaku v písmu; prázdné palety s cedulemi v chodbě C).
 - `docs/TRIPO_KANDIDATI.md`: průběžný seznam modelů k převodu do Tripo kvality s odhadem kreditů.
+
+### Večer 2026-11-30: Vraní paseka (Rich: „strašidelná lesní část – mlha, blesky, vrány… Ravenholm, ale přeloženo“)
+Vlastní česká verze strašidelného místa (nic převzatého z Half-Life): druhá polovina nočního lesa (route x 1628–1704) je **Vraní paseka** –
+mýtina, kde hajný viděl stoupat krávy do talíře.
+- Opuštěná hájovna s propadlou střechou, dveřmi vrzajícími ve větru a lampou, která v okně svítí, i když tam nikdo nebydlí; rozbitý plot,
+  studna, křivé dřevěné kříže, suché stromy, cedule „VRANÍ PASEKA“, hustá mlha u země. Přední řady smrků vykácené.
+- **Bouřka**: v pasece blesk každých 5–11 s (studený záblesk, klikatý blesk na nebi, hrom), ve zbytku lesa občas vzdálený. Blesk na okamžik
+  ukáže tmavé postavy stojící hluboko mezi stromy – při dalším už stojí jinde.
+- **Vrány** na střeše hájovny, plotě, studni, křížích a sloupcích; při blesku, výstřelu nebo když Kája přijde blízko vzlétnou a krouží
+  nad pasekou a krákají. Pěnkavy do paseky nelétají.
+- Název zóny „VRANÍ PASEKA“, Kájova replika při vstupu, vlastní ambientní zvuk (vítr, vrány, žádná kukačka).
+- Nové setkání u hájovny (x 1645): „Z mlhy u hájovny něco leze“ – vrtáci ze země a běžci z obou stran.
+- Kód `scripts/part2/zones/crow_clearing.gd`, zvuky `tools/make_storm_audio.py` (hrom, vzdálený hrom, vrzání). Snímky: `--start=forest --shot-x=1650 --storm-flash`.

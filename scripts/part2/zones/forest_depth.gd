@@ -12,7 +12,7 @@ const BUSH := [Color("2e4a37"), Color("38573f"), Color("294233")]
 const FOG := Color(0.46, 0.58, 0.66)
 const MOON := Color(0.50, 0.62, 0.80)
 # Clear spots near the lane: Hajny, the shelter, the milk van.
-const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5)]
+const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5), Vector2(1646, 15), Vector2(1690, 10)]      # + Vraní paseka (CrowClearing): the lodge and the crosses
 
 static func build(k: Part2Kit, x0: float, x1: float) -> void:
 	for chunk in int(ceil((x1 - x0) / 30.0)):

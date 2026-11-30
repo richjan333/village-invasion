@@ -58,6 +58,15 @@ Harampádí barikád: `junk_tire`, `junk_bucket`, `junk_bike`, `junk_planks`, `j
 
 | Popředí lodi (pás před kamerou): bedny s pruhem, cívka kabelu, trojice plynových lahví, stojací lampa, poklop, cedule „mokrá podlaha“ s kbelíkem, ponk s nářadím, kufry, trpaslík s květináčem, chladicí box se zkumavkami, kolo z bicyklu, kbelík s vidlemi | `ship_polish.gd` `_ship_edge` (sady podle místností od 2026-11-30) | P ×12; jsou nejblíž kameře v celé 4. části – **vyplatí se** |
 
+## 4c. Vraní paseka (2026-11-30, `crow_clearing.gd`, kvádry)
+| Co | Pozn. |
+|---|---|
+| Opuštěná hájovna (zdi, propadlá střecha, komín, dveře) | P+; dveře nechat zvlášť (houpou se) |
+| Studna s rumpálem a stříškou | P |
+| Křivý dřevěný kříž s hrobečkem | P |
+| Rozbitý laťkový plot (díl) | P |
+| Vrána v letu | dnes procedurální pták s mávajícími křídly (`Birds.bird_mesh_p`) – Tripo by potřebovalo rig, nechat |
+
 ## 4b. Ze snímků kapitol (2026-11-30)
 | Co | Kde | Pozn. |
 |---|---|---|

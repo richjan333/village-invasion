@@ -102,6 +102,9 @@ const PROFILES := {
 		["woodpecker", 14.0, 35.0, -12.0, 0.95, 1.05],
 		["cuckoo", 18.0, 45.0, -24.0, 0.97, 1.03],
 	]},
+	"VRANÍ PASEKA": {"beds": {"forest": -26.0, "wind": -17.0}, "accents": [      # CrowClearing: wind in the dead trees, crows (its own crows caw too)
+		["crow", 6.0, 14.0, -16.0, 0.8, 1.0],
+	]},
 	"JZD RUDÝ ŘÍJEN": {"beds": {"wind": -22.0, "tractor": -23.0}, "accents": [
 		["hen", 5.0, 13.0, -19.0, 0.92, 1.08],
 		["moo", 18.0, 40.0, -20.0, 0.92, 1.08],
@@ -217,6 +220,10 @@ func _current_zone() -> String:
 		if x < Part4Build.DECK_X1:
 			return "TALÍŘ – PALUBA"
 		return "TALÍŘ – HALA DOBYTKA" if x >= Part4Build.HALL_X0 and x < Part4Build.HALL_X1 else "TALÍŘ"
+	if Game.part2 and x >= CrowClearing.X0 and x < CrowClearing.X1:      # Vraní paseka inside the forest: its own sound (no cuckoo in a haunted clearing)
+		_zone_x0 = CrowClearing.X0
+		_zone_x1 = CrowClearing.X1
+		return "VRANÍ PASEKA"
 	if x >= _zone_x0 and x < _zone_x1:      # still inside the cached zone: no lookup
 		return _zone
 	var zones: Array = Level.ZONES

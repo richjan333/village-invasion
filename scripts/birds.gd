@@ -136,7 +136,10 @@ static func _step(edge: float, x: float) -> float:
 
 # A bird with its feet at the origin, facing +X: two-tone body, head (part 6) with beak, eyes and bib, wings (parts 1 / 2) and tail.
 static func bird_mesh(kind: int) -> ArrayMesh:
-	var p: Dictionary = PARAMS[kind]
+	return bird_mesh_p(PARAMS[kind])
+
+# The same bird from a parameter set of its own (CrowClearing's crows).
+static func bird_mesh_p(p: Dictionary) -> ArrayMesh:
 	var k: float = p.k
 	var m := Ambient._MB.new()
 	var wl: float = p.wl
@@ -903,12 +906,16 @@ func _finch_next(b: Bird, hp: Vector3) -> void:
 	var best := Vector3(Part2.world_x(FOREST_POLES[0]), 5.2, -5.0)
 	var best_d := 1e9
 	for rx: float in FOREST_POLES:
+		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
+			continue      # Vraní paseka: crows sit on these
 		var px := Part2.world_x(rx)
 		var d := absf(px - want)
 		if d < best_d:
 			best_d = d
 			best = Vector3(px, 5.2, -5.0)
 	for rx: float in FOREST_LOGS:
+		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
+			continue
 		var lx := Part2.world_x(rx)
 		var d := absf(lx - want) + 4.0
 		if d < best_d:
