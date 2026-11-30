@@ -53,6 +53,11 @@ static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
 	rng.seed = hash(id) ^ 0x5CA77E4
 	var budget := int(MAX_PER_ZONE * minf(density, 1.0))
 	var made := 0
+	var off := Vector3.ZERO      # the holder's offset in the frame of Part2Kit's prop registry
+	var n: Node = parent
+	while n is Node3D:
+		off += (n as Node3D).position
+		n = n.get_parent()
 	var sections := int(ceil((x1 - x0) / SECTION))
 	for s in sections:
 		var a := x0 + s * SECTION
@@ -76,6 +81,8 @@ static func add(parent: Node3D, id: String, x0: float, x1: float) -> void:
 					continue
 				if id == "fields" and type == 1 and x >= 1368.0 and x < 1748.0 and "--no-meadow" not in OS.get_cmdline_user_args():
 					continue
+				if type != 2 and Part2Kit.occupied_xz(Vector3(x, 0.0, z) + off, 0.35 * size + 0.1):
+					continue      # not inside a bench, a bin, a barrel ... (the prop registry of Part2Kit)
 				made += 1
 				var y := _ground_y(prof, x, z)
 				var t := _transform(type, Vector3(x, y, z), size, yaw, squash)

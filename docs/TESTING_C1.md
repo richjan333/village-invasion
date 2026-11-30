@@ -170,3 +170,5 @@ mýtina, kde hajný viděl stoupat krávy do talíře.
   v bedně. Ostatní nálezy jsou záměrné (povalený sud u ohně, plot ve spáleném kruhu, nakloněné rozbité ploty, hranice dříví, vetřelec visící
   ze sušáku) nebo dvojí započtení stejného objektu.
 - Test lesa `forest_jzd_test` opraven (hlásil terén cesty jako překážku).
+- Kameny, trsy a kapradí rozhazované po zemi (`GroundScatter`) se nově vyhýbají předmětům z registru (lavičky, koše, sudy…) – kámen ležel
+  mezi nohama lavičky. Lavičky a koše v popředí sídliště stojí na dlaždici, ne na holém asfaltu silnice.

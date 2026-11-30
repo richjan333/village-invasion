@@ -130,6 +130,21 @@ func _remember(model: String, wb: AABB, m: Node3D) -> void:
 		_reg[key] = []
 	(_reg[key] as Array).append({"model": model, "box": wb, "node": m})
 
+# True when a remembered prop stands at `p` (frame coordinates as in the registry) within `r` metres on the ground plane: GroundScatter
+# keeps its stones and tufts out of benches, bins and barrels (2026-11-30: a stone lay between the legs of a bench).
+static func occupied_xz(p: Vector3, r: float) -> bool:
+	var kx := floori(p.x / 20.0)
+	for k in [kx - 1, kx, kx + 1]:
+		if not _reg.has(k):
+			continue
+		for e: Dictionary in _reg[k]:
+			var b: AABB = e["box"]
+			if e["model"] in OverlapFix.TREES:
+				continue      # trees are remembered as their trunk; stones at a trunk's foot are fine
+			if p.x > b.position.x - r and p.x < b.end.x + r and p.z > b.position.z - r and p.z < b.end.z + r:
+				return true
+	return false
+
 # A staged person (StageActor.create) is a big prop for this purpose: clutter and trees placed on the spot slide away from it.
 static func note_actor(parent: Node, at: Vector3) -> void:
 	var k := Part2Kit.new(parent as Node3D)

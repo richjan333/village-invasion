@@ -168,10 +168,12 @@ static func estate(k: Part2Kit) -> void:
 				roll = 1      # C1: the same set twice in one view (a red bike with a bucket) read as copy-paste
 			match roll:
 				0:
-					bench(d, Vector3(x, 0, fg), Color("a07a4a"))
+					d.box(Vector3(x, 0.02, fg), Vector3(2.6, 0.05, 1.3), Color("a29d92"))      # a paved pad: the bench stood on the bare asphalt
+					bench(d, Vector3(x, 0.04, fg), Color("a07a4a"))
 					litter(d, rng, x + 1.5, fg + 0.3, 3)
 				1:
-					prop(d, "trash_bin", Vector3(x, 0, fg), 0.9, _rx(rng, -20, 20))
+					d.box(Vector3(x, 0.02, fg), Vector3(1.1, 0.05, 1.1), Color("a29d92"))
+					prop(d, "trash_bin", Vector3(x, 0.04, fg), 0.9, _rx(rng, -20, 20))
 					litter(d, rng, x, fg + 0.3, 4, 1.1)
 				2:
 					# planter with flowers and a clipped shrub
