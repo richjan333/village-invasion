@@ -16,6 +16,10 @@ návaznost animací a rozhovorů, Blender kde třeba, herní mechaniky, přípra
 Ověřeno Linux exportem ze stejného klonu: menu, Kapitoly (JZD, Tuzex, Let, Paluba talíře, Přistání), F12 hlášení.
 Nový balíček: `tools/export_windows.sh` (nejlépe v čistém klonu větve – `.import` soubory nejsou v gitu a pracovní kopie může mít jiné nastavení importu).
 
+### Balíček 2026-11-30 večer (Slabikář, Vraní paseka, obtížnost, gag s vyklepáváním)
+`build/Invaze_testing-C1_2026-11-30.zip` (1,02 GB; sha256 začíná `a61a02eb…`), z čistého klonu commitu `fe642d4` (pushnuto na Giteu i GitHub).
+Ověřeno Linux exportem ze stejného .pck: Vraní paseka (2. část) a Slabikář (4. část) bez chyb. Ranní balíček přejmenován na `…_2026-11-30_rano.zip`.
+
 ## Novinky pro testery
 | Co | Kde |
 |---|---|
