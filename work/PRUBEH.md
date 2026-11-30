@@ -17,6 +17,10 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - Gitea (192.168.1.46:3000) od ~15:50 nedostupná → pushnuto jen na GitHub; Giteu pushnout, až poběží
 - Souhrn pro Riche: docs/TESTING_C1.md
 
+## 2026-11-30 (Claude, Rich: „pokračuj ve vylepšování hry“)
+- [~] Vedlejší úkol „Slabikář“ (Rich: naučit se jazyk vetřelců a číst jejich texty): `scripts/part4/alien_primer.gd`, písmo s PUA kopiemi znaků (`tools/alien_font/make_alien_font.py`), `AlienScript.learn()` přepisuje nápisy po písmenech; 5 listů (paluba, nástěnka chodby A, vitrína v laboratoři, sčítání krav v hale, stolička ve strojovně); uložení `Save.run.alien`; test `--primertest`
+- [ ] Chodby lodi A/B/C: každá bude mít vlastní charakter (odloženo kvůli Slabikáři). Pozor: `--shot-xs` v lodi nefunguje (hrdina skončí nad lodí), fotit po jednom `--p4x`.
+
 ## Běží (pozadí)
 - Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.
 - [x] Letiště 6d18d64: Haiku fotil se špatným přepínačem (všech 13 snímků z 2594 m, popis z velké části vymyšlený) → Claude přefotil s `--p3x=`; uklizené popředí, kužely, hangár, cedule ZAMČENO; Codex: klasifikace barev letiště na existující textury

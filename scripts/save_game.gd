@@ -52,7 +52,7 @@ var dir := "user://saves"
 var in_game := false          # a run is on that may autosave (it began from the menu)
 var pending := {}             # the save being loaded; Main reads it once
 var progress := {}            # the latest point of this run: {stage, x?, place}
-var run := {"clues": [], "kills": 0}
+var run := {"clues": [], "kills": 0, "alien": ""}      # alien: the letters of the crew's script learned in part 4 (AlienScript.learned)
 var hero := {}                # {weapon, owned}: refreshed by Main before every write
 var playtime := 0.0
 var run_has_autosave := false # this run has an autosave to retry from (after a death)
@@ -151,7 +151,7 @@ func start_run(clean := true) -> void:
 	run_has_autosave = false
 	if clean:
 		progress = {}
-		run = {"clues": [], "kills": 0}
+		run = {"clues": [], "kills": 0, "alien": ""}
 		hero = {}
 		playtime = 0.0
 
@@ -211,7 +211,7 @@ func write(slot: int) -> bool:
 		"date": "%d. %d. %d  %02d:%02d" % [dt.day, dt.month, dt.year, dt.hour, dt.minute],
 		"playtime": snappedf(playtime, 1.0),
 		"stage": progress.stage, "place": progress.get("place", ""),
-		"hero": hero, "clues": run.get("clues", []), "kills": int(run.get("kills", 0)),
+		"hero": hero, "clues": run.get("clues", []), "kills": int(run.get("kills", 0)), "alien": String(run.get("alien", "")),
 	}
 	if progress.has("x"):
 		data["x"] = progress.x
@@ -282,7 +282,7 @@ func _prepare_load(slot: int) -> bool:
 	progress = {"stage": data.stage, "place": data.get("place", "")}
 	if data.has("x"):
 		progress["x"] = data.x
-	run = {"clues": data.get("clues", []), "kills": int(data.get("kills", 0))}
+	run = {"clues": data.get("clues", []), "kills": int(data.get("kills", 0)), "alien": String(data.get("alien", ""))}
 	hero = data.get("hero", {})
 	playtime = float(data.get("playtime", 0.0))
 	run_has_autosave = slot == AUTO

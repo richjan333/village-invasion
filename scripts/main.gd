@@ -187,7 +187,7 @@ func _on_rest_saved(id: String) -> void:
 
 func _save_collect_run() -> void:
 	Save.hero = {"weapon": player.weapon_id, "owned": player.owned.duplicate()}
-	Save.run = {"clues": evidence.found.duplicate() if evidence != null else Save.run.get("clues", []), "kills": Game.kills}
+	Save.run = {"clues": evidence.found.duplicate() if evidence != null else Save.run.get("clues", []), "kills": Game.kills, "alien": AlienScript.learned}
 
 # Before every write: the weapons, the clues and (a manual save) the exact spot, unless a fight, a cutscene or a death makes the last point safer.
 func _save_collect() -> void:
@@ -222,6 +222,11 @@ func _save_restore() -> void:
 	if player.owned.has(hero.get("weapon", "")) and player.weapon_id != hero.get("weapon", ""):
 		player.equip_weapon(String(hero.weapon))
 	Game.kills = int(d.get("kills", 0))
+	if String(d.get("alien", "")) != "":      # the letters of the crew's script learned in part 4 (side quest „Slabikář“)
+		AlienScript.learned = ""
+		AlienScript.learn(String(d.alien))
+		if part4 != null and part4.primer != null:
+			part4.primer.sync(level)
 	if evidence != null:
 		for c in d.get("clues", []):
 			if not String(c) in evidence.found:
@@ -323,6 +328,7 @@ func _ready() -> void:
 		_view_baked(_opt("--viewbaked="))
 		return
 	Game.reset()
+	AlienScript.learned = ""      # a new run, a reload: the save restore (_save_restore) brings back what was learned
 	Sfx.stop_loop("siren")
 	Sfx.stop_loop("music")
 	Env.build(self)
@@ -537,6 +543,8 @@ func _ready() -> void:
 		NeighborMissions.dev_box_test.call_deferred(self)
 	if _flag("--cattest"):
 		CatMission.dev_test.call_deferred(self)
+	if _flag("--primertest"):
+		AlienPrimer.dev_test.call_deferred(self)
 	if _flag("--bolttest"):
 		_bolttest.call_deferred()
 	if _opt("--tour=") != "":

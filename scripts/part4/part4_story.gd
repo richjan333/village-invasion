@@ -40,6 +40,7 @@ var checkpoints: Part2Checkpoints
 var spawner: Spawner
 var world: Node3D
 var boss: Part4Boss
+var primer: AlienPrimer      # side quest „Slabikář“: pages of the stolen primer teach the crew's script
 var has_beam := false
 var cow_tested := false
 var hall_open := false
@@ -170,6 +171,9 @@ func _build_world() -> void:
 	world.add_child(boss)
 	boss.setup(player, spawner)
 	boss.defeated.connect(_boss_defeated)
+	primer = AlienPrimer.new()
+	world.add_child(primer)
+	primer.setup(self)
 
 func _setup_director(x: float) -> void:
 	var list: Array = []
@@ -200,6 +204,7 @@ func _add_interactables(x: float) -> void:
 		var f: Array = ShipTower.FLIGHTS[i]
 		level.add_interactable("p4_up%d" % i, Part2.world_x(f[0]), f[1], 0.9, "Jít nahoru")
 		level.add_interactable("p4_down%d" % i, Part2.world_x(f[2]), f[3], 0.9, "Jít dolů")
+	primer.add_interactables(level)
 	level.add_interactable("p4_cow", Part2.world_x(Part4Build.COW_PANEL_X), 0.0, 1.6, "Panel bublin")
 	level.add_interactable("p4_door", Part2.world_x(Part4Build.DOOR_PANEL_X), 0.0, 1.6, "Panel můstku")
 	if x > Part4Build.COW_PANEL_X + 6.0:
@@ -528,6 +533,8 @@ func interact(it: Dictionary) -> bool:
 		_:
 			if id.begins_with("p4_heal"):
 				_heal(int(id.trim_prefix("p4_heal")))
+			elif id.begins_with("p4_page"):
+				primer.pick(int(id.trim_prefix("p4_page")))
 			elif id.begins_with("p4_up") or id.begins_with("p4_down"):
 				_climb_flight(int(id.right(1)), id.begins_with("p4_up"))
 	return true

@@ -149,6 +149,22 @@ ACCENTED = {
 }
 
 
+# ---------------------------------------------------------------- private-use copies (the learnable script, 2026-11-30)
+# Every glyph is also at a private-use code point, PUA_SCALE larger (the default font's capitals are ~1.2x taller than these glyphs).
+# AlienScript then gives a Label3D the game's normal font with this font as its fallback and writes the letters the hero has not
+# learned yet (AlienPrimer) as private-use characters: one label can mix Czech letters and the script, at the same size as the
+# Czech text. Keep pua() in sync with AlienScript.pua() and HIGH with AlienScript.HIGH.
+PUA_SCALE = 1.2
+HIGH = "–—↑→▮▯●"
+
+
+def pua(ch):
+    c = ord(ch)
+    if c < 0x1000:
+        return 0xE000 + c
+    return 0xF000 + HIGH.index(ch)
+
+
 # ---------------------------------------------------------------- outline building
 def _octagon(cx, cy, r):
     return [(cx + r * math.cos(math.radians(22.5 + 45 * i)), cy + r * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
@@ -186,12 +202,12 @@ def contours_for(prims, dx=0.0):
     return fixed
 
 
-def make_glyph(prims, dx=0.0):
+def make_glyph(prims, dx=0.0, k=1.0):
     pen = TTGlyphPen(None)
     for c in contours_for(prims, dx):
-        pen.moveTo((round(c[0][0]), round(c[0][1])))
+        pen.moveTo((round(c[0][0] * k), round(c[0][1] * k)))
         for p in c[1:]:
-            pen.lineTo((round(p[0]), round(p[1])))
+            pen.lineTo((round(p[0] * k), round(p[1] * k)))
         pen.closePath()
     return pen.glyph()
 
@@ -208,6 +224,12 @@ def build():
         order.append(name)
         for c in codes:
             cmap[ord(c)] = name
+        if codes and prims:      # the same glyph PUA_SCALE larger at its private-use code point (see pua())
+            glyphs["U_" + name] = make_glyph(prims, (adv / S - 4.0) / 2.0, PUA_SCALE)
+            advances["U_" + name] = round(adv * PUA_SCALE)
+            order.append("U_" + name)
+            for c in codes:
+                cmap[pua(c)] = "U_" + name
 
     add("space", [], 300, (" ", " "))
     for ch, prims in LETTERS.items():

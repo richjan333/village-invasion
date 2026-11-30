@@ -663,7 +663,7 @@ func _die() -> void:
 
 func _update_tag() -> void:
 	var n := clampi(int(ceil(float(hp) / float(MAX_HP) * 10.0)), 0, 10)
-	_tag.text = "VELITEL LODI  %s%s" % ["▮".repeat(n), "▯".repeat(10 - n)]
+	AlienScript.set_text(_tag, "VELITEL LODI  %s%s" % ["▮".repeat(n), "▯".repeat(10 - n)])
 
 func _say(text: String, color := Color("ffe9a8")) -> void:
 	var l := Label3D.new()

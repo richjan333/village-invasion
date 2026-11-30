@@ -439,6 +439,8 @@ func _process(delta: float) -> void:
 	# Format stats: label name + value, right-aligned
 	if Part4Story.active:      # inside the mother ship the road's metres mean nothing
 		_stats_label.text = "SESTŘELENO %d" % Game.kills
+		if AlienScript.learned != "":      # the side quest „Slabikář“ (AlienPrimer)
+			_stats_label.text += "\nSLABIKÁŘ %d/%d" % [AlienPrimer.pages_found(), AlienPrimer.PAGES.size()]
 	elif Game.part2:      # the villagers to protect are part 1's; behind the Committee the counter only stood still
 		_stats_label.text = "SESTŘELENO %d\nVZDÁLENOST %d m" % [Game.kills, metres]
 	else:
