@@ -492,12 +492,20 @@ func _land() -> void:
 	c.position.y = 0.0
 	var x := c.position.x
 	Fx_bump(c.position)
+	_squash(c)      # C1 (animations want detail): a landing with a squash and a little hop, not a dead stop
 	if x > PEN.x + 0.9 and x < PEN.y - 0.9:
 		in_pen += 1
 		_penned.append(c)
-		c.position.z = randf_range(-2.8, 1.6)
-		c.position.x = clampf(x + randf_range(-0.4, 0.4), PEN.x + 1.2, PEN.y - 1.2)
+		# spread over the pen in a loose grid (they used to stack on the spot where the beam set them down)
+		var slot := (in_pen - 1) % 6
+		var tx := lerpf(PEN.x + 1.6, PEN.y - 1.6, float(slot % 3) / 2.0) + randf_range(-0.3, 0.3)
+		var tz := (-2.4 if slot < 3 else 0.9) + randf_range(-0.3, 0.3)
+		c.position.x = clampf(x, PEN.x + 1.2, PEN.y - 1.2)
+		var walk := c.create_tween()      # it ambles over to its place
+		walk.tween_interval(0.45)
+		walk.tween_property(c, "position", Vector3(tx, 0.0, tz), 1.4).set_trans(Tween.TRANS_SINE)
 		_update_counter()
+		_graze.call_deferred(c)
 		_say(["Boženka: Tak! Tamta je Jarmila, poznám ji po očích.", "Boženka: Hezky, ještě trochu doleva… ne, to je dobrý!", "Boženka: Ta se hned rozhlídne po sousedkách.", "Boženka: Jedna doma. A nikdo se nezlobí."][mini(in_pen - 1, 3)] if in_pen <= 4 else "Boženka: A je tu! Poslední z první várky.", 3.4)
 		Sfx.play("hit", -10.0, 0.7)
 		if in_pen >= NEED:
@@ -513,10 +521,46 @@ func _land() -> void:
 			_say(["Boženka: Do hnoje! Ta Jarmila bude celý týden vonět.", "Boženka: Kájo! To je čerstvý! To se nepere!", "Boženka: Na hnůj ji nedávej, ta má ráda čistotu."][in_heap % 3], 3.6)
 		else:
 			_say(["Boženka: Vedle! Ohrada je vpravo.", "Boženka: To není ohrada, to je moje rajčata. Teda byla.", "Boženka: Nemíříš trochu doprava?"][missed % 3], 3.4)
+		# the cow shakes itself and trots off out of the picture (it used to sink into the ground)
+		var away := -1.0 if x < (PEN.x + PEN.y) * 0.5 else 1.0
+		var model := c.get_child(0) as Node3D if c.get_child_count() > 0 else null
+		if model:
+			model.rotation_degrees.y = -90.0 if away < 0.0 else 90.0
 		var tw := c.create_tween()
-		tw.tween_interval(1.4)
-		tw.tween_property(c, "position:y", -2.5, 1.2)
+		tw.tween_interval(1.0)
+		tw.tween_method(func(t: float):
+			c.position.x = x + away * t * 14.0
+			c.position.y = absf(sin(t * 40.0)) * 0.15, 0.0, 1.0, 3.0)
 		tw.tween_callback(c.queue_free)
+
+# The cow lands: squashed flat for a moment, then a little hop back up.
+func _squash(c: Node3D) -> void:
+	var m := c.get_child(0) as Node3D if c.get_child_count() > 0 else null
+	if m == null:
+		return
+	var base := m.scale
+	var tw := c.create_tween()
+	tw.tween_property(m, "scale", base * Vector3(1.15, 0.75, 1.15), 0.08)
+	tw.tween_property(m, "scale", base, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(c, "position:y", 0.35, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "position:y", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+# A penned cow grazes: now and then it lowers its head to the straw, looks up, turns a little.
+func _graze(c: Node3D) -> void:
+	await get_tree().create_timer(0.6).timeout
+	var m := c.get_child(0) as Node3D if is_instance_valid(c) and c.get_child_count() > 0 else null
+	if m == null:
+		return
+	var yaw := m.rotation_degrees.y
+	var tw := c.create_tween().set_loops()
+	var pause := randf_range(1.2, 2.4)
+	tw.tween_property(m, "rotation_degrees:x", 0.0, 0.01)
+	tw.tween_property(m, "rotation_degrees:z", -9.0, 0.6).set_trans(Tween.TRANS_SINE)      # the head goes down to the straw
+	tw.tween_interval(pause)
+	tw.tween_property(m, "rotation_degrees:z", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "rotation_degrees:y", yaw + randf_range(-25.0, 25.0), 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(pause * 0.7)
+	tw.tween_property(m, "rotation_degrees:y", yaw, 0.9).set_trans(Tween.TRANS_SINE)
 
 # A small thud of dust where a cow lands.
 func Fx_bump(at: Vector3) -> void:
