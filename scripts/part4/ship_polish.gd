@@ -161,17 +161,37 @@ static func _deck_edges(d: Part2Kit, rng: RandomNumberGenerator) -> void:
 		d.box(Vector3(cx, 0.04, -1.5 + rng.randf_range(-0.4, 0.4)), Vector3(0.14, 0.07, 12.0), Color("1c1f26"))
 
 # ------------------------------------------------------------ the near edge of the whole ship
-# The strip between the lane and the camera (z 4..6) was bare floor in every corridor and hall; low props every 5-9 m fill it.
+# The strip between the lane and the camera (z 4..6) was bare floor in every corridor and hall; low props fill it.
+# 2026-11-30: one set of seven kinds every 5-9 m along the whole ship put the same four groups into every picture (the bench with the red
+# box, the three gas bottles, the floor lamp...). Now every room has its own set, groups stand 7-13 m apart and now and then a stretch stays bare.
+const EDGE_SETS := [      # [from route x, kinds]
+	[5060.0, [0, 1, 5, 7, 4]],          # corridor A, the crew: crates, cable, the janitor's sign, a suitcase, a hatch
+	[5150.0, [12, 1, 6, 4, 0]],         # the lab: a sample cooler, cable, the tool bench, a hatch, crates
+	[5232.0, [8, 7, 9, 13, 0]],         # corridor B, the loot store: a gnome with a flowerpot, a suitcase, churns, a bicycle wheel, crates
+	[5300.0, [2, 3, 1, 4]],             # the reactor tower: gas bottles, a floor lamp, cable, a hatch
+	[5400.0, [10, 9, 11, 5]],           # the cow hall: a bale, churns, a bucket with a pitchfork, the janitor's sign
+	[5502.0, [2, 6, 1, 3, 4, 0]],       # the engine room and the way to the bridge
+]
+
+static func _edge_kinds(x: float) -> Array:
+	var kinds: Array = EDGE_SETS[0][1]
+	for e in EDGE_SETS:
+		if x >= float(e[0]):
+			kinds = e[1]
+	return kinds
+
 static func _ship_edge(d: Part2Kit, rng: RandomNumberGenerator) -> void:
 	var x := Part4Build.DECK_X1 + 4.0
 	var end := Part4Build.X1 - 8.0
-	var kinds := [0, 1, 2, 3, 4, 5, 6]
 	var prev := -1
 	while x < end:
+		var kinds := _edge_kinds(x)
 		var kind: int = kinds[rng.randi() % kinds.size()]
 		if kind == prev:
-			kind = (kind + 1) % kinds.size()
+			kind = kinds[(kinds.find(kind) + 1) % kinds.size()]
 		prev = kind
+		if rng.randf() < 0.18:      # a bare stretch now and then
+			kind = -1
 		var z := 4.3 + rng.randf() * 1.4
 		match kind:
 			0:      # stacked crates with a teal strip
@@ -213,7 +233,42 @@ static func _ship_edge(d: Part2Kit, rng: RandomNumberGenerator) -> void:
 					d.box(Vector3(x + lx, 0.22, z), Vector3(0.08, 0.44, 0.45), PIPE_DARK)
 				d.box(Vector3(x - 0.3, 0.55, z), Vector3(0.5, 0.1, 0.3), Color("c8423a"))
 				d.box(Vector3(x + 0.3, 0.52, z), Vector3(0.3, 0.05, 0.4), RIVET)
-		x += rng.randf_range(5.0, 9.0)
+			7:      # a battered suitcase from Earth with a strap, a second one on its side
+				d.box(Vector3(x, 0.3, z), Vector3(0.9, 0.6, 0.32), Color("7a4a2a"))
+				d.box(Vector3(x, 0.62, z), Vector3(0.3, 0.05, 0.06), Color("3a2418"))
+				d.box(Vector3(x, 0.3, z + 0.17), Vector3(0.06, 0.6, 0.02), Color("c9a95a"))
+				d.box(Vector3(x + 0.85, 0.13, z + 0.1), Vector3(0.7, 0.26, 0.5), Color("4a5a3a")).rotation.y = 0.5
+			8:      # a garden gnome and a flowerpot with a dead geranium
+				d.box(Vector3(x, 0.22, z), Vector3(0.28, 0.36, 0.24), Color("3f6f8f"))
+				d.box(Vector3(x, 0.47, z), Vector3(0.22, 0.18, 0.22), Color("e8c8a8"))
+				d.box(Vector3(x, 0.45, z + 0.12), Vector3(0.2, 0.14, 0.03), Color("f2efe6"))
+				var hat := d.cyl(Vector3(x, 0.68, z), 0.14, 0.3, Color("c8423a"), false)
+				(hat.mesh as CylinderMesh).top_radius = 0.0
+				var pot := d.cyl(Vector3(x + 0.8, 0.17, z + 0.15), 0.2, 0.34, Color("a8583a"), false)
+				(pot.mesh as CylinderMesh).bottom_radius = 0.14
+				d.box(Vector3(x + 0.8, 0.42, z + 0.15), Vector3(0.05, 0.2, 0.05), Color("6a5a30")).rotation.z = 0.4
+			9:      # milk churns from the farms
+				for i in 2 + rng.randi() % 2:
+					D.milk_can(d, Vector3(x + i * 0.45, 0.0, z + (i % 2) * 0.25))
+			10:      # a bale of the confiscated hay, straw strewn round it
+				D.bale(d, Vector3(x, 0.0, z), 0.5)
+				for i in 5:
+					d.box(Vector3(x + rng.randf_range(-1.0, 1.4), 0.02, z + rng.randf_range(-0.4, 0.5)), Vector3(0.45, 0.02, 0.05), Color("c9a95a")).rotation.y = rng.randf_range(0, PI)
+			11:      # a bucket and a pitchfork leaning on it
+				d.cyl(Vector3(x, 0.2, z), 0.2, 0.4, Color("8a94a4"), false)
+				d.cyl(Vector3(x + 0.25, 0.75, z), 0.025, 1.5, Color("8a6a46"), false).rotation.z = -0.35
+				d.box(Vector3(x + 0.52, 1.45, z), Vector3(0.24, 0.04, 0.04), Color("5d6878")).rotation.z = -0.35
+			12:      # a sample cooler with a rack of glowing tubes on its lid
+				d.box(Vector3(x, 0.3, z), Vector3(0.9, 0.6, 0.55), Color("dfe6ee"))
+				d.box(Vector3(x, 0.61, z), Vector3(0.92, 0.04, 0.57), Part4Build.TEAL)
+				for i in 4:
+					d.cyl(Vector3(x - 0.27 + i * 0.18, 0.75, z), 0.04, 0.24, Color("6ad1c0"), false, Color("6ad1c0"), 1.2)
+			13:      # a bicycle wheel and a bent frame from someone's garden
+				var wheel := d.cyl(Vector3(x, 0.36, z), 0.36, 0.04, Color("26282a"), false)
+				wheel.rotation.x = PI * 0.5
+				wheel.rotation.y = 0.4
+				d.box(Vector3(x + 0.7, 0.2, z + 0.1), Vector3(0.9, 0.05, 0.05), Color("2f6a86")).rotation.z = 0.3
+		x += rng.randf_range(7.0, 13.0)
 
 # ------------------------------------------------------------ the cow hall
 # The bubbles hang on bare shelves (same geometry as Part4Build._hall: 3 tiers x 12, x0 + 5 + i * step): each gets a stall - a hay bed, a glowing cradle ring,

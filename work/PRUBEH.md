@@ -22,6 +22,9 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - [x] Chodby lodi: A kajuty (šatna, jídelna s jídelníčkem, kajuta s kravami, uklízecí robot), B sklad kořisti ze Země (5 hromádek se štítky), C koberec a portréty velitele; certifikát na můstku. `--shot-xs` v lodi nefunguje, fotit po jednom `--p4x`.
 - [x] Ptáci v lese (Rich: prolétají stromy): pěnkavy mířily na bidýlka v route x, ale létaly ve world x (posun ~1200 m) → nikdy nedosedly a letěly napříč lesem; teď world_x + let před první řadou stromů (z −1,9)
 - [x] Tmavý kvádr na začátku JZD = „mechový balvan“ ze 3 kvádrů v `detail_pass.round3_forest` → zaoblené kameny (`detail_pass.boulder`). Nástroj `--pick=x:y[@s]` (scripts/dev/blink_probe.gd): co je pod pixelem snímku.
+- [x] Codex review dnešních commitů (work/codex_review_primer.log, codex_review_corridors.log): 3 nálezy opraveny (poslední list odemykal celé písmo; `|` bez glyfu; prázdné palety s cedulemi v chodbě C)
+- [x] Popředí lodi (`ShipPolish._ship_edge`): sady podle místností místo stejných 7 sestav všude; lékárničky na zdech 30 % → 12 %
+- [x] Snímky všech kapitol bez SCRIPT ERROR
 - [~] `docs/TRIPO_KANDIDATI.md` – průběžný seznam modelů na převod do Tripo (Rich ochoten zaplatit)
 
 ## Běží (pozadí)

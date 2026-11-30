@@ -1,0 +1,2967 @@
+OpenAI Codex v0.162.1
+--------
+workdir: /home/deck/projekty/village-invasion
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 01a22b41-81dd-76e0-9505-57dbbee4c713
+--------
+user
+commit 7319bd6
+mcp: hindsight/recall started
+exec
+/bin/bash -lc 'git status --short; git show --stat --oneline --decorate --no-renames 7319bd6; git show --format=fuller --no-ext-diff --no-renames 7319bd6 -- | head -250; find .. -name AGENTS.md -o -name AGENTS.override.md' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+ M docs/TESTING_C1.md
+ M docs/alien_script.md
+ M scripts/part4/part4_story.gd
+?? addons/godot_ai/
+?? addons/prop_pick/
+?? scripts/casings.gd.uid
+?? scripts/dev/blink_probe.gd.uid
+?? scripts/house_backdrop.gd.uid
+?? tools/tiles_raw/
+?? work/codex_dialogy_c1.log
+?? work/codex_jzd_textury.log
+?? work/codex_letiste_textury.log
+?? work/codex_prumysl_textury.log
+?? work/codex_review_corridors.log
+?? work/codex_review_flight.log
+?? work/codex_review_primer.log
+?? work/probe/
+?? work/rig-heavy/REPORT.md
+?? work/rig-heavy/blender.log
+?? work/rig-heavy/preview_pose.png
+?? work/rig-heavy/preview_weights.png
+?? work/rig-runner/blender.log
+?? work/rig-runner/codex.log
+?? work/rig-runner/preview_pose.png
+?? work/rig-runner/preview_weights.png
+?? work/rig-runner/ref_front.png
+?? work/rig-runner/ref_q.png
+?? work/rig-runner/ref_side.png
+?? work/rig-runner/reserse.log
+?? work/rig-villager/REPORT.md
+?? work/rig-villager/blender.log
+?? work/rig-villager/milan.log
+?? work/rig-villager/milan/
+?? work/rig-villager/preview_pose.png
+?? work/rig-villager/preview_weights.png
+?? work/rig-villager/villager_cap.log
+?? work/rig-villager/villager_cap/
+?? work/rig-villager/villager_f2.log
+?? work/rig-villager/villager_f2/
+?? work/rig-villager/villager_f3.log
+?? work/rig-villager/villager_f3/
+?? work/rig-villager/villager_m3.log
+?? work/rig-villager/villager_m3/
+?? work/rig-villager/villager_old.log
+?? work/rig-villager/villager_old/
+?? work/rig-villager/villager_scarf.log
+?? work/rig-villager/villager_scarf/
+?? work/vyber.json
+7319bd6 (HEAD -> testing-C1) Ship corridors with a character each: A the crew's quarters (lockers, the mess with its hay menu, a cabin full of cows, the cleaning robot), B the store of loot from Earth with labels, C a red carpet and the commander's portraits before the bridge; an employee-of-the-month certificate on the bridge that the commander answers if Kaja learned the script. Forest finches flew to route-x perches in world x (1200 m off) and crossed the whole forest through the trees: world_x, and they fly in front of the first tree row. The starling flock by the part-3 field road wheeled through the grove: kept in front of it. The mossy boulders at the start of the JZD were three boxes: faceted round stones. Dev --pick=x:y (what is under a pixel). docs/TRIPO_KANDIDATI.md
+ docs/TRIPO_KANDIDATI.md            |  85 +++++++++++++++++++++
+ scripts/birds.gd                   |  50 +++++++++---
+ scripts/bug_report.gd              |   2 +-
+ scripts/dev/blink_probe.gd         |  51 +++++++++++++
+ scripts/part2/zones/detail_pass.gd |  31 ++++++--
+ scripts/part4/part4_story.gd       |   3 +
+ scripts/part4/ship_details.gd      | 151 ++++++++++++++++++++++++++++++++++++-
+ work/PRUBEH.md                     |   7 +-
+ 8 files changed, 356 insertions(+), 24 deletions(-)
+commit 7319bd69221de906748b1a957e193d4a05920b70
+Author:     Kovar <richjan333@protonmail.com>
+AuthorDate: Mon Nov 30 07:57:48 2026 +0100
+Commit:     Kovar <richjan333@protonmail.com>
+CommitDate: Mon Nov 30 07:57:48 2026 +0100
+
+    Ship corridors with a character each: A the crew's quarters (lockers, the mess with its hay menu, a cabin full of cows, the cleaning robot), B the store of loot from Earth with labels, C a red carpet and the commander's portraits before the bridge; an employee-of-the-month certificate on the bridge that the commander answers if Kaja learned the script. Forest finches flew to route-x perches in world x (1200 m off) and crossed the whole forest through the trees: world_x, and they fly in front of the first tree row. The starling flock by the part-3 field road wheeled through the grove: kept in front of it. The mossy boulders at the start of the JZD were three boxes: faceted round stones. Dev --pick=x:y (what is under a pixel). docs/TRIPO_KANDIDATI.md
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/TRIPO_KANDIDATI.md b/docs/TRIPO_KANDIDATI.md
+new file mode 100644
+index 0000000..dc4dfa3
+--- /dev/null
++++ b/docs/TRIPO_KANDIDATI.md
+@@ -0,0 +1,85 @@
++# Kandidáti na převod do Tripo kvality (průběžný seznam)
++
++Rich 2026-11-30: „sepisuj modely pro převod do Tripo kvality, jsem ochotný nakonec dát peníze na převod všeho“.
++Seznam doplňuji průběžně při práci (co uvidím na snímcích jako „kostkaté“ nebo co nově přidám z kvádrů).
++Navazuje na `docs/tripo_plan.md` (2026-11-06, ceny a postup) a `docs/tripo_status.md` (co už Tripo je).
++
++**Ceny** (z `tripo_plan.md`, 1 kredit = 0,01 USD): **P** statická rekvizita 35 kr · **P+** kvalitní rekvizita 65 kr ·
++**Ch** postava s kostrou 60–90 kr · rezerva na přegenerování ×1,3.
++**Počty použití** = kolikrát se jméno modelu objevuje ve `scripts/` a `scenes/` (orientační; skript níže).
++
++Legenda zdroje: **B** = Blender skript (`tools/make_*.py`, `assets/models/*.glb`), **K** = kvádry a válce přímo v kódu
++(`Part2Kit.box/cyl`), **V** = „bevel/refined“ Blender verze (`assets/visual/`).
++
++## 1. Nejvíc vidět (doporučuju jako první dávku)
++
++| Co | Kde ve hře | Zdroj | Použití | Typ | Kr. | Pozn. |
++|---|---|---|---|---|---|---|
++| Brokovnice (`flintlock`) | v rukou Káji celou hru | B | 18 | P+ | 65 | nejvíc na očích; nutno zachovat úchyty (GunPivot, ústí) |
++| Karabina (`carbine_e58`) | Kája od 2. části | B | 7 | P+ | 65 | dtto |
++| Zbraně v `hero.glb` (pistole) | Kája | B | 29 (`hero`) | P+ | 65 | Kája sám je Tripo, zbraně ne |
++| Ploty z drátu (`fence_wire`) | celá obec | B | 193 | P | 35 | jeden díl, opakuje se stovkykrát → velký zisk za málo |
++| Sloupky bran (`gate_pillar`) + `gate` | obec | B | 77 + 4 | P ×2 | 70 | |
++| Vrána (`crow`) | pole, ploty, letiště | B (C1) | 12 | P | 35 | dnes Blender z C1 |
++| Čapí hnízdo s čápem (`stork_nest`) | začátek, pole, polní cesta | B (C1) | 3 | P | 35 | |
++| Moped Pionýr (`moped`) | ploty v 1. části, JZD | B (C1) | 3 | P | 35 | |
++| Dodávka Škoda 1203 (`van_1203`) | JZD, parkoviště | B (C1) | 3 | P+ | 65 | auta jsou Tripo, dodávka ne → rozdíl je vidět |
++
++## 2. Budovy (Tripo staví jako jeden kus – nejdřív zkusit jeden dům)
++
++| Co | Zdroj | Použití | Pozn. |
++|---|---|---|---|
++| Rodinné domy `house_b/d/e/f/g/h`, `house_kostka`, `house_kostka2`, `house_bungalow2` | B | 12–26 každý | ≈ 9 × 65 kr; dům musí mít okna/dveře na stejných místech kvůli sousedům v oknech |
++| `house_a`, `house_c`, `house_bungalow` | V | | |
++| Obchod `shop_a`, samoška, pošta, kulturák, hasičárna, kaple, kravín | B | 7–19 | ≈ 7 × 65 kr |
++| Paneláky `panelak3`, `panelak3b`, `panelak_t5/t6/t7` | B/V | | velké, Tripo detail se na nich ztratí – nízká priorita |
++| Trafo, anténa, studna, maják | B | 1–9 | P |
++
++## 3. Ulice a drobnosti
++
++`manhole` (25), `house_number_plate` (31), `hill` (36, kopce v pozadí – spíš nechat), `poster`, `poster_misha`, `poster_cs` (plakáty – spíš textura než model),
++`bookshelf` (6), `mailbox_post`, `flower_box`, `planks`, `pitch` (hřiště), `hrbitov`.
++Harampádí barikád: `junk_tire`, `junk_bucket`, `junk_bike`, `junk_planks`, `junk_barrow`, `junk_ladder`, `junk_beam`, `junk_wire`, `junk_gnome`, `pizza_pile` – ≈ 10 × 35 kr; barikády jsou blízko kamery, vyplatí se.
++
++## 4. Mateřská loď (část 4) – kvádry v kódu
++
++| Co | Soubor | Pozn. |
++|---|---|---|
++| Skříňky posádky (řada 4 skříněk, jedna otevřená s uniformou) | `ship_details.gd` `_crew_piece` (2026-11-30) | P; jedna skříňka jako model, řadu skládá kód |
++| Výdejní pult jídelny s tácy sena a urnou | dtto | P |
++| Uklízecí vozík (kbelík, mop, pytel) | `ship_details.gd` `_corridor` | P |
++| Sloup chladiva s ventilem (opakuje se v každé chodbě) | dtto | P – opakuje se desítkykrát |
++| Automat „JEN SENO“ se stoličkou a hrnkem | `ship_engine.gd` `_nook` | P |
++| Portréty velitele v rámech (3×) | `ship_details.gd` `_bridge_approach` | spíš obrázek (textura) než model |
++| Slabikář (otevřená kniha) a vitrína se vzorkem | `alien_primer.gd` | P ×2; malé, nízká priorita |
++| Stoly a stojany v laboratoři, police s nádobami | `ship_details.gd` `_lab` | P ×2 |
++| Koryto se senem, nádrž na mléko, stojan se zvonci | `ship_details.gd` `_hall` | P ×3 |
++| Dveře a přepážky lodi, stůl velitele (fallback), ošetřovna | `saucer_kit.gd` | viz `tripo_plan.md` D4 (pozor na kolize a pohyb dveří) |
++
++## 5. Co už je dávno v plánu a pořád neuděláno
++Z `tripo_plan.md`: D1 obývák a ložnice (část už má Tripo ekvivalent z ÚV – zdarma), D2 ulice, D4 loď a letiště (věž, hangár, vrata), D5 detaily částí 2–4.
++`burrower` je vygenerovaný, ale nepoužitý.
++
++## Jak seznam obnovit
++Počty použití modelů z `assets/models/` (bez těch, které už mají Tripo/visual náhradu v `scripts/art.gd`):
++```
++python3 - <<'EOF'
++import re,os,glob
++art=open('scripts/art.gd').read(); tripo=set()
++for c in ['UV_PROPS','TRIPO_PROPS','TRIPO_CARRIERS','TRIPO_VILLAGERS','VISUAL_MODELS']:
++    m=re.search(r'const '+c+r' := \{(.*?)\}', art, re.S); tripo|=set(re.findall(r'"([a-z0-9_]+)":', m.group(1)))
++src=''.join(open(f,errors='ignore').read() for f in glob.glob('scripts/**/*.gd',recursive=True)+glob.glob('scenes/**/*.tscn',recursive=True))
++for c,n in sorted(((len(re.findall('"'+os.path.basename(p)[:-4]+'"',src)),os.path.basename(p)[:-4]) for p in glob.glob('assets/models/*.glb') if os.path.basename(p)[:-4] not in tripo),reverse=True):
++    if c: print(c,n)
++EOF
++```
++
++## Odhad celkem (bez rezervy)
++| Skupina | Kr. |
++|---|---|
++| 1. Nejvíc vidět | ≈ 470 |
++| 2. Budovy (bez paneláků) | ≈ 1 100 |
++| 3. Ulice a harampádí | ≈ 600 |
++| 4. Loď | ≈ 500 |
++| 5. Starší plán D1, D4, D5 | ≈ 1 600 |
++| **Celkem** | **≈ 4 300 kr ≈ 43 USD**, s rezervou ×1,3 ≈ 56 USD |
+diff --git a/scripts/birds.gd b/scripts/birds.gd
+index e5047b5..b1ff91e 100644
+--- a/scripts/birds.gd
++++ b/scripts/birds.gd
+@@ -104,6 +104,12 @@ var _walk_at := 3.0
+ var _noise_at := NAN               # dev: --birds-noise=seconds fires a shot-sized Game.noise at the hero then
+ var _stats := false
+ var _fa := 70.0                    # part 2: world offset of the flock's centre from the hero (anchored at FLOCK_AT)
++# The depth the flock wheels at, per FLOCK_AT spot: over the open fields deep behind the lane; by part 3's field road the roadside grove
++# stands at z -9..-18 (zone_zetor.gd), so there the flock keeps in front of it (2026-11-30: it wheeled through the crowns).
++const FLOCK_Z := [-13.0, -13.0, -6.6, -13.0, -13.0]
++const FLOCK_ZR := [5.0, 5.0, 1.4, 5.0, 5.0]
++var _fz := -13.0
++var _fzr := 5.0
+ const FLOCK_AT := [1395.0, 1505.0, 2085.0, 2500.0, 2700.0]   # route x the field starlings wheel over: each side of the junction, then part 3's field road, the fields by the airfield and the airfield
+ var _flock: Array = []
+ var _swallows: Array = []
+@@ -739,9 +745,12 @@ func _step_p2(dt: float, hp: Vector3) -> void:
+ 	# version kept station ahead of him and slid in from the horizon, which read as "something is always coming".
+ 	# The swallows that darted along the road are gone for the same reason.
+ 	var anchor_r: float = FLOCK_AT[0]
+-	for a: float in FLOCK_AT:
+-		if absf(rx - a) < absf(rx - anchor_r):
++	for ai in FLOCK_AT.size():
++		var a: float = FLOCK_AT[ai]
++		if absf(rx - a) < absf(rx - anchor_r) or ai == 0:
+ 			anchor_r = a
++			_fz = FLOCK_Z[ai]
++			_fzr = FLOCK_ZR[ai]
+ 	_fa = anchor_r - rx      # world offset of the flock's centre from the hero
+ 	var show_f := in_fields
+ 	for i in _flock.size():
+@@ -788,7 +797,7 @@ func _flock_pos(i: int, t: float, hp: Vector3) -> Vector3:
+ 	var cy := 8.0 + 1.6 * sin(t * 0.17)
+ 	var rx := 7.5 * (0.85 + 0.3 * _fract(b.ph * 1.7)) + 2.0 * sin(t * 0.4 + float(i))
+ 	var ry := 2.4 * (0.8 + 0.4 * _fract(b.ph * 2.3))
+-	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), -13.0 + 5.0 * sin(a) - float(i % 3) * 1.2)
++	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), _fz + _fzr * sin(a) - float(i % 3) * 1.2 * _fzr / 5.0)
+ 
+ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 	if _stats and fmod(_p2_t, 2.0) < dt:
+@@ -801,7 +810,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 			S_FREE:
+ 				if active and _p2_t > b.gone:
+ 					# appears off screen, then flies to a perch near the hero
+-					b.pos = Vector3(hp.x + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(32.0, 40.0), _rng.randf_range(2.5, 5.0), _rng.randf_range(-5.2, -4.2))
++					b.pos = Vector3(hp.x + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(32.0, 40.0), _rng.randf_range(2.5, 5.0), FINCH_FRONT_Z + _rng.randf_range(-0.3, 0.3))      # in front of the trees
+ 					b.sc = 2.7
+ 					_finch_next(b, hp)
+ 					b.st = S_FLY
+@@ -811,7 +820,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 					b.alert -= dt
+ 					if b.alert < 0.0:
+ 						_launch(b, b.from_x)
+-						b.vel.z = _rng.randf_range(-1.5, 0.5)
++						b.vel.z = _rng.randf_range(1.2, 2.6)      # out of the trees towards the path, not into the crowns behind
+ 					continue
+ 				b.t += dt
+ 				b.look = lerpf(b.look, b.look_to, minf(dt * 8.0, 1.0))
+@@ -833,8 +842,8 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 					b.t = 0.0
+ 					b.fold = 0.0
+ 			S_FLY:
+-				var d := b.wp - b.pos
+-				var dist := d.length()
++				var d := _finch_leg(b) - b.pos
++				var dist := (b.wp - b.pos).length()
+ 				if dist < 0.4:
+ 					b.pos = b.wp
+ 					if not active:
+@@ -849,7 +858,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 					b.look_to = _rng.randf_range(-0.3, 0.3)
+ 					b.yaw = 0.0 if _rng.randf() < 0.5 else PI
+ 				else:
+-					var v := d / dist * b.fspeed
++					var v := d.normalized() * b.fspeed
+ 					b.pos += v * dt
+ 					b.yaw = 0.0 if v.x >= 0.0 else PI
+ 					b.pitch = clampf(atan2(v.y, absf(v.x) + 0.3), -0.8, 0.8)
+@@ -865,6 +874,19 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+ 				else:
+ 					b.gone = _p2_t + 14.0
+ 
++# The trees' first row stands at z -9..-5 and its crowns reach out to about -4 (zone_forest.gd): a finch never flies straight from perch to
++# perch through them (2026-11-30, Rich: the birds flew through the trees). It first comes out to FINCH_FRONT_Z, flies along the path in front
++# of the trees and turns in to the perch (a marker pole top or a log, both in clearings) only for the last metre.
++const FINCH_FRONT_Z := -1.9
++
++func _finch_leg(b: Bird) -> Vector3:
++	var dx := b.wp.x - b.pos.x
++	if absf(dx) < 1.4 or b.wp.z > FINCH_FRONT_Z - 0.2:
++		return b.wp      # the last stretch: straight in
++	if b.pos.z < FINCH_FRONT_Z - 0.4:      # still among the trees: out to the front first, barely moving along
++		return Vector3(b.pos.x + signf(dx) * 0.6, maxf(b.pos.y, 2.2), FINCH_FRONT_Z)
++	return Vector3(b.wp.x, clampf(b.wp.y, 2.2, 5.5), FINCH_FRONT_Z)
++
+ # The next perch of a finch: near the hero (the forest edge, in front of the first row of trees); away off screen when the zone is left.
+ func _finch_next(b: Bird, hp: Vector3) -> void:
+ 	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+@@ -873,20 +895,24 @@ func _finch_next(b: Bird, hp: Vector3) -> void:
+ 		b.fspeed = 11.0
+ 		return
+ 	# only real perches: the tops of the marker poles (forest_details.gd) and the log covers beside the path, never an empty spot in the air
++	# the perches are listed in route x; the birds fly in world x (frame B of the forest lies ~1200 m further: 2026-11-30 the finches
++	# headed for the route x, never arrived and crossed the whole forest through the trees)
+ 	var want := hp.x + side * _rng.randf_range(3.0, 20.0)
+-	var best := Vector3(FOREST_POLES[0], 5.2, -5.0)
++	var best := Vector3(Part2.world_x(FOREST_POLES[0]), 5.2, -5.0)
+ 	var best_d := 1e9
+-	for px in FOREST_POLES:
++	for rx: float in FOREST_POLES:
++		var px := Part2.world_x(rx)
+ 		var d := absf(px - want)
+ 		if d < best_d:
+ 			best_d = d
+ 			best = Vector3(px, 5.2, -5.0)
+-	for lx in FOREST_LOGS:
++	for rx: float in FOREST_LOGS:
++		var lx := Part2.world_x(rx)
+ 		var d := absf(lx - want) + 4.0
+ 		if d < best_d:
+ 			best_d = d
+ 			best = Vector3(lx, 0.98, -2.3)
+-	b.wp = best
++	b.wp = best + Vector3(_rng.randf_range(-0.18, 0.18), 0.0, _rng.randf_range(-0.08, 0.08))      # two finches on one pole sit side by side
+ 	b.fspeed = _rng.randf_range(7.0, 10.0)
+ 
+ const FOREST_POLES := [1556.0, 1569.0, 1582.0, 1595.0, 1608.0, 1621.0, 1634.0, 1647.0, 1660.0, 1673.0, 1686.0, 1699.0, 1712.0]
+diff --git a/scripts/bug_report.gd b/scripts/bug_report.gd
+index d9a86a0..958070f 100644
+--- a/scripts/bug_report.gd
++++ b/scripts/bug_report.gd
+@@ -19,7 +19,7 @@ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+ 	layer = 120
+ 	for a in OS.get_cmdline_user_args():      # dev: the R1 blink hunt (scripts/dev/blink_probe.gd)
+-		if a.begins_with("--blink-probe=") or a.begins_with("--hide-vis="):
++		if a.begins_with("--blink-probe=") or a.begins_with("--hide-vis=") or a.begins_with("--pick="):
+ 			add_child(load("res://scripts/dev/blink_probe.gd").new())
+ 	if "--bugreporttest" in OS.get_cmdline_user_args():
+ 		_self_test.call_deferred()
+diff --git a/scripts/dev/blink_probe.gd b/scripts/dev/blink_probe.gd
+index 640e230..47cdbec 100644
+--- a/scripts/dev/blink_probe.gd
++++ b/scripts/dev/blink_probe.gd
+@@ -1,6 +1,8 @@
+ extends Node
+ # Dev (R1 "blikátka"): `--blink-probe=<frame>:<x>:<y>[,…]` with --write-movie (deterministic frames): at that drawn frame, list every
+ # visual instance (meshes, multimesh instances, sprites, labels, particles) whose centre projects within 60 px of x,y (1920×1080 picture).
+../vi-agent/AGENTS.md
+../fusion-lite/AGENTS.md
+../village-invasion/AGENTS.md
+
+exec
+/bin/bash -lc 'git show --format= -- scripts/dev/blink_probe.gd scripts/part2/zones/detail_pass.gd scripts/part4/part4_story.gd scripts/part4/ship_details.gd; cat AGENTS.md' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+diff --git a/scripts/dev/blink_probe.gd b/scripts/dev/blink_probe.gd
+index 640e230..47cdbec 100644
+--- a/scripts/dev/blink_probe.gd
++++ b/scripts/dev/blink_probe.gd
+@@ -1,6 +1,8 @@
+ extends Node
+ # Dev (R1 "blikátka"): `--blink-probe=<frame>:<x>:<y>[,…]` with --write-movie (deterministic frames): at that drawn frame, list every
+ # visual instance (meshes, multimesh instances, sprites, labels, particles) whose centre projects within 60 px of x,y (1920×1080 picture).
++# `--pick=<x>:<y>[@seconds]` (2026-11-30): what is under that pixel of a screenshot (1920×1080 coordinates, default 7 s in): a ray from the
++# camera against the triangles of every mesh and multimesh instance, the hits nearest first (works for merged meshes too).
+ 
+ var _spots: Array = []
+ var _hide: PackedStringArray = []      # --hide-vis=a|b: visual instances whose path contains one of these are hidden (bisecting the blink source)
+@@ -10,6 +12,13 @@ func _ready() -> void:
+ 	for a in OS.get_cmdline_user_args():
+ 		if a.begins_with("--hide-vis="):
+ 			_hide = a.trim_prefix("--hide-vis=").split("|")
++		if a.begins_with("--pick="):
++			var v := a.trim_prefix("--pick=")
++			var at := 7.0
++			if "@" in v:
++				at = float(v.get_slice("@", 1))
++				v = v.get_slice("@", 0)
++			_pick.call_deferred(Vector2(float(v.get_slice(":", 0)), float(v.get_slice(":", 1))), at)
+ 		if a.begins_with("--blink-probe="):
+ 			for s in a.trim_prefix("--blink-probe=").split(","):
+ 				var p := s.split(":")
+@@ -63,3 +72,45 @@ func _probe(frame: int, at: Vector2) -> void:
+ 	print("BLINKPROBE frame %d at %s: %d hits" % [frame, at, out.size()])
+ 	for l in out:
+ 		print("BLINKPROBE   ", l)
++
++func _pick(at: Vector2, delay: float) -> void:
++	await get_tree().create_timer(delay).timeout
++	var cam := get_viewport().get_camera_3d()
++	if cam == null:
++		return
++	var px := at * (get_viewport().get_visible_rect().size.x / 1920.0)
++	var from := cam.project_ray_origin(px)
++	var dir := cam.project_ray_normal(px)
++	var hits: Array = []
++	var tri_cache := {}
++	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
++		var gi := n as GeometryInstance3D
++		if not gi.is_visible_in_tree():
++			continue
++		var mesh: Mesh = null
++		var xforms: Array[Transform3D] = []
++		if gi is MeshInstance3D:
++			mesh = (gi as MeshInstance3D).mesh
++			xforms.append(gi.global_transform)
++		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
++			var mm := (gi as MultiMeshInstance3D).multimesh
++			mesh = mm.mesh
++			for i in mini(mm.instance_count, 20000):
++				xforms.append(gi.global_transform * mm.get_instance_transform(i))
++		if mesh == null:
++			continue
++		if not tri_cache.has(mesh):
++			tri_cache[mesh] = mesh.generate_triangle_mesh()
++		var tm: TriangleMesh = tri_cache[mesh]
++		if tm == null:
++			continue
++		for i in xforms.size():
++			var inv := xforms[i].affine_inverse()
++			var r: Dictionary = tm.intersect_ray(inv * from, (inv.basis * dir).normalized())
++			if not r.is_empty():
++				var wp: Vector3 = xforms[i] * Vector3(r.position)
++				hits.append([from.distance_to(wp), "%s%s %s at %s" % [gi.get_path(), (" #%d" % i) if xforms.size() > 1 else "", gi.get_class(), wp]])
++	hits.sort_custom(func(a, b): return a[0] < b[0])
++	print("PICK %s: %d hits" % [at, hits.size()])
++	for h in hits.slice(0, 8):
++		print("PICK   %.1f m  %s" % [h[0], h[1]])
+diff --git a/scripts/part2/zones/detail_pass.gd b/scripts/part2/zones/detail_pass.gd
+index e8032dd..8b6938d 100644
+--- a/scripts/part2/zones/detail_pass.gd
++++ b/scripts/part2/zones/detail_pass.gd
+@@ -888,6 +888,25 @@ static func birch(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -
+ 		var by := _rx(rng, 0.4, 8.5)
+ 		d.box(Vector3(x + _rx(rng, -0.04, 0.04), y + by, z + r * 0.8), Vector3(r * 1.9, _rx(rng, 0.05, 0.14), 0.05), Color("2f2d28"))
+ 
++# A rounded stone: a coarse sphere (9 sides, 6 rings: faceted like the low-poly scenery; 4 rings read as a prism from the front) squashed to `size`, merged with the chunk.
++static var _boulder_mesh: SphereMesh
++static func boulder(d: Part2Kit, pos: Vector3, size: Vector3, yaw: float, col: Color) -> MeshInstance3D:
++	if _boulder_mesh == null:
++		_boulder_mesh = SphereMesh.new()
++		_boulder_mesh.radius = 0.5
++		_boulder_mesh.height = 1.0
++		_boulder_mesh.radial_segments = 9
++		_boulder_mesh.rings = 6
++	var mi := MeshInstance3D.new()
++	mi.mesh = _boulder_mesh
++	mi.material_override = Art.visual.material(col, 0.95, 0.0, 4 if col.g > col.r * 1.2 else 0)
++	mi.set_surface_override_material(0, mi.material_override)
++	mi.position = pos
++	mi.rotation.y = yaw
++	mi.scale = size
++	d.root.add_child(mi)
++	return mi
++
+ static func round3_forest(k: Part2Kit) -> void:
+ 	_amp = 1.0
+ 	_run(k, "ForestWet", 1552.0, 1724.0, 9770, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+@@ -908,11 +927,13 @@ static func round3_forest(k: Part2Kit) -> void:
+ 		var bx := xa + _rx(rng, 3.0, 20.0)
+ 		var bs := _rx(rng, 0.7, 1.2)
+ 		var bz := 4.6 + _rx(rng, 0.0, 1.5)
+-		var rock := d.box(Vector3(bx, _y(bx, bz) + bs * 0.4, bz), Vector3(bs * 2.2, bs * 0.9, bs * 1.5), Color("4d5a52"))
+-		rock.rotation_degrees.y = _rx(rng, 0, 90)
+-		rock.rotation_degrees.z = _rx(rng, -6, 6)
+-		d.box(Vector3(bx, _y(bx, bz) + bs * 0.86, bz), Vector3(bs * 1.7, bs * 0.12, bs * 1.2), Color("5f8a5a")).rotation_degrees.y = rock.rotation_degrees.y
+-		d.box(Vector3(bx + bs * 0.9, _y(bx, bz) + bs * 0.6, bz + bs * 0.6), Vector3(bs * 0.9, bs * 0.7, bs * 0.8), Color("43504a"))
++		# 2026-11-30: were three boxes (a dark crate with a green lid at the start of the JZD): now faceted lumps with a mossy cap
++		var gy := _y(bx, bz)
++		var yaw := _rx(rng, 0, PI)
++		var lump := boulder(d, Vector3(bx, gy + bs * 0.18, bz), Vector3(bs * 2.0, bs * 1.0, bs * 1.4), yaw, Color("5a675e"))      # half sunk in the soil
++		lump.rotation.z = _rx(rng, -0.15, 0.15)
++		boulder(d, Vector3(bx + bs * 0.95, gy + bs * 0.08, bz + bs * 0.5), Vector3(bs * 0.95, bs * 0.7, bs * 0.85), yaw + 0.8, Color("4d5a52"))
++		boulder(d, Vector3(bx - bs * 0.15, gy + bs * 0.6, bz - bs * 0.05), Vector3(bs * 1.5, bs * 0.3, bs * 1.05), yaw, Color("5f8a5a"))
+ 		pass)
+ 	# mist standing between the trunks (transparent sheets, not merged)
+ 	var rng := RandomNumberGenerator.new()
+diff --git a/scripts/part4/part4_story.gd b/scripts/part4/part4_story.gd
+index c477075..691d816 100644
+--- a/scripts/part4/part4_story.gd
++++ b/scripts/part4/part4_story.gd
+@@ -444,6 +444,9 @@ func _start_boss() -> void:
+ 			["Kája: To nepočkám.", 1.6],
+ 			["Velitel: Pak vás vyřídíme ihned. Razítkem.", 2.8],
+ 		]
++		if AlienScript.knows_all():      # the side quest „Slabikář“ is done: Kája can read the certificate on the wall
++			lines.insert(4, ["Kája: Tady na zdi máš: „Zaměstnanec měsíce. Jediný kandidát.“ Umím číst, šéfe.", 3.6])
++			lines.insert(5, ["Velitel: …Kdo vás to naučil?! To je služební písmo!", 2.8])
+ 		for l in lines:
+ 			Game.say(String(l[0]), float(l[1]))
+ 			await get_tree().create_timer(float(l[1]) + 0.2).timeout
+diff --git a/scripts/part4/ship_details.gd b/scripts/part4/ship_details.gd
+index 1d073c4..dca6ea0 100644
+--- a/scripts/part4/ship_details.gd
++++ b/scripts/part4/ship_details.gd
+@@ -136,20 +136,47 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
+ 	var x := x0 + 5.0
+ 	var i := 0
+ 	var kind := -1      # C1: what stands at the wall's foot, picked at random without repeats (was i % 4: the same crate stack every 28 m)
++	# 2026-11-30: each corridor has a character of its own. A (by the deck) is where the crew lives: lockers, sleeping pods, the mess; B (towards
++	# the cow hall) is the store of loot from Earth, every heap with its label; C (the engine room) keeps the working clutter. Each special
++	# piece stands once per corridor; the crates and carts fill the bays between.
++	var special: Array = []
++	if tag == "A":
++		special = ["lockers", "mess", "pods", "lockers2", "robot"]
++	elif tag == "B":
++		special = ["household", "music", "scarecrow", "sofa", "doghouse"]      # (the phone booth is ShipRooms' exhibit 2)
++		var shuffle := RandomNumberGenerator.new()
++		shuffle.seed = 4242
++		for j in range(special.size() - 1, 0, -1):
++			var m := shuffle.randi() % (j + 1)
++			var tmp: String = special[j]
++			special[j] = special[m]
++			special[m] = tmp
+ 	while x < x1 - 4.0:
+ 		var next := rng.randi() % 4
+ 		if next == kind:
+ 			next = (next + 1 + rng.randi() % 3) % 4
+ 		kind = next
++		var piece := ""
++		if not special.is_empty() and (i % 3 != 2 or tag == "B") and not (tag == "A" and absf(x + 5.0 - (x0 + 44.0)) < 4.5) and not _near_exhibit(x + 5.0):      # not in front of the notice board or an exhibit      # A: two special bays, then an ordinary one; B: loot all the way
++			piece = special.pop_front()
+ 		# lamps by the ribs, a vent in the floor every other bay, clutter at the wall's foot
+ 		life.lamp(lk, Vector3(x + 0.6, 2.0, -5.55), [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA][i % 3], 1.5 + (i % 3) * 0.9)
+ 		if i % 2 == 0:
+ 			_vent(k, d, x + 3.0, -3.4)
+-		# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel
+-		d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
+-		d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
+-		d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
++		# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel (A and B: not in every bay, the special pieces need room)
++		if tag == "C" or (piece == "" and i % 2 == 0):
++			d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
++			d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
++			d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
++		if piece != "" or _near_exhibit(x + 5.0) or (tag == "C" and x + 5.0 > Part4Build.ENG_X1):      # the exhibits and the portraits by the bridge stay clear
++			kind = -2
++			if tag == "A":
++				_crew_piece(d, x + 5.0, piece, rng)
++			else:
++				_loot_piece(d, x + 5.0, piece)
+ 		match kind:
++			-2:
++				pass
+ 			0:
+ 				_crates(d, x + 5.0 + rng.randf_range(-0.6, 0.6), -4.6, 3 + rng.randi() % 4, ["ZEMĚ – KRÁVY\nNEKLOPIT", "ZEMĚ – SENO\nSUCHÉ", "VZORKY Č. %d\nKŘEHKÉ" % rng.randi_range(2, 40)][rng.randi() % 3])
+ 			1:
+@@ -179,12 +206,125 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
+ 			var hx := x0 + rng.randf_range(2.0, x1 - x0 - 2.0)
+ 			d.box(Vector3(hx, 0.02, rng.randf_range(-3.0, 3.8)), Vector3(0.5, 0.02, 0.05), HAY).rotation.y = rng.randf_range(0, PI)
+ 		_screen(d, x0 + 34.0, 7.0, "OBSAZENOST HALY\nŽ-1: 80 KS", 3.0, 1.4, Part4Build.AMBER)
++	if tag == "C":
++		_bridge_approach(d, Part4Build.ENG_X1 + 2.0, x1)
+ 	if tag == "A":
+ 		# the notice board of the crew
+ 		d.box(Vector3(x0 + 44.0, 2.6, -5.5), Vector3(3.2, 2.0, 0.08), Color("8a6a46"))
+ 		AlienScript.apply(d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0")))
+ 	Life.finish(d)
+ 
++static func _near_exhibit(x: float) -> bool:
++	for e in ShipRooms.EXHIBITS:
++		if absf(float(e[1]) - x) < 4.5:
++			return true
++	return false
++
++# A plate with a sign in the crew's script (readable once the hero has learned the letters, AlienPrimer).
++static func _plate(d: Part2Kit, x: float, y: float, z: float, text: String, w := 2.4, h := 0.7, ink := Color("f4efe0"), back := Color("1a1220")) -> void:
++	d.box(Vector3(x, y, z), Vector3(w, h, 0.06), back)
++	AlienScript.apply(d.label(text, Vector3(x, y, z + 0.05), 30, 0.0022, ink, back, Vector2(w, h)))      # fitted to the plate
++
++# Corridor A: the crew's quarters.
++static func _crew_piece(d: Part2Kit, x: float, piece: String, rng: RandomNumberGenerator) -> void:
++	match piece:
++		"lockers", "lockers2":      # a row of lockers with name plates, one door left open with a uniform inside
++			var names := ["GLX", "ZRB", "PLM", "KVÁ", "ŽUŽ", "BRT", "OOO", "MLS"]
++			var off := 0 if piece == "lockers" else 4
++			for j in 4:
++				var lx := x - 1.2 + j * 0.8
++				d.box(Vector3(lx, 1.1, -4.85), Vector3(0.74, 2.2, 0.6), Color("4d6a8c").darkened(0.08 * (j % 2)))
++				d.box(Vector3(lx, 1.75, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))      # vents
++				d.box(Vector3(lx, 1.62, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))
++				AlienScript.apply(d.label(names[off + j], Vector3(lx, 2.0, -4.53), 24, 0.0024, Color("f4efe0"), Color("22303f")))
++			var door := d.box(Vector3(x + 1.2 + 0.36, 1.1, -4.3), Vector3(0.05, 2.1, 0.7), Color("4d6a8c").lightened(0.06))      # the open one
++			door.rotation_degrees.y = 25.0
++			d.box(Vector3(x + 1.2, 1.3, -4.75), Vector3(0.5, 1.0, 0.1), Color("7a4a8a"))      # a uniform on a hanger
++			d.box(Vector3(x + 1.2, 1.85, -4.75), Vector3(0.5, 0.04, 0.04), Color("c9d0da"))
++			_plate(d, x, 2.75, -5.0, "ŠATNA POSÁDKY" if piece == "lockers" else "SKŘÍŇKY – SMĚNA B", 2.8, 0.45)
++		"pods":      # sleeping pods with a sign asking for quiet
++			for j in 2:
++				if d.prop("stasis_pod", Vector3(x - 0.8 + j * 2.0, 0.0, -4.5), 0.85, 0.0, false, false) == null:
++					d.cyl(Vector3(x - 0.8 + j * 2.0, 1.0, -4.5), 0.6, 2.0, Color("5c6778"), false)
++			_plate(d, x + 0.2, 3.0, -5.0, "KAJUTA 3\nDOČASNĚ KRÁVY", 2.2, 0.8, Part4Build.AMBER)      # the pods are full of cows
++		"mess":      # the mess: a serving counter with trays of hay and the menu of the week
++			d.box(Vector3(x, 0.5, -4.5), Vector3(3.4, 1.0, 0.9), Color("6a7686"))
++			d.box(Vector3(x, 1.02, -4.5), Vector3(3.5, 0.06, 1.0), Color("c9d0da"), Color.BLACK, 0.0)
++			for j in 4:
++				var tx := x - 1.2 + j * 0.8
++				d.box(Vector3(tx, 1.08, -4.35), Vector3(0.6, 0.04, 0.42), Color("8a94a4"))
++				d.box(Vector3(tx, 1.14, -4.35), Vector3(0.44, 0.08, 0.3), HAY)
++			d.cyl(Vector3(x + 1.9, 1.3, -4.6), 0.22, 0.5, Color("c9d0da"), false, Color.BLACK, 0.0, true)      # a hay dispenser urn
++			_plate(d, x, 2.6, -5.0, "JÍDELNA – VÝDEJ SENA", 3.4, 0.5, Part4Build.TEAL)
++			_plate(d, x + 3.0, 2.2, -5.0, "JÍDELNÍČEK\nPO: SENO\nÚT: SENO\nST: SENO PO ZEMSKU\nČT: ZBYTKY SENA", 1.9, 1.6, Color("2a2a2a"), Color("e8dfc0"))
++		"robot":      # the cleaning robot that keeps sweeping the hay the crew brings in
++			if d.prop("cleaning_robot", Vector3(x, 0.0, -3.9), 0.9, 200.0, false, false) == null:
++				d.cyl(Vector3(x, 0.2, -3.9), 0.4, 0.3, Color("c9d0da"), false)
++			for j in 6:
++				d.box(Vector3(x + 0.8 + j * 0.25, 0.02, -3.6 + (j % 3) * 0.2), Vector3(0.45, 0.02, 0.05), HAY).rotation.y = j * 0.9
++			_plate(d, x - 0.6, 2.4, -5.0, "ÚKLID: ROBOT Č. 3\nNEKOPAT DO NĚJ", 2.4, 0.7)
++
++# Corridor B: the store of the loot from Earth. Each heap stands on a pallet with a label: what the crew thinks it is.
++static func _loot_piece(d: Part2Kit, x: float, piece: String) -> void:
++	d.box(Vector3(x, 0.06, -4.5), Vector3(3.0, 0.12, 1.4), Color("6a5a44"))
++	var y := 0.12
++	var label := ""
++	match piece:
++		"household":
++			_prop_or_box(d, "fridge", Vector3(x - 0.9, y, -4.6), 1.0, 0.0, Vector3(0.7, 1.6, 0.7), Color("e8e8e0"))
++			_prop_or_box(d, "crt", Vector3(x + 0.3, y, -4.4), 1.0, -15.0, Vector3(0.6, 0.5, 0.5), Color("4a4038"))
++			_prop_or_box(d, "radio", Vector3(x + 1.1, y, -4.3), 1.0, 10.0, Vector3(0.5, 0.3, 0.25), Color("8a5a3a"))
++			label = "ZEMĚ – DOMÁCNOST\nÚČEL NEZNÁMÝ"
++		"music":
++			_prop_or_box(d, "amp", Vector3(x - 0.8, y, -4.6), 1.0, 0.0, Vector3(0.7, 0.8, 0.4), Color("2a2a2a"))
++			_prop_or_box(d, "guitar", Vector3(x + 0.1, y, -4.7), 1.0, 0.0, Vector3(0.35, 1.0, 0.1), Color("b0703a"))
++			_prop_or_box(d, "boombox", Vector3(x + 1.0, y, -4.3), 1.0, -20.0, Vector3(0.6, 0.3, 0.2), Color("5a5a64"))
++			label = "ZEMĚ – HLUKOVÉ ZBRANĚ?\nNEZAPÍNAT"
++		"booth":
++			_prop_or_box(d, "phonebooth", Vector3(x, y, -4.6), 1.0, 0.0, Vector3(1.0, 2.4, 1.0), Color("c8a032"))
++			label = "ZEMĚ – BUDKA\nSPOJENÍ NEFUNGUJE"
++		"scarecrow":
++			_prop_or_box(d, "scarecrow", Vector3(x - 0.5, y, -4.6), 1.0, 0.0, Vector3(0.8, 1.8, 0.3), Color("8a6a3a"))
++			_prop_or_box(d, "wheelbarrow", Vector3(x + 0.9, y, -4.3), 0.9, 30.0, Vector3(1.2, 0.5, 0.6), Color("4a6a4a"))
++			label = "ZEMĚ – STRÁŽCE POLÍ\nPOZOR, KOUKÁ"
++		"sofa":
++			_prop_or_box(d, "sofa_cs", Vector3(x - 0.3, y, -4.6), 0.9, 0.0, Vector3(1.8, 0.8, 0.8), Color("6a7a4a"))
++			_prop_or_box(d, "floorlamp", Vector3(x + 1.2, y, -4.7), 1.0, 0.0, Vector3(0.3, 1.6, 0.3), Color("c8b080"))
++			label = "ZEMĚ – LEHÁTKO\nREZERVOVÁNO: VELITEL"
++		"doghouse":
++			_prop_or_box(d, "doghouse", Vector3(x, y, -4.6), 1.0, 0.0, Vector3(1.0, 1.0, 1.0), Color("7a5a3a"))
++			label = "ZEMĚ – OBYDLÍ\nOBYVATEL UTEKL"
++	_plate(d, x, 3.0, -5.0, label, 2.8, 0.8, Part4Build.AMBER)
++
++static func _prop_or_box(d: Part2Kit, model: String, pos: Vector3, sc: float, yaw: float, size: Vector3, c: Color) -> void:
++	if d.prop(model, pos, sc, yaw, false, false) == null:
++		d.box(pos + Vector3(0.0, size.y * 0.5, 0.0), size, c)
++
++# The end of corridor C before the bridge: a red carpet and the commander's portraits.
++static func _bridge_approach(d: Part2Kit, x0: float, x1: float) -> void:
++	if x1 - x0 < 8.0:
++		return
++	d.box(Vector3((x0 + x1) * 0.5, 0.02, 0.0), Vector3(x1 - x0, 0.02, 2.2), Color("8a2a2a"))
++	for side in [-1.15, 1.15]:
++		d.box(Vector3((x0 + x1) * 0.5, 0.025, side), Vector3(x1 - x0, 0.02, 0.1), Color("c8a65a"))
++	var captions := ["VELITEL\n40 LET VE SLUŽBĚ", "VELITEL S KRÁVOU\nPRVNÍ ÚLOVEK", "VELITEL NA ZEMI\nFOTO NEOSTRÉ"]
++	var spots := [Vector3(x0 + 3.0, 3.4, 1.0), Vector3(x0 + 9.0, 3.4, 1.0), Vector3(x0 + 15.0, 3.4, 1.0)]      # clear of exhibit 3's label
++	for j in captions.size():
++		var sp: Vector3 = spots[j]
++		var px := sp.x
++		var py := sp.y
++		var k := sp.z
++		var z := -4.5      # in front of the coolant columns (z -5.0, radius 0.32)
++		d.box(Vector3(px, py, z), Vector3(1.5, 1.8, 0.08) * Vector3(k, k, 1.0), Color("c8a65a"))
++		d.box(Vector3(px, py + 0.1 * k, z + 0.05), Vector3(1.3 * k, 1.4 * k, 0.03), Color("3a2a4a"))
++		d.box(Vector3(px, py + 0.2 * k, z + 0.07), Vector3(0.5 * k, 0.7 * k, 0.02), Color("6aa86a").darkened(0.2 if j != 2 else 0.5))      # the commander (green, of course)
++		d.box(Vector3(px, py + 0.65 * k, z + 0.07), Vector3(0.36 * k, 0.3 * k, 0.02), Color("6aa86a").darkened(0.1 if j != 2 else 0.5))
++		if j == 1:      # ...and his first cow
++			d.box(Vector3(px + 0.35, py - 0.1, z + 0.07), Vector3(0.45, 0.3, 0.02), Color("f2efe6"))
++			d.box(Vector3(px + 0.3, py - 0.08, z + 0.08), Vector3(0.14, 0.12, 0.02), Color("2a2a2a"))
++		_plate(d, px, py - 1.15 * k, z, captions[j], 1.9, 0.6, Color("f4e0a0"))
++	_plate(d, x1 - 4.0, 4.6, -5.6, "CHODBA K MŮSTKU\nUTŘÍT NOHY", 2.6, 0.8, Color("f4e0a0"))
++
+ static func _lab(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumberGenerator) -> void:
+ 	var x0 := Part4Build.LAB_X0
+ 	var x1 := Part4Build.LAB_X1
+@@ -270,6 +410,9 @@ static func _bridge(k: Part2Kit, life: ShipDetails, lk: Part2Kit) -> void:
+ 	d.box(Vector3(px, 3.62, -5.65), Vector3(0.82, 0.6, 0.03), Color("a8483a"))
+ 	d.box(Vector3(px, 3.4, -5.63), Vector3(0.82, 0.2, 0.02), Color("6d9a4f"))
+ 	AlienScript.apply(d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220")))
++	# a certificate next to it: a joke only for those who learned the crew's script (AlienPrimer)
++	d.box(Vector3(px + 1.8, 3.5, -5.7), Vector3(1.7, 1.2, 0.05), Color("c8a65a"))
++	_plate(d, px + 1.8, 3.5, -5.66, "ZAMĚSTNANEC MĚSÍCE\nVELITEL\n(JEDINÝ KANDIDÁT)", 1.5, 1.0, Color("2a2a2a"), Color("e8dfc0"))
+ 	d.box(Vector3(Part4Build.BOSS_X + 3.0, 0.4, -4.6), Vector3(0.6, 0.8, 0.6), Color("8a6a46"))
+ 	for j in 5:
+ 		var leaf := d.box(Vector3(Part4Build.BOSS_X + 3.0, 1.2, -4.6), Vector3(0.12, 1.0, 0.4), Color("4f7a4a"))
+# Vinyl characters – Codex branch (chars-codex)
+
+Kája milestone1/r12 (`assets/models_codex/hero_codex.glb`, builder `tools/codex/make_kaja.py`) is geometrically frozen. Current pilot: Uncle Milan using the shared toylib.
+The user picked `docs/codex_kaja/user_pick_target_render.jpg` as the closest render so far; keep its strengths, fix remaining differences from the reference.
+
+Skills for Blender modeling live in `.agents/skills/` (character artist, stylized style, modeler, rigging, materials, hair, QA, Godot export...).
+They are written for a Blender MCP server; here there is no MCP – run Blender headless instead (`blender -b --python script.py`) and render previews with it.
+
+Game contract (must keep): empties `LegL`, `LegR`, `ArmB`, `GunPivot` directly under the root; gun points along +X, muzzle 1.05 m from `GunPivot`; Y-up GLB, feet on Z=0, ~1.7 m tall; opaque Principled materials, no external textures.
+Keep `tools/codex/verify_kaja.py` passing. Do not touch the main worktree (`/mnt/disk3/ai/projekty/richard`).
+
+## Reusable vinyl characters and Milan
+
+`tools/codex/toylib.py` owns matte Principled materials, analytic sweeps,
+continuous sleeves, capsule fingers / vinyl hands, head / eyes / hair / glasses,
+trouser legs / work boots, rigid-pivot joining, exact reflection, and standard-library
+GLB reading / surface collision helpers. Pass materials and parents explicitly.
+Blender coordinates: forward +X, vertical Z, lateral Y. Export: Y-up, lateral -Z.
+Milan's requested convention: ArmL at negative Blender Y, ArmR at positive Y.
+
+Kaja r12 geometry is frozen. `verify_kaja_regression.py` compares every triangle,
+node/pivot, material and bound with `round12/hero_codex_r12.glb`. Important:
+archived r12 already FAILS `verify_kaja.py` on rest arm/body collision (3448 samples);
+do not hide that failure or change geometry to make the extraction pass.
+
+Milan: builder `tools/codex/make_milan.py`, model `assets/models_codex/milan_codex.glb`,
+reference `docs/reference/milan_target.png`. Empty pivots LegL, LegR, ArmL, ArmR
+are direct children of MilanCodex; no GunPivot. Both arms hang on their own sides;
+legs/arms are reflected after triangulation. Walk rotation is Blender Y / GLB Z.
+Height ~1.7 m; ground Z=0; <=40000 triangles; opaque, texture-free materials.
+`verify_milan.py` checks the actual GLB, mirrored surfaces and rest collision samples.
+`render_milan.py` renders six views of archived exports; `compare_milan.py NN`
+creates comparison sheets. Rounds, snapshots and bundles live in docs/codex_milan.
+
+Git metadata are read-only outside this workspace: create commits/tags in a
+separate bare repository in /tmp and write round bundles to docs/codex_milan.
+Never modify /mnt/disk3/ai/projekty/richard or its Git metadata.
+
+Render long batches in separate `--views=three_quarter,left_side,front` and
+`--views=back,face_detail,hands_detail` invocations. Review the comparison sheet
+before archiving. `archive_milan.py NN 'Milan round NN: ...'` uses an isolated
+bare repository and initializes its index from HEAD, preserving all other files.
+The crotch bridge must fit between both mirrored leg solids; do not restore a
+wide spherical pelvis that intersects the legs. Keep main game integration
+separate from asset authoring.
+
+## Village batch (Codex assets only)
+
+Six models are authored sequentially: villager_cap (blue shellsuit/cap),
+villager_m3 (denim-vest rocker), villager_old (unarmed cardigan grandpa),
+villager_scarf (headscarf/apron grandma), villager_f2 (pink housecoat/curlers),
+villager_f3 (striped top/pink legwarmers/side ponytail).
+The old shellsuit builder is armed too: retain its shotgun.
+Wrappers `tools/codex/make_<model>.py` use shared `villagers.py` and additive
+toylib helpers. `--round=01` and `--round=02` reproduce both authoring passes.
+Targets are `docs/reference/<model>_target.png`; exports live under
+`assets/models_codex/<model>_codex.glb`. No main-game integration is authorized.
+
+All roots have direct empty LegL/LegR. Armed characters have GunPivot on
+negative Blender Y (positive GLB Z), ArmB on the other shoulder, matching
+shoulder X/Z. ArmB geometry is rest-encoded with Blender +pi/2 around Y;
+aim it with Blender -(gun_angle+pi/2), equivalent to GLB Z +(gun_angle+pi/2).
+GunPivot has independent `stock` and `barrel` meshes. Stock local X=.45;
+barrel local X=.95, matching NPC hinge .62 plus .33 after reparenting.
+Shotgun muzzle is +X, 1.30 m from shoulder, as in the old NPC gun.
+Grandpa uses ArmL/ArmR; cane is separate under ArmL. Heights 1.55–1.75 m,
+feet Z=0, <=40000 triangles, opaque Principled, no textures.
+All lower garments, including split skirt/apron halves, belong to LegL/LegR
+so window visibility works. Keep no static trouser pelvis under the torso.
+
+`verify_chars.py` reads real exported GLBs: hierarchy, origins, Y-up bounds,
+leg reflection including triangle topology, lower-garment window ownership,
+head/face presence, material contract, and posed skin-to-gun surface distances
+at five aim angles. Rest arm/body overlap is explicitly accepted by the user.
+Important integration limitation: the read-only main `npc.gd` does NOT animate
+ArmB, unlike `player.gd`. The NPC must synchronize it for the authored pose.
+Do not claim this is already fixed in the game. Reload hands do not track the
+opening foreend; independently hinged barrel permits the existing animation.
+
+Render `render_chars.py --model=<model> --round=NN` in two short batches:
+`--views=three_quarter,left_side,front`, then `--views=back,face_detail,hands_detail`.
+`compare_chars.py <model> NN` makes the reference comparison. Review it before
+writing review.json and archiving. `archive_chars.py <model> NN
+'<model> round NN: ...'` commits in /tmp/codex-villager-history/repo.git and
+writes docs/codex_chars/<model>-codex-rNN.bundle. Snapshot sources, renders,
+contracts and reviews live in docs/codex_chars/<model>/roundNN/.
+`verify_chars_regression.py --rebuild` uses isolated outputs to prove both
+frozen builders stay binary-identical to Kaja r12 and Milan r03. Never edit
+old toylib functions or change the frozen GLBs to conceal legacy QA failures.
+Milan's original constructive export has unstable triangle order / unused UVs.
+`preserve_frozen_vinyl_export` guards nodes/materials/oriented triangle positions
+(<=1 nm cancellation noise) and normals (<=1e-6), then restores r03 serialization.
+The returned GLB is byte-identical; a changed surface fails the guard. Kaja's
+rebuild is already byte-stable without this step. See regression logs and hashes.
+On this host Blender background shutdown hangs in PulseAudio. New village
+wrappers exit with os._exit only after export/snapshots/log flushing are complete;
+the isolated regression runner uses the same shutdown workaround.
+
+Village lower footwear: scarf r03 and f2 r02 use a calf sweep down into low
+clogs/slippers, not the trouser helper's high cuff. F2 heels remain exposed.
+The verifier checks ankle vertical continuity; scarf r01/r02 and f2 r01
+predate this added check and have a documented ankle gap. Scarf defaults to
+round03, other village wrappers round02. Never overwrite existing round tags.
+F3 r02 uses additive `striped_sweep` for smooth material boundaries on sleeves;
+its torso and separate striped sleeves are excluded from the final collapse reduction.
+Protect circumferential color boundaries instead of allowing random material
+patches. Original toylib definitions remain AST-identical to Milan r03;
+verify_chars_regression.py checks them as well as frozen output bytes.
+
+exec
+/bin/bash -lc "which godot || which godot4; rg -n 'func (box|prop|finish|_run|world_x)|EXHIBITS|ENG_X1|CORR|func _launch|func _step_finches|var gone' scripts/part2 scripts/part4 scripts/birds.gd | head -150; sed -n '790,950p' scripts/birds.gd; sed -n '1,160p' scripts/part4/ship_details.gd; sed -n '1,180p' scripts/dev/blink_probe.gd" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+/home/deck/.local/bin/godot
+scripts/birds.gd:89:	var gone := 0.0                 # > 0: this bird is not (yet) in the scene; time until it may be
+scripts/birds.gd:699:func _launch(b: Bird, from_x: float) -> void:
+scripts/birds.gd:802:func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+scripts/part2/nature_shots.gd:10:func _run() -> void:
+scripts/part4/part4_story.gd:381:func _runners_near(at: Vector3) -> Array:
+scripts/part4/ship_details.gd:171:		if piece != "" or _near_exhibit(x + 5.0) or (tag == "C" and x + 5.0 > Part4Build.ENG_X1):      # the exhibits and the portraits by the bridge stay clear
+scripts/part4/ship_details.gd:210:		_bridge_approach(d, Part4Build.ENG_X1 + 2.0, x1)
+scripts/part4/ship_details.gd:218:	for e in ShipRooms.EXHIBITS:
+scripts/part4/part4_boss.gd:536:		var gone := absf(float(w.x) - float(w.x0)) / WAVE_REACH
+scripts/part2/part2.gd:179:static func world_x(x: float) -> float:
+scripts/part4/ship_engine.gd:9:const X1 := Part4Build.ENG_X1
+scripts/part4/ship_rooms.gd:12:const EXHIBITS := [
+scripts/part4/ship_rooms.gd:26:	for e in EXHIBITS:
+scripts/part4/saucer_kit.gd:30:const ENG_X1 := BRIDGE_X0 - 36.0
+scripts/part2/enemies/enemy_tests.gd:206:func finish(kind: String) -> void:
+scripts/part2/enemies/ground_models.gd:43:static func box(root: Node3D, label: String, at: Vector3, size: Vector3, color: Color, glow := false) -> MeshInstance3D:
+scripts/part2/zones/forest_jzd_test.gd:13:func _run() -> void:
+scripts/part2/zones/depth_batch.gd:46:func box(center: Vector3, size: Vector3, col: Color, yaw := 0.0, basis := Basis.IDENTITY) -> void:
+scripts/part2/part2_kit.gd:12:func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
+scripts/part2/part2_kit.gd:57:func prop(model: String, pos: Vector3, scale_f := 1.0, yaw_deg := 0.0, outline := true, shadow := true) -> Node3D:
+scripts/part2/detail_review.gd:19:func _run() -> void:
+scripts/part2/zones/fields_motion.gd:19:func finish() -> void:
+scripts/part2/zones/estate_industry_test.gd:11:func _run() -> void:
+scripts/part2/zones/estate_life.gd:56:static func finish(k: Part2Kit, keep: Array = [], shadows := false) -> void:
+scripts/part2/zones/detail_pass.gd:43:static func _run(k: Part2Kit, title: String, x0: float, x1: float, seed_base: int, fill: Callable) -> void:
+scripts/part2/zones/detail_pass.gd:156:static func prop(d: Part2Kit, model: String, p: Vector3, s: float, yaw := 0.0) -> void:
+scripts/part2/zones/fields_test.gd:13:func _run() -> void:
+
+# One starling of the flock: an ellipse that drifts along with the hero, every bird on its own phase and radius so the flock breathes.
+func _flock_pos(i: int, t: float, hp: Vector3) -> Vector3:
+	var b: Bird = _flock[i]
+	var w := t * 0.55
+	var a := w + float(i) * 0.42 + sin(t * 0.3 + b.ph) * 0.3
+	var cx := hp.x + _fa + 6.0 * sin(t * 0.09)
+	var cy := 8.0 + 1.6 * sin(t * 0.17)
+	var rx := 7.5 * (0.85 + 0.3 * _fract(b.ph * 1.7)) + 2.0 * sin(t * 0.4 + float(i))
+	var ry := 2.4 * (0.8 + 0.4 * _fract(b.ph * 2.3))
+	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), _fz + _fzr * sin(a) - float(i % 3) * 1.2 * _fzr / 5.0)
+
+func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
+	if _stats and fmod(_p2_t, 2.0) < dt:
+		var parts: Array = []
+		for f: Bird in _finches:
+			parts.append("%d@(%.0f,%.1f,%.1f)" % [f.st, f.pos.x - hp.x, f.pos.y, f.pos.z])
+		print("BIRDS finches active=%s %s fa=%.0f" % [active, " ".join(parts), _fa])
+	for b: Bird in _finches:
+		match b.st:
+			S_FREE:
+				if active and _p2_t > b.gone:
+					# appears off screen, then flies to a perch near the hero
+					b.pos = Vector3(hp.x + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(32.0, 40.0), _rng.randf_range(2.5, 5.0), FINCH_FRONT_Z + _rng.randf_range(-0.3, 0.3))      # in front of the trees
+					b.sc = 2.7
+					_finch_next(b, hp)
+					b.st = S_FLY
+					b.t = 0.0
+			S_PERCH:
+				if b.alert >= 0.0:      # startled by a shot: the finch bursts out of the tree
+					b.alert -= dt
+					if b.alert < 0.0:
+						_launch(b, b.from_x)
+						b.vel.z = _rng.randf_range(1.2, 2.6)      # out of the trees towards the path, not into the crowns behind
+					continue
+				b.t += dt
+				b.look = lerpf(b.look, b.look_to, minf(dt * 8.0, 1.0))
+				var hop := 0.0
+				if _fract(b.t * 0.9 + b.ph) < 0.12:
+					hop = sin(_fract(b.t * 0.9 + b.ph) / 0.12 * PI) * 0.12
+				b.fold = 1.0
+				b.wing = 0.0
+				b.head = 0.35 * maxf(sin(b.t * 6.0 + b.ph), 0.0) if _fract(b.t * 0.3 + b.ph) < 0.4 else 0.0
+				var pos := b.pos
+				pos.y += hop
+				var save := b.pos
+				b.pos = pos
+				_write(b)
+				b.pos = save
+				if b.t > b.dur or not active:
+					_finch_next(b, hp)
+					b.st = S_FLY
+					b.t = 0.0
+					b.fold = 0.0
+			S_FLY:
+				var d := _finch_leg(b) - b.pos
+				var dist := (b.wp - b.pos).length()
+				if dist < 0.4:
+					b.pos = b.wp
+					if not active:
+						_hide(b)
+						b.gone = _p2_t + 6.0
+						continue
+					b.st = S_PERCH
+					b.t = 0.0
+					b.dur = _rng.randf_range(1.5, 4.5)
+					b.pitch = 0.0
+					b.bank = 0.0
+					b.look_to = _rng.randf_range(-0.3, 0.3)
+					b.yaw = 0.0 if _rng.randf() < 0.5 else PI
+				else:
+					var v := d.normalized() * b.fspeed
+					b.pos += v * dt
+					b.yaw = 0.0 if v.x >= 0.0 else PI
+					b.pitch = clampf(atan2(v.y, absf(v.x) + 0.3), -0.8, 0.8)
+					b.bank = 0.0
+					b.fold = 0.0
+					b.wing = sin(_p2_t * 30.0 + b.ph) * 0.9
+					b.head = 0.0
+					_write(b)
+			S_FLEE:
+				_flee_step(b, dt)
+				if b.st == S_FLEE:
+					_write(b)
+				else:
+					b.gone = _p2_t + 14.0
+
+# The trees' first row stands at z -9..-5 and its crowns reach out to about -4 (zone_forest.gd): a finch never flies straight from perch to
+# perch through them (2026-11-30, Rich: the birds flew through the trees). It first comes out to FINCH_FRONT_Z, flies along the path in front
+# of the trees and turns in to the perch (a marker pole top or a log, both in clearings) only for the last metre.
+const FINCH_FRONT_Z := -1.9
+
+func _finch_leg(b: Bird) -> Vector3:
+	var dx := b.wp.x - b.pos.x
+	if absf(dx) < 1.4 or b.wp.z > FINCH_FRONT_Z - 0.2:
+		return b.wp      # the last stretch: straight in
+	if b.pos.z < FINCH_FRONT_Z - 0.4:      # still among the trees: out to the front first, barely moving along
+		return Vector3(b.pos.x + signf(dx) * 0.6, maxf(b.pos.y, 2.2), FINCH_FRONT_Z)
+	return Vector3(b.wp.x, clampf(b.wp.y, 2.2, 5.5), FINCH_FRONT_Z)
+
+# The next perch of a finch: near the hero (the forest edge, in front of the first row of trees); away off screen when the zone is left.
+func _finch_next(b: Bird, hp: Vector3) -> void:
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	if not _forest_active(hp):
+		b.wp = Vector3(hp.x + 60.0, _rng.randf_range(4.0, 8.0), -5.0)
+		b.fspeed = 11.0
+		return
+	# only real perches: the tops of the marker poles (forest_details.gd) and the log covers beside the path, never an empty spot in the air
+	# the perches are listed in route x; the birds fly in world x (frame B of the forest lies ~1200 m further: 2026-11-30 the finches
+	# headed for the route x, never arrived and crossed the whole forest through the trees)
+	var want := hp.x + side * _rng.randf_range(3.0, 20.0)
+	var best := Vector3(Part2.world_x(FOREST_POLES[0]), 5.2, -5.0)
+	var best_d := 1e9
+	for rx: float in FOREST_POLES:
+		var px := Part2.world_x(rx)
+		var d := absf(px - want)
+		if d < best_d:
+			best_d = d
+			best = Vector3(px, 5.2, -5.0)
+	for rx: float in FOREST_LOGS:
+		var lx := Part2.world_x(rx)
+		var d := absf(lx - want) + 4.0
+		if d < best_d:
+			best_d = d
+			best = Vector3(lx, 0.98, -2.3)
+	b.wp = best + Vector3(_rng.randf_range(-0.18, 0.18), 0.0, _rng.randf_range(-0.08, 0.08))      # two finches on one pole sit side by side
+	b.fspeed = _rng.randf_range(7.0, 10.0)
+
+const FOREST_POLES := [1556.0, 1569.0, 1582.0, 1595.0, 1608.0, 1621.0, 1634.0, 1647.0, 1660.0, 1673.0, 1686.0, 1699.0, 1712.0]
+const FOREST_LOGS := [1564.0, 1576.0, 1588.0, 1600.0, 1612.0, 1624.0, 1636.0, 1648.0, 1680.0, 1694.0]
+
+func _forest_active(hp: Vector3) -> bool:
+	var rx := Part2.route_x(hp.x)
+	return rx > 1538.0 and rx < 1738.0
+class_name ShipDetails
+extends Node3D
+# Detail pass for the inside of the mother ship (2026-11-05, round 3 of the part-3/4 density work). Part4Build only had walls, lights and the
+# props the story needs; this adds the clutter of a ship that has been working for a while: conduits and cables on the walls, steam from the
+# floor vents, blinking indicator lamps, wall screens with the collection plan, stacked crates of loot from Earth, a janitor's cart, the lab's
+# specimens (a garden gnome, a Trabant hubcap), hay, a trough and milk cans in the cow hall with a rack of the cow bells lost on the way, and the
+# commander's things on the bridge. Decoration only: nothing in the lane (|z| < 2.7) except low flat things, no colliders.
+# This node also blinks the lamps (one material each, a few dozen at most).
+
+const D = preload("res://scripts/part2/zones/detail_pass.gd")
+const Life = preload("res://scripts/part2/zones/estate_life.gd")
+const PIPE := Color("5d6878")
+const PIPE_DARK := Color("3a4250")
+const CRATE := Color("5c6778")
+const HAY := Color("c9a95a")
+const GNOME_RED := Color("c8423a")
+
+var _lamps: Array[Dictionary] = []      # {mat, energy, rate, phase}
+var _t := 0.0
+
+static func build(k: Part2Kit) -> void:
+	var life := ShipDetails.new()
+	life.name = "ShipDetails"
+	k.root.add_child(life)
+	var lamps := Part2Kit.new(life)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5000
+	_deck(k, life, lamps)
+	for c in [[Part4Build.DECK_X1 + 1.0, Part4Build.LAB_X0, "A"], [Part4Build.LAB_X1, Part4Build.TOWER_X0, "B"], [Part4Build.HALL_X1, Part4Build.BRIDGE_X0, "C"]]:
+		_corridor(k, life, lamps, rng, float(c[0]), float(c[1]), String(c[2]))
+	_lab(k, life, lamps, rng)
+	_hall(k, life, lamps, rng)
+	_bridge(k, life, lamps)
+
+func _process(delta: float) -> void:
+	_t += delta
+	for l in _lamps:
+		var on := sin(_t * float(l.rate) + float(l.phase)) > -0.2
+		(l.mat as StandardMaterial3D).emission_energy_multiplier = float(l.energy) * (1.0 if on else 0.12)
+
+# A small lamp that blinks on its own beat.
+func lamp(lk: Part2Kit, pos: Vector3, color: Color, rate := 2.0, size := Vector3(0.3, 0.3, 0.08)) -> void:
+	var m := StandardMaterial3D.new()      # its own material (a Block would share and rebuild it)
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = 2.4
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lk.root.add_child(mi)
+	_lamps.append({"mat": m, "energy": 2.4, "rate": rate, "phase": pos.x * 1.7 + pos.y})
+
+# ------------------------------------------------------------ pieces
+static func _conduits(d: Part2Kit, x0: float, x1: float, h: float) -> void:
+	var mid := (x0 + x1) * 0.5
+	for p in [[h - 0.9, 0.18, PIPE], [h - 1.35, 0.12, PIPE_DARK], [0.6, 0.1, PIPE_DARK]]:
+		d.cyl(Vector3(mid, float(p[0]), -5.45), float(p[1]), x1 - x0, p[2])
+	var x := x0 + 1.5
+	while x < x1:
+		d.box(Vector3(x, h - 1.1, -5.55), Vector3(0.12, 0.9, 0.2), PIPE_DARK)      # brackets
+		x += 3.0
+	# a sagging cable bundle between the ribs
+	x = x0 + 3.0
+	while x + 6.0 < x1:
+		for i in 4:
+			var t := (i + 0.5) / 4.0
+			var sag := sin(t * PI) * 0.6
+			d.box(Vector3(x + t * 6.0, 8.2 - sag, -5.5), Vector3(1.6, 0.07, 0.07), Color("1c2028")).rotation_degrees.z = (0.5 - t) * 30.0
+		x += 12.0
+
+static func _screen(d: Part2Kit, x: float, y: float, title: String, w := 2.6, h := 1.6, ink := Part4Build.TEAL, z := -5.5) -> void:
+	d.box(Vector3(x, y, z), Vector3(w + 0.2, h + 0.2, 0.1), Part4Build.DARK)
+	d.box(Vector3(x, y, z + 0.06), Vector3(w, h, 0.04), Color("0c1a22"), ink, 0.25)
+	for i in 4:      # bar chart lines
+		d.box(Vector3(x - w * 0.3 + i * w * 0.2, y - h * 0.25 + i * 0.08, z + 0.09), Vector3(w * 0.12, h * 0.2 + i * 0.16, 0.02), ink, ink, 1.0)
+	AlienScript.apply(d.label(title, Vector3(x, y + h * 0.32, z + 0.1), 32, 0.003, ink, Color("0c1a22")))
+
+static func _crates(d: Part2Kit, x: float, z: float, n: int, text: String) -> void:
+	for i in n:
+		var cx := x + (i % 3) * 1.15
+		var cy := 0.5 + (i / 3) * 1.0
+		if d.prop("alien_crate", Vector3(cx, cy - 0.5, z), 1.0, 90.0 * (i % 4), false, false) == null:      # the Tripo crate; boxes as the fallback
+			d.box(Vector3(cx, cy, z), Vector3(1.1, 1.0, 1.1), CRATE.lightened(0.05 * (i % 2)))
+			d.box(Vector3(cx, cy, z + 0.56), Vector3(0.9, 0.08, 0.02), Part4Build.TEAL, Part4Build.TEAL, 0.8)
+	AlienScript.apply(d.label(text, Vector3(x + 1.15, 0.75, z + 0.58), 30, 0.0028, Color("f4efe0"), Color("1a1220")))
+
+static func _vent(k: Part2Kit, d: Part2Kit, x: float, z: float) -> void:
+	d.box(Vector3(x, 0.02, z), Vector3(1.4, 0.04, 0.9), Part4Build.DARK)
+	for i in 5:
+		d.box(Vector3(x - 0.56 + i * 0.28, 0.045, z), Vector3(0.08, 0.02, 0.8), PIPE)
+	RouteLife.ensure(k.root).plume(Vector3(x, 0.1, z), "steam", 0.8)
+
+# ------------------------------------------------------------ rooms
+static func _deck(k: Part2Kit, life: ShipDetails, lk: Part2Kit) -> void:
+	var d := Life.chunk(k, "ShipDeckDetails")
+	var x0 := Part4Build.X0
+	# tie-down rings, a fuel hose for visiting craft, aerials with turning dishes on the dome base
+	for i in 8:
+		d.cyl(Vector3(x0 + 6.0 + i * 6.5, 0.03, 3.2), 0.25, 0.04, PIPE, false)
+	for i in 14:
+		var a := i * 0.45
+		d.box(Vector3(x0 + 44.0 + cos(a) * 0.9 + i * 0.25, 0.06, 3.8 + sin(a) * 0.4), Vector3(0.4, 0.1, 0.1), Color("2a2f36")).rotation.y = -a
+	Life.finish(d)
+	for i in 2:
+		var at := Vector3(Part4Build.DECK_X1 - 7.0 + i * 9.0, 10.0, -6.5)
+		k.cyl(at + Vector3(0, 0.8, 0), 0.08, 1.6, PIPE, false)
+		var dish := P3Spin.make(k.root, at + Vector3(0, 1.7, 0), 0.6 + i * 0.3)
+		var dk := Part2Kit.new(dish)
+		dk.cyl(Vector3(0, 0, 0.4), 0.7, 0.12, Color("c9d0da"), false).rotation_degrees.x = 70
+		dk.box(Vector3(0, 0.2, 0.8), Vector3(0.06, 0.06, 0.5), PIPE_DARK)
+	for i in 6:
+		life.lamp(lk, Vector3(x0 + 6.0 + i * 9.0, 1.6, -8.7), Part4Build.AMBER if i % 2 else Part4Build.TEAL, 3.0)
+	# aerial masts on the parapet with red warning lamps, crates of loot waiting to be stowed, a parked scout saucer
+	for i in 3:
+		var mx := x0 + 8.0 + i * 18.0
+		k.cyl(Vector3(mx, 5.2, -9.0), 0.1, 6.0, PIPE, false)
+		k.box(Vector3(mx, 7.0, -9.0), Vector3(1.2, 0.08, 0.08), PIPE)
+		life.lamp(lk, Vector3(mx, 8.3, -9.0), Color("ff3a2a"), 1.3, Vector3(0.35, 0.35, 0.35))
+	var dc := Life.chunk(k, "ShipDeckCrates")
+	_crates(dc, x0 + 3.0, -6.4, 6, "ZEMĚ – KRÁVY\nNEKLOPIT")
+	Life.finish(dc)
+	var scout := Art.model("drone", false)
+	if scout:
+		scout.position = Vector3(x0 + 33.0, 1.2, -6.8)
+		scout.scale = Vector3.ONE * 2.2
+		k.root.add_child(scout)
+
+static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumberGenerator, x0: float, x1: float, tag: String) -> void:
+	var d := Life.chunk(k, "ShipCorridor%s" % tag)
+	_conduits(d, x0, x1, Part4Build.WALL_H)
+	var x := x0 + 5.0
+	var i := 0
+	var kind := -1      # C1: what stands at the wall's foot, picked at random without repeats (was i % 4: the same crate stack every 28 m)
+	# 2026-11-30: each corridor has a character of its own. A (by the deck) is where the crew lives: lockers, sleeping pods, the mess; B (towards
+	# the cow hall) is the store of loot from Earth, every heap with its label; C (the engine room) keeps the working clutter. Each special
+	# piece stands once per corridor; the crates and carts fill the bays between.
+	var special: Array = []
+	if tag == "A":
+		special = ["lockers", "mess", "pods", "lockers2", "robot"]
+	elif tag == "B":
+		special = ["household", "music", "scarecrow", "sofa", "doghouse"]      # (the phone booth is ShipRooms' exhibit 2)
+		var shuffle := RandomNumberGenerator.new()
+		shuffle.seed = 4242
+		for j in range(special.size() - 1, 0, -1):
+			var m := shuffle.randi() % (j + 1)
+			var tmp: String = special[j]
+			special[j] = special[m]
+			special[m] = tmp
+	while x < x1 - 4.0:
+		var next := rng.randi() % 4
+		if next == kind:
+			next = (next + 1 + rng.randi() % 3) % 4
+		kind = next
+		var piece := ""
+		if not special.is_empty() and (i % 3 != 2 or tag == "B") and not (tag == "A" and absf(x + 5.0 - (x0 + 44.0)) < 4.5) and not _near_exhibit(x + 5.0):      # not in front of the notice board or an exhibit      # A: two special bays, then an ordinary one; B: loot all the way
+extends Node
+# Dev (R1 "blikátka"): `--blink-probe=<frame>:<x>:<y>[,…]` with --write-movie (deterministic frames): at that drawn frame, list every
+# visual instance (meshes, multimesh instances, sprites, labels, particles) whose centre projects within 60 px of x,y (1920×1080 picture).
+# `--pick=<x>:<y>[@seconds]` (2026-11-30): what is under that pixel of a screenshot (1920×1080 coordinates, default 7 s in): a ray from the
+# camera against the triangles of every mesh and multimesh instance, the hits nearest first (works for merged meshes too).
+
+var _spots: Array = []
+var _hide: PackedStringArray = []      # --hide-vis=a|b: visual instances whose path contains one of these are hidden (bisecting the blink source)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hide-vis="):
+			_hide = a.trim_prefix("--hide-vis=").split("|")
+		if a.begins_with("--pick="):
+			var v := a.trim_prefix("--pick=")
+			var at := 7.0
+			if "@" in v:
+				at = float(v.get_slice("@", 1))
+				v = v.get_slice("@", 0)
+			_pick.call_deferred(Vector2(float(v.get_slice(":", 0)), float(v.get_slice(":", 1))), at)
+		if a.begins_with("--blink-probe="):
+			for s in a.trim_prefix("--blink-probe=").split(","):
+				var p := s.split(":")
+				_spots.append([int(p[0]), Vector2(float(p[1]), float(p[2]))])
+
+func _process(_d: float) -> void:
+	var f := Engine.get_frames_drawn()
+	if not _hide.is_empty() and f % 20 == 0:
+		for n in get_tree().root.find_children("*", "VisualInstance3D", true, false):
+			var path := str(n.get_path())
+			for h in _hide:
+				if h in path:
+					(n as VisualInstance3D).visible = false
+					break
+	for s in _spots:
+		if int(s[0]) == f:
+			_probe(f, s[1])
+
+func _probe(frame: int, at: Vector2) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var k := vs.x / 1920.0
+	var target := at * k
+	var out := PackedStringArray()
+	for n in get_tree().root.find_children("*", "VisualInstance3D", true, false):
+		var vi := n as VisualInstance3D
+		if not vi.is_visible_in_tree():
+			continue
+		if vi is MultiMeshInstance3D and (vi as MultiMeshInstance3D).multimesh != null:
+			var mm := (vi as MultiMeshInstance3D).multimesh
+			for i in mini(mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count, 20000):
+				var p := vi.global_transform * mm.get_instance_transform(i).origin
+				if not cam.is_position_behind(p) and cam.unproject_position(p).distance_to(target) < 60.0 * k:
+					out.append("MM %s #%d at %s" % [vi.get_path(), i, p])
+			continue
+		var c := vi.global_transform * vi.get_aabb().get_center()
+		if cam.is_position_behind(c):
+			continue
+		var d := cam.unproject_position(c).distance_to(target)
+		var box := vi.global_transform * vi.get_aabb()
+		var inside := false
+		if box.size.length() < 12.0:      # small things: does the point fall inside the projected box?
+			var r := Rect2(cam.unproject_position(box.position), Vector2.ZERO)
+			for i in 8:
+				r = r.expand(cam.unproject_position(box.get_endpoint(i)))
+			inside = r.has_point(target)
+		if d < 60.0 * k or inside:
+			out.append("%s %s size=%s at %s d=%.0f" % [vi.get_class(), vi.get_path(), vi.get_aabb().size, c, d])
+	print("BLINKPROBE frame %d at %s: %d hits" % [frame, at, out.size()])
+	for l in out:
+		print("BLINKPROBE   ", l)
+
+func _pick(at: Vector2, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var px := at * (get_viewport().get_visible_rect().size.x / 1920.0)
+	var from := cam.project_ray_origin(px)
+	var dir := cam.project_ray_normal(px)
+	var hits: Array = []
+	var tri_cache := {}
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if not gi.is_visible_in_tree():
+			continue
+		var mesh: Mesh = null
+		var xforms: Array[Transform3D] = []
+		if gi is MeshInstance3D:
+			mesh = (gi as MeshInstance3D).mesh
+			xforms.append(gi.global_transform)
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+			var mm := (gi as MultiMeshInstance3D).multimesh
+			mesh = mm.mesh
+			for i in mini(mm.instance_count, 20000):
+				xforms.append(gi.global_transform * mm.get_instance_transform(i))
+		if mesh == null:
+			continue
+		if not tri_cache.has(mesh):
+			tri_cache[mesh] = mesh.generate_triangle_mesh()
+		var tm: TriangleMesh = tri_cache[mesh]
+		if tm == null:
+			continue
+		for i in xforms.size():
+			var inv := xforms[i].affine_inverse()
+			var r: Dictionary = tm.intersect_ray(inv * from, (inv.basis * dir).normalized())
+			if not r.is_empty():
+				var wp: Vector3 = xforms[i] * Vector3(r.position)
+				hits.append([from.distance_to(wp), "%s%s %s at %s" % [gi.get_path(), (" #%d" % i) if xforms.size() > 1 else "", gi.get_class(), wp]])
+	hits.sort_custom(func(a, b): return a[0] < b[0])
+	print("PICK %s: %d hits" % [at, hits.size()])
+	for h in hits.slice(0, 8):
+		print("PICK   %.1f m  %s" % [h[0], h[1]])
+
+exec
+/bin/bash -lc "cat >/tmp/check_triangle.gd <<'EOF'
+extends SceneTree
+func _initialize():
+ var mesh = BoxMesh.new().generate_triangle_mesh()
+ var result = mesh.intersect_ray(Vector3(0,0,3), Vector3(0,0,-1))
+ print('RESULT ',result,' TYPE ',typeof(result))
+ var miss = mesh.intersect_ray(Vector3(10,0,3), Vector3(0,0,-1))
+ print('MISS ',miss,' TYPE ',typeof(miss))
+ quit()
+EOF
+godot --headless --path . --script /tmp/check_triangle.gd 2>&1 | head -40; cat scripts/part2/zones/estate_life.gd | head -100; cat scripts/part2/part2_kit.gd | head -100; sed -n '1,100p' scripts/part4/ship_rooms.gd; sed -n '1,80p' scripts/part4/saucer_kit.gd" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+error: Unable to allocate instance id
+extends Node3D
+# Local lifecycle shared by the two owned zones. No combat NPCs, Level writes,
+# checkpoint logic or ambient spawns: figures are protected scenery only.
+var cover_ranges: Array[Vector2] = []
+var remarks: Array = []
+var gag_x := 0.0
+var gag: Callable
+var _said := {}
+var _gag_done := false
+var _wait := 0.0
+
+static func chunk(parent: Part2Kit, title: String) -> Part2Kit:
+	var group := Node3D.new()
+	group.name = title
+	parent.root.add_child(group)
+	return Part2Kit.new(group)
+
+# Staged characters the zone builders place as props (a witness on a balcony, the guard at a gate ...) would be baked into the chunk and stand there for
+# good. finish() swaps each of them for a live StageActor (same model, place and turn) that stays out of the merge; Part2Cast gives it its routine.
+# The role is found by model and position (the builders never name their props).
+const ROLES := [
+	{"model": "villager_old", "x": 1074.0, "role": "granny"},
+	{"model": "villager_m3", "x": 1102.0, "role": "hubacek"},
+	{"model": "villager_cap", "x": 1170.2, "role": "guard"},
+	{"model": "villager_m3", "x": 1238.0, "role": "kuba"},
+	{"model": "villager_cap", "x": 1288.0, "role": "novotny"},
+]
+
+static func _model_of(n: Node) -> String:
+	var best := ""
+	for m in Art.CHAR_MODELS:
+		if String(n.name).begins_with(m) and m.length() > best.length():
+			best = m
+	return best
+
+static func _unbake(k: Part2Kit) -> Array:
+	var actors: Array = []
+	for n in k.root.get_children():
+		if n is StageActor or not (n is Node3D):
+			continue
+		var m := _model_of(n)
+		if m == "":
+			continue
+		var node := n as Node3D
+		var role := ""
+		for r in ROLES:
+			if r.model == m and absf(float(r.x) - node.position.x) < 1.5:
+				role = r.role
+		var a := StageActor.create(k.root, m, node.position, node.rotation_degrees.y, role)
+		a.scale = node.scale
+		k.root.remove_child(node)
+		node.queue_free()
+		actors.append(a)
+	return actors
+
+static func finish(k: Part2Kit, keep: Array = [], shadows := false) -> void:
+	keep = keep.duplicate()
+	keep.append_array(_unbake(k))
+	Art.merge_static(k.root, keep)
+	var merged := k.root.get_node_or_null("Merged") as MeshInstance3D
+	if merged and not shadows:
+		merged.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+static func beam(k: Part2Kit, a: Vector3, b: Vector3, width: float, col: Color) -> Block:
+	var part := k.box((a + b) * 0.5, Vector3(width, a.distance_to(b), width), col)
+	# Box Y axis follows the segment, including horizontal and diagonal braces.
+	var direction := (b - a).normalized()
+	part.quaternion = Quaternion(Vector3.UP, direction)
+	return part
+
+static func bench(k: Part2Kit, x: float, z: float) -> void:
+	for side in [-0.8, 0.8]:
+		k.box(Vector3(x + side, 0.3, z), Vector3(0.12, 0.6, 0.55), Color("56616f"))
+	for slat in 3:
+		k.box(Vector3(x, 0.62, z + (slat - 1) * 0.19), Vector3(2.1, 0.1, 0.15), Color("976b52"))
+	k.box(Vector3(x, 1.03, z - 0.28), Vector3(2.1, 0.38, 0.09), Color("976b52"))
+
+static func cover(k: Part2Kit, life: Node3D, x: float, model := "sandbags") -> void:
+	# Foreground cover stops projectiles, while the entire z=0 lane stays open
+	# for the player, heavy and rider. C uses the existing Game cover registry.
+	k.prop(model, Vector3(x, 0, 1.65), 0.8, 0, false, false)
+	k.solid(Vector3(x, 0.47, 1.65), Vector3(2.4, 0.94, 0.65))
+	life.cover_ranges.append(Vector2(x - 1.15, x + 1.15))
+	k.label("[C]", Vector3(x, 1.34, 1.7), 64, 0.006, Color("93c7ba"))
+
+func _ready() -> void:
+	call_deferred("_register_covers")
+
+func _register_covers() -> void:
+	for span in cover_ranges:
+		if not Game.covers.has(span):
+			Game.covers.append(span)
+
+func _exit_tree() -> void:
+	for span in cover_ranges:
+		Game.covers.erase(span)
+
+func _process(delta: float) -> void:
+	if not Game.part2 or Game.state != Game.State.PLAY or not is_instance_valid(Game.player):
+		return
+class_name Part2Kit
+extends RefCounted
+# Small building kit for the part-2 zones (Tajemství zmizelých krav). Everything goes under one parent node (Part2World), nothing is recorded for the
+# scenery bake of part 1, and nothing here exists until part 2 starts (Part2.build is lazy), so it costs the first part no draw calls.
+# Coordinates: x runs along the route (the hero walks +x), y is up, z is depth (the hero plane is z = 0, the camera sits at +z).
+
+var root: Node3D
+
+func _init(parent: Node3D) -> void:
+	root = parent
+
+func box(pos: Vector3, size: Vector3, color: Color, emission := Color.BLACK, energy := 0.0, outline := false) -> Block:
+	var b := Block.box(pos, size, color, emission, energy, outline)
+	root.add_child(b)
+	if energy == 0.0:
+		var kind := 0
+		var rough := 0.88
+		var metal := 0.0
+		if color.g > color.r * 1.06 and color.g > color.b * 1.06:
+			kind = 4
+			rough = 0.97
+		elif color in [Color("925e45"),Color("426b70"),Color("394b54"),Color("56616f"),Color("715048"),Color("2b3841")]:
+			kind = 7 if size.x > 4 and size.y > 1 else 6
+			rough = .62
+			metal = .45
+		elif color in [Color("51483d"),Color("a89570"),Color("63584b"),Color("65563f"),Color("806044"),Color("976b52"),Color("675448")]:
+			kind = 1
+			rough = 0.82
+		elif size.y < .15 and size.x > 4:
+			var neutral := maxf(color.r,maxf(color.g,color.b))-minf(color.r,minf(color.g,color.b)) < .055
+			kind = (3 if color.r < .42 else 0) if neutral else 4
+			rough = .94
+		var mat := Art.visual.material(color, rough, metal, kind)
+		if kind in [0, 1, 3]:      # flat painted / timber boxes get the same matte tile grain as the part-1 surfaces
+			var pick: Dictionary = TileClassify.classify(color, size, pos.x)
+			if pick.preset != "" and (kind != 3 or pick.preset == "factory_floor"):      # dark floor slabs: only the factory hall floor (2026-11-23)
+				mat = Art.visual.tiled(mat, pick.preset, pick.scale)
+		b.material_override = mat
+	# Slučování čte materiály povrchů, Block používá override.
+	# Po sestavení meshe v _ready zpřístupníme materiál i slučování Part 2.
+	b.set_surface_override_material(0, b.material_override)
+	return b
+
+func cyl(pos: Vector3, radius: float, length: float, color: Color, along_x := true, emission := Color.BLACK, energy := 0.0, shiny := false) -> Block:
+	var b := Block.cyl(pos, radius, length, color, along_x, emission, energy, shiny)
+	root.add_child(b)
+	b.set_surface_override_material(0, b.material_override)
+	return b
+
+# An invisible collider that stops the hero, aliens and bolts (a wall, a stack, a machine).
+func solid(center: Vector3, size: Vector3) -> Solid:
+	var s := Solid.make(center, size)
+	root.add_child(s)
+	return s
+
+# One of assets/models/*.glb standing at pos (origin on the floor). shadow=false for small or distant things (they are not redrawn into the shadow cascades).
+func prop(model: String, pos: Vector3, scale_f := 1.0, yaw_deg := 0.0, outline := true, shadow := true) -> Node3D:
+	var m := Art.model(model, outline)
+	if m == null:
+		return null
+	if not shadow or model in Art.NO_SHADOW_MODELS:
+		_no_shadow(m)
+	m.position = pos
+	m.scale = Vector3.ONE * scale_f
+	m.rotation_degrees.y = yaw_deg
+	root.add_child(m)
+	var box := OverlapFix.local_aabb(m)
+	if box.size.y > 0.0 and not "--no-overlapfix" in OS.get_cmdline_user_args():
+		box = _nudge_clear(m, model, box)
+	if record:
+		placed.append({"model": model, "aabb": box, "root": root})
+	return m
+
+# ---- clutter never stands inside the big props (Rich's playtest 2026-11-09: a milk churn in the tractor, a tyre in the hay, a crate in a lamp post ...)
+# Every placed prop is remembered with its box in the part-2 frame (the chunk groups only carry translations). A small prop (OverlapFix.CLUTTER) that would share more
+# than a third of its box with another prop slides along x until it is clear (up to 2 m); a big prop placed after the clutter pushes the clutter out instead as long as
+# that chunk has not been merged yet.
+static func reset_registry() -> void:
+	_reg.clear()
+	placed.clear()
+static var _reg := {}      # x bucket (20 m) -> Array of {model, box, node}
+
+func _offset() -> Vector3:
+	var o := Vector3.ZERO
+	var n: Node = root
+	while n is Node3D:
+		o += (n as Node3D).position
+		n = n.get_parent()
+	return o
+
+func _nudge_clear(m: Node3D, model: String, box: AABB) -> AABB:
+	var off := _offset()
+	var tree: bool = model in OverlapFix.TREES
+	var wb := AABB(box.position + off, box.size)
+	if tree:      # a tree counts as its trunk: crowns may hang over people and props
+		wb = AABB(Vector3(m.position.x - 0.5, m.position.y, m.position.z - 0.5) + off, Vector3(1.0, 3.0, 1.0))
+	var movable: bool = tree or model in OverlapFix.CLUTTER
+	var big: bool = not movable and box.size.y >= 0.7 and box.size.x * box.size.z >= 1.2
+	if movable:
+		var reach := 8.0 if tree else 2.0
+class_name ShipRooms
+# Gives the ship's rooms a face of their own (2026-11-22, Codex's review: the ship read as one long corridor of the same panels):
+# a coloured light wash per room (matching ShipDensity.ROOM_TONE) and a few "exhibits" the aliens took from the village,
+# each with a readable museum label. Built at the end of Part4Build.build; decorative only (no collision), along the back wall
+# (z -3.6 .. -4.8) so the lane stays free.
+
+const WASH := {"A": Color(0.55, 0.72, 1.0), "LAB": Color(0.45, 1.0, 0.72), "B": Color(0.78, 0.62, 1.0),
+	"TOWER": Color(1.0, 0.45, 0.35), "HALL": Color(1.0, 0.8, 0.5), "C": Color(1.0, 0.62, 0.32)}
+const WASH_STEP := 16.0
+
+# [model, route x, z, yaw, width it is fitted to, label]
+const EXHIBITS := [
+	["car_pink", 5134.0, -4.0, 0.0, 3.6, "EXPONÁT 1: POZEMSKÉ VOZIDLO\nrychlost: pomalá · hluk: velký"],
+	["phonebooth", 5244.0, -4.3, 0.0, 1.2, "EXPONÁT 2: KABINA PRO MLUVENÍ DO ZDI\nfunkce: neznámá"],
+	["trash_bin", 5248.0, -4.0, 0.4, 0.7, ""],
+	["haystack", 5492.0, -4.2, 0.0, 3.0, "KRMIVO PRO VZORKY\n(vzorky ho nejedí, když se na ně díváme)"],
+	["lamp", 5658.0, -4.4, 0.0, 0.9, "EXPONÁT 3: POZEMSKÉ SLUNCE, MALÉ\nvypínač nenalezen"],
+]
+
+static func build(k: Part2Kit) -> void:
+	var root := Node3D.new()
+	root.name = "ShipRooms"
+	k.root.add_child(root)
+	for r in ShipDensity.ROOMS:
+		_wash(root, float(r[0]), float(r[1]), float(r[2]), String(r[3]))
+	for e in EXHIBITS:
+		_exhibit(root, e)
+
+static func _wash(parent: Node3D, x0: float, x1: float, h: float, tag: String) -> void:
+	var col: Color = WASH.get(tag, Color.WHITE)
+	var x := x0 + WASH_STEP * 0.5
+	while x < x1:
+		var l := OmniLight3D.new()
+		l.light_color = col
+		l.light_energy = 3.0
+		l.omni_range = 17.0
+		l.omni_attenuation = 1.2
+		l.shadow_enabled = false
+		l.light_specular = 0.2
+		l.position = Vector3(x, h - 3.0, -3.2)
+		parent.add_child(l)
+		x += WASH_STEP
+
+static func _exhibit(parent: Node3D, e: Array) -> void:
+	var m := FlightScenery._fit_model(String(e[0]), float(e[4]))      # scaled to the width, centred on its origin
+	if m == null:
+		return
+	m.position.y += _half_height(m)      # stands on the floor
+	var x := float(e[1])      # the ship kit works in its own x (like ShipDensity)
+	var holder := Node3D.new()
+	holder.position = Vector3(x, 0.0, float(e[2]))
+	holder.rotation.y = float(e[3])
+	parent.add_child(holder)
+	holder.add_child(m)
+	if String(e[5]) == "":
+		return
+	# a low plinth ring and a museum label above it
+	var ring := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = float(e[4]) * 0.62
+	cyl.bottom_radius = float(e[4]) * 0.66
+	cyl.height = 0.06
+	ring.mesh = cyl
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.25, 0.9, 0.85)
+	mat.emission_enabled = true
+	mat.emission = Color(0.25, 0.9, 0.85)
+	mat.emission_energy_multiplier = 0.35
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = Vector3(x, 0.03, float(e[2]))
+	parent.add_child(ring)
+	var lbl := Label3D.new()
+	lbl.text = String(e[5])
+	lbl.font_size = 72
+	lbl.pixel_size = 0.005
+	lbl.outline_size = 18
+	lbl.modulate = Color(0.85, 1.0, 0.95)
+	lbl.outline_modulate = Color(0.02, 0.06, 0.08)
+	lbl.shaded = false
+	lbl.position = Vector3(x, 2.7, float(e[2]) + 1.4)      # in front of the wall pipes and pillars
+	parent.add_child(lbl)
+
+static func _half_height(n: Node3D) -> float:
+	var meshes: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		meshes.append(n)
+	var lo := INF
+	var hi := -INF
+	for mi: MeshInstance3D in meshes:
+		var b := mi.get_aabb()
+		var t := Transform3D.IDENTITY if mi == n else mi.transform
+		var p := mi.get_parent()
+		while mi != n and p != n and p is Node3D:
+			t = (p as Node3D).transform * t
+			p = p.get_parent()
+		b = t * b
+		lo = minf(lo, b.position.y)
+		hi = maxf(hi, b.end.y)
+	return (hi - lo) * 0.5 * n.scale.y if hi > lo else 0.0
+class_name Part4Build
+extends RefCounted
+# Part 4 "Talíř" (docs/DESIGN_part3_talir.md §3.7–3.9): the inside of the mother ship as a grey-box with emissive panels, built from Part2Kit boxes.
+# Route x 5000..5640, hero plane z = 0, scenery in negative z, the near side is open (cutaway) so the camera sees into every room.
+# Rooms from the landing deck to the bridge: deck (open sky) → corridor A → laboratory (the beam gun) → corridor B → reactor tower (three floors,
+# the way leads over the top) → cow hall → corridor C → bridge.
+# Part4Story owns the logic; this file only builds things and keeps the nodes it has to move in static vars.
+
+const X0 := 5000.0
+const ENGINE_LEN := 130.0      # the engine room added in front of the bridge (2026-11-09): everything from the bridge on moved this far
+const X1 := 5640.0 + ENGINE_LEN
+const DECK_X1 := 5060.0
+const AIRLOCK_X := 5057.0
+const LAB_X0 := 5150.0
+const LAB_X1 := 5232.0
+const WEAPON_X := 5176.0
+const TOWER_X0 := 5300.0
+const TOWER_X1 := 5400.0
+const HALL_X0 := 5400.0
+const HALL_X1 := 5502.0
+const COW_PANEL_X := 5424.0
+const DOOR_PANEL_X := 5484.0
+const HALL_DOOR_X := 5502.0
+const BRIDGE_X0 := 5540.0 + ENGINE_LEN
+const BRIDGE_DOOR_X := 5541.0 + ENGINE_LEN
+const BOSS_X := 5618.0 + ENGINE_LEN      # the commander's desk (its centre is BOSS_X - 1.2)
+const HELM_X := 5598.0 + ENGINE_LEN
+const HEAL_XS := [5142.0, 5290.0, 5600.0, 5536.0 + ENGINE_LEN]
+const ENG_X0 := HALL_X1 + 14.0      # the engine room's machinery (ShipEngine) fills this stretch of the long corridor C
+const ENG_X1 := BRIDGE_X0 - 36.0
+const WALL_H := 11.0
+
+const HULL := Color("3a3a4d")
+const PANEL := Color("54546b")
+const DARK := Color("2a313d")
+const FLOOR := Color("3a3a4d")
+const TEAL := Color("3fc7c4")
+const MAGENTA := Color("3fc7c4")
+const AMBER := Color("e0a040")
+const STRIPE := Color("e0a040")
+
+# The cloud sea in the bridge window: an unshaded sheet of lumpy cumulus far below the ship, warm and lit on the sun's side, violet in the hollows and
+# fading into the horizon haze (the colours of the flight's dusk, no textures).
+const CLOUD_SEA_SHADER := """
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 5; i++) {
+		v += a * noise(p);
+		p = p * 2.03 + vec2(7.3, 1.7);
+		a *= 0.5;
+	}
+	return v;
+}
+void fragment() {
+	vec2 q = wp.xz * 0.012;
+	float c = fbm(q + vec2(TIME * 0.004, 0.0));
+	float c2 = fbm(q * 2.6 + vec2(3.1, TIME * 0.006));
+	float bump = clamp(c * 0.75 + c2 * 0.35, 0.0, 1.0);
+	// light from the low sun: the side of a mound that faces it is bright
+	float lit = clamp((fbm(q + vec2(0.35, -0.5)) - c) * 5.0 + 0.55, 0.0, 1.0);
+	vec3 hollow = vec3(0.55, 0.43, 0.66);
+	vec3 top = vec3(1.0, 0.9, 0.82);
+	vec3 warm = vec3(1.0, 0.66, 0.46);
+	vec3 col = mix(hollow, mix(warm, top, smoothstep(0.35, 0.75, bump)), clamp(bump * 0.8 + lit * 0.5, 0.0, 1.0));
+	float dist = length(wp.xz - CAMERA_POSITION_WORLD.xz);
+	vec3 haze = vec3(1.0, 0.62, 0.42);
+	ALBEDO = mix(col, haze, smoothstep(250.0, 1500.0, dist));
+}
+
+exec
+/bin/bash -lc "file /home/deck/.local/bin/godot; cat /home/deck/.local/bin/godot | head; ls /opt | head; ls ~/.local/share | head; rg -n 'intersect_ray\\(' scripts | head; rg -n 'func merge_static|func _collect' scripts/art.gd; sed -n '35,80p' scripts/part2/zones/detail_pass.gd; nl -ba scripts/birds.gd | sed -n '835,900p'; nl -ba scripts/dev/blink_probe.gd | tail -35" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+/home/deck/.local/bin/godot: POSIX shell script, ASCII text executable
+#!/bin/sh
+# flatpak Godot as a plain `godot` (tools/*.py and tools/record.sh call it by name)
+exec flatpak run --filesystem=/tmp --filesystem=home org.godotengine.Godot "$@"
+rocm
+BeamNG
+Steam
+Trash
+applications
+ark
+baloo
+blender_mcp-src
+claude
+claude-in-firefox
+containers
+scripts/enemy.gd:437:	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+scripts/enemy.gd:589:		var hit := space.intersect_ray(q)
+scripts/enemy.gd:609:	var clear: bool = free.size() > 0 and free[0] >= 1.0 and space.intersect_ray(ray).is_empty() and space.intersect_shape(sq, 1).is_empty()
+scripts/enemy.gd:637:	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+scripts/enemy.gd:781:	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+scripts/projectile.gd:98:	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+scripts/player.gd:547:		var r := space.intersect_ray(query)
+scripts/player.gd:687:		var r := space.intersect_ray(query)
+scripts/spawner.gd:153:	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(sx, 14.0, 0), Vector3(sx, -2.0, 0), 1))
+scripts/spawner.gd:173:	var hit := space.intersect_ray(q)
+526:static func merge_static(root: Node3D, keep: Array) -> void:
+560:static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Dictionary, gone: Array[Node]) -> void:
+const FEEDER_Z := [-3.9, -5.4, -6.9]
+
+static func set_amp(amp: float) -> void:      # part 3 (P3Details) reuses the fills over its own stretches
+	_amp = amp
+
+static func _y(x: float, z: float) -> float:
+	return Nature.height(x, z, _amp) if _amp > 0.0 else 0.0
+
+static func _run(k: Part2Kit, title: String, x0: float, x1: float, seed_base: int, fill: Callable) -> void:
+	var i := 0
+	var x := x0
+	while x < x1:
+		var d := Life.chunk(k, "%s%d" % [title, i])
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_base + i * 7919
+		fill.call(d, rng, x, minf(x + CHUNK, x1))
+		_lane(d, rng, x, minf(x + CHUNK, x1))
+		Life.finish(d)
+		x += CHUNK
+		i += 1
+
+# Flat scraps lying on the travel lane itself: paper, cans, leaves. No height, nothing to trip on or to hide behind.
+static func _lane(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+	var x := xa + 0.5
+	while x < xb:
+		litter(d, rng, x, _rx(rng, -2.2, 2.0), 2, 1.2)
+		x += _rx(rng, 2.0, 3.6)
+
+static func _rx(rng: RandomNumberGenerator, a: float, b: float) -> float:
+	return rng.randf_range(a, b)
+
+static func _tilt(b: Node3D, rng: RandomNumberGenerator, yaw := 180.0) -> void:
+	b.rotation_degrees.y = rng.randf_range(-yaw, yaw)
+
+# ------------------------------------------------------------ small things
+# A scrap of paper, a bottle, a can, a cigarette pack on the ground.
+static func litter(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float, n := 4, spread := 1.6) -> void:
+	for i in n:
+		var p := Vector3(x + _rx(rng, -spread, spread), 0, z + _rx(rng, -0.7, 0.7))
+		p.y = _y(p.x, p.z)
+		var c: Color = LITTER[rng.randi() % LITTER.size()]
+		match rng.randi() % 4:
+			0:
+				var s := d.box(p + Vector3(0, 0.02, 0), Vector3(_rx(rng, 0.12, 0.3), 0.012, _rx(rng, 0.1, 0.22)), c)
+				_tilt(s, rng)
+			1:
+   835					var save := b.pos
+   836					b.pos = pos
+   837					_write(b)
+   838					b.pos = save
+   839					if b.t > b.dur or not active:
+   840						_finch_next(b, hp)
+   841						b.st = S_FLY
+   842						b.t = 0.0
+   843						b.fold = 0.0
+   844				S_FLY:
+   845					var d := _finch_leg(b) - b.pos
+   846					var dist := (b.wp - b.pos).length()
+   847					if dist < 0.4:
+   848						b.pos = b.wp
+   849						if not active:
+   850							_hide(b)
+   851							b.gone = _p2_t + 6.0
+   852							continue
+   853						b.st = S_PERCH
+   854						b.t = 0.0
+   855						b.dur = _rng.randf_range(1.5, 4.5)
+   856						b.pitch = 0.0
+   857						b.bank = 0.0
+   858						b.look_to = _rng.randf_range(-0.3, 0.3)
+   859						b.yaw = 0.0 if _rng.randf() < 0.5 else PI
+   860					else:
+   861						var v := d.normalized() * b.fspeed
+   862						b.pos += v * dt
+   863						b.yaw = 0.0 if v.x >= 0.0 else PI
+   864						b.pitch = clampf(atan2(v.y, absf(v.x) + 0.3), -0.8, 0.8)
+   865						b.bank = 0.0
+   866						b.fold = 0.0
+   867						b.wing = sin(_p2_t * 30.0 + b.ph) * 0.9
+   868						b.head = 0.0
+   869						_write(b)
+   870				S_FLEE:
+   871					_flee_step(b, dt)
+   872					if b.st == S_FLEE:
+   873						_write(b)
+   874					else:
+   875						b.gone = _p2_t + 14.0
+   876	
+   877	# The trees' first row stands at z -9..-5 and its crowns reach out to about -4 (zone_forest.gd): a finch never flies straight from perch to
+   878	# perch through them (2026-11-30, Rich: the birds flew through the trees). It first comes out to FINCH_FRONT_Z, flies along the path in front
+   879	# of the trees and turns in to the perch (a marker pole top or a log, both in clearings) only for the last metre.
+   880	const FINCH_FRONT_Z := -1.9
+   881	
+   882	func _finch_leg(b: Bird) -> Vector3:
+   883		var dx := b.wp.x - b.pos.x
+   884		if absf(dx) < 1.4 or b.wp.z > FINCH_FRONT_Z - 0.2:
+   885			return b.wp      # the last stretch: straight in
+   886		if b.pos.z < FINCH_FRONT_Z - 0.4:      # still among the trees: out to the front first, barely moving along
+   887			return Vector3(b.pos.x + signf(dx) * 0.6, maxf(b.pos.y, 2.2), FINCH_FRONT_Z)
+   888		return Vector3(b.wp.x, clampf(b.wp.y, 2.2, 5.5), FINCH_FRONT_Z)
+   889	
+   890	# The next perch of a finch: near the hero (the forest edge, in front of the first row of trees); away off screen when the zone is left.
+   891	func _finch_next(b: Bird, hp: Vector3) -> void:
+   892		var side := 1.0 if _rng.randf() < 0.5 else -1.0
+   893		if not _forest_active(hp):
+   894			b.wp = Vector3(hp.x + 60.0, _rng.randf_range(4.0, 8.0), -5.0)
+   895			b.fspeed = 11.0
+   896			return
+   897		# only real perches: the tops of the marker poles (forest_details.gd) and the log covers beside the path, never an empty spot in the air
+   898		# the perches are listed in route x; the birds fly in world x (frame B of the forest lies ~1200 m further: 2026-11-30 the finches
+   899		# headed for the route x, never arrived and crossed the whole forest through the trees)
+   900		var want := hp.x + side * _rng.randf_range(3.0, 20.0)
+    82		var from := cam.project_ray_origin(px)
+    83		var dir := cam.project_ray_normal(px)
+    84		var hits: Array = []
+    85		var tri_cache := {}
+    86		for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+    87			var gi := n as GeometryInstance3D
+    88			if not gi.is_visible_in_tree():
+    89				continue
+    90			var mesh: Mesh = null
+    91			var xforms: Array[Transform3D] = []
+    92			if gi is MeshInstance3D:
+    93				mesh = (gi as MeshInstance3D).mesh
+    94				xforms.append(gi.global_transform)
+    95			elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+    96				var mm := (gi as MultiMeshInstance3D).multimesh
+    97				mesh = mm.mesh
+    98				for i in mini(mm.instance_count, 20000):
+    99					xforms.append(gi.global_transform * mm.get_instance_transform(i))
+   100			if mesh == null:
+   101				continue
+   102			if not tri_cache.has(mesh):
+   103				tri_cache[mesh] = mesh.generate_triangle_mesh()
+   104			var tm: TriangleMesh = tri_cache[mesh]
+   105			if tm == null:
+   106				continue
+   107			for i in xforms.size():
+   108				var inv := xforms[i].affine_inverse()
+   109				var r: Dictionary = tm.intersect_ray(inv * from, (inv.basis * dir).normalized())
+   110				if not r.is_empty():
+   111					var wp: Vector3 = xforms[i] * Vector3(r.position)
+   112					hits.append([from.distance_to(wp), "%s%s %s at %s" % [gi.get_path(), (" #%d" % i) if xforms.size() > 1 else "", gi.get_class(), wp]])
+   113		hits.sort_custom(func(a, b): return a[0] < b[0])
+   114		print("PICK %s: %d hits" % [at, hits.size()])
+   115		for h in hits.slice(0, 8):
+   116			print("PICK   %.1f m  %s" % [h[0], h[1]])
+
+exec
+/bin/bash -lc "find /var/lib/flatpak ~/.local/share/flatpak -type f -name godot 2>/dev/null | head; ls ~/.local/share/flatpak/app/org.godotengine.Godot/current/active/files/bin/ 2>/dev/null; ls /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/ 2>/dev/null; rg -n 'class_name AlienScript|knows_all|func apply|func label' scripts/part4 scripts/part2/part2_kit.gd; sed -n '520,630p' scripts/art.gd; nl -ba scripts/part4/ship_details.gd | sed -n '158,185p'" in /home/deck/projekty/village-invasion
+ succeeded in 1750ms:
+/var/lib/flatpak/app/org.godotengine.Godot/x86_64/stable/b72e3b1b6a0f27593bc9f74025d175ad2e0975b36e390e598c847778090ce2b0/files/bin/godot
+godot
+godot-bin
+scripts/part2/part2_kit.gd:174:func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1), board := Vector2.ZERO) -> Label3D:
+scripts/part4/alien_script.gd:1:class_name AlienScript
+scripts/part4/alien_script.gd:43:static func apply(l: Label3D) -> Label3D:
+scripts/part4/alien_script.gd:72:	var all := knows_all()
+scripts/part4/alien_script.gd:96:static func knows_all() -> bool:
+scripts/part4/alien_script.gd:100:	return knows_all() or learned.contains(letter.to_upper())
+scripts/part4/alien_script.gd:128:static func labels() -> Array[Label3D]:
+scripts/part4/part4_story.gd:449:		if AlienScript.knows_all():      # the side quest „Slabikář“ is done: Kája can read the certificate on the wall
+scripts/part4/alien_primer.gd:343:	if not AlienScript.knows_all():
+	var back := root.get_node_or_null("ArmB") as Node3D
+	if back:
+		back.visible = true
+
+# Bakes every mesh below `root` that is not part of (or inside) one of the `keep` nodes into one mesh with one surface per
+# material: a villager has ~100 surfaces, but only ~16 distinct materials. `keep` are the animated pivots; hidden nodes are dropped.
+static func merge_static(root: Node3D, keep: Array) -> void:
+	# Keep instanced leaves when the source trunk meshes are merged/freed.
+	for leaf:MultiMeshInstance3D in root.find_children("*","MultiMeshInstance3D",true,false):
+		var parent:Node=leaf
+		var protected:=false
+		var xf:=Transform3D.IDENTITY
+		while parent!=root:
+			if parent in keep or (parent is Node3D and not parent.visible):protected=true;break
+			if parent is Node3D:xf=parent.transform*xf
+			parent=parent.get_parent()
+			if parent==null:protected=true;break
+		if not protected and leaf.get_parent()!=root:
+			leaf.reparent(root,false)
+			leaf.transform=xf
+	var buckets := {}      # material -> SurfaceTool
+	var gone: Array[Node] = []
+	_collect_static(root, Transform3D.IDENTITY, keep, buckets, gone)
+	if buckets.is_empty():
+		return
+	var am := ArrayMesh.new()
+	var mats: Array = []
+	for mat in buckets:
+		(buckets[mat] as SurfaceTool).commit(am)
+		mats.append(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "Merged"
+	mi.mesh = am
+	for i in mats.size():
+		mi.set_surface_override_material(i, mats[i])      # set_flash() works on the override materials
+	root.add_child(mi)
+	for g in gone:
+		g.get_parent().remove_child(g)
+		g.queue_free()
+
+static func _collect_static(n: Node3D, xf: Transform3D, keep: Array, buckets: Dictionary, gone: Array[Node]) -> void:
+	for c in n.get_children():
+		if not (c is Node3D) or c in keep or not (c as Node3D).visible or (c is Skeleton3D):
+			continue
+		var cx := xf * (c as Node3D).transform
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).skin == null:
+			var mi := c as MeshInstance3D
+			if mi is Block:
+				VisualWorld.freeze_block(mi)
+			for si in mi.mesh.get_surface_count():
+				var mat: Material = mi.material_override
+				if mat == null:
+					mat = mi.get_surface_override_material(si)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(si)
+				if not buckets.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					st.set_material(mat)
+					buckets[mat] = st
+				(buckets[mat] as SurfaceTool).append_from(mi.mesh, si, cx)
+			c.visible = false
+			gone.append(c)
+		_collect_static(c, cx, keep, buckets, gone)
+
+static func _restyle(n: Node, outline: bool, thin := false) -> void:
+	if n.has_meta("tripo_body"):
+		return # Tripo keeps its baked PBR maps and hit-flash material.
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if String(mi.name).begins_with("screen") or String(mi.name) == "tvscreen":
+			var bb := mi.mesh.get_aabb()
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, monoscope(Vector2(bb.size.x, bb.size.y) * 0.5, Vector2(bb.get_center().x, bb.get_center().y), float(abs(hash(String(n.name))) % 100) / 10.0))
+			return
+		for wp in WINDOW_PANES:
+			if String(mi.name).begins_with(wp):
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				for s in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, _tvwin_mat)
+				return
+		for s in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(s)
+			if _building and src is StandardMaterial3D and String(src.resource_name) == "glass":
+				if _tvwin_mat == null:
+					_tvwin_mat = ShaderMaterial.new()
+					_tvwin_mat.shader = _tvwin
+				mi.set_surface_override_material(s, _tvwin_mat)
+			elif src is StandardMaterial3D and String(src.resource_name).begins_with("pat|"):
+				mi.set_surface_override_material(s, fabric(String(src.resource_name), outline))
+			elif src is StandardMaterial3D and (src as StandardMaterial3D).albedo_texture != null and not String(mi.name).begins_with("screen"):
+				mi.set_surface_override_material(s, painted((src as StandardMaterial3D).albedo_texture, outline))
+			elif src is StandardMaterial3D and thin and _is_face_part(String(src.resource_name)):
+				var fm := src as StandardMaterial3D
+				mi.set_surface_override_material(s, toon(fm.albedo_color, fm.emission if fm.emission_enabled else Color.BLACK, fm.emission_energy_multiplier if fm.emission_enabled else 0.0, false))
+			elif src is StandardMaterial3D:
+				var sm := src as StandardMaterial3D
+				var em := sm.emission if sm.emission_enabled else Color.BLACK
+				var energy := sm.emission_energy_multiplier if sm.emission_enabled else 0.0
+				if energy < 0.5 and (sm.metallic >= 0.3 or sm.roughness <= 0.35) and not sm.vertex_color_use_as_albedo and not String(sm.resource_name).contains("vertex"):
+					mi.set_surface_override_material(s, shiny(sm.albedo_color, sm.metallic * 0.9, maxf(sm.roughness, 0.1), em, energy, outline))
+				else:
+					var col := sm.albedo_color
+					if String(sm.resource_name) == "MAT_leaf" and not sm.vertex_color_use_as_albedo and col.r > 0.95 and col.g > 0.95 and col.b > 0.95:
+						col = Color(0.27, 0.5, 0.24)      # a few kit models (hedge, flowerbed) shipped a white leaf material without vertex colours
+					# Finished invaders carry their own palette, including skin / armor separation.
+					if _tint_hue >= 0.0 and energy < 0.5 and col.s > 0.12 and not String(sm.resource_name).begins_with("invader_"):
+						col = Color.from_hsv(_tint_hue, col.s, col.v)
+					mi.set_surface_override_material(s, toon(col, em, energy, outline and energy < 0.5 and not String(sm.resource_name).contains("leafcard"), CHAR_OUTLINE if thin else 0.0, sm.vertex_color_use_as_albedo or String(sm.resource_name).contains("vertex"), sm.vertex_color_is_srgb))
+   158			kind = next
+   159			var piece := ""
+   160			if not special.is_empty() and (i % 3 != 2 or tag == "B") and not (tag == "A" and absf(x + 5.0 - (x0 + 44.0)) < 4.5) and not _near_exhibit(x + 5.0):      # not in front of the notice board or an exhibit      # A: two special bays, then an ordinary one; B: loot all the way
+   161				piece = special.pop_front()
+   162			# lamps by the ribs, a vent in the floor every other bay, clutter at the wall's foot
+   163			life.lamp(lk, Vector3(x + 0.6, 2.0, -5.55), [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA][i % 3], 1.5 + (i % 3) * 0.9)
+   164			if i % 2 == 0:
+   165				_vent(k, d, x + 3.0, -3.4)
+   166			# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel (A and B: not in every bay, the special pieces need room)
+   167			if tag == "C" or (piece == "" and i % 2 == 0):
+   168				d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
+   169				d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
+   170				d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
+   171			if piece != "" or _near_exhibit(x + 5.0) or (tag == "C" and x + 5.0 > Part4Build.ENG_X1):      # the exhibits and the portraits by the bridge stay clear
+   172				kind = -2
+   173				if tag == "A":
+   174					_crew_piece(d, x + 5.0, piece, rng)
+   175				else:
+   176					_loot_piece(d, x + 5.0, piece)
+   177			match kind:
+   178				-2:
+   179					pass
+   180				0:
+   181					_crates(d, x + 5.0 + rng.randf_range(-0.6, 0.6), -4.6, 3 + rng.randi() % 4, ["ZEMĚ – KRÁVY\nNEKLOPIT", "ZEMĚ – SENO\nSUCHÉ", "VZORKY Č. %d\nKŘEHKÉ" % rng.randi_range(2, 40)][rng.randi() % 3])
+   182				1:
+   183					# the janitor's cart: a bucket, a mop and a bin bag
+   184					d.box(Vector3(x + 5.5, 0.45, -4.4), Vector3(1.2, 0.7, 0.7), Color("6a8a9a"))
+   185					d.cyl(Vector3(x + 5.2, 0.95, -4.4), 0.25, 0.4, Color("e0c050"), false)
+
+exec
+/bin/bash -lc '/var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin --headless --path . --script /tmp/check_triangle.gd 2>&1 | head -35' in /home/deck/projekty/village-invasion
+ succeeded in 311ms:
+Fontconfig warning: We will not regenerate the cache because some cache files were generated by a newer version (0x2012003) of Fontconfig. Please regenerate the cache with the latest version of Fontconfig to avoid any unexpected behavior. (current version: 0x2012002)
+ERROR: Failed to open 'user://logs/godot2026-11-30T08.02.31.log'.
+   at: copy (core/io/dir_access.cpp:429)
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.1.stable.flathub (a13da4feb8d8aefc283c3763d33a2f170a18d541)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 55a0e5c6b000
+
+[1] 7f370c23e270 (libc.so.6+3e270) - /usr/lib/libc.so.6(+0x3e270) [0x7f370c23e270]
+[2] 55a0ebab7110 (main+5e4c110) - /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin(+0x5e4c110) [0x55a0ebab7110]
+[3] 55a0eb5c391b (main+595891b) - /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin(+0x595891b) [0x55a0eb5c391b]
+[4] 55a0e6545d0d (main+8dad0d) - /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin(+0x8dad0d) [0x55a0e6545d0d]
+[5] 55a0e63f35a7 (main+7885a7) - /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin(+0x7885a7) [0x55a0e63f35a7]
+[6] 7f370c227741 (libc.so.6+27741) - /usr/lib/libc.so.6(+0x27741) [0x7f370c227741]
+[7] 7f370c227879 (libc.so.6+27879) - /usr/lib/libc.so.6(__libc_start_main+0x89) [0x7f370c227879]
+[8] 55a0e6472345 (main+807345) - /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin(+0x807345) [0x55a0e6472345]
+-- END OF C++ BACKTRACE --
+================================================================
+
+exec
+/bin/bash -lc 'mkdir -p /tmp/godothome /tmp/godotconfig /tmp/godotcache; HOME=/tmp/godothome XDG_DATA_HOME=/tmp/godothome XDG_CONFIG_HOME=/tmp/godotconfig XDG_CACHE_HOME=/tmp/godotcache /var/lib/flatpak/app/org.godotengine.Godot/current/active/files/bin/godot-bin --headless --path . --script /tmp/check_triangle.gd 2>&1 | head -30' in /home/deck/projekty/village-invasion
+ succeeded in 1132ms:
+Godot Engine v4.7.1.stable.flathub.a13da4feb - https://godotengine.org
+
+RESULT { "position": (0.0, 0.0, 0.5), "normal": (0.0, 0.0, 1.0), "face_index": 1 } TYPE 27
+MISS {  } TYPE 27
+
+mcp: hindsight/recall (failed)
+tool call error: tool call failed for `hindsight/recall`
+
+Caused by:
+    timed out awaiting tools/call after 120s
+exec
+/bin/bash -lc "sed -n '180,215p' scripts/part4/ship_details.gd; sed -n '175,195p' scripts/part2/part2.gd; sed -n '1,155p' scripts/part4/alien_script.gd; sed -n '174,225p' scripts/part2/part2_kit.gd; sed -n '410,475p' <(git show 7319bd6:scripts/part4/part4_story.gd); rg -n 'world_x\\(|route_x\\(' scripts/part2/part2.gd" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+			0:
+				_crates(d, x + 5.0 + rng.randf_range(-0.6, 0.6), -4.6, 3 + rng.randi() % 4, ["ZEMĚ – KRÁVY\nNEKLOPIT", "ZEMĚ – SENO\nSUCHÉ", "VZORKY Č. %d\nKŘEHKÉ" % rng.randi_range(2, 40)][rng.randi() % 3])
+			1:
+				# the janitor's cart: a bucket, a mop and a bin bag
+				d.box(Vector3(x + 5.5, 0.45, -4.4), Vector3(1.2, 0.7, 0.7), Color("6a8a9a"))
+				d.cyl(Vector3(x + 5.2, 0.95, -4.4), 0.25, 0.4, Color("e0c050"), false)
+				d.cyl(Vector3(x + 6.0, 1.3, -4.4), 0.03, 2.0, Color("c9d0da"), false).rotation_degrees.z = 12
+				d.box(Vector3(x + 6.2, 0.3, -4.3), Vector3(0.6, 0.6, 0.5), Color("1c2028"))
+			2:
+				if rng.randf() < 0.5:
+					_screen(d, x + 5.0, 2.9, "PLÁN SBĚRU\n112 %" if tag != "C" else "KURZ: DOMŮ", 3.2, 1.7)
+			_:
+				# a stolen tractor tyre and a stack of milk churns from the farm
+				var t := d.cyl(Vector3(x + 5.0, 0.6, -4.6), 0.6, 0.35, Color("26282a"), false)
+				t.rotation_degrees.x = 90
+				for j in 3:
+					D.milk_can(d, Vector3(x + 6.4 + j * 0.42, 0.0, -4.5 + (j % 2) * 0.3))
+		# low flat things in front: floor plates, a dropped tool, coolant puddles
+		var fz := 3.2 + rng.randf_range(0.0, 1.2)
+		d.box(Vector3(x + 2.0, 0.015, fz), Vector3(1.6, 0.03, 1.0), Color("2e3542"))
+		if rng.randf() < 0.5:
+			D.puddle(d, Vector3(x + 7.0, 0.0, fz), rng.randf_range(0.5, 0.9), Color("1d4a52"))
+		x += rng.randf_range(6.0, 9.0)
+		i += 1
+	if tag == "B":      # hay strewn along the corridor towards the hall
+		for j in 30:
+			var hx := x0 + rng.randf_range(2.0, x1 - x0 - 2.0)
+			d.box(Vector3(hx, 0.02, rng.randf_range(-3.0, 3.8)), Vector3(0.5, 0.02, 0.05), HAY).rotation.y = rng.randf_range(0, PI)
+		_screen(d, x0 + 34.0, 7.0, "OBSAZENOST HALY\nŽ-1: 80 KS", 3.0, 1.4, Part4Build.AMBER)
+	if tag == "C":
+		_bridge_approach(d, Part4Build.ENG_X1 + 2.0, x1)
+	if tag == "A":
+		# the notice board of the crew
+		d.box(Vector3(x0 + 44.0, 2.6, -5.5), Vector3(3.2, 2.0, 0.08), Color("8a6a46"))
+		AlienScript.apply(d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0")))
+	Life.finish(d)
+	if r < FIELD_B1:
+		return (r - FIELD_B0) * FIELD_EXTRA / (FIELD_B1 - FIELD_B0)
+	return FIELD_EXTRA
+
+static func world_x(x: float) -> float:
+	return phys_x(x) + field_shift(x) + FRAME_B_X if x >= JUNCTION_X else x
+
+# Inverse of world_x. `u` is frame B's local x with FRAME_B_X taken off, i.e. fields' physical x up to FIELD_B1 + FIELD_EXTRA.
+static func route_x(x: float) -> float:
+	if x < JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS:
+		return x
+	var u := x - FRAME_B_X
+	if u < FIELD_B0:
+		return route_of(u)
+	if u < FIELD_B1 + FIELD_EXTRA:
+		return FIELD_B0 + (u - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+	return route_of(u - FIELD_EXTRA)
+
+# Physical x in the fields' holder (frame B, 1485 .. 1548 + FIELD_EXTRA) -> route x of the fights, rests and the like placed there.
+static func route_of_field_b(px: float) -> float:
+	return FIELD_B0 + (px - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+class_name AlienScript
+extends RefCounted
+# The writing of the mother ship's crew (assets/fonts/alien_script.ttf, built by tools/alien_font/make_alien_font.py): an original "ring script" that
+# is a substitution cipher of the Czech alphabet. The code keeps the Czech text; a Label3D that goes through apply() draws it in this script,
+# so anyone who finds the key (docs/alien_script.md) can read the ship. Humans' own signs on the ship (the Čmelák) stay in the normal font.
+# The script can be learned (side quest „Slabikář“, AlienPrimer, 2026-11-30): every glyph is also in the font's private-use area, and a label
+# gets the game's normal font with the script as its fallback. Letters the hero knows are written as Czech letters, the others as private-use
+# characters (drawn by the fallback), so one sign can be half read. learn() re-writes every registered label.
+# Dev: `-- --no-alien-script` draws the old Czech texts (before/after pictures from the same build), `--alien-learned=AEOMLS` (or `all`).
+
+const FONT_PATH := "res://assets/fonts/alien_script.ttf"
+const GLYPH_PX := 72          # labels are rendered at this font size for crisp strokes; pixel_size is scaled down to keep the world size
+const HIGH := "–—↑→▮▯●"       # characters above U+0FFF that have a glyph: their private-use code is 0xF000 + index (make_alien_font.py: pua())
+# A letter with diacritics is learned with its base letter (the script writes it as the base glyph plus a mark).
+const BASE := {"Á": "A", "Č": "C", "Ď": "D", "É": "E", "Ě": "E", "Í": "I", "Ň": "N", "Ó": "O", "Ř": "R", "Š": "S", "Ť": "T", "Ú": "U", "Ů": "U", "Ý": "Y", "Ž": "Z"}
+const ALPHABET := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+static var learned := ""      # base letters (upper case) and "#" for the digits; ALPHABET + "#" + "." = everything, punctuation too
+static var _font: Font
+static var _mixed: FontVariation
+static var _tried := false
+static var _labels: Array[WeakRef] = []
+
+static func font() -> Font:
+	if not _tried:
+		_tried = true
+		if ResourceLoader.exists(FONT_PATH):
+			_font = load(FONT_PATH) as Font
+		if _font == null and FileAccess.file_exists(FONT_PATH):      # not imported yet (fresh checkout, .import is git-ignored)
+			var f := FontFile.new()
+			f.data = FileAccess.get_file_as_bytes(FONT_PATH)
+			_font = f
+		if _font != null:
+			_mixed = FontVariation.new()
+			_mixed.base_font = ThemeDB.fallback_font
+			_mixed.fallbacks = [_font]
+	return _font
+
+static func off() -> bool:
+	return OS.get_cmdline_user_args().has("--no-alien-script")
+
+# Puts a label into the alien script, keeping its size in the world. Returns the label so calls can be wrapped around a creation.
+static func apply(l: Label3D) -> Label3D:
+	if font() == null or l == null or off():
+		return l
+	_dev_learned()
+	if l.font != null:      # a label with a font of its own keeps it as the Czech face
+		var own := FontVariation.new()
+		own.base_font = l.font
+		own.fallbacks = [_font]
+		l.font = own
+	else:
+		l.font = _mixed
+	var k := maxf(1.0, float(GLYPH_PX) / float(l.font_size))
+	l.font_size = int(round(l.font_size * k))
+	l.pixel_size = l.pixel_size / k
+	l.outline_size = mini(l.outline_size, 5)
+	set_text(l, l.text)
+	_labels.append(weakref(l))
+	return l
+
+# Changes the Czech text of a label that went through apply().
+static func set_text(l: Label3D, text: String) -> void:
+	if l.has_meta("alien_text") or l.font == _mixed or (l.font is FontVariation and (l.font as FontVariation).fallbacks.has(_font)):
+		l.set_meta("alien_text", text)
+		l.text = encode(text)
+	else:
+		l.text = text
+
+# The text as the hero can read it: known letters stay, the rest become the script's private-use characters.
+static func encode(text: String) -> String:
+	var all := knows_all()
+	var out := ""
+	for ch in text:
+		if all or ch == " " or ch == "\n":
+			out += ch
+			continue
+		var up := ch.to_upper()
+		var key: String = BASE.get(up, up)
+		var known := false
+		if key.length() == 1 and ALPHABET.contains(key):
+			known = learned.contains(key)
+		elif ch >= "0" and ch <= "9":
+			known = learned.contains("#")
+		var c := ch.unicode_at(0)
+		if known:
+			out += ch
+		elif c < 0x1000:
+			out += char(0xE000 + c)
+		elif HIGH.contains(ch):
+			out += char(0xF000 + HIGH.find(ch))
+		else:
+			out += ch
+	return out
+
+static func knows_all() -> bool:
+	return learned.contains(".")
+
+static func knows(letter: String) -> bool:
+	return knows_all() or learned.contains(letter.to_upper())
+
+# Teaches letters ("#" = the digits, "." = punctuation, the last page) and re-writes every sign. Returns how many were new.
+static func learn(letters: String) -> int:
+	var n := 0
+	for ch in letters.to_upper():
+		if not learned.contains(ch):
+			learned += ch
+			n += 1
+	if n > 0:
+		refresh()
+	return n
+
+static func forget() -> void:
+	learned = ""
+	refresh()
+
+static func refresh() -> void:
+	var keep: Array[WeakRef] = []
+	for w in _labels:
+		var l := w.get_ref() as Label3D
+		if l == null or not is_instance_valid(l):
+			continue
+		keep.append(w)
+		l.text = encode(String(l.get_meta("alien_text", l.text)))
+	_labels = keep
+
+# All labels that are alive now (the primer flashes the ones in view when letters are learned).
+static func labels() -> Array[Label3D]:
+	var out: Array[Label3D] = []
+	for w in _labels:
+		var l := w.get_ref() as Label3D
+		if l != null and is_instance_valid(l):
+			out.append(l)
+	return out
+
+static var _dev_done := false
+static func _dev_learned() -> void:
+	if _dev_done:
+		return
+	_dev_done = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--alien-learned="):
+			var v := a.trim_prefix("--alien-learned=")
+			learned = ALPHABET + "#." if v == "all" else v.to_upper()
+func label(text: String, pos: Vector3, font_px := 96, px_size := 0.0035, color := Color(1, 1, 1), outline := Color(0.1, 0.05, 0.1), board := Vector2.ZERO) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.position = pos
+	l.font_size = font_px
+	l.pixel_size = px_size
+	l.modulate = color
+	l.outline_modulate = outline
+	l.outline_size = 10
+	l.shaded = false
+	l.double_sided = false
+	root.add_child(l)
+	SignFit.fit(l, root, board)
+	return l
+
+# A light for a lamp, a window or a fire. Keep these few: the shadowless omnis still cost on a busy scene (max ~4 near the hero).
+func light(pos: Vector3, color: Color, energy := 1.6, range_m := 10.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = range_m
+	l.shadow_enabled = false
+	root.add_child(l)
+	return l
+
+# The walkable floor of a stretch: a collider (top at y = 0) and a coloured slab, a little deeper than the hero plane so the camera never sees the void.
+# rough_amp > 0 (the bumpy field and forest stretches, see Nature.height): the collider follows the terrain instead of a flat slab.
+func ground(x0: float, x1: float, color: Color, z_back := -22.0, z_front := 12.0, rough_amp := 0.0) -> Block:
+	if rough_amp > 0.0:
+		preload("res://scripts/part2/zones/nature.gd").lane_collider(root, x0, x1, rough_amp)
+	else:
+		solid(Vector3((x0 + x1) / 2.0, -0.5, 0.0), Vector3(x1 - x0, 1.0, 14.0))
+	return box(Vector3((x0 + x1) / 2.0, -0.04, (z_back + z_front) / 2.0), Vector3(x1 - x0, 0.08, z_front - z_back), color)
+
+func _no_shadow(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_shadow(c)
+
+# Soft ground detail without volumetrics or another light. Keep outside static
+# batches (transparent surfaces need their own small bounds for sorting).
+func ground_haze(pos: Vector3, span: Vector2, tint: Color) -> MeshInstance3D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray([tint, Color(tint, tint.a * 0.65), Color(tint, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1, 0.5)
+		Part4Build.weapon_prop.rotation.y += delta * 1.2
+	var x := Part2.route_x(player.global_position.x)
+	var room := 0
+	for i in ROOMS.size():
+		if x >= float(ROOMS[i][0]):
+			room = i
+	main._zone = level.zone_at(x)      # Main must not announce the airfield's zone name over the ship's rooms
+	if room != _room:
+		_room = room
+		Game.zone_changed.emit(String(ROOMS[room][1]))
+	if not airlock_open and x >= Part4Build.AIRLOCK_X - 6.0:      # the airlock opens when Kája walks up to it, aliens or not
+		airlock_open = true
+		Sfx.play("door", -4.0, 0.7)
+		Part4Build.set_door(Part4Build.airlock_doors, Part4Build.airlock_solid, true)
+	if not boss_started and not boss_done and hall_open and x >= Part4Build.BRIDGE_X0 + 6.0 and not player.locked:
+		_start_boss()
+
+func _start_boss() -> void:
+	boss_started = true
+	_busy = true
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	director.set_physics_process(false)
+	Part4Build.set_door(Part4Build.bridge_doors, Part4Build.bridge_solid, false)
+	Sfx.play("door", -4.0, 0.6)
+	cam.focus_active = true
+	cam.focus_pos = Vector2(Part2.world_x(Part4Build.BOSS_X - 12.0), 2.6)
+	cam.focus_dist = 16.0
+	if not _intro_seen:
+		_intro_seen = true
+		var lines := [
+			["Velitel: Jak se opovažujete vstoupit bez formuláře B/7?", 3.2],
+			["Kája: Přišel jsem pro krávy. Vrať je domů.", 2.6],
+			["Velitel: Krávy jsou zapsané v evidenci této lodi. Žádost o vrácení bude vyřízena do… čtyř set let.", 4.4],
+			["Kája: To nepočkám.", 1.6],
+			["Velitel: Pak vás vyřídíme ihned. Razítkem.", 2.8],
+		]
+		if AlienScript.knows_all():      # the side quest „Slabikář“ is done: Kája can read the certificate on the wall
+			lines.insert(4, ["Kája: Tady na zdi máš: „Zaměstnanec měsíce. Jediný kandidát.“ Umím číst, šéfe.", 3.6])
+			lines.insert(5, ["Velitel: …Kdo vás to naučil?! To je služební písmo!", 2.8])
+		for l in lines:
+			Game.say(String(l[0]), float(l[1]))
+			await get_tree().create_timer(float(l[1]) + 0.2).timeout
+	cam.focus_active = false
+	player.locked = false
+	_busy = false
+	director.set_physics_process(true)
+	boss.start()
+	hud.set_objective("Poraz velitele lodi. Až si zapne štít, použij paprskomet.")
+	hud.show_hint("Velitel se kryje za stolem a zve posily. Štít zlomí jen zásah paprskometem (Q přepne zbraň).", 8.0)
+
+func _on_revived() -> void:
+	if boss_started and not boss_done:
+		boss.reset_fight()
+		boss_started = false
+		Part4Build.set_door(Part4Build.bridge_doors, Part4Build.bridge_solid, true, false)
+		director.set_physics_process(true)
+		_busy = false
+
+func _boss_defeated() -> void:
+	boss_done = true
+	_busy = true
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	cam.focus_active = true
+	cam.focus_pos = Vector2(Part2.world_x(boss.position.x - 3.0), 1.6)
+179:static func world_x(x: float) -> float:
+183:static func route_x(x: float) -> float:
+204:	Game.level_max_x = world_x(MAX_X3 if part3_open else MAX_X) if on else JUNCTION_X + 30.0
+
+exec
+/bin/bash -lc "rg -n 'visible_instance_count|set_instance_transform|Basis\\(\\).*0|Vector3.ZERO|_hide\\(' scripts/birds.gd scripts | head -110; sed -n '1,150p' scripts/part2/zones/forest_details.gd; rg -n 'FOREST_POLES|1564|1556|pole' scripts/part2/zones/forest_details.gd scripts/part2/zones/zone_forest.gd; git status --short | tail -5" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+scripts/birds.gd:48:	var pos := Vector3.ZERO         # centre of the perch, y = the surface the feet stand on
+scripts/birds.gd:64:	var pos := Vector3.ZERO
+scripts/birds.gd:65:	var vel := Vector3.ZERO
+scripts/birds.gd:82:	var hop_from := Vector3.ZERO
+scripts/birds.gd:83:	var hop_to := Vector3.ZERO
+scripts/birds.gd:87:	var wp := Vector3.ZERO          # flight waypoint (finches)
+scripts/birds.gd:163:			m.box(Vector3(-0.19 * k, 0.122 * k, s_ * 0.02 * k), Vector3(0.18 * k, 0.01 * k, 0.03 * k), p.tail, 0, Vector3.ZERO, Basis(Vector3.UP, -s_ * 0.2))
+scripts/birds.gd:166:		m.box(Vector3(-0.16 * k, 0.122 * k, 0.0), Vector3(0.15 * k, 0.012 * k, 0.065 * k), p.tail, 0, Vector3.ZERO, Basis(Vector3.BACK, 0.16))
+scripts/birds.gd:182:	m.add(arr, Transform3D(Basis.from_scale(scl), pos), Color(1, 1, 1), 0, Vector3.ZERO, true)
+scripts/birds.gd:226:			_hide(b)
+scripts/birds.gd:235:func _hide(b: Bird) -> void:
+scripts/birds.gd:237:	_mms[b.kind].set_instance_transform(b.idx, Transform3D(Basis().scaled(Vector3.ONE * 0.0001), Vector3(0, -500, 0)))
+scripts/birds.gd:243:	mm.set_instance_transform(b.idx, Transform3D(bs, b.pos))
+scripts/birds.gd:425:				_hide(b)
+scripts/birds.gd:485:				_hide(b)
+scripts/birds.gd:723:		_hide(b)
+scripts/birds.gd:760:				_hide(b)
+scripts/birds.gd:779:			_hide(b)
+scripts/birds.gd:850:						_hide(b)
+scripts/story.gd:124:	player._model.rotation = Vector3.ZERO
+scripts/story.gd:304:var _handset_from := Vector3.ZERO      # where the handset was (model space) when he picked it up: it travels to the ear instead of jumping there
+scripts/story.gd:438:	player._model.rotation = Vector3.ZERO
+scripts/story.gd:468:	player.velocity = Vector3.ZERO
+scripts/story.gd:546:	player.velocity = Vector3.ZERO
+scripts/story.gd:576:	player.velocity = Vector3.ZERO
+scripts/story.gd:625:	player.velocity = Vector3.ZERO
+scripts/story.gd:641:	player.velocity = Vector3.ZERO
+scripts/story.gd:647:	player.velocity = Vector3.ZERO
+scripts/story.gd:655:	player.velocity = Vector3.ZERO
+scripts/story.gd:660:	player.velocity = Vector3.ZERO
+scripts/story.gd:762:	player.velocity = Vector3.ZERO
+scripts/story.gd:844:	player.velocity = Vector3.ZERO
+scripts/story.gd:896:	player.velocity = Vector3.ZERO
+scripts/story.gd:970:	player.velocity = Vector3.ZERO
+scripts/mouse.gd:40:func _part(parent: Node3D, mesh: Mesh, pos: Vector3, scl: Vector3, col: Color, rot := Vector3.ZERO) -> void:
+scripts/level.gd:1864:	SideStreetLife.attach(self, gx, Vector3(ufo.position.x, 0.0, ufo.position.z) if ufo else Vector3.ZERO)
+scripts/hero_upper_body.gd:28:var gun_offset := Vector3.ZERO     # added to the gun pivot's rest position (model space)
+scripts/phone_prop.gd:79:func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+scripts/phone_prop.gd:121:	_part(handset, bar, dark, Vector3.ZERO, Vector3(0, 0, PI / 2.0))
+scripts/phone_prop.gd:134:		_cord.append(_part(self, seg, cord_mat, Vector3.ZERO))
+scripts/phone_prop.gd:142:	handset.rotation = Vector3.ZERO
+scripts/sky_life.gd:99:			_flash_light.look_at_from_position(Vector3.ZERO, -_flash_dir, Vector3.UP)
+scripts/enemy.gd:320:	velocity = Vector3.ZERO
+scripts/enemy.gd:331:		velocity = Vector3.ZERO
+scripts/enemy.gd:406:	var want := Vector3.ZERO
+scripts/enemy.gd:494:	var to := Vector3.ZERO
+scripts/enemy.gd:499:	var dirv := to / dist if dist > 0.001 else Vector3.ZERO
+scripts/enemy.gd:507:	var want := Vector3.ZERO
+scripts/enemy.gd:730:			var away := (global_position - shot_from.global_position) if shot_from else Vector3.ZERO
+scripts/enemy.gd:790:	velocity = Vector3.ZERO
+scripts/enemy.gd:1020:var _death_velocity := Vector3.ZERO      # the body's velocity at the moment of death: the ragdoll carries it on
+scripts/enemy.gd:1097:	var v0 := _death_velocity * 0.6 + (away.normalized() * 0.9 if away.length() > 0.01 else Vector3.ZERO) + Vector3(0, 0.5, 0)
+scripts/enemy.gd:1101:		pb.angular_velocity = Vector3.ZERO
+scripts/enemy.gd:1266:		fade.tween_property(shard, "scale", Vector3.ZERO, 0.4)
+scripts/enemy.gd:1382:			tw.tween_property(s, "scale", Vector3.ZERO, 0.45).set_delay(0.7 + randf() * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+scripts/enemy.gd:1393:	tw.tween_property(ufo, "scale", Vector3.ZERO, 0.3).set_delay(1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+scripts/enemy.gd:1428:	var parts: Array = [[_saucer_parts[0], Vector3.ZERO], [_saucer_parts[1], Vector3(0, 0.08, 0)]]
+scripts/square.gd:256:					heap.position = Vector3.ZERO
+scripts/square.gd:257:					heap.rotation = Vector3.ZERO
+scripts/square.gd:269:					car.position = Vector3.ZERO
+scripts/dust.gd:33:	var pos := Vector3.ZERO
+scripts/dust.gd:34:	var vel := Vector3.ZERO
+scripts/dust.gd:394:		w.vel = Vector3.ZERO
+scripts/dust.gd:450:			_put(_soft_buf, i, SOFT_STRIDE, dead, Vector3.ZERO, Color(0, 0, 0, 0))
+scripts/dust.gd:466:			_put(_scrap_buf, i, SCRAP_STRIDE, dead, Vector3.ZERO, Color(0, 0, 0, 0))
+scripts/dust.gd:493:			_put(_mote_buf, i, SOFT_STRIDE, dead, Vector3.ZERO, Color(0, 0, 0, 0))
+scripts/visual/visual_world.gd:212:			mm.set_instance_transform(i,buckets[v][i][0])
+scripts/tests/villager_tripo_test.gd:51:		box = box.merge(model.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()) if box.size != Vector3.ZERO else model.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+scripts/part3/p3_dogs.gd:18:	var pos := Vector3.ZERO
+scripts/part3/p3_dogs.gd:20:	var kennel := Vector3.ZERO
+scripts/part3/p3_dogs.gd:130:	d.mmi.multimesh.set_instance_transform(0, Transform3D(bs, Vector3.ZERO))
+scripts/visual/visual_trees.gd:39:			var bounds:=AABB(verts[0],Vector3.ZERO)
+scripts/visual/visual_trees.gd:57:				mm.set_instance_transform(j,xf*Transform3D(basis,p))
+scripts/casings.gd:15:	var vel := Vector3.ZERO
+scripts/casings.gd:16:	var spin := Vector3.ZERO
+scripts/visual/kaja_tripo.gd:15:var gun_base := Vector3.ZERO
+scripts/visual/kaja_tripo.gd:16:var _near_rest := Vector3.ZERO
+scripts/visual/uv_finish.gd:59:		var offset := Vector3(0,1.65,0) if head != null else Vector3.ZERO
+scripts/ambient.gd:76:	func add(arrays: Array, xf: Transform3D, col: Color, part := 0, pivot := Vector3.ZERO, keep_colors := false) -> void:
+scripts/ambient.gd:82:			var nx := Transform3D(xf.basis.inverse().transposed().orthonormalized(), Vector3.ZERO)
+scripts/ambient.gd:125:	func box(center: Vector3, size: Vector3, col: Color, part := 0, pivot := Vector3.ZERO, rot := Basis()) -> void:
+scripts/ambient.gd:130:	func prim(pm: PrimitiveMesh, xf: Transform3D, col: Color, part := 0, pivot := Vector3.ZERO) -> void:
+scripts/ambient.gd:135:			add(m.surface_get_arrays(0), xf, tint, 0, Vector3.ZERO, true)
+scripts/ambient.gd:208:static func _cap(b: _MB, pos: Vector3, r: float, h: float, col: Color, part := 0, pivot := Vector3.ZERO, scl := Vector3.ONE, tilt := Vector3.ZERO) -> void:
+scripts/ambient.gd:216:static func _ball(b: _MB, pos: Vector3, r: float, col: Color, part := 0, pivot := Vector3.ZERO, scl := Vector3.ONE) -> void:
+scripts/ambient.gd:267:	_cap(b, Vector3(0, 1.13, 0), 0.19, 0.66, shirt, 0, Vector3.ZERO, Vector3(0.78, 1.0, 1.28))
+scripts/ambient.gd:281:	_ball(b, Vector3(0, 1.62, 0), 0.15, skin, 0, Vector3.ZERO, Vector3(0.95, 1.05, 0.95))
+scripts/ambient.gd:289:			_ball(b, Vector3(-0.03, 1.68, 0), 0.165, Color(0.35, 0.22, 0.14), 0, Vector3.ZERO, Vector3(0.95, 0.9, 1.0))
+scripts/ambient.gd:290:			_cap(b, Vector3(-0.1, 1.5, 0), 0.07, 0.3, Color(0.35, 0.22, 0.14), 0, Vector3.ZERO, Vector3(0.7, 1.0, 1.5))        # long hair at the back
+scripts/ambient.gd:293:			_ball(b, Vector3(-0.02, 1.7, 0), 0.155, Color(0.3, 0.32, 0.38), 0, Vector3.ZERO, Vector3(1.0, 0.55, 1.0))          # a flat cap
+scripts/ambient.gd:296:			_ball(b, Vector3(-0.03, 1.68, 0), 0.16, Color(0.28, 0.18, 0.12), 0, Vector3.ZERO, Vector3(0.95, 0.85, 1.0))
+scripts/ambient.gd:305:	_cap(b, Vector3(0, 0.44, 0), 0.14, 0.62, fur, 0, Vector3.ZERO, Vector3(1.0, 1.0, 0.9), Vector3(0, 0, PI / 2.0))   # the body, lying along X
+scripts/ambient.gd:306:	_ball(b, Vector3(0.0, 0.43, 0), 0.15, light, 0, Vector3.ZERO, Vector3(1.4, 0.7, 0.8))                              # a pale belly patch
+scripts/ambient.gd:308:	_ball(b, Vector3(0.5, 0.57, 0), 0.07, light, 0, Vector3.ZERO, Vector3(1.3, 0.8, 0.9))                                # muzzle
+scripts/ambient.gd:312:		_cap(b, Vector3(0.33, 0.66, s_ * 0.095), 0.04, 0.2, dark, 0, Vector3.ZERO, Vector3(0.7, 1.0, 1.0), Vector3(s_ * 0.35, 0, 0.2))   # floppy ears
+scripts/ambient.gd:326:	_ball(b, Vector3(0, 0.26, 0), 0.16, body, 0, Vector3.ZERO, Vector3(1.3, 1.0, 0.95))                      # a round body
+scripts/ambient.gd:327:	_cap(b, Vector3(0.1, 0.36, 0), 0.06, 0.2, body, 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, -0.3))      # the neck
+scripts/ambient.gd:337:		_cap(b, Vector3(-0.21, 0.34 + 0.03 * k, (k - 1) * 0.045), 0.025, 0.2, body, 0, Vector3.ZERO, Vector3(0.6, 1.0, 1.0), Vector3(0, 0, 0.9 - 0.25 * k))   # tail feathers
+scripts/ambient.gd:473:	_cap(b, Vector3(6.0, 0, 0), 0.015, 1.4, Color(0.3, 0.3, 0.32), 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+scripts/ambient.gd:474:	_ball(b, Vector3(2.4, 0.55, 0), 0.4, Color(0.3, 0.5, 0.6, 1.0), 0, Vector3.ZERO, Vector3(2.4, 0.9, 0.8))   # the canopy
+scripts/ambient.gd:479:		_cap(b, Vector3(-2.2, -0.12, sz * 1.5), 0.13, 1.6, Color(0.5, 0.52, 0.56), 0, Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI / 2.0))   # a drop tank under each wing
+scripts/ambient.gd:484:	b.prim(fin, Transform3D(Basis(), Vector3(-3.4, 1.2, 0)), metal)
+scripts/ambient.gd:493:	_ball(b, Vector3(0, 0, 0), 0.07, black, 0, Vector3.ZERO, Vector3(2.0, 0.8, 0.9))
+scripts/ambient.gd:526:func _put(key: String, pos: Vector3, scale_f: Variant = 1.0, euler := Vector3.ZERO, cu := Vector4.ZERO) -> int:
+scripts/ambient.gd:549:			mm.set_instance_transform(i, b.xf[i])
+scripts/ambient.gd:698:			_put("cloth", Vector3(x + w / 2.0, 1.88 - h / 2.0, z), Vector3(w, h, 1.0), Vector3.ZERO, Vector4(1, vv + _ph(), _rng.randf_range(1.4, 2.4), _rng.randf_range(0.1, 0.18)))
+scripts/ambient.gd:715:		_put("dog", Vector3(gx - 2.3, 0, dz), 1.0, Vector3.ZERO, Vector4(3, _ph(), _rng.randf_range(2.6, 3.6), 4.4))
+scripts/ambient.gd:775:	_put("drone", pos, sc, Vector3.ZERO, cu)
+scripts/ambient.gd:777:	_put("glow", pos + Vector3(0, -0.5, 0), Vector3(3.0, beam_len, 1.0), Vector3.ZERO, Vector4(5 + 32 * roundf(sc * 4.0), 4 + ph, speed, radius / sc))
+scripts/ambient.gd:822:			_put("window", Vector3(c.x, c.y, front + 0.02), Vector3(size.x * 0.98, size.y * 0.98, 1.0), Vector3.ZERO, Vector4(0, _ph(), _rng.randf_range(5.0, 18.0), _rng.randf_range(0.35, 0.65)))
+extends RefCounted
+# Hand-built landmarks, batched separately from the treeline.
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const WOOD := Color("5a4330")      # bark brown (the old grey-brown read as concrete pipes in the night light)
+const CUT := Color("b8955e")
+const CYAN := Color("6be7d1")
+
+# A felled trunk along x pitched with the ground, its pale cut face at the +x end.
+static func _log(d: Part2Kit, c: Vector3, r: float, length: float, pitch: float) -> void:
+	d.cyl(c, r, length, WOOD).rotation_degrees.z = 90.0 + pitch
+	var dir := Vector3(cos(deg_to_rad(pitch)), sin(deg_to_rad(pitch)), 0.0)
+	d.cyl(c + dir * (length * 0.5 + 0.01), r * 0.85, 0.03, CUT).rotation_degrees.z = 90.0 + pitch
+
+static func build(k: Part2Kit) -> void:
+	var root := Node3D.new()
+	root.name = "ForestLandmarks"
+	k.root.add_child(root)
+	var d := Part2Kit.new(root)
+	for x in [1558, 1594, 1622, 1640, 1698, 1720]:
+		stump(d, x, -3.4)
+		# Felled trunks flank the lane without trapping runners or the heavy.
+		var lie := Nature.along_slope(x + 2.0, -3.6, 3.4, 1.0)      # the track is bumpy: logs lie along it, not level
+		_log(d, Vector3(x + 2, 0.38 + lie.x, -3.6), 0.4, 3.4, lie.y)
+	# Low log cover at roughly twelve-metre intervals, clear of the heavy lane.
+	# The range metadata is for the integrator; Part2Kit has no active-cover API.
+	for x in [1564, 1576, 1588, 1600, 1612, 1624, 1636, 1648, 1680, 1694]:
+		var lie := Nature.along_slope(float(x), -2.3, 3.4, 1.0)
+		var cy := 0.44 + lie.x
+		_log(d, Vector3(x, cy, -2.3), 0.48, 3.4, lie.y)
+		var cover := d.solid(Vector3(x, cy, -2.3), Vector3(3.4, 0.96, 0.96))
+		cover.rotation_degrees.z = lie.y
+		cover.name = "ForestLogCover%d" % x
+		cover.set_meta("cover_range", Vector2(x - 1.7, x + 1.7))
+	for i in range(13):
+		var x := 1556.0 + i * 13.0
+		d.cyl(Vector3(x, 2.6, -5.0), 0.2 + (i % 3) * 0.09, 5.2, Color("807661"), false)
+		d.box(Vector3(x, 1.35, -4.74), Vector3(0.14, 0.25, 0.05), CYAN, CYAN, 0.7)
+	van(d, 1600.0)
+	# Recognisable spruce, with the yellow cattle tag visibly snagged on a branch.
+	d.prop("pine2", Vector3(1672, 0, -4.6), 1.25, 25, false, false)
+	d.box(Vector3(1670.4, 4.25, -2.9), Vector3(0.36, 0.5, 0.08), Color("e4bb54"))
+	d.label("7", Vector3(1670.4, 4.25, -2.84), 48, 0.005, Color("302e29"))
+	# Hunting high seat: slanted legs with cross braces, plank floor, back and side walls, a low front rail (camera side), mossy roof, lamp and a real ladder.
+	var sx := 1665.8
+	var plank := Color("7b6444")
+	for dx in [-1.2, 1.2]:
+		for z in [-5.8, -3.2]:
+			var leg := d.box(Vector3(sx + dx * 1.08, 1.4, z), Vector3(.17, 2.9, .17), WOOD)
+			leg.rotation_degrees.z = -dx * 2.5
+	for z in [-5.8, -3.2]:
+		for y in [0.8, 1.7]:
+			d.box(Vector3(sx, y, z), Vector3(2.7, .08, .08), CUT)
+			var br := d.box(Vector3(sx, y + 0.45, z), Vector3(3.0, .07, .07), WOOD)
+			br.rotation_degrees.z = 17 if y < 1.0 else -17
+	d.box(Vector3(sx, 2.72, -4.5), Vector3(3.0, .16, 3.0), plank)
+	d.box(Vector3(sx, 3.55, -6.0), Vector3(3.0, 1.7, .1), plank)                            # back wall
+	for dx in [-1.5, 1.5]:
+		d.box(Vector3(sx + dx, 3.55, -4.5), Vector3(.1, 1.7, 3.0), plank)                   # side walls
+	d.box(Vector3(sx, 3.35, -3.0), Vector3(3.0, .08, .09), WOOD)                            # front rail, the ranger stays visible above it
+	d.box(Vector3(sx, 3.05, -3.0), Vector3(3.0, .06, .09), WOOD)
+	for dx in [-1.4, 1.4]:
+		d.box(Vector3(sx + dx, 3.2, -3.0), Vector3(.1, .95, .1), WOOD)
+	var roof := d.box(Vector3(sx, 4.75, -4.5), Vector3(3.8, .12, 3.7), Color("4d5a4a"))
+	roof.rotation_degrees.x = -5
+	d.box(Vector3(sx, 4.87, -4.9), Vector3(3.5, .08, 3.0), Color("5a6b4c"))
+	d.box(Vector3(sx + 0.9, 4.2, -3.2), Vector3(.12, .2, .12), Color("ffd89a"), Color("ffc57d"), 1.0)
+	d.light(Vector3(sx + 0.9, 4.0, -2.9), Color("ffc57d"), 1.3, 6.0)
+	for dx in [-.36, .36]:
+		var rail := d.box(Vector3(1664.2 + dx, 1.45, -3.1), Vector3(.07, 3.0, .09), WOOD)
+		rail.rotation_degrees.z = -dx * 0 + 3
+	for i in 9:
+		d.box(Vector3(1664.2 + i * 0.02, .25 + i * .32, -3.1), Vector3(.7, .06, .08), CUT)
+	var hajny := d.prop("villager_old", Vector3(1665.8, 2.8, -4.5), 1.0, 0, false, false)
+	if hajny:
+		hajny.name = "HajnyOnStand"
+		hajny.set_meta("support_actor", "hunter")
+		for limb in ["LegL", "LegR"]:
+			var leg := hajny.find_child(limb, true, false) as Node3D
+			if leg:
+				leg.rotation_degrees.z = 0
+	d.label("HAJNÝ / LESNÍ HLÍDKA", Vector3(1665.5, 2.3, -3.2), 48, 0.0035, Color("e3d7bb"))
+	stump(d, 1668, -1.5)      # (the camera and the print are gone: the gamekeeper tells it in person, see ZoneForest.evidence)
+	shelter(d, 1708)
+	d.label("JZD RUDÝ ŘÍJEN →", Vector3(1720, 2.3, -2), 64, 0.004, CUT)
+	Art.merge_static(root, [hajny] if hajny != null else [])
+
+static func stump(k: Part2Kit, x: float, z: float) -> void:
+	k.cyl(Vector3(x, 0.36, z), 0.65, 0.72, WOOD, false)
+	k.cyl(Vector3(x, 0.73, z), 0.59, 0.035, CUT, false)
+	k.cyl(Vector3(x, 0.75, z), 0.28, 0.015, WOOD, false)
+
+static func shelter(k: Part2Kit, x: float) -> void:
+	for dx in [-2.6, 2.6]:
+		for z in [-6.5, -3.3]:
+			k.box(Vector3(x + dx, 1.5, z), Vector3(0.23, 3, 0.23), WOOD)
+	for i in range(8):
+		k.box(Vector3(x, 0.32 + i * 0.31, -6.5), Vector3(5.6, 0.25, 0.17), WOOD)
+	var roof := k.box(Vector3(x, 3.15, -4.8), Vector3(6.3, 0.22, 4.5), Color("303b3b"))
+	roof.rotation_degrees.x = -8
+	k.box(Vector3(x, 0.55, -5.1), Vector3(4.2, 0.22, 0.65), CUT)
+	k.box(Vector3(x + 1.7, 1.5, -3.2), Vector3(0.75, 0.7, 0.18), Color("d0d7bd"))
+	k.label("+", Vector3(x + 1.7, 1.5, -3.08), 96, 0.005, Color("a95246"))
+	k.label("LESNICKÝ PŘÍSTŘEŠEK", Vector3(x, 2.7, -3.1), 56, 0.0035, CUT)
+	k.box(Vector3(x - 1.8, 2.2, -3.3), Vector3(0.23, 0.4, 0.23), Color("e4ba73"), Color("ffc57d"), 1.2)
+	k.light(Vector3(x - 1.8, 2.1, -2.9), Color("ffc57d"), 2.0, 7)
+	var marker := Node3D.new()
+	marker.name = "ForestCheckpoint"
+	marker.position = Vector3(x, 0, 0)
+	k.root.add_child(marker)
+
+static func van(k: Part2Kit, x: float) -> void:
+	var z := -4.3
+	var tanker := k.prop("tatra813_tanker", Vector3(x, 0, z), 1.0, 0.0, false, true)
+	# The old procedural lorry is retained only when the asset is unavailable.
+	if tanker == null:
+		var white := Color("d9d6c3")
+		var blue := Color("2f5f86")
+		k.box(Vector3(x, 0.62, z), Vector3(5.4, 0.3, 1.9), Color("2b3236"))                                  # chassis
+		k.box(Vector3(x - 0.8, 1.75, z), Vector3(3.6, 1.85, 2.15), white)                                    # box body
+		k.box(Vector3(x - 0.8, 1.45, z), Vector3(3.64, 0.34, 2.19), blue)                                    # stripe
+		k.box(Vector3(x - 0.8, 2.72, z), Vector3(3.7, 0.1, 2.25), Color("b9b6a4"))                           # roof rim
+		k.box(Vector3(x + 1.85, 1.35, z), Vector3(1.55, 1.25, 2.05), blue.lightened(0.1))                    # cab lower
+		var cab := k.box(Vector3(x + 1.75, 2.15, z), Vector3(1.25, 0.8, 1.95), white)                        # cab upper
+		cab.rotation_degrees.z = 0
+		k.box(Vector3(x + 2.42, 2.14, z), Vector3(0.05, 0.62, 1.7), Color("8fb4c4"), Color("c9a870"), 0.25)   # windscreen
+		k.box(Vector3(x + 1.85, 2.16, z + 1.0), Vector3(0.95, 0.52, 0.04), Color("8fb4c4"), Color("e9c48a"), 0.3)   # side window
+		k.box(Vector3(x + 2.66, 0.98, z), Vector3(0.14, 0.34, 2.1), Color("c8c5b3"))                         # bumper
+		for dz in [-0.7, 0.7]:
+			k.box(Vector3(x + 2.58, 1.2, z + dz), Vector3(0.1, 0.24, 0.3), Color("fff3c8"), Color("ffd98a"), 1.2)   # headlamps
+		k.box(Vector3(x + 2.62, 1.5, z), Vector3(0.06, 0.18, 0.9), Color("2b3236"))                          # grille
+		k.box(Vector3(x + 1.2, 2.55, z + 1.18), Vector3(0.1, 0.4, 0.06), Color("2b3236"))                    # mirror arm
+		k.box(Vector3(x + 1.2, 2.62, z + 1.3), Vector3(0.1, 0.3, 0.2), Color("2b3236"))                      # mirror
+		for dx in [-1.9, 1.7]:
+			for dz in [-1.1, 1.1]:
+				var wheel := k.cyl(Vector3(x + dx, 0.5, z + dz), 0.52, 0.3, Color("1f2527"), false)
+				wheel.rotation_degrees.x = 90
+				var hub := k.cyl(Vector3(x + dx, 0.5, z + dz * 1.14), 0.22, 0.04, Color("a8a58f"), false)
+				hub.rotation_degrees.x = 90
+			k.box(Vector3(x + dx, 0.98, z + 0.0), Vector3(1.25, 0.1, 2.25), Color("2b3236"))                  # mudguard bridge
+		# churns on the step behind the box
+		for i in 3:
+			k.cyl(Vector3(x - 3.0 - i * 0.5, 0.45, z + 0.3 * (i % 2)), 0.22, 0.7, Color("a9aeb0"), false)
+			k.cyl(Vector3(x - 3.0 - i * 0.5, 0.86, z + 0.3 * (i % 2)), 0.25, 0.08, Color("7b8183"), false)
+		k.light(Vector3(x + 2.9, 1.3, z + 0.3), Color("ffd98a"), 1.4, 6)
+
+	k.solid(Vector3(x, 1.5, z), Vector3(9.0, 3.0, 2.5))
+scripts/part2/zones/forest_details.gd:26:	for x in [1564, 1576, 1588, 1600, 1612, 1624, 1636, 1648, 1680, 1694]:
+scripts/part2/zones/forest_details.gd:35:		var x := 1556.0 + i * 13.0
+?? work/rig-villager/villager_old.log
+?? work/rig-villager/villager_old/
+?? work/rig-villager/villager_scarf.log
+?? work/rig-villager/villager_scarf/
+?? work/vyber.json
+
+exec
+/bin/bash -lc "rg -n 'ForestDetails|forest_details|phys_x\\(|FIELD_EXTRA|FRAME_B_X|1552' scripts/part2/part2.gd scripts/part2/zones/zone_forest.gd scripts/part2 -g'*.gd' | head -100; sed -n '1,110p' scripts/part2/zones/zone_forest.gd; rg -n 'visible_instance_count' scripts | head -50" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+scripts/part2/zones/zone_forest.gd:5:const Details = preload("res://scripts/part2/zones/forest_details.gd")
+scripts/part2/part2.gd:30:# fields) is stretched over FIELD_B1 - FIELD_B0 + FIELD_EXTRA metres of terrain, and everything from route FIELD_B1 on (forest, farm, ...) is FIELD_EXTRA
+scripts/part2/part2.gd:31:# further on. Frame B itself is moved by FIELD_EXTRA, so every node under it keeps "local x = route x" (the farm finale, the dogs, the Zetor ride, the
+scripts/part2/part2.gd:32:# zones built below); only the fields' holder moves back by FIELD_EXTRA and is built in plain physical x (route x 1485 .. 1548 + FIELD_EXTRA).
+scripts/part2/part2.gd:35:const FIELD_EXTRA := 200.0
+scripts/part2/part2.gd:39:const FRAME_B_X := 1000.0
+scripts/part2/part2.gd:80:	b.position.x = FRAME_B_X + FIELD_EXTRA
+scripts/part2/part2.gd:89:				GroundScatter.add(holder_b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1 + FIELD_EXTRA)
+scripts/part2/part2.gd:99:				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+scripts/part2/part2.gd:101:				GroundScatter.add(b, "les3", phys_x(z.x0), phys_x(z.x1))
+scripts/part2/part2.gd:106:				shifted.position.x = P3_EXTRA      # (frame B itself already carries FIELD_EXTRA)
+scripts/part2/part2.gd:155:static func phys_x(r: float) -> float:
+scripts/part2/part2.gd:169:# How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+scripts/part2/part2.gd:176:		return (r - FIELD_B0) * FIELD_EXTRA / (FIELD_B1 - FIELD_B0)
+scripts/part2/part2.gd:177:	return FIELD_EXTRA
+scripts/part2/part2.gd:180:	return phys_x(x) + field_shift(x) + FRAME_B_X if x >= JUNCTION_X else x
+scripts/part2/part2.gd:182:# Inverse of world_x. `u` is frame B's local x with FRAME_B_X taken off, i.e. fields' physical x up to FIELD_B1 + FIELD_EXTRA.
+scripts/part2/part2.gd:184:	if x < JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS:
+scripts/part2/part2.gd:186:	var u := x - FRAME_B_X
+scripts/part2/part2.gd:189:	if u < FIELD_B1 + FIELD_EXTRA:
+scripts/part2/part2.gd:190:		return FIELD_B0 + (u - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+scripts/part2/part2.gd:191:	return route_of(u - FIELD_EXTRA)
+scripts/part2/part2.gd:193:# Physical x in the fields' holder (frame B, 1485 .. 1548 + FIELD_EXTRA) -> route x of the fights, rests and the like placed there.
+scripts/part2/part2.gd:195:	return FIELD_B0 + (px - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+scripts/part2/part2.gd:199:	return FIELD_B0 + (rx - FIELD_B0) * (FIELD_B1 - FIELD_B0 + FIELD_EXTRA) / (FIELD_B1 - FIELD_B0)
+scripts/part2/part2.gd:203:	Game.level_min_x = JUNCTION_X + FRAME_B_X - 30.0 if on else MIN_X
+scripts/part2/part2.gd:211:		holder.position.x = -FIELD_EXTRA      # frame B carries FIELD_EXTRA; the fields themselves stay in plain physical x (see FIELD_B0)
+scripts/part2/part2.gd:223:	kit.ground(1485.0 if second else 1348.0, 1548.0 + FIELD_EXTRA if second else 1415.0, Color("597843"), -145.0, 12.0, ZoneFields.Dressing.AMP_F).visible = false   # collision only: the organic terrain is the visible floor
+scripts/part2/part2.gd:226:			var span := Vector2(x - 1.3 + (FRAME_B_X if second else 0.0), x + 1.3 + (FRAME_B_X if second else 0.0))      # world x; frame B's fields are not stretched
+scripts/part2/part2.gd:240:	preload("res://scripts/part2/zones/fields_depth.gd").build(holder, 1410.0 if second else 1320.0, 1560.0 + FIELD_EXTRA if second else 1530.0, second)
+scripts/part2/part2.gd:242:		ZoneFields.Ext.build(holder, FIELD_B1, FIELD_B1 + FIELD_EXTRA)      # the longer fields: the stretch between the old end and the forest (docs/pole_stodoly)
+scripts/part2/part2.gd:257:			x -= FRAME_B_X
+scripts/part2/part2_cast.gd:313:	var a := StageActor.create(fb, "villager_old", Vector3(1612.6 - Part2.FIELD_EXTRA, 0.52, -7.65), 0.0, "pepa")
+scripts/part2/part2_cast.gd:327:		bird.position = Vector3(physical_x if i < 3 else physical_x - Part2.FIELD_EXTRA, 2.8 + (i % 3) * 0.8, 0.0)
+scripts/part2/zones/detail_pass.gd:778:	_run(k, "ForestMid", 1552.0, 1724.0, 7940, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+scripts/part2/zones/detail_pass.gd:912:	_run(k, "ForestWet", 1552.0, 1724.0, 9770, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
+scripts/part2/zones/zone_forest.gd:5:const Details = preload("res://scripts/part2/zones/forest_details.gd")
+scripts/part2/zones/fields_ext.gd:3:# The longer fields (docs/pole_stodoly): the stretch FIELD_EXTRA metres long between the old end of the fields and the forest, built in frame B's physical x
+scripts/part2/zones/fields_ext.gd:46:		var span := Vector2(x - 1.3 + Part2.FRAME_B_X, x + 1.3 + Part2.FRAME_B_X)      # Game.covers are in world x (the fields' holder sits at FRAME_B_X)
+scripts/part2/zones/fields_ext.gd:82:	var spots := [[1552.0, -24.0], [1566.0, -27.0], [1596.0, -26.0], [1628.0, -25.0], [1660.0, -29.0], [1668.0, -25.0], [1708.0, -27.0], [1738.0, -17.0], [1744.0, -9.0], [1742.0, -23.0], [1736.0, -12.0]]
+scripts/part2/part2.gd:30:# fields) is stretched over FIELD_B1 - FIELD_B0 + FIELD_EXTRA metres of terrain, and everything from route FIELD_B1 on (forest, farm, ...) is FIELD_EXTRA
+scripts/part2/part2.gd:31:# further on. Frame B itself is moved by FIELD_EXTRA, so every node under it keeps "local x = route x" (the farm finale, the dogs, the Zetor ride, the
+scripts/part2/part2.gd:32:# zones built below); only the fields' holder moves back by FIELD_EXTRA and is built in plain physical x (route x 1485 .. 1548 + FIELD_EXTRA).
+scripts/part2/part2.gd:35:const FIELD_EXTRA := 200.0
+scripts/part2/part2.gd:39:const FRAME_B_X := 1000.0
+scripts/part2/part2.gd:80:	b.position.x = FRAME_B_X + FIELD_EXTRA
+scripts/part2/part2.gd:89:				GroundScatter.add(holder_b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1 + FIELD_EXTRA)
+scripts/part2/part2.gd:99:				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+scripts/part2/part2.gd:101:				GroundScatter.add(b, "les3", phys_x(z.x0), phys_x(z.x1))
+scripts/part2/part2.gd:106:				shifted.position.x = P3_EXTRA      # (frame B itself already carries FIELD_EXTRA)
+scripts/part2/part2.gd:155:static func phys_x(r: float) -> float:
+scripts/part2/part2.gd:169:# How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+scripts/part2/part2.gd:176:		return (r - FIELD_B0) * FIELD_EXTRA / (FIELD_B1 - FIELD_B0)
+scripts/part2/part2.gd:177:	return FIELD_EXTRA
+scripts/part2/part2.gd:180:	return phys_x(x) + field_shift(x) + FRAME_B_X if x >= JUNCTION_X else x
+scripts/part2/part2.gd:182:# Inverse of world_x. `u` is frame B's local x with FRAME_B_X taken off, i.e. fields' physical x up to FIELD_B1 + FIELD_EXTRA.
+scripts/part2/part2.gd:184:	if x < JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS:
+scripts/part2/part2.gd:186:	var u := x - FRAME_B_X
+scripts/part2/part2.gd:189:	if u < FIELD_B1 + FIELD_EXTRA:
+scripts/part2/part2.gd:190:		return FIELD_B0 + (u - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+scripts/part2/part2.gd:191:	return route_of(u - FIELD_EXTRA)
+scripts/part2/part2.gd:193:# Physical x in the fields' holder (frame B, 1485 .. 1548 + FIELD_EXTRA) -> route x of the fights, rests and the like placed there.
+scripts/part2/part2.gd:195:	return FIELD_B0 + (px - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+scripts/part2/part2.gd:199:	return FIELD_B0 + (rx - FIELD_B0) * (FIELD_B1 - FIELD_B0 + FIELD_EXTRA) / (FIELD_B1 - FIELD_B0)
+scripts/part2/part2.gd:203:	Game.level_min_x = JUNCTION_X + FRAME_B_X - 30.0 if on else MIN_X
+scripts/part2/part2.gd:211:		holder.position.x = -FIELD_EXTRA      # frame B carries FIELD_EXTRA; the fields themselves stay in plain physical x (see FIELD_B0)
+scripts/part2/part2.gd:223:	kit.ground(1485.0 if second else 1348.0, 1548.0 + FIELD_EXTRA if second else 1415.0, Color("597843"), -145.0, 12.0, ZoneFields.Dressing.AMP_F).visible = false   # collision only: the organic terrain is the visible floor
+scripts/part2/part2.gd:226:			var span := Vector2(x - 1.3 + (FRAME_B_X if second else 0.0), x + 1.3 + (FRAME_B_X if second else 0.0))      # world x; frame B's fields are not stretched
+scripts/part2/part2.gd:240:	preload("res://scripts/part2/zones/fields_depth.gd").build(holder, 1410.0 if second else 1320.0, 1560.0 + FIELD_EXTRA if second else 1530.0, second)
+scripts/part2/part2.gd:242:		ZoneFields.Ext.build(holder, FIELD_B1, FIELD_B1 + FIELD_EXTRA)      # the longer fields: the stretch between the old end and the forest (docs/pole_stodoly)
+scripts/part2/part2.gd:257:			x -= FRAME_B_X
+class_name ZoneForest
+extends RefCounted
+# Night forest. All scenery stays outside the open z=0 travel lane.
+const Foreground = preload("res://scripts/part2/zones/forest_foreground.gd")
+const Details = preload("res://scripts/part2/zones/forest_details.gd")
+const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
+
+static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	preload("res://scripts/part2/zones/route_details.gd").forest(k)
+	k.ground(x0, x1, Color("182924"), -36.0, 12.0, Dressing.AMP_W).visible = false   # nature_dressing.gd paints the floor
+	Dressing.forest(k, x0, x1)
+	# The pale dirt track and its two wheel ruts guide the eye through the darkness: painted into the terrain (Dressing.FOREST_PATH).
+	for chunk in range(6):
+		var trees := Node3D.new()
+		trees.name = "ForestLayer%d" % chunk
+		k.root.add_child(trees)
+		var t := Part2Kit.new(trees)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1989 + chunk
+		for row in range(3):
+			for i in range(8 if row == 0 else 6):
+				var x := x0 + chunk * 30.0 + i * (3.8 if row == 0 else 5.0) + rng.randf_range(-1.3, 1.3)
+				var z := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
+				# Opening for Hajny and the shelter; distant treeline stays intact.
+				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
+					continue
+				var model: String = ["pine", "pine2"][(i + row + chunk) % 2]      # conifers only; the oaks are gone
+				var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(2.1, 3.1), rng.randf_range(0, 360), false, false)
+				if tree:
+					tree.scale.x *= rng.randf_range(0.8, 1.25)
+				# Visible warm bark in the midground separates trunks from blue fog.
+				if row == 0:
+					t.cyl(Vector3(x, 4.2, z + 0.25), 0.18 + (i % 3) * 0.07, 8.4, Color("70685a"), false)      # taller trunks (playtest 2026-11-09)
+			for i in range(4):
+				t.prop("bush_round", Vector3(x0 + chunk * 30 + i * 8, 0, -4.4 - row * 7), 0.65, i * 71, false, false)
+		Art.merge_static(trees, [])
+		for mesh in trees.find_children("Merged", "MeshInstance3D", true, false):
+			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON      # the moon throws the trunks' shadows across the track (the 55 m cascade range culls the far chunks)
+			(mesh as MeshInstance3D).visibility_range_end = 95.0      # the 30 m tree chunks beyond the fog are culled: the heavy conifer meshes cost FPS at the forest start
+			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
+	Details.build(k)
+	Foreground.build(k, x0, x1)
+	preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
+
+static func encounters() -> Array:
+	return [
+		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
+		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
+	]
+
+static func evidence() -> Dictionary:
+	return {}
+scripts/dev/blink_probe.gd:54:			for i in mini(mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count, 20000):
+scripts/dev/fps_probe.gd:110:			cnt = (g as MultiMeshInstance3D).multimesh.visible_instance_count if (g as MultiMeshInstance3D).multimesh.visible_instance_count >= 0 else (g as MultiMeshInstance3D).multimesh.instance_count
+
+exec
+/bin/bash -lc "cat scripts/sign_fit.gd 2>/dev/null || rg -n 'class_name SignFit' scripts; sed -n '155,170p' scripts/part2/part2.gd; sed -n '725,790p' scripts/birds.gd; rg -n 'boss_started|_intro_seen|AlienPrimer|learn\\(' scripts/part4/alien_primer.gd scripts/part4/part4_story.gd; rg -n 'AlienScript' scripts/game.gd scripts | head -50" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+class_name SignFit
+extends RefCounted
+# Painted signs in the world have to be readable from the game camera (about 1 m = 90 px at the hero's depth on a 1080p screen). A letter height
+# under MIN_EM is a smudge there, and a text with nothing behind it hangs in the air. `fit` grows the letters to MIN_EM (as far as the board or
+# MAX_W allows) and, when no board was drawn for the text, puts a flat plate behind it so it sits on something and keeps its contrast.
+# Dev: `-- --audit-texts` lists what is still small.
+
+const MIN_EM := 0.30      # letter height in metres (font_size * pixel_size)
+const MAX_W := 4.6      # a sign without a board never gets wider than this
+const PLATE_EM := 0.6      # letters smaller than this are a sign and get a plate; bigger ones are painted on a facade
+const CAM_DIST := 9.0      # roughly how far the game camera sits from the hero's depth: a sign this much farther back needs twice the letters
+
+static func text_px(text: String, font_px: int) -> Vector2:
+	return ThemeDB.fallback_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px)
+
+# `board` = width x height of a board already drawn behind the text (m), or ZERO. Returns the plate it made (the caller frees it with the label), or null.
+# `own_plate` = the box mesh of a board that belongs to this text and may grow with it (a StreetSign's plate); no second plate is made then.
+static func fit(l: Label3D, parent: Node, board := Vector2.ZERO, own_plate: MeshInstance3D = null) -> MeshInstance3D:
+	var em := float(l.font_size) * l.pixel_size
+	if em >= PLATE_EM or l.text.strip_edges().length() <= 3 or l.text.begins_with("[") or absf(l.rotation_degrees.x) > 30.0 or l.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+		return null
+	var sz := text_px(l.text, l.font_size)
+	if sz.x <= 0.0:
+		return null
+	var far := 1.0 + maxf(-l.position.z - 5.0, 0.0) / CAM_DIST
+	var px := maxf(MIN_EM * far / float(l.font_size), l.pixel_size)
+	if own_plate != null:
+		px = minf(px, MAX_W * far / sz.x)
+	elif board.x > 0.0:
+		px = minf(px, minf(board.x * 0.92 / sz.x, board.y * 0.8 / sz.y))
+	else:
+		px = minf(px, MAX_W * far / sz.x)
+	px = maxf(px, l.pixel_size)
+	l.pixel_size = px
+	var need := Vector2(sz.x * px + 0.26, sz.y * px + 0.18)
+	if own_plate != null:
+		var bm0 := own_plate.mesh as BoxMesh
+		bm0.size = Vector3(maxf(bm0.size.x, need.x), maxf(bm0.size.y, need.y), bm0.size.z)
+		return null
+	if board.x > 0.0:
+		return null
+	var lum := l.modulate.get_luminance()
+	var col := Color(0.12, 0.14, 0.15) if lum > 0.5 else Color(0.86, 0.82, 0.7)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(need.x, need.y, 0.03)
+	mi.mesh = bm
+	mi.material_override = Art.toon(col, Color.BLACK, 0.0, false)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = l.transform.translated_local(Vector3(0, 0, -0.025))
+	parent.add_child(mi)
+	return mi
+static func phys_x(r: float) -> float:
+	if r < P3_FOREST_X0:
+		return r
+	if r < P3_FOREST_SPLIT:
+		return P3_FOREST_X0 + (r - P3_FOREST_X0) * (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return r + P3_EXTRA
+
+static func route_of(p: float) -> float:
+	if p < P3_FOREST_X0:
+		return p
+	if p < P3_FOREST_SPLIT + P3_EXTRA:
+		return P3_FOREST_X0 + (p - P3_FOREST_X0) / (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return p - P3_EXTRA
+
+# How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+# NOTE: inside the stretch (route FIELD_B0 .. FIELD_B1) world_x is NOT the x of the old field geometry (that stays at its plain physical x); anything placed
+			var all_gone := true
+			for o: Bird in s.birds:
+				if o.st != S_FREE:
+					all_gone = false
+			if all_gone:
+				s.active = false
+				s.birds.clear()
+				s.cool = _time + _rng.randf_range(50.0, 110.0)
+		b.spot = null
+
+# ------------------------------------------------------------------ part 2: starlings, swallows, finches
+
+func _step_p2(dt: float, hp: Vector3) -> void:
+	_p2_t += dt
+	var rx := Part2.route_x(hp.x)
+	var in_fields := (rx > 1338.0 and rx < 1558.0) or (rx > 1948.0 and rx < 2215.0) or (rx > 2420.0 and rx < 2800.0)
+	var in_forest := rx > 1538.0 and rx < 1738.0
+	if _flock.is_empty():
+		_init_p2()
+	# The flock wheels over fixed spots of the fields (route x FLOCK_AT), it never homes in on the hero: an earlier
+	# version kept station ahead of him and slid in from the horizon, which read as "something is always coming".
+	# The swallows that darted along the road are gone for the same reason.
+	var anchor_r: float = FLOCK_AT[0]
+	for ai in FLOCK_AT.size():
+		var a: float = FLOCK_AT[ai]
+		if absf(rx - a) < absf(rx - anchor_r) or ai == 0:
+			anchor_r = a
+			_fz = FLOCK_Z[ai]
+			_fzr = FLOCK_ZR[ai]
+	_fa = anchor_r - rx      # world offset of the flock's centre from the hero
+	var show_f := in_fields
+	for i in _flock.size():
+		var b: Bird = _flock[i]
+		if not show_f:
+			if b.st != S_FREE:
+				_hide(b)
+			continue
+		b.st = S_FLY
+		var t := _p2_t
+		var p0 := _flock_pos(i, t, hp)
+		var p1 := _flock_pos(i, t + 0.06, hp)
+		var v := (p1 - p0) / 0.06
+		b.pos = p0
+		b.yaw = 0.0 if v.x >= 0.0 else PI
+		b.pitch = clampf(atan2(v.y, absf(v.x) + 0.5), -0.6, 0.6)
+		b.bank = clampf(-v.z * 0.08, -0.5, 0.5) * (1.0 if v.x >= 0.0 else -1.0)
+		var beat := 0.35 + 0.65 * _step(0.3, _fract(t * 0.21 + b.ph * 0.37))
+		b.wing = sin(t * 22.0 + b.ph) * 0.8 * beat
+		b.fold = 0.0
+		b.head = 0.0
+		b.sc = 2.0 * (0.9 + 0.2 * _fract(b.ph * 3.1))
+		_write(b)
+	for b: Bird in _swallows:      # retired (see above): kept hidden
+		if b.st != S_FREE:
+			_hide(b)
+	_step_finches(dt, hp, in_forest)
+
+func _init_p2() -> void:
+	for kind in [K_STARLING, K_SWALLOW]:
+		for b: Bird in _pool[kind]:
+			b.ph = _rng.randf() * TAU
+			b.st = S_FREE
+			(_flock if kind == K_STARLING else _swallows).append(b)
+	for b: Bird in _pool[K_FINCH]:
+		_finches.append(b)
+
+scripts/part4/part4_story.gd:43:var primer: AlienPrimer      # side quest „Slabikář“: pages of the stolen primer teach the crew's script
+scripts/part4/part4_story.gd:48:var boss_started := false
+scripts/part4/part4_story.gd:53:var _intro_seen := false
+scripts/part4/part4_story.gd:174:	primer = AlienPrimer.new()
+scripts/part4/part4_story.gd:226:	if not AlienPrimer.page_done(0):      # a nudge towards the side quest „Slabikář“ (the book on the crate a few metres ahead)
+scripts/part4/part4_story.gd:426:	if not boss_started and not boss_done and hall_open and x >= Part4Build.BRIDGE_X0 + 6.0 and not player.locked:
+scripts/part4/part4_story.gd:430:	boss_started = true
+scripts/part4/part4_story.gd:440:	if not _intro_seen:
+scripts/part4/part4_story.gd:441:		_intro_seen = true
+scripts/part4/part4_story.gd:464:	if boss_started and not boss_done:
+scripts/part4/part4_story.gd:466:		boss_started = false
+scripts/part4/alien_primer.gd:1:class_name AlienPrimer
+scripts/part4/alien_primer.gd:57:	name = "AlienPrimer"
+scripts/part4/alien_primer.gd:198:	AlienScript.learn(String(p.letters))
+rg: scripts/game.gd: No such file or directory (os error 2)
+scripts/hud.gd:442:		if AlienScript.learned != "":      # the side quest „Slabikář“ (AlienPrimer)
+scripts/save_game.gd:55:var run := {"clues": [], "kills": 0, "alien": ""}      # alien: the letters of the crew's script learned in part 4 (AlienScript.learned)
+scripts/part3/flight/flight_ship.gd:177:	AlienScript.apply(lbl)
+scripts/part4/part4_story.gd:449:		if AlienScript.knows_all():      # the side quest „Slabikář“ is done: Kája can read the certificate on the wall
+scripts/part4/alien_primer.gd:6:# on the hay vending machine in the engine room's break corner). Every page teaches its letters (AlienScript.learn): from then on those letters are written in
+scripts/part4/alien_primer.gd:43:			if not AlienScript.learned.contains(ch):
+scripts/part4/alien_primer.gd:51:		if not AlienScript.learned.contains(ch):
+scripts/part4/alien_primer.gd:139:		AlienScript.apply(l)
+scripts/part4/alien_primer.gd:197:	var first := AlienScript.learned == ""
+scripts/part4/alien_primer.gd:198:	AlienScript.learn(String(p.letters))
+scripts/part4/alien_primer.gd:219:	for l in AlienScript.labels():
+scripts/part4/alien_primer.gd:265:		g.add_theme_font_override("font", AlienScript.font())
+scripts/part4/alien_primer.gd:271:		dg.add_theme_font_override("font", AlienScript.font())
+scripts/part4/alien_primer.gd:312:	if AlienScript.learned != "":
+scripts/part4/alien_primer.gd:313:		fails.append("letters known before the quest: %s" % AlienScript.learned)
+scripts/part4/alien_primer.gd:318:	AlienScript.apply(probe)
+scripts/part4/alien_primer.gd:332:			fails.append("page %d not learned (learned %s, found %d)" % [i, AlienScript.learned, pages_found()])
+scripts/part4/alien_primer.gd:339:			if String(Save.run.get("alien", "")) != AlienScript.learned:
+scripts/part4/alien_primer.gd:343:	if not AlienScript.knows_all():
+scripts/part4/alien_primer.gd:344:		fails.append("the alphabet is not complete: %s" % AlienScript.learned)
+scripts/part4/alien_primer.gd:347:	AlienScript.forget()
+scripts/part4/ship_density.gd:377:		AlienScript.apply(lbl)
+scripts/part4/ship_density2.gd:193:	AlienScript.apply(fk.label("ZEMĚ – ÚSEK 3", Vector3(fx, 3.5, -5.6), 40, 0.0036, Color("f4efe0")))
+scripts/part4/saucer_kit.gd:151:	AlienScript.apply(k.label(alien, Vector3(x, y + 0.34, -5.6), 64, 0.0055, TEAL))
+scripts/part4/saucer_kit.gd:233:	AlienScript.apply(k.label("VSTUP DO LODI", Vector3(AIRLOCK_X, 6.2, 0.3), 60, 0.005, TEAL))
+scripts/part4/saucer_kit.gd:342:	AlienScript.apply(k.label("BUBLINY", Vector3(COW_PANEL_X, 2.1, -0.9), 48, 0.0042, AMBER))
+scripts/part4/saucer_kit.gd:343:	AlienScript.apply(k.label("MŮSTEK", Vector3(DOOR_PANEL_X, 2.1, -0.9), 48, 0.0042, MAGENTA))
+scripts/part4/saucer_kit.gd:347:	AlienScript.apply(k.label("MŮSTEK – VSTUP JEN PRO VELITELE", Vector3(HALL_DOOR_X - 1.0, 6.2, 0.3), 52, 0.0045, MAGENTA))
+scripts/part4/saucer_kit.gd:400:		AlienScript.apply(k.label("OŠETŘOVNA", Vector3(x, 2.15, -0.95), 44, 0.004, Color("f4efe0")))
+scripts/part4/saucer_kit.gd:484:		AlienScript.apply(k.label("VELITEL", Vector3(BOSS_X - 1.2, 0.8, 0.12), 48, 0.0045, Color("f4e0a0")))
+scripts/part4/ship_details.gd:81:	AlienScript.apply(d.label(title, Vector3(x, y + h * 0.32, z + 0.1), 32, 0.003, ink, Color("0c1a22")))
+scripts/part4/ship_details.gd:90:	AlienScript.apply(d.label(text, Vector3(x + 1.15, 0.75, z + 0.58), 30, 0.0028, Color("f4efe0"), Color("1a1220")))
+scripts/part4/ship_details.gd:214:		AlienScript.apply(d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0")))
+scripts/part4/ship_details.gd:226:	AlienScript.apply(d.label(text, Vector3(x, y, z + 0.05), 30, 0.0022, ink, back, Vector2(w, h)))      # fitted to the plate
+scripts/part4/ship_details.gd:239:				AlienScript.apply(d.label(names[off + j], Vector3(lx, 2.0, -4.53), 24, 0.0024, Color("f4efe0"), Color("22303f")))
+scripts/part4/ship_details.gd:349:	AlienScript.apply(d.label("VZOREK Č. 4\nTRPASLÍK ZAHRADNÍ", Vector3(gx, 3.5, -4.1), 30, 0.003, Part4Build.TEAL, Color("0c1a22")))
+scripts/part4/ship_details.gd:352:	AlienScript.apply(d.label("VZOREK Č. 9: TRABANT (ČÁST)", Vector3(x0 + 74.6, 2.05, -3.3), 28, 0.0028, Part4Build.TEAL, Color("0c1a22")))
+scripts/part4/ship_details.gd:378:	AlienScript.apply(d.label("SENO Z JZD (ZABAVENO)", Vector3(x0 + 14.0, 0.5, -2.13), 32, 0.003, Color("f4efe0"), Color("1a1220")))
+scripts/part4/ship_details.gd:382:	AlienScript.apply(d.label("MLÉKO – ZÁSOBA", Vector3(tx, 1.9, -1.53), 32, 0.003, Color("2a3a5a"), Color("c9d0da")))
+scripts/part4/ship_details.gd:397:	AlienScript.apply(d.label("NALEZENO NA ZEMI – 6 KS", Vector3(bx, 3.35, -2.1), 30, 0.003, Part4Build.AMBER, Color("1a1220")))
+scripts/part4/ship_details.gd:412:	AlienScript.apply(d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220")))
+scripts/part4/ship_polish.gd:102:	AlienScript.apply(d.label("ŠLUZA 3\nNEOTEVÍRAT ZA LETU", Vector3(X_B - 3.4, 5.2, z + 0.12), 40, 0.0042, Color("e9efe0"), Color("1a1220")))
+scripts/part4/ship_polish.gd:103:	AlienScript.apply(d.label("TLAK ■■■□□", Vector3(X_A + 8.7, 6.9, z + 0.12), 30, 0.0032, Part4Build.TEAL, Color("0c1a22")))
+scripts/part4/ship_polish.gd:105:	AlienScript.apply(d.label("POZOR\nNÁDOBY", Vector3(X_A + 3.6, 5.45, z + 0.12), 30, 0.0034, Color("2a313d"), Color("d6a93c")))
+scripts/part4/ship_polish.gd:126:		AlienScript.apply(num)
+scripts/part4/ship_polish.gd:240:				AlienScript.apply(d.label("Ž-%d%02d" % [tier + 1, i + 1], Vector3(bx, y + 1.55, -5.21), 36, 0.0036, Part4Build.AMBER, Color("1a1220")))
+scripts/part4/ship_engine.gd:103:	AlienScript.apply(k.label("ZZR-1", Vector3(cx, 1.5, CORE_Z + 2.0), 52, 0.0045, Part4Build.AMBER))
+scripts/part4/ship_engine.gd:158:	AlienScript.apply(ek.label("AUTOMAT\nJEN SENO", Vector3(nx, 1.5, -3.8), 30, 0.0028, Part4Build.AMBER, Color("0c1a22")))
+scripts/part4/ship_tower.gd:144:	AlienScript.apply(k.label("ZAPLOMBOVÁNO", Vector3(SEAL_X - 1.2, 2.65, 2.47), 52, 0.0045, Color("ffd060")))
+scripts/part4/ship_tower.gd:145:	AlienScript.apply(k.label("OBCHÁZKA PŘES PATRA", Vector3(SEAL_X - 1.2, 2.2, 2.47), 40, 0.0036, Color("f4efe0")))
+
+exec
+/bin/bash -lc "sed -n '395,418p' scripts/part4/ship_details.gd; nl -ba scripts/part4/ship_details.gd | sed -n '230,245p'; git diff --stat; git status --short | grep -E '"'^'"\\?\\? core|"'^ M'"'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+		(bell.mesh as CylinderMesh).top_radius = 0.08
+		d.box(Vector3(bx - 1.1 + j * 0.44, 2.88, -2.2), Vector3(0.04, 0.2, 0.04), Color("5a3a24"))
+	AlienScript.apply(d.label("NALEZENO NA ZEMI – 6 KS", Vector3(bx, 3.35, -2.1), 30, 0.003, Part4Build.AMBER, Color("1a1220")))
+	for i in 10:
+		life.lamp(lk, Vector3(x0 + 4.0 + i * 10.0, 0.95 + (i % 3) * 3.6, -3.18), Part4Build.TEAL if i % 3 else Part4Build.AMBER, 0.9 + (i % 4) * 0.6)
+	for i in 2:
+		_vent(k, d, x0 + 22.0 + i * 40.0, -1.6)
+	Life.finish(d)
+
+static func _bridge(k: Part2Kit, life: ShipDetails, lk: Part2Kit) -> void:
+	var x0 := Part4Build.BRIDGE_X0
+	var d := Life.chunk(k, "ShipBridgeDetails")
+	# the commander's things: a framed photo of the JZD, a plant, a mug and a filing cabinet
+	var px := x0 + 56.0      # on the window pillar nearest to his desk
+	d.box(Vector3(px, 3.6, -5.7), Vector3(0.95, 0.75, 0.06), Color("c8a65a"))
+	d.box(Vector3(px, 3.62, -5.65), Vector3(0.82, 0.6, 0.03), Color("a8483a"))
+	d.box(Vector3(px, 3.4, -5.63), Vector3(0.82, 0.2, 0.02), Color("6d9a4f"))
+	AlienScript.apply(d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220")))
+	# a certificate next to it: a joke only for those who learned the crew's script (AlienPrimer)
+	d.box(Vector3(px + 1.8, 3.5, -5.7), Vector3(1.7, 1.2, 0.05), Color("c8a65a"))
+	_plate(d, px + 1.8, 3.5, -5.66, "ZAMĚSTNANEC MĚSÍCE\nVELITEL\n(JEDINÝ KANDIDÁT)", 1.5, 1.0, Color("2a2a2a"), Color("e8dfc0"))
+	d.box(Vector3(Part4Build.BOSS_X + 3.0, 0.4, -4.6), Vector3(0.6, 0.8, 0.6), Color("8a6a46"))
+	for j in 5:
+		var leaf := d.box(Vector3(Part4Build.BOSS_X + 3.0, 1.2, -4.6), Vector3(0.12, 1.0, 0.4), Color("4f7a4a"))
+   230		match piece:
+   231			"lockers", "lockers2":      # a row of lockers with name plates, one door left open with a uniform inside
+   232				var names := ["GLX", "ZRB", "PLM", "KVÁ", "ŽUŽ", "BRT", "OOO", "MLS"]
+   233				var off := 0 if piece == "lockers" else 4
+   234				for j in 4:
+   235					var lx := x - 1.2 + j * 0.8
+   236					d.box(Vector3(lx, 1.1, -4.85), Vector3(0.74, 2.2, 0.6), Color("4d6a8c").darkened(0.08 * (j % 2)))
+   237					d.box(Vector3(lx, 1.75, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))      # vents
+   238					d.box(Vector3(lx, 1.62, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))
+   239					AlienScript.apply(d.label(names[off + j], Vector3(lx, 2.0, -4.53), 24, 0.0024, Color("f4efe0"), Color("22303f")))
+   240				var door := d.box(Vector3(x + 1.2 + 0.36, 1.1, -4.3), Vector3(0.05, 2.1, 0.7), Color("4d6a8c").lightened(0.06))      # the open one
+   241				door.rotation_degrees.y = 25.0
+   242				d.box(Vector3(x + 1.2, 1.3, -4.75), Vector3(0.5, 1.0, 0.1), Color("7a4a8a"))      # a uniform on a hanger
+   243				d.box(Vector3(x + 1.2, 1.85, -4.75), Vector3(0.5, 0.04, 0.04), Color("c9d0da"))
+   244				_plate(d, x, 2.75, -5.0, "ŠATNA POSÁDKY" if piece == "lockers" else "SKŘÍŇKY – SMĚNA B", 2.8, 0.45)
+   245			"pods":      # sleeping pods with a sign asking for quiet
+ docs/TESTING_C1.md           | 16 ++++++++++++++++
+ docs/alien_script.md         |  2 ++
+ scripts/part4/part4_story.gd |  2 ++
+ 3 files changed, 20 insertions(+)
+ M docs/TESTING_C1.md
+ M docs/alien_script.md
+ M scripts/part4/part4_story.gd
+
+codex
+The corridor changes create unwanted pallets and blank signs in areas intended to remain clear. Hindsight recall timed out, so the review proceeded without stored context.
+
+Review comment:
+
+- [P2] Skip loot construction when a bay is meant to stay clear — /home/deck/projekty/village-invasion/scripts/part4/ship_details.gd:171-176
+  When a corridor B bay is near an exhibit, or a corridor C bay is beyond the engine room, `piece` is empty but this branch still calls `_loot_piece`. That function unconditionally creates a pallet and a blank plate, leaving clutter in front of exhibits and along the supposedly clear bridge approach. Call it only when an actual loot piece was selected.
+The corridor changes create unwanted pallets and blank signs in areas intended to remain clear. Hindsight recall timed out, so the review proceeded without stored context.
+
+Review comment:
+
+- [P2] Skip loot construction when a bay is meant to stay clear — /home/deck/projekty/village-invasion/scripts/part4/ship_details.gd:171-176
+  When a corridor B bay is near an exhibit, or a corridor C bay is beyond the engine room, `piece` is empty but this branch still calls `_loot_piece`. That function unconditionally creates a pallet and a blank plate, leaving clutter in front of exhibits and along the supposedly clear bridge approach. Call it only when an actual loot piece was selected.
+CODEXDONE

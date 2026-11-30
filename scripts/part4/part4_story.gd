@@ -223,6 +223,8 @@ func _arrival() -> void:
 		["Kája: Tak. Dole samé mraky, nahoře večerní obloha a přede mnou vchod. Normální sobota.", 3.6],
 		["Kája: Čmeláku, nikam nelétej. Vrátím se i s kravama.", 3.0],
 	]
+	if not AlienPrimer.page_done(0):      # a nudge towards the side quest „Slabikář“ (the book on the crate a few metres ahead)
+		lines.append(["Kája: Na té bedně vpředu leží něco jako sešit. Červený… to snad není slabikář?", 3.2])
 	for l in lines:
 		Game.say(String(l[0]), float(l[1]))
 		await get_tree().create_timer(float(l[1]) + 0.3).timeout

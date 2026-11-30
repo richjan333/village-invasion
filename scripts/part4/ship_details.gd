@@ -170,7 +170,9 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 			d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
 		if piece != "" or _near_exhibit(x + 5.0) or (tag == "C" and x + 5.0 > Part4Build.ENG_X1):      # the exhibits and the portraits by the bridge stay clear
 			kind = -2
-			if tag == "A":
+			if piece == "":
+				pass      # a bay kept clear (Codex review: an empty piece built a bare pallet and a blank plate here)
+			elif tag == "A":
 				_crew_piece(d, x + 5.0, piece, rng)
 			else:
 				_loot_piece(d, x + 5.0, piece)

@@ -318,6 +318,12 @@ static func dev_test(main: Node) -> void:
 	AlienScript.apply(probe)
 	if probe.text == "MLÉKO – ZÁSOBA 80" or probe.text.unicode_at(0) < 0xE000:
 		fails.append("an unlearned sign is not in the script: %s" % probe.text.c_escape())
+	AlienScript.learned = "FGWQX."      # the last page alone (pages come in any order) must not unlock everything (Codex review)
+	if AlienScript.knows_all():
+		fails.append("the last page alone unlocks the whole script")
+	AlienScript.learned = ""
+	if AlienScript.encode("||| 80").begins_with("|||") == false:
+		fails.append("a sign without a glyph in the script (|) was turned into a private-use character")
 	for i in PAGES.size():
 		pl.global_position = Vector3(Part2.world_x(float(PAGES[i].x)), 0.05, 0.0)
 		pl.velocity = Vector3.ZERO

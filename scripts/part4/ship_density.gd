@@ -343,7 +343,7 @@ static func _wall_fittings(parent: Node3D, x0: float, x1: float, h: float, tag: 
 		if rng.randf() < 0.55:      # a gauge
 			gauges.add(Transform3D(Basis.from_scale(Vector3(0.34, 0.06, 0.34)).rotated(Vector3.RIGHT, PI * 0.5), Vector3(bx + 4.2, 2.8 + rng.randf_range(-0.3, 0.3), -5.68)), Color.WHITE)
 			led_amber.add(Transform3D(Basis.from_scale(Vector3(0.03, 0.14, 0.02)).rotated(Vector3.BACK, rng.randf_range(-1.0, 1.0)), Vector3(bx + 4.2, 2.8, -5.64)), Color.WHITE)
-		if rng.randf() < 0.3:      # a first-aid box with a cross
+		if rng.randf() < 0.12:      # a first-aid box with a cross (was 0.3: two or three red crosses in every picture of the ship)
 			kits.add(Transform3D(Basis.from_scale(Vector3(0.6, 0.5, 0.18)), Vector3(bx + 1.9, 1.7, -5.65)), Color.WHITE)
 			crosses.add(Transform3D(Basis.from_scale(Vector3(0.3, 0.08, 0.04)), Vector3(bx + 1.9, 1.7, -5.55)), Color.WHITE)
 			crosses.add(Transform3D(Basis.from_scale(Vector3(0.08, 0.3, 0.04)), Vector3(bx + 1.9, 1.7, -5.55)), Color.WHITE)

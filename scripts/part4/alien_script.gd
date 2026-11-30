@@ -69,6 +69,8 @@ static func set_text(l: Label3D, text: String) -> void:
 
 # The text as the hero can read it: known letters stay, the rest become the script's private-use characters.
 static func encode(text: String) -> String:
+	if font() == null:
+		return text
 	var all := knows_all()
 	var out := ""
 	for ch in text:
@@ -82,19 +84,22 @@ static func encode(text: String) -> String:
 			known = learned.contains(key)
 		elif ch >= "0" and ch <= "9":
 			known = learned.contains("#")
-		var c := ch.unicode_at(0)
-		if known:
-			out += ch
-		elif c < 0x1000:
-			out += char(0xE000 + c)
-		elif HIGH.contains(ch):
-			out += char(0xF000 + HIGH.find(ch))
 		else:
+			known = learned.contains(".")      # punctuation and signs (the last page)
+		var c := ch.unicode_at(0)
+		var p := 0xE000 + c if c < 0x1000 else (0xF000 + HIGH.find(ch) if HIGH.contains(ch) else 0)
+		if known or p == 0 or not _font.has_char(p):      # a sign the script has no glyph for stays in the normal font
 			out += ch
+		else:
+			out += char(p)
 	return out
 
+# Every letter, the digits and the punctuation: the pages can be found in any order, so the last page alone is not enough.
 static func knows_all() -> bool:
-	return learned.contains(".")
+	for ch in ALPHABET + "#.":
+		if not learned.contains(ch):
+			return false
+	return true
 
 static func knows(letter: String) -> bool:
 	return knows_all() or learned.contains(letter.to_upper())

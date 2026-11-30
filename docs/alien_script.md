@@ -36,5 +36,7 @@ Slabikář leží v bedně „ZEMĚ – ŠKOLA“ na přistávací palubě, vytr
 - Technika: písmo má každý znak navíc v soukromé oblasti Unicode (U+E000 + kód, znaky nad U+0FFF od U+F000, 1,2× větší).
   `AlienScript.apply()` dá nápisu běžný font se záložním písmem vetřelců a neznámá písmena zapíše jako PUA znaky (`AlienScript.encode`).
   Nápisy si pamatují český text (meta `alien_text`); text měněný za běhu přes `AlienScript.set_text()`.
+- Při příletu na palubu si Kája bedny se slabikářem všimne. Kdo umí celé písmo, přečte na můstku certifikát „Zaměstnanec měsíce“
+  a velitel na to v úvodu souboje odpoví (`Part4Story._start_boss`).
 - Naučená písmena: `AlienScript.learned`, ukládají se do `Save.run.alien`.
 - Dev: `--alien-learned=AEOMLS` nebo `--alien-learned=all`, test `--skipintro --primertest` (`tools/run_tests.sh primer`).

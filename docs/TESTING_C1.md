@@ -119,3 +119,23 @@ Postup: detektor záblesků na videu (`tools/blink_ab.sh`, `tools/blink_detect.p
 - **Codex:** kontrola textů (25 nálezů, většina převzata) a dvakrát review větve (5 nálezů, všechny opraveny). Review po menších commitech (`--commit <sha>`) doběhne za pár minut.
 - **Co zdržovalo:** visící procesy Godotu po `timeout` (flatpak/bwrap je nezabije) – dva běžely hodiny a zpomalily vše tak, že to vypadalo na zaseknutí hry; `savetest` bez `--save-dir` zapsal do skutečných uložení (vráceno). Kontrolovat `ps -C godot-bin` po každém timeoutu.
 - **Na co si dát pozor příště:** balíček pro testery vyrábět z čistého klonu (pracovní kopie má jiné `.import`), ověřit exportované spuštění, ne jen editor.
+
+## 2026-11-30 (Claude samostatně do 15:00; Rich: „pokračuj ve vylepšování hry“)
+- **Vedlejší úkol „Slabikář“** (Rich: naučit se jazyk vetřelců a číst jejich nápisy): posádka se učí česky z ukradeného školního slabikáře.
+  Kniha leží v bedně „ZEMĚ – ŠKOLA“ na palubě (Kája si jí při příletu všimne), čtyři vytrhané listy jsou po lodi (nástěnka v chodbě A,
+  vitrína v laboratoři, sčítání krav v hale, automat na seno ve strojovně). Každý list naučí pár písmen a ta se na **všech** nápisech lodi
+  hned ukážou česky – nápisy jdou číst postupně. Panel se stránkou, počitadlo „SLABIKÁŘ n/5“, písmena se ukládají. Po celém slabikáři
+  si Kája přečte certifikát velitele a velitel na to v úvodu souboje odpoví. Podrobně: `docs/alien_script.md`, test `--primertest`.
+- **Chodby lodi** mají každá svůj ráz: A kajuty posádky (šatna, jídelna s jídelníčkem „PO: SENO…“, kajuta „dočasně krávy“, uklízecí robot),
+  B sklad kořisti ze Země (lednice s televizí, kytara a zesilovač, strašák s kolečkem, gauč „rezervováno: velitel“, psí bouda – každé se štítkem),
+  konec C koberec a portréty velitele. Nápisy jsou v písmu posádky – další důvod se ho naučit.
+- **Ptáci v lese** (Rich: prolétají stromy): pěnkavy mířily na bidýlka v jiných souřadnicích (o ~1200 m vedle), nikdy nedosedly a letěly
+  napříč lesem skrz stromy. Teď sedají na sloupky u cesty a létají před první řadou stromů. Hejno špačků u polní cesty (3. část) kroužilo
+  v korunách háje – drží se před ním.
+- **Tmavý kvádr na začátku JZD** byl „mechový balvan“ ze tří kvádrů → zaoblené kameny s mechem.
+- Vývojový nástroj `--pick=x:y` (co je pod pixelem snímku) – takhle se kvádr našel.
+- **Popředí lodi**: v pásu před kamerou byla v celé lodi stejná sedmice sestav (stolek s červenou krabicí, tři lahve, lampa…) v každém záběru.
+  Teď má každá místnost svou sadu (kufry v chodbě, chladicí box se zkumavkami v laboratoři, trpaslík a kolo ve skladu, balík sena v hale),
+  větší rozestupy a občas volné místo. Lékárniček na zdech je méně.
+- Codex review dnešních změn: 3 nálezy opraveny (poslední list slabikáře sám odemkl celé písmo; čárky `|` bez znaku v písmu; prázdné palety s cedulemi v chodbě C).
+- `docs/TRIPO_KANDIDATI.md`: průběžný seznam modelů k převodu do Tripo kvality s odhadem kreditů.

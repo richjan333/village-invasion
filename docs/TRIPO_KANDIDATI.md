@@ -56,6 +56,18 @@ Harampádí barikád: `junk_tire`, `junk_bucket`, `junk_bike`, `junk_planks`, `j
 | Koryto se senem, nádrž na mléko, stojan se zvonci | `ship_details.gd` `_hall` | P ×3 |
 | Dveře a přepážky lodi, stůl velitele (fallback), ošetřovna | `saucer_kit.gd` | viz `tripo_plan.md` D4 (pozor na kolize a pohyb dveří) |
 
+| Popředí lodi (pás před kamerou): bedny s pruhem, cívka kabelu, trojice plynových lahví, stojací lampa, poklop, cedule „mokrá podlaha“ s kbelíkem, ponk s nářadím, kufry, trpaslík s květináčem, chladicí box se zkumavkami, kolo z bicyklu, kbelík s vidlemi | `ship_polish.gd` `_ship_edge` (sady podle místností od 2026-11-30) | P ×12; jsou nejblíž kameře v celé 4. části – **vyplatí se** |
+
+## 4b. Ze snímků kapitol (2026-11-30)
+| Co | Kde | Pozn. |
+|---|---|---|
+| Dřevěné bedny a palety v průmyslové zóně | `zone_industry.gd` | P; hodně kusů v popředí |
+| Pytle s pískem (kryt) | celá 2. a 3. část | Tripo `sandbags` už je – ověřit, že se všude používá |
+| Kužely, sudy s chemií, větrný rukáv na letišti | `letiste_site.gd` | P ×3 |
+| Hangár zvenku, vrátnice, provozní buňka | `letiste_hangar.gd`, `letiste_site.gd` | P+; velké, kvádrové stěny |
+| Budka výdeje mléka, kravín JZD | `jzd_props.gd` | P+ |
+| Paneláky na sídlišti (rovné šedé stěny) | 1. část | spíš textura fasády než Tripo |
+
 ## 5. Co už je dávno v plánu a pořád neuděláno
 Z `tripo_plan.md`: D1 obývák a ložnice (část už má Tripo ekvivalent z ÚV – zdarma), D2 ulice, D4 loď a letiště (věž, hangár, vrata), D5 detaily částí 2–4.
 `burrower` je vygenerovaný, ale nepoužitý.
@@ -80,6 +92,7 @@ EOF
 | 1. Nejvíc vidět | ≈ 470 |
 | 2. Budovy (bez paneláků) | ≈ 1 100 |
 | 3. Ulice a harampádí | ≈ 600 |
-| 4. Loď | ≈ 500 |
+| 4. Loď (vč. popředí) | ≈ 900 |
+| 4b. Ze snímků kapitol | ≈ 500 |
 | 5. Starší plán D1, D4, D5 | ≈ 1 600 |
-| **Celkem** | **≈ 4 300 kr ≈ 43 USD**, s rezervou ×1,3 ≈ 56 USD |
+| **Celkem** | **≈ 5 200 kr ≈ 52 USD**, s rezervou ×1,3 ≈ 68 USD |
