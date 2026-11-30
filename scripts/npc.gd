@@ -349,9 +349,12 @@ func flee_to_house(door_x: float, door_z: float) -> void:
 			_rig.update(d, _loco_idle)
 		_model.position.y = absf(cos(t * dur * 16.0)) * 0.08
 		_model.rotation.z = -0.12 * dir, 0.0, 1.0, dur)
+	# C1: in through the door, not gone in a puff - he slips in (shrinks into the doorway) and the door bangs shut
+	tw.tween_property(_model, "scale", _model.scale * Vector3(1.0, 1.0, 0.2), 0.18)
+	tw.parallel().tween_property(self, "global_position:z", door_z - 0.6, 0.18)
 	tw.tween_callback(func():
 		visible = false
-		Fx.burst(global_position + Vector3(0, 1.0, 0), Color(0.8, 0.7, 0.5), 4, 1.5, 0.08, 0.4))
+		Sfx.play_at("door", global_position.x, -8.0, randf_range(0.9, 1.1)))
 
 func set_dormant(on: bool) -> void:
 	dormant = on

@@ -1037,6 +1037,15 @@ func _shot() -> void:
 		cam.snap()
 	if _opt("--shot-y=") != "":
 		player.global_position.y = float(_opt("--shot-y="))
+	if _flag("--shot-break"):      # dev: the barricade nearest Kája collapses 3 s in, its neighbours run for their houses
+		get_tree().create_timer(3.0).timeout.connect(func():
+			var best: BarricadeSite = null
+			for n in get_tree().get_nodes_in_group("barricade_site"):
+				var b := n as BarricadeSite
+				if b and (best == null or absf(b.site_x - player.global_position.x) < absf(best.site_x - player.global_position.x)):
+					best = b
+			if best:
+				best.take_hit(9999))
 	if _flag("--shot-die"):      # dev: Kája is killed 2 s in (the death animation, use with --write-movie / tools/record.sh)
 		get_tree().create_timer(2.0).timeout.connect(func():
 			player.god = false
