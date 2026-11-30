@@ -444,6 +444,9 @@ func _start_boss() -> void:
 			["Kája: To nepočkám.", 1.6],
 			["Velitel: Pak vás vyřídíme ihned. Razítkem.", 2.8],
 		]
+		if AlienScript.knows_all():      # the side quest „Slabikář“ is done: Kája can read the certificate on the wall
+			lines.insert(4, ["Kája: Tady na zdi máš: „Zaměstnanec měsíce. Jediný kandidát.“ Umím číst, šéfe.", 3.6])
+			lines.insert(5, ["Velitel: …Kdo vás to naučil?! To je služební písmo!", 2.8])
 		for l in lines:
 			Game.say(String(l[0]), float(l[1]))
 			await get_tree().create_timer(float(l[1]) + 0.2).timeout

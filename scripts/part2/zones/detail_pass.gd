@@ -888,6 +888,25 @@ static func birch(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -
 		var by := _rx(rng, 0.4, 8.5)
 		d.box(Vector3(x + _rx(rng, -0.04, 0.04), y + by, z + r * 0.8), Vector3(r * 1.9, _rx(rng, 0.05, 0.14), 0.05), Color("2f2d28"))
 
+# A rounded stone: a coarse sphere (9 sides, 6 rings: faceted like the low-poly scenery; 4 rings read as a prism from the front) squashed to `size`, merged with the chunk.
+static var _boulder_mesh: SphereMesh
+static func boulder(d: Part2Kit, pos: Vector3, size: Vector3, yaw: float, col: Color) -> MeshInstance3D:
+	if _boulder_mesh == null:
+		_boulder_mesh = SphereMesh.new()
+		_boulder_mesh.radius = 0.5
+		_boulder_mesh.height = 1.0
+		_boulder_mesh.radial_segments = 9
+		_boulder_mesh.rings = 6
+	var mi := MeshInstance3D.new()
+	mi.mesh = _boulder_mesh
+	mi.material_override = Art.visual.material(col, 0.95, 0.0, 4 if col.g > col.r * 1.2 else 0)
+	mi.set_surface_override_material(0, mi.material_override)
+	mi.position = pos
+	mi.rotation.y = yaw
+	mi.scale = size
+	d.root.add_child(mi)
+	return mi
+
 static func round3_forest(k: Part2Kit) -> void:
 	_amp = 1.0
 	_run(k, "ForestWet", 1552.0, 1724.0, 9770, func(d: Part2Kit, rng: RandomNumberGenerator, xa: float, xb: float) -> void:
@@ -908,11 +927,13 @@ static func round3_forest(k: Part2Kit) -> void:
 		var bx := xa + _rx(rng, 3.0, 20.0)
 		var bs := _rx(rng, 0.7, 1.2)
 		var bz := 4.6 + _rx(rng, 0.0, 1.5)
-		var rock := d.box(Vector3(bx, _y(bx, bz) + bs * 0.4, bz), Vector3(bs * 2.2, bs * 0.9, bs * 1.5), Color("4d5a52"))
-		rock.rotation_degrees.y = _rx(rng, 0, 90)
-		rock.rotation_degrees.z = _rx(rng, -6, 6)
-		d.box(Vector3(bx, _y(bx, bz) + bs * 0.86, bz), Vector3(bs * 1.7, bs * 0.12, bs * 1.2), Color("5f8a5a")).rotation_degrees.y = rock.rotation_degrees.y
-		d.box(Vector3(bx + bs * 0.9, _y(bx, bz) + bs * 0.6, bz + bs * 0.6), Vector3(bs * 0.9, bs * 0.7, bs * 0.8), Color("43504a"))
+		# 2026-11-30: were three boxes (a dark crate with a green lid at the start of the JZD): now faceted lumps with a mossy cap
+		var gy := _y(bx, bz)
+		var yaw := _rx(rng, 0, PI)
+		var lump := boulder(d, Vector3(bx, gy + bs * 0.18, bz), Vector3(bs * 2.0, bs * 1.0, bs * 1.4), yaw, Color("5a675e"))      # half sunk in the soil
+		lump.rotation.z = _rx(rng, -0.15, 0.15)
+		boulder(d, Vector3(bx + bs * 0.95, gy + bs * 0.08, bz + bs * 0.5), Vector3(bs * 0.95, bs * 0.7, bs * 0.85), yaw + 0.8, Color("4d5a52"))
+		boulder(d, Vector3(bx - bs * 0.15, gy + bs * 0.6, bz - bs * 0.05), Vector3(bs * 1.5, bs * 0.3, bs * 1.05), yaw, Color("5f8a5a"))
 		pass)
 	# mist standing between the trunks (transparent sheets, not merged)
 	var rng := RandomNumberGenerator.new()

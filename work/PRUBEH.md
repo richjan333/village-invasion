@@ -18,8 +18,11 @@ Zadání Riche: detaily světa, četnost objektů, návaznost animací a rozhovo
 - Souhrn pro Riche: docs/TESTING_C1.md
 
 ## 2026-11-30 (Claude, Rich: „pokračuj ve vylepšování hry“)
-- [~] Vedlejší úkol „Slabikář“ (Rich: naučit se jazyk vetřelců a číst jejich texty): `scripts/part4/alien_primer.gd`, písmo s PUA kopiemi znaků (`tools/alien_font/make_alien_font.py`), `AlienScript.learn()` přepisuje nápisy po písmenech; 5 listů (paluba, nástěnka chodby A, vitrína v laboratoři, sčítání krav v hale, stolička ve strojovně); uložení `Save.run.alien`; test `--primertest`
-- [ ] Chodby lodi A/B/C: každá bude mít vlastní charakter (odloženo kvůli Slabikáři). Pozor: `--shot-xs` v lodi nefunguje (hrdina skončí nad lodí), fotit po jednom `--p4x`.
+- [x] 56c64e2 Vedlejší úkol „Slabikář“ (Rich: naučit se jazyk vetřelců a číst jejich texty): `scripts/part4/alien_primer.gd`, písmo s PUA kopiemi znaků (`tools/alien_font/make_alien_font.py`), `AlienScript.learn()` přepisuje nápisy po písmenech; 5 listů (paluba, nástěnka chodby A, vitrína v laboratoři, sčítání krav v hale, stolička ve strojovně); uložení `Save.run.alien`; test `--primertest`
+- [x] Chodby lodi: A kajuty (šatna, jídelna s jídelníčkem, kajuta s kravami, uklízecí robot), B sklad kořisti ze Země (5 hromádek se štítky), C koberec a portréty velitele; certifikát na můstku. `--shot-xs` v lodi nefunguje, fotit po jednom `--p4x`.
+- [x] Ptáci v lese (Rich: prolétají stromy): pěnkavy mířily na bidýlka v route x, ale létaly ve world x (posun ~1200 m) → nikdy nedosedly a letěly napříč lesem; teď world_x + let před první řadou stromů (z −1,9)
+- [x] Tmavý kvádr na začátku JZD = „mechový balvan“ ze 3 kvádrů v `detail_pass.round3_forest` → zaoblené kameny (`detail_pass.boulder`). Nástroj `--pick=x:y[@s]` (scripts/dev/blink_probe.gd): co je pod pixelem snímku.
+- [~] `docs/TRIPO_KANDIDATI.md` – průběžný seznam modelů na převod do Tripo (Rich ochoten zaplatit)
 
 ## Běží (pozadí)
 - Codex letiště: klasifikace existujících textur pro lokální route x 2590–2800, Godot a GLSL testy prošly; vrata mají vlastní lokální souřadnice a střecha buňky 5f655f je kind 4, takže jejich texturování vyžaduje úpravu Part2Kit mimo povolené soubory. Claude ověří snímky ve hře.

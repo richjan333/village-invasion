@@ -104,6 +104,12 @@ var _walk_at := 3.0
 var _noise_at := NAN               # dev: --birds-noise=seconds fires a shot-sized Game.noise at the hero then
 var _stats := false
 var _fa := 70.0                    # part 2: world offset of the flock's centre from the hero (anchored at FLOCK_AT)
+# The depth the flock wheels at, per FLOCK_AT spot: over the open fields deep behind the lane; by part 3's field road the roadside grove
+# stands at z -9..-18 (zone_zetor.gd), so there the flock keeps in front of it (2026-11-30: it wheeled through the crowns).
+const FLOCK_Z := [-13.0, -13.0, -6.6, -13.0, -13.0]
+const FLOCK_ZR := [5.0, 5.0, 1.4, 5.0, 5.0]
+var _fz := -13.0
+var _fzr := 5.0
 const FLOCK_AT := [1395.0, 1505.0, 2085.0, 2500.0, 2700.0]   # route x the field starlings wheel over: each side of the junction, then part 3's field road, the fields by the airfield and the airfield
 var _flock: Array = []
 var _swallows: Array = []
@@ -739,9 +745,12 @@ func _step_p2(dt: float, hp: Vector3) -> void:
 	# version kept station ahead of him and slid in from the horizon, which read as "something is always coming".
 	# The swallows that darted along the road are gone for the same reason.
 	var anchor_r: float = FLOCK_AT[0]
-	for a: float in FLOCK_AT:
-		if absf(rx - a) < absf(rx - anchor_r):
+	for ai in FLOCK_AT.size():
+		var a: float = FLOCK_AT[ai]
+		if absf(rx - a) < absf(rx - anchor_r) or ai == 0:
 			anchor_r = a
+			_fz = FLOCK_Z[ai]
+			_fzr = FLOCK_ZR[ai]
 	_fa = anchor_r - rx      # world offset of the flock's centre from the hero
 	var show_f := in_fields
 	for i in _flock.size():
@@ -788,7 +797,7 @@ func _flock_pos(i: int, t: float, hp: Vector3) -> Vector3:
 	var cy := 8.0 + 1.6 * sin(t * 0.17)
 	var rx := 7.5 * (0.85 + 0.3 * _fract(b.ph * 1.7)) + 2.0 * sin(t * 0.4 + float(i))
 	var ry := 2.4 * (0.8 + 0.4 * _fract(b.ph * 2.3))
-	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), -13.0 + 5.0 * sin(a) - float(i % 3) * 1.2)
+	return Vector3(cx + rx * cos(a), cy + ry * sin(a * 1.0 + b.ph) + 0.8 * sin(t * 1.3 + float(i)), _fz + _fzr * sin(a) - float(i % 3) * 1.2 * _fzr / 5.0)
 
 func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 	if _stats and fmod(_p2_t, 2.0) < dt:
@@ -801,7 +810,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 			S_FREE:
 				if active and _p2_t > b.gone:
 					# appears off screen, then flies to a perch near the hero
-					b.pos = Vector3(hp.x + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(32.0, 40.0), _rng.randf_range(2.5, 5.0), _rng.randf_range(-5.2, -4.2))
+					b.pos = Vector3(hp.x + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(32.0, 40.0), _rng.randf_range(2.5, 5.0), FINCH_FRONT_Z + _rng.randf_range(-0.3, 0.3))      # in front of the trees
 					b.sc = 2.7
 					_finch_next(b, hp)
 					b.st = S_FLY
@@ -811,7 +820,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 					b.alert -= dt
 					if b.alert < 0.0:
 						_launch(b, b.from_x)
-						b.vel.z = _rng.randf_range(-1.5, 0.5)
+						b.vel.z = _rng.randf_range(1.2, 2.6)      # out of the trees towards the path, not into the crowns behind
 					continue
 				b.t += dt
 				b.look = lerpf(b.look, b.look_to, minf(dt * 8.0, 1.0))
@@ -833,8 +842,8 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 					b.t = 0.0
 					b.fold = 0.0
 			S_FLY:
-				var d := b.wp - b.pos
-				var dist := d.length()
+				var d := _finch_leg(b) - b.pos
+				var dist := (b.wp - b.pos).length()
 				if dist < 0.4:
 					b.pos = b.wp
 					if not active:
@@ -849,7 +858,7 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 					b.look_to = _rng.randf_range(-0.3, 0.3)
 					b.yaw = 0.0 if _rng.randf() < 0.5 else PI
 				else:
-					var v := d / dist * b.fspeed
+					var v := d.normalized() * b.fspeed
 					b.pos += v * dt
 					b.yaw = 0.0 if v.x >= 0.0 else PI
 					b.pitch = clampf(atan2(v.y, absf(v.x) + 0.3), -0.8, 0.8)
@@ -865,6 +874,19 @@ func _step_finches(dt: float, hp: Vector3, active: bool) -> void:
 				else:
 					b.gone = _p2_t + 14.0
 
+# The trees' first row stands at z -9..-5 and its crowns reach out to about -4 (zone_forest.gd): a finch never flies straight from perch to
+# perch through them (2026-11-30, Rich: the birds flew through the trees). It first comes out to FINCH_FRONT_Z, flies along the path in front
+# of the trees and turns in to the perch (a marker pole top or a log, both in clearings) only for the last metre.
+const FINCH_FRONT_Z := -1.9
+
+func _finch_leg(b: Bird) -> Vector3:
+	var dx := b.wp.x - b.pos.x
+	if absf(dx) < 1.4 or b.wp.z > FINCH_FRONT_Z - 0.2:
+		return b.wp      # the last stretch: straight in
+	if b.pos.z < FINCH_FRONT_Z - 0.4:      # still among the trees: out to the front first, barely moving along
+		return Vector3(b.pos.x + signf(dx) * 0.6, maxf(b.pos.y, 2.2), FINCH_FRONT_Z)
+	return Vector3(b.wp.x, clampf(b.wp.y, 2.2, 5.5), FINCH_FRONT_Z)
+
 # The next perch of a finch: near the hero (the forest edge, in front of the first row of trees); away off screen when the zone is left.
 func _finch_next(b: Bird, hp: Vector3) -> void:
 	var side := 1.0 if _rng.randf() < 0.5 else -1.0
@@ -873,20 +895,24 @@ func _finch_next(b: Bird, hp: Vector3) -> void:
 		b.fspeed = 11.0
 		return
 	# only real perches: the tops of the marker poles (forest_details.gd) and the log covers beside the path, never an empty spot in the air
+	# the perches are listed in route x; the birds fly in world x (frame B of the forest lies ~1200 m further: 2026-11-30 the finches
+	# headed for the route x, never arrived and crossed the whole forest through the trees)
 	var want := hp.x + side * _rng.randf_range(3.0, 20.0)
-	var best := Vector3(FOREST_POLES[0], 5.2, -5.0)
+	var best := Vector3(Part2.world_x(FOREST_POLES[0]), 5.2, -5.0)
 	var best_d := 1e9
-	for px in FOREST_POLES:
+	for rx: float in FOREST_POLES:
+		var px := Part2.world_x(rx)
 		var d := absf(px - want)
 		if d < best_d:
 			best_d = d
 			best = Vector3(px, 5.2, -5.0)
-	for lx in FOREST_LOGS:
+	for rx: float in FOREST_LOGS:
+		var lx := Part2.world_x(rx)
 		var d := absf(lx - want) + 4.0
 		if d < best_d:
 			best_d = d
 			best = Vector3(lx, 0.98, -2.3)
-	b.wp = best
+	b.wp = best + Vector3(_rng.randf_range(-0.18, 0.18), 0.0, _rng.randf_range(-0.08, 0.08))      # two finches on one pole sit side by side
 	b.fspeed = _rng.randf_range(7.0, 10.0)
 
 const FOREST_POLES := [1556.0, 1569.0, 1582.0, 1595.0, 1608.0, 1621.0, 1634.0, 1647.0, 1660.0, 1673.0, 1686.0, 1699.0, 1712.0]

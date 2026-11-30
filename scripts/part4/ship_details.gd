@@ -136,20 +136,47 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 	var x := x0 + 5.0
 	var i := 0
 	var kind := -1      # C1: what stands at the wall's foot, picked at random without repeats (was i % 4: the same crate stack every 28 m)
+	# 2026-11-30: each corridor has a character of its own. A (by the deck) is where the crew lives: lockers, sleeping pods, the mess; B (towards
+	# the cow hall) is the store of loot from Earth, every heap with its label; C (the engine room) keeps the working clutter. Each special
+	# piece stands once per corridor; the crates and carts fill the bays between.
+	var special: Array = []
+	if tag == "A":
+		special = ["lockers", "mess", "pods", "lockers2", "robot"]
+	elif tag == "B":
+		special = ["household", "music", "scarecrow", "sofa", "doghouse"]      # (the phone booth is ShipRooms' exhibit 2)
+		var shuffle := RandomNumberGenerator.new()
+		shuffle.seed = 4242
+		for j in range(special.size() - 1, 0, -1):
+			var m := shuffle.randi() % (j + 1)
+			var tmp: String = special[j]
+			special[j] = special[m]
+			special[m] = tmp
 	while x < x1 - 4.0:
 		var next := rng.randi() % 4
 		if next == kind:
 			next = (next + 1 + rng.randi() % 3) % 4
 		kind = next
+		var piece := ""
+		if not special.is_empty() and (i % 3 != 2 or tag == "B") and not (tag == "A" and absf(x + 5.0 - (x0 + 44.0)) < 4.5) and not _near_exhibit(x + 5.0):      # not in front of the notice board or an exhibit      # A: two special bays, then an ordinary one; B: loot all the way
+			piece = special.pop_front()
 		# lamps by the ribs, a vent in the floor every other bay, clutter at the wall's foot
 		life.lamp(lk, Vector3(x + 0.6, 2.0, -5.55), [Part4Build.TEAL, Part4Build.AMBER, Part4Build.MAGENTA][i % 3], 1.5 + (i % 3) * 0.9)
 		if i % 2 == 0:
 			_vent(k, d, x + 3.0, -3.4)
-		# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel
-		d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
-		d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
-		d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
+		# a coolant column between the ribs: a fat pipe with a glowing collar and a valve wheel (A and B: not in every bay, the special pieces need room)
+		if tag == "C" or (piece == "" and i % 2 == 0):
+			d.cyl(Vector3(x + 3.4, Part4Build.WALL_H * 0.5, -5.0), 0.32, Part4Build.WALL_H, PIPE, false)
+			d.cyl(Vector3(x + 3.4, 3.4, -5.0), 0.42, 0.25, Part4Build.TEAL, false, Part4Build.TEAL, 1.6)
+			d.cyl(Vector3(x + 3.4, 1.6, -4.62), 0.28, 0.06, Part4Build.MAGENTA if i % 2 else Part4Build.AMBER, false).rotation_degrees.x = 90
+		if piece != "" or _near_exhibit(x + 5.0) or (tag == "C" and x + 5.0 > Part4Build.ENG_X1):      # the exhibits and the portraits by the bridge stay clear
+			kind = -2
+			if tag == "A":
+				_crew_piece(d, x + 5.0, piece, rng)
+			else:
+				_loot_piece(d, x + 5.0, piece)
 		match kind:
+			-2:
+				pass
 			0:
 				_crates(d, x + 5.0 + rng.randf_range(-0.6, 0.6), -4.6, 3 + rng.randi() % 4, ["ZEMĚ – KRÁVY\nNEKLOPIT", "ZEMĚ – SENO\nSUCHÉ", "VZORKY Č. %d\nKŘEHKÉ" % rng.randi_range(2, 40)][rng.randi() % 3])
 			1:
@@ -179,11 +206,124 @@ static func _corridor(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomN
 			var hx := x0 + rng.randf_range(2.0, x1 - x0 - 2.0)
 			d.box(Vector3(hx, 0.02, rng.randf_range(-3.0, 3.8)), Vector3(0.5, 0.02, 0.05), HAY).rotation.y = rng.randf_range(0, PI)
 		_screen(d, x0 + 34.0, 7.0, "OBSAZENOST HALY\nŽ-1: 80 KS", 3.0, 1.4, Part4Build.AMBER)
+	if tag == "C":
+		_bridge_approach(d, Part4Build.ENG_X1 + 2.0, x1)
 	if tag == "A":
 		# the notice board of the crew
 		d.box(Vector3(x0 + 44.0, 2.6, -5.5), Vector3(3.2, 2.0, 0.08), Color("8a6a46"))
 		AlienScript.apply(d.label("NÁSTĚNKA POSÁDKY\nJÍDELNA: DNES SENO\nZTRÁTY A NÁLEZY:\n1× ZVONEC KRAVSKÝ", Vector3(x0 + 44.0, 2.6, -5.44), 32, 0.003, Color("2a2a2a"), Color("e8dfc0")))
 	Life.finish(d)
+
+static func _near_exhibit(x: float) -> bool:
+	for e in ShipRooms.EXHIBITS:
+		if absf(float(e[1]) - x) < 4.5:
+			return true
+	return false
+
+# A plate with a sign in the crew's script (readable once the hero has learned the letters, AlienPrimer).
+static func _plate(d: Part2Kit, x: float, y: float, z: float, text: String, w := 2.4, h := 0.7, ink := Color("f4efe0"), back := Color("1a1220")) -> void:
+	d.box(Vector3(x, y, z), Vector3(w, h, 0.06), back)
+	AlienScript.apply(d.label(text, Vector3(x, y, z + 0.05), 30, 0.0022, ink, back, Vector2(w, h)))      # fitted to the plate
+
+# Corridor A: the crew's quarters.
+static func _crew_piece(d: Part2Kit, x: float, piece: String, rng: RandomNumberGenerator) -> void:
+	match piece:
+		"lockers", "lockers2":      # a row of lockers with name plates, one door left open with a uniform inside
+			var names := ["GLX", "ZRB", "PLM", "KVÁ", "ŽUŽ", "BRT", "OOO", "MLS"]
+			var off := 0 if piece == "lockers" else 4
+			for j in 4:
+				var lx := x - 1.2 + j * 0.8
+				d.box(Vector3(lx, 1.1, -4.85), Vector3(0.74, 2.2, 0.6), Color("4d6a8c").darkened(0.08 * (j % 2)))
+				d.box(Vector3(lx, 1.75, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))      # vents
+				d.box(Vector3(lx, 1.62, -4.54), Vector3(0.4, 0.05, 0.02), Color("22303f"))
+				AlienScript.apply(d.label(names[off + j], Vector3(lx, 2.0, -4.53), 24, 0.0024, Color("f4efe0"), Color("22303f")))
+			var door := d.box(Vector3(x + 1.2 + 0.36, 1.1, -4.3), Vector3(0.05, 2.1, 0.7), Color("4d6a8c").lightened(0.06))      # the open one
+			door.rotation_degrees.y = 25.0
+			d.box(Vector3(x + 1.2, 1.3, -4.75), Vector3(0.5, 1.0, 0.1), Color("7a4a8a"))      # a uniform on a hanger
+			d.box(Vector3(x + 1.2, 1.85, -4.75), Vector3(0.5, 0.04, 0.04), Color("c9d0da"))
+			_plate(d, x, 2.75, -5.0, "ŠATNA POSÁDKY" if piece == "lockers" else "SKŘÍŇKY – SMĚNA B", 2.8, 0.45)
+		"pods":      # sleeping pods with a sign asking for quiet
+			for j in 2:
+				if d.prop("stasis_pod", Vector3(x - 0.8 + j * 2.0, 0.0, -4.5), 0.85, 0.0, false, false) == null:
+					d.cyl(Vector3(x - 0.8 + j * 2.0, 1.0, -4.5), 0.6, 2.0, Color("5c6778"), false)
+			_plate(d, x + 0.2, 3.0, -5.0, "KAJUTA 3\nDOČASNĚ KRÁVY", 2.2, 0.8, Part4Build.AMBER)      # the pods are full of cows
+		"mess":      # the mess: a serving counter with trays of hay and the menu of the week
+			d.box(Vector3(x, 0.5, -4.5), Vector3(3.4, 1.0, 0.9), Color("6a7686"))
+			d.box(Vector3(x, 1.02, -4.5), Vector3(3.5, 0.06, 1.0), Color("c9d0da"), Color.BLACK, 0.0)
+			for j in 4:
+				var tx := x - 1.2 + j * 0.8
+				d.box(Vector3(tx, 1.08, -4.35), Vector3(0.6, 0.04, 0.42), Color("8a94a4"))
+				d.box(Vector3(tx, 1.14, -4.35), Vector3(0.44, 0.08, 0.3), HAY)
+			d.cyl(Vector3(x + 1.9, 1.3, -4.6), 0.22, 0.5, Color("c9d0da"), false, Color.BLACK, 0.0, true)      # a hay dispenser urn
+			_plate(d, x, 2.6, -5.0, "JÍDELNA – VÝDEJ SENA", 3.4, 0.5, Part4Build.TEAL)
+			_plate(d, x + 3.0, 2.2, -5.0, "JÍDELNÍČEK\nPO: SENO\nÚT: SENO\nST: SENO PO ZEMSKU\nČT: ZBYTKY SENA", 1.9, 1.6, Color("2a2a2a"), Color("e8dfc0"))
+		"robot":      # the cleaning robot that keeps sweeping the hay the crew brings in
+			if d.prop("cleaning_robot", Vector3(x, 0.0, -3.9), 0.9, 200.0, false, false) == null:
+				d.cyl(Vector3(x, 0.2, -3.9), 0.4, 0.3, Color("c9d0da"), false)
+			for j in 6:
+				d.box(Vector3(x + 0.8 + j * 0.25, 0.02, -3.6 + (j % 3) * 0.2), Vector3(0.45, 0.02, 0.05), HAY).rotation.y = j * 0.9
+			_plate(d, x - 0.6, 2.4, -5.0, "ÚKLID: ROBOT Č. 3\nNEKOPAT DO NĚJ", 2.4, 0.7)
+
+# Corridor B: the store of the loot from Earth. Each heap stands on a pallet with a label: what the crew thinks it is.
+static func _loot_piece(d: Part2Kit, x: float, piece: String) -> void:
+	d.box(Vector3(x, 0.06, -4.5), Vector3(3.0, 0.12, 1.4), Color("6a5a44"))
+	var y := 0.12
+	var label := ""
+	match piece:
+		"household":
+			_prop_or_box(d, "fridge", Vector3(x - 0.9, y, -4.6), 1.0, 0.0, Vector3(0.7, 1.6, 0.7), Color("e8e8e0"))
+			_prop_or_box(d, "crt", Vector3(x + 0.3, y, -4.4), 1.0, -15.0, Vector3(0.6, 0.5, 0.5), Color("4a4038"))
+			_prop_or_box(d, "radio", Vector3(x + 1.1, y, -4.3), 1.0, 10.0, Vector3(0.5, 0.3, 0.25), Color("8a5a3a"))
+			label = "ZEMĚ – DOMÁCNOST\nÚČEL NEZNÁMÝ"
+		"music":
+			_prop_or_box(d, "amp", Vector3(x - 0.8, y, -4.6), 1.0, 0.0, Vector3(0.7, 0.8, 0.4), Color("2a2a2a"))
+			_prop_or_box(d, "guitar", Vector3(x + 0.1, y, -4.7), 1.0, 0.0, Vector3(0.35, 1.0, 0.1), Color("b0703a"))
+			_prop_or_box(d, "boombox", Vector3(x + 1.0, y, -4.3), 1.0, -20.0, Vector3(0.6, 0.3, 0.2), Color("5a5a64"))
+			label = "ZEMĚ – HLUKOVÉ ZBRANĚ?\nNEZAPÍNAT"
+		"booth":
+			_prop_or_box(d, "phonebooth", Vector3(x, y, -4.6), 1.0, 0.0, Vector3(1.0, 2.4, 1.0), Color("c8a032"))
+			label = "ZEMĚ – BUDKA\nSPOJENÍ NEFUNGUJE"
+		"scarecrow":
+			_prop_or_box(d, "scarecrow", Vector3(x - 0.5, y, -4.6), 1.0, 0.0, Vector3(0.8, 1.8, 0.3), Color("8a6a3a"))
+			_prop_or_box(d, "wheelbarrow", Vector3(x + 0.9, y, -4.3), 0.9, 30.0, Vector3(1.2, 0.5, 0.6), Color("4a6a4a"))
+			label = "ZEMĚ – STRÁŽCE POLÍ\nPOZOR, KOUKÁ"
+		"sofa":
+			_prop_or_box(d, "sofa_cs", Vector3(x - 0.3, y, -4.6), 0.9, 0.0, Vector3(1.8, 0.8, 0.8), Color("6a7a4a"))
+			_prop_or_box(d, "floorlamp", Vector3(x + 1.2, y, -4.7), 1.0, 0.0, Vector3(0.3, 1.6, 0.3), Color("c8b080"))
+			label = "ZEMĚ – LEHÁTKO\nREZERVOVÁNO: VELITEL"
+		"doghouse":
+			_prop_or_box(d, "doghouse", Vector3(x, y, -4.6), 1.0, 0.0, Vector3(1.0, 1.0, 1.0), Color("7a5a3a"))
+			label = "ZEMĚ – OBYDLÍ\nOBYVATEL UTEKL"
+	_plate(d, x, 3.0, -5.0, label, 2.8, 0.8, Part4Build.AMBER)
+
+static func _prop_or_box(d: Part2Kit, model: String, pos: Vector3, sc: float, yaw: float, size: Vector3, c: Color) -> void:
+	if d.prop(model, pos, sc, yaw, false, false) == null:
+		d.box(pos + Vector3(0.0, size.y * 0.5, 0.0), size, c)
+
+# The end of corridor C before the bridge: a red carpet and the commander's portraits.
+static func _bridge_approach(d: Part2Kit, x0: float, x1: float) -> void:
+	if x1 - x0 < 8.0:
+		return
+	d.box(Vector3((x0 + x1) * 0.5, 0.02, 0.0), Vector3(x1 - x0, 0.02, 2.2), Color("8a2a2a"))
+	for side in [-1.15, 1.15]:
+		d.box(Vector3((x0 + x1) * 0.5, 0.025, side), Vector3(x1 - x0, 0.02, 0.1), Color("c8a65a"))
+	var captions := ["VELITEL\n40 LET VE SLUŽBĚ", "VELITEL S KRÁVOU\nPRVNÍ ÚLOVEK", "VELITEL NA ZEMI\nFOTO NEOSTRÉ"]
+	var spots := [Vector3(x0 + 3.0, 3.4, 1.0), Vector3(x0 + 9.0, 3.4, 1.0), Vector3(x0 + 15.0, 3.4, 1.0)]      # clear of exhibit 3's label
+	for j in captions.size():
+		var sp: Vector3 = spots[j]
+		var px := sp.x
+		var py := sp.y
+		var k := sp.z
+		var z := -4.5      # in front of the coolant columns (z -5.0, radius 0.32)
+		d.box(Vector3(px, py, z), Vector3(1.5, 1.8, 0.08) * Vector3(k, k, 1.0), Color("c8a65a"))
+		d.box(Vector3(px, py + 0.1 * k, z + 0.05), Vector3(1.3 * k, 1.4 * k, 0.03), Color("3a2a4a"))
+		d.box(Vector3(px, py + 0.2 * k, z + 0.07), Vector3(0.5 * k, 0.7 * k, 0.02), Color("6aa86a").darkened(0.2 if j != 2 else 0.5))      # the commander (green, of course)
+		d.box(Vector3(px, py + 0.65 * k, z + 0.07), Vector3(0.36 * k, 0.3 * k, 0.02), Color("6aa86a").darkened(0.1 if j != 2 else 0.5))
+		if j == 1:      # ...and his first cow
+			d.box(Vector3(px + 0.35, py - 0.1, z + 0.07), Vector3(0.45, 0.3, 0.02), Color("f2efe6"))
+			d.box(Vector3(px + 0.3, py - 0.08, z + 0.08), Vector3(0.14, 0.12, 0.02), Color("2a2a2a"))
+		_plate(d, px, py - 1.15 * k, z, captions[j], 1.9, 0.6, Color("f4e0a0"))
+	_plate(d, x1 - 4.0, 4.6, -5.6, "CHODBA K MŮSTKU\nUTŘÍT NOHY", 2.6, 0.8, Color("f4e0a0"))
 
 static func _lab(k: Part2Kit, life: ShipDetails, lk: Part2Kit, rng: RandomNumberGenerator) -> void:
 	var x0 := Part4Build.LAB_X0
@@ -270,6 +410,9 @@ static func _bridge(k: Part2Kit, life: ShipDetails, lk: Part2Kit) -> void:
 	d.box(Vector3(px, 3.62, -5.65), Vector3(0.82, 0.6, 0.03), Color("a8483a"))
 	d.box(Vector3(px, 3.4, -5.63), Vector3(0.82, 0.2, 0.02), Color("6d9a4f"))
 	AlienScript.apply(d.label("JZD RUDÝ ŘÍJEN\nCÍL Č. 1", Vector3(px, 3.05, -5.62), 24, 0.0024, Color("f4e0a0"), Color("1a1220")))
+	# a certificate next to it: a joke only for those who learned the crew's script (AlienPrimer)
+	d.box(Vector3(px + 1.8, 3.5, -5.7), Vector3(1.7, 1.2, 0.05), Color("c8a65a"))
+	_plate(d, px + 1.8, 3.5, -5.66, "ZAMĚSTNANEC MĚSÍCE\nVELITEL\n(JEDINÝ KANDIDÁT)", 1.5, 1.0, Color("2a2a2a"), Color("e8dfc0"))
 	d.box(Vector3(Part4Build.BOSS_X + 3.0, 0.4, -4.6), Vector3(0.6, 0.8, 0.6), Color("8a6a46"))
 	for j in 5:
 		var leaf := d.box(Vector3(Part4Build.BOSS_X + 3.0, 1.2, -4.6), Vector3(0.12, 1.0, 0.4), Color("4f7a4a"))
