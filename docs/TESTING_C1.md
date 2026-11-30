@@ -149,6 +149,9 @@ mýtina, kde hajný viděl stoupat krávy do talíře.
   ukáže tmavé postavy stojící hluboko mezi stromy – při dalším už stojí jinde.
 - **Vrány** na střeše hájovny, plotě, studni, křížích a sloupcích; při blesku, výstřelu nebo když Kája přijde blízko vzlétnou a krouží
   nad pasekou a krákají. Pěnkavy do paseky nelétají.
+- Lekačka při prvním průchodu kolem hájovny: blesk přímo nad hlavou, dveře prásknou, lampa v okně zhasne („…Je tam někdo? Haló?!“),
+  po chvíli se dveře zase se zavrzáním otevřou a lampa znovu svítí.
+- Výkon: paseka i s nepřetržitou bouřkou ~80 FPS (možných) na RX 7700 XT, stejně jako zbytek lesa.
 - Název zóny „VRANÍ PASEKA“, Kájova replika při vstupu, vlastní ambientní zvuk (vítr, vrány, žádná kukačka).
 - Nové setkání u hájovny (x 1645): „Z mlhy u hájovny něco leze“ – vrtáci ze země a běžci z obou stran.
 - Kód `scripts/part2/zones/crow_clearing.gd`, zvuky `tools/make_storm_audio.py` (hrom, vzdálený hrom, vrzání). Snímky: `--start=forest --shot-x=1650 --storm-flash`.

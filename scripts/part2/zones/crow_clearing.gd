@@ -50,6 +50,9 @@ var _inside := false
 var _said := false
 var _creak_at := 6.0
 var _force := false
+var _scared := false      # the one-off scare by the lodge has happened
+var _slam_t := -1.0       # time since the door slammed (it stays shut a while, then the wind opens it again)
+var _dark_until := 0.0    # the lamp in the window is out until then
 
 static func build(k: Part2Kit) -> void:
 	var c := CrowClearing.new()
@@ -279,11 +282,32 @@ func _process(delta: float) -> void:
 	_step_crows(delta, hx)
 	if not in_forest:
 		return
+	# the first time the hero passes the lodge: a strike right overhead, the door slams, the lamp goes out (and later burns again)
+	if not _scared and hx > 1651.0 and hx < X1:
+		_scared = true
+		_next_strike = 0.0
+		_slam_t = 0.0
+		_dark_until = _t + 7.0
+		Sfx.play_at("door", Part2.world_x(1655.0), -2.0, 0.8)
+		get_tree().create_timer(1.6).timeout.connect(func(): Game.say("Kája: …Je tam někdo? Haló?!", 2.4))
 	# the lamp in the lodge flickers like a candle
-	_lamp.light_energy = 0.55 + 0.35 * sin(_t * 13.0) * sin(_t * 3.7) + _rng.randf_range(-0.1, 0.1)
-	_lamp_mat.emission_energy_multiplier = 0.9 + _lamp.light_energy * 0.6
-	# the door swings in the wind
-	_door.rotation.y = 0.9 + 0.25 * sin(_t * 0.7) * maxf(0.0, sin(_t * 0.23))
+	_lamp.light_energy = 0.0 if _t < _dark_until else 0.55 + 0.35 * sin(_t * 13.0) * sin(_t * 3.7) + _rng.randf_range(-0.1, 0.1)
+	_lamp_mat.emission_energy_multiplier = 0.0 if _t < _dark_until else 0.9 + _lamp.light_energy * 0.6
+	# the door swings in the wind (after the slam it stays shut a while, then creaks open again)
+	var swing := 0.9 + 0.25 * sin(_t * 0.7) * maxf(0.0, sin(_t * 0.23))
+	if _slam_t >= 0.0:
+		_slam_t += delta
+		if _slam_t < 0.12:
+			swing = lerpf(0.9, 0.0, _slam_t / 0.12)
+		elif _slam_t < 9.0:
+			swing = 0.0
+		elif _slam_t < 12.0:
+			swing *= (_slam_t - 9.0) / 3.0
+			if _slam_t - delta < 9.0:
+				Sfx.play("creak", -10.0, 0.8)
+		else:
+			_slam_t = -1.0
+	_door.rotation.y = swing
 	if inside and _t > _creak_at:
 		_creak_at = _t + _rng.randf_range(7.0, 14.0)
 		Sfx.play("creak", -16.0, _rng.randf_range(0.85, 1.1))
