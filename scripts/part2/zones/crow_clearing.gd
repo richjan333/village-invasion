@@ -356,7 +356,7 @@ func _process(delta: float) -> void:
 		var k := 1.0 if _thunder_close else 0.35
 		_flash.visible = a > 0.0
 		_flash.light_energy = a * 2.6 * k
-		_overlay.color.a = a * 0.32 * k
+		_overlay.color.a = a * 0.12 * k      # a touch only: a strong wash greyed the crows and the figures (real lightning leaves silhouettes dark)
 		_bolt.visible = _strike_t < 0.24 and _thunder_close
 		for g in _ghosts:
 			g.visible = _thunder_close and inside and a > 0.15
@@ -387,7 +387,7 @@ func _strike(hx: float) -> void:
 	for g in _ghosts:
 		var gx := hx + _rng.randf_range(-14.0, 14.0)
 		gx = clampf(gx, X0, X1)
-		var gz := _rng.randf_range(-17.0, -13.0)
+		var gz := _rng.randf_range(-12.5, -9.5)      # in front of the deep fog layer (z -15), between the dead trees
 		g.position = Vector3(gx, _y(gx, gz), gz)
 		g.rotation.y = -PI * 0.5 + _rng.randf_range(-0.6, 0.6)
 		g.scale = Vector3.ONE * _rng.randf_range(0.95, 1.15)
