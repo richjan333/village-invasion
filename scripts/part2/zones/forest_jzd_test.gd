@@ -18,7 +18,7 @@ func _run() -> void:
 	ZoneJzd.build(kit, 1728, 1948)
 	for zone in [ZoneForest, ZoneJzd]:
 		var encounters: Array = zone.encounters()
-		check(encounters.size() >= 2 and encounters.size() <= 3, "encounter count")
+		check(encounters.size() >= 2 and encounters.size() <= (4 if zone == ZoneForest else 3), "encounter count")      # the forest: + the fight in Vraní paseka (CrowClearing)
 		for enc in encounters:
 			for wave in enc.waves:
 				var count := 0

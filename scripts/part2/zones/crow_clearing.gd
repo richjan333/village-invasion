@@ -257,6 +257,12 @@ func _storm() -> void:
 		add_child(g)
 		_ghosts.append(g)
 
+static func _zone_name(rx: float) -> String:
+	for z: Dictionary in Level.ZONES:
+		if rx >= float(z.x0) and rx < float(z.x1):
+			return String(z.name)
+	return "LES"
+
 static func _y(x: float, z: float) -> float:      # the forest floor (ZoneForest's ground: Dressing.AMP_W)
 	return Nature.height(x, z, preload("res://scripts/part2/zones/nature_dressing.gd").AMP_W)
 
@@ -273,14 +279,24 @@ func _process(delta: float) -> void:
 	var inside := hx >= X0 and hx < X1
 	if inside != _inside:
 		_inside = inside
-		Game.zone_changed.emit("VRANÍ PASEKA" if inside else "LES")
+		Game.zone_changed.emit("VRANÍ PASEKA" if inside else _zone_name(hx))      # out of it: wherever the hero is now (a respawn can be far away)
 		if inside:
+			_next_strike = minf(_next_strike, _rng.randf_range(1.5, 4.0))      # a distant strike just before must not delay the first close one
 			Game.say("VRANÍ PASEKA", 2.0)
 			if not _said:
 				_said = true
 				get_tree().create_timer(2.4).timeout.connect(func(): Game.say("Kája: Vraní paseka. Děda sem nechodil ani na houby. Teď vím proč.", 3.6))
 	_step_crows(delta, hx)
 	if not in_forest:
+		if _strike_t >= 0.0 or _thunder_at > 0.0:      # left (or respawned away) during a strike: put the storm out
+			_strike_t = -1.0
+			_thunder_at = -1.0
+			_flash.visible = false
+			_flash.light_energy = 0.0
+			_overlay.color.a = 0.0
+			_bolt.visible = false
+			for g in _ghosts:
+				g.visible = false
 		return
 	# the first time the hero passes the lodge: a strike right overhead, the door slams, the lamp goes out (and later burns again)
 	if not _scared and hx > 1651.0 and hx < X1:

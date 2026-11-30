@@ -155,3 +155,8 @@ mýtina, kde hajný viděl stoupat krávy do talíře.
 - Název zóny „VRANÍ PASEKA“, Kájova replika při vstupu, vlastní ambientní zvuk (vítr, vrány, žádná kukačka).
 - Nové setkání u hájovny (x 1645): „Z mlhy u hájovny něco leze“ – vrtáci ze země a běžci z obou stran.
 - Kód `scripts/part2/zones/crow_clearing.gd`, zvuky `tools/make_storm_audio.py` (hrom, vzdálený hrom, vrzání). Snímky: `--start=forest --shot-x=1650 --storm-flash`.
+- Codex review Vraní paseky (`work/codex_review_paseka.log`): 4 nálezy opraveny (počet setkání v kontraktním testu lesa, záblesk zůstal
+  svítit po odchodu z lesa uprostřed blesku, po smrti/teleportu z paseky se do HUD vypsalo „LES“ místo skutečné zóny, první blízký blesk
+  mohl po vstupu čekat až 26 s).
+- Pozn.: scénový test `scripts/part2/zones/forest_jzd_test.tscn` hlásí „heavy blocked“ na 24 místech lesa – stejně i bez paseky, tedy starší
+  stav testu (kontroluje průchodnost pruhu pro těžkého vetřelce; od té doby přibyly kryty z klád). Nechávám na posouzení.

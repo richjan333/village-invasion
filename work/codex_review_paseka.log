@@ -1,0 +1,2960 @@
+OpenAI Codex v0.162.1
+--------
+workdir: /home/deck/projekty/village-invasion
+model: gpt-6.1-terra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 01a22d8b-068a-7f10-a294-b4c39d3423de
+--------
+user
+commit e11c1b3
+mcp: hindsight/recall started
+exec
+/bin/bash -lc 'git status --short; git show --stat --oneline --no-renames e11c1b3; git diff-tree --no-commit-id --name-status -r e11c1b3; find .. -name AGENTS.md -o -name AGENTS.override.md' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+?? addons/godot_ai/
+?? addons/prop_pick/
+?? scripts/casings.gd.uid
+?? scripts/dev/blink_probe.gd.uid
+?? scripts/house_backdrop.gd.uid
+?? tools/tiles_raw/
+?? work/codex_dialogy_c1.log
+?? work/codex_jzd_textury.log
+?? work/codex_letiste_textury.log
+?? work/codex_prumysl_textury.log
+?? work/codex_review_flight.log
+?? work/codex_review_paseka.log
+?? work/probe/
+?? work/rig-heavy/REPORT.md
+?? work/rig-heavy/blender.log
+?? work/rig-heavy/preview_pose.png
+?? work/rig-heavy/preview_weights.png
+?? work/rig-runner/blender.log
+?? work/rig-runner/codex.log
+?? work/rig-runner/preview_pose.png
+?? work/rig-runner/preview_weights.png
+?? work/rig-runner/ref_front.png
+?? work/rig-runner/ref_q.png
+?? work/rig-runner/ref_side.png
+?? work/rig-runner/reserse.log
+?? work/rig-villager/REPORT.md
+?? work/rig-villager/blender.log
+?? work/rig-villager/milan.log
+?? work/rig-villager/milan/
+?? work/rig-villager/preview_pose.png
+?? work/rig-villager/preview_weights.png
+?? work/rig-villager/villager_cap.log
+?? work/rig-villager/villager_cap/
+?? work/rig-villager/villager_f2.log
+?? work/rig-villager/villager_f2/
+?? work/rig-villager/villager_f3.log
+?? work/rig-villager/villager_f3/
+?? work/rig-villager/villager_m3.log
+?? work/rig-villager/villager_m3/
+?? work/rig-villager/villager_old.log
+?? work/rig-villager/villager_old/
+?? work/rig-villager/villager_scarf.log
+?? work/rig-villager/villager_scarf/
+?? work/vyber.json
+e11c1b3 Vrani paseka (Rich: a haunted part of the forest - fog, lightning, crows): the second half of the part-2 night forest is a clearing with an abandoned forester's lodge (a lamp burning in a window, a door creaking in the wind), a broken fence, a well, crooked wooden crosses, dead trees and low fog. A storm: a cold flash, a jagged bolt and thunder every 5-11 s in the clearing (distant ones elsewhere in the forest); a flash shows dark figures deep among the trees. Crows on the roof, fence, well, crosses and poles burst up at a flash, a shot or the hero and circle cawing; the finches keep away. Zone name, Kaja's line, its own ambience, a new fight by the lodge. Storm sounds (tools/make_storm_audio.py). The primer page panel stays on screen at 1920 wide; run_tests starts bugreport at the JZD
+ assets/audio/creak.wav                   | Bin 0 -> 61782 bytes
+ assets/audio/thunder.wav                 | Bin 0 -> 185264 bytes
+ assets/audio/thunder_far.wav             | Bin 0 -> 149984 bytes
+ docs/PRO_TESTERY.txt                     |   1 +
+ docs/TESTING_C1.md                       |  13 +
+ docs/TRIPO_KANDIDATI.md                  |   9 +
+ scripts/ambience.gd                      |   7 +
+ scripts/birds.gd                         |   9 +-
+ scripts/part2/zones/crow_clearing.gd     | 479 +++++++++++++++++++++++++++++++
+ scripts/part2/zones/crow_clearing.gd.uid |   1 +
+ scripts/part2/zones/forest_depth.gd      |   2 +-
+ scripts/part2/zones/zone_forest.gd       |   5 +
+ scripts/part4/alien_primer.gd            |  10 +
+ tools/make_storm_audio.py                |  76 +++++
+ tools/run_tests.sh                       |   1 +
+ work/PRUBEH.md                           |   1 +
+ 16 files changed, 612 insertions(+), 2 deletions(-)
+A	assets/audio/creak.wav
+A	assets/audio/thunder.wav
+A	assets/audio/thunder_far.wav
+M	docs/PRO_TESTERY.txt
+M	docs/TESTING_C1.md
+M	docs/TRIPO_KANDIDATI.md
+M	scripts/ambience.gd
+M	scripts/birds.gd
+A	scripts/part2/zones/crow_clearing.gd
+A	scripts/part2/zones/crow_clearing.gd.uid
+M	scripts/part2/zones/forest_depth.gd
+M	scripts/part2/zones/zone_forest.gd
+M	scripts/part4/alien_primer.gd
+A	tools/make_storm_audio.py
+M	tools/run_tests.sh
+M	work/PRUBEH.md
+../vi-agent/AGENTS.md
+../fusion-lite/AGENTS.md
+../village-invasion/AGENTS.md
+
+exec
+/bin/bash -lc 'cat AGENTS.md; git show --format= -- scripts/ambience.gd scripts/birds.gd scripts/part2/zones/forest_depth.gd scripts/part2/zones/zone_forest.gd scripts/part4/alien_primer.gd tools/run_tests.sh; git show e11c1b3:scripts/part2/zones/crow_clearing.gd | nl -ba' in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+# Vinyl characters – Codex branch (chars-codex)
+
+Kája milestone1/r12 (`assets/models_codex/hero_codex.glb`, builder `tools/codex/make_kaja.py`) is geometrically frozen. Current pilot: Uncle Milan using the shared toylib.
+The user picked `docs/codex_kaja/user_pick_target_render.jpg` as the closest render so far; keep its strengths, fix remaining differences from the reference.
+
+Skills for Blender modeling live in `.agents/skills/` (character artist, stylized style, modeler, rigging, materials, hair, QA, Godot export...).
+They are written for a Blender MCP server; here there is no MCP – run Blender headless instead (`blender -b --python script.py`) and render previews with it.
+
+Game contract (must keep): empties `LegL`, `LegR`, `ArmB`, `GunPivot` directly under the root; gun points along +X, muzzle 1.05 m from `GunPivot`; Y-up GLB, feet on Z=0, ~1.7 m tall; opaque Principled materials, no external textures.
+Keep `tools/codex/verify_kaja.py` passing. Do not touch the main worktree (`/mnt/disk3/ai/projekty/richard`).
+
+## Reusable vinyl characters and Milan
+
+`tools/codex/toylib.py` owns matte Principled materials, analytic sweeps,
+continuous sleeves, capsule fingers / vinyl hands, head / eyes / hair / glasses,
+trouser legs / work boots, rigid-pivot joining, exact reflection, and standard-library
+GLB reading / surface collision helpers. Pass materials and parents explicitly.
+Blender coordinates: forward +X, vertical Z, lateral Y. Export: Y-up, lateral -Z.
+Milan's requested convention: ArmL at negative Blender Y, ArmR at positive Y.
+
+Kaja r12 geometry is frozen. `verify_kaja_regression.py` compares every triangle,
+node/pivot, material and bound with `round12/hero_codex_r12.glb`. Important:
+archived r12 already FAILS `verify_kaja.py` on rest arm/body collision (3448 samples);
+do not hide that failure or change geometry to make the extraction pass.
+
+Milan: builder `tools/codex/make_milan.py`, model `assets/models_codex/milan_codex.glb`,
+reference `docs/reference/milan_target.png`. Empty pivots LegL, LegR, ArmL, ArmR
+are direct children of MilanCodex; no GunPivot. Both arms hang on their own sides;
+legs/arms are reflected after triangulation. Walk rotation is Blender Y / GLB Z.
+Height ~1.7 m; ground Z=0; <=40000 triangles; opaque, texture-free materials.
+`verify_milan.py` checks the actual GLB, mirrored surfaces and rest collision samples.
+`render_milan.py` renders six views of archived exports; `compare_milan.py NN`
+creates comparison sheets. Rounds, snapshots and bundles live in docs/codex_milan.
+
+Git metadata are read-only outside this workspace: create commits/tags in a
+separate bare repository in /tmp and write round bundles to docs/codex_milan.
+Never modify /mnt/disk3/ai/projekty/richard or its Git metadata.
+
+Render long batches in separate `--views=three_quarter,left_side,front` and
+`--views=back,face_detail,hands_detail` invocations. Review the comparison sheet
+before archiving. `archive_milan.py NN 'Milan round NN: ...'` uses an isolated
+bare repository and initializes its index from HEAD, preserving all other files.
+The crotch bridge must fit between both mirrored leg solids; do not restore a
+wide spherical pelvis that intersects the legs. Keep main game integration
+separate from asset authoring.
+
+## Village batch (Codex assets only)
+
+Six models are authored sequentially: villager_cap (blue shellsuit/cap),
+villager_m3 (denim-vest rocker), villager_old (unarmed cardigan grandpa),
+villager_scarf (headscarf/apron grandma), villager_f2 (pink housecoat/curlers),
+villager_f3 (striped top/pink legwarmers/side ponytail).
+The old shellsuit builder is armed too: retain its shotgun.
+Wrappers `tools/codex/make_<model>.py` use shared `villagers.py` and additive
+toylib helpers. `--round=01` and `--round=02` reproduce both authoring passes.
+Targets are `docs/reference/<model>_target.png`; exports live under
+`assets/models_codex/<model>_codex.glb`. No main-game integration is authorized.
+
+All roots have direct empty LegL/LegR. Armed characters have GunPivot on
+negative Blender Y (positive GLB Z), ArmB on the other shoulder, matching
+shoulder X/Z. ArmB geometry is rest-encoded with Blender +pi/2 around Y;
+aim it with Blender -(gun_angle+pi/2), equivalent to GLB Z +(gun_angle+pi/2).
+GunPivot has independent `stock` and `barrel` meshes. Stock local X=.45;
+barrel local X=.95, matching NPC hinge .62 plus .33 after reparenting.
+Shotgun muzzle is +X, 1.30 m from shoulder, as in the old NPC gun.
+Grandpa uses ArmL/ArmR; cane is separate under ArmL. Heights 1.55–1.75 m,
+feet Z=0, <=40000 triangles, opaque Principled, no textures.
+All lower garments, including split skirt/apron halves, belong to LegL/LegR
+so window visibility works. Keep no static trouser pelvis under the torso.
+
+`verify_chars.py` reads real exported GLBs: hierarchy, origins, Y-up bounds,
+leg reflection including triangle topology, lower-garment window ownership,
+head/face presence, material contract, and posed skin-to-gun surface distances
+at five aim angles. Rest arm/body overlap is explicitly accepted by the user.
+Important integration limitation: the read-only main `npc.gd` does NOT animate
+ArmB, unlike `player.gd`. The NPC must synchronize it for the authored pose.
+Do not claim this is already fixed in the game. Reload hands do not track the
+opening foreend; independently hinged barrel permits the existing animation.
+
+Render `render_chars.py --model=<model> --round=NN` in two short batches:
+`--views=three_quarter,left_side,front`, then `--views=back,face_detail,hands_detail`.
+`compare_chars.py <model> NN` makes the reference comparison. Review it before
+writing review.json and archiving. `archive_chars.py <model> NN
+'<model> round NN: ...'` commits in /tmp/codex-villager-history/repo.git and
+writes docs/codex_chars/<model>-codex-rNN.bundle. Snapshot sources, renders,
+contracts and reviews live in docs/codex_chars/<model>/roundNN/.
+`verify_chars_regression.py --rebuild` uses isolated outputs to prove both
+frozen builders stay binary-identical to Kaja r12 and Milan r03. Never edit
+old toylib functions or change the frozen GLBs to conceal legacy QA failures.
+Milan's original constructive export has unstable triangle order / unused UVs.
+`preserve_frozen_vinyl_export` guards nodes/materials/oriented triangle positions
+(<=1 nm cancellation noise) and normals (<=1e-6), then restores r03 serialization.
+The returned GLB is byte-identical; a changed surface fails the guard. Kaja's
+rebuild is already byte-stable without this step. See regression logs and hashes.
+On this host Blender background shutdown hangs in PulseAudio. New village
+wrappers exit with os._exit only after export/snapshots/log flushing are complete;
+the isolated regression runner uses the same shutdown workaround.
+
+Village lower footwear: scarf r03 and f2 r02 use a calf sweep down into low
+clogs/slippers, not the trouser helper's high cuff. F2 heels remain exposed.
+The verifier checks ankle vertical continuity; scarf r01/r02 and f2 r01
+predate this added check and have a documented ankle gap. Scarf defaults to
+round03, other village wrappers round02. Never overwrite existing round tags.
+F3 r02 uses additive `striped_sweep` for smooth material boundaries on sleeves;
+its torso and separate striped sleeves are excluded from the final collapse reduction.
+Protect circumferential color boundaries instead of allowing random material
+patches. Original toylib definitions remain AST-identical to Milan r03;
+verify_chars_regression.py checks them as well as frozen output bytes.
+     1	class_name CrowClearing
+     2	extends Node3D
+     3	# „Vraní paseka“ (Rich 2026-11-30: a haunted stretch of the forest – fog, lightning, crows): the clearing in the second half of the part-2 night
+     4	# forest where the gamekeeper saw the cows rise into the saucer. Our own take on a spooky abandoned forest place: the ruin of an old forester's
+     5	# lodge with a light that should not be there, a broken fence, a well, crooked wooden crosses, dead trees, low fog, and a storm over it all.
+     6	#   - lightning: a cold flash (a directional light, the screen, a jagged bolt in the sky), thunder after it; in the clearing every 5-11 s,
+     7	#     elsewhere in the forest now and then a distant one. A flash shows dark figures standing deep among the trees; the next flash they are gone.
+     8	#   - crows on the roof, the fence, the crosses and the well; they burst up at a flash, a shot or the hero coming near, then circle over the
+     9	#     clearing cawing. A few circle from the start.
+    10	#   - the zone name „VRANÍ PASEKA“ while the hero is in it, a line from Kája the first time, creaks of the lodge's door.
+    11	# The fight in the clearing is ZoneForest.encounters() (x 1645). Built under the forest zone's kit: local x = route x.
+    12	# Dev: `--start=forest --shot-x=1650 --storm-flash` keeps flashing (screenshots).
+    13	
+    14	const X0 := 1628.0
+    15	const X1 := 1704.0
+    16	const FOREST_X0 := 1548.0
+    17	const FOREST_X1 := 1728.0
+    18	const D = preload("res://scripts/part2/zones/detail_pass.gd")
+    19	const Nature = preload("res://scripts/part2/zones/nature.gd")
+    20	const Life = preload("res://scripts/part2/zones/estate_life.gd")
+    21	const PLASTER := Color("a39c8a")      # light enough to read in the moonlight
+    22	const DAMP := Color("7a7466")
+    23	const SHINGLE := Color("34302c")
+    24	const PLANK := Color("4a3e32")
+    25	const CROW := {"k": 2.6, "back": Color(0.07, 0.07, 0.09), "belly": Color(0.1, 0.1, 0.12), "head": Color(0.06, 0.06, 0.08), "bib": Color(0.08, 0.08, 0.1),
+    26		"beak": Color(0.18, 0.18, 0.2), "wing": Color(0.06, 0.06, 0.08), "tip": Color(0.03, 0.03, 0.04), "tail": Color(0.05, 0.05, 0.07),
+    27		"leg": Color(0.15, 0.15, 0.16), "wl": 1.45, "fork": false, "hs": 0.95}
+    28	const CENTRE := Vector3(1666.0, 9.5, -12.0)      # the crows circle over this (low enough to stay in the picture)
+    29	
+    30	enum { PERCH, FLEE, CIRCLE }
+    31	
+    32	var _crows: Array[Dictionary] = []      # {pos, perch, st, t, vel, ph, yaw, a, r, h}
+    33	var _mm: MultiMesh
+    34	var _flash: DirectionalLight3D
+    35	var _overlay: ColorRect
+    36	var _bolt: Node3D
+    37	var _bolt_mat: StandardMaterial3D
+    38	var _ghosts: Array[Node3D] = []
+    39	var _ghost_mat: StandardMaterial3D
+    40	var _door: Node3D
+    41	var _lamp: OmniLight3D
+    42	var _lamp_mat: StandardMaterial3D
+    43	var _rng := RandomNumberGenerator.new()
+    44	var _t := 0.0
+    45	var _next_strike := 3.0
+    46	var _strike_t := -1.0
+    47	var _thunder_at := -1.0
+    48	var _thunder_close := true
+    49	var _inside := false
+    50	var _said := false
+    51	var _creak_at := 6.0
+    52	var _force := false
+    53	
+    54	static func build(k: Part2Kit) -> void:
+    55		var c := CrowClearing.new()
+    56		c.name = "CrowClearing"
+    57		k.root.add_child(c)
+    58		c._build(k)
+    59	
+    60	func _build(k: Part2Kit) -> void:
+    61		_rng.seed = 6661
+    62		_force = "--storm-flash" in OS.get_cmdline_user_args()
+    63		var d := Life.chunk(k, "CrowClearingDressing")
+    64		_lodge(d, k)
+    65		_fence(d)
+    66		_well(d)
+    67		_crosses(d)
+    68		_sign(d)
+    69		Life.finish(d)
+    70		_dead_trees(k)
+    71		_fog(k)
+    72		_storm()
+    73		_build_crows()
+    74		Game.noise.connect(_on_noise)
+    75	
+    76	# ------------------------------------------------------------ the place
+    77	# The forester's lodge, long abandoned: damp plaster walls, the roof fallen in on one side, dark windows – and one with a lamp burning.
+    78	func _lodge(d: Part2Kit, k: Part2Kit) -> void:
+    79		var x := 1655.0      # beside the ranger's high seat (route_details, x 1640)
+    80		var z := -11.5
+    81		var y := _y(x, z)
+    82		d.box(Vector3(x, y + 1.6, z - 2.0), Vector3(7.0, 3.2, 0.3), DAMP)      # back wall
+    83		for sx in [-3.4, 3.4]:
+    84			d.box(Vector3(x + sx, y + 1.6, z), Vector3(0.3, 3.2, 4.0), PLASTER)
+    85		# the front wall with a door gap and two window holes
+    86		d.box(Vector3(x - 2.55, y + 1.6, z + 2.0), Vector3(1.9, 3.2, 0.3), PLASTER)
+    87		d.box(Vector3(x + 2.55, y + 1.6, z + 2.0), Vector3(1.9, 3.2, 0.3), PLASTER)
+    88		d.box(Vector3(x, y + 2.75, z + 2.0), Vector3(3.2, 0.9, 0.3), PLASTER)
+    89		d.box(Vector3(x - 0.9, y + 0.55, z + 2.0), Vector3(1.4, 1.1, 0.3), PLASTER)
+    90		d.box(Vector3(x + 1.25, y + 0.9, z + 2.0), Vector3(0.7, 1.8, 0.3), PLASTER)
+    91		d.box(Vector3(x - 0.9, y + 1.7, z + 1.9), Vector3(1.1, 1.0, 0.1), Color("0b0d10"))      # the dark window
+    92		for i in 4:      # damp streaks and fallen plaster
+    93			d.box(Vector3(x - 3.0 + i * 1.9, y + 2.4 - i * 0.2, z + 2.17), Vector3(0.5 + i * 0.1, 0.7, 0.03), DAMP.darkened(0.1))
+    94		# the lit window on the right side: a warm flicker inside a house nobody lives in
+    95		_lamp_mat = StandardMaterial3D.new()
+    96		_lamp_mat.albedo_color = Color("ffcf80")
+    97		_lamp_mat.emission_enabled = true
+    98		_lamp_mat.emission = Color("ffb050")
+    99		_lamp_mat.emission_energy_multiplier = 1.4
+   100		var win := MeshInstance3D.new()
+   101		var wb := BoxMesh.new()
+   102		wb.size = Vector3(0.9, 0.9, 0.06)
+   103		win.mesh = wb
+   104		win.material_override = _lamp_mat
+   105		win.position = Vector3(x + 2.55, y + 1.75, z + 2.12)
+   106		add_child(win)
+   107		for i in 2:      # the window cross
+   108			d.box(Vector3(x + 2.55, y + 1.75, z + 2.17), Vector3(0.06 if i == 0 else 0.95, 0.95 if i == 0 else 0.06, 0.04), PLANK)
+   109		_lamp = OmniLight3D.new()
+   110		_lamp.light_color = Color("ffb860")
+   111		_lamp.light_energy = 0.8
+   112		_lamp.omni_range = 4.5
+   113		_lamp.position = Vector3(x + 2.55, y + 1.8, z + 1.0)
+   114		add_child(_lamp)
+   115		# the roof: one slope still on, the other fallen in, a leaning chimney
+   116		var r1 := d.box(Vector3(x, y + 3.85, z - 1.0), Vector3(7.6, 0.18, 2.6), SHINGLE)
+   117		r1.rotation.x = 0.55
+   118		var r2 := d.box(Vector3(x + 1.6, y + 2.6, z + 1.1), Vector3(4.0, 0.18, 2.6), SHINGLE)
+   119		r2.rotation = Vector3(-0.5, 0.0, 0.35)      # the fallen half, sagging into the room
+   120		for i in 5:      # bare rafters where the shingles are gone
+   121			var raf := d.box(Vector3(x - 3.0 + i * 0.7, y + 3.75, z + 1.0), Vector3(0.1, 0.1, 2.6), PLANK)
+   122			raf.rotation.x = -0.55
+   123		var ch := d.box(Vector3(x - 2.2, y + 4.6, z - 1.2), Vector3(0.55, 1.4, 0.55), DAMP)
+   124		ch.rotation.z = 0.12
+   125		# the door: hangs open on one hinge and swings now and then (it creaks)
+   126		_door = Node3D.new()
+   127		_door.position = Vector3(x + 0.6, y, z + 2.05)
+   128		add_child(_door)
+   129		var leaf := MeshInstance3D.new()
+   130		var lb := BoxMesh.new()
+   131		lb.size = Vector3(0.9, 1.95, 0.06)
+   132		leaf.mesh = lb
+   133		var lm := StandardMaterial3D.new()
+   134		lm.albedo_color = PLANK
+   135		leaf.material_override = lm
+   136		leaf.position = Vector3(-0.45, 0.98, 0.0)
+   137		_door.add_child(leaf)
+   138		_door.rotation.y = 0.9
+   139		var sign_board := d.box(Vector3(x - 0.5, y + 2.75, z + 2.2), Vector3(1.6, 0.45, 0.04), Color("2f4a34"))      # over the door (the mushroom sign of route_details stands at x 1652)
+   140		sign_board.rotation.z = -0.09
+   141		var lbl := d.label("HÁJOVNA", Vector3(x - 0.5, y + 2.75, z + 2.24), 40, 0.004, Color("d8d2b8"), Color("1a1612"))
+   142		lbl.rotation.z = -0.09
+   143	
+   144	func _fence(d: Part2Kit) -> void:
+   145		var x := 1644.0
+   146		var i := 0
+   147		while x < 1661.0:
+   148			if _rng.randf() < 0.22:      # a missing picket
+   149				x += 0.45
+   150				i += 1
+   151				continue
+   152			var y := _y(x, -6.6)
+   153			var p := d.box(Vector3(x, y + 0.55, -6.6), Vector3(0.1, 1.1, 0.05), PLANK.lightened(_rng.randf_range(-0.05, 0.08)))
+   154			p.rotation.z = _rng.randf_range(-0.25, 0.25) * (2.0 if i % 7 == 3 else 1.0)
+   155			if i % 6 == 0:
+   156				d.box(Vector3(x, y + 0.6, -6.62), Vector3(0.14, 1.2, 0.12), PLANK.darkened(0.2))      # a post
+   157			x += 0.45
+   158			i += 1
+   159		for ry in [0.35, 0.8]:      # rails, one broken off
+   160			d.box(Vector3(1648.5, _y(1648.5, -6.65) + ry, -6.65), Vector3(9.0, 0.08, 0.04), PLANK)
+   161		var broken := d.box(Vector3(1657.5, _y(1657.5, -6.65) + 0.45, -6.65), Vector3(6.0, 0.08, 0.04), PLANK)
+   162		broken.rotation.z = 0.12
+   163	
+   164	func _well(d: Part2Kit) -> void:
+   165		var x := 1648.0
+   166		var z := -8.2
+   167		var y := _y(x, z)
+   168		d.cyl(Vector3(x, y + 0.45, z), 0.75, 0.9, Color("5e5a52"), false)
+   169		d.cyl(Vector3(x, y + 0.92, z), 0.6, 0.06, Color("0a0b0d"), false)
+   170		for sx in [-0.7, 0.7]:
+   171			d.box(Vector3(x + sx, y + 1.3, z), Vector3(0.12, 1.8, 0.12), PLANK)
+   172		var roof := d.box(Vector3(x, y + 2.3, z), Vector3(1.8, 0.1, 1.2), SHINGLE)
+   173		roof.rotation.z = 0.08
+   174		d.cyl(Vector3(x, y + 1.65, z), 0.08, 1.3, PLANK.darkened(0.1))      # the winch
+   175		d.box(Vector3(x + 0.75, y + 1.5, z + 0.2), Vector3(0.05, 0.35, 0.05), Color("3a3a3a"))      # its crank
+   176	
+   177	func _crosses(d: Part2Kit) -> void:
+   178		for i in 4:
+   179			var x := 1684.0 + i * 3.1 + _rng.randf_range(-0.4, 0.4)
+   180			var z := -8.6 - (i % 2) * 1.4
+   181			var y := _y(x, z)
+   182			var h := _rng.randf_range(1.1, 1.5)
+   183			var tilt := _rng.randf_range(-0.22, 0.22)
+   184			var post := d.box(Vector3(x, y + h * 0.5, z), Vector3(0.12, h, 0.1), PLANK.darkened(0.15))
+   185			post.rotation.z = tilt
+   186			var arm := d.box(Vector3(x - sin(tilt) * h * 0.25, y + h * 0.72, z + 0.02), Vector3(0.6, 0.1, 0.1), PLANK.darkened(0.15))
+   187			arm.rotation.z = tilt
+   188			var mound := d.cyl(Vector3(x + 0.6, y + 0.06, z), 0.7, 0.16, Color("2a2f26"), false)
+   189			mound.scale = Vector3(1.0, 1.0, 0.5)
+   190	
+   191	func _sign(d: Part2Kit) -> void:
+   192		var x := 1630.5
+   193		var z := -3.0
+   194		var y := _y(x, z)
+   195		var post := d.box(Vector3(x, y + 0.95, z), Vector3(0.12, 1.9, 0.12), PLANK)
+   196		post.rotation.z = 0.08
+   197		var board := d.box(Vector3(x + 0.1, y + 1.7, z + 0.08), Vector3(1.7, 0.42, 0.05), Color("3a3025"))
+   198		board.rotation.z = -0.14
+   199		var l := d.label("VRANÍ PASEKA", Vector3(x + 0.1, y + 1.7, z + 0.12), 40, 0.0038, Color("d8d2b8"), Color("1a1612"))
+   200		l.rotation.z = -0.14
+   201	
+   202	func _dead_trees(k: Part2Kit) -> void:
+   203		var xf: Array[Transform3D] = []
+   204		var tints := PackedColorArray()
+   205		for p in [[1634.0, -8.5], [1647.0, -14.0], [1658.0, -9.5], [1676.0, -12.0], [1681.0, -6.4], [1698.0, -13.5], [1690.0, -16.5]]:
+   206			var s := _rng.randf_range(3.2, 4.4)
+   207			xf.append(Nature.xform(Vector3(p[0], _y(p[0], p[1]) - 0.1, p[1]), _rng.randf() * TAU, s, s * _rng.randf_range(1.0, 1.25)))
+   208			tints.append(Color(0.55, 0.55, 0.6))
+   209		Nature.scatter(k.root, "tree_dead", xf, tints, "CrowClearingDeadTrees", 0.03)
+   210	
+   211	# Low fog lying over the clearing: wide soft sheets near the ground, a few deeper ones between the trunks.
+   212	func _fog(k: Part2Kit) -> void:
+   213		var x := X0 - 6.0
+   214		while x < X1 + 4.0:
+   215			for z in [-3.6, -7.0, -11.0, 3.2]:
+   216				D.fog_sheet(k, Vector3(x + _rng.randf_range(-3.0, 3.0), 0.55 + _rng.randf_range(0.0, 0.5), z + _rng.randf_range(-0.6, 0.6)),
+   217					Vector2(_rng.randf_range(10.0, 16.0), _rng.randf_range(1.6, 2.6)), Color(0.55, 0.62, 0.7, 0.22 if z != 3.2 else 0.12))
+   218			x += _rng.randf_range(7.0, 10.0)
+   219	
+   220	# ------------------------------------------------------------ the storm
+   221	func _storm() -> void:
+   222		_flash = DirectionalLight3D.new()
+   223		_flash.light_color = Color(0.72, 0.8, 1.0)
+   224		_flash.light_energy = 0.0
+   225		_flash.shadow_enabled = true
+   226		_flash.rotation = Vector3(deg_to_rad(-62.0), deg_to_rad(25.0), 0.0)
+   227		_flash.visible = false
+   228		add_child(_flash)
+   229		var layer := CanvasLayer.new()
+   230		layer.layer = 5      # under the HUD
+   231		add_child(layer)
+   232		_overlay = ColorRect.new()
+   233		_overlay.color = Color(0.78, 0.84, 1.0, 0.0)
+   234		_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+   235		_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+   236		layer.add_child(_overlay)
+   237		_bolt = Node3D.new()
+   238		_bolt.visible = false
+   239		add_child(_bolt)
+   240		_bolt_mat = StandardMaterial3D.new()
+   241		_bolt_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+   242		_bolt_mat.albedo_color = Color(0.85, 0.9, 1.0)
+   243		_ghost_mat = StandardMaterial3D.new()
+   244		_ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+   245		_ghost_mat.albedo_color = Color(0.02, 0.02, 0.03)
+   246		for i in 3:      # the figures a flash shows between the trees
+   247			var g := Art.model("runner", false)
+   248			if g == null:
+   249				break
+   250			for mi in g.find_children("*", "MeshInstance3D", true, false):
+   251				(mi as MeshInstance3D).material_override = _ghost_mat
+   252				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   253			g.visible = false
+   254			add_child(g)
+   255			_ghosts.append(g)
+   256	
+   257	static func _y(x: float, z: float) -> float:      # the forest floor (ZoneForest's ground: Dressing.AMP_W)
+   258		return Nature.height(x, z, preload("res://scripts/part2/zones/nature_dressing.gd").AMP_W)
+   259	
+   260	func _hero_route_x() -> float:
+   261		var p := Game.player as Node3D
+   262		return Part2.route_x(p.global_position.x) if p != null else -1.0
+   263	
+   264	func _process(delta: float) -> void:
+   265		if not Game.part2 or Game.player == null:
+   266			return
+   267		_t += delta
+   268		var hx := _hero_route_x()
+   269		var in_forest := hx > FOREST_X0 - 10.0 and hx < FOREST_X1 + 6.0
+   270		var inside := hx >= X0 and hx < X1
+   271		if inside != _inside:
+   272			_inside = inside
+   273			Game.zone_changed.emit("VRANÍ PASEKA" if inside else "LES")
+   274			if inside:
+   275				Game.say("VRANÍ PASEKA", 2.0)
+   276				if not _said:
+   277					_said = true
+   278					get_tree().create_timer(2.4).timeout.connect(func(): Game.say("Kája: Vraní paseka. Děda sem nechodil ani na houby. Teď vím proč.", 3.6))
+   279		_step_crows(delta, hx)
+   280		if not in_forest:
+   281			return
+   282		# the lamp in the lodge flickers like a candle
+   283		_lamp.light_energy = 0.55 + 0.35 * sin(_t * 13.0) * sin(_t * 3.7) + _rng.randf_range(-0.1, 0.1)
+   284		_lamp_mat.emission_energy_multiplier = 0.9 + _lamp.light_energy * 0.6
+   285		# the door swings in the wind
+   286		_door.rotation.y = 0.9 + 0.25 * sin(_t * 0.7) * maxf(0.0, sin(_t * 0.23))
+   287		if inside and _t > _creak_at:
+   288			_creak_at = _t + _rng.randf_range(7.0, 14.0)
+   289			Sfx.play("creak", -16.0, _rng.randf_range(0.85, 1.1))
+   290		# lightning
+   291		_next_strike -= delta
+   292		if _next_strike <= 0.0:
+   293			_thunder_close = inside or _force
+   294			_next_strike = _rng.randf_range(1.6, 2.4) if _force else (_rng.randf_range(5.0, 11.0) if inside else _rng.randf_range(14.0, 26.0))
+   295			_strike(hx)
+   296		if _strike_t >= 0.0:
+   297			_strike_t += delta
+   298			var a := 0.0      # two quick pulses, then a slow fade
+   299			if _strike_t < 0.07:
+   300				a = 1.0
+   301			elif _strike_t < 0.13:
+   302				a = 0.25
+   303			elif _strike_t < 0.2:
+   304				a = 0.85
+   305			else:
+   306				a = maxf(0.0, 0.85 - (_strike_t - 0.2) * 2.6)
+   307			var k := 1.0 if _thunder_close else 0.35
+   308			_flash.visible = a > 0.0
+   309			_flash.light_energy = a * 2.6 * k
+   310			_overlay.color.a = a * 0.32 * k
+   311			_bolt.visible = _strike_t < 0.24 and _thunder_close
+   312			for g in _ghosts:
+   313				g.visible = _thunder_close and inside and a > 0.15
+   314			if a <= 0.0:
+   315				_strike_t = -1.0
+   316		if _thunder_at > 0.0 and _t >= _thunder_at:
+   317			_thunder_at = -1.0
+   318			if _thunder_close:
+   319				Sfx.play("thunder", -4.0, _rng.randf_range(0.9, 1.05))
+   320			else:
+   321				Sfx.play("thunder_far", -9.0, _rng.randf_range(0.9, 1.1))
+   322	
+   323	func _strike(hx: float) -> void:
+   324		_strike_t = 0.0
+   325		_thunder_at = _t + (_rng.randf_range(0.25, 0.8) if _thunder_close else _rng.randf_range(1.5, 3.0))
+   326		# a new bolt: a jagged line from the clouds to the hills behind the clearing
+   327		for c in _bolt.get_children():
+   328			c.queue_free()
+   329		var p := Vector3(hx + _rng.randf_range(-25.0, 25.0), 70.0, -95.0)
+   330		var end_y := 6.0
+   331		while p.y > end_y:
+   332			var q := p + Vector3(_rng.randf_range(-5.0, 5.0), -_rng.randf_range(5.0, 10.0), 0.0)
+   333			_segment(p, q, 0.55)
+   334			if _rng.randf() < 0.25:      # a short side branch
+   335				_segment(q, q + Vector3(_rng.randf_range(-7.0, 7.0), -_rng.randf_range(4.0, 8.0), 0.0), 0.3)
+   336			p = q
+   337		# the figures stand somewhere else each time, deep in the fog between the trunks
+   338		for g in _ghosts:
+   339			var gx := hx + _rng.randf_range(-14.0, 14.0)
+   340			gx = clampf(gx, X0, X1)
+   341			var gz := _rng.randf_range(-17.0, -13.0)
+   342			g.position = Vector3(gx, _y(gx, gz), gz)
+   343			g.rotation.y = -PI * 0.5 + _rng.randf_range(-0.6, 0.6)
+   344			g.scale = Vector3.ONE * _rng.randf_range(0.95, 1.15)
+   345		if _thunder_close:
+   346			_scare_all(hx)
+   347	
+   348	func _segment(a: Vector3, b: Vector3, w: float) -> void:
+   349		var mi := MeshInstance3D.new()
+   350		var bm := BoxMesh.new()
+   351		var d := b - a
+   352		bm.size = Vector3(w, d.length() + w, w)
+   353		mi.mesh = bm
+   354		mi.material_override = _bolt_mat
+   355		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   356		mi.position = (a + b) * 0.5
+   357		mi.basis = Basis(Quaternion(Vector3.UP, d.normalized()))
+   358		_bolt.add_child(mi)
+   359	
+   360	# ------------------------------------------------------------ crows
+   361	func _build_crows() -> void:
+   362		var perches: Array[Vector3] = []
+   363		var ly := _y(1655.0, -11.5)
+   364		for i in 3:      # the ridge of the lodge's roof
+   365			perches.append(Vector3(1652.6 + i * 1.3, ly + 4.55, -12.5))
+   366		for px in [1644.0, 1646.7, 1652.1, 1657.5]:      # fence posts (every sixth picket has one, 0.45 m apart)
+   367			perches.append(Vector3(px, _y(px, -6.6) + 1.2, -6.6))
+   368		perches.append(Vector3(1648.0, _y(1648.0, -8.2) + 2.36, -8.2))      # the well's roof
+   369		for i in [0, 2, 3]:      # the crosses
+   370			var cx: float = 1684.0 + i * 3.1
+   371			perches.append(Vector3(cx, _y(cx, -8.6 - (i % 2) * 1.4) + 1.45, -8.6 - (i % 2) * 1.4))
+   372		perches.append(Vector3(1630.6, _y(1630.6, -3.0) + 1.93, -3.0))      # the sign
+   373		for px in Birds.FOREST_POLES:      # the tops of the trail's marker poles: crows here, the finches keep away from the clearing (Birds._finch_next)
+   374			if px > X0 and px < X1:
+   375				perches.append(Vector3(px, 5.2, -5.0))
+   376		for i in 3:      # on the ground by the path, pecking
+   377			var gx := 1660.0 + i * 7.0
+   378			perches.append(Vector3(gx, _y(gx, -4.2), -4.2))
+   379		var shader := load("res://shaders/birds.gdshader") as Shader
+   380		var mat := ShaderMaterial.new()
+   381		mat.shader = shader
+   382		var omat := ShaderMaterial.new()
+   383		omat.shader = load("res://shaders/birds_outline.gdshader") as Shader
+   384		mat.next_pass = omat
+   385		_mm = MultiMesh.new()
+   386		_mm.transform_format = MultiMesh.TRANSFORM_3D
+   387		_mm.use_custom_data = true
+   388		_mm.mesh = Birds.bird_mesh_p(CROW)
+   389		_mm.instance_count = perches.size() + 4
+   390		_mm.custom_aabb = AABB(Vector3(1540.0, -10.0, -60.0), Vector3(200.0, 80.0, 80.0))
+   391		var mmi := MultiMeshInstance3D.new()
+   392		mmi.name = "Crows"
+   393		mmi.multimesh = _mm
+   394		mmi.material_override = mat
+   395		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   396		add_child(mmi)
+   397		for p in perches:
+   398			_crows.append({"pos": p, "perch": p, "st": PERCH, "t": 0.0, "vel": Vector3.ZERO, "ph": _rng.randf() * TAU, "yaw": 0.0 if _rng.randf() < 0.5 else PI,
+   399				"a": 0.0, "r": 0.0, "h": 0.0, "caw": _rng.randf_range(3.0, 12.0)})
+   400		for i in 4:      # a few already circling
+   401			_crows.append({"pos": CENTRE, "perch": Vector3.ZERO, "st": CIRCLE, "t": 0.0, "vel": Vector3.ZERO, "ph": _rng.randf() * TAU, "yaw": 0.0,
+   402				"a": _rng.randf() * TAU, "r": _rng.randf_range(7.0, 12.0), "h": _rng.randf_range(-1.0, 2.5), "caw": _rng.randf_range(4.0, 14.0)})
+   403	
+   404	func _scare_all(hx: float) -> void:
+   405		for c in _crows:
+   406			if c.st == PERCH:
+   407				_launch(c, hx)
+   408	
+   409	func _launch(c: Dictionary, from_x: float) -> void:
+   410		var away := signf(c.pos.x - from_x)
+   411		if away == 0.0:
+   412			away = 1.0
+   413		c.st = FLEE
+   414		c.t = 0.0
+   415		c.vel = Vector3(away * _rng.randf_range(2.0, 4.0), _rng.randf_range(4.0, 6.0), _rng.randf_range(-1.5, 0.5))      # up out of the clearing
+   416		if _rng.randf() < 0.6:
+   417			Sfx.play_at("amb_crow_%d" % (1 + _rng.randi() % 2), Part2.world_x(c.pos.x), -10.0, _rng.randf_range(0.9, 1.1))
+   418	
+   419	func _on_noise(at: Vector3, radius: float) -> void:
+   420		var rx := Part2.route_x(at.x)
+   421		if rx < X0 - radius or rx > X1 + radius:
+   422			return
+   423		for c in _crows:
+   424			if c.st == PERCH and absf(c.pos.x - rx) < radius:
+   425				_launch(c, rx)
+   426	
+   427	func _step_crows(dt: float, hx: float) -> void:
+   428		var active := hx > X0 - 60.0 and hx < X1 + 60.0
+   429		for i in _crows.size():
+   430			var c: Dictionary = _crows[i]
+   431			if not active:
+   432				_mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * 0.0001), Vector3(0, -500, 0)))
+   433				continue
+   434			var wing := 0.0
+   435			var fold := 1.0
+   436			var head := 0.0
+   437			var pitch := 0.0
+   438			match c.st:
+   439				PERCH:
+   440					c.t += dt
+   441					head = 0.4 * maxf(sin(c.t * 2.2 + c.ph), 0.0)      # looks round, dips its head
+   442					if absf(c.pos.x - hx) < 5.0:
+   443						_launch(c, hx)
+   444					c.caw -= dt
+   445					if c.caw <= 0.0:
+   446						c.caw = _rng.randf_range(6.0, 16.0)
+   447						if absf(c.pos.x - hx) < 30.0:
+   448							Sfx.play_at("amb_crow_%d" % (1 + _rng.randi() % 2), Part2.world_x(c.pos.x), -14.0, _rng.randf_range(0.85, 1.05))
+   449				FLEE:
+   450					c.t += dt
+   451					c.pos += c.vel * dt
+   452					c.vel.y = lerpf(c.vel.y, 2.0, dt)
+   453					fold = 0.0
+   454					wing = sin(c.t * 18.0 + c.ph) * 0.9
+   455					c.yaw = 0.0 if c.vel.x >= 0.0 else PI
+   456					pitch = 0.35
+   457					if c.t > 2.2:      # joins the ones circling over the clearing
+   458						c.st = CIRCLE
+   459						c.a = atan2(c.pos.z - CENTRE.z, c.pos.x - CENTRE.x)
+   460						c.r = clampf(Vector2(c.pos.x - CENTRE.x, c.pos.z - CENTRE.z).length(), 6.0, 13.0)
+   461						c.h = clampf(c.pos.y - CENTRE.y, -1.0, 2.5)
+   462				CIRCLE:
+   463					c.t += dt
+   464					c.a += dt * 0.45 * (1.0 if i % 3 else -1.0)
+   465					var target := Vector3(CENTRE.x + cos(c.a) * c.r * 1.6, CENTRE.y + c.h + sin(c.t * 0.7 + c.ph) * 1.2, CENTRE.z + sin(c.a) * c.r * 0.45)
+   466					var v: Vector3 = (target - c.pos)
+   467					c.pos += v * minf(dt * 1.5, 1.0)
+   468					fold = 0.0
+   469					var glide := sin(c.t * 0.9 + c.ph) > 0.3      # crows glide a lot between bursts of flapping
+   470					wing = 0.15 if glide else sin(c.t * 15.0 + c.ph) * 0.85
+   471					c.yaw = 0.0 if v.x >= 0.0 else PI
+   472					c.caw -= dt
+   473					if c.caw <= 0.0:
+   474						c.caw = _rng.randf_range(5.0, 14.0)
+   475						if absf(c.pos.x - hx) < 35.0:
+   476							Sfx.play_at("amb_crow_%d" % (1 + _rng.randi() % 2), Part2.world_x(c.pos.x), -12.0, _rng.randf_range(0.85, 1.05))
+   477			var bs := (Basis(Vector3.UP, c.yaw) * Basis(Vector3.BACK, pitch)).scaled(Vector3.ONE * 1.8)
+   478			_mm.set_instance_transform(i, Transform3D(bs, c.pos))
+   479			_mm.set_instance_custom_data(i, Color(wing, head, fold, 0.0))
+
+exec
+/bin/bash -lc "git show e11c1b3 --format= -- scripts/ambience.gd scripts/birds.gd scripts/part2/zones/forest_depth.gd scripts/part2/zones/zone_forest.gd scripts/part4/alien_primer.gd tools/run_tests.sh; git rev-parse HEAD; rg -n 'zone_changed|func route_x|func world_x|CrowClearing|func play_at|func play\\(' scripts | head -100" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+diff --git a/scripts/ambience.gd b/scripts/ambience.gd
+index f249c2b..0a8eaf4 100644
+--- a/scripts/ambience.gd
++++ b/scripts/ambience.gd
+@@ -102,6 +102,9 @@ const PROFILES := {
+ 		["woodpecker", 14.0, 35.0, -12.0, 0.95, 1.05],
+ 		["cuckoo", 18.0, 45.0, -24.0, 0.97, 1.03],
+ 	]},
++	"VRANÍ PASEKA": {"beds": {"forest": -26.0, "wind": -17.0}, "accents": [      # CrowClearing: wind in the dead trees, crows (its own crows caw too)
++		["crow", 6.0, 14.0, -16.0, 0.8, 1.0],
++	]},
+ 	"JZD RUDÝ ŘÍJEN": {"beds": {"wind": -22.0, "tractor": -23.0}, "accents": [
+ 		["hen", 5.0, 13.0, -19.0, 0.92, 1.08],
+ 		["moo", 18.0, 40.0, -20.0, 0.92, 1.08],
+@@ -217,6 +220,10 @@ func _current_zone() -> String:
+ 		if x < Part4Build.DECK_X1:
+ 			return "TALÍŘ – PALUBA"
+ 		return "TALÍŘ – HALA DOBYTKA" if x >= Part4Build.HALL_X0 and x < Part4Build.HALL_X1 else "TALÍŘ"
++	if Game.part2 and x >= CrowClearing.X0 and x < CrowClearing.X1:      # Vraní paseka inside the forest: its own sound (no cuckoo in a haunted clearing)
++		_zone_x0 = CrowClearing.X0
++		_zone_x1 = CrowClearing.X1
++		return "VRANÍ PASEKA"
+ 	if x >= _zone_x0 and x < _zone_x1:      # still inside the cached zone: no lookup
+ 		return _zone
+ 	var zones: Array = Level.ZONES
+diff --git a/scripts/birds.gd b/scripts/birds.gd
+index 2ac12b2..01d86a8 100644
+--- a/scripts/birds.gd
++++ b/scripts/birds.gd
+@@ -136,7 +136,10 @@ static func _step(edge: float, x: float) -> float:
+ 
+ # A bird with its feet at the origin, facing +X: two-tone body, head (part 6) with beak, eyes and bib, wings (parts 1 / 2) and tail.
+ static func bird_mesh(kind: int) -> ArrayMesh:
+-	var p: Dictionary = PARAMS[kind]
++	return bird_mesh_p(PARAMS[kind])
++
++# The same bird from a parameter set of its own (CrowClearing's crows).
++static func bird_mesh_p(p: Dictionary) -> ArrayMesh:
+ 	var k: float = p.k
+ 	var m := Ambient._MB.new()
+ 	var wl: float = p.wl
+@@ -903,12 +906,16 @@ func _finch_next(b: Bird, hp: Vector3) -> void:
+ 	var best := Vector3(Part2.world_x(FOREST_POLES[0]), 5.2, -5.0)
+ 	var best_d := 1e9
+ 	for rx: float in FOREST_POLES:
++		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
++			continue      # Vraní paseka: crows sit on these
+ 		var px := Part2.world_x(rx)
+ 		var d := absf(px - want)
+ 		if d < best_d:
+ 			best_d = d
+ 			best = Vector3(px, 5.2, -5.0)
+ 	for rx: float in FOREST_LOGS:
++		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
++			continue
+ 		var lx := Part2.world_x(rx)
+ 		var d := absf(lx - want) + 4.0
+ 		if d < best_d:
+diff --git a/scripts/part2/zones/forest_depth.gd b/scripts/part2/zones/forest_depth.gd
+index 587e35f..e0ef1ff 100644
+--- a/scripts/part2/zones/forest_depth.gd
++++ b/scripts/part2/zones/forest_depth.gd
+@@ -12,7 +12,7 @@ const BUSH := [Color("2e4a37"), Color("38573f"), Color("294233")]
+ const FOG := Color(0.46, 0.58, 0.66)
+ const MOON := Color(0.50, 0.62, 0.80)
+ # Clear spots near the lane: Hajny, the shelter, the milk van.
+-const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5)]
++const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5), Vector2(1646, 15), Vector2(1690, 10)]      # + Vraní paseka (CrowClearing): the lodge and the crosses
+ 
+ static func build(k: Part2Kit, x0: float, x1: float) -> void:
+ 	for chunk in int(ceil((x1 - x0) / 30.0)):
+diff --git a/scripts/part2/zones/zone_forest.gd b/scripts/part2/zones/zone_forest.gd
+index b3515e4..455a5a8 100644
+--- a/scripts/part2/zones/zone_forest.gd
++++ b/scripts/part2/zones/zone_forest.gd
+@@ -24,6 +24,8 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
+ 				# Opening for Hajny and the shelter; distant treeline stays intact.
+ 				if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
+ 					continue
++				if row <= 1 and x > CrowClearing.X0 + 1.0 and x < CrowClearing.X1 - 2.0:      # Vraní paseka is a clearing: dead trees instead (CrowClearing)
++					continue
+ 				var model: String = ["pine", "pine2"][(i + row + chunk) % 2]      # conifers only; the oaks are gone
+ 				var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(2.1, 3.1), rng.randf_range(0, 360), false, false)
+ 				if tree:
+@@ -40,6 +42,7 @@ static func build(k: Part2Kit, x0: float, x1: float) -> void:
+ 			(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
+ 	Details.build(k)
+ 	Foreground.build(k, x0, x1)
++	CrowClearing.build(k)      # „Vraní paseka“: the haunted clearing (storm, crows, the old lodge)
+ 	preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
+ 
+ static func encounters() -> Array:
+@@ -47,6 +50,8 @@ static func encounters() -> Array:
+ 		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
+ 		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+ 		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
++		# Vraní paseka (CrowClearing): they come out of the fog and the ground by the old lodge (kept last: forest_jzd_test reads index 2 as the hunter's fight)
++		{"x": 1645.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "both"]], [["runner", 3, "both"]]], "label": "Z mlhy u hájovny něco leze."},
+ 	]
+ 
+ static func evidence() -> Dictionary:
+diff --git a/scripts/part4/alien_primer.gd b/scripts/part4/alien_primer.gd
+index 6ad26f2..4b15dfe 100644
+--- a/scripts/part4/alien_primer.gd
++++ b/scripts/part4/alien_primer.gd
+@@ -275,6 +275,7 @@ func _show_page(p: Dictionary, n: int) -> void:
+ 	box.add_child(_ui_label(foot, 18, Color("5a5040")))
+ 	story.hud.add_child(panel)
+ 	_panel = panel
++	_keep_on_screen.call_deferred(panel)
+ 	panel.modulate.a = 0.0
+ 	var tw := panel.create_tween()
+ 	tw.tween_property(panel, "modulate:a", 1.0, 0.3)
+@@ -282,6 +283,15 @@ func _show_page(p: Dictionary, n: int) -> void:
+ 	tw.tween_property(panel, "modulate:a", 0.0, 0.8)
+ 	tw.tween_callback(panel.queue_free)
+ 
++# The panel grows with its content; at 1920 wide it ran off the right edge. Once laid out, its left offset is set from its real width.
++func _keep_on_screen(panel: Control) -> void:
++	await get_tree().process_frame
++	if not is_instance_valid(panel):
++		return
++	var w := maxf(panel.get_combined_minimum_size().x, panel.size.x)
++	panel.offset_right = -30.0      # anchored to the right edge (the HUD is scaled: pixel positions do not hold)
++	panel.offset_left = -30.0 - w
++
+ func _ui_label(text: String, size: int, col: Color, wrap := true) -> Label:
+ 	var l := Label.new()
+ 	l.text = text
+diff --git a/tools/run_tests.sh b/tools/run_tests.sh
+index 29a95a9..24b73d4 100755
+--- a/tools/run_tests.sh
++++ b/tools/run_tests.sh
+@@ -11,6 +11,7 @@ for t in "$@"; do
+ 		save) rm -rf "$OUT/saves"; args="--savetest --save-on --save-dir=$OUT/saves --skipintro --start=fields --nospawn" ;;
+ 		flight) args="" ;;
+ 		landing) args="--start=pristani --landingtest" ;;
++		bugreport) args="--start=jzd --bugreporttest" ;;
+ 		*) args="--skipintro --${t}test" ;;
+ 	esac
+ 	if [ "$t" = flight ]; then
+31b314740f54f6eb2890f43bd6fc168d6fdf092a
+scripts/game_state.gd:5:signal zone_changed(zone_name: String)
+scripts/birds.gd:141:# The same bird from a parameter set of its own (CrowClearing's crows).
+scripts/birds.gd:909:		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
+scripts/birds.gd:917:		if rx > CrowClearing.X0 and rx < CrowClearing.X1:
+scripts/milan_scene.gd:13:func play(player: Player, cam: Camera3D, level: Level) -> void:
+scripts/sfx.gd:32:func play(sound: String, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void:
+scripts/sfx.gd:46:func play_at(sound: String, x: float, volume_db := 0.0, pitch := 1.0) -> void:
+scripts/hud.gd:72:	Game.zone_changed.connect(_on_zone)
+scripts/ambience.gd:105:	"VRANÍ PASEKA": {"beds": {"forest": -26.0, "wind": -17.0}, "accents": [      # CrowClearing: wind in the dead trees, crows (its own crows caw too)
+scripts/ambience.gd:223:	if Game.part2 and x >= CrowClearing.X0 and x < CrowClearing.X1:      # Vraní paseka inside the forest: its own sound (no cuckoo in a haunted clearing)
+scripts/ambience.gd:224:		_zone_x0 = CrowClearing.X0
+scripts/ambience.gd:225:		_zone_x1 = CrowClearing.X1
+scripts/plasma_fx.gd:145:	func play(pos: Vector3, normal: Vector3, color: Color, size: float) -> void:
+scripts/part2/part2.gd:179:static func world_x(x: float) -> float:
+scripts/part2/part2.gd:183:static func route_x(x: float) -> float:
+scripts/mall/mall_mission.gd:167:	Game.zone_changed.emit("OBCHODNÍ DŮM LHOTA")
+scripts/mall/mall_mission.gd:197:	Game.zone_changed.emit(Level.ZONES[level.zone_at(DOOR_X)].name)
+scripts/part4/part4_story.gd:421:		Game.zone_changed.emit(String(ROOMS[room][1]))
+scripts/phases.gd:31:	Game.zone_changed.connect(_on_zone)
+scripts/main.gd:751:		Game.zone_changed.emit(Level.ZONES[z].name)
+scripts/uv_scene.gd:80:func play(p: Player, camera: Camera3D, overlay: Hud) -> void:
+scripts/part2/zones/crow_clearing.gd:1:class_name CrowClearing
+scripts/part2/zones/crow_clearing.gd:58:	var c := CrowClearing.new()
+scripts/part2/zones/crow_clearing.gd:59:	c.name = "CrowClearing"
+scripts/part2/zones/crow_clearing.gd:66:	var d := Life.chunk(k, "CrowClearingDressing")
+scripts/part2/zones/crow_clearing.gd:212:	Nature.scatter(k.root, "tree_dead", xf, tints, "CrowClearingDeadTrees", 0.03)
+scripts/part2/zones/crow_clearing.gd:276:		Game.zone_changed.emit("VRANÍ PASEKA" if inside else "LES")
+scripts/part2/zones/zone_forest.gd:27:				if row <= 1 and x > CrowClearing.X0 + 1.0 and x < CrowClearing.X1 - 2.0:      # Vraní paseka is a clearing: dead trees instead (CrowClearing)
+scripts/part2/zones/zone_forest.gd:45:	CrowClearing.build(k)      # „Vraní paseka“: the haunted clearing (storm, crows, the old lodge)
+scripts/part2/zones/zone_forest.gd:53:		# Vraní paseka (CrowClearing): they come out of the fog and the ground by the old lodge (kept last: forest_jzd_test reads index 2 as the hunter's fight)
+scripts/part2/zones/forest_depth.gd:15:const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5), Vector2(1646, 15), Vector2(1690, 10)]      # + Vraní paseka (CrowClearing): the lodge and the crosses
+
+exec
+/bin/bash -lc "rg -n 'encounters\\(|\\.encounters|waves|_encounter' scripts/part2 | head -100; sed -n '150,200p' scripts/part2/part2.gd; sed -n '195,255p' scripts/ambience.gd; sed -n '190,280p' scripts/part4/alien_primer.gd; rg -n 'ZoneForest.build|zone_forest|Part2Kit.new|kit.root' scripts/part2; cat scripts/sfx.gd | head -85" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+scripts/part2/part2_walktest.gd:25:	var original_encounters := _route_encounters().size()      # part 3 fights (x beyond the JZD end) are not on this route
+scripts/part2/part2_walktest.gd:77:	check(main.director.done_ids.size() == original_encounters, "not all encounters cleared")
+scripts/part2/part2_walktest.gd:80:	main.director._encs = _route_encounters()      # the pending part-3 fights would queue in front of the probe
+scripts/part2/part2_walktest.gd:81:	var probe := {"id": "walktest_retry", "x": 1840.0, "waves": [[["runner", 2, "R"]]]}
+scripts/part2/part2_walktest.gd:92:	var pending := _route_encounters()
+scripts/part2/part2_walktest.gd:94:	check(main.director._queue.is_empty() and main.director._waves.is_empty(), "stale wave queue after death")
+scripts/part2/part2_walktest.gd:100:		"/5 encounters=", original_encounters, " kills=", kills, " deaths=", main.checkpoints.respawns,
+scripts/part2/part2_walktest.gd:105:func _route_encounters() -> Array:
+scripts/part2/part2_cast.gd:424:# Kája finds his aunt at her hatch: she waves him over, tells him where the cows went and sends him behind the cowshed, where the finale starts.
+scripts/part2/part2_checkpoint.gd:162:	director._waves.clear()
+scripts/part2/part2_director.gd:3:# Runs the fights of part 2. Every zone lists its encounters (Zone*.encounters()): {"x", "waves": [[kind, count, side], ...], "label"}. When the hero
+scripts/part2/part2_director.gd:4:# crosses x the fight starts: the waves are spawned one after another just off screen, and when the last alien is down the fight is cleared
+scripts/part2/part2_director.gd:21:var _waves: Array = []        # waves of the running encounter not yet started
+scripts/part2/part2_director.gd:28:	_encs = Part2.encounters()
+scripts/part2/part2_director.gd:67:		if _waves.is_empty():
+scripts/part2/part2_director.gd:70:			_load_wave(_waves.pop_front())
+scripts/part2/part2_director.gd:75:	_waves = (enc.get("waves", []) as Array).duplicate()
+scripts/part2/part2_director.gd:81:	if _waves.is_empty():
+scripts/part2/part2_director.gd:84:		_load_wave(_waves.pop_front())
+scripts/part2/jzd_finale.gd:3:## Owns finite reinforcements; never delegates boss waves to Part2Director.
+scripts/part2/zones/forest_jzd_test.gd:20:		var encounters: Array = zone.encounters()
+scripts/part2/zones/forest_jzd_test.gd:23:			for wave in enc.waves:
+scripts/part2/zones/forest_jzd_test.gd:31:	check(ZoneForest.encounters()[2].x - 1668 >= 20, "hunter encounter interrupted")
+scripts/part2/zones/zone_industry.gd:362:static func encounters() -> Array:
+scripts/part2/zones/zone_industry.gd:364:		{"x": 1194.0, "waves": [[["drone", 2, "R"], ["runner", 1, "R"]]], "label": "Nad jeřábem! Kryt je před tebou."},
+scripts/part2/zones/zone_industry.gd:365:		{"x": 1209.0, "waves": [[["rider", 1, "R"]], [["drone", 2, "R"], ["runner", 2, "both"]]], "label": "Kuba: Jezdec! Počkej na nájezd, pak skoč!"},
+scripts/part2/zones/zone_industry.gd:366:		{"x": 1242.0, "waves": [[["runner", 3, "both"], ["drone", 1, "R"]], [["heavy", 1, "R"], ["runner", 2, "both"], ["drone", 1, "R"]]], "label": "Na lávce se to hemží! Drž se u zábradlí."},
+scripts/part2/zones/zone_industry.gd:367:		{"x": 1268.0, "waves": [[["drone", 2, "both"], ["heavy", 1, "R"], ["runner", 3, "both"]]], "label": "Vyčisti rampu. U trafa něco zůstalo."},
+scripts/part2/zones/zone_fields.gd:44:static func encounters() -> Array:
+scripts/part2/zones/zone_fields.gd:45:	# No trigger in JUNCTION_X ±25. Finite waves never overlap; max 4 live
+scripts/part2/zones/zone_fields.gd:48:		{"x": 1378.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "R"]] ],
+scripts/part2/zones/zone_fields.gd:50:		{"x": 1492.0, "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
+scripts/part2/zones/zone_fields.gd:53:		{"x": Part2.route_of_field_b(1602.0), "waves": [ [["drone", 2, "both"], ["runner", 2, "R"]], [["drone", 2, "both"], ["runner", 2, "L"]] ],
+scripts/part2/zones/zone_fields.gd:55:		{"x": Part2.route_of_field_b(1672.0), "waves": [ [["drone", 2, "both"], ["rider", 1, "R"], ["runner", 1, "L"]] ],
+scripts/part2/part2.gd:56:# The builder class of a zone (each zone file has static build(kit, x0, x1), encounters() and evidence()).
+scripts/part2/part2.gd:127:# Encounters of every zone in one list, sorted by x: [{x, zone, waves, ...}] (see the build guide).
+scripts/part2/part2.gd:128:static func encounters() -> Array:
+scripts/part2/part2.gd:133:			for e in s.encounters():
+scripts/part2/zones/estate_industry_test.gd:59:		var encounters: Array = zone.encounters()
+scripts/part2/zones/estate_industry_test.gd:63:			for wave in encounter.waves:
+scripts/part2/zones/estate_industry_test.gd:102:	print("ESTATE_INDUSTRY_TEST ", "OK: floor, heavy clearance, 27 covers, target, meter, waves, evidence props/API, gags, unload" if fails.is_empty() else "FAIL: " + "; ".join(fails))
+scripts/part2/zones/crow_clearing.gd:11:# The fight in the clearing is ZoneForest.encounters() (x 1645). Built under the forest zone's kit: local x = route x.
+scripts/part2/zones/fanda_drunk.gd:118:	actor.set_arms(2.3, 1.2)      # waves the bottle
+scripts/part2/zones/zone_estate.gd:239:static func encounters() -> Array:
+scripts/part2/zones/zone_estate.gd:241:		{"x": 1040.0, "waves": [[["drone", 2, "R"]], [["runner", 1, "R"]]], "label": "Nad dvorem! Miř výš a střílej jednotlivě."},
+scripts/part2/zones/zone_estate.gd:242:		{"x": 1080.0, "waves": [[["drone", 2, "both"], ["runner", 1, "R"]]], "label": "Drony nad parkovištěm!"},
+scripts/part2/zones/zone_estate.gd:243:		{"x": 1120.0, "waves": [[["drone", 2, "R"]], [["runner", 1, "R"]]], "label": "Poslední dvůr. Za ním je kočárkárna."},
+scripts/part2/zones/zone_jzd.gd:72:static func encounters() -> Array:
+scripts/part2/zones/zone_jzd.gd:74:		{"x": 1770.0, "waves": [[["burrower", 2, "both"], ["rider", 1, "R"], ["runner", 3, "R"]]], "label": "Vrátnice prázdná. Dvůr bohužel ne."},
+scripts/part2/zones/zone_jzd.gd:75:		{"x": 1792.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Z výdejního okna volá teta Boženka! Prosekej se k ní."},
+scripts/part2/zones/fields_test.gd:44:	for encounter in ZoneFields.encounters():
+scripts/part2/zones/fields_test.gd:46:		for wave in encounter.waves:
+scripts/part2/zones/zone_forest.gd:48:static func encounters() -> Array:
+scripts/part2/zones/zone_forest.gd:50:		{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
+scripts/part2/zones/zone_forest.gd:51:		{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+scripts/part2/zones/zone_forest.gd:52:		{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
+scripts/part2/zones/zone_forest.gd:54:		{"x": 1645.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "both"]], [["runner", 3, "both"]]], "label": "Z mlhy u hájovny něco leze."},
+	return out
+
+# Mapping is determined by the route/world position, so clues on either side can
+# be registered before the swap. The 1000 m gap cannot contain gameplay.
+# Route x -> the x the builders and physics use (before the frame-B offset), and back.
+static func phys_x(r: float) -> float:
+	if r < P3_FOREST_X0:
+		return r
+	if r < P3_FOREST_SPLIT:
+		return P3_FOREST_X0 + (r - P3_FOREST_X0) * (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return r + P3_EXTRA
+
+static func route_of(p: float) -> float:
+	if p < P3_FOREST_X0:
+		return p
+	if p < P3_FOREST_SPLIT + P3_EXTRA:
+		return P3_FOREST_X0 + (p - P3_FOREST_X0) / (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return p - P3_EXTRA
+
+# How far further on route x lies because the fields behind the junction are longer (0 up to FIELD_B0, a linear stretch, then FIELD_EXTRA).
+# NOTE: inside the stretch (route FIELD_B0 .. FIELD_B1) world_x is NOT the x of the old field geometry (that stays at its plain physical x); anything placed
+# there by route number must go through route_of_field_b / field_b_phys (the fights do, the covers are registered in world x directly).
+static func field_shift(r: float) -> float:
+	if r <= FIELD_B0:
+		return 0.0
+	if r < FIELD_B1:
+		return (r - FIELD_B0) * FIELD_EXTRA / (FIELD_B1 - FIELD_B0)
+	return FIELD_EXTRA
+
+static func world_x(x: float) -> float:
+	return phys_x(x) + field_shift(x) + FRAME_B_X if x >= JUNCTION_X else x
+
+# Inverse of world_x. `u` is frame B's local x with FRAME_B_X taken off, i.e. fields' physical x up to FIELD_B1 + FIELD_EXTRA.
+static func route_x(x: float) -> float:
+	if x < JUNCTION_X + FRAME_B_X - JUNCTION_RADIUS:
+		return x
+	var u := x - FRAME_B_X
+	if u < FIELD_B0:
+		return route_of(u)
+	if u < FIELD_B1 + FIELD_EXTRA:
+		return FIELD_B0 + (u - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+	return route_of(u - FIELD_EXTRA)
+
+# Physical x in the fields' holder (frame B, 1485 .. 1548 + FIELD_EXTRA) -> route x of the fights, rests and the like placed there.
+static func route_of_field_b(px: float) -> float:
+	return FIELD_B0 + (px - FIELD_B0) * (FIELD_B1 - FIELD_B0) / (FIELD_B1 - FIELD_B0 + FIELD_EXTRA)
+
+# ... and back: route x in the stretched stretch -> the physical x the dressing is built at.
+static func field_b_phys(rx: float) -> float:
+	return FIELD_B0 + (rx - FIELD_B0) * (FIELD_B1 - FIELD_B0 + FIELD_EXTRA) / (FIELD_B1 - FIELD_B0)
+
+func _tour_step(delta: float) -> void:
+	if Game.state != Game.State.PLAY or not is_instance_valid(Game.player):
+		return
+	_tour -= delta
+	if _tour > 0.0:
+		return
+	_tour = 9.0
+	var z: Dictionary = Level.ZONES[_tour_zone % 8]
+	_tour_zone += 1
+	Game.player.global_position.x = (float(z.x0) + float(z.x1)) * 0.5
+	if _log:
+		print("AMBIENCE tour: hero teleported to x=%.0f (%s)" % [Game.player.global_position.x, z.name])
+
+# --------------------------------------------------------------------- zones
+
+func _current_zone() -> String:
+	if Game.state == Game.State.INTRO:
+		return INDOOR
+	var p := Game.player
+	if not is_instance_valid(p):
+		return _zone if _zone != "" else INDOOR
+	var x := p.global_position.x
+	if Game.part2:
+		x = Part2.route_x(x)
+	if Part4Story.active:      # part 4: inside the mother ship (its route x lies past the last zone, which would play the airfield's larks)
+		if x < Part4Build.DECK_X1:
+			return "TALÍŘ – PALUBA"
+		return "TALÍŘ – HALA DOBYTKA" if x >= Part4Build.HALL_X0 and x < Part4Build.HALL_X1 else "TALÍŘ"
+	if Game.part2 and x >= CrowClearing.X0 and x < CrowClearing.X1:      # Vraní paseka inside the forest: its own sound (no cuckoo in a haunted clearing)
+		_zone_x0 = CrowClearing.X0
+		_zone_x1 = CrowClearing.X1
+		return "VRANÍ PASEKA"
+	if x >= _zone_x0 and x < _zone_x1:      # still inside the cached zone: no lookup
+		return _zone
+	var zones: Array = Level.ZONES
+	var found: Dictionary = zones[zones.size() - 1]
+	for z: Dictionary in zones:
+		if x >= z.x0 and x < z.x1:
+			found = z
+			break
+	if x < float(zones[0].x0):
+		found = zones[0]
+	_zone_x0 = found.x0
+	_zone_x1 = found.x1
+	return String(found.name)
+
+func _enter_zone(zone: String) -> void:
+	_zone = zone
+	if zone == INDOOR:
+		_zone_x0 = 1.0       # the indoor profile is state-driven too: never trust the cached x range
+		_zone_x1 = -1.0
+	var profile: Dictionary = PROFILES.get(zone, PROFILES["RODINNÉ DOMKY"])
+	_targets = profile.beds
+	for a: Array in profile.accents:
+		var pool: String = a[0]
+		if not _timers.has(pool):
+			_timers[pool] = randf_range(0.25, 1.0) * float(a[2])      # first accent of each kind comes at a random moment
+		else:
+			_timers[pool] = minf(_timers[pool], float(a[2]))
+	for bed in _targets:
+		_ensure_bed(bed)
+func pick(i: int) -> void:
+	if i < 0 or i >= PAGES.size() or page_done(i):
+		return
+	var p: Dictionary = PAGES[i]
+	story.level.remove_interactable("p4_page%d" % i)
+	_props[i].visible = false
+	Sfx.play("reload", -8.0, 1.6)
+	var first := AlienScript.learned == ""
+	AlienScript.learn(String(p.letters))
+	_flash_signs()
+	var n := pages_found()
+	_show_page(p, n)
+	if first and i > 0:      # the quest can start at any page (a chapter that begins further in the ship)
+		Game.say("Kája: List ze slabikáře z naší školy! Vedle každého písmena mají svůj klikyhák. Oni se z toho učí česky.", 4.2)
+	else:
+		Game.say(String(p.line), 4.2)
+	if n >= PAGES.size():
+		await get_tree().create_timer(4.6).timeout
+		Game.say(DONE_LINE, 3.6)
+		story.hud.show_hint("Slabikář je celý: všechny nápisy lodi se teď dají číst.", 6.0)
+		var pl := Game.player as Player
+		if pl:
+			pl.heal(25)
+	elif first:
+		story.hud.show_hint("Vedlejší úkol Slabikář: po lodi jsou vytrhané listy. Každý naučí pár písmen – ta se pak na nápisech ukážou česky.", 8.0)
+
+# The signs in view light up for a moment when they change.
+func _flash_signs() -> void:
+	var cam := get_viewport().get_camera_3d()
+	for l in AlienScript.labels():
+		if cam != null and absf(l.global_position.x - cam.global_position.x) > 30.0:
+			continue
+		var c := l.modulate
+		var tw := l.create_tween()
+		tw.tween_property(l, "modulate", Color(1.0, 0.95, 0.6, c.a), 0.25)
+		tw.tween_property(l, "modulate", c, 0.9)
+
+# The page on screen for a few seconds: each letter with the crew's glyph next to it, the primer's example line.
+func _show_page(p: Dictionary, n: int) -> void:
+	if is_instance_valid(_panel):
+		_panel.queue_free()
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.94, 0.9, 0.78, 0.97)
+	sb.border_color = Color("b0302a")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 14
+	sb.content_margin_bottom = 16
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -500.0
+	panel.offset_right = -30.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_top = -190.0
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	box.add_child(_ui_label("%s   (%d/%d)" % [p.title, n, PAGES.size()], 26, Color("b0302a")))
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 14)
+	box.add_child(grid)
+	for ch in String(p.letters):
+		if ch == "." or ch == "#":
+			continue
+		var cell := VBoxContainer.new()
+		cell.custom_minimum_size.x = 62.0
+		cell.add_child(_ui_label(ch + ch.to_lower(), 30, INK))
+		var g := _ui_label(ch, 56, Color("1d5f74"))
+		g.add_theme_font_override("font", AlienScript.font())
+		cell.add_child(g)
+		grid.add_child(cell)
+	if String(p.letters).contains("#"):      # the digits: a row of numbers over the crew's tally numerals
+		box.add_child(_ui_label("0  1  2  3  4  5  6  7  8  9", 26, INK, false))
+		var dg := _ui_label("0  1  2  3  4  5  6  7  8  9", 36, Color("1d5f74"), false)
+		dg.add_theme_font_override("font", AlienScript.font())
+		box.add_child(dg)
+	box.add_child(_ui_label(String(p.example), 22, INK))
+	var foot := "Celá abeceda! Všechny nápisy lodi se čtou česky." if n >= PAGES.size() else "Tato písmena se teď na nápisech lodi čtou česky."
+	box.add_child(_ui_label(foot, 18, Color("5a5040")))
+	story.hud.add_child(panel)
+	_panel = panel
+	_keep_on_screen.call_deferred(panel)
+	panel.modulate.a = 0.0
+	var tw := panel.create_tween()
+scripts/part2/part2_checkpoint.gd:36:	var kit := Part2Kit.new(Part2.root)
+scripts/part2/part2_checkpoint.gd:49:			Part2Kit.new(hinge).box(Vector3(0.55, 1.1, 0), Vector3(1.1, 2.2, 0.08), Color("293a3c"))
+scripts/part2/part2_kit.gd:135:	var k := Part2Kit.new(parent as Node3D)
+scripts/part2/abduction_beam.gd:64:	var k := Part2Kit.new(self)
+scripts/part2/abduction_beam.gd:68:	var nk := Part2Kit.new(node_visual)
+scripts/part2/abduction_beam.gd:152:	var sk := Part2Kit.new(source)
+scripts/part2/jzd_finale.gd:68:	var k := Part2Kit.new(self)
+scripts/part2/jzd_finale.gd:77:		var sk := Part2Kit.new(saucer)
+scripts/part2/jzd_finale.gd:103:	var fk := Part2Kit.new(fence)
+scripts/part2/jzd_finale.gd:125:	var gk := Part2Kit.new(gate)
+scripts/part2/detail_review.gd:121:	var k := Part2Kit.new(node)
+scripts/part2/jzd_finale_fx.gd:57:	var k := Part2Kit.new(_spin)
+scripts/part2/jzd_finale_fx.gd:62:	_belly = Part2Kit.new(saucer).cyl(Vector3(0, -0.62, 0), 1.7, 0.1, Color("b8fff0"), false, Color("5ff4de"), 2.4)
+scripts/part2/zones/estate_life.gd:16:	return Part2Kit.new(group)
+scripts/part2/zones/jzd_life.gd:107:	var pk := Part2Kit.new(pole)
+scripts/part2/zones/jzd_life.gd:128:	var pk := Part2Kit.new(self)
+scripts/part2/zones/jzd_life.gd:167:	_beacon = Part2Kit.new(self).cyl(Vector3(1832, 12.75, -16), 0.2, 0.3, Color("ff4a3a"), false, Color("ff2418"), 3.0)
+scripts/part2/zones/jzd_life.gd:175:		var ck := Part2Kit.new(crow)
+scripts/part2/zones/jzd_life.gd:187:		Part2Kit.new(wl).box(Vector3(0, 0, 0.19), Vector3(0.3, 0.025, 0.38), ink)
+scripts/part2/zones/jzd_life.gd:188:		Part2Kit.new(wr).box(Vector3(0, 0, -0.19), Vector3(0.3, 0.025, 0.38), ink)
+scripts/part2/zones/jzd_life.gd:222:	var lk := Part2Kit.new(_lantern)
+scripts/part2/zones/jzd_details.gd:199:		var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_details.gd:214:	var sky := Part2Kit.new(ship_root)
+scripts/part2/zones/jzd_props.gd:21:		var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_props.gd:118:	var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_props.gd:151:	var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_props.gd:174:	var d := Part2Kit.new(root)
+scripts/part2/zones/fields_scenery.gd:63:	return Part2Kit.new(root)
+scripts/part2/zones/mech_life.gd:219:		var kit := Part2Kit.new(pivot)
+scripts/part2/zones/mech_life.gd:229:	var rk := Part2Kit.new(disc)
+scripts/part2/zones/mech_life.gd:336:	var c := Part2Kit.new(pivot)
+scripts/part2/zones/jzd_foreground.gd:15:		var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_foreground.gd:49:		var d := Part2Kit.new(root)
+scripts/part2/zones/jzd_foreground.gd:90:	var tk := Part2Kit.new(t)
+scripts/part2/zones/nature_dressing.gd:201:		# no oaks in the forest: the tall conifers are the pine rows (zone_forest.gd) and the spruce depth layers
+scripts/part2/zones/forest_jzd_test.gd:16:	var kit := Part2Kit.new(world)
+scripts/part2/zones/forest_jzd_test.gd:17:	ZoneForest.build(kit, 1548, 1728)
+scripts/part2/zones/zone_jzd.gd:46:		var d := Part2Kit.new(section)
+scripts/part2/zones/fields_motion.gd:14:	var k := Part2Kit.new(self)
+scripts/part2/zones/forest_details.gd:18:	var d := Part2Kit.new(root)
+scripts/part2/zones/zone_fields.gd:22:	var kit := Part2Kit.new(world)
+scripts/part2/zones/fields_barns.gd:508:	var combine := Part2Kit.new(parent).prop("combine", Vector3(cx - 0.4, 0.0, zf - 2.9), 0.9, 0.0, false, false)
+scripts/part2/zones/detail_pass.gd:113:	var k := Part2Kit.new(g)
+scripts/part2/zones/detail_pass.gd:142:	var k := Part2Kit.new(g)
+scripts/part2/part2.gd:99:				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+scripts/part2/part2.gd:108:				s.build(Part2Kit.new(shifted), z.x0, z.x1)
+scripts/part2/part2.gd:112:				s.build(Part2Kit.new(holder_node), z.x0, z.x1)
+scripts/part2/part2.gd:214:	ZoneFields.build(Part2Kit.new(holder), 1348.0, 1548.0)
+scripts/part2/part2.gd:222:	var kit := Part2Kit.new(holder)
+scripts/part2/part2.gd:237:	_build_junction(Part2Kit.new(junction), second)
+scripts/part2/part2.gd:289:	var sk := Part2Kit.new(sign)
+scripts/part2/zones/zone_border.gd:71:	var e := Part2Kit.new(holder)
+scripts/part2/zones/fields_ext.gd:23:	var kit := Part2Kit.new(world)
+scripts/part2/zones/fields_ext.gd:75:	kit.root.add_child(root)
+scripts/part2/zones/fields_ext.gd:76:	return Part2Kit.new(root)
+scripts/part2/zones/fields_test.gd:17:	ZoneFields.build(Part2Kit.new(world), 1348.0, 1548.0)
+scripts/part2/zones/estate_industry_test.gd:14:	var kit := Part2Kit.new(world)
+scripts/part2/zones/jzd_tower.gd:86:	var c := Part2Kit.new(t)
+scripts/part2/zones/zone_forest.gd:17:		var t := Part2Kit.new(trees)
+extends Node
+# Autoload "Sfx": pooled one-shot sounds, looping ambience and music.
+
+const POOL := 14
+var _cache := {}
+var _players: Array[AudioStreamPlayer] = []
+var _loops := {}
+var _next := 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in POOL:
+		var p := AudioStreamPlayer.new()
+		p.bus = Settings.BUS_SFX
+		add_child(p)
+		_players.append(p)
+
+func _stream(sound: String) -> AudioStream:
+	if not _cache.has(sound):
+		var path := "res://assets/audio/%s.wav" % sound
+		_cache[sound] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[sound]
+
+# Sounds that startle birds: {sound: scare radius in metres}. Game.noise carries them to scripts/birds.gd.
+const LOUD := {"shot": 32.0, "npc_shot": 28.0, "explode": 40.0, "zap": 30.0}
+
+func _startle(sound: String, x: float) -> void:
+	if LOUD.has(sound) and Game.player != null:
+		var p := (Game.player as Node3D).global_position
+		Game.noise.emit(Vector3(x if not is_nan(x) else p.x, p.y, p.z), float(LOUD[sound]))
+
+func play(sound: String, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void:
+	if sound == "shot":      # the hero's own shots (the far booms of ambient.gd and the story's explosions do not scare the birds)
+		_startle(sound, NAN)
+	var s := _stream(sound)
+	if s == null:
+		return
+	var p := _players[_next]
+	_next = (_next + 1) % POOL
+	p.stream = s
+	p.volume_db = volume_db
+	p.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))
+	p.play()
+
+# Quieter the farther (in X) the sound is from the hero.
+func play_at(sound: String, x: float, volume_db := 0.0, pitch := 1.0) -> void:
+	_startle(sound, x)
+	var d := 0.0
+	if Game.player:
+		d = absf(Game.player.global_position.x - x)
+	if d > 40.0:
+		return
+	play(sound, volume_db - d * 0.55, pitch)
+
+func start_loop(sound: String, volume_db := -6.0) -> void:
+	if _loops.has(sound):
+		return
+	var base := _stream(sound) as AudioStreamWAV
+	if base == null:
+		return
+	var s := base.duplicate() as AudioStreamWAV
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_begin = 0
+	s.loop_end = s.data.size() / (2 if s.format == AudioStreamWAV.FORMAT_16_BITS else 1)
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.volume_db = volume_db
+	p.bus = Settings.BUS_MUSIC if sound == "music" else Settings.BUS_SFX
+	add_child(p)
+	p.play()
+	_loops[sound] = p
+
+func set_loop_volume(sound: String, volume_db: float) -> void:
+	if _loops.has(sound):
+		(_loops[sound] as AudioStreamPlayer).volume_db = volume_db
+
+func stop_loop(sound: String) -> void:
+	if _loops.has(sound):
+		(_loops[sound] as AudioStreamPlayer).queue_free()
+		_loops.erase(sound)
+
+exec
+/bin/bash -lc "git show e11c1b3:scripts/part2/part2.gd | sed -n '1,165p'; git show e11c1b3:scripts/part2/part2_director.gd | sed -n '1,145p'; git show e11c1b3:scripts/ambience.gd | sed -n '200,250p'; git show e11c1b3:scripts/part2/zones/forest_jzd_test.gd | sed -n '1,65p'; command -v godot || command -v godot4" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+class_name Part2
+extends RefCounted
+# Part 2 "Tajemství zmizelých krav": after the Committee the hero leaves the square eastwards and walks the estate, the industrial zone, the fields,
+# the forest and ends at the JZD Rudý říjen. Side view like the street (not the square's top-down arena). Built lazily, under one node.
+# Design: docs/DESIGN_part2_dukazy_pribeh.md (story), docs/DESIGN_part2_codex.md (technique), docs/PART2_BUILD_GUIDE.md (how to add a zone).
+
+const START := Vector3(1010.0, 0.05, 0.0)
+const MIN_X := 1004.0
+const MAX_X := 1952.0
+const ZONES := [
+	{"id": "estate", "name": "SÍDLIŠTĚ ZA ÚV", "x0": 1008.0, "x1": 1168.0},
+	{"id": "industry", "name": "PRŮMYSLOVÁ ZÓNA", "x0": 1168.0, "x1": 1348.0},
+	{"id": "fields", "name": "POLE", "x0": 1348.0, "x1": 1548.0},
+	{"id": "forest", "name": "LES", "x0": 1548.0, "x1": 1728.0},
+	{"id": "jzd", "name": "JZD RUDÝ ŘÍJEN", "x0": 1728.0, "x1": 1948.0},
+	# Part 3 "Čmelák" (docs/DESIGN_part3_talir.md): the same route goes on behind the farm, closed until Part3Story opens it.
+	{"id": "zetor", "name": "POLNÍ CESTA", "x0": 1948.0, "x1": 2240.0, "part": 3},
+	{"id": "les3", "name": "LES ZA DRUŽSTVEM", "x0": 2240.0, "x1": 2420.0, "part": 3},
+	{"id": "pole3", "name": "POLE U LETIŠTĚ", "x0": 2420.0, "x1": 2590.0, "part": 3},
+	{"id": "letiste", "name": "AGROLETIŠTĚ", "x0": 2590.0, "x1": 2800.0, "part": 3},
+]
+const MAX_X3 := 2804.0
+# The forest of part 3 is physically longer than its route numbers: route x 2240..2400 is stretched over 160 + P3_EXTRA metres of terrain, and everything
+# from route 2400 on (the hut, the fields, the airfield, part 4) is simply P3_EXTRA metres further on. Route numbers (zones, encounters, rests, constants
+# of the later zones) stay the old ones; world_x / route_x do the mapping and the forest is built in physical coordinates (`phys_x`).
+const P3_FOREST_X0 := 2240.0
+const P3_FOREST_SPLIT := 2400.0
+const P3_EXTRA := 320.0
+# The fields behind the junction are longer than their route numbers (docs/pole_stodoly/PLAN.md): route x FIELD_B0 .. FIELD_B1 (the second half of the
+# fields) is stretched over FIELD_B1 - FIELD_B0 + FIELD_EXTRA metres of terrain, and everything from route FIELD_B1 on (forest, farm, ...) is FIELD_EXTRA
+# further on. Frame B itself is moved by FIELD_EXTRA, so every node under it keeps "local x = route x" (the farm finale, the dogs, the Zetor ride, the
+# zones built below); only the fields' holder moves back by FIELD_EXTRA and is built in plain physical x (route x 1485 .. 1548 + FIELD_EXTRA).
+const FIELD_B0 := 1485.0
+const FIELD_B1 := 1548.0
+const FIELD_EXTRA := 200.0
+static var part3_open := false      # Part3Story opens the road behind the farm; part 2 still ends at MAX_X
+
+# Public data/API always uses route coordinates; physics uses world coordinates.
+const FRAME_B_X := 1000.0
+const JUNCTION_X := ZoneFields.JUNCTION_X
+const JUNCTION_RADIUS := 35.0
+static var frame_b := false
+static var built := false
+static var root: Node3D
+
+static func zone_index(x: float) -> int:
+	for i in ZONES.size():
+		if x >= ZONES[i].x0 and x < ZONES[i].x1:
+			return i
+	return ZONES.size() - 1 if x >= MIN_X else -1
+
+static func zone_id(x: float) -> String:
+	var i := zone_index(x)
+	return "" if i < 0 else String(ZONES[i].id)
+
+# The builder class of a zone (each zone file has static build(kit, x0, x1), encounters() and evidence()).
+static func zone_script(id: String) -> GDScript:
+	match id:
+		"estate": return ZoneEstate
+		"industry": return ZoneIndustry
+		"fields": return ZoneFields
+		"forest": return ZoneForest
+		"jzd": return ZoneJzd
+		"zetor": return ZoneZetor
+		"les3": return ZoneLes3
+		"pole3": return ZonePole3
+		"letiste": return ZoneLetiste
+	return null
+
+# Builds the whole route once (floor and every zone) under Level/Part2World.
+static func build(level: Level) -> void:
+	if built and is_instance_valid(root):
+		return
+	Part2Kit.reset_registry()
+	root = Node3D.new()
+	root.name = "Part2World"
+	level.add_child(root)
+	var b := Node3D.new()
+	b.name = "FrameB"
+	b.position.x = FRAME_B_X + FIELD_EXTRA
+	root.add_child(b)
+	for z in ZONES:
+		var s := zone_script(z.id)
+		if s:
+			if z.id == "fields":
+				var holder_a := _build_fields(root, false)
+				var holder_b := _build_fields(b, true)
+				GroundScatter.add(root, "fields", z.x0, JUNCTION_X - JUNCTION_RADIUS)      # frame A holds the first half, frame B (built 1000 m on) the second
+				GroundScatter.add(holder_b, "fields", JUNCTION_X + JUNCTION_RADIUS, z.x1 + FIELD_EXTRA)
+				if "--no-meadow" not in OS.get_cmdline_user_args():
+					var meadow = preload("res://scripts/part2/zones/grass_meadow.gd").new()
+					root.add_child(meadow)
+					meadow.setup()
+					meadow.add_strip(holder_a, 1368.0, 1415.0)
+					meadow.add_strip(holder_a, 1415.0, 1485.0, true)
+					meadow.add_strip(holder_b, 1415.0, 1485.0, true)
+					meadow.add_strip(holder_b, 1485.0, 1748.0)
+			elif z.id == "les3":      # built in physical coordinates, the longer forest
+				s.build(Part2Kit.new(b), phys_x(z.x0), phys_x(z.x1))
+				preload("res://scripts/part2/zones/nature.gd").forest3 = true      # the hills and water bowls exist only while this zone builds
+				GroundScatter.add(b, "les3", phys_x(z.x0), phys_x(z.x1))
+				preload("res://scripts/part2/zones/nature.gd").forest3 = false
+			elif z.x0 >= P3_FOREST_SPLIT:      # the zones after the forest keep their coordinates, the whole zone sits P3_EXTRA metres further on
+				var shifted := Node3D.new()
+				shifted.name = "Shift_" + String(z.id)
+				shifted.position.x = P3_EXTRA      # (frame B itself already carries FIELD_EXTRA)
+				b.add_child(shifted)
+				s.build(Part2Kit.new(shifted), z.x0, z.x1)
+				GroundScatter.add(shifted, z.id, z.x0, z.x1)
+			else:
+				var holder_node: Node3D = b if z.x0 > JUNCTION_X else root
+				s.build(Part2Kit.new(holder_node), z.x0, z.x1)
+				GroundScatter.add(holder_node, z.id, z.x0, z.x1)
+	preload("res://scripts/visual/route_polish.gd").apply(level, root)
+	Fires.part2(level, root)
+	built = true
+
+# Called from the end of the Committee briefing (and by --part2): sets the part-2 rules and returns where the hero starts.
+static func begin(level: Level) -> Vector3:
+	build(level)
+	frame_b = false
+	part3_open = false
+	Game.part2 = true
+	set_frame_b(false)
+	return START
+
+# Encounters of every zone in one list, sorted by x: [{x, zone, waves, ...}] (see the build guide).
+static func encounters() -> Array:
+	var out: Array = []
+	for z in ZONES:
+		var s := zone_script(z.id)
+		if s:
+			for e in s.encounters():
+				var d: Dictionary = (e as Dictionary).duplicate()
+				d["zone"] = z.id
+				out.append(d)
+	out.sort_custom(func(a, b): return a.x < b.x)
+	return out
+
+static func evidence() -> Array:
+	var out: Array = []
+	for z in ZONES:
+		var s := zone_script(z.id)
+		if s:
+			var e: Dictionary = s.evidence()
+			if not e.is_empty():
+				var d := e.duplicate()
+				d["zone"] = z.id
+				out.append(d)
+	return out
+
+# Mapping is determined by the route/world position, so clues on either side can
+# be registered before the swap. The 1000 m gap cannot contain gameplay.
+# Route x -> the x the builders and physics use (before the frame-B offset), and back.
+static func phys_x(r: float) -> float:
+	if r < P3_FOREST_X0:
+		return r
+	if r < P3_FOREST_SPLIT:
+		return P3_FOREST_X0 + (r - P3_FOREST_X0) * (1.0 + P3_EXTRA / (P3_FOREST_SPLIT - P3_FOREST_X0))
+	return r + P3_EXTRA
+
+static func route_of(p: float) -> float:
+	if p < P3_FOREST_X0:
+		return p
+	if p < P3_FOREST_SPLIT + P3_EXTRA:
+class_name Part2Director
+extends Node
+# Runs the fights of part 2. Every zone lists its encounters (Zone*.encounters()): {"x", "waves": [[kind, count, side], ...], "label"}. When the hero
+# crosses x the fight starts: the waves are spawned one after another just off screen, and when the last alien is down the fight is cleared
+# (the clue of the zone can then be examined, see Part2Evidence). Kinds: runner, heavy, drone, rider, burrower. side: "R" (ahead), "L" (behind), "both".
+# An encounter may also carry "y_min" (the hero must be at least that high) and "room" {"y", "x0", "x1"}: a fight inside a building floor, where the
+# aliens beam in at the far end of the room instead of walking in from off screen.
+
+signal started(enc: Dictionary)
+signal cleared(enc: Dictionary)
+
+const SPAWN_GAP := 0.7
+const WAVE_GAP := 2.5
+
+var player: Player
+var spawner: Spawner          # only borrowed for its floor-aware spawn helper
+var _encs: Array = []
+var _next := 0
+var active := {}              # the running encounter, {} when calm
+var _queue: Array = []        # [kind, side] still to spawn in the running wave
+var _waves: Array = []        # waves of the running encounter not yet started
+var _cd := 0.0
+var done_ids: Array = []
+
+func setup(p: Player, s: Spawner) -> void:
+	player = p
+	spawner = s
+	_encs = Part2.encounters()
+	_next = 0
+	active = {}
+	for i in _encs.size():
+		(_encs[i] as Dictionary)["id"] = "enc%d" % i
+
+# The hero was put down at route x (a loaded save, F5, a story spot): the fights behind him count as done, so that a later death
+# (Part2Checkpoints._recover starts the list again from the first fight not done) does not replay them all.
+func skip_to(x: float) -> void:
+	while _next < _encs.size() and float(_encs[_next].x) < x:
+		var id: String = String(_encs[_next].get("id", ""))
+		if id != "" and not id in done_ids:
+			done_ids.append(id)
+		_next += 1
+
+func is_fighting() -> bool:
+	return not active.is_empty()
+
+# True while the hero stands before an encounter whose trigger is near (the clue should not be examined in the middle of a fight, nor right before one).
+func fight_ahead(distance := 14.0) -> bool:
+	return _next < _encs.size() and absf(_encs[_next].x - Part2.route_x(player.global_position.x)) < distance and false
+
+func _physics_process(delta: float) -> void:
+	if player == null or not Game.part2 or Game.state != Game.State.PLAY or player.dead or (player.locked and not player.riding):
+		return
+	if active.is_empty():
+		if _next < _encs.size() and Part2.route_x(player.global_position.x) >= float(_encs[_next].x) \
+				and player.global_position.y >= float(_encs[_next].get("y_min", -99.0)):
+			_start(_encs[_next])
+			_next += 1
+		return
+	_cd -= delta
+	if _cd > 0.0:
+		return
+	if not _queue.is_empty():
+		var e: Array = _queue.pop_back()
+		_spawn(e[0], e[1])
+		_cd = SPAWN_GAP
+	elif get_tree().get_nodes_in_group("enemy").is_empty():
+		if _waves.is_empty():
+			_finish()
+		else:
+			_load_wave(_waves.pop_front())
+			_cd = WAVE_GAP
+
+func _start(enc: Dictionary) -> void:
+	active = enc
+	_waves = (enc.get("waves", []) as Array).duplicate()
+	_queue.clear()
+	if enc.has("label") and enc.label != "":
+		Game.say(String(enc.label), 2.4)
+	Sfx.play("siren", -14.0, 1.4)
+	started.emit(enc)
+	if _waves.is_empty():
+		_finish()
+	else:
+		_load_wave(_waves.pop_front())
+		_cd = 0.6
+
+func _load_wave(wave: Array) -> void:
+	# a wave is a list of [kind, count, side]
+	_queue.clear()
+	for g in wave:
+		var n: int = g[1]
+		var side: String = g[2] if g.size() > 2 else "R"
+		for i in n:
+			_queue.append([g[0], side if side != "both" else ("R" if i % 2 == 0 else "L")])
+	_queue.shuffle()
+
+func _finish() -> void:
+	var enc := active
+	active = {}
+	done_ids.append(enc.get("id", ""))
+	Game.say("Čisto.", 1.6)
+	cleared.emit(enc)
+
+# Kinds that are not in Enemy.KINDS yet (rider, burrower before the enemy branch is merged) fall back to something that exists.
+const FALLBACK := {"rider": "runner", "burrower": "drone"}
+
+func _spawn(kind: String, side: String) -> void:
+	if not Enemy.KINDS.has(kind):
+		kind = FALLBACK.get(kind, "runner")
+	if active.has("room"):
+		_spawn_in_room(kind, side, active.room)
+		return
+	var cam := spawner.camera
+	var cx := cam.global_position.x if cam else player.global_position.x
+	var hw := spawner._half_w()
+	var dir := 1.0 if side == "R" else -1.0
+	var x := cx + dir * (hw + randf_range(2.0, 6.0))
+	spawner._spawn_at(kind, x)
+
+# Inside a building floor: the alien beams in at the end of the room on `side` of the hero (the other end when the hero stands there).
+func _spawn_in_room(kind: String, side: String, room: Dictionary) -> void:
+	var hx := Part2.route_x(player.global_position.x)
+	var x: float = float(room.x1) if side == "R" else float(room.x0)
+	if absf(x - hx) < 5.0:
+		x = float(room.x0) if x > hx else float(room.x1)
+	var y: float = float(room.y) + 0.05
+	var e := Enemy.new()
+	e.setup(kind)
+	e.position = Vector3(Part2.world_x(x), y, 0.0)
+	spawner.get_parent().add_child(e)
+	Fx.burst(e.position + Vector3(0, 1.0, 0), Color(0.35, 1.0, 0.95), 14, 3.0, 0.07, 0.6, -1.0)
+	Sfx.play("zap", -8.0, 1.2)
+		return
+	_tour = 9.0
+	var z: Dictionary = Level.ZONES[_tour_zone % 8]
+	_tour_zone += 1
+	Game.player.global_position.x = (float(z.x0) + float(z.x1)) * 0.5
+	if _log:
+		print("AMBIENCE tour: hero teleported to x=%.0f (%s)" % [Game.player.global_position.x, z.name])
+
+# --------------------------------------------------------------------- zones
+
+func _current_zone() -> String:
+	if Game.state == Game.State.INTRO:
+		return INDOOR
+	var p := Game.player
+	if not is_instance_valid(p):
+		return _zone if _zone != "" else INDOOR
+	var x := p.global_position.x
+	if Game.part2:
+		x = Part2.route_x(x)
+	if Part4Story.active:      # part 4: inside the mother ship (its route x lies past the last zone, which would play the airfield's larks)
+		if x < Part4Build.DECK_X1:
+			return "TALÍŘ – PALUBA"
+		return "TALÍŘ – HALA DOBYTKA" if x >= Part4Build.HALL_X0 and x < Part4Build.HALL_X1 else "TALÍŘ"
+	if Game.part2 and x >= CrowClearing.X0 and x < CrowClearing.X1:      # Vraní paseka inside the forest: its own sound (no cuckoo in a haunted clearing)
+		_zone_x0 = CrowClearing.X0
+		_zone_x1 = CrowClearing.X1
+		return "VRANÍ PASEKA"
+	if x >= _zone_x0 and x < _zone_x1:      # still inside the cached zone: no lookup
+		return _zone
+	var zones: Array = Level.ZONES
+	var found: Dictionary = zones[zones.size() - 1]
+	for z: Dictionary in zones:
+		if x >= z.x0 and x < z.x1:
+			found = z
+			break
+	if x < float(zones[0].x0):
+		found = zones[0]
+	_zone_x0 = found.x0
+	_zone_x1 = found.x1
+	return String(found.name)
+
+func _enter_zone(zone: String) -> void:
+	_zone = zone
+	if zone == INDOOR:
+		_zone_x0 = 1.0       # the indoor profile is state-driven too: never trust the cached x range
+		_zone_x1 = -1.0
+	var profile: Dictionary = PROFILES.get(zone, PROFILES["RODINNÉ DOMKY"])
+	_targets = profile.beds
+	for a: Array in profile.accents:
+		var pool: String = a[0]
+		if not _timers.has(pool):
+extends Node
+# Focused zone contract + real physics clearance test, independent of other zones.
+# godot --headless --path . res://scripts/part2/zones/forest_jzd_test.tscn
+var failures: Array[String] = []
+
+func _ready() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures.append(message)
+
+func _run() -> void:
+	var world := Node3D.new()
+	add_child(world)
+	var kit := Part2Kit.new(world)
+	ZoneForest.build(kit, 1548, 1728)
+	ZoneJzd.build(kit, 1728, 1948)
+	for zone in [ZoneForest, ZoneJzd]:
+		var encounters: Array = zone.encounters()
+		check(encounters.size() >= 2 and encounters.size() <= 3, "encounter count")
+		for enc in encounters:
+			for wave in enc.waves:
+				var count := 0
+				for group in wave:
+					count += int(group[1])
+					check(group[0] != "drone", "drone in forest/farm")
+				check(count <= 7, "wave over live enemy cap")
+	check(ZoneForest.evidence().is_empty(), "forest has no notebook clue")
+	check(ZoneJzd.evidence().is_empty(), "farm has no notebook clue")
+	check(ZoneForest.encounters()[2].x - 1668 >= 20, "hunter encounter interrupted")
+	for i in range(3):
+		var node := world.get_node_or_null("BeamNode%d" % (i + 1)) as Node3D
+		check(node != null, "missing beam marker")
+		if node:
+			check(node.get_child_count() == 0 and node.get_script() == null, "active finale on marker")
+			check(node.position.is_equal_approx(Vector3(1850 + i * 30, 3, 0)), "beam marker coordinates")
+	check(world.find_children("ForestCheckpoint", "Node3D", true, false).size() == 1, "forest checkpoint staging")
+	check(world.find_children("JzdCheckpoint", "Node3D", true, false).size() == 1, "farm checkpoint staging")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	# Sweep a heavy-sized capsule along the actual travel plane, above the floor.
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.65
+	shape.height = 2.6
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	for x in range(1549, 1948):
+		query.transform = Transform3D(Basis.IDENTITY, Vector3(x, 1.36, 0))
+		check(world.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty(), "heavy blocked at %d" % x)
+	print("FOREST_JZD_TEST ", "OK" if failures.is_empty() else "FAIL: " + "; ".join(failures))
+	world.queue_free()
+	await get_tree().process_frame
+	get_tree().quit(0 if failures.is_empty() else 1)
+/home/deck/.local/bin/godot
+
+exec
+/bin/bash -lc "git grep -n 'done_ids\\|enc[0-9]\\|_next' e11c1b3 -- scripts/part2/part2_checkpoint.gd scripts/save* scripts/main.gd | head -100; git show e11c1b3:scripts/part2/part2_checkpoint.gd | sed -n '1,205p'; git show e11c1b3:tools/run_tests.sh | cat; git show e11c1b3:scripts/part2/zones/zone_forest.gd | nl -ba | sed -n '1,65p'; git show e11c1b3:scripts/main.gd | sed -n '720,765p'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+e11c1b3:scripts/main.gd:85:func peek_next_part() -> String:
+e11c1b3:scripts/main.gd:97:func skip_to_next_part() -> String:
+e11c1b3:scripts/main.gd:246:		var part := skip_to_next_part()
+e11c1b3:scripts/main.gd:1271:			while director._next < director._encs.size() and float(director._encs[director._next].x) < float(sx) + 40.0:
+e11c1b3:scripts/main.gd:1272:				director._next += 1      # keep fights out of the review shots
+e11c1b3:scripts/main.gd:1872:		while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.JUNCTION_X:
+e11c1b3:scripts/main.gd:1873:			director._next += 1
+e11c1b3:scripts/main.gd:1881:		while director._next < director._encs.size():
+e11c1b3:scripts/main.gd:1882:			director._next += 1
+e11c1b3:scripts/main.gd:1902:				while director._next < director._encs.size():
+e11c1b3:scripts/main.gd:1903:					director._next += 1
+e11c1b3:scripts/main.gd:2647:	while director._next < director._encs.size() and float(director._encs[director._next].x) < Part2.JUNCTION_X:
+e11c1b3:scripts/main.gd:2648:		director._next += 1
+e11c1b3:scripts/part2/part2_checkpoint.gd:164:	director._encs = director._encs.filter(func(enc): return enc.id not in director.done_ids)
+e11c1b3:scripts/part2/part2_checkpoint.gd:165:	director._next = 0
+class_name Part2Checkpoints
+extends Node
+# Run-local saves: evidence and completed encounters live through respawns.
+signal activated(id: String)
+signal revived
+
+# "line" / "react": Kája's speech over the still picture in assets/rest/<id>.jpg
+const CHECKPOINTS := [
+	{"id": "estate", "x": 1148.0, "name": "v kočárkárně", "line": "KÁJA: Obvázat koleno a jedu dál. Mezi kočárky mě nikdo nehledá.", "react": "KÁJA: Drží to. Jdeme dál!"},
+	{"id": "industry", "x": 1328.0, "name": "v ošetřovně", "line": "KÁJA: Jód, vata a kus gázy. Ošetřovna jak z učebnice.", "react": "KÁJA: Pálí to, ale funguje."},
+	{"id": "fields", "x": 1528.0, "name": "v polní boudě", "line": "KÁJA: Termoska s čajem a lékárnička. Polní bouda je záchrana.", "react": "KÁJA: Čaj z termosky je nejlepší lék."},
+	{"id": "forest", "x": 1708.0, "name": "v lesnickém přístřešku", "line": "KÁJA: Gáza na loket, hrnek čaje a chvilka klidu pod stromy.", "react": "KÁJA: Les léčí. A čaj taky."},
+	{"id": "jzd", "x": 1744.0, "name": "na vrátnici", "line": "KÁJA: Obvaz na zápěstí a čaj z konvice, než půjdu dál.", "react": "KÁJA: Dobré. Vrátnice je dneska přístav."},
+	{"id": "les3", "x": 2408.0, "name": "v hájovně", "line": "KÁJA: Hajný tu má lékárničku i čaj. Po tom svozu se hodí obojí.", "react": "KÁJA: Tak. Letiště je kousek."},      # part 3: the huts are built by their zones (door at z ≈ -3)
+	{"id": "pole3", "x": 2578.0, "name": "v kůlně u letiště", "line": "KÁJA: Obvaz, voda z kanystru a minutu klidu mezi pytli hnojiva.", "react": "KÁJA: Voní to tu jako postřik. Hodí se."},
+	{"id": "letiste", "x": 2718.0, "name": "v dílně u hangáru", "line": "KÁJA: Mechanikova lékárnička a hrnek kafe. Pak hurá do vzduchu.", "react": "KÁJA: Tak, Čmeláku. Teď ty."},
+]
+var last_position := Part2.START
+var last_id := "start"
+var busy := false
+var respawns := 0
+var player: Player
+var hud: Hud
+var director: Part2Director
+var cam: Camera3D
+var level: Level
+var _doors := {}      # checkpoint id -> door hinge that swings open when the hero walks in
+
+func setup(l: Level, p: Player, h: Hud, d: Part2Director, c: Camera3D) -> void:
+	name = "Part2Checkpoints"
+	level = l
+	player = p
+	hud = h
+	director = d
+	cam = c
+	var kit := Part2Kit.new(Part2.root)
+	for cp in CHECKPOINTS:
+		level.add_interactable("rest_" + cp.id, Part2.world_x(cp.x), 0.0, 1.8, "Odpočinout – 5 s")
+		kit.label("ODPOČÍVADLO", Vector3(Part2.world_x(cp.x), 3.5, -1.8), 48, 0.004, Color("b5dfbe"))
+		# The fields had no shelter staging; add it here without editing the zone.
+		if cp.id == "fields":
+			kit.box(Vector3(Part2.world_x(cp.x), 1.4, -4.4), Vector3(4.5, 2.8, 2.5), Color("655e47"))
+			kit.box(Vector3(Part2.world_x(cp.x), 2.9, -4.4), Vector3(5.0, 0.2, 3), Color("414e51"))
+			kit.box(Vector3(Part2.world_x(cp.x), 1.1, -3.13), Vector3(1.1, 2.2, 0.04), Color("141a1a"))      # the dark inside behind the door
+			var hinge := Node3D.new()
+			hinge.name = "BoudaDvere"
+			hinge.position = Vector3(Part2.world_x(cp.x) - 0.55, 0, -3.1)
+			Part2.root.add_child(hinge)
+			Part2Kit.new(hinge).box(Vector3(0.55, 1.1, 0), Vector3(1.1, 2.2, 0.08), Color("293a3c"))
+			_doors[cp.id] = hinge
+			kit.box(Vector3(Part2.world_x(cp.x), 2.35, -3.0), Vector3(0.3, 0.14, 0.2), Color("ffd28a"), Color("ffc46a"), 2.0)      # a lamp over the door, so the hut reads at dusk
+			kit.light(Vector3(Part2.world_x(cp.x), 2.2, -2.4), Color("ffc27a"), 1.4, 6.0)
+			kit.label("POLNÍ BOUDA", Vector3(Part2.world_x(cp.x), 2.5, -3.08), 48, 0.0035)
+	Game.state_changed.connect(_on_state)
+
+func interact(it: Dictionary) -> bool:
+	var id := String(it.get("id", ""))
+	if not id.begins_with("rest_"):
+		return false
+	for cp in CHECKPOINTS:
+		if id == "rest_" + cp.id:
+			if busy or Game.state != Game.State.PLAY or player.dead or player.locked:
+				return true
+			if absf(player.global_position.x - Part2.world_x(cp.x)) > 1.8 or absf(player.global_position.y) > 0.3:
+				return true
+			if director.is_fighting():
+				Game.say("Nejdřív vyčisti okolí odpočívadla.", 2.0)
+				return true
+			_rest(cp)
+	return true
+
+func _rest(cp: Dictionary) -> void:
+	busy = true
+	Game.resting = true
+	player.locked = true
+	player.velocity = Vector3.ZERO
+	player.invulnerable = true
+	# Freeze the director as well: walking past a trigger must not spawn a wave inside rest.
+	director.set_physics_process(false)
+	await _walk_in(cp)
+	var need := Player.MAX_HEALTH - player.health
+	var heal := create_tween()
+	for i in 8:
+		heal.tween_interval(0.5)
+		heal.tween_callback(func(): player.heal(ceili(need / 8.0)))
+	await hud.show_rest(5, cp.name, "", cp.line, player, cp.id, cp.react)
+	if player.dead or Game.state != Game.State.PLAY:
+		return
+	player.heal(Player.MAX_HEALTH)
+	player.equip_weapon(player.weapon_id)
+	last_position = Vector3(Part2.world_x(cp.x), 0.05, 0)
+	last_id = cp.id
+	await _walk_out(cp)
+	player.locked = false
+	Game.resting = false
+	busy = false
+	director.set_physics_process(true)
+	Game.say("Odpočívadlo uloženo. Zdraví i zásobník doplněny.", 2.5)
+	activated.emit(last_id)
+
+# Playtest: the rest screen used to cut in while the hero still stood on the road. Now he walks up to the door, turns his back to the camera,
+# the door (the field hut has a real one) swings open and he steps in; after the rest he comes out facing the camera and turns back to the road.
+const DOOR_Z := -2.75
+func _walk_in(cp: Dictionary) -> void:
+	var door_x := Part2.world_x(cp.x)
+	var dx := door_x - player.global_position.x
+	if absf(dx) > 0.05:
+		player.turn_to(1 if dx > 0.0 else -1, 0.2)
+		player.script_speed = 2.2
+		await _tween(player, "global_position:x", door_x, absf(dx) / 2.2)
+	player.turn_to(1, 0.15)
+	player.script_speed = 0.0
+	await _tween(player._model, "rotation:y", PI / 2.0, 0.3)      # back to the camera, facing the door
+	_swing(cp, true)
+	player.script_speed = 1.6
+	await _tween(player, "global_position:z", DOOR_Z, 0.8)
+	player.script_speed = 0.0
+	player.set_inside(true)
+	_swing(cp, false)
+	await get_tree().create_timer(0.3).timeout
+
+func _walk_out(cp: Dictionary) -> void:
+	_swing(cp, true)
+	await get_tree().create_timer(0.25).timeout
+	player.set_inside(false)
+	player._model.rotation.y = -PI / 2.0      # facing the camera in the doorway
+	player.script_speed = 1.6
+	await _tween(player, "global_position:z", 0.0, 0.75)
+	player.script_speed = 0.0
+	_swing(cp, false)
+	await _tween(player._model, "rotation:y", 0.0, 0.3)
+	player.global_position.z = 0.0
+
+func _swing(cp: Dictionary, open: bool) -> void:
+	var hinge: Node3D = _doors.get(cp.id)
+	if hinge and is_instance_valid(hinge):
+		create_tween().tween_property(hinge, "rotation:y", deg_to_rad(-105.0) if open else 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+		Sfx.play("door", -6.0, 1.15 if open else 0.95)
+
+func _tween(obj: Object, prop: String, to: Variant, secs: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(obj, prop, to, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+
+func _on_state(state: int) -> void:
+	if state != Game.State.LOSE or not Game.part2 or busy:
+		return
+	_recover()
+
+func _recover() -> void:
+	busy = true
+	director.set_physics_process(false)
+	await get_tree().create_timer(1.8).timeout
+	# Adapter for the existing director API; keep stable IDs, discard only completed
+	# entries. Any unfinished fight behind the save starts again on arrival.
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		enemy.queue_free()
+	for bolt in get_tree().get_nodes_in_group("projectile"):
+		bolt.queue_free()
+	director.active = {}
+	director._queue.clear()
+	director._waves.clear()
+	director._cd = 0.0
+	director._encs = director._encs.filter(func(enc): return enc.id not in director.done_ids)
+	director._next = 0
+	await get_tree().physics_frame
+	Game.resting = false
+	player.respawn(last_position)
+	cam.focus_active = false
+	cam.snap()
+	respawns += 1
+	busy = false
+	Game.set_state(Game.State.PLAY)
+	director.set_physics_process(true)
+	revived.emit()
+#!/bin/sh
+# Headless test suite: tools/run_tests.sh self cover part2 ...  (each name is the `--<name>test` flag)
+# Prints one line per test: name, exit code, the TEST line, the count of SCRIPT ERRORs. Logs in $OUT (default /tmp/vi-tests).
+# savetest writes to its own folder (never into the real saves); flighttest runs its own scene; landing starts the landing scene.
+cd "$(dirname "$0")/.."
+OUT=${OUT:-/tmp/vi-tests}
+mkdir -p "$OUT"
+for t in "$@"; do
+	case $t in
+		intro|exit|card) args="--${t}test" ;;
+		save) rm -rf "$OUT/saves"; args="--savetest --save-on --save-dir=$OUT/saves --skipintro --start=fields --nospawn" ;;
+		flight) args="" ;;
+		landing) args="--start=pristani --landingtest" ;;
+		bugreport) args="--start=jzd --bugreporttest" ;;
+		*) args="--skipintro --${t}test" ;;
+	esac
+	if [ "$t" = flight ]; then
+		timeout 900 godot --headless --fixed-fps 60 --path . res://scenes/tests/flight_test.tscn -- --flighttest > "$OUT/$t.log" 2>&1
+	else
+		timeout 900 godot --headless --path . -- $args > "$OUT/$t.log" 2>&1
+	fi
+	code=$?
+	# flatpak's timeout leaves godot-bin running inside bwrap: kill a leftover of this test
+	pkill -f "godot-bin.*--${t}test" 2>/dev/null
+	echo "$t exit=$code | $(grep -E '^[A-Z0-9 ]*TEST' "$OUT/$t.log" | tail -1 | cut -c1-150) | SE=$(grep -c 'SCRIPT ERROR' "$OUT/$t.log")"
+done
+echo SUITE_END
+     1	class_name ZoneForest
+     2	extends RefCounted
+     3	# Night forest. All scenery stays outside the open z=0 travel lane.
+     4	const Foreground = preload("res://scripts/part2/zones/forest_foreground.gd")
+     5	const Details = preload("res://scripts/part2/zones/forest_details.gd")
+     6	const Dressing = preload("res://scripts/part2/zones/nature_dressing.gd")
+     7	
+     8	static func build(k: Part2Kit, x0: float, x1: float) -> void:
+     9		preload("res://scripts/part2/zones/route_details.gd").forest(k)
+    10		k.ground(x0, x1, Color("182924"), -36.0, 12.0, Dressing.AMP_W).visible = false   # nature_dressing.gd paints the floor
+    11		Dressing.forest(k, x0, x1)
+    12		# The pale dirt track and its two wheel ruts guide the eye through the darkness: painted into the terrain (Dressing.FOREST_PATH).
+    13		for chunk in range(6):
+    14			var trees := Node3D.new()
+    15			trees.name = "ForestLayer%d" % chunk
+    16			k.root.add_child(trees)
+    17			var t := Part2Kit.new(trees)
+    18			var rng := RandomNumberGenerator.new()
+    19			rng.seed = 1989 + chunk
+    20			for row in range(3):
+    21				for i in range(8 if row == 0 else 6):
+    22					var x := x0 + chunk * 30.0 + i * (3.8 if row == 0 else 5.0) + rng.randf_range(-1.3, 1.3)
+    23					var z := -7.0 - row * 7.0 + rng.randf_range(-2.0, 2.0)
+    24					# Opening for Hajny and the shelter; distant treeline stays intact.
+    25					if row == 0 and (absf(x - 1668) < 10 or absf(x - 1708) < 7):
+    26						continue
+    27					if row <= 1 and x > CrowClearing.X0 + 1.0 and x < CrowClearing.X1 - 2.0:      # Vraní paseka is a clearing: dead trees instead (CrowClearing)
+    28						continue
+    29					var model: String = ["pine", "pine2"][(i + row + chunk) % 2]      # conifers only; the oaks are gone
+    30					var tree := t.prop(model, Vector3(x, 0, z), rng.randf_range(2.1, 3.1), rng.randf_range(0, 360), false, false)
+    31					if tree:
+    32						tree.scale.x *= rng.randf_range(0.8, 1.25)
+    33					# Visible warm bark in the midground separates trunks from blue fog.
+    34					if row == 0:
+    35						t.cyl(Vector3(x, 4.2, z + 0.25), 0.18 + (i % 3) * 0.07, 8.4, Color("70685a"), false)      # taller trunks (playtest 2026-11-09)
+    36				for i in range(4):
+    37					t.prop("bush_round", Vector3(x0 + chunk * 30 + i * 8, 0, -4.4 - row * 7), 0.65, i * 71, false, false)
+    38			Art.merge_static(trees, [])
+    39			for mesh in trees.find_children("Merged", "MeshInstance3D", true, false):
+    40				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON      # the moon throws the trunks' shadows across the track (the 55 m cascade range culls the far chunks)
+    41				(mesh as MeshInstance3D).visibility_range_end = 95.0      # the 30 m tree chunks beyond the fog are culled: the heavy conifer meshes cost FPS at the forest start
+    42				(mesh as MeshInstance3D).visibility_range_end_margin = 10.0
+    43		Details.build(k)
+    44		Foreground.build(k, x0, x1)
+    45		CrowClearing.build(k)      # „Vraní paseka“: the haunted clearing (storm, crows, the old lodge)
+    46		preload("res://scripts/part2/zones/forest_depth.gd").build(k, x0, x1)
+    47	
+    48	static func encounters() -> Array:
+    49		return [
+    50			{"x": 1578.0, "waves": [[["burrower", 2, "R"], ["runner", 3, "both"]]], "label": "Kořeny se nehýbou. Tohle nejsou kořeny."},
+    51			{"x": 1610.0, "waves": [[["burrower", 3, "both"], ["runner", 2, "R"]]], "label": "Něco ryje pod cestou!"},
+    52			{"x": 1688.0, "waves": [[["burrower", 2, "both"], ["runner", 3, "R"], ["heavy", 1, "R"]]], "label": "Za přístřeškem už je družstvo. Ještě tenhle kus!"},
+    53			# Vraní paseka (CrowClearing): they come out of the fog and the ground by the old lodge (kept last: forest_jzd_test reads index 2 as the hunter's fight)
+    54			{"x": 1645.0, "waves": [[["burrower", 2, "both"], ["runner", 2, "both"]], [["runner", 3, "both"]]], "label": "Z mlhy u hájovny něco leze."},
+    55		]
+    56	
+    57	static func evidence() -> Dictionary:
+    58		return {}
+		return
+	if Input.is_action_just_pressed("interact") and not player.locked and (Game.state == Game.State.INTRO or Game.state == Game.State.PLAY):
+		var near := level.nearest_interactable()
+		if near.get("id", "") == VbCar.ID:
+			_vb_car.search()
+		elif level.has_node("NeighborMissions") and level.get_node("NeighborMissions").interact(near):
+			pass
+		elif milan_rescue != null and milan_rescue.interact(near):
+			pass
+		elif mall_mission != null and mall_mission.interact(near):
+			pass
+		elif Part4Story.active and part4 != null and part4.interact(near):
+			pass
+		elif Game.part3 and part3 != null and part3.interact(near):
+			pass
+		elif Game.part2 and has_node("Part2Cast") and $Part2Cast.interact(near):
+			pass
+		elif Game.part2 and checkpoints != null and checkpoints.interact(near):
+			pass
+		elif not (Game.part2 and evidence != null and evidence.interact(near)):
+			story.interact(near)
+	if not _picked_up and not player.locked and player.global_position.x > -1.2 and player.global_position.y < 1.0 and _door_block and Game.state == Game.State.INTRO:
+		if not _nag:
+			_nag = true
+			Game.say("KÁJA: Bez brokovnice ven nejdu. Kde je ta dědova flinta?!", 2.6)
+			get_tree().create_timer(5.0).timeout.connect(func(): _nag = false)
+	var z := level.zone_at(Part2.route_x(player.global_position.x) if Game.part2 else player.global_position.x)
+	if mall_mission != null and mall_mission.interior_active():
+		z = _zone      # inside the department store (a stage off the map): the zone label stays
+	if z != _zone:
+		_zone = z
+		Game.zone_changed.emit(Level.ZONES[z].name)
+		if z > 1:
+			Game.say(Level.ZONES[z].name, 2.0)
+
+var _nag := false
+var arena: Arena
+var cheats: Cheats
+var director: Part2Director
+var evidence: Part2Evidence
+var checkpoints: Part2Checkpoints
+var part3: Part3Story
+var part4: Part4Story
+
+func _win() -> void:
+	Game.set_state(Game.State.WIN)
+
+exec
+/bin/bash -lc "git grep -n 'done_ids\\|encounters_done\\|enc_done' e11c1b3 -- scripts | head -70; git show e11c1b3:scripts/part2/zones/estate_life.gd | head -35; git show e11c1b3:scripts/part2/zones/forest_jzd_test.tscn; git show e11c1b3:scripts/birds.gd | sed -n '1,130p'; git show e11c1b3:scripts/part2/zones/detail_pass.gd | grep -A25 -n 'func fog_sheet'; git show e11c1b3:scripts/game_state.gd | head -100; git show e11c1b3:scripts/ambience.gd | sed -n '135,195p'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+e11c1b3:scripts/part2/part2_checkpoint.gd:164:	director._encs = director._encs.filter(func(enc): return enc.id not in director.done_ids)
+e11c1b3:scripts/part2/part2_director.gd:23:var done_ids: Array = []
+e11c1b3:scripts/part2/part2_director.gd:39:		if id != "" and not id in done_ids:
+e11c1b3:scripts/part2/part2_director.gd:40:			done_ids.append(id)
+e11c1b3:scripts/part2/part2_director.gd:100:	done_ids.append(enc.get("id", ""))
+e11c1b3:scripts/part2/part2_walktest.gd:77:	check(main.director.done_ids.size() == original_encounters, "not all encounters cleared")
+e11c1b3:scripts/part2/part2_walktest.gd:97:	check("walktest_retry" in main.director.done_ids, "interrupted encounter did not restart")
+e11c1b3:scripts/part2/part2_walktest.gd:157:	var done: Array = main.director.done_ids.duplicate()
+e11c1b3:scripts/part2/part2_walktest.gd:174:	check(main.evidence.found == found and main.director.done_ids == done, "death lost progress")
+e11c1b3:scripts/part3/part3_story.gd:144:		if enc.id not in director.done_ids and not director._encs.any(func(e): return e.id == enc.id):
+e11c1b3:scripts/part3/part3_tests.gd:89:	var fights_before: int = main.director.done_ids.size()
+e11c1b3:scripts/part3/part3_tests.gd:106:	check(main.director.done_ids.size() == fights_before, "no fight was spawned on the tower's floors")
+e11c1b3:scripts/part4/part4_story.gd:187:	director.done_ids.clear()
+e11c1b3:scripts/part4/part4_story.gd:195:		director.done_ids.append(director._encs[director._next].id)      # fights behind the starting point are skipped
+e11c1b3:scripts/part4/part4_tests.gd:36:	check(main.director.done_ids.size() >= 1, "the deck fight was played and cleared")
+e11c1b3:scripts/part4/part4_tests.gd:109:	check(main.director.done_ids.has("p4_7"), "the first engine room fight was played")
+e11c1b3:scripts/part4/part4_tests.gd:114:	check(main.director.done_ids.has("p4_9"), "all three engine room fights were played and cleared")
+extends Node3D
+# Local lifecycle shared by the two owned zones. No combat NPCs, Level writes,
+# checkpoint logic or ambient spawns: figures are protected scenery only.
+var cover_ranges: Array[Vector2] = []
+var remarks: Array = []
+var gag_x := 0.0
+var gag: Callable
+var _said := {}
+var _gag_done := false
+var _wait := 0.0
+
+static func chunk(parent: Part2Kit, title: String) -> Part2Kit:
+	var group := Node3D.new()
+	group.name = title
+	parent.root.add_child(group)
+	return Part2Kit.new(group)
+
+# Staged characters the zone builders place as props (a witness on a balcony, the guard at a gate ...) would be baked into the chunk and stand there for
+# good. finish() swaps each of them for a live StageActor (same model, place and turn) that stays out of the merge; Part2Cast gives it its routine.
+# The role is found by model and position (the builders never name their props).
+const ROLES := [
+	{"model": "villager_old", "x": 1074.0, "role": "granny"},
+	{"model": "villager_m3", "x": 1102.0, "role": "hubacek"},
+	{"model": "villager_cap", "x": 1170.2, "role": "guard"},
+	{"model": "villager_m3", "x": 1238.0, "role": "kuba"},
+	{"model": "villager_cap", "x": 1288.0, "role": "novotny"},
+]
+
+static func _model_of(n: Node) -> String:
+	var best := ""
+	for m in Art.CHAR_MODELS:
+		if String(n.name).begins_with(m) and m.length() > best.length():
+			best = m
+	return best
+
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/part2/zones/forest_jzd_test.gd" id="1"]
+
+[node name="ForestJzdTest" type="Node"]
+script = ExtResource("1")
+class_name Birds
+extends Node3D
+# Close-up birds. Part 1: sparrows hop and peck on the pavement, the kerb, fence rails, gate pillars, bench backs and door canopies; pigeons walk on the
+# squares and sit on roof ridges and gutters. They burst up and fly off into the background when the hero comes within a few metres or when a shot / explosion
+# is heard (Game.noise, raised by Sfx), and are recycled onto other perches off screen ahead of (and behind) the hero.
+# Part 2: a loose flock of starlings wheels over the fields, swallows dart low over the field road, finches flit between the trees at the forest edge.
+#
+# Cheap by construction: five MultiMeshes (one per species, vertex-coloured meshes posed in shaders/birds.gdshaderinc from INSTANCE_CUSTOM), a pool of
+# a few dozen birds that is re-seated around the hero, no physics, no shadows, nothing runs while the intro is on. The perches are read from the finished
+# scenery (fence rails, house ridges, benches, pavement slabs...), so the birds sit exactly on the surfaces that are there.
+# Built from Level.build() by Birds.attach(self) (deferred, like Ambient). Switch off with `-- --nobirds`.
+
+const ENABLED := true
+
+enum { K_SPARROW, K_PIGEON, K_SWALLOW, K_STARLING, K_FINCH }
+enum { S_FREE, S_PERCH, S_FLEE, S_FLY }
+enum { A_IDLE, A_PECK, A_HOP, A_WALK, A_TURN }
+
+const POOLS := [72, 20, 5, 11, 6]
+const KIND_SCALE := [1.0, 1.0, 1.0, 0.7, 1.0]      # the field starlings read too big against the hero
+const FLEE_TIME := 3.3
+const WINDOW_AHEAD := 100.0       # perches further than this from the hero (along x) are released / not yet used
+const WINDOW_BEHIND := 80.0
+const NEAR_SKIP := 15.0           # re-seated birds never appear closer than this (they would pop up on screen)
+const SCARE_GROUND := 3.4         # a hero this close (m) startles birds on the ground / low perches
+const SCARE_RAIL := 2.8
+
+# Per species: k (size), back, belly, head, bib, beak, wing, tip, tail, leg, wl (wing length), fork (forked tail), hs (head size)
+const PARAMS := [
+	{"k": 1.0, "back": Color(0.58, 0.40, 0.24), "belly": Color(0.86, 0.80, 0.68), "head": Color(0.52, 0.32, 0.19), "bib": Color(0.16, 0.13, 0.11),
+		"beak": Color(0.34, 0.30, 0.26), "wing": Color(0.47, 0.29, 0.17), "tip": Color(0.28, 0.19, 0.13), "tail": Color(0.42, 0.29, 0.18),
+		"leg": Color(0.72, 0.56, 0.5), "wl": 1.0, "fork": false, "hs": 1.0},
+	{"k": 1.75, "back": Color(0.44, 0.46, 0.54), "belly": Color(0.52, 0.54, 0.62), "head": Color(0.32, 0.34, 0.42), "bib": Color(0.27, 0.52, 0.5),
+		"beak": Color(0.33, 0.33, 0.35), "wing": Color(0.48, 0.5, 0.58), "tip": Color(0.16, 0.16, 0.2), "tail": Color(0.3, 0.31, 0.38),
+		"leg": Color(0.86, 0.45, 0.5), "wl": 1.05, "fork": false, "hs": 0.82},
+	{"k": 1.25, "back": Color(0.1, 0.13, 0.3), "belly": Color(0.92, 0.87, 0.77), "head": Color(0.1, 0.13, 0.3), "bib": Color(0.72, 0.3, 0.2),
+		"beak": Color(0.08, 0.08, 0.08), "wing": Color(0.1, 0.13, 0.27), "tip": Color(0.07, 0.08, 0.18), "tail": Color(0.08, 0.09, 0.2),
+		"leg": Color(0.2, 0.18, 0.18), "wl": 1.55, "fork": true, "hs": 0.9},
+	{"k": 1.2, "back": Color(0.17, 0.15, 0.2), "belly": Color(0.22, 0.2, 0.25), "head": Color(0.17, 0.15, 0.2), "bib": Color(0.22, 0.22, 0.3),
+		"beak": Color(0.9, 0.72, 0.2), "wing": Color(0.16, 0.14, 0.18), "tip": Color(0.09, 0.08, 0.1), "tail": Color(0.1, 0.09, 0.12),
+		"leg": Color(0.6, 0.4, 0.3), "wl": 1.3, "fork": false, "hs": 0.95},
+	{"k": 1.0, "back": Color(0.46, 0.33, 0.23), "belly": Color(0.9, 0.56, 0.46), "head": Color(0.5, 0.56, 0.66), "bib": Color(0.9, 0.56, 0.46),
+		"beak": Color(0.76, 0.66, 0.6), "wing": Color(0.28, 0.24, 0.22), "tip": Color(0.14, 0.13, 0.13), "tail": Color(0.2, 0.2, 0.25),
+		"leg": Color(0.7, 0.55, 0.5), "wl": 1.05, "fork": false, "hs": 1.0},
+]
+
+class Spot extends RefCounted:
+	var pos := Vector3.ZERO         # centre of the perch, y = the surface the feet stand on
+	var half := 0.5                 # birds stand within pos.x +- half
+	var zr := 0.0                   # and within pos.z +- zr (pavement)
+	var kind := 0
+	var hi := false                 # a raised perch (rail, ridge): no pecking on the ground
+	var scare := 0.0                # the hero this close startles them (0: only gunfire / explosions)
+	var n := 2
+	var w := 1.0                    # how readily the spot is chosen
+	var cool := 0.0                 # not used again before this time
+	var active := false
+	var birds: Array = []
+
+class Bird extends RefCounted:
+	var kind := 0
+	var idx := 0
+	var st := 0
+	var pos := Vector3.ZERO
+	var vel := Vector3.ZERO
+	var yaw := 0.0                  # 0 faces +X, PI faces -X
+	var look := 0.0
+	var look_to := 0.0
+	var pitch := 0.0
+	var bank := 0.0
+	var sc := 1.0
+	var wing := 0.0
+	var head := 0.0
+	var fold := 1.0
+	var t := 0.0
+	var dur := 1.0
+	var act := 0
+	var ph := 0.0
+	var alert := -1.0
+	var from_x := 0.0
+	var spot: Spot = null
+	var hop_from := Vector3.ZERO
+	var hop_to := Vector3.ZERO
+	var hop_h := 0.1
+	var dir := 1.0
+	var tvy := 4.0
+	var wp := Vector3.ZERO          # flight waypoint (finches)
+	var fspeed := 6.0
+	var gone := 0.0                 # > 0: this bird is not (yet) in the scene; time until it may be
+
+var level: Level
+var _built := false
+var _mms: Array = []
+var _pool: Array = []
+var _spots: Array = [[], []]       # per kind (sparrow, pigeon): Spot sorted by x
+var _time := 0.0
+var _mgr_t := 0.0
+var _mode := 0                     # 0 nothing yet, 1 part 1, 2 part 2
+var _fresh := true
+var _shown := false
+var _rng := RandomNumberGenerator.new()
+var _walk_to := NAN                # dev: --birds-walk=x moves the hero there (screenshots of the take-off)
+var _walk_at := 3.0
+var _noise_at := NAN               # dev: --birds-noise=seconds fires a shot-sized Game.noise at the hero then
+var _stats := false
+var _fa := 70.0                    # part 2: world offset of the flock's centre from the hero (anchored at FLOCK_AT)
+# The depth the flock wheels at, per FLOCK_AT spot: over the open fields deep behind the lane; by part 3's field road the roadside grove
+# stands at z -9..-18 (zone_zetor.gd), so there the flock keeps in front of it (2026-11-30: it wheeled through the crowns).
+const FLOCK_Z := [-13.0, -13.0, -6.6, -13.0, -13.0]
+const FLOCK_ZR := [5.0, 5.0, 1.4, 5.0, 5.0]
+var _fz := -13.0
+var _fzr := 5.0
+const FLOCK_AT := [1395.0, 1505.0, 2085.0, 2500.0, 2700.0]   # route x the field starlings wheel over: each side of the junction, then part 3's field road, the fields by the airfield and the airfield
+var _flock: Array = []
+var _swallows: Array = []
+var _finches: Array = []
+var _p2_t := 0.0
+
+static func attach(lvl: Level) -> void:
+	if not ENABLED or "--nobirds" in OS.get_cmdline_user_args():
+		return
+	var b := Birds.new()
+	b.name = "Birds"
+	b.level = lvl
+	b.set_process(false)
+	lvl.add_child(b)
+	b._build.call_deferred()
+
+static func _fract(x: float) -> float:
+	return x - floorf(x)
+858:static func fog_sheet(k: Part2Kit, p: Vector3, size: Vector2, tint: Color) -> void:
+859-	var gradient := Gradient.new()
+860-	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+861-	gradient.colors = PackedColorArray([tint, Color(tint, tint.a * 0.5), Color(tint, 0.0)])
+862-	var texture := GradientTexture2D.new()
+863-	texture.gradient = gradient
+864-	texture.fill = GradientTexture2D.FILL_RADIAL
+865-	texture.fill_from = Vector2(0.5, 0.5)
+866-	texture.fill_to = Vector2(1.0, 0.5)
+867-	var mat := StandardMaterial3D.new()
+868-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+869-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+870-	mat.albedo_texture = texture
+871-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+872-	var quad := QuadMesh.new()
+873-	quad.size = size
+874-	var mi := MeshInstance3D.new()
+875-	mi.mesh = quad
+876-	mi.material_override = mat
+877-	mi.position = p
+878-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+879-	mi.visibility_range_end = 70.0
+880-	mi.visibility_range_end_margin = 10.0
+881-	k.root.add_child(mi)
+882-
+883-static func birch(d: Part2Kit, rng: RandomNumberGenerator, x: float, z: float) -> void:
+extends Node
+# Autoload "Game": shared run state and small cross-system helpers.
+
+signal caption(text: String, seconds: float)
+signal zone_changed(zone_name: String)
+signal state_changed(new_state: int)
+signal shake(amount: float)
+signal phase_changed(new_phase: int)
+signal hit_confirmed(kill: bool)      # the hero's shot hurt an alien (kill: it died of it); the HUD marks the reticle
+signal noise(at: Vector3, radius: float)      # a loud bang (hero's shot, an explosion nearby): the birds (scripts/birds.gd) take off
+
+enum State { INTRO, PLAY, WIN, LOSE }
+
+var state: int = State.INTRO
+var phase := 1                    # 1: first minute (windows only), 2: barricades, rooftops and crates
+var kills := 0
+var resting := false              # the hero is resting in a building: the horde holds back
+var counting_kills := true      # false while the win purges the remaining aliens (they must not inflate the final score)
+var npcs_total := 0
+var npcs_alive := 0
+var time := 0.0
+var covers: Array[Vector2] = []   # x ranges where a crouching hero is behind cover
+var player: Node3D = null
+var part2 := false             # part 2 (the fields and the JZD): side view after the Committee
+var part3 := false             # part 3 "Čmelák": the route behind the farm (Part3Story)
+var level_min_x := -17.0
+var level_max_x := 232.0
+
+func reset() -> void:
+	state = State.INTRO
+	phase = 1
+	part2 = false
+	part3 = false
+	level_min_x = -17.0
+	level_max_x = 232.0
+	Npc.bubbles_open = 0
+	kills = 0
+	counting_kills = true
+	resting = false
+	npcs_total = 0
+	npcs_alive = 0
+	time = 0.0
+	covers.clear()
+	player = null
+	Engine.time_scale = 1.0
+
+func _process(delta: float) -> void:
+	if state == State.PLAY:
+		time += delta
+
+func set_state(s: int) -> void:
+	if state == s:
+		return
+	state = s
+	state_changed.emit(s)
+
+var cover_prompt := ""          # HUD text for the active-cover system
+
+# The cover range the hero can snap to from x (within `reach` metres), or Vector2.ZERO.
+func cover_range_at(x: float, reach := 0.9) -> Vector2:
+	for c in covers:
+		if x >= c.x - reach and x <= c.y + reach:
+			return c
+	return Vector2.ZERO
+
+# Nearest other cover in a direction (dir = +1 / -1) for a cover-to-cover dash.
+func next_cover(x: float, dir: float, from_range: Vector2, max_dist := 16.0) -> Vector2:
+	var best := Vector2.ZERO
+	var bd := max_dist
+	for c in covers:
+		if c == from_range:
+			continue
+		var d := ((c.x + c.y) / 2.0 - x) * dir
+		if d > 1.0 and d < bd:
+			bd = d
+			best = c
+	return best
+
+func is_covered(x: float) -> bool:
+	for c in covers:
+		if x >= c.x and x <= c.y:
+			return true
+	return false
+
+func say(text: String, seconds := 3.0) -> void:
+	caption.emit(text, seconds)
+
+func add_shake(amount: float) -> void:
+	if Settings.get_value("shake"):
+		shake.emit(amount)
+
+func level_min_x_value() -> float:
+	return level_min_x
+
+func level_max_x_value() -> float:
+	return level_max_x
+
+var _hitstops := 0      # running hitstops: time only resumes when the last one ends
+
+# Hitstop: a few frames of near-freeze on a kill, so the hit lands. Skipped in tests to keep them deterministic.
+		["lark", 7.0, 16.0, -22.0, 0.92, 1.08],
+		["clank", 14.0, 32.0, -21.0, 0.85, 1.1],
+		["crow", 35.0, 80.0, -19.0, 0.9, 1.1],
+		["sparrow", 10.0, 24.0, -25.0, 0.9, 1.12],
+	]},
+	# Part 4, the mother ship: wind on the open deck, machine hum and hissing valves inside, the cows in their hall.
+	"TALÍŘ – PALUBA": {"beds": {"wind": -16.0, "industry": -30.0}, "accents": [
+		["clank", 12.0, 30.0, -24.0, 0.6, 0.75],
+	]},
+	"TALÍŘ": {"beds": {"industry": -23.0, "room": -24.0}, "accents": [
+		["steam", 8.0, 18.0, -21.0, 0.8, 1.0],
+		["clank", 9.0, 22.0, -22.0, 0.55, 0.75],
+	]},
+	"TALÍŘ – HALA DOBYTKA": {"beds": {"industry": -25.0, "room": -23.0}, "accents": [
+		["moo", 6.0, 15.0, -17.0, 0.92, 1.08],
+		["steam", 12.0, 26.0, -22.0, 0.8, 1.0],
+		["clank", 14.0, 30.0, -24.0, 0.55, 0.75],
+	]},
+}
+const INDOOR := "DOMEK"
+
+var _log := false
+var _tour := -1.0                   # seconds until the next tour jump (-1: no tour)
+var _tour_zone := 0
+var _zone := ""
+var _beds := {}                     # bed -> {player, gain (linear, current), from, to (cross-fade endpoints)}
+var _targets := {}                  # bed -> target volume dB for the current zone
+var _voices: Array[AudioStreamPlayer] = []
+var _streams := {}                  # sound name -> AudioStream
+var _timers := {}                   # accent pool -> seconds until it may play again (counts only in zones that use it)
+var _last_variant := {}
+var _duck := 1.0
+var _log_clock := 0.0
+var _fade_t := 1.0                  # 0..1 progress of the running cross-fade
+var _zone_x0 := 1.0
+var _zone_x1 := -1.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_log = "--ambiencelog" in OS.get_cmdline_user_args()
+	if "--ambiencetour" in OS.get_cmdline_user_args():
+		_tour = 4.0
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		p.bus = Settings.BUS_SFX
+		add_child(p)
+		_voices.append(p)
+
+func _process(delta: float) -> void:
+	if _tour >= 0.0:
+		_tour_step(delta)
+	var zone := _current_zone()
+	if zone != _zone:
+		_enter_zone(zone)
+	var end := Game.state == Game.State.WIN or Game.state == Game.State.LOSE
+	_duck = move_toward(_duck, END_DUCK if end else 1.0, delta / FADE_SECONDS)
+	_fade_beds(delta)
+	_tick_accents(delta)
+
+# Dev tour: walk the hero through the zones of part 1 (the state check lets the intro finish first).
+func _tour_step(delta: float) -> void:
+
+exec
+/bin/bash -lc "git grep -n 'const ZONES\\|Part2.ZONES\\|zone_at' e11c1b3 -- scripts/level.gd scripts/part2/part2_cast.gd; git show e11c1b3:scripts/part2/part2_cast.gd | grep -n -C 5 '1668\\|hajny\\|hajný'; git show e11c1b3:scripts/part2/zones/forest_jzd_test.gd | nl -ba | head -30; git show e11c1b3:scripts/part2/zones/crow_clearing.gd | nl -ba | sed -n '260,325p'; git show e11c1b3:scripts/part2/zones/nature.gd | grep -n -A18 'func height'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+e11c1b3:scripts/level.gd:14:const ZONES := [
+e11c1b3:scripts/level.gd:23:	{"name": "SÍDLIŠTĚ ZA ÚV", "x0": 1008.0, "x1": 1168.0},      # part 2: see Part2.ZONES
+e11c1b3:scripts/level.gd:28:	{"name": "POLNÍ CESTA", "x0": 1948.0, "x1": 2240.0},      # part 3: see Part2.ZONES
+e11c1b3:scripts/level.gd:78:func zone_at(x: float) -> int:
+e11c1b3:scripts/level.gd:407:	var i := zone_at(x)
+63-			(actors[role] as StageActor).give_pistol()
+64-	_bind_lives()
+65-	_make_mysterious()
+66-	_make_hunter()
+67-	if evidence and evidence.level:
+68:		evidence.level.add_interactable("hunter_talk", Part2.world_x(1664.0), 0.0, 1.8, "Promluvit s hajným")
+69-	_make_pepa()
+70-	_make_field_birds()
+71-	_make_bozenka()
+72-	if not Game.caption.is_connected(_on_caption):
+73-		Game.caption.connect(_on_caption)
+     1	extends Node
+     2	# Focused zone contract + real physics clearance test, independent of other zones.
+     3	# godot --headless --path . res://scripts/part2/zones/forest_jzd_test.tscn
+     4	var failures: Array[String] = []
+     5	
+     6	func _ready() -> void:
+     7		call_deferred("_run")
+     8	
+     9	func check(ok: bool, message: String) -> void:
+    10		if not ok:
+    11			failures.append(message)
+    12	
+    13	func _run() -> void:
+    14		var world := Node3D.new()
+    15		add_child(world)
+    16		var kit := Part2Kit.new(world)
+    17		ZoneForest.build(kit, 1548, 1728)
+    18		ZoneJzd.build(kit, 1728, 1948)
+    19		for zone in [ZoneForest, ZoneJzd]:
+    20			var encounters: Array = zone.encounters()
+    21			check(encounters.size() >= 2 and encounters.size() <= 3, "encounter count")
+    22			for enc in encounters:
+    23				for wave in enc.waves:
+    24					var count := 0
+    25					for group in wave:
+    26						count += int(group[1])
+    27						check(group[0] != "drone", "drone in forest/farm")
+    28					check(count <= 7, "wave over live enemy cap")
+    29		check(ZoneForest.evidence().is_empty(), "forest has no notebook clue")
+    30		check(ZoneJzd.evidence().is_empty(), "farm has no notebook clue")
+   260	func _hero_route_x() -> float:
+   261		var p := Game.player as Node3D
+   262		return Part2.route_x(p.global_position.x) if p != null else -1.0
+   263	
+   264	func _process(delta: float) -> void:
+   265		if not Game.part2 or Game.player == null:
+   266			return
+   267		_t += delta
+   268		var hx := _hero_route_x()
+   269		var in_forest := hx > FOREST_X0 - 10.0 and hx < FOREST_X1 + 6.0
+   270		var inside := hx >= X0 and hx < X1
+   271		if inside != _inside:
+   272			_inside = inside
+   273			Game.zone_changed.emit("VRANÍ PASEKA" if inside else "LES")
+   274			if inside:
+   275				Game.say("VRANÍ PASEKA", 2.0)
+   276				if not _said:
+   277					_said = true
+   278					get_tree().create_timer(2.4).timeout.connect(func(): Game.say("Kája: Vraní paseka. Děda sem nechodil ani na houby. Teď vím proč.", 3.6))
+   279		_step_crows(delta, hx)
+   280		if not in_forest:
+   281			return
+   282		# the lamp in the lodge flickers like a candle
+   283		_lamp.light_energy = 0.55 + 0.35 * sin(_t * 13.0) * sin(_t * 3.7) + _rng.randf_range(-0.1, 0.1)
+   284		_lamp_mat.emission_energy_multiplier = 0.9 + _lamp.light_energy * 0.6
+   285		# the door swings in the wind
+   286		_door.rotation.y = 0.9 + 0.25 * sin(_t * 0.7) * maxf(0.0, sin(_t * 0.23))
+   287		if inside and _t > _creak_at:
+   288			_creak_at = _t + _rng.randf_range(7.0, 14.0)
+   289			Sfx.play("creak", -16.0, _rng.randf_range(0.85, 1.1))
+   290		# lightning
+   291		_next_strike -= delta
+   292		if _next_strike <= 0.0:
+   293			_thunder_close = inside or _force
+   294			_next_strike = _rng.randf_range(1.6, 2.4) if _force else (_rng.randf_range(5.0, 11.0) if inside else _rng.randf_range(14.0, 26.0))
+   295			_strike(hx)
+   296		if _strike_t >= 0.0:
+   297			_strike_t += delta
+   298			var a := 0.0      # two quick pulses, then a slow fade
+   299			if _strike_t < 0.07:
+   300				a = 1.0
+   301			elif _strike_t < 0.13:
+   302				a = 0.25
+   303			elif _strike_t < 0.2:
+   304				a = 0.85
+   305			else:
+   306				a = maxf(0.0, 0.85 - (_strike_t - 0.2) * 2.6)
+   307			var k := 1.0 if _thunder_close else 0.35
+   308			_flash.visible = a > 0.0
+   309			_flash.light_energy = a * 2.6 * k
+   310			_overlay.color.a = a * 0.32 * k
+   311			_bolt.visible = _strike_t < 0.24 and _thunder_close
+   312			for g in _ghosts:
+   313				g.visible = _thunder_close and inside and a > 0.15
+   314			if a <= 0.0:
+   315				_strike_t = -1.0
+   316		if _thunder_at > 0.0 and _t >= _thunder_at:
+   317			_thunder_at = -1.0
+   318			if _thunder_close:
+   319				Sfx.play("thunder", -4.0, _rng.randf_range(0.9, 1.05))
+   320			else:
+   321				Sfx.play("thunder_far", -9.0, _rng.randf_range(0.9, 1.1))
+   322	
+   323	func _strike(hx: float) -> void:
+   324		_strike_t = 0.0
+   325		_thunder_at = _t + (_rng.randf_range(0.25, 0.8) if _thunder_close else _rng.randf_range(1.5, 3.0))
+107:static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
+108-	var d := maxf(absf(z) - LANE, 0.0)
+109-	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
+110-	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d)) + hill3(x, z)
+111-	if w <= 0.0:
+112-		return lane
+113-	var n := _n()
+114-	var h := lane + w * amp * (n.get_noise_2d(x, z) * 0.75 + _noise2.get_noise_2d(x * 1.0, z * 1.0) * 0.25 - 0.18)
+115-	if ridge > 0.0 and z < 0.0:
+116-		var back := -z - LANE
+117-		var win := smoothstep(4.0, ridge_far * 0.5, back) * (1.0 - smoothstep(ridge_far * 0.65, ridge_far - 2.0, back))
+118-		h += ridge * win * (0.65 + 0.7 * n.get_noise_2d(x * 0.8 + 300.0, 0.0))
+119-	return h
+120-
+121-static func mesh_of(kind: String) -> Mesh:
+122-	if _meshes.has(kind):
+123-		return _meshes[kind]
+124-	var ps := load("res://assets/nature/%s.glb" % kind) as PackedScene
+125-	var m: Mesh = null
+
+exec
+/bin/bash -lc "git show e11c1b3:scripts/art.gd | grep -n -A60 'static func model'; git grep -n 'func model(' e11c1b3 -- scripts; git show e11c1b3:scripts/part2/zones/crow_clearing.gd | nl -ba | sed -n '52,76p'; git show e11c1b3:scripts/part2/zones/forest_details.gd | head -35; git show e11c1b3:scripts/part2/zones/nature_dressing.gd | grep -n -A30 'static func forest'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+234:static func model(model_name: String, outline := true, tripo := false) -> Node3D:
+235-	var inst := _model(model_name, outline, tripo)
+236-	if inst != null:
+237-		inst.set_meta("art_model", model_name)
+238-	return inst
+239-
+240-static func _model(model_name: String, outline: bool, tripo: bool) -> Node3D:
+241-	if model_name == "lamp" and not "--tripo-lamp" in OS.get_cmdline_user_args():
+242-		return street_lamp(outline)
+243-	var path := "res://assets/visual/%s.glb" % VISUAL_MODELS[model_name] if VISUAL_MODELS.has(model_name) else "res://assets/models/%s.glb" % model_name
+244-	var is_carrier := TRIPO_CARRIERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_CARRIERS[model_name])
+245-	if UV_PROPS.has(model_name) and not "--legacy-uv" in OS.get_cmdline_user_args() and ResourceLoader.exists(UV_PROPS[model_name]):
+246-		return _uv_prop(model_name)
+247-	var is_prop := is_carrier or TRIPO_PROPS.has(model_name) and not "--legacy-props" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_PROPS[model_name])
+248-	if is_prop:
+249-		path = TRIPO_CARRIERS[model_name] if is_carrier else TRIPO_PROPS[model_name]
+250-	var is_tripo := tripo and TRIPO_VILLAGERS.has(model_name) and not "--legacy-villagers" in OS.get_cmdline_user_args() and ResourceLoader.exists(TRIPO_VILLAGERS[model_name])
+251-	if is_tripo:
+252-		path = TRIPO_VILLAGERS[model_name]
+253-	if not ResourceLoader.exists(path):
+254-		push_warning("missing model " + path)
+255-		return null
+256-	var inst := (load(path) as PackedScene).instantiate() as Node3D
+257-	# The importer wraps the scene's single root object in an extra node; unwrap it
+258-	# so callers can address LegL, GunPivot, ... directly.
+259-	if inst.get_child_count() == 1 and inst.get_child(0) is Node3D:
+260-		var inner := inst.get_child(0) as Node3D
+261-		inst.remove_child(inner)
+262-		inst.free()
+263-		inst = inner
+264-	if model_name == "hero" and not "--legacy-hero" in OS.get_cmdline_user_args():
+265-		TRIPO_HERO.attach(inst)
+266-	if is_prop:
+267-		TRIPO_VILLAGER.apply_skin(inst)
+268-		if model_name in METAL_TRIPO:
+269-			TRIPO_VILLAGER.shine(inst)
+270-		elif model_name in MATTE_TRIPO:
+271-			_matte(inst)
+272-			if model_name in NEEDLE_TREES:
+273-				_needles(inst)
+274-		if is_carrier and not model_name.ends_with("_panic"):
+275-			TRIPO_VILLAGER.measure_carry(inst, model_name.ends_with("_tuck"))
+276-		if (model_name in CHAR_MODELS or (is_carrier and not model_name.ends_with("_panic"))) and model_name != "heavy":      # heavy: wide stance, the knee axis would miss the leg; rigid legs swing like pendulums
+277-			Rig.split_legs(inst)
+278-		return inst
+279-	if is_tripo:
+280-		TRIPO_VILLAGER.prepare(inst)
+281-	set_civilian_pose(inst, false)
+282-	if model_name in CHAR_MODELS and model_name!="hero":outline=false
+283-	_tint_hue = ALIEN_HUES.get(model_name, -1.0)
+284-	_building = false
+285-	for bp in BUILDING_PREFIXES:
+286-		if model_name.begins_with(bp):
+287-			_building = true
+288-	if model_name in CHAR_MODELS or model_name.begins_with("tv") or model_name == "crt":
+289-		_restyle(inst, outline, model_name in CHAR_MODELS)
+290-	else:
+291-		visual.restyle(inst,model_name)
+292-	if model_name.begins_with("oak") or model_name == "fruit_tree":
+293-		VisualTrees.apply(inst,model_name)
+294-	if model_name in CHAR_MODELS:
+e11c1b3:scripts/art.gd:234:static func model(model_name: String, outline := true, tripo := false) -> Node3D:
+    52	var _force := false
+    53	
+    54	static func build(k: Part2Kit) -> void:
+    55		var c := CrowClearing.new()
+    56		c.name = "CrowClearing"
+    57		k.root.add_child(c)
+    58		c._build(k)
+    59	
+    60	func _build(k: Part2Kit) -> void:
+    61		_rng.seed = 6661
+    62		_force = "--storm-flash" in OS.get_cmdline_user_args()
+    63		var d := Life.chunk(k, "CrowClearingDressing")
+    64		_lodge(d, k)
+    65		_fence(d)
+    66		_well(d)
+    67		_crosses(d)
+    68		_sign(d)
+    69		Life.finish(d)
+    70		_dead_trees(k)
+    71		_fog(k)
+    72		_storm()
+    73		_build_crows()
+    74		Game.noise.connect(_on_noise)
+    75	
+    76	# ------------------------------------------------------------ the place
+extends RefCounted
+# Hand-built landmarks, batched separately from the treeline.
+const Nature = preload("res://scripts/part2/zones/nature.gd")
+const WOOD := Color("5a4330")      # bark brown (the old grey-brown read as concrete pipes in the night light)
+const CUT := Color("b8955e")
+const CYAN := Color("6be7d1")
+
+# A felled trunk along x pitched with the ground, its pale cut face at the +x end.
+static func _log(d: Part2Kit, c: Vector3, r: float, length: float, pitch: float) -> void:
+	d.cyl(c, r, length, WOOD).rotation_degrees.z = 90.0 + pitch
+	var dir := Vector3(cos(deg_to_rad(pitch)), sin(deg_to_rad(pitch)), 0.0)
+	d.cyl(c + dir * (length * 0.5 + 0.01), r * 0.85, 0.03, CUT).rotation_degrees.z = 90.0 + pitch
+
+static func build(k: Part2Kit) -> void:
+	var root := Node3D.new()
+	root.name = "ForestLandmarks"
+	k.root.add_child(root)
+	var d := Part2Kit.new(root)
+	for x in [1558, 1594, 1622, 1640, 1698, 1720]:
+		stump(d, x, -3.4)
+		# Felled trunks flank the lane without trapping runners or the heavy.
+		var lie := Nature.along_slope(x + 2.0, -3.6, 3.4, 1.0)      # the track is bumpy: logs lie along it, not level
+		_log(d, Vector3(x + 2, 0.38 + lie.x, -3.6), 0.4, 3.4, lie.y)
+	# Low log cover at roughly twelve-metre intervals, clear of the heavy lane.
+	# The range metadata is for the integrator; Part2Kit has no active-cover API.
+	for x in [1564, 1576, 1588, 1600, 1612, 1624, 1636, 1648, 1680, 1694]:
+		var lie := Nature.along_slope(float(x), -2.3, 3.4, 1.0)
+		var cy := 0.44 + lie.x
+		_log(d, Vector3(x, cy, -2.3), 0.48, 3.4, lie.y)
+		var cover := d.solid(Vector3(x, cy, -2.3), Vector3(3.4, 0.96, 0.96))
+		cover.rotation_degrees.z = lie.y
+		cover.name = "ForestLogCover%d" % x
+		cover.set_meta("cover_range", Vector2(x - 1.7, x + 1.7))
+	for i in range(13):
+		var x := 1556.0 + i * 13.0
+151:static func forest(k: Part2Kit, x0: float, x1: float, path := FOREST_PATH, blend_end := false, z_back := -36.0) -> void:
+152-	var root := _holder(k, "NatureForest")
+153-	Nature.ridge = 1.6
+154-	Nature.ridge_far = 34.0
+155-	var field_c := field_colorer()
+156-	var colorer := func(x: float, z: float, h: float) -> Color:
+157-		var big := Nature._n().get_noise_2d(x * 2.2 + 11.0, z * 2.2)
+158-		var c := Color("30443a").lerp(Color("435c4a"), clampf(big * 1.5 + 0.4, 0.0, 1.0))
+159-		c = c.lerp(Color("5a4a34"), clampf(-big * 2.0 - 0.1, 0.0, 0.7))        # needle / earth patches
+160-		c = c.lerp(Color("557a48"), clampf(Nature._n().get_noise_2d(x * 3.1, z * 3.1 + 40.0) * 2.0 - 0.3, 0.0, 0.6))   # moss
+161-		if h < -0.12:
+162-			c = c.darkened(0.2)
+163-		var pond := Nature.pond_mask(x, z)      # (only the part-3 forest has one) wet dark mud around and under the water
+164-		if pond > 0.0:
+165-			c = c.lerp(Color("26332c"), clampf(pond * 1.6, 0.0, 0.85))
+166-		# the floor fades into the field colour over the first (and, in part 3, the last) 16 m: no hard colour step across the lane where the zones meet
+167-		var t := 1.0 - (x - x0) / 16.0
+168-		if blend_end:
+169-			t = maxf(t, 1.0 - (x1 - x) / 16.0)
+170-		if t > 0.0:
+171-			c = c.lerp(field_c.call(x, z, h), smoothstep(0.0, 1.0, t))
+172-		return c
+173-	Nature.terrain(root, x0, x1, z_back, 12.0, colorer, AMP_W, 1.0, -0.05, "ForestTerrain", 40.0, 0.0, path)
+174-	var rng := RandomNumberGenerator.new()
+175-	rng.seed = 7402
+176-	var dark := Color("c8f0d8") * 1.6
+177-	for start in range(int(x0), int(x1), 40):
+178-		var end := minf(start + 40.0, x1)
+179-		var g: Array[Transform3D] = []
+180-		var gt := PackedColorArray()
+181-		var b: Array[Transform3D] = []
+
+exec
+/bin/bash -lc "git show e11c1b3:scripts/part2/zones/nature_dressing.gd | sed -n '190,240p'; git show e11c1b3:scripts/part2/zones/nature.gd | head -110; git show e11c1b3:scripts/part2/zones/forest_depth.gd | sed -n '1,90p'" in /home/deck/projekty/village-invasion
+ succeeded in 0ms:
+			var h := rng.randf_range(0.4, 0.9) * (0.7 if z > 0.0 else 1.1)
+			g.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_W) - 0.02, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
+			gt.append(_tint(rng, Color("d8f0c0") * 1.7 if rng.randf() > 0.2 else Color("e8d8a0") * 1.5))
+		for i in 11:
+			var x := rng.randf_range(start, end)
+			var z := rng.randf_range(4.5, 8.5) if i % 3 == 0 else -rng.randf_range(4.0, 14.0)
+			var s := rng.randf_range(0.7, 1.2) if z > 0.0 else rng.randf_range(1.0, 1.8)
+			if z > 1.5 and z <= 12.0:
+				z = -z
+			b.append(Nature.xform(Vector3(x, Nature.height(x, z, AMP_W) - 0.03, z), rng.randf() * TAU, s * 1.3, s))
+			bt.append(_tint(rng, dark))
+		# no oaks in the forest: the tall conifers are the pine rows (zone_forest.gd) and the spruce depth layers
+		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.05)
+		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.015)
+
+# ---------------------------------------------------------------- farm verges (the yard floor stays concrete)
+static func jzd(k: Part2Kit, x0: float, x1: float) -> void:
+	var root := _holder(k, "NatureJzd")
+	Nature.ridge = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7503
+	for start in range(int(x0), int(x1), 40):
+		var end := minf(start + 40.0, x1)
+		var g: Array[Transform3D] = []
+		var gt := PackedColorArray()
+		var b: Array[Transform3D] = []
+		var bt := PackedColorArray()
+		var t: Array[Transform3D] = []
+		var tt := PackedColorArray()
+		var entrance_boost := 2.6 if start < 1850 else 1.0      # the first screens of the farm are the greenest
+		for i in int(110 * entrance_boost):
+			var x := rng.randf_range(start, end)
+			var z := rng.randf_range(3.6, 10.5) if rng.randf() < 0.65 or start >= 1850 else -rng.randf_range(3.6, 6.5)
+			var h := rng.randf_range(0.45, 0.95)
+			g.append(Nature.xform(Vector3(x, 0.0, z), rng.randf() * TAU, h * rng.randf_range(0.9, 1.4), h))
+			gt.append(_tint(rng, Color("e0f0c0") * 1.6 if rng.randf() > 0.3 else Color("f0dc9c") * 1.5))
+		for i in int(5 * entrance_boost):
+			var x := rng.randf_range(start, end)
+			var s := rng.randf_range(0.8, 1.4)
+			b.append(Nature.xform(Vector3(x, -0.02, rng.randf_range(6.5, 10.0)), rng.randf() * TAU, s * 1.3, s))
+			bt.append(_tint(rng, Color("dfeac4") * 1.5))
+		for i in 2:
+			var x := rng.randf_range(start, end)
+			var z := -rng.randf_range(46.0, 62.0)
+			var s := rng.randf_range(7.0, 11.0)
+			t.append(Nature.xform(Vector3(x, -0.05, z), rng.randf() * TAU, s, s))
+			tt.append(_tint(rng, Color("e8e0b0") * 1.4, 0.12))
+		Nature.scatter(root, "grass", g, gt, "Trava_%d" % start, 0.07)
+		Nature.scatter(root, "bush", b, bt, "Kere_%d" % start, 0.02)
+		Nature.scatter(root, "tree_oak", t, tt, "Stromy_%d" % start, 0.02)
+extends RefCounted
+# Organic ground and Tripo vegetation (assets/nature, made by tools/make_nature.py).
+# Everything is instanced: one MultiMesh per kind and 40 m stretch, no colliders.
+# Terrain: a smooth noise heightfield that stays dead flat around the z=0 travel lane and only
+# undulates further away; `height(x, z)` lets the dressing sit on it.
+const JUNCTION_X := 1450.0   # the fields junction patch is flat: terrain fades to y = 0 around it
+const LANE := 3.4          # |z| below this: flat ground, exactly y = 0
+const KINDS := ["tree_oak", "tree_dead", "bush", "grass"]
+static var ridge := 0.0        # set by the zone before building: height (m) of the rolling bank behind the field/forest
+static var cross_x := -1.0
+static var ridge_far := 47.0
+static var _meshes := {}
+static var _tex := {}
+static var _noise: FastNoiseLite
+static var _noise2: FastNoiseLite
+static var _ground_mat: ShaderMaterial
+static var _noise_tex: ImageTexture
+
+static func _n() -> FastNoiseLite:
+	if _noise == null:
+		_noise = FastNoiseLite.new()
+		_noise.seed = 4242
+		_noise.frequency = 0.075
+		_noise.fractal_octaves = 3
+		_noise2 = FastNoiseLite.new()
+		_noise2.seed = 99
+		_noise2.frequency = 0.22
+	return _noise
+
+# The bumpy stretches of the route (field tracks and forest roads): the lane itself rolls by LANE_BUMP metres there, calm at the
+# edges (towns, the farm yard), at the junction patch and at set pieces whose floors are built flat. [x0, x1, fade-in, fade-out].
+const LANE_BUMP := 0.22
+const ROUGH := [[1348.0, 1728.0, 20.0, 20.0], [1960.0, 2590.0, 24.0, 20.0]]
+const CALM := [[1400.0, 1420.0], [1548.0, 1556.0], [1660.0, 1678.0], [1700.0, 1716.0], [2186.0, 2240.0], [2570.0, 2590.0]]    # evidence, shelter, mud, huts
+
+# 0..1: how bumpy the lane is at route x.
+static func lane_env(x: float) -> float:
+	var e := 0.0
+	for r in ROUGH:
+		e = maxf(e, smoothstep(r[0], r[0] + r[2], x) * (1.0 - smoothstep(r[1] - r[3], r[1], x)))
+	if e <= 0.0:
+		return 0.0
+	for c in CALM:
+		e *= 1.0 - (smoothstep(c[0] - 6.0, c[0], x) * (1.0 - smoothstep(c[1], c[1] + 6.0, x)))
+	return e * smoothstep(48.0, 72.0, absf(x - JUNCTION_X))
+
+# Rolling lane profile in metres: ~8 m swells, ~5 m rises and ~3.5 m bumps (the terrain mesh is 0.8 m on a track, so these are resolved). z only varies it slowly so a bump is a whole ridge across the track.
+static func lane_h(x: float, z: float) -> float:
+	var e := lane_env(x)
+	if e <= 0.0:
+		return 0.0
+	_n()
+	var n := _noise.get_noise_2d(x * 1.6 + 700.0, z * 0.12) * 0.7 + _noise2.get_noise_2d(x * 0.9 + 300.0, z * 0.1) * 0.5 + _noise2.get_noise_2d(x * 1.4 + 90.0, z * 0.25 + 40.0) * 0.3
+	return e * LANE_BUMP * (n * 1.2 + 0.05)
+
+# The forest behind the farm (part 3) rolls in real hills: four rises with valleys between, a pond in the first valley and a brook after the second
+# hill, flat again from FOREST3_FLAT (the hut and the rest spot). They are built in the forest's physical coordinates (Part2.phys_x), which overlap the
+# route coordinates of the later zones, so they only exist while ZoneLes3 builds (`forest3`). The same at every z (a hill, not a bump of the lane),
+# a bit higher towards the back so the woods climb into the haze.
+static var forest3 := false
+static var clip_y := -1000.0      # the waterline of the part-3 ponds while the forest builds: the ground shader cuts what lies below it for the mirror camera (WaterReflect)
+const FOREST3_FLAT := 2716.0
+const HILLS3 := [[2252.0, 2314.0, 6.0], [2376.0, 2480.0, 6.4], [2506.0, 2630.0, 5.8], [2650.0, 2712.0, 3.2]]      # x from, x to, crest height (m); the first rise is short and steep (playtest 2026-11-09)
+# water: x0, x1, centre z, half z, depth, ramp (m of bank at each end)
+const PONDS3 := [[2344.0, 2368.0, -2.5, 7.0, 1.4, 3.5], [2491.0, 2497.0, -17.0, 23.0, 1.1, 1.8]]
+static func hill3(x: float, z: float) -> float:
+	if not forest3 or x <= 2252.0 or x >= FOREST3_FLAT:
+		return 0.0
+	var h := 0.0
+	for hl in HILLS3:
+		if x > hl[0] and x < hl[1]:
+			h += hl[2] * pow(sin(PI * (x - hl[0]) / (hl[1] - hl[0])), 2.0)
+	var back := (1.0 + 0.6 * smoothstep(8.0, 34.0, -z)) * (1.0 - smoothstep(54.0, 70.0, -z))      # the woods climb into the haze and sink again at the far edge of the mesh
+	h *= back
+	for pd in PONDS3:
+		h -= pd[4] * _pond_i(pd, x, z)      # the bowls cut the valley floors
+	return h
+
+static func _pond_i(pd: Array, x: float, z: float) -> float:
+	var r: float = pd[5]
+	var along := smoothstep(pd[0] - r * 0.3, pd[0] + r * 0.7, x) * (1.0 - smoothstep(pd[1] - r * 0.7, pd[1] + r * 0.3, x))
+	return along * (1.0 - smoothstep(pd[3] * 0.55, pd[3], absf(z - pd[2])))
+
+# 0..1: how deep in any water bowl (steep banks at both ends, rounded in z).
+static func pond_mask(x: float, z: float) -> float:
+	if not forest3:
+		return 0.0
+	var m := 0.0
+	for pd in PONDS3:
+		m = maxf(m, _pond_i(pd, x, z))
+	return m
+
+# Terrain height. `reach` is how far (m) from the lane edge the full amplitude is reached.
+# A log lying along x on the terrain (2026-11-22, Rich: logs stayed level on a slope): the mean height under its two ends and the
+# pitch in degrees (+: rising towards +x). For a Block.cyl along x use rotation_degrees.z = 90 + pitch.
+static func along_slope(x: float, z: float, length: float, amp := 0.28) -> Vector2:
+	var a := height(x - length * 0.5, z, amp)
+	var b := height(x + length * 0.5, z, amp)
+	return Vector2((a + b) * 0.5, rad_to_deg(atan2(b - a, length)))
+
+# The same across z (a log lying along z): rotation_degrees.x = 90 - pitch for a Block.cyl along z.
+static func across_slope(x: float, z: float, length: float, amp := 0.28) -> Vector2:
+	var a := height(x, z - length * 0.5, amp)
+	var b := height(x, z + length * 0.5, amp)
+	return Vector2((a + b) * 0.5, rad_to_deg(atan2(b - a, length)))
+
+static func height(x: float, z: float, amp := 0.28, reach := 3.5) -> float:
+	var d := maxf(absf(z) - LANE, 0.0)
+	var w := smoothstep(0.0, reach, d) * smoothstep(18.0, 42.0, absf(x - JUNCTION_X))
+	var lane := lane_h(x, z) * (1.0 - smoothstep(0.0, reach + 2.0, d)) + hill3(x, z)
+extends RefCounted
+# Layered night forest behind (and a few silhouettes in front of) the route: dense trunk rows at
+# several distances, a misty far treeline, low fog cards and moonlight shafts between the trunks.
+# Every 30 m stretch is one solid batch per layer + one haze + one ray batch (vertex colours,
+# no lights, no colliders); nothing new stands in the z = -3 .. +8 combat strip.
+const Batch = preload("res://scripts/part2/zones/depth_batch.gd")
+const FAR_TREE := [Color("1b2c2a"), Color("203430"), Color("182826")]
+const MID_TREE := [Color("24392f"), Color("2b4234"), Color("203328")]
+const BARK := [Color("4a433a"), Color("3d3832"), Color("564d41"), Color("332f2b")]
+const FERN := [Color("3e6b49"), Color("4c7a50"), Color("335a3f")]
+const BUSH := [Color("2e4a37"), Color("38573f"), Color("294233")]
+const FOG := Color(0.46, 0.58, 0.66)
+const MOON := Color(0.50, 0.62, 0.80)
+# Clear spots near the lane: Hajny, the shelter, the milk van.
+const KEEP_CLEAR := [Vector2(1668, 9), Vector2(1708, 7), Vector2(1600, 4.5), Vector2(1646, 15), Vector2(1690, 10)]      # + Vraní paseka (CrowClearing): the lodge and the crosses
+
+static func build(k: Part2Kit, x0: float, x1: float) -> void:
+	for chunk in int(ceil((x1 - x0) / 30.0)):
+		var a := x0 + chunk * 30.0
+		var b := minf(a + 30.0, x1)
+		var root := Node3D.new()
+		root.name = "ForestDepth%d" % chunk
+		k.root.add_child(root)
+		var d := Batch.new(5100 + chunk)
+		_far(d, a, b)
+		_mid(d, a, b)
+		d.commit(root, "Trees")
+		_air(root, a, b, 5300 + chunk)
+
+# The forest grows from a low edge (lem) instead of starting as a black wall at the zone border.
+static func _edge(x: float) -> float:
+	return clampf(minf(x - 1548.0, 1728.0 - x) / 26.0, 0.3, 1.0)
+
+static func _clear(x: float, z: float) -> bool:
+	if absf(x - 1640.0) < 4.0 and z > -18.0 and z < -9.0:
+		return false      # the ranger stand (route_details) keeps its own space
+	if z < -12.0:
+		return true
+	for c in KEEP_CLEAR:
+		if absf(x - c.x) < c.y:
+			return false
+	return true
+
+static func spruce(d: Batch, p: Vector3, h: float, crown: Color, bark: Color) -> void:
+	d.frustum(p, h * 0.025, h * 0.012, h * 0.35, bark, 5, Vector3.UP, false)
+	var tiers := 4
+	for t in tiers:
+		var f := float(t) / tiers
+		var r := h * (0.24 - f * 0.17) * d.rng.randf_range(0.85, 1.1)
+		d.frustum(p + Vector3(0, h * (0.18 + f * 0.58), 0), r, 0.0, h * 0.34, crown.darkened(f * 0.12 - 0.05), 7)
+
+static func trunk(d: Batch, p: Vector3, r: float, h: float, col: Color, lean := 0.0) -> void:
+	var axis := Vector3(lean, 1, 0).normalized()
+	d.frustum(p, r * 1.25, r * 0.7, h, col, 6, axis, false)
+	# Root flare: three short wedges hold the trunk on the ground.
+	for i in 3:
+		var yaw := d.rng.randf() * TAU
+		var dir := Vector3(cos(yaw), 0, sin(yaw))
+		d.box(p + dir * r * 1.2 + Vector3(0, 0.12, 0), Vector3(r * 1.6, 0.24, r * 0.7), col.darkened(0.1), -rad_to_deg(yaw))
+
+static func _far(d: Batch, a: float, b: float) -> void:
+	var mid := (a + b) * 0.5
+	d.box(Vector3(mid, -0.03, -66), Vector3(b - a + 0.2, 0.04, 64), Color("15241f"))
+	# Three staggered rows of spruce silhouettes; the fog turns them bluer with distance.
+	for row in 3:
+		var z := -40.0 - row * 14.0
+		var x := a + d.rng.randf_range(0, 2.5)
+		while x < b:
+			var h := (d.rng.randf_range(16, 25) + row * 2.0) * _edge(x - row * 8.0)
+			spruce(d, Vector3(x, 0, z + d.rng.randf_range(-5, 5)), h, FAR_TREE[d.rng.randi() % 3], BARK[3])
+			x += d.rng.randf_range(2.2, 3.6)
+	# Bare trunks between them make the dark band read as deep forest, not a wall.
+	for i in 14:
+		var x := d.rng.randf_range(a, b)
+		trunk(d, Vector3(x, 0, d.rng.randf_range(-36, -48)), d.rng.randf_range(0.25, 0.42), 24 * _edge(x), BARK[d.rng.randi() % 4])
+
+static func _mid(d: Batch, a: float, b: float) -> void:
+	# Dense trunk rows between the existing tree models (z -9 .. -34), taller than the frame.
+	for i in 34:
+		var x := d.rng.randf_range(a, b)
+		var z := d.rng.randf_range(-9.5, -34)
+		if not _clear(x, z):
+			continue
+		var r := d.rng.randf_range(0.17, 0.42)
+		if _edge(x) < 0.6:
+			continue
+		trunk(d, Vector3(x, 0, z), r, d.rng.randf_range(16, 26) * _edge(x), BARK[d.rng.randi() % 4], d.rng.randf_range(-0.04, 0.04))
+	for i in 13:
+		var x := d.rng.randf_range(a, b)
+		var z := d.rng.randf_range(-11, -30)
+
+codex
+The new encounter breaks an existing test, and the clearing has storm and zone-transition defects that can persist after leaving it. The Hindsight recall did not complete.
+
+Full review comments:
+
+- [P2] Update the forest encounter-count test — /home/deck/projekty/village-invasion/scripts/part2/zones/zone_forest.gd:54-54
+  Adding a fourth forest encounter makes `forest_jzd_test.gd` fail unconditionally: it still requires each zone to have at most three encounters. Update that contract test to account for the new fight while preserving its other wave and placement checks.
+
+- [P2] Finish or clear an active flash when leaving the forest — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:280-281
+  If the player leaves the forest range or is teleported away during a strike, this return prevents the fade from running. The directional light and full-screen overlay can therefore remain on indefinitely outside the forest; a pending thunder sound is also deferred until the player returns. Finish or reset the active storm effects before returning.
+
+- [P2] Restore the actual zone after a teleport out of the clearing — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:271-273
+  If the player dies in the clearing and respawns at an earlier checkpoint, or otherwise teleports to another zone, leaving the clearing emits `LES` regardless of the destination. That can overwrite the destination zone emitted by the main controller and leave the HUD showing the forest name until another zone transition. Resolve the destination from the player's current route position instead.
+
+- [P2] Reschedule distant lightning on entering the clearing — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:293-294
+  A distant strike immediately before entering the clearing schedules the next one 14–26 seconds away, and entering does not shorten that countdown. The player can consequently spend much longer than the intended 5–11 seconds in the clearing without a close strike. Clamp or reset the remaining delay on entry.
+The new encounter breaks an existing test, and the clearing has storm and zone-transition defects that can persist after leaving it. The Hindsight recall did not complete.
+
+Full review comments:
+
+- [P2] Update the forest encounter-count test — /home/deck/projekty/village-invasion/scripts/part2/zones/zone_forest.gd:54-54
+  Adding a fourth forest encounter makes `forest_jzd_test.gd` fail unconditionally: it still requires each zone to have at most three encounters. Update that contract test to account for the new fight while preserving its other wave and placement checks.
+
+- [P2] Finish or clear an active flash when leaving the forest — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:280-281
+  If the player leaves the forest range or is teleported away during a strike, this return prevents the fade from running. The directional light and full-screen overlay can therefore remain on indefinitely outside the forest; a pending thunder sound is also deferred until the player returns. Finish or reset the active storm effects before returning.
+
+- [P2] Restore the actual zone after a teleport out of the clearing — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:271-273
+  If the player dies in the clearing and respawns at an earlier checkpoint, or otherwise teleports to another zone, leaving the clearing emits `LES` regardless of the destination. That can overwrite the destination zone emitted by the main controller and leave the HUD showing the forest name until another zone transition. Resolve the destination from the player's current route position instead.
+
+- [P2] Reschedule distant lightning on entering the clearing — /home/deck/projekty/village-invasion/scripts/part2/zones/crow_clearing.gd:293-294
+  A distant strike immediately before entering the clearing schedules the next one 14–26 seconds away, and entering does not shorten that countdown. The player can consequently spend much longer than the intended 5–11 seconds in the clearing without a close strike. Clamp or reset the remaining delay on entry.
+CODEXDONE
