@@ -21,5 +21,5 @@ Postup: nahrávka → snímky zblízka → oprava → nová nahrávka. Stav: [ ]
 
 ## Zbývá (další kolo)
 - [x] Smrt Káji: kolena se podlomí, pád na záda, zbraň klesne
-- [ ] Útěk souseda do domu po rozbití barikády
-- [ ] Přistání talíře v posledním vstupu (konec hry) – animace krav
+- [x] Útěk souseda: brankou ke dveřím, zmizí ve dveřích se zvukem (dřív obláček u branky)
+- [x] Krávy při přistání: dopad s doskokem, rozejdou se po ohradě a pasou se, mimo ohradu odklušou

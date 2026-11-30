@@ -110,6 +110,8 @@ Postup: detektor záblesků na videu (`tools/blink_ab.sh`, `tools/blink_detect.p
 - **Přebíjení:** brokovnice dolů k pasu s hlavní dolů, karabina a pistole k hrudi, Kája se dívá na zbraň (dřív se přebíjelo v míření u oka).
 - Nové modely: dodávka **Škoda 1203** (`tools/make_van.py`) na JZD a občas na parkovištích. Stopy po kulkách na zdech a autech i v boční ulici.
 - Barikády mají zase objemné krámy vespod (trámy a žebříky naležato dělaly nízké hromady, které nevypadaly jako kryt).
+- **Smrt Káji:** kolena se podlomí, pád na záda, zbraň klesne (dřív strnulý pád). **Útěk souseda** po rozbití barikády končí ve dveřích domu se zvukem dveří.
+- **Krávy v závěru:** dopad s doskokem, rozejdou se po ohradě a pasou se; vedle ohrady odklušou pryč (dřív se kupily na jednom místě a vedlejší zajely do země).
 - Seznam animací a stav: `work/ANIMACE_C1.md`. Headless testy: `tools/run_tests.sh <jména>`.
 
 ## Jak se pracovalo (analýza session)
