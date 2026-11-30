@@ -83,9 +83,22 @@ func drag_pose() -> void:
 
 # ------------------------------------------------------------ per frame
 func _process(delta: float) -> void:
-	if rig == null:
-		return
 	_t += delta
+	if rig == null:      # a rigid runner (--legacy-props, no rigged asset): the same motion of the whole body, no bones
+		match state:
+			HANG:
+				_swing_v += (-_swing * 22.0 - _swing_v * 2.2) * delta
+				_swing += _swing_v * delta
+				transform = _hang_xform(bar + Vector3(0, 0.1, 0), PITCH + _swing)
+			FALL:
+				_fall_t += delta
+				var k := clampf(_fall_t / 0.55, 0.0, 1.0)
+				transform = _hang_xform((bar + Vector3(0, 0.1, 0)).lerp(Vector3(bar.x, 0.22, bar.z + 0.6), k * k), lerpf(PITCH, -1.57, k))
+				if k >= 1.0:
+					state = HEAP
+			DRAG:
+				_step_drag(delta)
+		return
 	rig._acc.clear()
 	match state:
 		HANG:
@@ -192,6 +205,8 @@ func _step_drag(delta: float) -> void:
 	var bz := bx.cross(by)
 	var hip := hand - _travel * 1.15 + Vector3(0, 0.22 + 0.03 * absf(sin(_t * 9.0)), 0)
 	global_transform = Transform3D(Basis(bx, by, bz), hip - by * _hip_h)
+	if rig == null:
+		return
 	for s in ["L", "R"]:
 		rig._rot("UpperArm." + s, Z, 2.7 + 0.12 * sin(_t * 9.0))
 		rig._rot("ForeArm." + s, Z, 0.2)

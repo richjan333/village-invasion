@@ -47,7 +47,8 @@ func _physics_process(delta: float) -> void:
 	var tune: Dictionary = TUNING[z]
 	var d := Settings.difficulty()
 	_cd = tune.interval * Settings.PRESSURE_INTERVAL[d] * randf_range(0.8, 1.2)
-	if get_tree().get_nodes_in_group("enemy").size() >= maxi(2, int(tune.max) + Settings.PRESSURE_MAX[d]):
+	var cap := 0 if int(tune.max) <= 0 else maxi(2, int(tune.max) + Settings.PRESSURE_MAX[d])      # zero-cap zones (house, square) stay without spawns
+	if get_tree().get_nodes_in_group("enemy").size() >= cap:
 		return
 	_spawn(tune)
 
@@ -101,7 +102,7 @@ func _wave() -> void:
 	var z := _tuning_zone()
 	var tune: Dictionary = TUNING[z]
 	var alive := get_tree().get_nodes_in_group("enemy").size()
-	var n := maxi(1, mini(2 + z + (1 if _next_wave > 6 else 0) + Settings.PRESSURE_AMBUSH[Settings.difficulty()], 8))
+	var n := maxi(1, mini(2 + z + (1 if _next_wave > 6 else 0) + Settings.PRESSURE_AMBUSH[Settings.difficulty()], 8 if Settings.difficulty() == 2 else 7))
 	n = mini(n, tune.max + 3 - alive)   # an ambush may overshoot the zone cap by three, not pile up on a crowd
 	if n <= 0:
 		return
