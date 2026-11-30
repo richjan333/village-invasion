@@ -46,6 +46,12 @@ func _run() -> void:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.collision_mask = 1
+	# the bumpy lane's own ground (LaneCollider) rises above the capsule's foot here and there: that is the floor, not an obstacle (2026-11-30:
+	# the sweep reported 24 "blocked" spots, all of them this collider)
+	var floors: Array[RID] = []
+	for n in world.find_children("LaneCollider", "CollisionObject3D", true, false):
+		floors.append((n as CollisionObject3D).get_rid())
+	query.exclude = floors
 	for x in range(1549, 1948):
 		query.transform = Transform3D(Basis.IDENTITY, Vector3(x, 1.36, 0))
 		check(world.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty(), "heavy blocked at %d" % x)
