@@ -95,7 +95,7 @@ func _deck(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 	dk.box(Vector3(0, 0, 0), Vector3(0.3, 3.0, 0.3), Color("5d6878"))
 	# a cargo robot rolls along the parapet with a crate on its back
 	var robot := Node3D.new()
-	robot.position = Vector3(x0 + 6.0, 0.0, -6.8)
+	robot.position = Vector3(x0 + 6.5, 0.0, -8.1)      # behind the crates, short of the Čmelák's wings (it drove through both, audit 2026-11-30)
 	k.root.add_child(robot)
 	var rk := Part2Kit.new(robot)
 	if rk.prop("cargo_robot", Vector3.ZERO, 1.0, 0.0, false, true) == null:
@@ -105,7 +105,7 @@ func _deck(k: Part2Kit, rng: RandomNumberGenerator) -> void:
 		for wx in [-0.6, 0.6]:
 			for wz in [-0.5, 0.5]:
 				rk.cyl(Vector3(wx, 0.18, wz), 0.18, 0.12, Color("1c1c1e"), false).rotation_degrees.x = 90
-	_mover(robot, 0, 16.0, 0.12, 0.3)
+	_mover(robot, 0, 5.5, 0.3, 0.3)
 
 # ------------------------------------------------------------ bridge
 func _bridge(k: Part2Kit, rng: RandomNumberGenerator) -> void:

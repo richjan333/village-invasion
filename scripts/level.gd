@@ -1169,7 +1169,7 @@ func _free_near(x: float, half := 0.6, reach := 7.0) -> float:
 
 # A few red mopeds (tools/make_moped.py) on their stands by the garden fences: the street where the neighbours live.
 func _mopeds() -> void:
-	for want in [36.0, 148.0, 262.0, 470.0]:
+	for want in [36.0, 148.0, 262.0, 477.0]:      # (470: a crate of the street clutter stood in it)
 		var mx := _free_near(want, 1.1, 8.0)
 		if is_nan(mx):
 			continue

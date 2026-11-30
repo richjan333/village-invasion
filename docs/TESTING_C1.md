@@ -160,3 +160,13 @@ mýtina, kde hajný viděl stoupat krávy do talíře.
   mohl po vstupu čekat až 26 s).
 - Scénový test `scripts/part2/zones/forest_jzd_test.tscn` hlásil „heavy blocked“ na 24 místech lesa: sonda ukázala, že pokaždé narážel
   jen na terén hrbolaté cesty (`LaneCollider`), ne na překážku. Test terén cesty vynechává a prochází (FOREST_JZD_TEST OK).
+
+### Noc 2026-11-30 (Rich: „pokračuj“, textury Codexem, obtížnost a rozložení protivníků, znovu překryvy)
+- **Obtížnost mění i počet vetřelců** (dřív jen sílu zásahů): Snadná o jednoho méně v každé skupině setkání, v 1. části méně živých
+  vetřelců a pomalejší přísun; Těžká naopak. Rozbor rozložení protivníků po celé hře: `docs/OBTIZNOST.md`.
+- **Textury Vraní paseky od Codexu** (omítka, šindel, prkna, kámen) a hájovna čitelná v noci.
+- **Audit překryvů** (`--audit-overlap`, 1. část i celá 2.–4. část): opraveno – moped u brány JZD stál uvnitř stohu sena, nákladní robot na
+  palubě lodi projížděl Čmelákem a bednami, dvě kryokomory v chodbě A rostly do sebe, dva stohy sena v JZD stály v sobě, moped v 1. části
+  v bedně. Ostatní nálezy jsou záměrné (povalený sud u ohně, plot ve spáleném kruhu, nakloněné rozbité ploty, hranice dříví, vetřelec visící
+  ze sušáku) nebo dvojí započtení stejného objektu.
+- Test lesa `forest_jzd_test` opraven (hlásil terén cesty jako překážku).

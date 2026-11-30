@@ -245,9 +245,9 @@ static func _crew_piece(d: Part2Kit, x: float, piece: String, rng: RandomNumberG
 			d.box(Vector3(x + 1.2, 1.85, -4.75), Vector3(0.5, 0.04, 0.04), Color("c9d0da"))
 			_plate(d, x, 2.75, -5.0, "ŠATNA POSÁDKY" if piece == "lockers" else "SKŘÍŇKY – SMĚNA B", 2.8, 0.45)
 		"pods":      # sleeping pods with a sign asking for quiet
-			for j in 2:
-				if d.prop("stasis_pod", Vector3(x - 0.8 + j * 2.0, 0.0, -4.5), 0.85, 0.0, false, false) == null:
-					d.cyl(Vector3(x - 0.8 + j * 2.0, 1.0, -4.5), 0.6, 2.0, Color("5c6778"), false)
+			for j in 2:      # 3.4 m apart: at 2.0 the two pods grew into each other (audit)
+				if d.prop("stasis_pod", Vector3(x - 1.5 + j * 3.4, 0.0, -4.5), 0.85, 0.0, false, false) == null:
+					d.cyl(Vector3(x - 1.5 + j * 3.4, 1.0, -4.5), 0.6, 2.0, Color("5c6778"), false)
 			_plate(d, x + 0.2, 3.0, -5.0, "KAJUTA 3\nDOČASNĚ KRÁVY", 2.2, 0.8, Part4Build.AMBER)      # the pods are full of cows
 		"mess":      # the mess: a serving counter with trays of hay and the menu of the week
 			d.box(Vector3(x, 0.5, -4.5), Vector3(3.4, 1.0, 0.9), Color("6a7686"))

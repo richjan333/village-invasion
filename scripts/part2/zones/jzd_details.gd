@@ -141,7 +141,13 @@ static func yard(k: Part2Kit, x0: int, x1: int) -> void:
 	else:
 		tractor(k, Vector3(1933, 0, -6), 160, 1.1)
 		for i in range(5):
-			k.prop("hay", Vector3(1927 + i * 3, 0, -12), 1.25, 0, false, false)
+			var hx := 1927 + i * 3
+			var taken := false
+			for bx in range(x0 + 5, x1, 13):      # the silage bays put a stack at bx + 2 on the same line (two stacks grew into each other, audit)
+				if absf(hx - (bx + 2)) < 2.6:
+					taken = true
+			if not taken:
+				k.prop("hay", Vector3(hx, 0, -12), 1.25, 0, false, false)
 
 # The bay as a farm would have it (docs/JZD_STREDNI_MODELY.md): panel joints with rust and water streaks on the rear wall, a cap on the divider,
 # and the silage clamp itself - a low mound under a black plastic sheet held down by old tyres. All behind z -4, no colliders.
