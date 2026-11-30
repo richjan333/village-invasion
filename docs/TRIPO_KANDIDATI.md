@@ -72,6 +72,15 @@ Harampádí barikád: `junk_tire`, `junk_bucket`, `junk_bike`, `junk_planks`, `j
 Z `tripo_plan.md`: D1 obývák a ložnice (část už má Tripo ekvivalent z ÚV – zdarma), D2 ulice, D4 loď a letiště (věž, hangár, vrata), D5 detaily částí 2–4.
 `burrower` je vygenerovaný, ale nepoužitý.
 
+## Připravená zadání (dávka C2)
+Prompty pro první dávku jsou v `tools/tripo_props.py` (oddíl „Batch C2“): `crow`, `stork_nest`, `moped`, `van_1203`, `gate_pillar`,
+`suitcase`, `garden_gnome`, `gas_cylinders`, `cable_coil`, `tool_bench`, `sample_cooler`, `wet_floor_sign`, `alien_lockers`, `mess_counter`,
+`hay_vending`, `coolant_column` (16 × 35 kr ≈ 560 kr, s `hq` 16 × 65 ≈ 1 040 kr). Spuštění: `python3 tools/tripo_props.py <jméno> all [hq]`
+(klíč dodává `tools/run_tripo.py`, nedávat do repa). Po vygenerování: velikost a natočení (`tools/prepare_uv_prop.py`), zapojit přes
+`TRIPO_PROPS` v `scripts/art.gd`; tam, kde loď staví kvádry, nahradit voláním `prop()`.
+Zbraně (`flintlock`, `carbine_e58`, pistole v `hero.glb`) potřebují vlastní postup (úchyty GunPivot, ústí, nábojnice) – nejdřív jedna zkušebně.
+Ploty `fence_wire` jsou modulární (sloupky + pletivo po metrech) – Tripo vrací jeden kus, chce to zkusit jeden díl a vyzkoušet napojování.
+
 ## Jak seznam obnovit
 Počty použití modelů z `assets/models/` (bez těch, které už mají Tripo/visual náhradu v `scripts/art.gd`):
 ```

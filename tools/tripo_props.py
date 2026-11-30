@@ -121,6 +121,25 @@ PROPS = {
     "hand_cart": ("an old wooden two-wheel hand cart (ruční vozík): an open wooden box on two big spoked wheels with iron rims and two long wooden pull handles at the front, weathered grey-brown boards", "Seen from the side, handles on the right, the whole cart in view.", 6000),
     "milk_truck": ("a 1980s Czechoslovak milk tank truck: a boxy blue cab, a long white-silver horizontal cylindrical stainless steel tank on the chassis with a small hatch on top and a rear valve cabinet, six black wheels, no text and no letters", "Seen exactly from the side, the cab on the left of the picture, the whole truck in view.", 15000),
     "waste_container": ("a classic 1980s Czechoslovak steel waste container for apartment blocks: a rectangular dark green dented steel box on four small castors, a hinged flat lid slightly open at the back, a rust-streaked body with a few welded ribs, no text", VIEW, 6000),
+    # Batch C2 (2026-11-30, docs/TRIPO_KANDIDATI.md): prompts ready, NOT generated yet (waits for Rich's credits). Blender stand-ins from testing-C1
+    # and the boxes of the ship's corridors and near edge. Wiring after generation: TRIPO_PROPS in scripts/art.gd (+ the prop() calls where the
+    # ship code still builds boxes), orientation and size check per model (tools/prepare_uv_prop.py).
+    "crow": ("a single black crow standing on the ground: glossy blue-black feathers, a thick black beak, dark eyes, folded wings, a slightly hunched pose", SIDE, 4000),
+    "stork_nest": ("a white stork standing in a big round messy nest of sticks on top of a tall grey concrete pole: white body with black wing feathers, a long red beak and long red legs", "Seen from the front, the whole pole, nest and stork in view.", 8000),
+    "moped": ("a Czechoslovak 1980s Jawa Pionýr moped: a small red fuel tank and frame, a black seat, chrome round headlight and handlebars, thin spoked wheels with black tyres, a side stand down, parked upright", SIDE, 10000),
+    "van_1203": ("a Czechoslovak 1970s Škoda 1203 van: a boxy one-box minibus with a flat front, a cream-white and pale blue two-tone body, round headlights, small windows along the side, sliding side door, black bumpers, small hubcaps, NO text and NO letters", SIDE, 15000),
+    "gate_pillar": ("a village garden gate pillar: a square brick pillar with cream plaster, a stone cap on top and a small house number plate", FR, 4000),
+    "suitcase": ("an old battered brown leather suitcase with two buckled straps, brass corners and a handle, standing upright", VIEW, 4000),
+    "garden_gnome": ("a classic garden gnome: a cheerful little man with a pointed red hat, a long white beard, a blue jacket and brown boots, holding a small shovel", "Seen from the front, the whole gnome in view.", 5000),
+    "gas_cylinders": ("three tall industrial gas cylinders standing side by side chained to each other: one blue, one red, one yellow-ochre, dark valve caps on top, a bit scuffed", FR, 5000),
+    "cable_coil": ("a coil of thick black industrial cable lying flat on the floor wound around a small grey reel, one loose end trailing out", VIEW, 4000),
+    "tool_bench": ("a low metal workshop bench with a worn wooden top: a red toolbox and a tray of spanners on it, steel legs", VIEW, 6000),
+    "sample_cooler": ("a sci-fi laboratory sample cooler box: a pale grey-white rounded box with a teal lid and a rack of four small glowing teal test tubes on top", VIEW, 5000),
+    "wet_floor_sign": ("a yellow folding wet-floor warning sign (A-frame) standing next to a blue mop bucket with a mop", VIEW, 5000),
+    "alien_lockers": ("a row of four tall sci-fi crew lockers for an alien spaceship: steel-blue metal doors with vents and small name plates, one door standing open with a purple uniform hanging inside", "Seen from the front, the whole row in view.", 10000),
+    "mess_counter": ("a sci-fi spaceship canteen serving counter: a long grey metal counter with a steel top, four trays of hay on it and a tall shiny hay dispenser urn at one end", "Seen from the front, the whole counter in view.", 10000),
+    "hay_vending": ("a funny sci-fi vending machine that sells only hay: a tall purple machine with an amber glowing window full of small hay bundles, a coin slot and a delivery flap, a small stool and a white mug beside it", "Seen from the front, the whole machine in view.", 8000),
+    "coolant_column": ("a tall sci-fi coolant pipe column for a spaceship corridor: a thick grey metal pipe from floor to ceiling with a glowing teal collar ring in the middle and a round red valve wheel lower down", "Seen from the front, the whole column in view.", 6000),
 }
 
 def main():

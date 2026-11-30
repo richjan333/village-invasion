@@ -703,6 +703,8 @@ func _launch(b: Bird, from_x: float) -> void:
 	b.st = S_FLEE
 	b.t = 0.0
 	b.vel = Vector3(away * _rng.randf_range(2.6, 5.2) + _rng.randf_range(-0.8, 0.8), 1.2, -_rng.randf_range(2.0, 4.4))
+	if b.pos.z > -3.0:      # from the pavement, a kerb or a fence: off along the street, not back into the gardens' trees (2026-11-30)
+		b.vel.z = _rng.randf_range(0.2, 1.4)
 	b.tvy = _rng.randf_range(3.2, 5.0)
 	b.yaw = 0.0 if b.vel.x > 0.0 else PI
 	b.look = 0.0
